@@ -1,0 +1,345 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,headheight=15pt,headsep=9mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{assets/tex/cm-bea}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{titlesec,needspace,fancyhdr,setspace,xcolor,multicol}
+\usepackage{assets/tex/s-style-boxes}
+\definecolor{paper}{HTML}{FAF9F5}
+\definecolor{navy}{HTML}{10136B}
+\definecolor{ink}{HTML}{141413}
+\pagecolor{paper}\color{ink}
+\setstretch{1.035}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt plus 0.7pt minus 0.3pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
+\titleformat{\section}[block]{\centering\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}[block]{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{11pt}{5pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数学分析}\fancyhead[R]{\small 实解析性与 Taylor 积分余项}
+\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0.35pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\usepackage[unicode,hidelinks,linktoc=all,bookmarksdepth=2]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={实解析性的充要条件与 Taylor 积分余项},pdfsubject={数学分析专题讲义}}
+\renewcommand{\contentsname}{目录}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{0em}}
+\newcommand{\compacttoc}{\section*{目录}\begingroup\small\setlength{\multicolsep}{0pt}\setlength{\columnsep}{1.8em}\begin{multicols}{2}\@starttoc{toc}\end{multicols}\endgroup}
+\makeatother
+\raggedbottom\emergencystretch=2em
+\widowpenalty=9000\clubpenalty=9000\displaywidowpenalty=8000
+\begin{document}
+\begin{center}{\LARGE\bfseries 实解析性的充要条件与 Taylor 积分余项\par}\vspace{5pt}
+{\large 从正切函数的正系数到局部导数判据\par}\end{center}
+在楼红卫 B232 中，正切函数的 Taylor 部分和在中心右侧递增，且被函数值压住。于是级数有和。但是，部分和会不会一直比函数值少一块？原解借助正切的微分方程回答了这个问题。这里换用一个对许多函数都有效的办法：在求值点的右边再取一点，让这一段额外的距离进入余项估计。
+
+\compacttoc
+\Needspace{8\baselineskip}\section{\S{}1 中心处的系数与积分余项}
+
+设 $I$ 为开区间，$a\in I$，$f\in C^\infty(I)$。置 $h=x-a$，记
+\begin{equation*}
+c_k=\frac{f^{(k)}(a)}{k!},\qquad
+T_N(a,h)=\sum_{k=0}^N c_kh^k,\qquad
+R_N(a,h)=f(a+h)-T_N(a,h).
+\end{equation*}
+
+\textbf{在一点实解析}指存在 $r>0$，使 $(a-r,a+r)\subset I$，且在 $|h|<r$ 上，$f(a+h)$ 等于某个关于 $h$ 的幂级数。由收敛半径内逐项求导，该级数的系数必为 $c_k$。在区间上实解析，指每一点都有这样的展开，半径可以随中心变化。
+
+\begin{sboxenv}{orange}{辨析　只知道中心处的全部导数}
+
+存在 $M,\rho>0$ 使所有 $k\ge0$ 满足 $|f^{(k)}(a)|\le M k!\rho^{-k}$，当且仅当形式 Taylor 级数有正收敛半径。这个条件本身不能保证级数的和等于 $f$。等号是否成立，由 $R_N(a,h)$ 决定。
+\end{sboxenv}
+
+\textbf{证明}　上述界给出 $|c_kh^k|\le M\bigl(\frac{|h|}{\rho}\bigr)^k$。反过来，若收敛半径为 $R>0$，任取 $0<\rho<R$，可取 $M=1+\sum_{k\ge0}|c_k|\rho^k$。因此中心处的界恰好控制系数增长。第 5 节将给出两个函数，它们在中心处连一个导数都无法区分，但只要离开中心，函数值就不同。
+
+\textbf{积分余项的来历。} 微积分基本定理给出 $R_0(a,h)=\int_a^{a+h}f'(t)\,dt$。记 $x=a+h$，并把下面第一行的积分记为 $I_N$。在 $N\ge1$ 时，对 $I_N$ 分部积分，对 $(x-t)^N$ 求导，对 $f^{(N+1)}(t)$ 积分。上端的边界项为零，下端给出 $-\frac{h^Nf^{(N)}(a)}{N!}$，剩下的积分恰为 $I_{N-1}$。这与 $R_N$ 的递推相同，又有 $I_0=R_0$，故
+\begin{equation*}
+\begin{aligned}
+R_N(a,h)
+ &=\frac{1}{N!}\int_a^{a+h}(a+h-t)^N f^{(N+1)}(t)\,dt\\
+ &=\frac{h^{N+1}}{N!}\int_0^1(1-u)^N f^{(N+1)}(a+uh)\,du .
+\end{aligned}\tag{1}
+\end{equation*}
+
+第二行作代换 $t=a+uh$，也适用于 $h<0$。记 $J_h$ 为连接 $a$ 与 $a+h$ 的闭线段。因为 $\int_0^1(1-u)^N\,du=\frac1{N+1}$，所以
+\begin{equation*}
+ |R_N(a,h)|\le
+ \frac{|h|^{N+1}}{(N+1)!}\sup_{t\in J_h}|f^{(N+1)}(t)|.
+ \tag{2}
+\end{equation*}
+
+固定 $N$，光滑性使右边在 $h\to0$ 时为 $O(|h|^{N+1})$。展开成无穷级数时却要固定 $h$，令 $N\to\infty$。这时上确界本身也在变；逐阶存在的有限上界未必能同分母中的阶乘抵消。
+
+\clearpage
+\Needspace{8\baselineskip}\section{\S{}2 实解析性的局部充要条件}
+
+\begin{sboxenv}{navy}{定理 1　局部统一阶乘型导数判据}
+
+设 $f\in C^\infty(I)$，$a\in I$。下列条件等价。
+
+（甲）$f$ 在 $a$ 实解析。
+
+（乙）存在 $\delta,M,\rho>0$，$[a-\delta,a+\delta]\subset I$，使每个 $k\ge0$ 同时满足
+\begin{equation*}
+\sup_{|t-a|\le\delta}|f^{(k)}(t)|\le M k!\rho^{-k}.
+\tag{3}
+\end{equation*}
+
+（丙）存在 $r>0$，$(a-r,a+r)\subset I$，使每个 $|h|<r$ 都有 $R_N(a,h)\to0$。还可等价地要求在每个 $|h|\le s<r$ 上一致趋零。
+\end{sboxenv}
+
+\textbf{证明}　由（甲），可写 $f(a+h)=\sum_{m\ge0}c_m h^m$ 于 $|h|<r_0$。任取 $0<\delta<s<r_0$，令 $L=\sum_{m\ge0}|c_m|s^m$。幂级数在较小闭区间上可逐项求任意固定阶导数。对 $|t-a|\le\delta$，二项式定理给出
+\begin{equation*}
+\begin{aligned}
+\frac{(s-\delta)^k}{k!}|f^{(k)}(t)|
+ &\le \sum_{m\ge k}|c_m|\binom{m}{k}\delta^{m-k}(s-\delta)^k\\
+ &\le \sum_{m\ge k}|c_m|\bigl(\delta+(s-\delta)\bigr)^m\le L .
+\end{aligned}\tag{4}
+\end{equation*}
+
+同一个 $L$ 对所有 $k$ 和 $t$ 有效。故（乙）成立，可取 $\rho=s-\delta$、$M=1+L$。这里留出的距离 $s-\delta$ 恰好用来支付求高阶导数所产生的组合因子。
+
+由（乙）和式（2），若 $|h|\le\delta$，则 $|R_N(a,h)|\le M\bigl(\frac{|h|}{\rho}\bigr)^{N+1}$。令 $r=\min(\delta,\rho)$。对每个 $s<r$，在 $|h|\le s$ 上的误差至多为 $M\bigl(\frac{s}{\rho}\bigr)^{N+1}$，故得到（丙）的一致形式。一致收敛蕴含逐点收敛；若只给（丙）的逐点结论，则由 $f(a+h)=T_N(a,h)+R_N(a,h)$ 取极限，即得（甲）。
+
+\textbf{区间上的版本。} $f$ 在 $I$ 上实解析，当且仅当对每个紧区间 $K\subset I$，存在常数 $M_K,\rho_K>0$，使式（3）在整个 $K$ 上成立。必要性用定理 1 在各点取得的邻域内部覆盖 $K$，选有限子覆盖后取 $M$ 的最大值、$\rho$ 的最小值。充分性只需对每个 $a$ 取一个以它为内点的紧区间。常数可以随 $K$ 改变。
+
+\begin{sboxenv}{orange}{例 1　邻域宽度与导数界之间的取舍}
+
+取 $f(t)=\frac1{1-t}$，中心为 $0$。在 $|t|\le\delta<1$ 上逐次求导，得 $\sup_{|t|\le\delta}\frac{|f^{(k)}(t)|}{k!}=(1-\delta)^{-(k+1)}$，最大值在 $t=\delta$ 取得。于是式（3）可取 $M=(1-\delta)^{-1}$、$\rho=1-\delta$。固定 $\delta$ 时，任何更大的 $\rho$ 都会令 $M$ 随 $k$ 无界增长；缩小邻域，才可以让 $\rho$ 接近真实半径 $1$。
+\end{sboxenv}
+
+\clearpage
+\Needspace{8\baselineskip}\section{\S{}3 绝对单调函数的解析性}
+
+称 $f$ 在 $I$ 上\textbf{绝对单调}，如果 $f\in C^\infty(I)$ 且对每个 $k\ge0$、$t\in I$ 都有 $f^{(k)}(t)\ge0$，其中 $f^{(0)}=f$。于是每一阶导数也都单调不减。
+
+\begin{sboxenv}{navy}{定理 2　绝对单调性给出的 Taylor 展开}
+
+设 $I=(A,B)$，端点可为无穷，$f$ 在 $I$ 上绝对单调。对任意 $a\in I$，中心 $a$ 的 Taylor 级数半径至少为 $B-a$。只要 $a+h\in I$ 且 $|h|<B-a$，其和就等于 $f(a+h)$。特别地，$f$ 在整个 $I$ 上实解析。
+\end{sboxenv}
+
+\textbf{证明}　先固定 $a<x<b<B$。从 $t\in[a,x]$ 展开到 $b$，由有限阶 Taylor 公式，各项及余项都非负。单独留下 $m$ 次项即得
+\begin{equation*}
+ \frac{f^{(m)}(t)}{m!}\le \frac{f(b)}{(b-t)^m},\qquad m\ge0.
+ \tag{5}
+\end{equation*}
+
+在 $t=a$ 处取此界，得到系数不超过 $f(b)(b-a)^{-m}$。让 $b$ 遍取 $a$ 右侧的点，就得到半径下界 $B-a$。要识别级数的和，再对式（1）使用式（5）中 $m=N+1$ 的情形：
+\begin{equation*}
+ 0\le R_N(a,x-a)\le
+ (N+1) f(b)\int_a^x
+ \left(\frac{x-t}{b-t}\right)^N\frac{dt}{b-t}.
+ \tag{6}
+\end{equation*}
+
+设 $q=\frac{x-a}{b-a}<1$。函数 $u=\frac{x-t}{b-t}$ 关于 $t$ 递减，从 $q$ 减到 $0$，因为 $\frac{du}{dt}=-\frac{b-x}{(b-t)^2}$。于是 $\frac{dt}{b-t}=-\frac{du}{1-u}$。将式（6）改写为
+\begin{equation*}
+ 0\le R_N(a,x-a)
+ \le (N+1) f(b)\int_0^q\frac{u^N}{1-u}\,du
+ \le f(b)\frac{q^{N+1}}{1-q}.
+ \tag{7}
+\end{equation*}
+
+对固定的 $x,b$，式（7）趋于零。对 $a\le x\le a+s<b$，还可用 $\frac{s}{b-a}$ 替换 $q$，故在这段闭区间上一致趋零。如果在式（6）中过早把 $b-t$ 全部换成 $b-x$，所得比值是 $\frac{x-a}{b-x}$；当 $x$ 超过 $[a,b]$ 的中点时，这种粗估计便失效。保留分子、分母中同一个 $t$ 正是辅助点 $b$ 起作用的地方。
+
+例如对 $f(t)=\frac1{1-t}$ 取 $a=0$、$x=\frac34$、$b=\frac78$。粗估计的比值等于 $6$，式（7）却给出 $q=\frac67$。直接求和可得实际余项为 $4(\frac34)^{N+1}$。几何上界即使不最优，也已足以识别函数。
+
+若 $x<a$ 且 $a-x<B-a$，取 $b\in I$ 使 $b-a>a-x$。由 $f^{(N+1)}$ 单调和式（5）在 $a$ 处的估计，式（2）给出
+\begin{equation*}
+ |R_N(a,x-a)|\le
+ \frac{(a-x)^{N+1}}{(N+1)!}f^{(N+1)}(a)
+ \le f(b)\left(\frac{a-x}{b-a}\right)^{N+1}.
+ \tag{8}
+\end{equation*}
+
+这也趋于零，补齐了中心左侧的证明。若 $B=+\infty$，每个有限的右侧辅助点都可使用，因而收敛半径无穷大。上述等式只在原函数的定义域内陈述。
+
+\begin{sboxenv}{orange}{辨析　辅助点取在哪里}
+
+给定要控制的闭区间 $[a,a+s]$，先选取 $b>a+s$，再让 $N$ 变化。增大 $b$ 会减小几何比 $\frac{s}{b-a}$，也可能增大常数 $f(b)$。证明收敛只需固定一个这样的 $b$。若要得到给定阶数的最优估计，问题 2 给出更精确的比较。
+\end{sboxenv}
+
+\clearpage
+\Needspace{8\baselineskip}\section{\S{}4 正切函数与 \texorpdfstring{\(\zeta\)}{ζ} 函数的精确半径}
+
+\Needspace{7\baselineskip}\subsection{B232　正切函数}
+
+设 $0<a<\frac{\pi}{2}$，记 $d=\frac{\pi}{2}-a$。令 $P_0(u)=u$，递归定义 $P_{k+1}(u)=(1+u^2)P_k'(u)$。由链式法则，$\tan^{(k)}t=P_k(\tan t)$。每个 $P_k$ 都是非恒定的非负系数多项式：求导留下至少一个正系数，再乘以 $1+u^2$ 即恢复非恒定性。因此所有阶导数在 $(0,\frac{\pi}{2})$ 上都为正。
+
+定理 2 给出中心 $a$ 的收敛半径 $R\ge d$，且和函数 $Y(h)$ 在 $0<h<d$ 时满足 $Y(h)=\tan(a+h)$。若 $R>d$，幂级数和在 $h=d$ 连续并有有限值，但 $\tan(a+h)\to+\infty$ 当 $h\uparrow d$。故
+\begin{equation*}
+ R=\frac{\pi}{2}-a .\tag{9}
+\end{equation*}
+
+\textbf{展开区间可能越过零点。} 当 $a<\frac{\pi}{4}$ 时，某些 $|h|<d$ 会使 $a+h<0$，超出了刚才使用绝对单调性的区间。为验证整段上的函数身份，考察 $Y(h)\cos(a+h)-\sin(a+h)$。正弦、余弦的 Taylor 余项由式（2）及各阶导数的绝对值不超过 $1$ 控制，故处处等于各自的 Taylor 级数。乘积的 Cauchy 展开在 $|h|<d$ 绝对收敛，其和在 $0<h<d$ 恒为零。如果它有首个非零系数 $c_j$，除以 $h^j$ 后令 $h\downarrow0$ 就会得到 $c_j=0$，矛盾。因此全部系数为零。又 $2a-\frac{\pi}{2}<a+h<\frac{\pi}{2}$，故余弦非零，得到整段 $|h|<d$ 上 $Y(h)=\tan(a+h)$。
+
+\Needspace{7\baselineskip}\subsection{B233　Riemann \texorpdfstring{\(\zeta\)}{ζ} 函数}
+
+设 $\zeta(s)=\sum_{m\ge1}m^{-s}$，$s>1$。固定 $a>1$，令 $d=a-1$。在 $|h|<d$ 内，将 $m^{-h}=\exp(-h\log m)$ 展开。双重级数所有项的绝对值之和为
+\begin{equation*}
+ \sum_{m\ge1}m^{-a}\sum_{k\ge0}\frac{(|h|\log m)^k}{k!}
+ =\sum_{m\ge1}m^{-(a-|h|)}<\infty .
+\end{equation*}
+
+其中 $m=1$ 的指数展开常数项为 $1$。绝对收敛允许交换次序，故
+\begin{equation*}
+ \zeta(a+h)=\sum_{k\ge0}\frac{(-h)^k}{k!}
+       \sum_{m\ge1}\frac{(\log m)^k}{m^a}.
+ \tag{10}
+\end{equation*}
+
+这既识别了系数，也证明了 $R\ge d$。若 $R>d$，和函数在 $h=-d$ 连续。另一方面，对 $s>1$，积分比较给出 $\zeta(s)\ge\int_1^\infty t^{-s}\,dt=\frac1{s-1}$。令 $s\downarrow1$ 即得矛盾，故 $R=a-1$。
+
+\textbf{怎样直接提取导数界？} 给定 $0<\delta<a-1$，再取 $0<\eta<a-1-\delta$。由 $\frac{u^k}{k!}\le e^u$ 对 $u\ge0$ 成立，在式（10）中把中心换成 $t$，对所有 $|t-a|\le\delta$ 得
+\begin{equation*}
+ \frac{|\zeta^{(k)}(t)|}{k!}
+ \le \eta^{-k}\sum_{m\ge1}m^{-(t-\eta)}
+ \le \eta^{-k}\zeta(a-\delta-\eta).
+ \tag{11}
+\end{equation*}
+
+于是式（2）对 $|h|\le\delta$ 给出 $\zeta(a-\delta-\eta)\bigl(\frac{|h|}{\eta}\bigr)^{N+1}$ 的误差上界。$\delta$ 用来允许中心移动，$\eta$ 用来吸收高次的 $\log m$；两者的和必须小于中心到 $1$ 的距离。
+
+\clearpage
+\Needspace{8\baselineskip}\section{\S{}5 平坦函数与任意 Taylor 数据}
+
+\textbf{级数处处收敛，却没有还原函数。} 令 $\phi(0)=0$，$x\ne0$ 时令 $\phi(x)=e^{-\frac1{x^2}}$。在 $x\ne0$ 上，置 $u=\frac1x$，有 $\phi^{(k)}(x)=Q_k(u)e^{-u^2}$，其中 $Q_0=1$，$Q_{k+1}(u)=2u^3Q_k(u)-u^2Q_k'(u)$。对每个多项式 $Q$，$uQ(u)e^{-u^2}\to0$ 当 $|u|\to\infty$。自 $k=0$ 起，依次在零点取差商即得各阶导数存在且为零；同一估计也给出各阶导数的连续性。
+
+因此 $\phi$ 与零函数的所有中心数据都相同，Taylor 级数在整条实轴上收敛到零。可是对固定 $h\ne0$，$R_N(0,h)=\phi(h)>0$ 对所有 $N$ 成立。若希望连系数都\textbf{严格为正}，取 $g(x)=e^x+\phi(x)$；则 $g^{(k)}(0)=1$，中心级数的和为 $e^x$，在每个非零点仍与 $g$ 不同。
+
+\textbf{B236 的另一端：形式级数的半径可以为零。} 取 $\chi\in C_c^\infty(\mathbb R)$，在 $[-1,1]$ 上恒为 $1$、在 $[-2,2]$ 外为零。固定任意实数列 $(d_n)$，令
+\begin{equation*}
+ u_n(x)=\frac{d_n}{n!}\chi(d_n x)x^n,\qquad F(x)=\sum_{n\ge0}u_n(x).
+ \tag{12}
+\end{equation*}
+
+证明构造有效时，先固定导数阶数 $k$ 和紧区间 $[-L,L]$，其中 $L\ge1$。对 $n\ge k+1$，用 Leibniz 公式，把 $j$ 次导数分给 $x^n$、其余 $k-j$ 次分给截断函数。一项的绝对值不超过
+\begin{equation*}
+ \frac{C_k n^k}{n!}|d_n|^{\,k-j+1}|x|^{n-j},\qquad 0\le j\le k .
+\end{equation*}
+
+这里 $C_k$ 只取决于前 $k$ 阶截断函数导数及二项式系数。若 $|d_n|\le1$，末尾的乘积至多为 $L^n$。若 $|d_n|>1$，非零项必有 $|x|\le\frac{2}{|d_n|}$，故该乘积至多为 $2^{n-j}|d_n|^{k+1-n}\le2^n$。合并有限项并放大 $C_k$ 后得
+\begin{equation*}
+ \sup_{|x|\le L}|u_n^{(k)}(x)|\le
+ \frac{C_k n^k\max(L,2)^n}{n!}.
+\end{equation*}
+
+右侧按 $n$ 求和收敛，故每个固定阶的导数级数都在紧区间上一致收敛。逐阶应用逐项求导定理，可知 $F\in C^\infty(\mathbb R)$。每个固定的 $u_n$ 在零点附近等于 $\frac{d_nx^n}{n!}$，于是 $F^{(k)}(0)=d_k$。取 $d_k=(k!)^2$，Taylor 系数就是 $k!$。对每个 $h\ne0$，相邻项绝对值之比 $(k+1)|h|\to\infty$，所以其收敛半径为零。
+
+\begin{sboxenv}{orange}{辨析　三种条件各自能推出什么}
+
+中心处有阶乘界，等价于形式级数有正半径。中心处系数即使全正、级数即使处处收敛，也可能留下非零余项，如 $e^x+\phi(x)$。在一个固定邻域内有对所有阶和所有点统一的阶乘界，才与局部解析性等价。仅有光滑性时，连正半径也无法保证，如式（12）中 $d_k=(k!)^2$ 的情形。
+\end{sboxenv}
+
+\clearpage
+\Needspace{8\baselineskip}\section{\S{}6 六道证明题及完整解答}
+
+\Needspace{7\baselineskip}\subsection{问题 1　由邻域内的导数恢复精确半径}
+
+设 $f$ 在 $a$ 实解析，$R\in(0,+\infty]$ 为中心 $a$ 的 Taylor 级数半径。对充分小的 $\delta>0$，置
+\begin{equation*}
+ H(\delta)=\limsup_{n\to\infty}
+ \left(\sup_{|t-a|\le\delta}\frac{|f^{(n)}(t)|}{n!}\right)^{\frac1n}.
+\end{equation*}
+
+证明 $\lim_{\delta\downarrow0}H(\delta)=\frac1R$，约定 $\frac1{\infty}=0$。注意，定义只保证 $f$ 与级数在某个可能很小的邻域中相等。
+
+\textbf{证明}　中心 $a$ 参加上确界，由 Cauchy–Hadamard 公式，$H(\delta)\ge\frac1R$。为估计另一方向，取任意 $0<s<R$，令 $L_s=1+\sum_{m\ge0}|c_m|s^m$。设 $f$ 与级数至少在 $|t-a|<r_0$ 内重合。对每个 $0<\delta<\min(s,r_0)$，在 $[a-\delta,a+\delta]$ 上用式（4），得
+\begin{equation*}
+ \sup_{|t-a|\le\delta}\frac{|f^{(n)}(t)|}{n!}
+ \le L_s(s-\delta)^{-n}.
+\end{equation*}
+
+估计左边的导数只要求 $f$ 在小区间内等于级数，右边的 $s$ 只要求级数绝对收敛。因此 $H(\delta)\le\frac1{s-\delta}$，依次令 $\delta\downarrow0$、$s\uparrow R$ 即得结论。若 $R=\infty$，使 $s$ 任意大即可。两个极限的次序反映了 $L_s$ 可以随 $s$ 增长。
+
+\Needspace{7\baselineskip}\subsection{问题 2　绝对单调余项的最佳常数}
+
+设 $a<x<b$，$f$ 在 $[a,b]$ 的邻域光滑，且在 $[a,b]$ 上各阶导数非负。给定 $N\ge0$，求对全部这样的 $f$ 都成立的最小常数 $C$，使 $0\le R_N(a,x-a)\le C f(b)$。
+
+\textbf{解}　记 $q=\frac{x-a}{b-a}$。在式（1）的第二行，分别代入 $h=x-a$、$h=b-a$。这两个积分的区间与权函数完全相同，且对 $0\le u\le1$，
+\begin{equation*}
+ f^{(N+1)}(a+u(x-a))\le f^{(N+1)}(a+u(b-a)),
+\end{equation*}
+
+因为 $f^{(N+2)}\ge0$。乘以权 $(1-u)^N$ 并积分，得 $0\le R_N(a,x-a)\le q^{N+1}R_N(a,b-a)$。又 $T_N(a,b-a)\ge0$，故 $R_N(a,b-a)\le f(b)$。取 $f(t)=\bigl(\frac{t-a}{b-a}\bigr)^{N+1}$。它在 $[a,b]$ 上各阶导数非负，$T_N=0$ 且 $f(b)=1$，在 $x$ 处恰达上界。因此最佳常数为 $q^{N+1}$。式（7）所用的逐点导数界损失了一个因子 $\frac1{1-q}$，比较两个积分余项可以消去这一损失。
+
+\clearpage
+\Needspace{7\baselineskip}\subsection{问题 3　非负系数迫使正端点成为解析障碍}
+
+设 $G(x)=\sum_{n\ge0}c_n x^n$，$c_n\ge0$，收敛半径 $0<R<\infty$。证明不存在定义在 $R$ 的某个邻域中的实解析函数 $g$，使 $g$ 在 $R$ 的左邻域与 $G$ 重合。即使 $\sum c_nR^n$ 收敛，结论仍然成立。
+
+\textbf{证明}　假设存在这样的 $g$。在靠近 $R$ 的 $0<x<R$ 上逐项求导。对每个固定 $k$，各项非负且随 $x\uparrow R$ 不减。由非负级数的单调收敛和 $g^{(k)}$ 的连续性，
+\begin{equation*}
+ \frac{g^{(k)}(R)}{k!}
+ =\sum_{n\ge k}\binom nk c_n R^{n-k}.
+\end{equation*}
+
+取充分小的 $h>0$，使 $g$ 在 $R$ 的 Taylor 级数于 $h$ 收敛到 $g(R+h)$。由于下列二重和各项非负，可以换序，得到
+\begin{equation*}
+\begin{aligned}
+g(R+h)&=\sum_{k\ge0}\sum_{n\ge k}\binom nk c_nR^{n-k}h^k\\
+ &=\sum_{n\ge0}c_n\sum_{k=0}^n\binom nk R^{n-k}h^k
+ =\sum_{n\ge0}c_n(R+h)^n.
+\end{aligned}
+\end{equation*}
+
+左侧有限，右侧却是原幂级数在半径外的和，矛盾。这也解释了实轴上函数值保持有界的情形。例如取 $c_n=\frac1{(n+1)^2}$，半径为 $1$，且在 $1$ 收敛；任何穿过 $1$ 的实解析延拓仍然不可能。
+
+\Needspace{7\baselineskip}\subsection{问题 4　没有实极点时怎样确定半径}
+
+函数 $f(x)=\frac1{1+x^2}$ 在实轴上处处有定义。只用实数运算，求它在任意 $a\in\mathbb R$ 的 Taylor 级数半径，并证明级数在收敛区间内的和确为 $f$。
+
+\textbf{解}　置 $D=1+a^2$，把形式恒等式 $(D+2ah+h^2)\sum_{n\ge0}c_nh^n=1$ 按次幂比较，得 $c_0=\frac1D$、$c_1=-\frac{2a}{D^2}$ 以及 $Dc_n+2ac_{n-1}+c_{n-2}=0$（$n\ge2$）。选 $\theta\in(0,\pi)$ 使 $\cos\theta=-\frac{a}{\sqrt D}$，于是 $\sin\theta=\frac1{\sqrt D}$。由正弦的加法公式验证初值与递推，得到
+\begin{equation*}
+ c_n=D^{-1-\frac n2}\frac{\sin((n+1)\theta)}{\sin\theta}.
+\end{equation*}
+
+正弦因子有界，而恒等式 $\sin\theta=\sin((m+1)\theta)\cos(m\theta)-\cos((m+1)\theta)\sin(m\theta)$ 说明相邻两个正弦绝对值之和至少为 $\sin\theta$。所以无穷多个 $m$ 满足 $|\sin(m\theta)|\ge\frac{\sin\theta}{2}$。取上极限可得 $\limsup|c_n|^{\frac1n}=D^{-\frac12}$，故 $R=\sqrt{1+a^2}$。在 $|h|<R$ 内已绝对收敛，可将级数与二次多项式相乘，以上递推表明乘积为 $1$。由于 $D+2ah+h^2=1+(a+h)^2>0$，级数和正是 $f(a+h)$，逐项求导又确认它的系数为中心 Taylor 系数。
+
+\clearpage
+\Needspace{7\baselineskip}\subsection{问题 5　边界处所有矩都有限，半径仍可为零}
+
+对 $s\ge0$ 定义 $F(s)=\int_0^\infty e^{-st-\sqrt t}\,dt$。证明在任意 $a>0$ 的 Taylor 级数半径恰为 $a$。证明 $F$ 在 $0$ 的所有右导数都存在且连续延至端点，但由它们组成的幂级数半径为零。
+
+\textbf{证明}　置 $v=\sqrt t$，对整数 $k\ge0$ 有 $\int_0^\infty t^k e^{-\sqrt t}\,dt=2(2k+1)!$，最后的阶乘由分部积分得到。因此逐阶对参数求导都有可积控制函数 $t^ke^{-\sqrt t}$；在 $s=0$ 取右差商时，可用 $\frac{1-e^{-ht}}h\le t$（$h>0$）控制下一阶。由控制收敛，
+\begin{equation*}
+ F^{(k)}(s)=(-1)^k\int_0^\infty t^k e^{-st-\sqrt t}\,dt,
+ \qquad F^{(k)}(0+)=2(-1)^k(2k+1)! .
+\end{equation*}
+
+在 $a>0$ 处，若 $|h|<a$，展开 $e^{-ht}$ 后，绝对值级数乘原权的积分为 $\int_0^\infty e^{-(a-|h|)t-\sqrt t}\,dt<\infty$。故可交换积分与求和，得到 $F(a+h)$ 的展开和 $R\ge a$。为证反向，取 $r>a$，在 $h=-r$ 处每一项非负。非负换序给出
+\begin{equation*}
+ \sum_{k\ge0}\frac{|F^{(k)}(a)|}{k!}r^k
+ =\int_0^\infty e^{(r-a)t-\sqrt t}\,dt=+\infty.
+\end{equation*}
+
+所以 $R=a$。在边界 $h=-a$ 该积分则有限，仍不能增大半径。在零点，Taylor 系数绝对值之比为 $\frac{(2k+3)(2k+2)}{k+1}$，趋向无穷，故端点的形式级数半径为零。这里用系数增长发现解析障碍，因为边界的函数值和所有单侧导数都是有限的。
+
+\Needspace{7\baselineskip}\subsection{问题 6　超过阶乘增长时，平坦性有多强}
+
+设 $f\in C^\infty((-\delta,\delta))$，各阶导数在 $0$ 都为零，且存在 $M,A>0$、$\sigma>1$，使 $|f^{(n)}(t)|\le M A^n(n!)^\sigma$ 对全部 $n,t$ 成立。证明对充分小的 $0<|h|$，存在 $c>0$ 使
+\begin{equation*}
+ |f(h)|\le M\exp\!\left(-c|h|^{-\frac1{\sigma-1}}\right).
+\end{equation*}
+
+用此结论证明 $h>0$ 时等于 $e^{-\frac1h}$、$h\le0$ 时等于零的函数，在零点任何邻域都不能满足 $1<\sigma<2$ 的上述导数界。
+
+\textbf{证明}　令 $\alpha=\sigma-1$。中心 Taylor 多项式全为零。对任意正整数 $m$，在式（2）中取 $N=m-1$，得到
+\begin{equation*}
+ |f(h)|\le M(A|h|)^m(m!)^\alpha
+ \le M\bigl(A|h|m^\alpha\bigr)^m .
+\end{equation*}
+
+上一式对每个 $m$ 成立，可以随 $|h|$ 选择截断阶数。置 $X=(2A|h|)^{-\frac1{\alpha}}$，$m=\lfloor X\rfloor$。当 $X\ge2$ 时，$m\ge \frac X2$ 且 $A|h|m^\alpha\le\frac12$。由此 $|f(h)|\le M2^{-m}\le M\exp(-\frac{X\log 2}{2})$，取 $c=\frac{\log 2}{2}(2A)^{-\frac1{\alpha}}$ 即得。
+
+对题设的单侧函数，每一阶右导数在 $h>0$ 处均为 $\frac1h$ 的多项式乘 $e^{-\frac1h}$；取右差商并归纳可知它在 $0$ 光滑且平坦。若有某个 $1<\sigma<2$ 的统一界，令 $p=\frac1{\sigma-1}>1$，则 $e^{-\frac1h}\le M e^{-c h^{-p}}$ 对充分小的 $h>0$ 成立。取对数并乘以 $h^p$ 得 $c\le h^p\log M+h^{p-1}$，令 $h\downarrow0$ 导出矛盾。阶乘的一次幂已由定理 1 保证解析；超过一次幂后，即使函数平坦，优化积分余项仍能给出可检验的衰减速度。
+
+\textbf{原题索引}　楼红卫《数学分析》下册，习题 9.3.B 第 3、4、7 题。站内原解见 \href{https://zj139.github.io/math-notes/problems/41a8fc025daa4bef6a32b3d1/\#问题-b232}{B232 正切函数的展开半径}、\href{https://zj139.github.io/math-notes/problems/ec0113af0ec041be81b6f081/\#问题-b233}{B233 \texorpdfstring{\(\zeta\)}{ζ} 函数的实解析性} 与 \href{https://zj139.github.io/math-notes/problems/ec0113af0ec041be81b6f081/\#问题-b236}{B236 任意 Taylor 数据的实现}。
+\end{document}
