@@ -17,14 +17,14 @@ test('v1 keeps the 31-section framework, distinguishes pending sections, and pre
   assert.deepEqual(realFunctionsV1Chapters.map(c=>c.sections.length),[5,5,3,5,4,5,4]);
   const html=renderToStaticMarkup(createElement(RealFunctionsV1Directory,{items}));
   assert.equal((html.match(/id="section-/g)||[]).length,31);
-  assert.equal((html.match(/待编写/g)||[]).length,12);
+  assert.equal((html.match(/待编写/g)||[]).length,11);
   assert.ok(html.includes(`href="${entryUrl(entry)}/"`));
   const nextEntry=items.find(e=>e.sourcePath==='notes/real-functions-v1/ch01-s2.md')!;
   assert.ok(nextEntry);
   assert.equal(nextEntry.mathFont,'cm-bea');
   assert.equal(nextEntry.attachmentPath,'notes/real-functions-v1/real-functions-v1-1-2.pdf');
   assert.ok(html.includes(`href="${entryUrl(nextEntry)}/"`));
-  assert.ok(html.includes('href="#section-5-2"'));
+  assert.ok(html.includes('href="#section-5-3"'));
   assert.ok(html.includes('href="/math/real-functions/"'));
   const thirdEntry=items.find(e=>e.sourcePath==='notes/real-functions-v1/ch01-s3.md')!;
   assert.ok(thirdEntry);
@@ -163,7 +163,19 @@ test('v1 keeps the 31-section framework, distinguishes pending sections, and pre
   assert.ok(previousHtml.includes(`href="${entryUrl(monotone)}/"`));
   const monotoneArticle=renderToStaticMarkup(createElement(Article,{entry:monotone,items}));
   assert.ok(monotoneArticle.includes(`href="${entryUrl(previous)}/"`));
-  assert.ok(monotoneArticle.includes('href="/math/real-functions-v1/#section-5-2"'));
+  const boundedVariation=items.find(e=>e.sourcePath==='notes/real-functions-v1/ch05-s2.md')!;
+  assert.ok(boundedVariation);
+  assert.equal(boundedVariation.mathFont,'cm-bea');
+  assert.equal(boundedVariation.pageStyle,'s');
+  assert.equal(boundedVariation.attachmentPath,'notes/real-functions-v1/real-functions-v1-5-2.pdf');
+  assert.ok(monotoneArticle.includes(`href="${entryUrl(boundedVariation)}/"`));
+  const bvArticle=renderToStaticMarkup(createElement(Article,{entry:boundedVariation,items}));
+  assert.ok(bvArticle.includes(`href="${entryUrl(monotone)}/"`));
+  assert.ok(bvArticle.includes('href="/math/real-functions-v1/#section-5-3"'));
+  assert.doesNotMatch(bvArticle,/katex-error/);
+  const bvIds=new Set([...bvArticle.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]));
+  for(const [,href] of bvArticle.matchAll(/href="#([^"]+)"/g))
+    assert.ok(bvIds.has(decodeURIComponent(href)),`Missing local anchor: ${href}`);
   assert.doesNotMatch(monotoneArticle,/katex-error/);
   const monotoneIds=new Set([...monotoneArticle.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]));
   for(const [,href] of monotoneArticle.matchAll(/href="#([^"]+)"/g))

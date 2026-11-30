@@ -1,0 +1,465 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,headsep=8.5mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[no-math]{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,needspace,enumitem,longtable,booktabs,array,calc}
+\titleformat{\section}{\centering\normalfont\large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.5\baselineskip}{0.8\baselineskip}
+\titlespacing*{\subsection}{0pt}{1\baselineskip}{0.5\baselineskip}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 实变函数-v1}\fancyhead[R]{\small 第五章：微分与不定积分}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\usepackage[hidelinks,unicode,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={实变函数-v1：5.2 有界变差函数},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\predisplaypenalty=10000\interdisplaylinepenalty=10000
+\raggedbottom\emergencystretch=2em
+\begin{document}
+\begin{center}
+{\Large\bfseries 5.2 有界变差函数\par}
+\vspace{7pt}{\large 实变函数-v1\par}
+\vspace{5pt}{第五章：微分与不定积分\par}
+\end{center}
+单调函数只向一个方向积累增量；一般函数则可能反复上升、下降。如果把每次增量的绝对值相加，并允许任意精细的分割，就得到全变差。它控制的是整条路径的累计运动，而非函数值的最大差距。把从左端点到当前位置已经消耗的变差记为一个新函数，便能把原函数拆成两个递增函数之差，将 §5.1 的微分理论完整接入。
+
+本节核对徐森林、薛春华《实变函数论》印刷第 271---283 页的有界变差部分，完整解答练习 3.6 第 2---4、7---9、12 题；可求长曲线另按课程目次补充。除特别声明，\(a<b\)，函数在闭区间上取有限实值，``递增''指不减，积分为 Lebesgue 积分。这里讨论保留每一点取值的经典变差，不把几乎处处相等的函数视为同一个函数。
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{7\baselineskip}\section[\S{}5.2.1 分割与全变差]{5.2.1 分割与全变差}\label{ux5206ux5272ux4e0eux5168ux53d8ux5dee}
+
+设 \(\Pi=\{a=x_0<x_1<\cdots<x_n=b\}\) 为有限分割，定义 \begin{equation*}
+v_\Pi(f)=\sum_{i=1}^n|f(x_i)-f(x_{i-1})|,\qquad
+T_a^b(f)=\sup_\Pi v_\Pi(f)\in[0,+\infty].
+\tag{5.2.1}
+\end{equation*} 约定 \(T_a^a(f)=0\)。若 \(T_a^b(f)<\infty\)，称 \(f\) 为有界变差函数，记作 \(f\in BV([a,b])\)。
+
+\textbf{分割加细的基本事实}　在相邻分点 \(u<v\) 间插入 \(c\)，三角不等式给出 \begin{equation*}
+|f(v)-f(u)|\le |f(c)-f(u)|+|f(v)-f(c)|.
+\end{equation*} 反复插点可知：若 \(\Pi'\supset\Pi\)，则 \(v_{\Pi'}(f)\ge v_\Pi(f)\)。因此计算上确界时，可以要求分割包含任意预先指定的有限点集。比较两套分割时，应先取共同加细 \(\Pi\cup\Pi'\)；不能把没有包含关系的两套分割直接比较。
+
+每个分割的增量望远镜相消，故 \begin{equation*}
+|f(b)-f(a)|\le T_a^b(f),\qquad
+|f(x)-f(a)|\le T_a^b(f).
+\tag{5.2.2}
+\end{equation*} 第二式在分割中插入 \(x\) 即得，所以 BV 函数必有界。若 \(f\) 递增，则每个 \(v_\Pi(f)=f(b)-f(a)\)；递减时等于 \(f(a)-f(b)\)。因此单调函数的全变差就是端点差的绝对值。反过来，若 \(T_a^b(f)=f(b)-f(a)\)，则 \(f\) 递增：任意 \(u<v\) 都可成为同一分割的相邻点，而总绝对增量等于总有向增量迫使每项增量非负。
+
+\Needspace{5\baselineskip}\textbf{例 5.2.1（振幅小不等于变差小）}　\(\sin(nx)\) 在 \([0,2\pi]\) 上始终有界于 \(1\)，但每个周期累计运动 \(4\)，共 \(n\) 个周期，故 \(T_0^{2\pi}(\sin(nx))=4n\)。严格计算可把所有极值点和端点插入分割；每个相邻区间上单调，再使用下一小节的可加性。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.2 区间可加性与变差函数]{5.2.2 区间可加性与变差函数}\label{ux533aux95f4ux53efux52a0ux6027ux4e0eux53d8ux5deeux51fdux6570}
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.1（全变差的区间可加性）}
+
+对任意 \(a<c<b\) 和任意实值函数 \(f\)，在扩展非负实数意义下有 \begin{equation*}
+T_a^b(f)=T_a^c(f)+T_c^b(f).
+\tag{5.2.3}
+\end{equation*}
+
+\textbf{想法}　插入中间点处理任意分割，得到上界；拼接两个接近各自上确界的分割，得到下界。这两个方向用的是不同操作。
+
+\textbf{证明}　任取 \([a,b]\) 的分割 \(\Pi\)，加细为 \(\Pi\cup\{c\}\)。把新分割在 \(c\) 处分开，得 \begin{equation*}
+v_\Pi(f)\le v_{\Pi\cup\{c\}}(f)\le T_a^c(f)+T_c^b(f).
+\end{equation*} 对 \(\Pi\) 取上确界，得到``\(\le\)''。若右端有限，给定 \(\varepsilon>0\)，在两侧分别选分割 \(\Pi_1,\Pi_2\)，使 \begin{equation*}
+v_{\Pi_1}(f)>T_a^c(f)-\frac\varepsilon2,\qquad
+v_{\Pi_2}(f)>T_c^b(f)-\frac\varepsilon2.
+\end{equation*} 拼接后 \(\Pi_1\cup\Pi_2\) 是全区间分割，故 \begin{equation*}
+T_a^b(f)\ge v_{\Pi_1}(f)+v_{\Pi_2}(f)
+T_a^c(f)+T_c^b(f)-\varepsilon.
+\end{equation*} 令 \(\varepsilon\downarrow0\) 得反向不等式。若一侧变差无穷，则在这一侧选取分割使其变差和超过任意给定 \(M\)，补入另一端点后仍不减，故全区间变差也无穷。证明没有作 \(\infty-\infty\) 运算。
+
+现在设 \(f\in BV([a,b])\)，定义\textbf{变差函数} \begin{equation*}
+V(x)=T_a^x(f),\qquad a\le x\le b.
+\end{equation*} 由 (5.2.3)，对 \(x<y\)， \begin{equation*}
+V(y)-V(x)=T_x^y(f)\ge |f(y)-f(x)|.
+\tag{5.2.4}
+\end{equation*} 所以 \(V\) 递增，\(V(a)=0\)。此式比 \(|f(x)|\le |f(a)|+V(b)\) 强得多：它让每一段的变差增量都控制同一段上原函数的增量。
+
+\textbf{构造的最小性}　若 \(A(a)=0\) 且 \(A(y)-A(x)\ge|f(y)-f(x)|\) 对所有 \(x<y\) 成立，则任意 \([x,y]\) 的分割上求和得到 \(A(y)-A(x)\ge v_\Pi(f)\)，于是 \begin{equation*}
+A(y)-A(x)\ge T_x^y(f)=V(y)-V(x).
+\end{equation*} 特别地 \(A\ge V\)，且 \(A-V\) 递增。变差函数正是能够支付每段绝对增量的最小累计函数。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.3 正负变差与最小 Jordan 分解]{5.2.3 正负变差与最小 Jordan 分解}\label{ux6b63ux8d1fux53d8ux5deeux4e0eux6700ux5c0f-jordan-ux5206ux89e3}
+
+记 \(r_+=\max\{r,0\}\)。对分割 \(\Pi\)，定义正、负变差和 \begin{equation*}
+p_\Pi(f)=\sum_i(f(x_i)-f(x_{i-1}))_+,\qquad
+n_\Pi(f)=\sum_i(f(x_{i-1})-f(x_i))_+.
+\end{equation*} 负变差取非负数，表示下降的总量。令 \(P_u^v(f)=\sup_\Pi p_\Pi(f)\)、\(N_u^v(f)=\sup_\Pi n_\Pi(f)\)，其中分割取遍 \([u,v]\)。对每个分割都有 \begin{equation*}
+p_\Pi+n_\Pi=v_\Pi,\qquad p_\Pi-n_\Pi=f(v)-f(u).
+\end{equation*} 先解这个二元一次方程，再取上确界，得到 \begin{equation*}
+\begin{aligned}
+P_u^v(f)&=\frac{T_u^v(f)+f(v)-f(u)}2,\\
+N_u^v(f)&=\frac{T_u^v(f)-f(v)+f(u)}2.
+\end{aligned}
+\tag{5.2.5}
+\end{equation*} 不能直接把两个独立上确界之和写成原和式的上确界；这里能相加，是因为两个分割和的差与分割无关。
+
+令 \(P(x)=P_a^x(f)\)、\(N(x)=N_a^x(f)\)。由 (5.2.4)---(5.2.5)， \begin{equation*}
+\begin{aligned}
+P(x)&=\frac{V(x)+f(x)-f(a)}2,&
+N(x)&=\frac{V(x)-f(x)+f(a)}2,\\
+P(y)-P(x)&=P_x^y(f)\ge0,&
+N(y)-N(x)&=N_x^y(f)\ge0.
+\end{aligned}
+\tag{5.2.6}
+\end{equation*} 因而正、负变差也具有区间可加性，且 \(V=P+N\)。
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.2（Jordan 分解及其最小性）}
+
+\(f\in BV([a,b])\) 当且仅当 \(f\) 是两个有限实值递增函数之差。其规范分解为 \begin{equation*}
+f(x)=f(a)+P(x)-N(x),\qquad P(a)=N(a)=0.
+\tag{5.2.7}
+\end{equation*} 若另有 \(f=f(a)+g-h\)，其中 \(g,h\) 递增且 \(g(a)=h(a)=0\)，则存在递增函数 \(R\)，\(R(a)=0\)，使 \begin{equation*}
+g=P+R,\qquad h=N+R.
+\tag{5.2.8}
+\end{equation*}
+
+\textbf{证明}　由 (5.2.6) 已得正向分解。反向设 \(f=u-v\)，\(u,v\) 递增。对任意分割， \begin{equation*}
+v_\Pi(f)\le\sum_i\bigl(u(x_i)-u(x_{i-1})+v(x_i)-v(x_{i-1})\bigr)
+=u(b)-u(a)+v(b)-v(a)<\infty.
+\end{equation*} 因此 \(f\in BV\)。
+
+为证明最小性，在任意 \([x,y]\) 的分割上，因 \(\Delta g,\Delta h\ge0\)，有 \((\Delta f)_+=(\Delta g-\Delta h)_+\le\Delta g\)。求和并取上确界，得到 \begin{equation*}
+g(y)-g(x)\ge P_x^y(f)=P(y)-P(x).
+\end{equation*} 同理 \(h(y)-h(x)\ge N(y)-N(x)\)。由两种分解相等，\(g-P=h-N=:R\)；上述不等式说明 \(R\) 递增，且起点为零。这就证明了 (5.2.8)。
+
+因此 \(g(x)\ge P(x)\)、\(h(x)\ge N(x)\)，并且 \begin{equation*}
+g(b)+h(b)=V(b)+2R(b)\ge V(b).
+\tag{5.2.9}
+\end{equation*} 等号成立当且仅当 \(R\equiv0\)，因为 \(0=R(a)\le R(x)\le R(b)=0\)。所以规范分解是在起点归零后，两个递增部分的总增量最小的唯一分解。任意 Jordan 分解通常不唯一：给两部分同时加上同一递增函数，差不变。
+
+\textbf{注意}　\(f=V-(V-f)\) 也是两个递增函数之差，但一般不是最小分解。正负变差记录实际的上升与下降；这一较粗分解可能在两部分中重复记录同一增量。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.4 运算与极限性质]{5.2.4 运算与极限性质}\label{ux8fd0ux7b97ux4e0eux6781ux9650ux6027ux8d28}
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.3（BV 的基本运算）}
+
+设 \(f,g\in BV([a,b])\)，\(\alpha,\beta\in\mathbb R\)。则 \begin{equation*}
+\begin{aligned}
+T_a^b(\alpha f+\beta g)&\le |\alpha|T_a^b(f)+|\beta|T_a^b(g),\\
+T_a^b(fg)&\le \|f\|_\infty T_a^b(g)+\|g\|_\infty T_a^b(f).
+\end{aligned}
+\tag{5.2.10}
+\end{equation*} 若 \(|f|\ge c>0\)，则 \(\frac{1}{f}\in BV\) 且 \(T_a^b(\frac{1}{f})\le c^{-2}T_a^b(f)\)。若 \(\phi\) 在包含 \(f([a,b])\) 的集合上满足 Lipschitz 条件，常数为 \(L\)，则 \(T_a^b(\phi\circ f)\le LT_a^b(f)\)。
+
+\textbf{证明}　线性组合的不等式逐项用三角不等式即可。乘积用恒等式 \begin{equation*}
+f(y)g(y)-f(x)g(x)=f(y)[g(y)-g(x)]+g(x)[f(y)-f(x)]
+\end{equation*} 估计每个增量，再求和取上确界。倒数用 \begin{equation*}
+\left|\frac1{f(y)}-\frac1{f(x)}\right|
+=\frac{|f(y)-f(x)|}{|f(y)f(x)|}\le c^{-2}|f(y)-f(x)|.
+\end{equation*} 复合用 \(|\phi(f(y))-\phi(f(x))|\le L|f(y)-f(x)|\)，同样求和。
+
+由此 \(|f|,f_+,f_-\in BV\)，\(\max(f,g),\min(f,g)\in BV\)。常数平移不改变变差，\(T(\alpha f)=|\alpha|T(f)\)，且 \(T(f)=0\) 当且仅当 \(f\) 为常数。结合 (5.2.2)， \begin{equation*}
+\|f\|_{BV}=|f(a)|+T_a^b(f)
+\end{equation*} 是一个范数。单独的全变差只是半范数，因为常数的变差为零。还要注意分母必须远离零：仅有 \(g(x)\ne0\) 未必保证 \(\frac{1}{g}\) 有界，例如 \(g(0)=1\)、\(g(x)=x\)（\(x>0\)）在 \([0,1]\) 上属于 BV，但 \(\frac{1}{g}\) 无界。
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.4（逐点极限的下半连续性）}
+
+若 \(f_n(x)\to f(x)\) 对每个 \(x\in[a,b]\) 成立，则 \begin{equation*}
+T_a^b(f)\le\liminf_{n\to\infty}T_a^b(f_n).
+\tag{5.2.11}
+\end{equation*}
+
+\textbf{证明}　固定一个有限分割，其上仅有有限个函数值，故 \(v_\Pi(f_n)\to v_\Pi(f)\)。由 \(v_\Pi(f_n)\le T(f_n)\)，得到 \(v_\Pi(f)\le\liminf_nT(f_n)\)。右端与 \(\Pi\) 无关，取上确界即得结论。
+
+所以``各项都是 BV''不足以保证极限是 BV，必须有变差的一致控制。甚至一致收敛也不够：令 \(f(0)=0\)、\(f(x)=x\sin(\frac{\pi}{x})\)（\(x>0\)），把 \([0,\frac{1}{n}]\) 上的 \(f\) 改为零而在 \([\frac{1}{n},1]\) 保持原值，得到连续、分段光滑的 BV 函数 \(f_n\)，且 \(\|f_n-f\|_\infty\le\frac{1}{n}\)；但后文证明 \(T_0^1(f)=\infty\)。
+
+\textbf{进一步的稳定性}　若 \(\sum_n(|u_n(a)|+T(u_n))<\infty\)，则由 \(\|u_n\|_\infty\le |u_n(a)|+T(u_n)\)，级数一致收敛于 \(u\)。对部分和用 (5.2.10)，再用 (5.2.11)，得 \(T(u)\le\sum_nT(u_n)\)。同理尾和的 BV 范数趋零。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.5 连续性与变差的跳跃]{5.2.5 连续性与变差的跳跃}\label{ux8fdeux7eedux6027ux4e0eux53d8ux5deeux7684ux8df3ux8dc3}
+
+Jordan 分解立即说明 BV 函数为 Borel 可测函数；在内点有有限左右极限，因为两个递增部分都有这些极限。其不连续点至多可数，包含于两个递增部分的不连续点集之并中。再由有界性和 §4.4 的 Lebesgue 判据，闭区间上的 BV 函数 Riemann 可积。这里不能误说``每个不连续点必是左右极限不同的跳跃''：单点尖峰也属于 BV，左右极限可能相等而点值不同。
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.5（变差函数的单侧增量）}
+
+对内点 \(x\)， \begin{equation*}
+\begin{aligned}
+V(x)-V(x-)&=|f(x)-f(x-)|,\\
+V(x+)-V(x)&=|f(x+)-f(x)|.
+\end{aligned}
+\tag{5.2.12}
+\end{equation*} 在端点保留存在的一侧。因此 \(V\) 在某点连续当且仅当 \(f\) 在该点连续；\(f\) 连续当且仅当规范分解中的 \(P,N\) 都连续。
+
+\textbf{证明}　由 (5.2.4) 令 \(y\uparrow x\)，得 \(V(x)-V(x-)\ge|f(x)-f(x-)|\)。为得反向，给定 \(\varepsilon>0\)，取 \([a,x]\) 的分割 \(a=t_0<\cdots<t_m=x\)，使 \(v_\Pi(f)>V(x)-\varepsilon\)。当 \(t_{m-1}<y<x\) 时，把最后一个分点从 \(x\) 改为 \(y\)，由三角不等式有 \begin{equation*}
+V(x)-\varepsilon<v_\Pi(f)\le V(y)+|f(x)-f(y)|.
+\end{equation*} 先令 \(y\uparrow x\)，再令 \(\varepsilon\downarrow0\)，得第一式。
+
+对右侧，令 \(W(t)=T_t^b(f)=V(b)-V(t)\)。取 \([x,b]\) 上接近 \(W(x)\) 的分割，将首点 \(x\) 改成充分靠近它的 \(y>x\)，同样得到 \begin{equation*}
+W(x)-\varepsilon\le W(y)+|f(y)-f(x)|.
+\end{equation*} 因此 \(V(y)-V(x)\le|f(y)-f(x)|+\varepsilon\)。令 \(y\downarrow x\) 并结合 (5.2.4)，得到第二式。端点论证相同。连续性结论再由 \(P,N\) 的公式 (5.2.6) 与 \(f=f(a)+P-N\) 得出。
+
+\textbf{为什么不能只靠``区间变短''}　\(T_x^{x+h}(f)\to0\) 对一般 BV 函数并不总成立；如果 \(f(x+)\ne f(x)\)，极限恰是右侧跳跃的绝对值。上面的证明先固定一个接近上确界的有限分割，再只移动一个端点，避免循环使用尚未证明的变差连续性。
+
+例如在 \([0,1]\) 上令 \(f(c)=A\)、其余点取零，\(0<c<1\)。则 \(T_0^1(f)=2|A|\)；\(V\) 在 \(c\) 的左增量和右增量各为 \(|A|\)。故 \(f=0\) 几乎处处并不意味着经典全变差为零。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.6 几乎处处可微及导数积分估计]{5.2.6 几乎处处可微及导数积分估计}\label{ux51e0ux4e4eux5904ux5904ux53efux5faeux53caux5bfcux6570ux79efux5206ux4f30ux8ba1}
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.6（BV 函数的微分性质）}
+
+每个 \(f\in BV([a,b])\) 几乎处处具有有限导数。把导数在例外零集上补为零，则 \(f'\in L^1([a,b])\)，并且对每个 \(a\le u<v\le b\)， \begin{equation*}
+\int_u^v|f'(x)|\,dx\le T_u^v(f).
+\tag{5.2.13}
+\end{equation*}
+
+\textbf{证明}　写成规范分解 \(f=f(a)+P-N\)。由 §5.1 的单调函数可微定理，删去一个共同零集后 \(P,N\) 都有有限导数，故 \(f'=P'-N'\) 存在且 \(|f'|\le P'+N'\)。导数的可测性可由可测差商的几乎处处极限得到。再用 §5.1 的子区间积分估计， \begin{equation*}
+\begin{aligned}
+\int_u^v|f'|
+&\le\int_u^vP'+\int_u^vN'\\
+&\le P(v)-P(u)+N(v)-N(u)\\
+&=V(v)-V(u)=T_u^v(f).
+\end{aligned}
+\end{equation*} 全过程只调用上一节已证明的定理。
+
+这里的不等式可能严格。Cantor 函数 \(C\) 连续递增、\(C(1)-C(0)=1\)，但 \(C'=0\) 几乎处处，因此 \(\int_0^1|C'|=0<T_0^1(C)=1\)。导数看不到的增长不仅来自不连续点，也可能集中于零测集上的连续变化。
+
+\textbf{推论（变差收敛控制导数）}　若 \(f_n,f\in BV\) 且 \(T(f_n-f)\to0\)，则 \begin{equation*}
+\|f_n'-f'\|_{L^1}\le T(f_n-f)\longrightarrow0.
+\tag{5.2.14}
+\end{equation*} 先删去 \(f\) 和可数个 \(f_n\) 的共同例外零集，再用普通差的求导与 (5.2.13) 即可。它保证导数在 \(L^1\) 中收敛，并保证有子列几乎处处收敛；不能据此声称原导数列逐点收敛。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.7 不定积分的变差与三类条件]{5.2.7 不定积分的变差与三类条件}\label{ux4e0dux5b9aux79efux5206ux7684ux53d8ux5deeux4e0eux4e09ux7c7bux6761ux4ef6}
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.7（不定积分的全变差）}
+
+若 \(g\in L^1([a,b])\)，\(F(x)=\int_a^xg(t)\,dt\)，则 \(F\) 连续且属于 BV，并有 \begin{equation*}
+T_a^b(F)=\int_a^b|g(t)|\,dt.
+\tag{5.2.15}
+\end{equation*}
+
+\textbf{证明}　对任意分割， \begin{equation*}
+v_\Pi(F)=\sum_i\left|\int_{x_{i-1}}^{x_i}g\right|
+\le\sum_i\int_{x_{i-1}}^{x_i}|g|=\int_a^b|g|,
+\end{equation*} 所以 \(T(F)\le\|g\|_1\)。连续性由 §4.2 的积分绝对连续性得到。
+
+为证明反向，使用 §4.3 的阶梯函数 \(L^1\) 逼近。给定 \(\varepsilon>0\)，取阶梯函数 \(s\)，使 \(\|g-s\|_1<\varepsilon\)，并令 \(G(x)=\int_a^xs\)。在 \(s\) 取常值的有限区间上 \(G\) 单调，把所有分界点插入，利用区间可加性得 \begin{equation*}
+T(G)=\int_a^b|s|.
+\end{equation*} 由已证明的上界，\(T(F-G)\le\|g-s\|_1\)；再由三角不等式， \begin{equation*}
+T(F)\ge T(G)-T(F-G)
+\ge\int_a^b|s|-\|g-s\|_1
+\ge\int_a^b|g|-2\varepsilon.
+\end{equation*} 令 \(\varepsilon\downarrow0\) 即得 (5.2.15)。这段证明没有调用 \(F'=g\) 几乎处处；该微分结论属于 §5.3。
+
+为准确区分条件，这里先给出绝对连续的定义：若对任意 \(\varepsilon>0\)，存在 \(\delta>0\)，使任意有限族内部互不相交的区间 \([u_i,v_i]\subset[a,b]\) 满足 \begin{equation*}
+\sum_i(v_i-u_i)<\delta
+\quad\Longrightarrow\quad
+\sum_i|f(v_i)-f(u_i)|<\varepsilon,
+\tag{5.2.16}
+\end{equation*} 则称 \(f\) 绝对连续，记作 \(f\in AC([a,b])\)。此处只使用定义，不调用后续的积分表示定理。
+
+\textbf{绝对连续推出连续和 BV。}　只取一个区间，立即得到一致连续。再在 (5.2.16) 中取 \(\varepsilon=1\)，将 \([a,b]\) 固定分成 \(m\) 段，每段长度小于相应 \(\delta\)。任意分割在加入这些固定分点后，每一小段内所有增量的绝对值之和小于 \(1\)，全区间总和小于 \(m\)，故 \(T(f)\le m\)。
+
+\textbf{不定积分绝对连续。}　对定理 5.2.7 的 \(F\)， \begin{equation*}
+\sum_i|F(v_i)-F(u_i)|\le\int_{\bigcup_i[u_i,v_i]}|g|.
+\end{equation*} 区间仅可能在端点相交，不影响积分。由 §4.2 的积分绝对连续性，右端在总长度充分小时小于 \(\varepsilon\)。
+
+\textbf{连续 BV 不必绝对连续。}　对 Cantor 函数，第 \(n\) 级保留的 \(2^n\) 个区间总长度为 \((\frac{2}{3})^n\to0\)，但每段的函数增量为 \(2^{-n}\)，增量之和恒为 \(1\)，直接违反 (5.2.16)。因此连续性也不足以补上导数积分丢失的增长。
+
+已经证明的关系是：绝对连续推出连续且 BV；BV 推出几乎处处可微且导数可积。两个逆向都不成立。下一小节给出连续、导数几乎处处为零而不属于 BV 的明确构造。不要把``\(f'\) 在几乎处处存在且可积''写成``\(f\) 可以由 \(f'\) 的积分恢复''。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.8 可求长曲线]{5.2.8 可求长曲线}\label{ux53efux6c42ux957fux66f2ux7ebf}
+
+设 \(\gamma:[a,b]\to\mathbb R^d\) 连续，\(\gamma=(\gamma_1,\ldots,\gamma_d)\)。定义参数曲线的长度 \begin{equation*}
+L(\gamma)=\sup_\Pi\sum_i\|\gamma(x_i)-\gamma(x_{i-1})\|_2.
+\tag{5.2.17}
+\end{equation*} 若有限，称曲线可求长。长度按参数行走计算；重复走过同一段仍计入长度，不只计算像集大小。
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.8（可求长的坐标判据）}
+
+连续曲线 \(\gamma\) 可求长，当且仅当所有坐标 \(\gamma_j\) 都属于 BV。并且 \begin{equation*}
+\max_jT_a^b(\gamma_j)\le L(\gamma)\le\sum_{j=1}^dT_a^b(\gamma_j).
+\tag{5.2.18}
+\end{equation*}
+
+\textbf{证明}　对每个向量增量，\(|\Delta\gamma_j|\le\|\Delta\gamma\|_2\le\sum_j|\Delta\gamma_j|\)。在同一分割上求和，再分别取上确界即得。对于连续函数 \(f\) 的图像 \(\gamma(x)=(x,f(x))\)，于是 \begin{equation*}
+\max\{b-a,T_a^b(f)\}\le L(\gamma)\le b-a+T_a^b(f),
+\end{equation*} 所以连续图像可求长当且仅当 \(f\in BV\)。
+
+长度也具有区间可加性：定理 5.2.1 的插点、拼接论证只使用三角不等式，换成欧氏范数仍逐字成立。令 \(s(t)=L(\gamma|_{[a,t]})\)，则 \begin{equation*}
+\|\gamma(v)-\gamma(u)\|_2\le s(v)-s(u)
+\le\sum_jT_u^v(\gamma_j),\qquad u<v.
+\tag{5.2.19}
+\end{equation*} 右侧是各坐标变差函数的增量；由定理 5.2.5 及各坐标连续，\(s\) 连续递增，\(s(a)=0\)、\(s(b)=L\)。
+
+\textbf{弧长参数化。}　若 \(L>0\)，对 \(r\in[0,L]\) 选取 \(t\) 使 \(s(t)=r\)，定义 \(\eta(r)=\gamma(t)\)。\(s\) 连续保证这样的 \(t\) 存在。若两个参数的 \(s\) 值相等，由 (5.2.19) 可知对应的曲线值相等，所以定义与选择无关。若 \(r_1<r_2\)，其原像参数自然按相同次序排列，故 \begin{equation*}
+\|\eta(r_2)-\eta(r_1)\|_2\le r_2-r_1,\qquad \gamma=\eta\circ s.
+\end{equation*} 于是 \(\eta\) 为 \(1\)-Lipschitz 曲线。对 \(s(u)=r_1,s(v)=r_2\)，\(\gamma|_{[u,v]}\) 的每个分割经 \(s\) 映成允许去掉重复点的分割，故其长度不超过 \(L(\eta|_{[r_1,r_2]})\)；另一方面，Lipschitz 性给出该长度不超过 \(r_2-r_1\)。结合原曲线在 \([u,v]\) 上的长度就是 \(s(v)-s(u)\)，得到 \begin{equation*}
+L(\eta|_{[r_1,r_2]})=r_2-r_1.
+\end{equation*} 若 \(L=0\)，由 (5.2.19) 知原曲线为常值。该构造允许停顿和自交，不要求 \(s\) 严格递增。
+
+\Needspace{5\baselineskip}\textbf{定理 5.2.9（细分折线逼近长度）}
+
+若 \(\gamma\) 连续且可求长，则任意分割的模 \(|\Pi|=\max_i(x_i-x_{i-1})\) 趋于零时，其折线长度趋于 \(L(\gamma)\)。标量连续 BV 函数相应满足 \(v_\Pi(f)\to T_a^b(f)\)。
+
+\textbf{证明}　给定 \(\varepsilon>0\)，固定分割 \(\Pi_0=\{t_0,\ldots,t_m\}\)，使其折线长度超过 \(L-\frac{\varepsilon}{2}\)。令 \(\omega(\delta)\) 为 \(\gamma\) 的连续模。取 \(\delta\) 小于 \(\Pi_0\) 最小相邻间距的三分之一，并使 \(2m\omega(\delta)<\frac{\varepsilon}{2}\)。
+
+对任意 \(|\Pi|<\delta\) 的分割，每个内部 \(t_j\) 可在其相邻的分点中选到一个 \(q_j\)，使 \(|q_j-t_j|<\delta\)；取 \(q_0=a,q_m=b\)。间距条件保证 \(q_j\) 严格递增。将 \(\Pi\) 中未选的点删去只会降低折线长度，而 \begin{equation*}
+\left|\|\gamma(q_j)-\gamma(q_{j-1})\|_2
+-\|\gamma(t_j)-\gamma(t_{j-1})\|_2\right|\le2\omega(\delta).
+\end{equation*} 所以 \(\Pi\) 的折线长度大于 \(L-\varepsilon\)，又不超过 \(L\)，结论成立。标量情形取 \(d=1\) 即可。
+
+\textbf{光滑曲线的积分公式。}　若 \(\gamma\in C^1([a,b];\mathbb R^d)\)，则 \begin{equation*}
+L(\gamma)=\int_a^b\|\gamma'(t)\|_2\,dt.
+\tag{5.2.20}
+\end{equation*} 证明只需初等微积分：每段 \(\Delta\gamma=\int\gamma'\)，故任意折线长度不超过右端。反向取分割及每段的任意标记 \(\xi_i\)；由 \(\gamma'\) 一致连续， \begin{equation*}
+\left\|\Delta\gamma_i-\gamma'(\xi_i)\Delta x_i\right\|_2
+\le\omega_{\gamma'}(|\Pi|)\Delta x_i.
+\end{equation*} 相加可知折线长度与 \(\sum_i\|\gamma'(\xi_i)\|_2\Delta x_i\) 之差的绝对值不超过 \((b-a)\omega_{\gamma'}(|\Pi|)\)。令模趋零，Riemann 和给出反向不等式。取 \(d=1\)，也得 \(C^1\) 函数的全变差等于 \(\int_a^b|f'|\)。特别地，\(C^1\) 图像的长度为 \(\int_a^b\sqrt{1+f'(x)^2}\,dx\)；对一般连续 BV 图像不能照搬此式。
+
+\textbf{Cantor 图像的精确长度。}　由 (5.2.18)，\(C\) 的图像长度不超过 \(2\)。把第 \(n\) 级 Cantor 集的全部保留区间端点加入分割：在保留区间上，各弦长至少为纵向增量，其和为 \(1\)；在已删间隙上 \(C\) 为常数，弦长等于横向长度，其和为 \(1-(\frac{2}{3})^n\)。于是折线长度至少为 \(2-(\frac{2}{3})^n\)，令 \(n\to\infty\) 得图像长度恰为 \(2\)。然而 \(C'=0\) 几乎处处，机械套用 \(\int_0^1\sqrt{1+C'^2}\) 只会得到 \(1\)，恰好漏掉奇异增长贡献的长度。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.9 变差计算与反例]{5.2.9 变差计算与反例}\label{ux53d8ux5deeux8ba1ux7b97ux4e0eux53cdux4f8b}
+
+\Needspace{5\baselineskip}\textbf{例 5.2.2（分段单调与正负变差）}　在 \([0,1]\) 上取 \(f(x)=x(1-x)\)。它在 \([0,\frac{1}{2}]\) 递增，在 \([\frac{1}{2},1]\) 递减，故 \begin{equation*}
+T_0^1(f)=\frac14+\frac14=\frac12,\qquad
+P_0^1(f)=N_0^1(f)=\frac14.
+\end{equation*} 更精确地，\(x\le\frac{1}{2}\) 时 \(V(x)=f(x)\)、\(P(x)=f(x)\)、\(N(x)=0\)；\(x\ge\frac{1}{2}\) 时 \(V(x)=\frac{1}{2}-f(x)\)、\(P(x)=\frac{1}{4}\)、\(N(x)=\frac{1}{4}-f(x)\)。先找单调区间，再计算端点增量，比直接对所有分割求上确界有效。
+
+\Needspace{5\baselineskip}\textbf{例 5.2.3（可数阶跃的精确变差）}　设 \(c_n\in(a,b)\) 互不相同，\(\sum_n|a_n|<\infty\)，令 \begin{equation*}
+f(x)=\sum_{n=1}^{\infty}a_n\mathbf1_{[c_n,b]}(x).
+\end{equation*} 则 \(T(f)=\sum_n|a_n|\)，\(P(b)=\sum_n(a_n)_+\)，\(N(b)=\sum_n(-a_n)_+\)。上界由定理 5.2.3 和级数稳定性得到。为证下界，令 \(f_N\) 为前 \(N\) 项，它只有有限个跳点；在每个跳点左侧插入一个足够靠近的分点，便得 \(T(f_N)=\sum_{n\le N}|a_n|\)。又 \(T(f-f_N)\le\sum_{n>N}|a_n|\)，所以 \begin{equation*}
+T(f)\ge\sum_{n\le N}|a_n|-\sum_{n>N}|a_n|.
+\end{equation*} 令 \(N\to\infty\) 即得。正负变差再由 (5.2.5) 与 \(f(b)-f(a)=\sum_na_n\) 求出。跳点即使稠密，论证仍成立。
+
+\Needspace{5\baselineskip}\textbf{例 5.2.4（连续而变差无穷）}　令 \(f(0)=0\)、\(f(x)=x\sin(\frac{\pi}{x})\)，\(0<x\le1\)。连续性由 \(|f(x)|\le x\) 得到。取 \begin{equation*}
+x_n=\frac2{2n+1},\qquad f(x_n)=(-1)^nx_n.
+\end{equation*} 把 \(x_N<\cdots<x_1\) 连同端点加入分割，则相邻绝对增量之和包含 \begin{equation*}
+\sum_{n=1}^{N-1}|f(x_n)-f(x_{n+1})|
+=\sum_{n=1}^{N-1}(x_n+x_{n+1})\longrightarrow\infty.
+\end{equation*} 因此 \(f\notin BV\)，其连续图像不可求长。振幅趋于零保障了连续性，却未使全部振幅可求和。
+
+\Needspace{5\baselineskip}\textbf{例 5.2.5（连续、导数可积，仍非 BV）}　令 \(C\) 为 \([0,1]\) 上的 Cantor 函数，定义连续的``Cantor 帐篷'' \begin{equation*}
+H(t)=\begin{cases}C(2t),&0\le t\le\frac{1}{2},\\ C(2-2t),&\frac{1}{2}\le t\le1.\end{cases}
+\end{equation*} 它从 \(0\) 升至 \(1\) 再降至 \(0\)，\(T_0^1(H)=2\)，且 \(H'=0\) 几乎处处。在 \(I_n=[2^{-n},2^{-(n-1)}]\) 上令 \begin{equation*}
+f(x)=\frac1nH\left(\frac{x-2^{-n}}{2^{-n}}\right),\qquad f(0)=0.
+\end{equation*} 相邻区间端值都是零，且 \(\sup_{I_n}|f|=\frac{1}{n}\to0\)，故 \(f\) 在 \([0,1]\) 连续。每段中除去一个缩放后的零测集，导数均为零；再除去可数个边界点，得到 \(f'=0\) 几乎处处，因而补零后的导数属于 \(L^1\)。但任取前 \(N\) 个帐篷的端点和峰点，分割变差至少为 \(2\sum_{n=1}^N\frac{1}{n}\)，故 \(T(f)=\infty\)。
+
+这个反例同时表明：连续性、几乎处处可微性、导数可积性三者合在一起，仍不足以推出 BV 或绝对连续。问题不在积分计算，而在导数没有记录奇异变化。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.10 教材剩余习题]{5.2.10 教材剩余习题}\label{ux6559ux6750ux5269ux4f59ux4e60ux9898}
+
+以下题号均对应教材练习 3.6，印刷第 282---283 页。题意按原文重述；第 1、5、6、10、11 题已在 §5.1 作答，本节补齐余下七题。
+
+\Needspace{12\baselineskip}\subsection{问题 3.6.2}\label{ux95eeux9898-3.6.2}
+
+设 \(f\in BV([0,a])\)，\(a>0\)，定义 \begin{equation*}
+F(x)=\begin{cases}\displaystyle\frac1x\int_0^xf(t)\,dt,&0<x\le a,\\ f(0+),&x=0.\end{cases}
+\end{equation*} 证明 \(F\in BV([0,a])\)。
+
+\textbf{解}　先把 \(f(0)\) 改为 \(f(0+)\)，记所得函数为 \(\widetilde f\)。它仍属于 BV：对任何以 \(0\) 为首点的分割，将首点改为 \(t\downarrow0\)，相应变差和趋于 \(v_\Pi(\widetilde f)\)，而每个和都不超过 \(T_0^a(f)\)。故 \(T(\widetilde f)\le T(f)\)。同时积分不受单点修改影响。
+
+对 \(x>0\) 作线性换元，\(F(x)=\int_0^1\widetilde f(xs)\,ds\)；\(x=0\) 时此式也成立。任取分割 \(0=x_0<\cdots<x_m=a\)，由有限和与积分交换及三角不等式， \begin{equation*}
+\begin{aligned}
+\sum_{i=1}^m|F(x_i)-F(x_{i-1})|
+&\le\int_0^1\sum_{i=1}^m|\widetilde f(sx_i)-\widetilde f(sx_{i-1})|\,ds\\
+&\le\int_0^1T_0^a(\widetilde f)\,ds
+\le T_0^a(f).
+\end{aligned}
+\end{equation*} 当 \(s>0\) 时内层分点严格递增，可补入右端点 \(a\)；\(s=0\) 时所有增量为零。对分割取上确界，得 \(T(F)\le T(f)\)，比题目结论更强。原点取右极限，使平均函数的端点取值与邻近极限相容。
+
+\Needspace{12\baselineskip}\subsection{问题 3.6.3}\label{ux95eeux9898-3.6.3}
+
+设 \(f_k\in BV([a,b])\)，\(T_a^b(f_k)\le M\)，且 \(f_k(x)\to f(x)\) 对每点成立。证明 \(f\in BV([a,b])\) 且 \(T_a^b(f)\le M\)。
+
+\textbf{解}　固定有限分割，有限项取极限得到 \begin{equation*}
+v_\Pi(f)=\lim_{k\to\infty}v_\Pi(f_k)\le M.
+\end{equation*} 再对所有分割取上确界即可。这正是定理 5.2.4 的一致上界形式；不需要 \(f_k\) 一致收敛，也不需要先交换上确界与极限。
+
+\Needspace{12\baselineskip}\subsection{问题 3.6.4}\label{ux95eeux9898-3.6.4}
+
+设 \(f,f_n\in BV([a,b])\)，且 \(T_a^b(f-f_n)\to0\)。证明存在子列 \(f_{n_k}\)，使 \(f_{n_k}'\to f'\) 几乎处处。
+
+\textbf{解}　由 (5.2.14) 选取递增指标 \(n_k\)，使 \begin{equation*}
+\int_a^b|f_{n_k}'-f'|\le T(f_{n_k}-f)<2^{-k}.
+\end{equation*} 各导数在共同例外零集上补零。由非负级数逐项积分， \begin{equation*}
+\int_a^b\sum_{k=1}^{\infty}|f_{n_k}'-f'|
+=\sum_{k=1}^{\infty}\int_a^b|f_{n_k}'-f'|<\infty.
+\end{equation*} 所以该数项级数几乎处处收敛，其通项趋于零，即得所需子列。此处变差不控制常数项，但常数求导为零，所以不影响结论。
+
+\Needspace{12\baselineskip}\subsection{问题 3.6.7}\label{ux95eeux9898-3.6.7}
+
+设 \(f\in BV([a,b])\)，且在 \(x_0\in[a,b]\) 连续。证明 \(V(x)=T_a^x(f)\) 在 \(x_0\) 连续，并推出连续 BV 函数是两个连续递增函数之差。
+
+\textbf{解}　若 \(x_0\) 为内点，(5.2.12) 给出 \begin{equation*}
+V(x_0)-V(x_0-)=|f(x_0)-f(x_0-)|=0,\qquad
+V(x_0+)-V(x_0)=|f(x_0+)-f(x_0)|=0.
+\end{equation*} 端点只取存在的一侧，结论相同。若 \(f\) 处处连续，则 \(V\) 处处连续；由 (5.2.6)，\(P,N\) 连续递增，而 \(f=(f(a)+P)-N\)。构造思想是让变差函数吸收全部振荡，再平均分配为两个只增不减的部分。
+
+\Needspace{12\baselineskip}\subsection{问题 3.6.8}\label{ux95eeux9898-3.6.8}
+
+设 \(a<c<b\)、\(f\in BV([a,b])\)。证明正变差与负变差分别具有区间可加性。
+
+\textbf{解}　将 (5.2.3) 和端点增量的可加性代入 (5.2.5)，有 \begin{equation*}
+\begin{aligned}
+P_a^b(f)
+&=\frac{T_a^c(f)+T_c^b(f)+f(c)-f(a)+f(b)-f(c)}2\\
+&=P_a^c(f)+P_c^b(f).
+\end{aligned}
+\end{equation*} 把两处端点增量改为负号，同理得到 \(N_a^b(f)=N_a^c(f)+N_c^b(f)\)。该证明避免再对正、负增量分别重做一次拼接论证。
+
+\Needspace{12\baselineskip}\subsection{问题 3.6.9}\label{ux95eeux9898-3.6.9}
+
+设 \(f\in BV([a,b])\) 且连续。证明对每个 \(\varepsilon>0\)，存在 \(\delta>0\)，使所有 \(|\Pi|<\delta\) 的分割均满足 \(v_\Pi(f)>T_a^b(f)-\varepsilon\)；因而 \(v_\Pi(f)\to T_a^b(f)\)。
+
+\textbf{解}　这是定理 5.2.9 的标量形式：先固定接近上确界的分割，再用连续模把其分点移动到任意细分割上，损失不超过有限分点数乘连续模。由 \(v_\Pi(f)\le T(f)\)，上下夹逼得到极限。
+
+连续性不可删。取 \(f(c)=1\)、其余点为零，\(c\in(a,b)\)，则 \(T(f)=2\)；但可以选择模趋零且始终避开 \(c\) 的分割，所有分点值均为零，故 \(v_\Pi(f)=0\)。因此``存在逐渐加细的好分割''与``每一套足够细的分割都好''是不同结论。
+
+\Needspace{12\baselineskip}\subsection{问题 3.6.12}\label{ux95eeux9898-3.6.12}
+
+若存在 \(M>0\)，使 \(|f(y)-f(x)|\le M|y-x|^\alpha\) 对所有 \(x,y\in[a,b]\) 成立，称 \(f\) 满足 \(\alpha\) 阶 Hölder 条件。完成以下四问。
+
+\textbf{（1）\(\alpha>1\) 时，证明 \(f\) 为常数。}
+
+\textbf{解}　固定 \(x<y\)，等分成 \(n\) 段，相加得 \begin{equation*}
+|f(y)-f(x)|\le nM\left(\frac{y-x}{n}\right)^\alpha
+=M(y-x)^\alpha n^{1-\alpha}\longrightarrow0.
+\end{equation*} 故任意两点函数值相等。
+
+\textbf{（2）构造不满足任何正阶 Hölder 条件的 BV 函数。}
+
+\textbf{解}　在 \([0,1]\) 上令 \(f(0)=0\)，\(f(x)=\frac{1}{\log(\frac{e}{x})}\)（\(x>0\)）。它连续递增，\(f(1)=1\)，故 \(T(f)=1\)。然而任给 \(\alpha>0\)，取 \(x=e^{-t}\)，则 \begin{equation*}
+\frac{|f(x)-f(0)|}{x^\alpha}=\frac{e^{\alpha t}}{1+t}\longrightarrow\infty.
+\end{equation*} 所以不存在相应 Hölder 常数。此例甚至连续，不依赖跳跃来破坏 Hölder 条件。
+
+\textbf{（3）给定 \(0<\alpha<1\)，构造满足 \(\alpha\) 阶 Hölder 条件而非 BV 的函数。}
+
+\textbf{想法}　让第 \(n\) 个三角帐篷的底长为 \(\ell_n\)，高度为 \(\ell_n^\alpha\)。底长应可求和，保证能放进有限区间；高度应不可求和，保证变差无穷。
+
+\textbf{解}　选 \(1<p\le\frac{1}{\alpha}\)，令 \begin{equation*}
+\ell_n=\frac{n^{-p}}{\sum_{k\ge1}k^{-p}},\qquad
+x_n=\sum_{k\ge n}\ell_k.
+\end{equation*} 则 \(x_1=1\)、\(x_n\downarrow0\)，区间 \(I_n=[x_{n+1},x_n]\) 长为 \(\ell_n\)。在每个 \(I_n\) 上作端点为零、中点高度为 \(\ell_n^\alpha\) 的线性三角帐篷，拼成 \(f\)，并取 \(f(0)=0\)。由于 \(\ell_n^\alpha\to0\)，函数连续。
+
+若 \(x,y\) 在同一帐篷内，\(h=|x-y|\le\ell_n\)，其斜率绝对值不超过 \(2\ell_n^{\alpha-1}\)，故 \begin{equation*}
+|f(x)-f(y)|\le2\ell_n^{\alpha-1}h\le2h^\alpha.
+\end{equation*} 若两点分属不同帐篷，设它们各自到朝向另一点的那个端点的距离为 \(d_x,d_y\)，则 \(d_x,d_y\le|x-y|\)。同一帐篷的估计给出 \(0\le f(x)\le2d_x^\alpha\)、\(0\le f(y)\le2d_y^\alpha\)。利用非负性， \begin{equation*}
+|f(x)-f(y)|\le\max\{f(x),f(y)\}\le2|x-y|^\alpha.
+\end{equation*} 其中一点为零点时，使用另一点所在区间靠近零的一端，论证相同。因此 \(f\) 满足 \(\alpha\) 阶 Hölder 条件。但取前 \(N\) 个帐篷的端点和峰点，得到 \begin{equation*}
+T_0^1(f)\ge2\sum_{n=1}^N\ell_n^\alpha\longrightarrow\infty,
+\end{equation*} 因为 \(p\alpha\le1\)。故 \(f\notin BV\)。
+
+\textbf{（4）构造绝对连续、但不满足任何 \(\alpha>\frac{1}{3}\) 阶 Hölder 条件的函数。}
+
+\textbf{解}　取 \(f(x)=x^{\frac{1}{3}}\)，\(0\le x\le1\)。由于 \begin{equation*}
+f(x)=\int_0^x\frac1{3t^{\frac{2}{3}}}\,dt,\qquad
+\int_0^1\frac1{3t^{\frac{2}{3}}}\,dt=1,
+\end{equation*} 由本节直接从定义证明的不定积分绝对连续性，\(f\in AC([0,1])\)。这些积分由初等反常积分及 §4.4 的两种积分关系计算，不需要不定积分微分定理。任给 \(\alpha>\frac{1}{3}\)， \begin{equation*}
+\frac{|f(x)-f(0)|}{x^\alpha}=x^{\frac{1}{3}-\alpha}\longrightarrow\infty\quad(x\downarrow0),
+\end{equation*} 故不满足该阶 Hölder 条件。它确实满足 \(\frac{1}{3}\) 阶条件：若 \(u\ge v\ge0\)，\((u-v)^3\le u^3-v^3\)，取 \(u=x^{\frac{1}{3}},v=y^{\frac{1}{3}}\) 即得。于是阈值 \(\frac{1}{3}\) 是准确的。一般非退化闭区间上的例子由线性换元得到。
+
+\Needspace{7\baselineskip}\section[\S{}5.2.11 方法回顾与后续衔接]{5.2.11 方法回顾与后续衔接}\label{ux65b9ux6cd5ux56deux987eux4e0eux540eux7eedux8854ux63a5}
+
+本节的核心构造是 \(V(x)=T_a^x(f)\)。先用``插点给上界、拼接给下界''证明区间可加性，才能得到 \(V(y)-V(x)\ge|f(y)-f(x)|\)；再把有向增量与无向变差相加减，得到正负变差和最小 Jordan 分解。微分结论由单调函数理论传递，连续性则通过接近上确界的有限分割和端点移动来证明。
+
+计算变差时，优先找单调段、跳跃或独立帐篷。证明变差无穷只需构造一列分割，使其变差和发散；证明变差有界则必须控制所有分割。处理极限时先固定有限分割，再取函数列极限，最后取上确界。控制了总变差，也就控制了导数的 \(L^1\) 大小，但导数可能漏掉跳跃和连续的奇异增长。
+
+至此教材练习 3.6 的十二题已分别在 §5.1、§5.2 完成。下一节 §5.3 建立不定积分的微分与 Lebesgue 点理论；§5.4 再完整刻画绝对连续性、Newton--Leibniz 公式及 BV 函数的进一步分解。本节没有把这些后续结论作为已知使用。
+
+\end{document}
