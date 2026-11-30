@@ -1,0 +1,566 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,headsep=8.5mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[no-math]{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,needspace,enumitem,longtable,booktabs,array,calc}
+\titleformat{\section}{\centering\normalfont\large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.5\baselineskip}{0.8\baselineskip}
+\titlespacing*{\subsection}{0pt}{1\baselineskip}{0.5\baselineskip}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 实变函数-v1}\fancyhead[R]{\small 第五章：微分与不定积分}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\usepackage[hidelinks,unicode,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={实变函数-v1：5.4 绝对连续函数},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\predisplaypenalty=10000\interdisplaylinepenalty=10000
+\raggedbottom\emergencystretch=2em
+\begin{document}
+\begin{center}
+{\Large\bfseries 5.4 绝对连续函数\par}
+\vspace{7pt}{\large 实变函数-v1\par}
+\vspace{5pt}{第五章：微分与不定积分\par}
+\end{center}
+§5.3证明了可积函数的不定积分几乎处处可微。本节解决反方向：哪些函数能够由导数的积分完全恢复？答案是绝对连续函数。导数只记录单位长度上的变化；跳跃与集中在零测集上的连续变化，都可能逃过几乎处处的导数。绝对连续性恰好排除这两种遗漏。
+
+以下函数均取有限实值，区间为 \([a,b]\)，\(a<b\)；未特别说明的积分均为 Lebesgue 积分。记 \(AC[a,b]\) 为绝对连续函数类，\(BV[a,b]\) 为有界变差函数类，\(V_f(x)=\operatorname{Var}_a^x f\)。全文按徐森林、薛春华《实变函数论》印刷第312---343页核对，课程节号与教材节号不同。本节补齐练习3.8第1---9、11---15、17---18题；第10、16、19题已在§5.3详解。对第7、9、13、18题涉及的代表元、唯一性、连续性及端点条件，明确列出必要的澄清。
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{7\baselineskip}\section[\S{}5.4.1 定义与基本性质]{5.4.1 定义与基本性质}\label{ux5b9aux4e49ux4e0eux57faux672cux6027ux8d28}
+
+\Needspace{5\baselineskip}\textbf{定义 5.4.1（绝对连续）}
+
+若对任意 \(\varepsilon>0\)，存在 \(\delta>0\)，使任意有限族内部互不相交的区间 \([u_k,v_k]\subset[a,b]\) 满足 \begin{equation*}
+\sum_{k=1}^n(v_k-u_k)<\delta
+\quad\Longrightarrow\quad
+\sum_{k=1}^n|F(v_k)-F(u_k)|<\varepsilon,
+\tag{5.4.1}
+\end{equation*} 则称 \(F\) 在 \([a,b]\) 上绝对连续。允许不同区间共用端点。
+
+这里控制的是任意多个区间上增量绝对值的总和。只取一个区间，只能得到一致连续性，不能反推(5.4.1)。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.1（基本性质）}
+
+\(AC[a,b]\subset C[a,b]\cap BV[a,b]\)。Lipschitz函数绝对连续；\(AC[a,b]\) 对线性组合与乘法封闭。若 \(F\in AC[a,b]\) 且 \(|F|\ge c>0\)，则 \(1/F\in AC[a,b]\)。
+
+\textbf{证明}　令 \(n=1\) 即得一致连续性。为证有界变差，对 \(\varepsilon=1\) 取相应的 \(\delta\)，把 \([a,b]\) 固定分成 \(q\) 个长度小于 \(\delta\) 的闭区间。任意分割加入这些固定分点后，每个小区间内的增量绝对值之和小于1，故总变差不超过 \(q\)。
+
+若 \(F\) 的 Lipschitz 常数为 \(L\)，则增量总和至多为 \(L\sum_k(v_k-u_k)\)。线性组合由三角不等式得到；由于绝对连续函数有界， \begin{equation*}
+|F(v)G(v)-F(u)G(u)|
+\le \|F\|_\infty|G(v)-G(u)|
++\|G\|_\infty|F(v)-F(u)|.
+\end{equation*} 对区间求和即得乘法封闭性。倒数由 \begin{equation*}
+\left|\frac1{F(v)}-\frac1{F(u)}\right|
+\le c^{-2}|F(v)-F(u)|
+\end{equation*} 得到。各处均可把目标误差分给有限个增量总和，选取相应 \(\delta\) 的最小值。
+
+\textbf{积分的基本例子}　若 \(g\in L^1[a,b]\)，令 \begin{equation*}
+G(x)=G(a)+\int_a^x g(t)\,dt.
+\tag{5.4.2}
+\end{equation*} 对不交区间族， \begin{equation*}
+\sum_k|G(v_k)-G(u_k)|
+\le\int_{\bigcup_k(u_k,v_k)}|g(t)|\,dt.
+\end{equation*} 由积分对集合的绝对连续性，\(G\in AC[a,b]\)。这里尚未使用求导。
+
+\textbf{复合的两个充分条件}　若外函数 \(H\) 在 \(F([a,b])\) 上 Lipschitz，则 \(H\circ F\in AC[a,b]\)。若内函数 \(F\) 单调且绝对连续，外函数 \(H\) 在其值域上绝对连续，结论也成立。后一情形先用 \(H\) 的定义选取像区间总长度的上限，再用 \(F\) 的定义控制这项总长度；单调性保证像区间的内部互不相交。一般的两个绝对连续函数复合不必绝对连续，§5.4.10给出反例。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.2 零导数与常函数]{5.4.2 零导数与常函数}\label{ux96f6ux5bfcux6570ux4e0eux5e38ux51fdux6570}
+
+核心障碍是：\(F'=0\) 几乎处处不能单独推出 \(F\) 为常数。需要把导数的局部估计与绝对连续性的整体控制接起来。
+
+\Needspace{5\baselineskip}\textbf{引理 5.4.1（有限标记分割）}　对每个 \(t\in[a,b]\) 指定一个正数 \(r(t)\)。存在有限分割 \(a=x_0<\cdots<x_n=b\)，以及标记 \(t_i\in[x_{i-1},x_i]\)，使 \begin{equation*}
+[x_{i-1},x_i]\subset(t_i-r(t_i),t_i+r(t_i)).
+\end{equation*}
+
+\textbf{证明}　若整个区间不存在这种分割，就把它二等分；至少一个半区间仍不存在所需分割。不断选择，得到长度趋零的嵌套闭区间，其公共点为 \(t\)。充分靠后的闭区间包含于 \((t-r(t),t+r(t))\)，用 \(t\) 作单个标记即为合法分割，矛盾。两个相邻区间的合法分割可以拼接，故二分选择的论证成立。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.2（绝对连续函数的零导数判别）}
+
+若 \(F\in AC[a,b]\) 且 \(F'=0\) 几乎处处，则 \(F\) 是常函数。
+
+\textbf{证明}　把导数不存在或不为零的点及端点纳入零测集 \(N\)。给定 \(\varepsilon,\eta>0\)，由绝对连续性选取 \(\delta\)，再取开集 \(O\supset N\)，使 \(m(O)<\delta\)。若 \(t\in N\)，选 \(r(t)\) 使相应邻域包含于 \(O\)；若 \(t\notin N\)，由 \(F'(t)=0\) 选 \(r(t)\)，使 \begin{equation*}
+|F(y)-F(t)|\le\eta|y-t|
+\quad(0<|y-t|<r(t),\ y\in[a,b]).
+\end{equation*} 取引理给出的标记分割。标记属于 \(N\) 的那些区间总长度小于 \(\delta\)，对应的端点增量绝对值之和小于 \(\varepsilon\)；其余区间因标记位于区间内，满足 \begin{equation*}
+|F(x_i)-F(x_{i-1})|
+\le\eta\bigl(|x_i-t_i|+|t_i-x_{i-1}|\bigr)
+=\eta(x_i-x_{i-1}).
+\end{equation*} 所以 \(|F(b)-F(a)|\le\varepsilon+\eta(b-a)\)。让两参数趋零，并在任意子区间上重复此证明，即得结论。
+
+\textbf{想法}　好点的误差按长度计；坏点虽然不能求导，却能用一个总长度任意小的开集包住，再由绝对连续性统一控制。有限标记分割保证两种局部控制真正覆盖整个区间，避免把无穷覆盖直接当成有限分割。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.3 积分表示与总变差]{5.4.3 积分表示与总变差}\label{ux79efux5206ux8868ux793aux4e0eux603bux53d8ux5dee}
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.3（绝对连续性的积分刻画）}
+
+对 \(F:[a,b]\to\mathbb R\)，以下条件等价：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(F\in AC[a,b]\)；
+\item
+  存在 \(g\in L^1[a,b]\)，使每个 \(x\in[a,b]\) 满足(5.4.2)；
+\item
+  \(F\) 几乎处处可微，\(F'\in L^1[a,b]\)，且每个 \(x\in[a,b]\) 满足 \begin{equation*}
+  F(x)=F(a)+\int_a^x F'(t)\,dt.
+  \tag{5.4.3}
+  \end{equation*} 其中 \(g=F'\) 几乎处处，因此积分表示中的被积函数在几乎处处相等意义下唯一。
+\end{enumerate}
+
+\textbf{证明}　若 \(F\in AC\)，由定理5.4.1及§5.2，\(F\in BV\)，故几乎处处可微且 \(F'\in L^1\)。令 \begin{equation*}
+H(x)=F(x)-F(a)-\int_a^x F'(t)\,dt.
+\end{equation*} 由§5.3的不定积分微分定理，\(H'=0\) 几乎处处；由§5.4.1，\(H\in AC\)。定理5.4.2与 \(H(a)=0\) 给出 \(H\equiv0\)。这证明了条件1推出3。条件3推出2显然；条件2推出1已在(5.4.2)后证明。再对积分表示求导，得 \(g=F'\) 几乎处处。
+
+\textbf{Newton--Leibniz公式}　对绝对连续的 \(F\)，任意 \(a\le u<v\le b\) 都有 \begin{equation*}
+F(v)-F(u)=\int_u^v F'(t)\,dt.
+\tag{5.4.4}
+\end{equation*} 必须要求每个子区间成立。仅有 \(F(b)-F(a)=\int_a^bF'\) 这一个等式，不能推出绝对连续性。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.4（绝对连续函数的变差）}
+
+若 \(F\in AC[a,b]\)，则 \begin{equation*}
+V_F(x)=\int_a^x|F'(t)|\,dt,
+\quad
+P_F(x)=\int_a^x(F')^+(t)\,dt,
+\quad
+N_F(x)=\int_a^x(F')^-(t)\,dt,
+\tag{5.4.5}
+\end{equation*} 其中 \(P_F=(V_F+F-F(a))/2\)，\(N_F=(V_F-F+F(a))/2\)。特别地，这三个函数均绝对连续。
+
+\textbf{证明}　§5.2已经用阶梯函数逼近证明：\(g\in L^1\) 的不定积分在 \([u,v]\) 上的总变差为 \(\int_u^v|g|\)。简要回顾：上界由三角不等式得到；若阶梯函数 \(g_n\to g\) 于 \(L^1\)，其原函数 \(G_n\) 在阶梯分点组成的分割上达到总变差 \(\int|g_n|\)，而 \begin{equation*}
+\bigl|\operatorname{Var}G-\operatorname{Var}G_n\bigr|
+\le\operatorname{Var}(G-G_n)\le\|g-g_n\|_1.
+\end{equation*} 取极限得等号。令 \(g=F'\)，再代入 \(P_F,N_F\) 的定义即可。
+
+\textbf{推论}　对 \(F\in AC\)，\(F\) 不减当且仅当 \(F'\ge0\) 几乎处处；\(F\) 是 \(L\)-Lipschitz 当且仅当 \(|F'|\le L\) 几乎处处。充分性均由(5.4.4)得到，必要性由差商得到。绝对连续的前提不可省略。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.4 分部积分与级数]{5.4.4 分部积分与级数}\label{ux5206ux90e8ux79efux5206ux4e0eux7ea7ux6570}
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.5（分部积分）}
+
+若 \(F,G\in AC[a,b]\)，则 \begin{equation*}
+\int_a^b F(t)G'(t)\,dt
+=F(b)G(b)-F(a)G(a)-\int_a^b F'(t)G(t)\,dt.
+\tag{5.4.6}
+\end{equation*}
+
+\textbf{证明}　\(FG\in AC\)，并在两者均可微的点满足 \((FG)'=F'G+FG'\)。因 \(F,G\) 有界而 \(F',G'\in L^1\)，右侧两项可积。对 \(FG\) 用(5.4.4)即得结论。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.6（绝对连续函数级数）}
+
+若 \(u_k\in AC[a,b]\)，\(\sum_ku_k(c)\) 在某个 \(c\in[a,b]\) 收敛，并且 \begin{equation*}
+\sum_{k=1}^{\infty}\int_a^b|u_k'(t)|\,dt<\infty,
+\tag{5.4.7}
+\end{equation*} 则 \(\sum_ku_k\) 一致收敛于某个 \(F\in AC[a,b]\)，且 \(F'=\sum_ku_k'\) 几乎处处，导数级数也在 \(L^1\) 中收敛。
+
+\textbf{证明}　由 Tonelli 定理，\(g=\sum_ku_k'\) 几乎处处绝对收敛，且属于 \(L^1\)。对任意尾和， \begin{equation*}
+\sup_{x\in[a,b]}\left|\sum_{k=p}^q u_k(x)\right|
+\le\left|\sum_{k=p}^qu_k(c)\right|
++\sum_{k=p}^q\|u_k'\|_1.
+\end{equation*} 故原级数一致收敛。把 \(u_k(x)=u_k(c)+\int_c^xu_k'\) 求和，得 \begin{equation*}
+F(x)=\sum_ku_k(c)+\int_c^x g(t)\,dt.
+\end{equation*} 由定理5.4.3，结论成立。
+
+\textbf{积分中值公式}　若 \(F\) 连续、\(w\ge0\) 可积，则存在 \(\xi\in[a,b]\) 使 \begin{equation*}
+\int_a^bF(t)w(t)\,dt=F(\xi)\int_a^bw(t)\,dt.
+\end{equation*} 当 \(\int w=0\) 时两边为零；否则加权平均位于 \(\min F\) 与 \(\max F\) 之间，由介值定理得到 \(\xi\)。这里不需要 \(F\) 绝对连续。
+
+若 \(h\in L^1[a,b]\)、\(G\) 单调，则存在 \(\xi\in[a,b]\) 使 \begin{equation*}
+\int_a^b h(t)G(t)\,dt
+=G(a)\int_a^\xi h(t)\,dt+G(b)\int_\xi^b h(t)\,dt.
+\tag{5.4.8}
+\end{equation*} \textbf{证明}　先设 \(G\) 不减且绝对连续，令 \(H(x)=\int_a^xh\)。用分部积分和前一中值公式于 \(\int HG'\)，即可得到(5.4.8)。一般不减函数用等距节点上的分段线性插值 \(G_n\) 逼近；\(G_n\) 不减且绝对连续，端点值不变，在 \(G\) 的每个连续点收敛于 \(G\)，并一致有界。单调函数只有可数个间断点，故控制收敛定理给出积分收敛。选取相应 \(\xi_n\) 的收敛子列，并用 \(H\) 连续性取极限。递减情形对 \(-G\) 应用上述结论。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.5 零集的像与绝对连续性判别]{5.4.5 零集的像与绝对连续性判别}\label{ux96f6ux96c6ux7684ux50cfux4e0eux7eddux5bf9ux8fdeux7eedux6027ux5224ux522b}
+
+\Needspace{5\baselineskip}\textbf{定义 5.4.2（性质N）}　若每个零测集 \(E\subset[a,b]\) 的像也为零测集，即 \(m^*(F(E))=0\)，称 \(F\) 具有性质N。这里用外测度表述，避免预先假定像可测。
+
+\Needspace{5\baselineskip}\textbf{命题 5.4.1}　绝对连续函数具有性质N，并把 Lebesgue 可测集映为 Lebesgue 可测集。
+
+\textbf{证明}　设 \(m(E)=0\)。取相对开集 \(O\supset E\)，其长度小于绝对连续性对应的 \(\delta\)。开集的分支区间内部互不相交。对有限个分支，在每个分支的闭包内选取达到最大值和最小值的两点；由连续性与(5.4.1)，这些分支上振幅之和至多为 \(\varepsilon\)。取有限和的上确界，得到全部振幅之和至多为 \(\varepsilon\)。各分支的像可由相应值域闭区间覆盖，故 \(m^*(F(E))\le\varepsilon\)；端点的像只增加有限集。令 \(\varepsilon\downarrow0\)。
+
+任意可测集 \(A\subset[a,b]\) 可写为可数个紧集之并再加一个零测集。紧集的连续像紧，余下部分的像为零测集，故 \(F(A)\) 可测。
+
+\textbf{可测像的逆向判别}　对连续函数，若每个Lebesgue可测集的像均可测，则它具有性质N。否则存在零集 \(E\) 使 \(m^*(F(E))>0\)；按照可测像的假设，\(F(E)\) 可测且有正测度，因而包含一个非Lebesgue可测子集 \(B\)（由§2.5的不可测集构造）。令 \(A=E\cap F^{-1}(B)\)，则 \(A\) 是零集的子集，必可测，但 \(F(A)=B\) 不可测，矛盾。结合命题5.4.1的紧集逼近论证，连续函数具有性质N，当且仅当它把所有Lebesgue可测集映为可测集。
+
+性质N正好排除 Cantor 函数把一个零集铺满区间的现象。但仅有性质N不排除跳跃，还需连续性。
+
+\Needspace{5\baselineskip}\textbf{引理 5.4.2（Banach指示函数）}　设 \(F\) 连续，定义 \begin{equation*}
+\nu_F(y)=\#\{x\in[a,b]:F(x)=y\}\in\{0,1,2,\ldots,\infty\}.
+\end{equation*} 则 \(\nu_F\) 可测，且 \begin{equation*}
+\int_{\mathbb R}\nu_F(y)\,dy=\operatorname{Var}_a^bF,
+\tag{5.4.9}
+\end{equation*} 允许两侧同时为无穷。
+
+\textbf{证明}　把区间依次二等分，采用左闭右开的小区间，最后一个包含 \(b\)。令 \(\nu_n(y)\) 为第 \(n\) 次分割中像包含 \(y\) 的小区间数。每个像是区间，故 \(\nu_n\) 可测；细分给出 \(\nu_n\uparrow\nu_F\)。确实，任取有限多个不同原像点，充分细分后它们落在不同小区间内。
+
+记第 \(k\) 个小区间上的振幅为 \(\omega_{n,k}\)，端点增量绝对值之和为 \(v_n\)。则 \begin{equation*}
+\int\nu_n=\sum_k\omega_{n,k},
+\qquad v_n\le\sum_k\omega_{n,k}\le\operatorname{Var}_a^bF.
+\end{equation*} 最后一个上界由在各小区间内加入近似达到上、下确界的点得到。又有 \(v_n\to\operatorname{Var}F\)：对任何固定有限分割，用附近的二等分节点逼近其分点，连续性保证相应变差和收敛，而细分只增大变差和。于是对所有固定分割取上确界即得所需极限。最后用单调收敛定理证明(5.4.9)。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.7（Banach--Zarecki判别）}
+
+\(F\in AC[a,b]\) 当且仅当 \(F\) 连续、有界变差并具有性质N。
+
+\textbf{证明}　必要性已证。设三个条件均成立而 \(F\) 不绝对连续，则存在 \(\varepsilon_0>0\)，对每个 \(n\) 可取有限族不交开区间，其并记为 \(E_n\)，使 \begin{equation*}
+m(E_n)<2^{-n},\qquad
+\sum_k|F(v_{n,k})-F(u_{n,k})|\ge\varepsilon_0.
+\end{equation*} 令 \(E=\limsup_nE_n\)，则 \(m(E)=0\)，进而 \(m(F(E))=0\)。记 \(q_n(y)\) 为本次区间族中像包含 \(y\) 的开区间数。由连续性，像区间的长度等于相应振幅，所以 \begin{equation*}
+0\le q_n(y)\le\nu_F(y),\qquad
+\int q_n\ge\varepsilon_0.
+\end{equation*} 若 \(y\notin F(E)\) 且 \(\nu_F(y)<\infty\)，\(q_n(y)>0\) 不可能出现无穷多次：否则有限多个原像中至少一个属于无穷多个 \(E_n\)，因而属于 \(E\)。因此 \(q_n\to0\) 几乎处处。由(5.4.9)，\(\nu_F\in L^1\)，控制收敛定理给出 \(\int q_n\to0\)，矛盾。
+
+\textbf{复合的判别}　若 \(F,G\) 均绝对连续且复合有定义，则 \begin{equation*}
+F\circ G\in AC\quad\Longleftrightarrow\quad F\circ G\in BV.
+\tag{5.4.10}
+\end{equation*} 因为复合连续，两次使用性质N可知复合也具有性质N，再用定理5.4.7。这一结论明确指出：复合失败时，障碍在总变差可能无穷。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.6 处处可微时的积分恢复]{5.4.6 处处可微时的积分恢复}\label{ux5904ux5904ux53efux5faeux65f6ux7684ux79efux5206ux6062ux590d}
+
+\Needspace{5\baselineskip}\textbf{引理 5.4.3（导数控制像的测度）}　设 \(F\) 连续，在可测集 \(E\) 的每一点有有限导数，则 \begin{equation*}
+m^*(F(E))\le\int_E|F'(x)|\,dx.
+\tag{5.4.11}
+\end{equation*}
+
+\textbf{证明}　先设 \(|F'|\le M\) 于 \(E\)。固定 \(\eta>0\)，把 \(E\) 分为可数个互不相交的可测片 \(A_j\)，使 \(F\) 在每片上均为 \((M+\eta)\)-Lipschitz：具体地，令 \(E_n\) 由那些在距离小于 \(1/n\) 时满足 \begin{equation*}
+|F(y)-F(x)|\le(M+\eta)|y-x|
+\end{equation*} 的 \(x\in E\) 组成。由连续性，只需检查有理数 \(y\)，故 \(E_n\) 可测；\(E_n\uparrow E\)。把 \(E_n\setminus E_{n-1}\) 再用长度小于 \(1/n\) 的半开区间切分，即得所需可测片。
+
+任意子集上的 \(L\)-Lipschitz映射都满足 \(m^*(F(A))\le Lm^*(A)\)：用总长度逼近外测度的区间族覆盖 \(A\)，每个交集的像直径至多为该区间长度的 \(L\) 倍，再取下确界。于是 \begin{equation*}
+m^*(F(E))\le\sum_jm^*(F(A_j))
+\le(M+\eta)\sum_jm(A_j)=(M+\eta)m(E).
+\end{equation*} 令 \(\eta\downarrow0\) 得到有界导数情形。
+
+一般情形，按 \((k-1)\eta\le|F'|<k\eta\) 切分 \(E\)；导数在可微集上可测。对每片应用刚证结论后求和，得到 \begin{equation*}
+m^*(F(E))\le\int_E|F'|+\eta m(E).
+\end{equation*} 令 \(\eta\downarrow0\) 即得(5.4.11)。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.8（处处可微的Newton--Leibniz公式）}
+
+若 \(F\in C[a,b]\)，在 \((a,b)\) 每一点有有限导数，且 \(F'\in L^1[a,b]\)，则 \(F\in AC[a,b]\)，从而(5.4.3)成立。端点不要求导数存在。
+
+\textbf{证明}　对任何 \(a\le u<v\le b\)，连续性和介值性给出 \begin{equation*}
+|F(v)-F(u)|\le m(F([u,v]))
+\le\int_u^v|F'(t)|\,dt.
+\end{equation*} 第二个不等式先对 \((u,v)\) 用(5.4.11)，再加入端点的两个像。对不交区间族求和，由积分的绝对连续性得到 \(F\in AC\)，再用定理5.4.3。
+
+\textbf{边界}　``每一点有有限导数''不能改成``几乎处处有有限导数''：Cantor函数连续，导数几乎处处为零，却不绝对连续。另一方面，处处可微本身也不保证导数绝对可积；例如§5.4.10中的振荡函数。
+
+引理还给出：处处可微函数把零测集映成零测集；如果连续的BV函数在每个内点可微，则其导数由BV性质属于 \(L^1\)，故该函数绝对连续。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.7 链式法则与换元公式]{5.4.7 链式法则与换元公式}\label{ux94feux5f0fux6cd5ux5219ux4e0eux6362ux5143ux516cux5f0f}
+
+首先处理一个常被忽略的问题：\(F'\) 的例外零集取内函数的原像后，未必仍是零集。
+
+\Needspace{5\baselineskip}\textbf{引理 5.4.4（零测像上的导数）}　若 \(h\) 在集合 \(E\) 上可微，且 \(m^*(h(E))=0\)，则 \(h'=0\) 在 \(E\) 上几乎处处成立。
+
+\textbf{证明}　把 \(\{x\in E:|h'(x)|>0\}\) 分为可数片，使每片内的点满足：当 \(|y-x|<1/n\) 时， \begin{equation*}
+|h(y)-h(x)|\ge n^{-1}|y-x|.
+\end{equation*} 再按长度小于 \(1/n\) 的区间切分。每片上 \(h\) 单射，逆映射为 \(n\)-Lipschitz。其定义域包含于零集 \(h(E)\)，故由 Lipschitz映射的外测度估计，每片也为零测集。可数并仍为零集。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.9（几乎处处的链式法则）}
+
+设 \(F\in AC[c,d]\)，\(g:[a,b]\to[c,d]\) 连续；\(g\) 与 \(H=F\circ g\) 均几乎处处可微。把 \(F'\) 在例外零集上补成任意有限的Borel代表 \(f\)，则 \begin{equation*}
+H'(t)=f(g(t))g'(t)\quad\text{几乎处处}.
+\tag{5.4.12}
+\end{equation*}
+
+\textbf{证明}　取零测Borel集 \(Z\)，包含 \(F\) 不可微及 \(F'\ne f\) 的点。在 \(g(t)\notin Z\) 且 \(g\) 可微的点，用通常的链式法则。令 \(A=g^{-1}(Z)\)，则 \(g(A)\subset Z\)；由引理5.4.4，在 \(A\) 上 \(g'=0\) 几乎处处。又因 \(F\) 具有性质N，\(H(A)\subset F(Z)\) 为零集，故同一引理给出 \(H'=0\) 在 \(A\) 上几乎处处成立。因此(5.4.12)在 \(A\) 上也成立。补值的不同只发生在类似的原像上，此时 \(g'=0\) 几乎处处，所以加权乘积不受影响。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.10（换元的准确条件）}
+
+设 \(f\in L^1[c,d]\)，取有限Borel代表，\(F(x)=\int_c^xf\)；设 \(g:[a,b]\to[c,d]\) 连续且几乎处处可微。则 \(F\circ g\in AC[a,b]\) 等价于：\(f(g)g'\in L^1[a,b]\)，并且对每个 \(a\le\alpha<\beta\le b\) 都有 \begin{equation*}
+\int_{g(\alpha)}^{g(\beta)}f(x)\,dx
+=\int_\alpha^\beta f(g(t))g'(t)\,dt.
+\tag{5.4.13}
+\end{equation*}
+
+\textbf{证明}　若复合绝对连续，用定理5.4.9求其导数，再用Newton--Leibniz公式。反之，令 \(\alpha=a\)，(5.4.13)直接把 \(F\circ g\) 写成可积函数的不定积分。
+
+\textbf{三个实用的充分条件}　当 \(g\in AC[a,b]\) 时，以下任一条件均保证(5.4.13)：\(g\) 单调；\(f\) 本质有界；或者 \(f(g)g'\in L^1[a,b]\)。
+
+\textbf{证明}　单调情形用§5.4.1的复合性质，得到 \(F\circ g\in AC\)。本质有界情形可把 \(f\) 的代表选为处处有界，此时 \(F\) 是 Lipschitz函数，仍可用复合性质。最后一种情形令 \(f_n=\max(-n,\min(n,f))\)。前一种情形已给出 \(f_n\) 的换元公式；在左边用 \(|f_n|\le|f|\)，在右边用 \(|f_n(g)g'|\le|f(g)g'|\)，分别应用控制收敛定理，得到(5.4.13)。
+
+单调递减时保留定向积分，不能擅自把 \(g'\) 换成 \(|g'|\)。若内函数不单调，两边仍按有向增量计算；右侧出现的往返经过会相互抵消。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.8 Cantor函数与奇异变化]{5.4.8 Cantor函数与奇异变化}\label{cantorux51fdux6570ux4e0eux5947ux5f02ux53d8ux5316}
+
+在三分Cantor集 \(C\subset[0,1]\) 上，把只用数字0、2的三进制展开变为对应的二进制展开，得到 \begin{equation*}
+x=\sum_{k=1}^\infty\frac{2\varepsilon_k}{3^k}
+\quad\longmapsto\quad
+K(x)=\sum_{k=1}^\infty\frac{\varepsilon_k}{2^k},
+\qquad \varepsilon_k\in\{0,1\}.
+\end{equation*} 在每个删去的开区间上用两端共同值作常值延拓。端点的展开约定给出相同的连接值，因此定义相容。等价地，用第 \(n\) 次构造中在保留区间上作线性连接、在删去区间上保持常值的 \(K_n\) 逼近。它们连续不减，且 \(\|K-K_n\|_\infty\le2^{-n}\)，故 \(K\) 连续不减，\(K(0)=0\)，\(K(1)=1\)。
+
+由于 \(m(C)=0\)，而 \(K\) 在 \([0,1]\setminus C\) 的每个分支上局部常值， \begin{equation*}
+K'=0\quad\text{几乎处处},\qquad
+\operatorname{Var}_0^1K=1,\qquad
+\int_0^1K'=0.
+\tag{5.4.14}
+\end{equation*} 因此 \(K\notin AC[0,1]\)。也可以直接用定义检验：第 \(n\) 次保留的 \(2^n\) 个区间总长为 \((2/3)^n\)，但对应增量之和恒等于1。并且 \(K(C)=[0,1]\)，故它不具有性质N。
+
+\textbf{术语约定}　本节将``连续奇异函数''明确限定为连续、属于BV且导数几乎处处为零的函数；允许零函数。若只说``导数几乎处处为零''，阶跃函数也包括在内，因此在三部分分解的唯一性表述中，连续二字不可省略。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.9 BV函数的三部分分解]{5.4.9 BV函数的三部分分解}\label{bvux51fdux6570ux7684ux4e09ux90e8ux5206ux5206ux89e3}
+
+先补充一个不仅对绝对连续函数成立的精确关系。
+
+\Needspace{5\baselineskip}\textbf{命题 5.4.2（BV函数的变差导数）}　若 \(f\in BV[a,b]\)，则 \begin{equation*}
+V_f'=|f'|\quad\text{几乎处处}.
+\tag{5.4.15}
+\end{equation*}
+
+\textbf{证明}　令 \(P=(V_f+f-f(a))/2\)，\(N=(V_f-f+f(a))/2\)，则 \(P,N\) 不减，\(P(a)=N(a)=0\)，\(V_f=P+N\)。记 \(p=P'\)、\(n=N'\)，在例外零集上补零。由§5.1的单调函数导数积分估计，对每个子区间有 \(\int_u^vp\le P(v)-P(u)\)，故 \begin{equation*}
+P_s(x)=P(x)-\int_a^xp,\qquad
+N_s(x)=N(x)-\int_a^xn
+\end{equation*} 均不减。于是 \(f-f(a)\) 还有一个不减函数之差的分解： \begin{equation*}
+f(x)-f(a)
+=\left(\int_a^x(p-n)^++P_s(x)\right)
+-\left(\int_a^x(p-n)^-+N_s(x)\right).
+\end{equation*} 任意这样的分解，其两项总增量之和不小于 \(\operatorname{Var}_a^bf\)。代入上式，得到 \begin{equation*}
+V_f(b)\le\int_a^b|p-n|+P_s(b)+N_s(b)
+=V_f(b)-2\int_a^b\min(p,n).
+\end{equation*} 所以 \(\min(p,n)=0\) 几乎处处。因 \(V_f'=p+n\)、\(f'=p-n\)，即得(5.4.15)。这里利用的是Jordan分解的最小总增量性质，不把两条导数的相减错误地当成总变差的相减。
+
+对每个有相应单侧极限的点，记 \begin{equation*}
+\alpha_t=f(t)-f(t-),\quad a<t\le b;
+\qquad
+\beta_t=f(t+)-f(t),\quad a\le t<b.
+\end{equation*} §5.2的变差估计给出 \begin{equation*}
+\sum_{a<t\le b}|\alpha_t|+\sum_{a\le t<b}|\beta_t|
+\le\operatorname{Var}_a^bf.
+\tag{5.4.16}
+\end{equation*} \textbf{证明要点}　先取有限多个跳跃点，在各点两侧选取互不交的小区间，把这些点及附近端点一起纳入分割；令附近端点分别趋近对应跳跃点，得到有限和上界。再对有限子集取上确界，即得(5.4.16)，同时说明非零跳跃至多可数。
+
+定义规范跳跃部分 \begin{equation*}
+J_f(x)=\sum_{a<t\le b}\alpha_t\mathbf1_{[t,b]}(x)
++\sum_{a\le t<b}\beta_t\mathbf1_{(t,b]}(x).
+\tag{5.4.17}
+\end{equation*} 这同时记录左、右跳跃；在孤立尖点处，两者可能互相抵消，不能只保留 \(f(t+)-f(t-)\)。由(5.4.16)，级数一致绝对收敛，并在BV半范数下收敛。有限部分的跳跃清楚可见，尾项的变差任意小，故 \(J_f\) 的左右跳跃恰为 \(\alpha_t,\beta_t\)，从而 \(f-J_f\) 在包括端点的闭区间上连续。
+
+此外，\(J_f'=0\) 几乎处处。把正、负系数分别收集成不减函数级数；每个阶跃函数的导数几乎处处为零。由§5.1已证的单调函数级数逐项求导定理，每个和的导数几乎处处为零，因而它们之差也如此。
+
+\Needspace{5\baselineskip}\textbf{定理 5.4.11（BV的绝对连续、连续奇异与跳跃分解）}
+
+对每个点值确定的 \(f\in BV[a,b]\)，存在唯一的规范分解 \begin{equation*}
+f(x)=f(a)+A_f(x)+S_f(x)+J_f(x),
+\tag{5.4.18}
+\end{equation*} 其中 \begin{equation*}
+A_f(x)=\int_a^x f'(t)\,dt,
+\qquad A_f(a)=S_f(a)=J_f(a)=0,
+\end{equation*} \(A_f\) 绝对连续，\(S_f\) 连续且有界变差，\(S_f'=0\) 几乎处处；\(J_f\) 由(5.4.17)确定。
+
+\textbf{证明}　定义 \(S_f=f-f(a)-A_f-J_f\)。上面的论证保证其连续且属于BV；§5.3及 \(J_f'=0\) 给出 \(S_f'=0\) 几乎处处。若有另一同类分解，连续部分不产生任何跳跃，故规范跳跃部分必为(5.4.17)；再求导，由绝对连续性积分刻画，零初值的绝对连续部分必为 \(A_f\)；最后余项必为 \(S_f\)。
+
+若不固定三个部分的初值，可以在各部分间转移常数，故只有除去常数后的唯一性。若允许``奇异部分''包含跳跃，则还可以任意把阶跃从 \(J_f\) 移入该部分，唯一性不再成立。
+
+\textbf{单调情形}　若 \(f\) 不减，三部分均可取不减。\(J_f\) 的系数非负；任意有限个跳跃之和不超过相应区间的函数增量，取极限可知 \(R=f-J_f\) 不减。又 \(R'=f'\) 几乎处处，故由单调函数的导数积分估计，\(S_f=R-f(a)-\int_a^xf'\) 不减。
+
+对一般BV函数，(5.4.15)只控制 \(V_f\) 的导数，不保证 \(V_f(x)=\int_a^x|f'|\)。后一个等式刻画的是没有奇异变差和跳跃变差的情形。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.10 例题与条件辨析]{5.4.10 例题与条件辨析}\label{ux4f8bux9898ux4e0eux6761ux4ef6ux8fa8ux6790}
+
+\Needspace{5\baselineskip}\textbf{例 5.4.1（绝对连续但不Lipschitz）}　\(F(x)=\sqrt{x}\) 在 \([0,1]\) 绝对连续，因为 \begin{equation*}
+\sqrt{x}=\int_0^x\frac1{2\sqrt t}\,dt,
+\end{equation*} 被积函数可积。它不Lipschitz，因为 \(|F(x)-F(0)|/x=x^{-1/2}\to\infty\)。
+
+\Needspace{5\baselineskip}\textbf{例 5.4.2（端点等式不足）}　在 \([0,1]\) 上令 \begin{equation*}
+H(x)=\begin{cases}K(2x),&0\le x\le\tfrac12,\\
+K(2-2x),&\tfrac12\le x\le1.
+\end{cases}
+\end{equation*} 则 \(H(0)=H(1)=0\)，\(H'=0\) 几乎处处，因而端点等式 \(H(1)-H(0)=\int_0^1H'\) 成立；但 \(H(1/2)=1\)，故 \(H\) 不绝对连续。Newton--Leibniz的刻画必须包含所有上限 \(x\)。
+
+\Needspace{5\baselineskip}\textbf{例 5.4.3（两个绝对连续函数的复合可能失败）}　令 \(g(0)=0\)，在区间 \(I_n=[2^{-n},2^{-(n-1)}]\) 上作端点为零、中点高度 \(n^{-2}\) 的三角形；取 \(F(y)=\sqrt y\)，\(0\le y\le1\)。\(g\) 连续，且各段线性斜率满足 \begin{equation*}
+\int_0^1|g'|=2\sum_{n=1}^\infty n^{-2}<\infty.
+\end{equation*} 从左端点0到任意 \(x\) 的斜率积分等于 \(g(x)\)：完整三角形上的有向积分为零，剩下的至多一个三角形按线性公式计算。故 \(g\in AC\)；\(F\in AC\) 已由例5.4.1证明。然而 \begin{equation*}
+\operatorname{Var}_0^1(F\circ g)
+\ge2\sum_{n=1}^{N}n^{-1}\longrightarrow\infty.
+\end{equation*} 所以复合不属于BV，更不绝对连续。外函数在零点附近放大了许多小振幅。
+
+\Needspace{5\baselineskip}\textbf{例 5.4.4（处处可微仍可能无限变差）}　令 \begin{equation*}
+F(0)=0,\qquad F(x)=x^2\sin(x^{-2}),\quad0<x\le1.
+\end{equation*} 则 \(F'(0)=0\)，而 \(F'(x)=2x\sin(x^{-2})-2x^{-1}\cos(x^{-2})\)。后项的绝对积分经 \(u=x^{-2}\) 换元化为 \(\int_1^\infty|\cos u|u^{-1}\,du\)，它在每个周期内取 \(|\cos u|\ge1/2\) 的固定比例子区间，即可与调和级数比较而知发散。因此 \(F'\notin L^1\)，\(F\) 不属于BV，也不绝对连续。处处可微时，导数的可积性仍是实质条件。
+
+\Needspace{5\baselineskip}\textbf{例 5.4.5（看见三种变化）}　对 \(0<c<1\)，令 \begin{equation*}
+f(x)=x+K(x)+\mathbf1_{[c,1]}(x).
+\end{equation*} 其规范分解是 \(A_f(x)=x\)、\(S_f(x)=K(x)\)、\(J_f(x)=\mathbf1_{[c,1]}(x)\)。导数几乎处处为1，积分只能恢复线性部分；Cantor部分贡献连续的奇异增量1，阶跃再贡献跳跃增量1。
+
+\Needspace{5\baselineskip}\textbf{例 5.4.6（所有矩为零时的唯一性）}　设 \(h\in L^1[a,b]\) 且 \(\int_a^b x^nh(x)\,dx=0\) 对所有 \(n\ge0\) 成立。证明 \(h=0\) 几乎处处。
+
+\textbf{证明}　令 \(H(x)=\int_a^xh\)，则 \(H\in AC\)，且 \(H(a)=H(b)=0\)。分部积分给出 \begin{equation*}
+0=\int_a^b x^{n+1}h(x)\,dx=-(n+1)\int_a^bx^nH(x)\,dx.
+\end{equation*} 故 \(H\) 与所有多项式的乘积积分为零。由数学分析中的Weierstrass一致逼近定理，取多项式 \(P_k\to H\) 一致收敛，则 \begin{equation*}
+0\le\int_a^bH^2=\int_a^bH(H-P_k)
+\le\|H-P_k\|_\infty\int_a^b|H|\longrightarrow0.
+\end{equation*} 由 \(H\) 连续得 \(H\equiv0\)，于是 \(h=H'=0\) 几乎处处。关键是先用不定积分把可积函数提升为连续函数，再使用多项式的一致逼近。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.11 教材习题详解]{5.4.11 教材习题详解}\label{ux6559ux6750ux4e60ux9898ux8be6ux89e3}
+
+以下保留练习3.8原题号；题意按原书整理。第10、16、19题见上一节，因而本节不再重排题号。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.1}\label{ux95eeux9898-3.8.1}
+
+证明绝对连续性的四种定义等价：区间族有限或可数，以及控制增量绝对值之和或增量总和的绝对值。
+
+\textbf{证明}　有限绝对和形式即(5.4.1)。它推出可数绝对和形式：对每个有限初段应用误差上限 \(\varepsilon/2\)，再令项数趋无穷，得到整个和至多为 \(\varepsilon/2<\varepsilon\)。绝对和控制当然推出带符号总和控制。反过来，若有限带符号总和可控，就把增量非负与负的区间分别收集，对两族各用误差上限 \(\varepsilon/2\)，相加得到绝对和控制。可数带符号形式包含有限形式，故四者等价。可数带符号和的收敛不能事先默认为绝对收敛；上述推理先从其有限子族推出绝对和估计，才得到绝对收敛。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.2}\label{ux95eeux9898-3.8.2}
+
+设 \(f:[a,b]\to[f(a),f(b)]\) 严格递增且绝对连续，\(g\) 在其值域上绝对连续，证明 \(g\circ f\) 绝对连续。
+
+\textbf{证明}　给定 \(\varepsilon>0\)，对 \(g\) 选 \(\eta>0\)，使不交像区间总长度小于 \(\eta\) 时，\(g\) 的增量绝对值之和小于 \(\varepsilon\)。再对 \(f\) 选 \(\delta\)，保证原区间总长度小于 \(\delta\) 时有 \(\sum_k(f(v_k)-f(u_k))<\eta\)。递增性保证各像区间内部不交，故两次定义相接即得结论。严格递增可放宽为不减，退化的像区间贡献零。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.3}\label{ux95eeux9898-3.8.3}
+
+设 \(g\in AC[a,b]\)，\(f\) 在实线上满足 Lipschitz 条件，证明 \(f\circ g\in AC[a,b]\)。
+
+\textbf{证明}　若 Lipschitz 常数为 \(L>0\)，则 \begin{equation*}
+\sum_k|f(g(v_k))-f(g(u_k))|
+\le L\sum_k|g(v_k)-g(u_k)|.
+\end{equation*} 对 \(g\) 使用误差上限 \(\varepsilon/L\) 即可；\(L=0\) 时复合为常数。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.4}\label{ux95eeux9898-3.8.4}
+
+设 \(f\ge0\)，\(f\in AC[a,b]\)，\(p>1\)。证明 \(f^p\in AC[a,b]\)。
+
+\textbf{证明}　设 \(M=\|f\|_\infty\)。函数 \(y\mapsto y^p\) 在 \([0,M]\) 上的导数有界于 \(pM^{p-1}\)，故它在该区间 Lipschitz。由问题3.8.3的同一增量估计即得结论；\(M=0\) 时显然。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.5}\label{ux95eeux9898-3.8.5}
+
+设 \(f\in BV[a,b]\)，证明 \(V_f'=|f'|\) 几乎处处。
+
+\textbf{证明}　应用命题5.4.2。关键是对规范Jordan分解 \(f-f(a)=P-N\)，先证明 \(\min(P',N')=0\) 几乎处处；否则把两项导数中的共同正部分同时消去，会得到总增量更小的不减分解，与总变差的最小性矛盾。因此 \begin{equation*}
+V_f'=P'+N'=|P'-N'|=|f'|
+\end{equation*} 几乎处处成立。完整的构造及积分不等式见(5.4.15)的证明。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.6}\label{ux95eeux9898-3.8.6}
+
+分别对绝对连续函数、导数Riemann可积的可微函数，以及导数反常Riemann可积的情形，说明总变差与导数绝对值积分的关系。
+
+\textbf{证明}　若 \(f\in AC[a,b]\)，定理5.4.4给出 \(\operatorname{Var}_a^bf=\int_a^b|f'|\)。若 \(f\) 连续于闭区间、内点可微，且 \(f'\) 正常Riemann可积，则它也Lebesgue可积，由定理5.4.8，\(f\in AC\)，而 \(|f'|\) 的两种积分一致，故同一等式成立。
+
+对端点可能为反常点的情形，明确假定 \(f\in C[a,b]\)，\(f'\) 在每个内紧区间Riemann可积。对 \(a<u<v<b\)，已有 \begin{equation*}
+\operatorname{Var}_u^vf=\int_u^v|f'|.
+\end{equation*} 令 \(u\downarrow a\)、\(v\uparrow b\)，由端点连续性，左侧趋于闭区间总变差；右侧趋于非负函数的反常积分。因此 \begin{equation*}
+\operatorname{Var}_a^bf=\int_a^b|f'|\in[0,\infty],
+\end{equation*} 允许为无穷。如果只有带符号的反常积分 \(\int f'\) 收敛，不能推出有限变差。例5.4.4中 \(\int_0^1f'\) 的反常积分由 \(f(1)-f(0)\) 给出，却有 \(\int_0^1|f'|=\infty\)。若存在有限多个内部反常点，且 \(f\) 在这些点连续，可分段应用同一论证。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.7}\label{ux95eeux9898-3.8.7}
+
+设 \(f\in BV[a,b]\)。讨论规范Jordan分解、连续性、右连续代表及跳跃级数。
+
+\textbf{证明}　记 \(V=V_f\)，\(p=(V+f-f(a))/2\)，\(n=(V-f+f(a))/2\)。对 \(x<y\)，有 \(V(y)-V(x)\ge|f(y)-f(x)|\)，因此 \(p,n\) 不减。这证明原题(1)。
+
+§5.2已证 \begin{equation*}
+V(x)-V(x-)=|f(x)-f(x-)|,\qquad
+V(x+)-V(x)=|f(x+)-f(x)|.
+\end{equation*} 故 \(V\) 与 \(f\) 在每点的左、右连续性完全一致；端点只考察存在的一侧。这证明(2)。由 \(p,n\) 的表达式，\(f\) 连续推出它们连续；反过来由 \(f=f(a)+p-n\) 得到 \(f\) 连续。这证明(3)。
+
+对(4)，在 \((a,b)\) 定义 \(g(x)=f(x+)\)，并保留 \(g(a)=f(a)\)、\(g(b)=f(b)\)。则 \(g\) 在 \((a,b)\) 右连续，在 \(f\) 的连续点与它相等。任取 \(g\) 的有限分割和，把内部分点稍向右移动到 \(f\) 的取值点，再取极限，得到 \(\operatorname{Var}g\le\operatorname{Var}f\)。唯一性由连续点稠密及右连续性得到：从右侧取一列 \(f\) 的连续点趋于给定内点，即确定 \(g\) 的值。
+
+\textbf{端点辨析}　原题只要求在 \((a,b)\) 上右连续，因此没有端点矛盾。如果把要求加强为在 \([a,b)\) 上右连续，同时保留 \(g(a)=f(a)\)，就必须补充 \(f(a)=f(a+)\)。例如 \(f(a)=1\)、\(f(x)=0\) 对 \(x>a\)，上述要求不能同时满足。可选择只要求内点右连续，或改用 \(g(a)=f(a+)\)；两种约定不能混用。
+
+对(5)，(5.4.16)给出左右跳跃绝对值的可和性，(5.4.17)给出一致收敛的跳跃级数，其每个跳跃恰与 \(f\) 相同，故 \(f-J_f\) 连续。用原题的符号 \(\theta(x)=\mathbf1_{(0,\infty)}(x)\)、\(\theta_1(x)=\mathbf1_{[0,\infty)}(x)\)，同一公式写为 \begin{equation*}
+J_f(x)=\sum_t\bigl(\beta_t\theta(x-t)+\alpha_t\theta_1(x-t)\bigr),
+\end{equation*} 端点不存在的一侧系数取零。两个阶跃的点值不同，正是为了同时记录可去间断点和通常的跳跃点。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.8}\label{ux95eeux9898-3.8.8}
+
+设 \(f\in AC[a,b]\)，证明其变差函数与规范Jordan分解的两项均绝对连续。
+
+\textbf{证明}　由(5.4.5)，它们分别是不定积分 \(\int_a^x|f'|\)、\(\int_a^x(f')^+\) 和 \(\int_a^x(f')^-\)。三个被积函数均属于 \(L^1\)，故结论成立。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.9}\label{ux95eeux9898-3.8.9}
+
+证明BV函数的Lebesgue分解：绝对连续部分、奇异部分与跳跃部分之和，并说明唯一性。
+
+\textbf{证明}　取定理5.4.11中的 \(A_f,S_f,J_f\)，则 \begin{equation*}
+f=f_c+f_s+\varphi,
+\qquad f_c=f(a)+A_f,\quad f_s=S_f,\quad\varphi=J_f.
+\end{equation*} 存在性、各项性质及规范化后的唯一性均由该定理给出。这里奇异部分必须要求连续，跳跃部分按左右跳跃级数确定；放弃初值规范化后，允许在各项间转移常数。若只要求 \(f_s'=0\) 几乎处处，阶跃既可算作奇异部分又可算作跳跃部分，因而原题的唯一性需要这一明确约定。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.11}\label{ux95eeux9898-3.8.11}
+
+设 \(f\) 在实线上递增且处处可微，\(A=\lim_{x\to-\infty}f(x)\)，\(B=\lim_{x\to\infty}f(x)\)。证明 \(\int_{\mathbb R}f'=B-A\)。
+
+\textbf{证明}　任意有限区间上，\(f\) 属于BV，故 \(f'\in L^1\)；处处可微保证连续，由定理5.4.8可知该区间上 \(f\) 绝对连续。因此 \begin{equation*}
+\int_{-R}^{R}f'(x)\,dx=f(R)-f(-R).
+\end{equation*} 又 \(f'\ge0\)，让 \(R\to\infty\)，由单调收敛定理得结论。若某个极限为无穷，右边按非负扩展值理解；递增性保证不会出现 \(\infty-\infty\) 的未定式。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.12}\label{ux95eeux9898-3.8.12}
+
+设 \(f\) 在实线上处处可微，且 \(f,f'\in L^1(\mathbb R)\)。证明 \(\int_{\mathbb R}f'=0\)。
+
+\textbf{证明}　任意紧区间上由定理5.4.8有 \(f(y)-f(x)=\int_x^yf'\)。因为 \(f'\in L^1(\mathbb R)\)，当 \(x,y\to+\infty\) 时右边一致趋零，故 \(f\) 在正无穷有有限极限；负无穷同理。两个极限都只能为零，否则 \(|f|\) 在相应的无穷长尾部有正下界，与可积性矛盾。令 \(x\to-\infty\)、\(y\to+\infty\) 即得所求。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.13}\label{ux95eeux9898-3.8.13}
+
+讨论单调函数绝对连续与把零测集映为零测集的等价性。
+
+\textbf{辨析与证明}　原题仅写``单调''时，反向命题缺少连续性。例如 \(f(x)=\mathbf1_{[1/2,1]}(x)\) 在 \([0,1]\) 不减，任意集合的像至多有两个点，因此具有性质N，却不连续，更不绝对连续。即使只检查Borel零集，这个反例也成立。
+
+正确表述是：连续单调函数绝对连续，当且仅当它具有性质N。必要性见命题5.4.1；充分性由单调函数属于BV和定理5.4.7得到。如果题目只对Borel零集假定性质N，也足够：任意零集都包含于一个Borel零集，其像的外测度仍为零。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.14}\label{ux95eeux9898-3.8.14}
+
+证明实线上的 \(C^1\) 函数把零测集映为零测集；讨论只假设可微时是否成立。
+
+\textbf{证明}　\(C^1\) 函数在任意紧区间上导数有界，故在该区间Lipschitz。把实线分成可数个紧区间，再对各段使用 Lipschitz像测度估计，即得结论。
+
+只假设处处有有限导数时，结论仍成立。对给定零集 \(E\)，在每个紧区间上用引理5.4.3，得到 \(m^*(f(E\cap[-n,n]))\le\int_{E\cap[-n,n]}|f'|=0\)，再取可数并。这里不需要 \(f'\) 在整个紧区间上可积，因为在零测集上的积分为零；引理允许一般的非负扩展积分。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.15}\label{ux95eeux9898-3.8.15}
+
+证明在闭区间上处处有有限导数的单调函数或BV函数必绝对连续。
+
+\textbf{证明}　两种情形都属于BV，因此 \(f'\) 几乎处处存在且属于 \(L^1\)；题设的处处有限可微进一步保证连续，并排除了任何不可微的奇异例外点。应用定理5.4.8即得结论。实际上只需函数连续于闭区间、在每个内点有有限导数，不必要求端点的单侧导数有限。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.17}\label{ux95eeux9898-3.8.17}
+
+证明 \(f\) 在 \([a,b]\) 上Lipschitz，当且仅当存在有界可测函数 \(g\) 使 \(f(x)=f(a)+\int_a^xg\)；讨论有界条件是否可省略，以及绝对连续是否推出Lipschitz。
+
+\textbf{证明}　若 \(f\) 是 \(L\)-Lipschitz，则 \(f\in AC\)，且在导数存在处 \(|f'|\le L\)。把其余点的导数补为零，取 \(g=f'\)，由定理5.4.3得到表示。反之，若 \(|g|\le L\)，则 \begin{equation*}
+|f(y)-f(x)|\le\int_x^y|g(t)|\,dt\le L|y-x|.
+\end{equation*} ``有界''可等价改为``本质有界''，但不能只保留 \(g\in L^1\)。反例为 \(g(t)=1/(2\sqrt t)\)、\(f(x)=\sqrt x\)，见例5.4.1；它同时说明绝对连续不推出Lipschitz。
+
+\Needspace{12\baselineskip}\subsection{问题 3.8.18}\label{ux95eeux9898-3.8.18}
+
+设 \(f\) 是 \([a,b]\) 上的有限凸函数。讨论内部连续性、单侧导数，以及端点连续时的绝对连续性。
+
+\textbf{证明}　凸性等价于割线斜率不等式：对 \(x_1<x_2<x_3\)， \begin{equation*}
+\frac{f(x_2)-f(x_1)}{x_2-x_1}
+\le\frac{f(x_3)-f(x_1)}{x_3-x_1}
+\le\frac{f(x_3)-f(x_2)}{x_3-x_2}.
+\tag{5.4.19}
+\end{equation*} 在任意内紧区间 \([c,d]\subset(a,b)\) 外再固定两个点，用(5.4.19)控制所有割线斜率，得到 \(f\) 在 \([c,d]\) 上Lipschitz。因此 \(f\) 在 \((a,b)\) 连续且局部绝对连续。令割线端点趋近，得到有限的左、右导数，并满足 \begin{equation*}
+f'_-(x)\le f'_+(x)\le f'_-(y)\le f'_+(y),\qquad a<x<y<b.
+\end{equation*} 故左右导数均不减；因每个严格间隙 \((f'_-(x),f'_+(x))\) 可选一个不同有理数，不可微点至多可数。
+
+再假设 \(f\) 在 \(a,b\) 连续。它在闭区间达到最小值，设最小点为 \(c\)。由割线斜率不等式，\(f\) 在 \([a,c]\) 不增、在 \([c,b]\) 不减，故 \begin{equation*}
+\operatorname{Var}_a^bf=f(a)+f(b)-2f(c)<\infty.
+\end{equation*} 对每个内紧区间，已有积分表示；由BV性质，\(f'\in L^1[a,b]\)。令积分表示的左端趋于 \(a\)，并用端点连续性，得到 \(f(x)=f(a)+\int_a^xf'\)；再令 \(x\uparrow b\) 覆盖右端点。因此 \(f\in AC[a,b]\)。
+
+\textbf{端点辨析}　原题关于右导数``在 \([a,b)\) 处处有限''的表述需要额外条件。\(f(x)=-\sqrt{x}\) 在 \([0,1]\) 连续且凸，却有 \(f'_+(0)=-\infty\)。无需附加条件即可保证的是：单侧导数在内部有限且单调；端点允许扩展实值。端点连续也不能由闭区间上的凸性自动推出，例如 \(f(0)=1\)、\(f(x)=0\) 对 \(0<x\le1\) 的函数凸而在0不连续。
+
+\Needspace{7\baselineskip}\section[\S{}5.4.12 方法回顾与章节衔接]{5.4.12 方法回顾与章节衔接}\label{ux65b9ux6cd5ux56deux987eux4e0eux7ae0ux8282ux8854ux63a5}
+
+本节的证明链条是：积分的绝对连续性给出一类函数；有限标记分割证明绝对连续函数的零导数判别；再把任意绝对连续函数减去导数的不定积分，得到积分表示。分部积分和换元由这一表示建立，所有公式的适用条件都落实到某个原函数或复合函数的绝对连续性。
+
+第二条主线从函数的像出发：性质N排除零测集产生正长度的像；Banach指示函数把总变差写成值域上的重数积分，最终得到``连续、BV、性质N''的判别。导数控制像测度的估计则解释了为什么处处有限可微与几乎处处可微有本质区别。
+
+BV分解把三种变化分开：\(A_f\) 由导数积分恢复，\(J_f\) 由左右跳跃恢复，\(S_f\) 是余下的连续奇异变化。对一般BV函数，导数积分不等于总增量；对绝对连续函数，奇异和跳跃部分同时消失。
+
+至此第五章四节全部完成。下一章进入 \(L^p\) 空间：本节中 \(\|F'\|_1\) 控制总变差、\(\|F'\|_\infty\) 控制 Lipschitz 常数的关系，将与函数空间的范数、收敛和完备性相衔接。
+
+\end{document}
