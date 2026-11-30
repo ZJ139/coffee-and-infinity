@@ -17,14 +17,14 @@ test('v1 keeps the 31-section framework, distinguishes pending sections, and pre
   assert.deepEqual(realFunctionsV1Chapters.map(c=>c.sections.length),[5,5,3,5,4,5,4]);
   const html=renderToStaticMarkup(createElement(RealFunctionsV1Directory,{items}));
   assert.equal((html.match(/id="section-/g)||[]).length,31);
-  assert.equal((html.match(/待编写/g)||[]).length,10);
+  assert.equal((html.match(/待编写/g)||[]).length,9);
   assert.ok(html.includes(`href="${entryUrl(entry)}/"`));
   const nextEntry=items.find(e=>e.sourcePath==='notes/real-functions-v1/ch01-s2.md')!;
   assert.ok(nextEntry);
   assert.equal(nextEntry.mathFont,'cm-bea');
   assert.equal(nextEntry.attachmentPath,'notes/real-functions-v1/real-functions-v1-1-2.pdf');
   assert.ok(html.includes(`href="${entryUrl(nextEntry)}/"`));
-  assert.ok(html.includes('href="#section-5-4"'));
+  assert.ok(html.includes('href="#section-6-1"'));
   assert.ok(html.includes('href="/math/real-functions/"'));
   const thirdEntry=items.find(e=>e.sourcePath==='notes/real-functions-v1/ch01-s3.md')!;
   assert.ok(thirdEntry);
@@ -180,7 +180,20 @@ test('v1 keeps the 31-section framework, distinguishes pending sections, and pre
   assert.ok(bvArticle.includes(`href="${entryUrl(differentiation)}/"`));
   const differentiationArticle=renderToStaticMarkup(createElement(Article,{entry:differentiation,items}));
   assert.ok(differentiationArticle.includes(`href="${entryUrl(boundedVariation)}/"`));
-  assert.ok(differentiationArticle.includes('href="/math/real-functions-v1/#section-5-4"'));
+  const absoluteContinuity=items.find(e=>e.sourcePath==='notes/real-functions-v1/ch05-s4.md')!;
+  assert.ok(absoluteContinuity);
+  assert.equal(absoluteContinuity.mathFont,'cm-bea');
+  assert.equal(absoluteContinuity.pageStyle,'s');
+  assert.equal(absoluteContinuity.attachmentPath,'notes/real-functions-v1/real-functions-v1-5-4.pdf');
+  assert.ok(html.includes(`href="${entryUrl(absoluteContinuity)}/"`));
+  assert.ok(differentiationArticle.includes(`href="${entryUrl(absoluteContinuity)}/"`));
+  const absoluteArticle=renderToStaticMarkup(createElement(Article,{entry:absoluteContinuity,items}));
+  assert.ok(absoluteArticle.includes(`href="${entryUrl(differentiation)}/"`));
+  assert.ok(absoluteArticle.includes('href="/math/real-functions-v1/#section-6-1"'));
+  assert.doesNotMatch(absoluteArticle,/katex-error/);
+  const absoluteIds=new Set([...absoluteArticle.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]));
+  for(const [,href] of absoluteArticle.matchAll(/href="#([^"]+)"/g))
+    assert.ok(absoluteIds.has(decodeURIComponent(href)),`Missing local anchor: ${href}`);
   assert.doesNotMatch(differentiationArticle,/katex-error/);
   const differentiationIds=new Set([...differentiationArticle.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]));
   for(const [,href] of differentiationArticle.matchAll(/href="#([^"]+)"/g))
