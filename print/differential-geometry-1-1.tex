@@ -1,0 +1,458 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{assets/tex/cm-bea}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{4pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FAF9F5}\pagecolor{sitepaper}
+\definecolor{siteink}{HTML}{141413}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+\usepackage{assets/tex/s-style-boxes}
+\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={1.1 三维欧氏空间中的标架},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=5000
+\allowdisplaybreaks[1]\raggedbottom\emergencystretch=2em
+\begin{document}
+\begin{center}{\LARGE\bfseries 微分几何\par}\vspace{7pt}
+{\Large\bfseries 1.1 三维欧氏空间中的标架\par}\vspace{6pt}
+{第一章\quad 预备知识\par}\end{center}
+怎样把``形状不变，只改变位置''变成可以证明、可以计算的命题？本节以标架作为几何与坐标的接口：先区分点和向量，再用矩阵表达换标架，最后证明距离与定向怎样决定刚体运动。
+
+教材依据：《微分几何1.pdf》§1.1，印刷第5---13页（PDF第8---16页）；第13页在§1.2标题之前仍属本节。教材本节没有独立编号的习题，下文的8题均明确标为原创练习。讲义独立重写，并将教材定理1.1扩充为带唯一性结论的定理1.1.5；不公开教材全文。
+
+前置知识：三维实线性空间、基与矩阵、行列式、正定内积。除局部参数的讨论使用有理函数的光滑性外，本节不依赖微分方程、流形或谱定理。全文采用\textbf{列向量约定}；教材用行向量表示坐标，其矩阵与本节相应矩阵互为转置。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{8\baselineskip}\section[\S{}1.1.1 点、向量与仿射结构]{1.1.1 点、向量与仿射结构}\label{ux70b9ux5411ux91cfux4e0eux4effux5c04ux7ed3ux6784}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.1.1（欧氏空间的仿射模型）}
+设 \(V\) 是三维实向量空间，配有正定内积 \(\langle\ ,\ \rangle\)。仿射空间 \(E\) 是非空点集，具有运算 \((p,v)\mapsto p+v\)，满足 \(p+0=p\)、\((p+u)+v=p+(u+v)\)，且任意 \(p,q\in E\) 有唯一 \(v\in V\) 使 \(q=p+v\)。记此向量为 \(q-p\)。定义 \begin{equation*}
+d(p,q)=\|q-p\|,\qquad \|v\|=\sqrt{\langle v,v\rangle}.\tag{1.1.1}
+\end{equation*} 配有这一距离的 \(E\) 称为三维欧氏空间；另固定一个定向，以讨论左右手标架和叉积。
+
+\end{sboxenv}
+
+这些是本节采用的基础结构，并非从教材几条直线、平面公理就能直接推出的全部公理。这样既保留几何直观，也明确后面每个论证的出发点。
+
+由作用的结合律和向量的唯一性， \begin{equation*}
+(q-p)+(r-q)=r-p,\qquad p-q=-(q-p).
+\tag{1.1.2}
+\end{equation*} 例如 \(r=q+(r-q)=p+((q-p)+(r-q))\)，即得第一个等式。自由向量可在任意起点表示；有向线段 \(pq\) 与 \(rs\) 表示同一向量，准确含义是 \(q-p=s-r\)，包括零向量和共线情形。
+
+选择原点 \(O\) 后，\(p\mapsto p-O\) 给出 \(E\) 与 \(V\) 的一一对应；再选择一组基，才得到坐标空间 \(\mathbb R^3\)。\textbf{没有原点时，点没有天然的加法和零元；两个点之差却有意义。} 换原点会改变位置向量，不改变两点之差。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{命题 1.1.1（仿射组合的内在意义）}
+若 \(\sum_{i=1}^m\lambda_i=1\)，则 \begin{equation*}
+p=O+\sum_{i=1}^m\lambda_i(p_i-O)\tag{1.1.3}
+\end{equation*} 与辅助原点 \(O\) 无关。特别地，\(p+t(q-p)\) 是直线的参数式，\(\dfrac12p+\dfrac12q\) 表示中点。
+
+\end{sboxenv}
+
+\textbf{证明}　若 \(O'=O+a\)，则 \(p_i-O'=(p_i-O)-a\)。将 \(O'\) 代入右端，新增的 \(a\) 与 \(\sum_i\lambda_i a=a\) 抵消。若系数和不为1，改原点后会多出 \((1-\sum_i\lambda_i)a\)，一般不能抵消。
+
+\textbf{想法}　``系数和为1''恰好消除平移依赖。以后曲线的切向量由两点之差的极限产生，属于 \(V\)；曲线本身则是到 \(E\) 的映射。活动标架把一个随位置变化的原点与一组随位置变化的向量同时记录下来。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.2 内积、定向与叉积]{1.1.2 内积、定向与叉积}\label{ux5185ux79efux5b9aux5411ux4e0eux53c9ux79ef}
+
+内积的对称性、双线性和正定性是定义的一部分；以下不等式和向量恒等式是需要证明的结论。对零向量不定义夹角，但规定它与每个向量正交。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{命题 1.1.2（长度、夹角和三角不等式）}
+对任意 \(u,v\in V\)，有 \(|\langle u,v\rangle|\le\|u\|\|v\|\)，等号当且仅当 \(u,v\) 线性相关。并有 \begin{equation*}
+\|u+v\|\le\|u\|+\|v\|.\tag{1.1.4}
+\end{equation*} 当两向量均非零时，后一个等号当且仅当二者同向。因此(1.1.1)确实定义距离。
+
+\end{sboxenv}
+
+\textbf{证明}　\(v\ne0\) 时，将 \(t=\dfrac{\langle u,v\rangle}{\|v\|^2}\) 代入 \(0\le\|u-tv\|^2\)，得 \begin{equation*}
+0\le\|u\|^2-\dfrac{\langle u,v\rangle^2}{\|v\|^2}.
+\end{equation*} 等号恰在 \(u=tv\) 时成立；\(v=0\) 情形直接成立。又 \begin{align*}
+\|u+v\|^2
+&=\|u\|^2+2\langle u,v\rangle+\|v\|^2\\
+&\le(\|u\|+\|v\|)^2.
+\end{align*} 等号要求 \(\langle u,v\rangle=\|u\|\|v\|\)，对非零向量等价于同向。距离的非负性、正定性及对称性由内积得到，三角不等式再由(1.1.2)得到。对非零向量定义 \(\cos\theta=\dfrac{\langle u,v\rangle}{\|u\|\|v\|}\)，上述不等式保证 \(\theta\in[0,\pi]\) 合法。
+
+固定一组右手单位正交基，用 \(\det[u\ v\ w]\) 表示三列向量的行列式。换另一组右手单位正交基时，变换矩阵的行列式为1，因此该三重积与基无关。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.1.2（叉积与有向体积）}
+\(u\times v\) 是满足 \begin{equation*}
+\langle u\times v,w\rangle=\det[u\ v\ w]\quad(\forall w\in V)\tag{1.1.5}
+\end{equation*} 的唯一向量。右端称为 \(u,v,w\) 的混合积，也就是有向体积。
+
+\end{sboxenv}
+
+\textbf{存在唯一性及运算法则}　在右手单位正交基下，按行列式的第三列展开，得到 \begin{equation*}
+u\times v=(u_2v_3-u_3v_2,\ u_3v_1-u_1v_3,\ u_1v_2-u_2v_1)^{\mathsf T}.
+\tag{1.1.6}
+\end{equation*} 此式给出存在性；两个候选向量的差若与每个 \(w\) 正交，取 \(w\) 为其自身即知差为零。行列式对前两列的线性与反对称性，由唯一性传给叉积，故它是双线性且 \(u\times v=-v\times u\)。取 \(w=u,v\) 得到垂直性。直接展开三项平方并合并交叉项可得 \begin{align*}
+\|u\times v\|^2
+&=\sum_{i<j}(u_iv_j-u_jv_i)^2\\
+&=\left(\sum_i u_i^2\right)\left(\sum_i v_i^2\right)
+ -\left(\sum_i u_iv_i\right)^2.
+\tag{1.1.7}
+\end{align*} 于是 \(\|u\times v\|=\|u\|\|v\|\sin\theta\)，等于平行四边形面积；叉积为零当且仅当两向量线性相关，含零向量。非平行情形，\(\det[u\ v\ (u\times v)]=\|u\times v\|^2>0\)，给出右手方向。这也证明代数定义与几何定义一致。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.3 仿射标架与Gram矩阵]{1.1.3 仿射标架与Gram矩阵}\label{ux4effux5c04ux6807ux67b6ux4e0egramux77e9ux9635}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.1.3（仿射标架与坐标）}
+一个仿射标架是 \(\mathcal F=(p;e_1,e_2,e_3)\)，其中 \(p\in E\)，\(e_1,e_2,e_3\) 是 \(V\) 的有序基。以基向量为列记 \(B=[e_1\ e_2\ e_3]\)。点 \(q\) 的坐标 \(x\) 由 \begin{equation*}
+q=p+Bx,\qquad x=(x^1,x^2,x^3)^{\mathsf T}\tag{1.1.8}
+\end{equation*} 定义。向量 \(v\) 的坐标 \(\xi\) 由 \(v=B\xi\) 定义，与标架的原点无关。
+
+\end{sboxenv}
+
+这里及以下，出现 \(B^{\mathsf T}\) 时已用一个固定右手单位正交参考基表示向量；\(B\) 可逆，因为其列构成基。因此(1.1.8)的存在性和唯一性正是基展开定理。仅有三个非零向量还不够：线性相关会造成有些点不能表示、另一些点表示不唯一。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.1.4（Gram矩阵）}
+标架的度量系数矩阵为 \begin{equation*}
+G=(\langle e_i,e_j\rangle)_{i,j=1}^3=B^{\mathsf T}B.\tag{1.1.9}
+\end{equation*} 标架为右手的，意指 \(\det B>0\)；两个标架同定向，意指其基矩阵行列式同号。原点不参与定向判别。
+
+\end{sboxenv}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.1.1（度量的坐标表示）}
+\(G\) 对称正定，且对 \(u=B\xi,v=B\eta\) 以及坐标为 \(x,y\) 的两点，有 \begin{align*}
+\langle u,v\rangle&=\xi^{\mathsf T}G\eta,\\
+d(p+Bx,p+By)^2&=(x-y)^{\mathsf T}G(x-y),\\
+\det G&=(\det B)^2>0.
+\tag{1.1.10}
+\end{align*}
+
+\end{sboxenv}
+
+\textbf{证明}　双线性给出 \(\langle\sum_i\xi_ie_i,\sum_j\eta_je_j\rangle=\sum_{i,j}\xi_iG_{ij}\eta_j\)。对 \(\xi\ne0\)，\(B\xi\ne0\)，故 \(\xi^{\mathsf T}G\xi=\|B\xi\|^2>0\)。两点差为 \(B(x-y)\)，给出距离公式。行列式等式由乘法公式得到。\(|\det B|\) 是平行六面体体积，故 \(\det G\) 是其体积的平方。
+
+\textbf{关键条件}　正定性来自基的线性无关性。若换成任意向量组，只能保证 Gram 矩阵半正定；它退化当且仅当向量组线性相关。后一结论由 \(\xi^{\mathsf T}G\xi=\|B\xi\|^2\) 直接推出。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.4 坐标变换与度量变换]{1.1.4 坐标变换与度量变换}\label{ux5750ux6807ux53d8ux6362ux4e0eux5ea6ux91cfux53d8ux6362}
+
+设新标架为 \(\widetilde{\mathcal F}=(\widetilde p;\widetilde B)\)。把新原点及新基用旧标架表示为 \(\widetilde p=p+Ba\)、\(\widetilde B=BC\)，其中 \(C\) 可逆。一个\textbf{不移动的点} \(q\) 在两标架的坐标分别为 \(x,\widetilde x\)。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.1.2（换标架公式）}
+\begin{align*}
+x&=a+C\widetilde x,&\widetilde x&=C^{-1}(x-a),\\
+\xi&=C\widetilde\xi,&\widetilde G&=C^{\mathsf T}GC.
+\tag{1.1.11}
+\end{align*} 第一行用于点，第二行分别用于向量和度量系数。
+
+\end{sboxenv}
+
+\textbf{证明}　将 \(q=\widetilde p+\widetilde B\widetilde x\) 改写为 \(q=p+B(a+C\widetilde x)\)，与 \(q=p+Bx\) 的唯一展开比较即得第一行。对同一个向量 \(B\xi=BC\widetilde\xi\)，消去 \(B\) 得向量公式。最后 \begin{equation*}
+\widetilde B^{\mathsf T}\widetilde B=(BC)^{\mathsf T}BC=C^{\mathsf T}GC.
+\end{equation*} 特别地，\(\xi^{\mathsf T}G\eta=\widetilde\xi^{\mathsf T}\widetilde G\widetilde\eta\)：矩阵和坐标都在变，内积这个几何量没有变。
+
+这叫二次型的\textbf{合同变换}，不能误写成一般线性算子的相似变换 \(C^{-1}GC\)。在后面的曲面论中，第一基本形式的变换仍是这种规律；切空间上的线性算子则按相似变换改变矩阵。
+
+\begin{center}\includegraphics[width=\linewidth]{print/differential-geometry-figures/frame-change.pdf}\end{center}
+
+图1.1.1采用同一投影绘制两个三维场景。左图的点 \(q\) 固定，满足 \(q=p+Bx=\widetilde p+\widetilde B\widetilde x\)；右图把整个标架与点同时按 \(F(x)=Qx+b\) 移动，点相对随动标架的坐标不变。二维画面是三维正交投影，纸面上的投影夹角不代表空间夹角。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.5 正交标架与SO(3)]{1.1.5 正交标架与SO(3)}\label{ux6b63ux4ea4ux6807ux67b6ux4e0eso3}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.1.5（正交标架与正交群）}
+单位正交标架满足 \(G=I\)；再要求右手定向，就得到本课程所称的``正交标架''，与教材简称一致。定义 \begin{equation*}
+O(3)=\{Q:Q^{\mathsf T}Q=I\},\qquad
+SO(3)=\{Q\in O(3):\det Q=1\}.
+\tag{1.1.12}
+\end{equation*} 在必要时明确说``左手单位正交标架''，不把它归入上述简称。
+
+\end{sboxenv}
+
+若 \(Q^{\mathsf T}Q=I\)，则 \(\det Q=\pm1\) 且 \(Q^{-1}=Q^{\mathsf T}\)。两正交矩阵的乘积仍正交，逆矩阵仍正交，单位阵也正交，故它们成群；行列式乘法公式说明 \(SO(3)\) 是其中的子群。一个矩阵保持所有内积，当且仅当它属于 \(O(3)\)：充分性代入内积，必要性将等式应用于标准基的每一对。
+
+右手单位正交基满足 \(e_1\times e_2=e_3\)，以及循环的两式。事实上前三节证明叉积是垂直于前两向量的右手单位向量；它只能是 \(e_3\)。固定参考正交标架后，全体正交标架与 \(E\times SO(3)\) 一一对应，而全体仿射标架与 \(E\times GL(3,\mathbb R)\) 一一对应。这依赖参考标架，不能理解为无须选择的天然坐标。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.1.3（SO(3)的三个局部参数）}
+每个实反对称矩阵 \(K^{\mathsf T}=-K\) 唯一由三个实数确定。Cayley变换 \begin{equation*}
+Q=(I+K)(I-K)^{-1}\tag{1.1.13}
+\end{equation*} 将这三个参数光滑地、一一地对应到 \(SO(3)\) 中 \(Q+I\) 可逆的开子集，逆变换为 \(K=(Q-I)(Q+I)^{-1}\)。左乘任意固定旋转得到每个旋转附近的三个局部参数。
+
+\end{sboxenv}
+
+\textbf{证明}　若 \((I-K)v=0\)，则 \(v=Kv\)，从而 \(\|v\|^2=\langle v,Kv\rangle=0\)，故 \(I-K\) 可逆。\(I\pm K\) 彼此交换，其逆也与它们交换。计算 \begin{equation*}
+Q^{\mathsf T}=(I+K)^{-1}(I-K),\qquad Q^{\mathsf T}Q=I.
+\end{equation*} 由于 \(\det(I+K)=\det((I+K)^{\mathsf T})=\det(I-K)\)，\(\det Q=1\)。而 \(Q+I=2(I-K)^{-1}\) 可逆，代入逆公式得到原来的 \(K\)。
+
+反过来，若 \(Q\in SO(3)\) 且 \(Q+I\) 可逆，令 \(K=(Q-I)(Q+I)^{-1}\)。利用 \(Q^{\mathsf T}=Q^{-1}\) 及多项式的交换性，有 \begin{align*}
+K^{\mathsf T}
+&=(Q^{\mathsf T}+I)^{-1}(Q^{\mathsf T}-I)\\
+&=(I+Q)^{-1}(I-Q)=-K.
+\end{align*} 再解 \(K(Q+I)=Q-I\)，恢复(1.1.13)。这些有理表达式在相应分母非零处光滑，且 \(Q=I\) 属于此开集。对任意 \(Q_0\in SO(3)\)，令 \(Q=Q_0R\)，在 \(R\) 接近 \(I\) 时使用同一参数化即可。
+
+\textbf{为何不能只数方程}　``9个未知量减6个方程''只有在约束相互独立时才可靠。上述显式可逆参数化直接补足了这一步。因此正交标架局部有 \(3+3=6\) 个自由度；一般仿射标架有 \(3+9=12\) 个，因为可逆矩阵是九维矩阵空间中的开集。Cayley图不是覆盖整个旋转群的一个全局坐标：转角为 \(\pi\) 的旋转有特征值 \(-1\)，不在这一张图中。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.6 等距映射为什么必为仿射映射]{1.1.6 等距映射为什么必为仿射映射}\label{ux7b49ux8dddux6620ux5c04ux4e3aux4ec0ux4e48ux5fc5ux4e3aux4effux5c04ux6620ux5c04}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.1.6（等距映射与刚体运动）}
+映射 \(F:E\to E\) 若保持任意两点距离，称为等距映射。本节先不假设它满射。保持定向的欧氏等距映射称为刚体运动；用坐标表达后，其线性部分属于 \(SO(3)\)。此处``运动''表示最终位置的映射，不预设时间参数。
+
+\end{sboxenv}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.1.4（欧氏等距映射的仿射表示）}
+在任意固定正交坐标下，\(F:\mathbb R^3\to\mathbb R^3\) 保距，当且仅当存在唯一 \(Q\in O(3)\)、\(b\in\mathbb R^3\)，使 \begin{equation*}
+F(x)=Qx+b.\tag{1.1.14}
+\end{equation*} 因而这种保距映射自动双射，不必额外假设连续性、可微性或满射。
+
+\end{sboxenv}
+
+\textbf{证明（极化与基展开）}　令 \(b=F(0)\)、\(f(x)=F(x)-b\)。保距性给出 \(\|f(x)\|=\|x\|\) 和 \(\|f(x)-f(y)\|=\|x-y\|\)。由极化公式， \begin{align*}
+\langle f(x),f(y)\rangle
+&=\dfrac{\|f(x)\|^2+\|f(y)\|^2-\|f(x)-f(y)\|^2}{2}\\
+&=\langle x,y\rangle.
+\tag{1.1.15}
+\end{align*} 取标准基 \(\varepsilon_1,\varepsilon_2,\varepsilon_3\)，则 \(f(\varepsilon_i)\) 构成单位正交基。对任意 \(x=(x_1,x_2,x_3)^{\mathsf T}\)， \begin{equation*}
+\langle f(x),f(\varepsilon_i)\rangle=x_i,
+\qquad f(x)=\sum_{i=1}^3x_i f(\varepsilon_i).
+\end{equation*} 令 \(Q=[f(\varepsilon_1)\ f(\varepsilon_2)\ f(\varepsilon_3)]\)，即得 \(f(x)=Qx\) 且 \(Q^{\mathsf T}Q=I\)。逆映射为 \(y\mapsto Q^{\mathsf T}(y-b)\)。反之，(1.1.14)直接保持距离。最后 \(b=F(0)\)，且 \(Q\varepsilon_i=F(\varepsilon_i)-F(0)\)，故表示唯一。
+
+\textbf{第二种证明（中点与连续性）}　这条证明解释教材``先保持分比，再得到仿射性''的路线。在欧氏空间中，若 \begin{equation*}
+d(a,z)=d(z,c)=\tfrac12d(a,c),
+\end{equation*} 则三角不等式取等号，两个非零差向量同向且等长，故 \(z=\dfrac{a+c}{2}\)；\(a=c\) 时同样唯一。保距映射因而保持中点。对 \(f=F-F(0)\)，先由 \(f(\dfrac{x}{2})=\dfrac{f(x)}{2}\) 得 \(f(2x)=2f(x)\)，再得 \begin{equation*}
+f(x+y)=2f(\dfrac{x+y}{2})=f(x)+f(y).
+\end{equation*} 加法性推出整数和有理数齐次性；保距性同时给出连续性，取有理数列 \(r_n\to t\)，得到 \(f(tx)=\lim_n f(r_nx)=tf(x)\)。于是 \(f\) 线性，保持长度又经极化推出它正交。
+
+两证共同核心是：\textbf{距离足以恢复线性结构}。第一证用三个像基向量直接恢复每个点，完全避免先证明满射；第二证把中点这个仿射结构从距离等号中找出来。后者也说明，任何 \(t\in\mathbb R\) 均有 \(F(p+t(q-p))=F(p)+t(F(q)-F(p))\)，所以保持共线性及有向分比。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.7 刚体运动与标架的存在唯一性]{1.1.7 刚体运动与标架的存在唯一性}\label{ux521aux4f53ux8fd0ux52a8ux4e0eux6807ux67b6ux7684ux5b58ux5728ux552fux4e00ux6027}
+
+矩阵 \(Q\) 作用于自由向量；仿射映射 \(F(x)=Qx+b\) 作用于点。严格说，标架的像定义为 \begin{equation*}
+F_*(p;B)=(F(p);QB).\tag{1.1.16}
+\end{equation*} 不能把三个基向量分别当成点去加上 \(b\)。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.1.5（正交标架间的唯一刚体运动）}
+设 \((p;B)\) 与 \((q;C)\) 是两个右手单位正交标架，则存在唯一刚体运动将前者送到后者，且 \begin{equation*}
+Q=CB^{\mathsf T},\qquad b=q-Qp,\qquad F(x)=q+CB^{\mathsf T}(x-p).\tag{1.1.17}
+\end{equation*} 反之，每个刚体运动把正交标架变为正交标架。
+
+\end{sboxenv}
+
+\textbf{证明}　\(B,C\in SO(3)\)，故 \(Q=CB^{\mathsf T}\in SO(3)\)；并且 \(QB=C\)、\(F(p)=q\)，这给出存在性。若另一刚体运动 \(F'(x)=Q'x+b'\) 具有同一作用，则 \(Q'B=C\)，所以 \(Q'=CB^{-1}=CB^{\mathsf T}\)，再由原点的像得 \(b'=q-Q'p\)。唯一性得证。反之，若 \(Q\in SO(3)\)，则 \(QB\in SO(3)\)，故像标架仍为正交标架。
+
+\textbf{几何想法}　确定一个刚体的位置，就是确定它携带的一个标架的位置。一组基上的作用决定线性部分，一个点的像决定平移部分。曲线论基本定理的唯一性证明正是先用本定理重合初始标架，再用微分方程唯一性重合其后全部标架。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{命题 1.1.3（群结构与反射分解）}
+刚体运动的参数满足 \begin{equation*}
+(Q,b)(R,c)=(QR,Qc+b),\qquad
+(Q,b)^{-1}=(Q^{\mathsf T},-Q^{\mathsf T}b).
+\tag{1.1.18}
+\end{equation*} 任意反定向等距映射都能写成一个刚体运动与一个平面反射的合成。
+
+\end{sboxenv}
+
+\textbf{证明}　计算 \(Q(Rx+c)+b\) 与逆映射即可得前两式。令 \(S=\operatorname{diag}(-1,1,1)\)，它是关于平面 \(x_1=0\) 的反射。若 \(F(x)=Qx+b\) 且 \(\det Q=-1\)，则 \(H(x)=QSx+b\) 的线性部分行列式为1，并且 \(F=H\circ S\)。反向合成同样保距且反定向。
+
+这里全体刚体运动作为集合可以由 \(\mathbb R^3\times SO(3)\) 参数化，群乘法却不是直积乘法，因为旋转会作用于平移向量。这就是半直积记号 \(\mathbb R^3\rtimes SO(3)\) 的具体含义。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.8 Gram矩阵与定向构成完全不变量]{1.1.8 Gram矩阵与定向构成完全不变量}\label{gramux77e9ux9635ux4e0eux5b9aux5411ux6784ux6210ux5b8cux5168ux4e0dux53d8ux91cf}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.1.6（一般标架的全等判别）}
+设 \((p;B)\)、\((q;C)\) 为任意两个仿射标架。存在等距映射把前者送到后者，当且仅当 \begin{equation*}
+B^{\mathsf T}B=C^{\mathsf T}C.\tag{1.1.19}
+\end{equation*} 如存在则唯一，\(Q=CB^{-1}\)、\(F(x)=q+Q(x-p)\)。它是刚体运动，当且仅当两标架同定向。
+
+\end{sboxenv}
+
+\textbf{证明}　若 \(C=QB\) 且 \(Q\) 正交，则 \(C^{\mathsf T}C=B^{\mathsf T}Q^{\mathsf T}QB=B^{\mathsf T}B\)，故条件必要。反之，令 \(Q=CB^{-1}\)，则 \begin{align*}
+Q^{\mathsf T}Q
+&=B^{-\mathsf T}C^{\mathsf T}CB^{-1}\\
+&=B^{-\mathsf T}B^{\mathsf T}BB^{-1}=I.
+\tag{1.1.20}
+\end{align*} 取上述 \(F\) 即得所需等距映射。唯一性仍由 \(QB=C\) 及原点的像给出。最后 \(\det Q=\dfrac{\det C}{\det B}\)，而等Gram条件保证这个比值只能为 \(1\) 或 \(-1\)；故同定向恰好对应 \(\det Q=1\)。
+
+\textbf{第二种理解}　先定义 \(L(\sum_i\xi_ie_i)=\sum_i\xi_ic_i\)。由于两组向量均为基，\(L\) 良定义且双射；同Gram保证任意两线性组合的内积相同，故 \(L\) 是线性等距映射。矩阵 \(CB^{-1}\) 只是这一定义的坐标表达。对于更一般的向量组，关键会变成``相同线性关系是否仍然成立''，见原创问题8。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{推论 1.1.1（完全不变量与有向体积）}
+Gram矩阵是有序仿射标架在全体欧氏等距映射下的完全不变量；Gram矩阵加定向是它在刚体运动下的完全不变量。若 \(Q\in O(3)\)，则 \begin{equation*}
+(Qu)\times(Qv)=\det(Q)\,Q(u\times v).
+\tag{1.1.21}
+\end{equation*}
+
+\end{sboxenv}
+
+\textbf{证明}　``完全''包含两层：运动不改变该数据；数据相同反过来保证存在相应运动。两层均已由定理1.1.6证明。对叉积公式，将左端与任意 \(Qw\) 作内积，有 \begin{equation*}
+\langle(Qu)\times(Qv),Qw\rangle=\det[Qu\ Qv\ Qw]=\det Q\det[u\ v\ w].
+\end{equation*} 右端与 \(Qw\) 的内积也等于该式，而 \(Qw\) 遍历全部向量，故两向量相同。于是长度、夹角和无向体积在所有等距映射下保持，有向体积在反射下变号；叉积则在反射下多一个符号，不能忽略。
+
+\begin{center}\includegraphics[width=\linewidth]{print/differential-geometry-figures/gram-orientation.pdf}\end{center}
+
+图1.1.2由 \(B\)、\(QB\)、\(SB\) 的三列直接生成，其中 \(Q\) 是绕第三坐标轴旋转90度，\(S=\operatorname{diag}(-1,1,1)\)。三者Gram矩阵相同；前两者混合积同号，第三个相反。相同Gram记录长度和夹角，不记录左右手性。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.9 五个例题与反例]{1.1.9 五个例题与反例}\label{ux4e94ux4e2aux4f8bux9898ux4e0eux53cdux4f8b}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{例 1.1.1（同一个点换坐标）}
+旧标架为标准标架；新原点 \(p=(1,-1,2)^{\mathsf T}\)，新基为 \begin{equation*}
+e_1=(0,1,0)^{\mathsf T},\quad e_2=(-1,0,0)^{\mathsf T},\quad e_3=(0,0,1)^{\mathsf T}.
+\end{equation*} 求点 \(q=(2,3,5)^{\mathsf T}\) 的新坐标，并比较相同参数的刚体运动的像点。
+
+\end{sboxenv}
+
+\textbf{解}　\(Q=[e_1\ e_2\ e_3]\) 是绕第三轴旋转90度的矩阵。换坐标得到 \begin{equation*}
+\widetilde x=Q^{\mathsf T}(q-p)=Q^{\mathsf T}(1,4,3)^{\mathsf T}=(4,-1,3)^{\mathsf T}.
+\end{equation*} 检验 \(p+4e_1-e_2+3e_3=q\)。若实际移动点，则 \(F(q)=p+Qq=(-2,1,7)^{\mathsf T}\)，这不是 \(\widetilde x\)。前者换描述，后者换位置；把二者混用会造成逆矩阵和转置错误。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{例 1.1.2（斜标架中的长度）}
+取 \(e_1=(1,0,0)^{\mathsf T}\)、\(e_2=(1,1,0)^{\mathsf T}\)、\(e_3=(0,0,2)^{\mathsf T}\)。计算坐标 \(\xi=(1,-1,1)^{\mathsf T}\) 所代表向量的长度。
+
+\end{sboxenv}
+
+\textbf{解} \begin{equation*}
+G=\begin{pmatrix}1&1&0\\1&2&0\\0&0&4\end{pmatrix},\qquad
+\xi^{\mathsf T}G\xi=5.
+\end{equation*} 故长度为 \(\sqrt5\)。直接计算 \(B\xi=(0,-1,2)^{\mathsf T}\) 得到相同结果。误用坐标平方和会得到 \(\sqrt3\)，原因是把非正交标架当成了正交标架；\(\det G=4\) 对应体积2。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{例 1.1.3（同Gram但不能靠刚体运动重合）}
+标架 \((0;I)\) 与 \((0;\operatorname{diag}(1,1,-1))\) 的Gram矩阵均为 \(I\)，是否能由刚体运动对应？
+
+\end{sboxenv}
+
+\textbf{解}　不能，因为定向相反。唯一对应的欧氏等距映射是 \(F(x_1,x_2,x_3)=(x_1,x_2,-x_3)\)，行列式为 \(-1\)。这正是定理1.1.6不能删除``同定向''的最简单反例。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{例 1.1.4（三个点为什么能够定位刚体）}
+两个有序非共线三点组 \((p_0,p_1,p_2)\)、\((q_0,q_1,q_2)\) 的三条对应边长相等。证明存在唯一刚体运动使 \(p_i\mapsto q_i\)，并说明允许反定向时会发生什么。
+
+\end{sboxenv}
+
+\textbf{证明}　令 \(u_i=p_i-p_0\)、\(v_i=q_i-q_0\)，\(i=1,2\)。由极化公式，\(u_1,u_2\) 与 \(v_1,v_2\) 的Gram矩阵相同。令 \begin{equation*}
+e_1=\dfrac{u_1}{\|u_1\|},\quad
+e_2=\dfrac{u_2-\langle u_2,e_1\rangle e_1}{\|u_2-\langle u_2,e_1\rangle e_1\|},\quad e_3=e_1\times e_2.
+\end{equation*} 非共线保证分母不为零；对 \(v_1,v_2\) 同法得到 \(f_1,f_2,f_3\)。同Gram说明 \(u_1,u_2\) 在 \(e_1,e_2\) 中的展开系数与 \(v_1,v_2\) 在 \(f_1,f_2\) 中的系数相同。定理1.1.5的唯一刚体运动遂把三个点分别送到对应点。
+
+任何这样的刚体运动必须把以上构造的正交标架逐向量对应，因此唯一。若允许反定向，法向量还可以送成 \(-f_3\)，得到第二个、也是唯一另一个等距映射。两者在整个三点平面上相同，在平面外不同。三个点共线时，绕像直线的任意旋转都不改变它们，唯一性不成立。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{例 1.1.5（随动标架中的反对称矩阵）}
+设 \(Q(t)\) 是逐分量可微的 \(SO(3)\) 矩阵函数。证明 \(\Omega=Q^{\mathsf T}Q'\) 反对称，并解释其几何意义。
+
+\end{sboxenv}
+
+\textbf{证明}　对 \(Q^{\mathsf T}Q=I\) 求导，得 \begin{equation*}
+Q'^{\mathsf T}Q+Q^{\mathsf T}Q'=0,\qquad\Omega^{\mathsf T}=-\Omega,\qquad Q'=Q\Omega.
+\end{equation*} 每个三阶反对称矩阵唯一写成 \begin{equation*}
+\Omega=\begin{pmatrix}0&-\omega_3&\omega_2\\\omega_3&0&-\omega_1\\-\omega_2&\omega_1&0\end{pmatrix},\qquad \Omega v=\omega\times v.
+\end{equation*} 因此单位正交基的瞬时变化只有三个独立分量。更准确地说，对随标架转动的 \(r(t)=Q(t)v\)，有 \(r'=(Q\omega)\times r\)，这是由(1.1.21)及 \(\det Q=1\) 得到的。Frenet公式和Cartan标架方程将把这种反对称结构与曲线、曲面的几何量结合起来；本例只用矩阵分量的普通求导，向量函数的一般微分法则将在§1.2系统证明。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.10 教材核对与原创练习]{1.1.10 教材核对与原创练习}\label{ux6559ux6750ux6838ux5bf9ux4e0eux539fux521bux7ec3ux4e60}
+
+已核对印刷第5---13页及书末``习题解答和提示''的起始目录：§1.1未设置独立编号的教材习题，书末提示从§2.1开始。因此本节教材原题数为0，不以原创题冒充教材原题。以下8题补足概念、计算、构造和证明训练。
+
+\Needspace{8\baselineskip}\subsection{问题 1（原创：仿射组合与直线）}\label{ux95eeux9898-1ux539fux521bux4effux5c04ux7ec4ux5408ux4e0eux76f4ux7ebf}
+
+证明仿射映射 \(F(x)=Ax+b\) 保持一切系数和为1的有限仿射组合；说明 \(A\) 可逆时直线仍映为直线，不可逆时可能发生什么。
+
+\textbf{证明}　若 \(\sum_i\lambda_i=1\)，则 \begin{equation*}
+F\left(\sum_i\lambda_ix_i\right)=A\sum_i\lambda_ix_i+b=\sum_i\lambda_i(Ax_i+b).
+\end{equation*} 故 \(F(p+tv)=F(p)+tAv\)。\(A\) 可逆且 \(v\ne0\) 时 \(Av\ne0\)，像是一条直线；若 \(v\in\ker A\)，整条直线坍缩成一个点。非零内核即是退化发生的精确条件。
+
+\Needspace{8\baselineskip}\subsection{问题 2（原创：刚体运动的合成不交换）}\label{ux95eeux9898-2ux539fux521bux521aux4f53ux8fd0ux52a8ux7684ux5408ux6210ux4e0dux4ea4ux6362}
+
+令 \(Q\) 为绕第三轴旋转90度，\(R(x)=Qx\)、\(T(x)=x+(1,0,0)^{\mathsf T}\)。求 \(R\circ T\)、\(T\circ R\) 及二者相等的一般条件。
+
+\textbf{解}　\(R(T(x))=Qx+(0,1,0)^{\mathsf T}\)，而 \(T(R(x))=Qx+(1,0,0)^{\mathsf T}\)，故不相等。一般地，对平移 \(T_a(x)=x+a\)，两者相等当且仅当 \(Qa=a\)，也就是平移向量被旋转固定。
+
+\Needspace{8\baselineskip}\subsection{问题 3（原创：从同Gram数据恢复运动）}\label{ux95eeux9898-3ux539fux521bux4eceux540cgramux6570ux636eux6062ux590dux8fd0ux52a8}
+
+设 \(p=(1,0,0)^{\mathsf T}\)、\(q=(0,1,2)^{\mathsf T}\)， \begin{equation*}
+B=\begin{pmatrix}1&1&0\\0&1&0\\0&0&2\end{pmatrix},\qquad
+C=\begin{pmatrix}0&-1&0\\1&1&0\\0&0&2\end{pmatrix}.
+\end{equation*} 求把 \((p;B)\) 送到 \((q;C)\) 的刚体运动。
+
+\textbf{解}　两者Gram矩阵均为例1.1.2中的 \(G\)，且行列式均为2。计算 \begin{equation*}
+Q=CB^{-1}=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix},\qquad b=q-Qp=(0,0,2)^{\mathsf T}.
+\end{equation*} 故 \(F(x_1,x_2,x_3)=(-x_2,x_1,x_3+2)\)。代回即得 \(F(p)=q\)、\(QB=C\)；定理1.1.6保证唯一。
+
+\Needspace{8\baselineskip}\subsection{问题 4（原创：保持长度不等于保持距离）}\label{ux95eeux9898-4ux539fux521bux4fddux6301ux957fux5ea6ux4e0dux7b49ux4e8eux4fddux6301ux8dddux79bb}
+
+构造 \(f:\mathbb R^3\to\mathbb R^3\)，使 \(\|f(x)\|=\|x\|\) 对每个 \(x\) 成立，但 \(f\) 不保距。
+
+\textbf{解}　取 \(f(x_1,x_2,x_3)=(|x_1|,x_2,x_3)\)。长度平方不变，却把 \((1,0,0)\) 与 \((-1,0,0)\) 映成同一点，它们原来相距2。只知道每个点到原点的距离，不足以使用定理1.1.4；还需要任意两点之间的距离。
+
+\Needspace{8\baselineskip}\subsection{问题 5（原创：四点距离确定空间构形）}\label{ux95eeux9898-5ux539fux521bux56dbux70b9ux8dddux79bbux786eux5b9aux7a7aux95f4ux6784ux5f62}
+
+给定两个有序四点组 \((p_0,p_1,p_2,p_3)\)、\((q_0,q_1,q_2,q_3)\)，前者不共面，六条对应边长相同。证明后者也不共面，且有唯一等距映射逐点对应；何时它为刚体运动？
+
+\textbf{证明}　令 \(u_i=p_i-p_0\)、\(v_i=q_i-q_0\)。由 \begin{equation*}
+\langle u_i,u_j\rangle=\dfrac{d(p_0,p_i)^2+d(p_0,p_j)^2-d(p_i,p_j)^2}{2},
+\end{equation*} 两向量组的Gram矩阵相同。前者正定，故后者也正定，由定理1.1.1后的判据，\(v_1,v_2,v_3\) 线性无关，后四点不共面。定理1.1.6给出唯一等距映射；两有向四面体的混合积同号时且仅此时，它是刚体运动。这是有限点集版的``由距离恢复几何''。
+
+\Needspace{8\baselineskip}\subsection{问题 6（原创：任何正定矩阵都来自一个右手标架）}\label{ux95eeux9898-6ux539fux521bux4efbux4f55ux6b63ux5b9aux77e9ux9635ux90fdux6765ux81eaux4e00ux4e2aux53f3ux624bux6807ux67b6}
+
+设 \(G=(g_{ij})\) 是实对称正定三阶矩阵。构造右手基矩阵 \(B\) 使 \(G=B^{\mathsf T}B\)，并说明此 \(B\) 在什么额外条件下唯一。
+
+\textbf{解}　设 \begin{align*}
+r_{11}&=\sqrt{g_{11}},&r_{12}&=\dfrac{g_{12}}{r_{11}},&r_{13}&=\dfrac{g_{13}}{r_{11}},\\
+r_{22}&=\sqrt{g_{22}-r_{12}^2},&r_{23}&=\dfrac{g_{23}-r_{12}r_{13}}{r_{22}},\\
+r_{33}&=\sqrt{g_{33}-r_{13}^2-r_{23}^2}.
+\end{align*} 这些根号均严格为正。确实，对二次型先配方得 \begin{equation*}
+x^{\mathsf T}Gx=(r_{11}x_1+r_{12}x_2+r_{13}x_3)^2+h_{22}x_2^2+2h_{23}x_2x_3+h_{33}x_3^2.
+\end{equation*} 固定非零 \((x_2,x_3)\) 并选择 \(x_1\) 消掉第一平方，正定性说明余下二元型正定，故 \(h_{22}>0\)；再配方、取 \(x_2=-\dfrac{h_{23}x_3}{h_{22}}\)，得 \(h_{33}-\dfrac{h_{23}^2}{h_{22}}>0\)。这正是最后两个根号内的量。
+
+取上三角矩阵 \(B=(r_{ij})\)，下三角部分为零，逐项相乘即得 \(B^{\mathsf T}B=G\)，且对角线正数保证右手定向。若额外要求上三角且对角线为正，以上逐项公式强迫每个元素，故唯一。若只要求右手，则全部解是 \(QB\)、\(Q\in SO(3)\)，由定理1.1.6可知没有其他解。这同时给出Cholesky分解的三维构造证明。
+
+\Needspace{8\baselineskip}\subsection{问题 7（原创：一条旋转路径）}\label{ux95eeux9898-7ux539fux521bux4e00ux6761ux65cbux8f6cux8defux5f84}
+
+对单位向量 \(n\) 及实数 \(\theta\)，定义 \begin{equation*}
+Q_\theta v=\cos\theta\,v+(1-\cos\theta)\langle n,v\rangle n+\sin\theta(n\times v).
+\end{equation*} 证明 \(Q_\theta\in SO(3)\)，并证明每个 \(Q\in SO(3)\) 都具有这种形式，从而可以连续地从恒等变换运动到它。
+
+\textbf{证明}　将 \(v\) 分成平行于 \(n\) 的分量与垂直分量。前者在公式下不变。取单位向量 \(a\perp n\)、\(b=n\times a\)；由(1.1.6)---(1.1.7)，\(a,b,n\) 是右手单位正交基，\(n\times a=b\)、\(n\times b=-a\)。在此基中 \(Q_\theta\) 的矩阵为 \begin{equation*}
+\begin{pmatrix}\cos\theta&-\sin\theta&0\\\sin\theta&\cos\theta&0\\0&0&1\end{pmatrix},
+\end{equation*} 故正交且行列式为1。
+
+对任意 \(Q\in SO(3)\)， \begin{equation*}
+\det(Q-I)=\det(Q^{\mathsf T}-I)=\det(Q^{-1})\det(I-Q)=-\det(Q-I),
+\end{equation*} 故 \(Q\) 有非零固定向量，单位化为 \(n\)。\(n^\perp\) 在 \(Q\) 下不变，因为 \(\langle Qv,n\rangle=\langle v,Q^{\mathsf T}n\rangle=\langle v,n\rangle\)。其限制在二维平面上正交，行列式为1；第一列可写成 \((\cos\theta,\sin\theta)^{\mathsf T}\)，第二列因正交和正定向只能为 \((-\sin\theta,\cos\theta)^{\mathsf T}\)。于是恢复题中公式。路径 \(t\mapsto Q_{t\theta}\) 从 \(I\) 连到 \(Q\)；对刚体运动 \(Qx+b\)，路径 \(x\mapsto Q_{t\theta}x+tb\) 即为连续的保定向刚体运动过程。
+
+\Needspace{8\baselineskip}\subsection{问题 8（原创：非满秩向量组与唯一性的边界）}\label{ux95eeux9898-8ux539fux521bux975eux6ee1ux79e9ux5411ux91cfux7ec4ux4e0eux552fux4e00ux6027ux7684ux8fb9ux754c}
+
+设两个有限有序向量组 \((u_i)_{i=1}^m\)、\((v_i)_{i=1}^m\) 有相同Gram矩阵，张成空间维数为 \(r\)。证明存在正交变换逐向量对应，分析 \(r<3\) 时能否总选 \(SO(3)\)，以及唯一性何时失效。
+
+\textbf{证明}　若 \(\sum_i a_i u_i=0\)，则 \begin{equation*}
+\left\|\sum_i a_i v_i\right\|^2=\sum_{i,j}a_ia_j\langle v_i,v_j\rangle=\left\|\sum_i a_i u_i\right\|^2=0.
+\end{equation*} 故 \(L(\sum_i a_i u_i)=\sum_i a_i v_i\) 良定义；交换两组得到逆映射，所以两个张成空间同维且 \(L\) 保持内积。用逐次减投影再单位化的Gram--Schmidt方法为两个子空间选取对应单位正交基，再将它们各自扩充为全空间单位正交基，即得正交延拓。扩充可行，是因为每一步只需选取不在已有张成空间中的向量，其减投影后不为零。
+
+若 \(r<3\)，正交补至少一维，必要时改变一个补基像的符号，即可令延拓行列式为1。若 \(r=2\)，正交延拓共有两个，保定向延拓恰好唯一；若 \(r=1\)，在二维正交补上有任意转角，保定向延拓不唯一；\(r=0\) 时可取任意旋转。若 \(r=3\)，延拓唯一，但未必保定向。这准确说明``满秩保证一般等距延拓唯一''与``三点非共线保证保定向延拓唯一''是两个不同结论。
+
+\Needspace{8\baselineskip}\section[\S{}1.1.11 方法回顾与后续接口]{1.1.11 方法回顾与后续接口}\label{ux65b9ux6cd5ux56deux987eux4e0eux540eux7eedux63a5ux53e3}
+
+\textbf{核心链条}　点的差产生向量，基把向量变成坐标，Gram矩阵把坐标恢复成长度与夹角；距离经极化恢复内积，内积及一个基又恢复整个等距映射。定向进一步把 \(O(3)\) 中的反射排除，留下 \(SO(3)\) 与刚体运动。
+
+\textbf{应当掌握的公式}　同一点换标架用(1.1.11)，等距映射用(1.1.14)，正交标架匹配用(1.1.17)，一般仿射标架匹配用(1.1.19)---(1.1.20)，叉积在反射下的符号用(1.1.21)。这些编号只属于本课程§1.1，后续引用会带完整节号。
+
+\textbf{容易混淆的边界}　点不是自由向量；斜标架坐标的平方和一般不是长度平方；同Gram不等于同定向；含平移的映射是仿射映射，只有固定原点时才是线性映射；坐标变换不移动点；三维投影图中的夹角不是空间的真实夹角；只数方程不能证明自由度。
+
+\textbf{可迁移的方法}　极化用于从范数或距离恢复内积；Gram矩阵用于处理构形、面积、体积和退化；先指定基上的像再延拓，是构造线性映射的通用办法；``一个初始标架加唯一性''将转化为曲线与曲面基本定理；对 \(Q^{\mathsf T}Q=I\) 求导产生反对称矩阵，是Frenet与Cartan理论共同的代数来源。
+
+教材页12的``线性变换''在含平移时应表述为仿射变换；页9的自由度计算在定理1.1.3中补足。页6---7中的不等号已按PDF字形核验为非严格不等号，不将文本抽取造成的字符失真列为教材错误。本节无未完成的证明；未来章节的曲率零点、直纹面退化和Bertrand条件仅列为后续核查项，不提前认定教材有误。
+
+\end{document}

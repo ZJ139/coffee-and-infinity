@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{assets/tex/cm-bea}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{4pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FAF9F5}\pagecolor{sitepaper}
+\definecolor{siteink}{HTML}{141413}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+\usepackage{assets/tex/s-style-boxes}
+\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={绪论：微分几何的对象、方法与知识框架},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=5000
+\allowdisplaybreaks[1]\raggedbottom\emergencystretch=2em
+\begin{document}
+\begin{center}{\LARGE\bfseries 微分几何\par}\vspace{7pt}
+{\Large\bfseries 绪论：微分几何的对象、方法与知识框架\par}\vspace{6pt}
+{绪论与课程知识框架\par}\end{center}
+本课程以《微分几何1.pdf》为主线，严格按七章42节推进；绪论和三个附录单独记录，不计入正文分母。本篇依据教材印刷第1---4页独立组织，给出问题、例证和依赖路线。预告定理的准确结论及证明在对应小节建立，预告不计作已经证明。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{8\baselineskip}\section[\S{}0.1 怎样确定一个几何对象]{0.1 怎样确定一个几何对象}\label{ux600eux6837ux786eux5b9aux4e00ux4e2aux51e0ux4f55ux5bf9ux8c61}
+
+两个三角形的三条对应边相等，便可借助空间的等距变换使它们重合。这个熟悉的问题包含微分几何的基本任务：\textbf{给定几何数据，能否判定两个对象全等；反过来，哪些数据能够产生一个几何对象？} 前一个是唯一性问题，后一个是存在性问题。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 0.1（不变量与完全不变量）}
+对选定的一类允许变换，一个量若在这些变换下保持不变，就称为不变量。一组不变量若相同便能保证两个对象由允许变换相互对应，则称为完全不变量系统。
+
+\end{sboxenv}
+
+``允许什么变换''必须先说清楚。反射保持长度，却改变定向；同一个曲面的不同参数表示，不改变曲面本身；曲面间保持内在长度的映射，又未必来自整个三维空间的刚体运动。这些不是同一个等价问题。
+
+§1.1会给出最小模型：两个有序仿射标架的Gram矩阵相同，当且仅当存在唯一欧氏等距映射对应；再要求定向相同，得到唯一刚体运动。它将成为以后基本定理的初始位置匹配工具。
+
+\Needspace{8\baselineskip}\section[\S{}0.2 从导数中提取形状]{0.2 从导数中提取形状}\label{ux4eceux5bfcux6570ux4e2dux63d0ux53d6ux5f62ux72b6}
+
+直线与圆都可用一个参数描写，但参数速度可以任意改变。例如同一个圆弧的两个表示 \(r(t)=(\cos t,\sin t,0)\) 与 \(\widetilde r(u)=(\cos(2u),\sin(2u),0)\)，在对应点有 \(\widetilde r'(u)=2r'(2u)\)。所以坐标导数本身不是几何不变量。
+
+曲线论先以弧长消除速度选择，再研究单位切向量如何转动。曲率刻画转弯的快慢，挠率刻画密切平面的扭转。其构造需要正则性与适当可微阶数；经典Frenet标架在曲率非零处定义，不能无条件越过曲率零点。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{理论预告（尚待第二章证明）}
+在满足相应正则性、曲率严格为正并选定定向及弧长参数的条件下，曲率、挠率及初始正交标架决定曲线。证明的核心是把几何重建化为一个标架的常微分方程，并利用其解的存在唯一性。
+
+\end{sboxenv}
+
+曲面有两个独立参数，事情随之改变：沿两种参数方向分别移动标架，结果必须相容。这引出混合偏导一致的条件，最终成为Gauss--Codazzi方程。它们是曲面数据能够被实现的限制，不是可以随意指定的附加公式。
+
+\Needspace{8\baselineskip}\section[\S{}0.3 内蕴几何与外蕴几何]{0.3 内蕴几何与外蕴几何}\label{ux5185ux8574ux51e0ux4f55ux4e0eux5916ux8574ux51e0ux4f55}
+
+\textbf{内蕴量}可以由曲面自身的长度测量和度量结构定义；\textbf{外蕴量}还依赖曲面如何放入三维欧氏空间。用一个可计算的例子区分它们。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{例 0.1（平面条带与圆柱）}
+设 \(R>0\)。平面条带的参数表示为 \(Y(u,v)=(u,v,0)\)，圆柱的参数表示为 \begin{equation*}
+X(u,v)=(R\cos(\dfrac{u}{R}),R\sin(\dfrac{u}{R}),v).\tag{0.1}
+\end{equation*} 取 \(u\) 的区间长度小于 \(2\pi R\)，则对应 \((u,v)\mapsto X(u,v)\) 单值可逆到其像，并保持任意分段光滑曲线的长度。
+
+\end{sboxenv}
+
+\textbf{证明}　直接求导， \begin{equation*}
+X_u=(-\sin(\dfrac{u}{R}),\cos(\dfrac{u}{R}),0),\quad X_v=(0,0,1).
+\end{equation*} 因此 \(\langle X_u,X_u\rangle=\langle X_v,X_v\rangle=1\)、\(\langle X_u,X_v\rangle=0\)，恰与平面参数的导数内积相同。对任意分段 \(C^1\) 参数曲线 \((u(t),v(t))\)，链式法则给出 \begin{equation*}
+\left\|\dfrac{d}{dt}X(u(t),v(t))\right\|^2=u'(t)^2+v'(t)^2,
+\end{equation*} 与平面曲线的速度平方相同，积分即得长度相同。两切向量的内积也由同一个二维内积计算，故夹角相同。
+
+但这个对应不由三维空间的刚体运动实现：直线 \(v=0\) 的像是圆柱上的圆弧，而仿射等距映射把直线送成直线。也可取小的非零 \(\Delta u\)，比较两点在空间中的弦长 \(2R|\sin(\dfrac{\Delta u}{2R})|\) 与平面距离 \(|\Delta u|\)，前者严格更小。保持曲面上路径的长度，不意味着保持三维环境中的两点直线距离。
+
+这个例子也解释第一、第二基本形式的分工。第一基本形式记录 \(X_u,X_v\) 的Gram矩阵，决定长度、夹角与面积；第二基本形式记录法向方向的二阶变化。Gauss定理将证明：虽然Gauss曲率可通过外蕴的主曲率定义，它实际上由第一基本形式决定。它不是``所有弯曲程度都只依赖度量''的断言；例如平均曲率一般仍为外蕴量。
+
+\Needspace{8\baselineskip}\section[\S{}0.4 局部结论与整体结论]{0.4 局部结论与整体结论}\label{ux5c40ux90e8ux7ed3ux8bbaux4e0eux6574ux4f53ux7ed3ux8bba}
+
+局部是指每点附近足够小的邻域；整体需要在整个定义域或整个曲面上同时成立。例0.1若让 \(u\in\mathbb R\)，则 \(X(u+2\pi R,v)=X(u,v)\)，这个映射不再单射。局部保持长度，并不能直接推出全局一一对应。
+
+同样，一张局部参数图不必覆盖整个曲面；局部选择的单位法向不一定能在整个曲面上连续一致选择；局部微分方程的解也未必能延拓到全部参数范围。每逢出现``唯一''``存在''``保长''``平面曲线''等结论，都要追问其定义域、连通性、定向和非退化条件。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{理论预告（尚待第六章证明）}
+测地线是由度量决定的特殊曲线，平行移动描述切向量沿路径的运输。Gauss--Bonnet把曲率积分与区域边界的转角、测地曲率以及整体拓扑联系起来；不同版本需要明确紧致性、边界正则性和定向等条件。这里不把尚未陈述全部假设的口号当作定理。
+
+\end{sboxenv}
+
+\Needspace{8\baselineskip}\section[\S{}0.5 七章的知识依赖]{0.5 七章的知识依赖}\label{ux4e03ux7ae0ux7684ux77e5ux8bc6ux4f9dux8d56}
+
+下表保留原章节顺序，并区分每章的入口、输出和核心证明工具。完整42节目次见课程首页。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+章节
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+从什么开始
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+建立什么
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+核心方法
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+第一章 预备知识 & 向量空间、内积、微积分 & 标架、坐标变换、向量函数 & Gram矩阵、正交化、极化 \\
+第二章 曲线论 & 正则参数与向量微分 & 弧长、曲率、挠率、曲线基本定理 & 局部换参、Frenet方程、ODE唯一性 \\
+第三章 曲面的第一基本形式 & 两参数映射、秩条件 & 度量、保长保角、可展曲面 & 切向量Gram矩阵、局部坐标 \\
+第四章 曲面的第二基本形式 & 法向量与二阶导数 & 法曲率、主曲率、Weingarten映射 & 二次型、自共轭算子、谱理论 \\
+第五章 曲面论基本定理 & 两基本形式与自然标架 & 唯一性、可积性、存在性、Gauss定理 & 混合偏导、Gauss--Codazzi方程 \\
+第六章 测地曲率和测地线 & 曲面的度量及连接 & 测地线、平行移动、抽象曲面、Gauss--Bonnet & ODE、局部正规化、曲率积分 \\
+第七章 活动标架和外微分法 & 前六章几何经验 & 外形式、结构方程与应用 & 反对称矩阵、外微分、坐标无关表达 \\
+\end{longtable}
+
+第一章的矩阵方法贯穿所有章节；第二章与第五章构成``一个参数的ODE---两个参数的可积性''的对照；第三、四章分别建立内在度量和外在弯曲，第五章解释二者之间的约束；第六章逐步摆脱三维环境，第七章用活动标架统一表达。
+
+附录A提供微分方程的存在、唯一性和参数依赖；附录B提供自共轭算子的谱论；附录C用于符号计算与数值图形校验。计算机可以检验公式和展示例子，不能代替对存在、唯一、全称命题和例外点的证明。
+
+\Needspace{8\baselineskip}\section[\S{}0.6 学习、证明与校审约定]{0.6 学习、证明与校审约定}\label{ux5b66ux4e60ux8bc1ux660eux4e0eux6821ux5ba1ux7ea6ux5b9a}
+
+每次完成一个原教材小节，正文网页与PDF从同一个Markdown数学正文生成；各节统一编号，引用给出完整节号。课堂主线依次是问题、定义、结论、证明、想法、例题、习题和总结。原教材题号保留，新增题明确标为原创；教材没有编号习题时如实记零。
+
+证明首先核对定义域和可微阶数，再检查正则性、可逆性、定向、分母非零及局部整体范围。引入外部定理时写明适用条件；暂未完成的证明独立登记，不用思路摘要替代证明。教材文字、PDF抽取和讲义表达分别核对，只有充分证据支持时才登记已确认勘误。
+
+全文默认在三维欧氏空间中讨论，固定右手定向；§1.1采用列向量，与教材行向量矩阵的转置关系会明确说明。后续曲率、挠率、单位法向、Weingarten映射的符号约定，将在读到相应教材定义后逐项登记，不能提前以其他书的习惯替换。
+
+正文进度与绪论、附录进度分开计算。未发布小节只有目录条目，不生成空链接；验收记录区分稿件、PR、合并、部署与线上核验。下一次继续建设时，从最新main和记录确定下一个未完成小节。
+
+\end{document}
