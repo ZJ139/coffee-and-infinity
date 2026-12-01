@@ -5,14 +5,29 @@ category: "writing"
 subject: "考研英语一写作"
 tags: ["article-v0", "2017年", "小作文", "推荐", "2017年小作文", "小作文-推荐", "范文", "模板", "迁移方法"]
 created_at: "2026-10-17"
-updated_at: "2026-10-20"
+updated_at: "2026-12-01"
 ---
+
+[2017整套精排](/english/2017-study/) · [下载对照PDF](/files/english/2017-study-guide.pdf)
 
 [总览与年份索引](/english/5c215c741a3e042b60b30149/) · [小作文入口](/english/13c22d579e442a94c2890ad1/) · [大作文入口](/english/f0c619dfcdbec3eebecd688d/) · [背诵与迁移方法](/english/806827f943ebaea96cc449e6/)
 
 [题意](#题意概述) · [范文](#范文) · [模板](#模板) · [核心表达](#核心表达) · [迁移方法](#迁移方法)
 
-本文迁移自《article-v0》PDF第12页。范文、模板、中文分析与核心表达沿用原稿，不是官方参考答案。模板中的方括号须替换。
+本文原有范文与模板沿用《article-v0》PDF第12页，本版补入完整原题与句式总结。不是官方参考答案。模板中的方括号须按新题替换。
+
+## 原题题目
+
+[核对站内原卷第8页](/files/english/exams/2017英一.pdf#page=8)。以下为原题题面，范文为本站原创练习答案。
+
+> 51. Directions:
+> You are to write an email to James Cook, a newly-arrived Australian professor, recommending some tourist attractions in your city. Please give reasons for your recommendation.
+>
+> You should write neatly on the ANSWER SHEET.
+>
+> Do not sign your own name at the end of the email. Use “Li Ming” instead.
+>
+> Do not write the address. (10 points)
 
 ## 题意概述
 
@@ -40,6 +55,17 @@ City Museum、Central Park、乘公交到达和下周末陪同参观是范文设
 >
 > Yours sincerely,\
 > Li Ming
+
+## 句式总结
+
+| 用途 | 范文句式与结构 | 迁移与避错 |
+| --- | --- | --- |
+| 说明推荐目的 | I am writing to recommend two places that you may enjoy visiting. | recommend后接名词；enjoy后接动名词。把two places换成题目要求的对象，并补具体名称。 |
+| 给出选择理由 | Its displays offer a clear introduction to local history, so it is a good place to understand the city. | 先写景点有什么，再写因此对收件人有何帮助；不要只堆interesting、wonderful。 |
+| 补充第二项 | I also suggest visiting Central Park, where you can enjoy the lake. | suggest doing；where后须有完整主谓结构。不能写suggest to visit。 |
+| 礼貌提供帮助 | If you would like some company, I would be glad to show you around. | would like表示礼貌意愿；company此处为不可数的“陪伴”。可迁移到接待、活动安排。 |
+
+**格式检查**：称呼Dear Professor Cook，正文分段，结束语Yours sincerely，下一行署名Li Ming；不写地址。原卷题面未另列词数，本文按约100词训练，现有范文正文为95词（不计称呼和落款）。
 
 ## 模板
 

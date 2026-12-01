@@ -42,6 +42,7 @@ export function ReadingAnswersYearPage({items,year}:{items:PublicEntry[];year:nu
   if(!group)throw new Error(`没有 ${year} 年真题阅读解答`);
   return <section className="wrap collection-page">
     <header className="page-heading"><div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/english/">英语</a><span>/</span><a href={readingAnswersIndexUrl}>真题阅读解答</a><span>/</span><span>{year} 年</span></div><h1>{year} 年 · 真题阅读解答</h1></header>
+    {year===2017&&<p><a href="/english/2017-study/">2017整套精排：阅读、翻译与作文</a> · <a href="/files/english/2017-study-guide.pdf">下载对照PDF</a></p>}
     <details className="year-picker"><summary>切换年份</summary><nav className="problem-year-switcher" aria-label="切换阅读解答年份">{groups.map(group=><a key={group.year} href={readingAnswersYearUrl(group.year)} aria-current={group.year===year?'page':undefined}>{group.year} 年</a>)}</nav></details>
     <nav className="sentence-text-grid" aria-label={`${year} 年阅读解答`}>{group.texts.map(({text,entries})=>entries.length?entries.map(entry=><a key={entry.id} href={entryUrl(entry)+'/'}><strong>Text {text}</strong><span>{entries.length===1?'阅读解答':entry.title}</span></a>):<span key={text} className="sentence-text-empty" aria-disabled="true"><strong>Text {text}</strong><span>暂未收录</span></span>)}</nav>
     <p className="year-return"><a href={readingAnswersIndexUrl}>返回全部年份</a></p>

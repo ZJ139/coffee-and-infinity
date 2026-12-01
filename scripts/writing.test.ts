@@ -19,7 +19,7 @@ const normalize=(s:string)=>s.replace(/\s+/g,' ').trim();
 const digest=(s:string)=>createHash('sha256').update(normalize(s)).digest('hex');
 const entry=(name:string)=>entries.find(e=>e.sourcePath===`english/writing/article-v0-${name}.md`)!;
 
-test('article-v0 preserves all 28 source models and 28 templates without a PDF or image attachment',async()=>{
+test('article-v0 preserves all 28 source models and 28 templates with reviewed 2017 prompt images and study links',async()=>{
   assert.equal(entries.length,32);
   assert.equal(manifest.entries.length,28);
   for(const kind of ['short','long']){
@@ -41,7 +41,13 @@ test('article-v0 preserves all 28 source models and 28 templates without a PDF o
   for(const e of entries){
     assert.equal(e.category,'writing');
     assert.equal(e.attachmentPath,null);
-    assert.doesNotMatch(e.body,/!\[|<img\b|data:image|\]\([^)]*\.pdf(?:[#?][^)]*)?\)/i);
+    if(!/article-v0-(?:short|long)-2017\.md$/.test(e.sourcePath)) assert.doesNotMatch(e.body,/!\[|<img\b|data:image|\]\([^)]*\.pdf(?:[#?][^)]*)?\)/i);
+    else {
+      assert.match(e.body,/## 原题题目/);
+      assert.match(e.body,/## 句式总结/);
+      assert.match(e.body,/\/files\/english\/2017-study-guide\.pdf/);
+      assert.doesNotMatch(e.body,/<img\b|data:image/i);
+    }
   }
   const files=await readdir(new URL('../content/english/writing/',import.meta.url));
   assert.ok(files.every(f=>f==='.gitkeep'||f.endsWith('.md')));
@@ -57,7 +63,7 @@ test('writing year, function and theme navigation resolves to each model, templa
       const target=new URL(raw.replaceAll('&amp;','&'),`https://local.test/english/${id}/`);
       if(target.origin!=='https://local.test'||!target.pathname.startsWith('/english/'))continue;
       const targetId=target.pathname.split('/')[2];
-      if(!targetId||target.pathname==='/english/writing/')continue; // Collection search and standalone writing directory.
+      if(!targetId||['/english/writing/','/english/2017-study/'].includes(target.pathname))continue; // Collection search and standalone writing directory.
       const destination=destinations.get(targetId);
       assert.ok(destination,target.href);
       if(target.hash){

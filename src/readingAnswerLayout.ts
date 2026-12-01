@@ -26,7 +26,7 @@ function section(children: Node[], className: string): Node {
   }}};
 }
 
-export default function remarkReadingAnswerLayout() {
+export default function remarkReadingAnswerLayout({comparison = false}: {comparison?: boolean} = {}) {
   return (tree: Node) => {
     const children = tree.children ?? [];
     const headings = children.filter(node => node.type === 'heading' && node.depth === 2);
@@ -139,6 +139,28 @@ export default function remarkReadingAnswerLayout() {
       else (subsection ?? main).push(node);
     }
     flushMain();
+    if (comparison) {
+      const sections = grouped.filter(node => node.data?.hProperties?.className === 'reading-section');
+      const [passage, questions] = sections;
+      // Original English remains visible; translation and syntax stay available
+      // immediately below their paragraph without interrupting a first read.
+      for (const block of passage.children ?? []) {
+        if (block.data?.hProperties?.className !== 'reading-block') continue;
+        const parts = block.children ?? [];
+        const quote = parts.findIndex(node => node.type === 'blockquote');
+        if (quote < 0 || !/^P\d+/.test(textOf(parts[0]))) continue;
+        const notes = parts.splice(quote + 1);
+        if (notes.length) parts.push({type:'blockquote', data:{hName:'details',hProperties:{className:'reading-paragraph-notes'}},children:[
+          {type:'paragraph',data:{hName:'summary'},children:[text('逐段直译与句法')]}, ...notes,
+        ]});
+      }
+      for (const [index, panel] of [passage, questions].entries()) props(panel, {
+        className: `reading-section reading-comparison-panel reading-comparison-${index ? 'questions' : 'passage'}`,
+        tabIndex: 0, role: 'region',
+      });
+      const start = grouped.indexOf(passage);
+      grouped.splice(start, 2, {type:'blockquote',data:{hName:'div',hProperties:{className:'reading-comparison-grid'}},children:[passage,questions]});
+    }
     tree.children = grouped;
   };
 }

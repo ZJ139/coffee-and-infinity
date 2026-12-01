@@ -32,6 +32,8 @@ const components: Components = {
   table: ({children}) => <div className="table-scroll" role="region" aria-label="表格，可横向滚动" tabIndex={0}><table>{children}</table></div>,
   img: ({alt, node, ...props}) => Array.isArray(node?.properties.className) && node.properties.className.includes('latex-svg')
     ? <img {...props} alt="" aria-hidden="true"/>
+    : props.src === '/writing-prompts/2017-figure.webp'
+    ? <img {...props} alt={alt || ''} width={1163} height={544} className="exam-prompt-figure" loading="lazy"/>
     : typeof props.src === 'string' && /^\/figures\/[A-Za-z0-9/_-]+\.(?:svg|png|webp)$/.test(props.src)
     ? <img {...props} {...articleFigureSizes[props.src]} alt={alt || ''} style={props.src in complexFunctionsFigureSizes ? {maxWidth:articleFigureSizes[props.src].width} : undefined} className="article-figure" loading="lazy" decoding="async"/>
     : <span className="muted">{alt ? `[图片：${alt}]` : '[图片]'}</span>,
@@ -55,14 +57,14 @@ const readingSections = [
   ['reading-summary', '03', '全篇总结'],
 ];
 
-export default function Markdown({body, readingAnswers = false, exerciseSheet = false, mathFont = 'cm-bea', pageStyle}: {body: string; readingAnswers?: boolean; exerciseSheet?: boolean; mathFont?: ArticleMathFont; pageStyle?: 's'}) {
+export default function Markdown({body, readingAnswers = false, readingComparison = false, exerciseSheet = false, mathFont = 'cm-bea', pageStyle}: {body: string; readingAnswers?: boolean; readingComparison?: boolean; exerciseSheet?: boolean; mathFont?: ArticleMathFont; pageStyle?: 's'}) {
   const structured = readingAnswers && /^## 一、原文/m.test(body);
   return <div data-page-style={pageStyle} data-math-font={mathFont} style={{'--math-bleed':`${formulaSVGPaddingEm}em`} as React.CSSProperties} className={`prose${readingAnswers ? ' reading-answers' : ''}${exerciseSheet ? ' exercise-sheet' : ''}`}>
     {structured && <nav className="reading-section-nav" aria-label="阅读解答章节">
       {readingSections.map(([id, number, label]) => <a key={id} href={`#${id}`}><span>{number}</span>{label}</a>)}
     </nav>}
     <ReactMarkdown skipHtml remarkPlugins={[remarkMath, remarkGfm, remarkHeadingIds, remarkDocumentLabels, remarkTableOfContents, remarkStackedFractions,
-      ...(structured ? [remarkReadingAnswerLayout] : [])]}
+      ...(structured ? [[remarkReadingAnswerLayout, {comparison: readingComparison}] as [typeof remarkReadingAnswerLayout, {comparison: boolean}]] : [])]}
       rehypePlugins={[[rehypeKatex, {throwOnError: false, strict: 'ignore', trust: false}], { 'cm-ams': rehypeCMAmsMath, 'cm-bea': rehypeCMBeaMath, 'stix-two': rehypeStixTwoMath }[mathFont], rehypeMathTypography, ...(pageStyle === 's' ? [rehypeSStyle] : [])]}
       components={exerciseSheet ? exerciseComponents : components}>{body}</ReactMarkdown>
   </div>;
