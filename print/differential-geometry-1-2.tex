@@ -1,0 +1,520 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\AtBeginDvi{\special{pdf:mapfile newtx.map}}
+\usepackage{xeCJK}
+
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{4pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FAF9F5}\pagecolor{sitepaper}
+\definecolor{siteink}{HTML}{141413}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+\usepackage{assets/tex/s-style-boxes}
+\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={1.2 向量函数},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\begin{document}
+\begin{center}{\LARGE\bfseries 微分几何\par}\vspace{7pt}
+{\Large\bfseries 1.2 向量函数\par}\vspace{6pt}
+{第一章\quad 预备知识\par}\end{center}
+一个运动向量的变化，究竟来自长度改变，还是方向转动？本节把这两种变化分开，再用点积、叉积和混合积辨认它们，最终将``每一点的微分条件''转化为``整个区间上的固定方向或固定平面''。
+
+教材依据：《微分几何1.pdf》§1.2，印刷第13---16页（PDF第16---19页）。教材定理2.1、2.2在本讲义中分别对应定理1.2.3及定理1.2.6---1.2.8。教材本节无独立编号习题；下文6道本节练习、4道章末综合题均为原创，题目与完整解答逐题相邻。向量中值不等式、Taylor公式、活动标架及反例是补充内容。
+
+前置知识：§1.1的欧氏内积、定向、叉积与标架；一元函数的极限、微分、Riemann积分、中值定理和微积分基本定理。除特别说明外，\(I\) 表示具有非空内部的区间，导数在内点讨论，包含端点时取连续延拓及相应单侧导数。默认采用固定的右手单位正交基；粗体字母表示向量。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{8\baselineskip}\section[\S{}1.2.1 向量代数与定向约定]{1.2.1 向量代数与定向约定}\label{ux5411ux91cfux4ee3ux6570ux4e0eux5b9aux5411ux7ea6ux5b9a}
+
+在固定的右手单位正交基下，若 \(\mathbf a=(a_1,a_2,a_3)\)，\(\mathbf b=(b_1,b_2,b_3)\)，则
+
+\begin{align*}
+\mathbf a\cdot\mathbf b&=a_1b_1+a_2b_2+a_3b_3,\\
+\mathbf a\times\mathbf b&=(a_2b_3-a_3b_2,\ a_3b_1-a_1b_3,\ a_1b_2-a_2b_1),\\
+[\mathbf a,\mathbf b,\mathbf c]&=(\mathbf a\times\mathbf b)\cdot\mathbf c
+=\det(\mathbf a,\mathbf b,\mathbf c).
+\tag{1.2.1}
+\end{align*}
+
+行列式按列排列；转置不改变行列式，故与教材按行排列的混合积相同。\([\mathbf a,\mathbf b,\mathbf c]\) 是有向体积，循环置换不变，交换两个向量变号。点积不依赖定向，叉积及混合积依赖定向；使用左手基时不能直接照搬上面的叉积坐标式。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{引理 1.2.1（后续计算所需的向量恒等式）}
+对任意三维向量，有 \begin{align*}
+\mathbf a\times(\mathbf b\times\mathbf c)
+&=(\mathbf a\cdot\mathbf c)\mathbf b-(\mathbf a\cdot\mathbf b)\mathbf c,\\
+\|\mathbf a\times\mathbf b\|^2
+&=\|\mathbf a\|^2\|\mathbf b\|^2-(\mathbf a\cdot\mathbf b)^2.
+\tag{1.2.2}
+\end{align*} 特别地，叉积为零当且仅当两向量线性相关；混合积为零当且仅当三向量线性相关。
+
+\end{sboxenv}
+
+证明　第一个等式左侧的第一分量为
+
+\begin{equation*}
+a_2(b_1c_2-b_2c_1)-a_3(b_3c_1-b_1c_3)
+=b_1(\mathbf a\cdot\mathbf c)-c_1(\mathbf a\cdot\mathbf b).
+\end{equation*}
+
+其余两分量由循环换指标得到。第二个等式左侧展开为 \(\sum_{i<j}(a_ib_j-a_jb_i)^2\)，右侧展开后恰为同一表达式。若 \(\mathbf a\ne0\)，将 \(\mathbf b\) 写成沿 \(\mathbf a\) 的投影与垂直分量之和，右侧等于 \(\|\mathbf a\|^2\) 乘垂直分量的模平方，故为零恰当且仅当该分量为零；\(\mathbf a=0\) 时结论直接成立。混合积的结论来自行列式非零与列向量线性无关的等价性。
+
+\textbf{思想}　点积检测长度与正交，叉积检测两个方向的独立性，混合积检测三个方向能否张成空间。后面的判别定理正是把这三种代数检测作用于向量及其导数。
+
+\Needspace{8\baselineskip}\section[\S{}1.2.2 极限、连续与可微]{1.2.2 极限、连续与可微}\label{ux6781ux9650ux8fdeux7eedux4e0eux53efux5fae}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.2.1（向量极限与连续）}
+向量函数是映射 \(\mathbf r:I\to\mathbb R^3\)。称 \(\mathbf r(t)\to\mathbf L\)，若 \(\|\mathbf r(t)-\mathbf L\|\to0\)。在 \(t_0\) 连续是指该极限等于 \(\mathbf r(t_0)\)。
+
+\end{sboxenv}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.1（分量刻画及固定基无关性）}
+向量函数的极限、连续性均等价于三个分量各自具有相应性质。该结论对任意固定基均成立，因而不是某个坐标系的特殊现象。
+
+\end{sboxenv}
+
+证明　在正交基中，任意 \(\mathbf v=(v_1,v_2,v_3)\) 满足
+
+\begin{equation*}
+\max_i|v_i|\leq\|\mathbf v\|\leq\sqrt3\max_i|v_i|.\tag{1.2.3}
+\end{equation*}
+
+以 \(\mathbf v=\mathbf r(t)-\mathbf L\) 代入即得。换为一般固定基时，设基矩阵为可逆矩阵 \(B\)，坐标为 \(\mathbf x\)。逐行使用Cauchy--Schwarz不等式，得到 \(\|B\mathbf x\|\leq C\|\mathbf x\|\)，其中可取 \(C=(\sum_{i,j}b_{ij}^2)^{\frac12}\)。对 \(B^{-1}\) 同理可得 \(c\|\mathbf x\|\leq\|B\mathbf x\|\)，其中 \(c>0\)。这两个界保证坐标趋于零与向量趋于零等价。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.2.2（导数与光滑阶数）}
+若差商极限存在，定义 \begin{equation*}
+\mathbf r'(t_0)=\lim_{h\to0}\frac{\mathbf r(t_0+h)-\mathbf r(t_0)}h.
+\tag{1.2.4}
+\end{equation*} 递归定义高阶导数；\(C^k\) 表示到 \(k\) 阶导数都存在且连续，\(C^\infty\) 表示任意阶连续可微。
+
+\end{sboxenv}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.2（微分、分量公式与链式法则）}
+\(\mathbf r\) 在 \(t_0\) 可微，当且仅当其三个分量可微；此时 \begin{align*}
+\mathbf r'(t_0)&=(x'(t_0),y'(t_0),z'(t_0)),\\
+\mathbf r(t_0+h)&=\mathbf r(t_0)+h\mathbf r'(t_0)+\mathbf o(h),
+\tag{1.2.5}
+\end{align*} 其中 \(\frac{\|\mathbf o(h)\|}{|h|}\to0\)。若 \(t=\phi(u)\) 可微，则 \begin{equation*}
+\frac{d}{du}\mathbf r(\phi(u))=\mathbf r'(\phi(u))\phi'(u).
+\tag{1.2.6}
+\end{equation*}
+
+\end{sboxenv}
+
+证明　将定理1.2.1应用于差商，得到分量公式。差商减去极限再乘以 \(h\) 即得余项表示，反向除以 \(h\) 又得到可微性。这还说明可微必连续。链式法则可逐分量使用标量链式法则；这同时覆盖 \(\phi'(u)=0\)，无需除以 \(\phi'(u)\)。
+
+\textbf{几何解释}　\(h\mathbf r'(t_0)\) 给出位移的一阶近似。若把 \(\mathbf r(t)\) 看作点的位置向量，\(\mathbf r'(t)\) 是速度；只有 \(\mathbf r'(t_0)\ne0\) 时，它才确定一个切线方向。几何轨迹光滑不保证所选参数在每一点都有非零速度。
+
+\textbf{固定基的限制}　若 \(\mathbf r=B\mathbf x\) 且 \(B\) 是常矩阵，则 \(\mathbf r'=B\mathbf x'\)。若基随参数运动，则应为 \(\mathbf r'=B\mathbf x'+B'\mathbf x\)。遗漏第二项会把``相对活动坐标的变化''误当成空间中的全部变化，§1.2.7将明确这一区别。
+
+\Needspace{8\baselineskip}\section[\S{}1.2.3 乘积法则与高阶导数]{1.2.3 乘积法则与高阶导数}\label{ux4e58ux79efux6cd5ux5219ux4e0eux9ad8ux9636ux5bfcux6570}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.3（向量乘积的求导，教材定理2.1）}
+设 \(f\) 为可微实函数，\(\mathbf a,\mathbf b,\mathbf c\) 为可微向量函数，则 \begin{align*}
+(\mathbf a+\mathbf b)'&=\mathbf a'+\mathbf b',\\
+(f\mathbf a)'&=f'\mathbf a+f\mathbf a',\\
+(\mathbf a\cdot\mathbf b)'&=\mathbf a'\cdot\mathbf b+\mathbf a\cdot\mathbf b',\\
+(\mathbf a\times\mathbf b)'&=\mathbf a'\times\mathbf b+\mathbf a\times\mathbf b',\\
+[\mathbf a,\mathbf b,\mathbf c]'&=[\mathbf a',\mathbf b,\mathbf c]
++[\mathbf a,\mathbf b',\mathbf c]+[\mathbf a,\mathbf b,\mathbf c'].
+\tag{1.2.7}
+\end{align*}
+
+\end{sboxenv}
+
+证明　加法和数乘逐分量即得。点积与叉积都是连续双线性运算，分别满足 \(|\mathbf u\cdot\mathbf v|\leq\|\mathbf u\|\|\mathbf v\|\) 及 \(\|\mathbf u\times\mathbf v\|\leq\|\mathbf u\|\|\mathbf v\|\)。以 \(B\) 表示其中任一种，恒等式
+
+\begin{align*}
+&\frac{B(\mathbf a(t+h),\mathbf b(t+h))-B(\mathbf a(t),\mathbf b(t))}{h}\\
+&=B\left(\frac{\mathbf a(t+h)-\mathbf a(t)}h,\mathbf b(t+h)\right)
++B\left(\mathbf a(t),\frac{\mathbf b(t+h)-\mathbf b(t)}h\right)
+\end{align*}
+
+结合可微蕴含连续，取极限即得相应法则。混合积写成 \((\mathbf a\times\mathbf b)\cdot\mathbf c\)，先对点积、再对叉积求导，得到三项。
+
+\textbf{为什么叉积不能换序}　求导仅改变被求导的因子，不改变因子顺序。\(\mathbf a\times\mathbf b'\) 换成 \(\mathbf b'\times\mathbf a\) 时必须同时变号。对 \(\mathbf a\times\mathbf a=0\) 求导只能得到两个相反项相消，不能推出 \(\mathbf a\times\mathbf a'=0\)。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{推论 1.2.1（高阶Leibniz公式）}
+若两因子均为 \(C^n\)，则点积和叉积都满足 \begin{equation*}
+D^n B(\mathbf a,\mathbf b)=\sum_{j=0}^n\binom nj
+B(\mathbf a^{(j)},\mathbf b^{(n-j)}).\tag{1.2.8}
+\end{equation*}
+
+\end{sboxenv}
+
+证明　\(n=1\) 是定理1.2.3。若 \(n\) 阶成立，对每一项用乘积法则，按第一因子的阶数合并，相邻系数之和为 \(\binom nj+\binom n{j-1}=\binom{n+1}j\)；端点各有一项，遂得归纳结论。
+
+\Needspace{8\baselineskip}\section[\S{}1.2.4 积分、估计与Taylor公式]{1.2.4 积分、估计与Taylor公式}\label{ux79efux5206ux4f30ux8ba1ux4e0etaylorux516cux5f0f}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.2.3（向量Riemann积分）}
+对 \([a,b]\) 的带标记分割 \(P\)，令 \begin{equation*}
+S(P)=\sum_{i=1}^m\mathbf r(\xi_i)(t_i-t_{i-1}),\qquad
+\xi_i\in[t_{i-1},t_i].
+\end{equation*} 若网格宽度趋于零时，所有这样的和趋于同一向量，就称 \(\mathbf r\) 可积，并将极限记作 \(\int_a^b\mathbf r(t)\,dt\)。
+
+\end{sboxenv}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.4（分量积分、基本定理与范数估计）}
+向量函数可积等价于三个分量都可积，且积分逐分量进行。可积时 \(\|\mathbf r\|\) 也可积，并有 \begin{equation*}
+\left\|\int_a^b\mathbf r(t)\,dt\right\|\leq\int_a^b\|\mathbf r(t)\|\,dt.
+\tag{1.2.9}
+\end{equation*} 若 \(\mathbf r\) 连续，则 \(\mathbf R(t)=\int_a^t\mathbf r(s)\,ds\) 满足 \(\mathbf R'=\mathbf r\)；若 \(\mathbf F\in C^1([a,b])\)，则 \begin{equation*}
+\int_a^b\mathbf F'(t)\,dt=\mathbf F(b)-\mathbf F(a).
+\tag{1.2.10}
+\end{equation*}
+
+\end{sboxenv}
+
+证明　分量积分等价性由定理1.2.1应用于Riemann和得到。反三角不等式给出 \(|\|\mathbf r(s)\|-\|\mathbf r(t)\||\leq\sum_i|r_i(s)-r_i(t)|\)。在每个小区间取振幅，并以区间长度加权求和，范数函数的上下和之差不超过三个分量相应差的总和；由标量Riemann可积判别法，\(\|\mathbf r\|\) 可积。每个Riemann和满足 \(\|S(P)\|\leq\sum_i\|\mathbf r(\xi_i)\|\Delta t_i\)，取极限得(1.2.9)。基本定理逐分量应用标量结论即得。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.5（中值不等式与积分余项）}
+若 \(\mathbf r\) 在 \([a,b]\) 连续、在 \((a,b)\) 可微，且 \(\|\mathbf r'(t)\|\leq M\)，则 \begin{equation*}
+\|\mathbf r(b)-\mathbf r(a)\|\leq M(b-a).\tag{1.2.11}
+\end{equation*} 若 \(\mathbf r\in C^{n+1}\)，则在同一区间内 \begin{equation*}
+\mathbf r(t)=\sum_{j=0}^n\frac{(t-t_0)^j}{j!}\mathbf r^{(j)}(t_0)
++\frac1{n!}\int_{t_0}^t(t-s)^n\mathbf r^{(n+1)}(s)\,ds.
+\tag{1.2.12}
+\end{equation*} 若连接 \(t_0,t\) 的线段上 \(\|\mathbf r^{(n+1)}\|\leq M_{n+1}\)，则余项的模不超过 \(\frac{M_{n+1}|t-t_0|^{n+1}}{(n+1)!}\)。
+
+\end{sboxenv}
+
+证明　若位移为零，(1.2.11)显然。否则令 \(\mathbf u\) 为位移方向的单位向量，对实函数 \(g(t)=\mathbf u\cdot\mathbf r(t)\) 应用中值定理，存在 \(\xi\in(a,b)\) 使
+
+\begin{equation*}
+\|\mathbf r(b)-\mathbf r(a)\|=g(b)-g(a)
+=(b-a)\mathbf u\cdot\mathbf r'(\xi)\leq M(b-a).
+\end{equation*}
+
+这里没有假设导数连续。Taylor公式的 \(n=0\) 情形是基本定理；对积分余项逐分量分部积分，或反复代入基本定理，依次提取 \(\frac{(t-t_0)^j}{j!}\mathbf r^{(j)}(t_0)\)，即得(1.2.12)。具体地，对 \(n\geq1\)，分部积分给出
+
+\begin{equation*}
+\frac1{n!}\int_{t_0}^t(t-s)^n\mathbf r^{(n+1)}(s)\,ds
+=-\frac{(t-t_0)^n}{n!}\mathbf r^{(n)}(t_0)
++\frac1{(n-1)!}\int_{t_0}^t(t-s)^{n-1}\mathbf r^{(n)}(s)\,ds,
+\end{equation*}
+
+所以 \(n-1\) 阶公式等价于 \(n\) 阶公式。余项估计使用(1.2.9)，并把积分方向统一为从较小端点到较大端点；\(\int_{\min\{t_0,t\}}^{\max\{t_0,t\}} |t-s|^n\,ds=\frac{|t-t_0|^{n+1}}{n+1}\)。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{注意（不能要求各分量共用一个中值点）}
+一般不存在 \(\xi\) 使 \(\mathbf r(b)-\mathbf r(a)=(b-a)\mathbf r'(\xi)\)。逐分量得到的中值点可以不同。可靠的替代是投影后的标量中值定理、范数不等式与积分余项，而不是向量形式的Lagrange等式。
+
+\end{sboxenv}
+
+\Needspace{8\baselineskip}\section[\S{}1.2.5 长度与方向的微分分解]{1.2.5 长度与方向的微分分解}\label{ux957fux5ea6ux4e0eux65b9ux5411ux7684ux5faeux5206ux5206ux89e3}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定义 1.2.4（长度、方向与径向分解）}
+对非零可微向量函数，令 \(\rho=\|\mathbf a\|>0\)，\(\mathbf u=\frac{\mathbf a}{\rho}\)。称方向不变，是指单位向量 \(\mathbf u\) 在整个区间为常向量；``落在同一条过原点直线''只指无定向的共线性质。
+
+\end{sboxenv}
+
+由 \(\rho^2=\mathbf a\cdot\mathbf a\) 和 \(\mathbf u\cdot\mathbf u=1\)，得到
+
+\begin{align*}
+\rho'&=\frac{\mathbf a\cdot\mathbf a'}{\rho},\qquad
+\mathbf u\cdot\mathbf u'=0,\\
+\mathbf a'&=\rho'\mathbf u+\rho\mathbf u',\\
+\mathbf u'&=\frac1\rho\left(\mathbf a'-\frac{\mathbf a\cdot\mathbf a'}{\rho^2}\mathbf a\right),\\
+\|\mathbf a'\|^2&=(\rho')^2+\rho^2\|\mathbf u'\|^2,\qquad
+\|\mathbf u'\|=\frac{\|\mathbf a\times\mathbf a'\|}{\rho^2}.
+\tag{1.2.13}
+\end{align*}
+
+最后一个等式来自引理1.2.1：将 \(\mathbf u'\) 的模平方展开，等于 \(\frac{\rho^2\|\mathbf a'\|^2-(\mathbf a\cdot\mathbf a')^2}{\rho^4}\)。因此，\(\rho'\mathbf u\) 是长度变化，\(\rho\mathbf u'\) 是方向变化，两部分正交。
+
+\begin{center}\includegraphics[width=\linewidth]{print/differential-geometry-figures/vector-derivative.pdf}\end{center}
+
+图在 \(t=0\) 处取 \(\mathbf a(t)=e^{\frac t2}(\cos t,\sin t,0)\)：\(\mathbf a=(1,0,0)\)，\(\rho'\mathbf u=(\frac12,0,0)\)，\(\rho\mathbf u'=(0,1,0)\)，\(\mathbf a'=(\frac12,1,0)\)。图中各箭头均按这些准确坐标绘制。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.6（定长判别）}
+可微向量函数 \(\mathbf a\) 在区间 \(I\) 上长度为常数，当且仅当 \(\mathbf a\cdot\mathbf a'\equiv0\)。本结论允许零向量，不必预设处处非零。
+
+\end{sboxenv}
+
+证明　\(D\|\mathbf a\|^2=2\mathbf a\cdot\mathbf a'\)。定长显然推出右侧为零；反之，标量中值定理说明 \(\|\mathbf a\|^2\) 在区间上为常数，取非负平方根即得。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.7（定向判别）}
+非零可微向量函数 \(\mathbf a\) 在区间 \(I\) 上方向不变，当且仅当 \(\mathbf a\times\mathbf a'\equiv0\)。等价地，存在固定单位向量 \(\mathbf u_0\) 与正函数 \(\rho\) 使 \(\mathbf a=\rho\mathbf u_0\)。
+
+\end{sboxenv}
+
+证明　方向不变时 \(\mathbf a'=\rho'\mathbf u_0\)，叉积为零。反之，由(1.2.13)得 \(\mathbf u'=0\)；逐分量应用中值定理，\(\mathbf u\) 在区间上为常向量。教材将叉积写为 \(\mathbf a'\times\mathbf a\)，其符号相反，但等于零的条件相同。
+
+\textbf{条件的作用}　非零保证单位化合法，区间的连通性把``导数为零''提升为全局常值。若写成 \(\mathbf a=f\mathbf b\)，其中 \(f\) 连续且不为零，则 \(f\) 在区间上符号不变；所以它虽然允许负值，仍对应一个固定有向方向。跨过零点时，这一论证失效。定长与定向同时成立才推出向量本身为常量。
+
+\Needspace{16\baselineskip}\section[\S{}1.2.6 固定平面的判别]{1.2.6 固定平面的判别}\label{ux56faux5b9aux5e73ux9762ux7684ux5224ux522b}
+
+\Needspace{11\baselineskip}
+\begin{sboxenv}{navy}{定理 1.2.8（固定过原点平面判别，教材定理2.2第三部分）}
+设 \(\mathbf a\in C^2(I,\mathbb R^3)\)。若存在固定非零向量 \(\mathbf n_0\)，使 \(\mathbf a(t)\cdot\mathbf n_0=0\) 对所有 \(t\) 成立，则 \begin{equation*}
+[\mathbf a,\mathbf a',\mathbf a'']\equiv0.\tag{1.2.14}
+\end{equation*} 反之，若(1.2.14)成立，且处处 \(\mathbf a\times\mathbf a'\ne0\)，则存在这样的 \(\mathbf n_0\)。可取 \begin{equation*}
+\mathbf n_0=\frac{\mathbf a(t_0)\times\mathbf a'(t_0)}{\|\mathbf a(t_0)\times\mathbf a'(t_0)\|}.
+\tag{1.2.15}
+\end{equation*}
+
+\end{sboxenv}
+
+证明　必要性来自对 \(\mathbf a\cdot\mathbf n_0=0\) 求两次导数。于是 \(\mathbf a,\mathbf a',\mathbf a''\) 都在二维空间 \(\mathbf n_0^\perp\) 中，混合积为零。
+
+对充分性，令 \(\mathbf b=\mathbf a\times\mathbf a'\)。由非退化条件，\(\mathbf b\) 是处处非零的 \(C^1\) 函数，且 \(\mathbf b'=\mathbf a\times\mathbf a''\)。用(1.2.2)计算
+
+\begin{align*}
+\mathbf b\times\mathbf b'
+&=\mathbf b\times(\mathbf a\times\mathbf a'')\\
+&=(\mathbf b\cdot\mathbf a'')\mathbf a-(\mathbf b\cdot\mathbf a)\mathbf a''\\
+&=[\mathbf a,\mathbf a',\mathbf a'']\mathbf a=0.
+\tag{1.2.16}
+\end{align*}
+
+定理1.2.7说明 \(\frac{\mathbf b}{\|\mathbf b\|}\) 为常向量，即(1.2.15)中的 \(\mathbf n_0\)。又 \(\mathbf a\cdot\mathbf b=0\)，故 \(\mathbf a\cdot\mathbf n_0=0\)，证明完成。
+
+\textbf{另一种看法}　\(\mathbf a\times\mathbf a'\ne0\) 说明 \(\mathbf a,\mathbf a'\) 张成二维平面；混合积为零说明 \(\mathbf a''=\alpha\mathbf a+\beta\mathbf a'\)。于是 \(\mathbf b'=\beta\mathbf b\)，法向只改变长度，不改变方向。这里 \(\alpha,\beta\) 可由可逆的二阶Gram矩阵唯一求出，因此没有暗中假设线性表示系数存在。
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{orange}{注意（三个量词和条件）}
+``每个 \(t\) 的三个向量共面''只给出可能随 \(t\) 改变的平面；定理需要证明同一个固定平面。该平面必须过原点。充分性中的非退化条件保证法向始终有定义；不能在法向变为零时直接把两侧平面接起来。教材只统一写连续可微，而本部分使用二阶导数；讲义采用明确且充分的 \(C^2\) 条件。
+
+\end{sboxenv}
+
+实际上，二阶可微已足以支持上述计算，\(C^2\) 是方便课程使用的充分正则性，而非声称最弱条件。固定平面判别也不同于曲线轨迹落在一个仿射平面的判别：例如 \(\mathbf r(t)=(\cos t,\sin t,1)\) 落在 \(z=1\)，但 \([\mathbf r,\mathbf r',\mathbf r'']=1\)。对曲线平面性应研究速度 \(\mathbf r'\)，见章末综合题4。
+
+\Needspace{8\baselineskip}\section[\S{}1.2.7 活动标架与角速度]{1.2.7 活动标架与角速度}\label{ux6d3bux52a8ux6807ux67b6ux4e0eux89d2ux901fux5ea6}
+
+\Needspace{6\baselineskip}
+\begin{sboxenv}{navy}{命题 1.2.1（正交标架的导数是反对称的）}
+设 \(E(t)=(\mathbf e_1(t),\mathbf e_2(t),\mathbf e_3(t))\in SO(3)\) 为 \(C^1\) 标架。则 \begin{equation*}
+\Omega=E^{\mathsf T}E',\qquad \Omega^{\mathsf T}=-\Omega,\qquad E'=E\Omega.
+\tag{1.2.17}
+\end{equation*} 存在唯一空间向量 \(\boldsymbol\omega(t)\)，使 \(\mathbf e_i'=\boldsymbol\omega\times\mathbf e_i\) 对所有 \(i\) 成立。
+
+\end{sboxenv}
+
+证明　对 \(E^{\mathsf T}E=I\) 求导即得 \(E'^{\mathsf T}E+E^{\mathsf T}E'=0\)。因为 \(EE^{\mathsf T}=I\)，有 \(E'=E\Omega\)。在空间坐标中令 \(W=E'E^{\mathsf T}\)，它也反对称。每个三阶反对称矩阵唯一写成
+
+\begin{equation*}
+W=\begin{pmatrix}0&-\omega_3&\omega_2\\
+\omega_3&0&-\omega_1\\-\omega_2&\omega_1&0\end{pmatrix},
+\qquad W\mathbf v=\boldsymbol\omega\times\mathbf v.\tag{1.2.18}
+\end{equation*}
+
+等式 \(E'=WE\) 即给出结论，唯一性来自矩阵的三个独立元素。
+
+若 \(\mathbf a=E\mathbf x\)，则
+
+\begin{equation*}
+\mathbf a'=E\mathbf x'+\boldsymbol\omega\times\mathbf a.
+\tag{1.2.19}
+\end{equation*}
+
+第一项是坐标本身的变化，第二项是标架旋转带来的变化。此式直接来自乘积法则。它解释了为什么后续Frenet公式会出现反对称系数，而不把尚未学习的曲率、挠率当成这里的前提。
+
+\Needspace{8\baselineskip}\section[\S{}1.2.8 六个例题与反例]{1.2.8 六个例题与反例}\label{ux516dux4e2aux4f8bux9898ux4e0eux53cdux4f8b}
+
+\Needspace{8\baselineskip}\subsection{例1　长度变化与方向变化并存}\label{ux4f8b1-ux957fux5ea6ux53d8ux5316ux4e0eux65b9ux5411ux53d8ux5316ux5e76ux5b58}
+
+求 \(\mathbf a(t)=e^t(\cos t,\sin t,0)\) 的长度变化率与方向变化率。
+
+解　\(\rho=e^t\)，\(\mathbf u=(\cos t,\sin t,0)\)，\(\mathbf u'=(-\sin t,\cos t,0)\)。因此
+
+\begin{equation*}
+\mathbf a'=e^t\mathbf u+e^t\mathbf u',\qquad
+\|\mathbf a'\|=\sqrt2e^t,\quad \rho'=e^t,\quad\|\mathbf u'\|=1.
+\end{equation*}
+
+又 \(\mathbf a\cdot\mathbf a'=e^{2t}\)，\(\mathbf a\times\mathbf a'=e^{2t}(0,0,1)\)，故它既不定长，也不定向，但始终位于固定平面 \(z=0\)。这三个性质必须分别判断。
+
+\Needspace{8\baselineskip}\subsection{例2　向量中值等式不成立}\label{ux4f8b2-ux5411ux91cfux4e2dux503cux7b49ux5f0fux4e0dux6210ux7acb}
+
+取 \(\mathbf r(t)=(\cos t,\sin t,0)\)，\(0\leq t\leq2\pi\)。证明不存在 \(\xi\in(0,2\pi)\) 使 \(\mathbf r(2\pi)-\mathbf r(0)=2\pi\mathbf r'(\xi)\)。
+
+证明　左边为零，而 \(\|\mathbf r'(\xi)\|=1\)，右边不可能为零。各分量分别满足标量Rolle定理，却没有共同的导数零点。积分公式仍成立：\(\int_0^{2\pi}\mathbf r'(t)\,dt=0\)，表示不同方向的速度相互抵消。
+
+\Needspace{8\baselineskip}\subsection{例3　从初值直接找出固定平面}\label{ux4f8b3-ux4eceux521dux503cux76f4ux63a5ux627eux51faux56faux5b9aux5e73ux9762}
+
+设 \(\mathbf a(t)=(1,t,t+1)\)。用判别定理求其固定平面。
+
+解　\(\mathbf a'=(0,1,1)\)，\(\mathbf a''=0\)，故混合积恒为零；并且
+
+\begin{equation*}
+\mathbf a\times\mathbf a'=(-1,-1,1)\ne0.
+\end{equation*}
+
+可取固定法向 \((-1,-1,1)\)，平面为 \(-x-y+z=0\)。本例的像实际上是一条不经过原点的直线；将所有位置向量的起点平移到原点后，它们仍落在上述二维线性平面中。
+
+\Needspace{8\baselineskip}\subsection{例4　允许零点时，叉积为零未必方向固定}\label{ux4f8b4-ux5141ux8bb8ux96f6ux70b9ux65f6ux53c9ux79efux4e3aux96f6ux672aux5fc5ux65b9ux5411ux56faux5b9a}
+
+在 \([-1,1]\) 上定义
+
+\begin{equation*}
+\mathbf a(t)=\begin{cases}(t^3,0,0),&t\leq0,\\(0,t^3,0),&t>0.\end{cases}
+\end{equation*}
+
+证明　两侧的一阶、二阶导数在零点都趋于零，故 \(\mathbf a\in C^2\)。每一侧 \(\mathbf a'\) 与 \(\mathbf a\) 共线，零点处二者都为零，所以 \(\mathbf a\times\mathbf a'\equiv0\)。但 \(t<0\) 的向量沿负 \(x\) 轴，\(t>0\) 的向量沿正 \(y\) 轴，方向并不固定。这说明非零条件具有实质作用。
+
+\Needspace{8\baselineskip}\subsection{例5　非零且光滑，仍不能删去固定平面判别的非退化条件}\label{ux4f8b5-ux975eux96f6ux4e14ux5149ux6ed1ux4ecdux4e0dux80fdux5220ux53bbux56faux5b9aux5e73ux9762ux5224ux522bux7684ux975eux9000ux5316ux6761ux4ef6}
+
+令 \(h(t)=e^{-\frac1{t^2}}\)（\(t\ne0\)），\(h(0)=0\)，在 \((-1,1)\) 上定义
+
+\begin{equation*}
+\mathbf a(t)=\begin{cases}(1,h(t),0),&t<0,\\(1,0,0),&t=0,\\(1,0,h(t)),&t>0.\end{cases}\tag{1.2.20}
+\end{equation*}
+
+证明　\(h\) 的任意阶导数在非零处都是 \(e^{-\frac1{t^2}}\) 乘以 \(\frac1t\) 的多项式。对每个 \(N\)，令 \(u=\frac1{t^2}\)，由 \(e^u\geq \frac{u^m}{m!}\)（取 \(m>\frac N2\)）可知 \(|t|^{-N}e^{-\frac1{t^2}}\to0\)。逐次用差商，得到 \(h\) 在零点的所有阶导数为零。因此 \(\mathbf a\) 是处处非零的 \(C^\infty\) 函数。
+
+在 \(t<0\)，三个向量 \(\mathbf a,\mathbf a',\mathbf a''\) 都在 \(xy\) 平面；在 \(t>0\) 都在 \(xz\) 平面；在零点后两个向量为零。故混合积处处为零。但若固定向量 \((A,B,C)\) 与全部 \(\mathbf a(t)\) 垂直，则零点给出 \(A=0\)，负半区间给出 \(B=0\)，正半区间给出 \(C=0\)。不存在非零固定法向。
+
+此外，\(t\ne0\) 时 \(h'(t)=2t^{-3}e^{-\frac1{t^2}}\ne0\)，故 \(\mathbf a\times\mathbf a'\) 仅在零点退化。即使只出现一个退化点，也足以让两侧平面发生改变。
+
+\Needspace{8\baselineskip}\subsection{例6　参数停顿不等于轨迹有尖点}\label{ux4f8b6-ux53c2ux6570ux505cux987fux4e0dux7b49ux4e8eux8f68ux8ff9ux6709ux5c16ux70b9}
+
+令 \(\mathbf r(t)=(t^3,0,0)\)，\(t\in\mathbb R\)。
+
+解　像集是整条 \(x\) 轴，几何上是光滑直线，但 \(\mathbf r'(0)=0\)。虽然代换 \(u=t^3\) 后可写为 \(\widetilde{\mathbf r}(u)=(u,0,0)\)，反函数 \(t=u^{\frac13}\) 在零点不可微，因此它不是零点附近的可微可逆参数变换。这为下一节区分``参数曲线''与``正则参数曲线''提供了必要例子。
+
+\Needspace{8\baselineskip}\section[\S{}1.2.9 教材核对与本节练习]{1.2.9 教材核对与本节练习}\label{ux6559ux6750ux6838ux5bf9ux4e0eux672cux8282ux7ec3ux4e60}
+
+\textbf{教材覆盖}　式(2.1)---(2.5)对应§1.2.1；差商式(2.6)对应定理1.2.2；积分式(2.7)对应定理1.2.4；定理2.1对应定理1.2.3；定理2.2的三部分分别对应定理1.2.6---1.2.8。原教材的编号予以保留用于核对，讲义内部统一使用1.2开头的编号。
+
+\textbf{已确认修正}　教材印刷第15页定理2.2统一假设连续可微，但第三部分及其证明使用二阶导数。第三部分应补二阶可微条件，本讲义统一采用 \(C^2\)。这是正则性条件补足，不是文本抽取错误。第一部分的非零条件可以去掉；第二部分则必须保留。固定平面充分性中的叉积非零条件不删，例5给出反例。第13页关于``构成右手系''的表述只适用于 \(\mathbf a,\mathbf b\) 线性无关的情形；叉积为零时不能组成标架。
+
+\Needspace{8\baselineskip}\subsection{问题 1（原创：单位向量的二阶约束）}\label{ux95eeux9898-1ux539fux521bux5355ux4f4dux5411ux91cfux7684ux4e8cux9636ux7ea6ux675f}
+
+设 \(\mathbf u\in C^2(I)\) 且 \(\|\mathbf u\|=1\)，证明 \(\mathbf u\cdot\mathbf u''=-\|\mathbf u'\|^2\)。解释为何 \(\mathbf u''\) 一般不与 \(\mathbf u\) 垂直。
+
+证明　对 \(\mathbf u\cdot\mathbf u=1\) 求导得 \(\mathbf u\cdot\mathbf u'=0\)；再求导得 \(\|\mathbf u'\|^2+\mathbf u\cdot\mathbf u''=0\)。只要 \(\mathbf u'\ne0\)，二阶导数就有严格向内的径向分量。例如单位圆上 \(\mathbf u''=-\mathbf u\)。一阶导数的正交关系不能原样延伸到二阶导数。
+
+\Needspace{8\baselineskip}\subsection{问题 2（原创：一阶向量方程的定向性）}\label{ux95eeux9898-2ux539fux521bux4e00ux9636ux5411ux91cfux65b9ux7a0bux7684ux5b9aux5411ux6027}
+
+设 \(\lambda\) 连续，\(\mathbf a\in C^1(I)\) 满足 \(\mathbf a'=\lambda\mathbf a\)，\(t_0\in I\)。求所有解，并讨论零初值。
+
+解　令 \(L(t)=\int_{t_0}^t\lambda(s)\,ds\)。由乘积法则，\(D(e^{-L}\mathbf a)=e^{-L}(\mathbf a'-\lambda\mathbf a)=0\)，故
+
+\begin{equation*}
+\mathbf a(t)=\exp\left(\int_{t_0}^t\lambda(s)\,ds\right)\mathbf a(t_0).
+\end{equation*}
+
+直接求导验证此式确为解。零初值只给出零解；非零初值给出处处非零、方向固定的解。这一证明同时给出存在性与唯一性，无需调用一般微分方程定理。
+
+\Needspace{8\baselineskip}\subsection{问题 3（原创：变速转动与定长）}\label{ux95eeux9898-3ux539fux521bux53d8ux901fux8f6cux52a8ux4e0eux5b9aux957f}
+
+设 \(\boldsymbol\omega(t)\) 连续，\(\mathbf a\in C^1(I)\) 满足 \(\mathbf a'=\boldsymbol\omega\times\mathbf a\)。证明 \(\|\mathbf a\|\) 不变；若 \(\boldsymbol\omega\) 是固定非零向量，再证明 \(\mathbf a\cdot\boldsymbol\omega\) 不变。
+
+证明　\(\mathbf a\cdot\mathbf a'=\mathbf a\cdot(\boldsymbol\omega\times\mathbf a)=0\)，用定理1.2.6即得。若 \(\boldsymbol\omega\) 固定，则 \(D(\mathbf a\cdot\boldsymbol\omega)=(\boldsymbol\omega\times\mathbf a)\cdot\boldsymbol\omega=0\)。因此像落在一个球面与一个垂直于 \(\boldsymbol\omega\) 的仿射平面的交集中；交集为圆或一点。变动的 \(\boldsymbol\omega\) 情形不能遗漏求导项 \(\mathbf a\cdot\boldsymbol\omega'\)。
+
+\Needspace{8\baselineskip}\subsection{问题 4（原创：积分不等式的等号）}\label{ux95eeux9898-4ux539fux521bux79efux5206ux4e0dux7b49ux5f0fux7684ux7b49ux53f7}
+
+设 \(\mathbf a:[a,b]\to\mathbb R^3\) 连续，\(a<b\)。证明(1.2.9)取等号，当且仅当存在固定单位向量 \(\mathbf u\) 和非负连续函数 \(f\)，使 \(\mathbf a(t)=f(t)\mathbf u\)；包括恒零情形。
+
+证明　若积分向量 \(\mathbf A\ne0\)，取 \(\mathbf u=\frac{\mathbf A}{\|\mathbf A\|}\)。等号等价于
+
+\begin{equation*}
+\int_a^b\bigl(\|\mathbf a(t)\|-\mathbf u\cdot\mathbf a(t)\bigr)\,dt=0.
+\end{equation*}
+
+被积函数非负连续，故处处为零。Cauchy--Schwarz等号及内积非负说明 \(\mathbf a(t)=\|\mathbf a(t)\|\mathbf u\)。若 \(\mathbf A=0\) 且取等号，则 \(\int\|\mathbf a\|=0\)，连续性推出 \(\mathbf a\equiv0\)，任取 \(\mathbf u\) 即可。反向代入直接成立。只要求共线不够，反向向量会发生抵消。
+
+\Needspace{8\baselineskip}\subsection{问题 5（原创：单位化对尺度的独立性）}\label{ux95eeux9898-5ux539fux521bux5355ux4f4dux5316ux5bf9ux5c3aux5ea6ux7684ux72ecux7acbux6027}
+
+设 \(\mathbf a\in C^1(I)\) 非零，\(f\in C^1(I)\) 处处为正。证明 \(\mathbf a\) 与 \(f\mathbf a\) 的方向变化率相同，并验证
+
+\begin{equation*}
+\frac{\|(f\mathbf a)\times(f\mathbf a)'\|}{\|f\mathbf a\|^2}
+=\frac{\|\mathbf a\times\mathbf a'\|}{\|\mathbf a\|^2}.
+\end{equation*}
+
+证明　\(\dfrac{f\mathbf a}{\|f\mathbf a\|}=\dfrac{\mathbf a}{\|\mathbf a\|}\)，求导后即知单位方向变化相同。计算上，\((f\mathbf a)\times(f\mathbf a)'=f^2\mathbf a\times\mathbf a'\)，分母也是原分母的 \(f^2\) 倍。正倍缩放只改变长度，不改变单位方向；若 \(f\) 连续非零而为负，单位方向整体反向，但变化率的模仍相同。
+
+\Needspace{8\baselineskip}\subsection{问题 6（原创：连接性不能省略）}\label{ux95eeux9898-6ux539fux521bux8fdeux63a5ux6027ux4e0dux80fdux7701ux7565}
+
+在 \(I=(-2,-1)\cup(1,2)\) 上构造处处非零的光滑向量函数，使 \(\mathbf a'=0\)，却没有全局固定方向。
+
+解　在第一分支令 \(\mathbf a=(1,0,0)\)，第二分支令 \(\mathbf a=(0,1,0)\)。它在每个定义点附近都为常函数，因而光滑且导数为零；但两分支方向不同。定向判别应在区间或各连通分支分别使用。
+
+\Needspace{8\baselineskip}\section[\S{}1.2.10 第一章总结与综合训练]{1.2.10 第一章总结与综合训练}\label{ux7b2cux4e00ux7ae0ux603bux7ed3ux4e0eux7efcux5408ux8badux7ec3}
+
+第一章建立了两层语言。§1.1用固定标架把几何量变成坐标，Gram矩阵把坐标还原成长度与夹角；§1.2研究这些向量随参数怎样变化。求导时，点积产生长度约束，叉积产生方向约束，混合积产生张成空间的约束。最关键的方法是\textbf{先构造单位向量，再证明其导数为零}：单位化去掉尺度，连通性把局部微分条件变成全局结论。
+
+\textbf{条件检查表}　定长判别只需可微；定向判别增加非零；固定平面充分性增加二阶可微和 \(\mathbf a\times\mathbf a'\ne0\)。本讲义采用 \(C^2\) 以统一叙述。三个结论均以区间为定义域。固定方向不等于固定长度，线性平面不等于仿射平面，固定基不等于活动基。
+
+\textbf{后续接口}　正则参数曲线要求速度非零；弧长将速度归一化；单位切向量的导数垂直于自身；三个单位正交向量组成的活动标架，其导数矩阵反对称。这些都是后续曲率、挠率与Frenet公式的基础，本节尚不以这些后续概念作论证前提。
+
+\Needspace{8\baselineskip}\subsection{综合问题 1（原创：刚体运动下的微分不变量）}\label{ux7efcux5408ux95eeux9898-1ux539fux521bux521aux4f53ux8fd0ux52a8ux4e0bux7684ux5faeux5206ux4e0dux53d8ux91cf}
+
+设 \(Q\in SO(3)\)、\(\mathbf b\) 为常向量，\(\widetilde{\mathbf r}=Q\mathbf r+\mathbf b\)，\(\mathbf r\in C^3(I)\)。证明速度模、\(\|\mathbf r'\times\mathbf r''\|\)、\([\mathbf r',\mathbf r'',\mathbf r''']\) 均保持不变；若 \(\det Q=-1\)，最后一项怎样变化？
+
+证明　常平移求导后消失，故 \(\widetilde{\mathbf r}^{(j)}=Q\mathbf r^{(j)}\)，\(j\geq1\)。正交性保持范数。对任意 \(\mathbf u,\mathbf v,\mathbf w\)，
+
+\begin{equation*}
+\bigl((Q\mathbf u)\times(Q\mathbf v)\bigr)\cdot Q\mathbf w
+=\det Q\,[\mathbf u,\mathbf v,\mathbf w].
+\end{equation*}
+
+因为 \(Q\) 满射，这说明 \((Q\mathbf u)\times(Q\mathbf v)=\det Q\,Q(\mathbf u\times\mathbf v)\)。所以叉积的模不变，而混合积乘以 \(\det Q\)。保定向时三者全不变，反射时有向体积变号。这正是无向量与有向量在微分层面的区别。
+
+\Needspace{8\baselineskip}\subsection{综合问题 2（原创：参数变换的权重）}\label{ux7efcux5408ux95eeux9898-2ux539fux521bux53c2ux6570ux53d8ux6362ux7684ux6743ux91cd}
+
+设 \(\mathbf R(u)=\mathbf r(\phi(u))\)，\(\mathbf r,\phi\in C^3\)，\(\phi'\ne0\)。证明
+
+\begin{align*}
+\mathbf R'\times\mathbf R''&=(\phi')^3(\mathbf r'\times\mathbf r'')\circ\phi,\\
+[\mathbf R',\mathbf R'',\mathbf R''']&=(\phi')^6[\mathbf r',\mathbf r'',\mathbf r''']\circ\phi.
+\tag{1.2.21}
+\end{align*}
+
+证明　下式的 \(\mathbf r\) 各阶导数均在 \(\phi(u)\) 处取值。链式法则给出
+
+\begin{align*}
+\mathbf R'&=\phi'\mathbf r',\\
+\mathbf R''&=(\phi')^2\mathbf r''+\phi''\mathbf r',\\
+\mathbf R'''&=(\phi')^3\mathbf r'''+3\phi'\phi''\mathbf r''+\phi'''\mathbf r'.
+\end{align*}
+
+叉积中含两次 \(\mathbf r'\) 的项为零，得到第一式。混合积中出现重复列的项为零，唯一保留项的系数为 \(\phi'(\phi')^2(\phi')^3=(\phi')^6\)。因此这两个量的零或非零性质在正则参数变换下保持不变；叉积方向在反向参数变换下反转，混合积的符号不变。
+
+\Needspace{8\baselineskip}\subsection{综合问题 3（原创：活动坐标中的导数）}\label{ux7efcux5408ux95eeux9898-3ux539fux521bux6d3bux52a8ux5750ux6807ux4e2dux7684ux5bfcux6570}
+
+令 \(\mathbf e_1=(\cos t,\sin t,0)\)，\(\mathbf e_2=(-\sin t,\cos t,0)\)，\(\mathbf e_3=(0,0,1)\)。若 \(\mathbf a=x\mathbf e_1+y\mathbf e_2+z\mathbf e_3\)，求 \(\mathbf a'\) 在此标架下的坐标，并求空间中常向量 \((1,0,0)\) 的活动坐标。
+
+解　\(\mathbf e_1'=\mathbf e_2\)，\(\mathbf e_2'=-\mathbf e_1\)，故
+
+\begin{equation*}
+\mathbf a'=(x'-y)\mathbf e_1+(y'+x)\mathbf e_2+z'\mathbf e_3.
+\end{equation*}
+
+对空间常向量，\(x=\cos t\)，\(y=-\sin t\)，\(z=0\)；代入可见三个导数坐标都为零。活动坐标虽在变化，坐标变化与标架转动恰好抵消。
+
+\Needspace{8\baselineskip}\subsection{综合问题 4（原创：仿射平面曲线的判别）}\label{ux7efcux5408ux95eeux9898-4ux539fux521bux4effux5c04ux5e73ux9762ux66f2ux7ebfux7684ux5224ux522b}
+
+设 \(\mathbf r\in C^3(I)\) 且 \(\mathbf r'\times\mathbf r''\) 处处非零。证明像集包含于某个固定仿射平面，当且仅当 \([\mathbf r',\mathbf r'',\mathbf r''']\equiv0\)。
+
+证明　若 \(\mathbf n_0\cdot\mathbf r=d\)，其中 \(\mathbf n_0\ne0\)、\(d\) 为常数，连续求导三次，三个导向量都垂直于 \(\mathbf n_0\)，混合积为零。反之，对 \(\mathbf a=\mathbf r'\) 应用定理1.2.8，得到固定非零法向 \(\mathbf n_0\)，满足 \(\mathbf n_0\cdot\mathbf r'=0\)。标量中值定理说明 \(\mathbf n_0\cdot\mathbf r\) 为常数，遂得仿射平面方程。
+
+这里的非退化条件保证速度与加速度张成平面，但不是所有平面曲线都必须满足它；直线也是平面曲线，却处处 \(\mathbf r'\times\mathbf r''=0\)。本题是在明确的非退化类中给出充要判别，不能反过来把该条件误当成平面性的必要条件。
+
+\end{document}

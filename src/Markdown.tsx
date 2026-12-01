@@ -12,7 +12,7 @@ import remarkDocumentLabels from './documentLabels';
 import remarkTableOfContents from './tableOfContents';
 import remarkReadingAnswerLayout from './readingAnswerLayout';
 import rehypeCMBeaMath, {formulaSVGPaddingEm} from './cmBeaMath';
-import rehypeCMAmsMath, {rehypeStixTwoMath} from './cmAmsMath';
+import rehypeCMAmsMath, {rehypeStixTwoMath, rehypeNTMath} from './cmAmsMath';
 import type {ArticleMathFont} from './content';
 import rehypeMathTypography from './mathTypography';
 import rehypeSStyle from './sStyle';
@@ -65,7 +65,7 @@ export default function Markdown({body, readingAnswers = false, readingCompariso
     </nav>}
     <ReactMarkdown skipHtml remarkPlugins={[remarkMath, remarkGfm, remarkHeadingIds, remarkDocumentLabels, remarkTableOfContents, remarkStackedFractions,
       ...(structured ? [[remarkReadingAnswerLayout, {comparison: readingComparison}] as [typeof remarkReadingAnswerLayout, {comparison: boolean}]] : [])]}
-      rehypePlugins={[[rehypeKatex, {throwOnError: false, strict: 'ignore', trust: false}], { 'cm-ams': rehypeCMAmsMath, 'cm-bea': rehypeCMBeaMath, 'stix-two': rehypeStixTwoMath }[mathFont], rehypeMathTypography, ...(pageStyle === 's' ? [rehypeSStyle] : [])]}
+      rehypePlugins={[[rehypeKatex, {throwOnError: false, strict: 'ignore', trust: false}], { 'cm-ams': rehypeCMAmsMath, 'cm-bea': rehypeCMBeaMath, 'stix-two': rehypeStixTwoMath, 'nt': rehypeNTMath }[mathFont], rehypeMathTypography, ...(pageStyle === 's' ? [rehypeSStyle] : [])]}
       components={exerciseSheet ? exerciseComponents : components}>{body}</ReactMarkdown>
   </div>;
 }

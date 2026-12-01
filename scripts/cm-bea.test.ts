@@ -137,7 +137,8 @@ test('CM bea remains the default except explicit per-article choices',async()=>{
   const selected=entries.filter(e=>e.mathFont==='cm-bea');
   const amsPaths=['essays/elementary-diophantine-approximation.md','essays/weyl-equidistribution.md','notes/conics-matrix-coordinate-transformations.md','notes/fourier-series.md'];
   assert.deepEqual(entries.filter(e=>e.mathFont==='cm-ams').map(e=>e.sourcePath).sort(),amsPaths);
-  assert.equal(selected.length,entries.length-amsPaths.length);
+  assert.deepEqual(entries.filter(e=>e.mathFont==='nt').map(e=>e.sourcePath),['notes/differential-geometry/ch01-s2.md']);
+  assert.equal(selected.length,entries.length-amsPaths.length-1);
   const entry=selected.find(e=>e.sourcePath==='problems/lou-analysis-b-40.md')!;assert.equal(entry.attachmentPath,'problems/lou-analysis-b-40-cm-bea.pdf');
   const html=renderToStaticMarkup(createElement(LouBatchArticle,{entry}));
   assert.equal((html.match(/class="latex-svg"/g)||[]).length,269);

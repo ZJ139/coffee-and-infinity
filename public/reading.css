@@ -769,3 +769,6 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
   .reading-paragraph-notes>summary{display:none}
   .reading-paragraph-notes::details-content{display:block}
 }
+
+/* NT is restricted to articles that explicitly select it. */
+.article-shell:has(.prose[data-math-font="nt"]){--serif:"NT Text","Fandol Song",serif;--heading-serif:"NT Text","Fandol Song",serif;font-family:var(--serif)}
