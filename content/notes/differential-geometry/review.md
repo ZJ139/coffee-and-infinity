@@ -44,6 +44,16 @@ updated_at: "2026-12-01"
 
 ## 发布验收记录
 
-本次稿件与数学第二轮校审已完成；PR、合并、部署和正式网页与PDF验收将分别按实际证据回填。[仓库建设清单](https://github.com/ZJ139/math-notes/blob/main/docs/differential-geometry/BUILD-CHECKLIST.md)保存源文件范围、核验命令与后续任务。
+绪论及§1.1已于2026年12月1日完成正式网页与PDF验收。正文进度为 **1/42**，绪论单独记为完成，下一节为 **§1.2《向量函数》**。
+
+| 状态 | 可核实记录 |
+| --- | --- |
+| 稿件完成 | 同源网页与PDF、第二轮数学校审完成 |
+| PR已提交 | [PR #183](https://github.com/ZJ139/math-notes/pull/183) |
+| PR已合并 | main提交7d40348 |
+| 部署成功 | [GitHub Pages构建与部署成功](https://github.com/ZJ139/math-notes/actions/runs/46600908334) |
+| 正式网页与PDF已验收 | 目录跳转、公式与两幅示意图、PDF下载通过；线上PDF与逐页检查文件一致 |
+
+两份PDF合计17页均已逐页检查。正式页面在桌面及390px、768px响应式视口下检查通过；长公式可在自身容器完整滚动查看。响应式检查不等同于实体iPad/Safari测试。[仓库建设清单](https://github.com/ZJ139/math-notes/blob/main/docs/differential-geometry/BUILD-CHECKLIST.md)保存覆盖映射、校审细目、正式链接及PDF校验值。
 
 [返回微分几何总目次](/math/differential-geometry/)

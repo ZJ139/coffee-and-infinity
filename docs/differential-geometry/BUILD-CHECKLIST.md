@@ -23,10 +23,24 @@
 | 图形 | 平面/圆柱用准确参数计算 | 2幅矩阵数据生成图，SVG/PDF同源 |
 | 数学校审 | 第二轮完成 | 第二轮完成，见review及下表 |
 | 稿件完成 | 是 | 是 |
-| PR已提交 | 待回填 | 待回填 |
-| PR已合并 | 待回填 | 待回填 |
-| 部署成功 | 待回填 | 待回填 |
-| 正式网页与PDF已验收 | 待核 | 待核 |
+| PR已提交 | [#183](https://github.com/ZJ139/math-notes/pull/183) | 同PR |
+| PR已合并 | 是，main `7d40348` | 同提交 |
+| 部署成功 | [Pages 46600908334](https://github.com/ZJ139/math-notes/actions/runs/46600908334)，build/deploy均成功 | 同部署 |
+| 正式网页与PDF已验收 | 2026-12-01通过 | 2026-12-01通过 |
+
+验收后正文进度为 **1/42**；绪论完成，附录0/3。下面记录的是已完成的正文首次部署验收，随后以独立提交回填验收标志，不将未部署的稿件提前计入完成量。
+
+| 已验收资源 | 正式网页 | 正式PDF |
+| --- | --- | --- |
+| 绪论 | [绪论与课程知识框架](https://zj139.github.io/math-notes/notes/e88b2945698578e66a4721d0/) | [4页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-introduction.pdf) |
+| §1.1 | [三维欧氏空间中的标架](https://zj139.github.io/math-notes/notes/c2eaee75dafe2fbd23fd4813/) | [13页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-1-1.pdf) |
+
+[课程总目次](https://zj139.github.io/math-notes/math/differential-geometry/)与[数学校审记录](https://zj139.github.io/math-notes/notes/410890478fbfa84541523f1e/)同时验收。四个页面均HTTP 200，目录锚点目标有效；绪论22处、§1.1共386处公式正常加载，2幅数学示意图显示正确，336个去重图形/公式资源下载核对通过。公式SVG仅忽略不同Cairo版本在根元素宽高数字后添加的pt单位，其viewBox与字形路径一致。
+
+两份线上PDF与逐页验收文件逐字节相同，SHA-256如下：
+
+- 绪论（238132字节）：`8d0e9868963fbc7304e7a0fa0b35edd7180662da1d2fad155266c72aac20930e`。
+- §1.1（372253字节）：`28b45293d49362e70b665d6964b459638d5a7763f1ea72e863d766e2646bcc82`。
 
 ## 教材覆盖映射
 
@@ -62,7 +76,7 @@
 - 公式：`node --import tsx scripts/precompile-math.ts`
 - 仓库门禁：`npm run check`、`npm test`、`npm run build`、`npm run verify`
 - PDF逐页渲染验收：绪论4页、§1.1 13页，全部逐页检查；17个目录书签、34个内部跳转链接。中文Fandol宋体/粗宋体、CM bea数学字体嵌入；无Overfull、缺字或公式裁切。图中箭头显示范围已修正。
-- 本地浏览器预览：桌面1363px、同一浏览器内390px及768px响应式视口通过。课程/讲义页面无整页横向溢出；长公式在自身容器横向滚动；目录点击定位和图形正常。此项是响应式模拟，不是实体iPad/Safari测试。正式站下载验收仍待部署。
+- 浏览器验收：桌面1363px，以及本地预览和正式站的390px、768px响应式视口通过。课程/讲义页面无整页横向溢出；长公式在自身容器横向滚动；目录点击定位和图形正常。此项是响应式模拟，不是实体iPad/Safari测试。正式站两份PDF下载与本地文件一致。
 - 类型检查通过；160/160测试通过；32178个唯一公式预编译成功；构建1174页、878篇条目，验证1184个HTML及188661个本地链接/资源通过。当前执行器中tsx命令行IPC不可用，采用同等Node入口 `node --import tsx --test scripts/*.test.ts`、`node --import tsx scripts/build.tsx`；CI保留既有脚本。
 
 ## 后续
@@ -73,7 +87,7 @@
 
 | 节号 | 原小节 | 教材起始页 | 建设状态 |
 | --- | --- | --- | --- |
-| 1.1 | 三维欧氏空间中的标架 | 5 | 本次完成稿件，线上待核 |
+| 1.1 | 三维欧氏空间中的标架 | 5 | 正式网页与PDF已验收，PR #183 |
 | 1.2 | 向量函数 | 13 | 未发布 |
 | 2.1 | 正则参数曲线 | 17 | 未发布 |
 | 2.2 | 曲线的弧长 | 23 | 未发布 |

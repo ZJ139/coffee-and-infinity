@@ -12,7 +12,7 @@
           "title": "三维欧氏空间中的标架",
           "page": 5,
           "sourcePath": "notes/differential-geometry/ch01-s1.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "1.2",
@@ -343,7 +343,7 @@
   ],
   "introduction": {
     "sourcePath": "notes/differential-geometry/introduction.md",
-    "acceptance": "pending"
+    "acceptance": "accepted"
   },
   "appendices": [
     {
