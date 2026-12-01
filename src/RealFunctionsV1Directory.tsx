@@ -41,7 +41,7 @@ export const realFunctionsV1Chapters = [
   ]},
   {title:'Lᵖ 空间',sections:[
     ['Lᵖ 空间的定义','p次可积函数；几乎处处等价类与线性结构；本性上确界与 L∞；范数公理；临界可积性与 0<p<1 反例'],
-    ['基本不等式','Young、Hölder、Minkowski、Jensen 不等式；Lᵖ 包含关系'],
+    ['基本不等式','Young、Hölder、Minkowski、Jensen 不等式及等号条件；最佳常数；有限测度嵌入与插值；奇异核积分估计'],
     ['Lᵖ 空间的性质','范数收敛；Riesz–Fischer 完备性；稠密子集与可分性；收敛关系；卷积与光滑逼近'],
     ['L² 空间','内积与 Hilbert 空间；正交系；Bessel、Parseval；完全正交系；Fourier 系数的 Riesz–Fischer 定理'],
     ['Lᵖ 空间的对偶','有界线性泛函；Riesz 表示与对偶空间'],
