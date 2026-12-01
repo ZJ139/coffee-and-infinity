@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Build course PDFs from the exact web Markdown, using shared S and CM bea."""
+from pathlib import Path
+import re, subprocess, shutil, sys
+R=Path(__file__).resolve().parents[1]
+which=sys.argv[1:] or ['introduction','ch01-s1']
+for name in which:
+ raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
+ title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
+ stem='differential-geometry-'+('introduction' if name=='introduction' else '1-1')
+ content=raw.split('---',2)[2].strip()
+ intro=content.split('**本节目次**')[0].strip()
+ body=content[content.index('\n## '):].strip()
+ body=body.split('[上一项：')[0] if name!='introduction' else body.split('[开始学习：')[0]
+ body=body.split('[返回微分几何总目次]')[0].strip()
+ body=re.sub(r'\\qquad\\text\{\((\d+(?:\.\d+)+)\)\}',r'\\tag{\1}',body)
+ blocks=[]
+ def block(m):
+  b='\n'.join(re.sub(r'^> ?', '',line) for line in m[0].splitlines())
+  match=re.match(r'\*\*(.+?)\*\*',b)
+  if not match:raise ValueError('Every box needs an explicit title')
+  heading=match[1]; inner=b[match.end():].strip()
+  key=f'DGBOX{len(blocks)}PLACEHOLDER'
+  color='navy' if heading.startswith(('定义','定理','命题','推论')) else 'orange'
+  blocks.append((key,heading,color,inner));return '\n'+key+'\n'
+ body=re.sub(r'^>.*(?:\n>.*)*',block,body,flags=re.M)
+ def convert(s):
+  s=re.sub(r'!\[([^\]]*)\]\(/figures/differential-geometry/([a-z-]+)\.svg\)',lambda m:r'\begin{center}\includegraphics[width=\linewidth]{print/differential-geometry-figures/'+m[2]+r'.pdf}\end{center}',s)
+  t=subprocess.run(['pandoc','-f','markdown+tex_math_dollars+raw_tex','-t','latex','--no-highlight','--wrap=none'],input=s,text=True,capture_output=True,check=True).stdout
+  t=t.replace('\\[','\\begin{equation*}').replace('\\]','\\end{equation*}')
+  # Preserve the same formulas and explicit numbering, use align for long derivations.
+  t=re.sub(r'\\begin\{equation\*\}\s*\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}\s*(\\tag\{[^}]+\})?\s*\\end\{equation\*\}',lambda m:'\\begin{align*}\n'+m[1].strip()+'\n'+((m[2]+'\n') if m[2] else '')+'\\end{align*}',t)
+  return t
+ latex=convert(body)
+ for key,heading,color,inner in blocks:
+  latex=latex.replace(key,'\\Needspace{6\\baselineskip}\n\\begin{sboxenv}{'+color+'}{'+convert(heading).strip()+'}\n'+convert(inner)+'\n\\end{sboxenv}')
+ latex=latex.replace(r'\subsubsection{',r'\DGExercise{').replace(r'\subsection{',r'\Needspace{8\baselineskip}\section{').replace(r'\DGExercise{',r'\Needspace{8\baselineskip}\subsection{')
+ latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
+ pre=r'''\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{assets/tex/cm-bea}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{4pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FAF9F5}\pagecolor{sitepaper}
+\definecolor{siteink}{HTML}{141413}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+\usepackage{assets/tex/s-style-boxes}
+\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={TITLE},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=5000
+\allowdisplaybreaks[1]\raggedbottom\emergencystretch=2em
+\begin{document}
+\begin{center}{\LARGE\bfseries 微分几何\par}\vspace{7pt}
+{\Large\bfseries TITLE\par}\vspace{6pt}
+{SUBTITLE\par}\end{center}
+'''.replace('SUBTITLE','绪论与课程知识框架' if name=='introduction' else r'第一章\quad 预备知识').replace('TITLE',title)
+ out=R/f'outputs/{stem}';out.mkdir(parents=True,exist_ok=True)
+ tex=R/f'print/{stem}.tex'
+ tex.write_text(pre+convert(intro)+r'\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup'+'\n\\clearpage\n'+latex+'\n\\end{document}\n')
+ for i in range(3):
+  p=subprocess.run(['xelatex','-no-shell-escape','-interaction=nonstopmode','-halt-on-error',f'-output-directory={out}',str(tex)],cwd=R,capture_output=True,text=True)
+  (out/'compile.txt').write_text(p.stdout+p.stderr)
+  if p.returncode:raise RuntimeError((p.stdout+p.stderr)[-5000:])
+ shutil.copy2(out/(stem+'.pdf'),R/f'content/notes/differential-geometry/{stem}.pdf')
+ print('Built',stem+'.pdf')
