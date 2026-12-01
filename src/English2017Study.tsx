@@ -14,7 +14,7 @@ export function English2017StudyPage({items}:{items:PublicEntry[]}) {
       <div className="actions"><a className="button" href="/files/english/2017-study-guide.pdf" download>下载完整 PDF</a><a className="text-link" href="/files/english/exams/2017英一.pdf">查看原卷</a></div>
     </header>
     <p>PDF 采用横向双栏：阅读原文在左，当前题目的选项与解析在右，续页重复原文便于对照。网页在宽屏并排显示，在手机上按原文、作答、总结顺序阅读。</p>
-    {groups.map(group=><section className="entry-row" key={group.title}><h2>{group.title}</h2><p>{group.description}</p><ul>{group.files.map(file=>{
+    {groups.map(group=><section className="entry-row" key={group.title}><h2>{group.title}</h2><p>{group.description}</p><ul className="study-section-links">{group.files.map(file=>{
       const entry=items.find(item=>item.sourcePath===file);
       if(!entry)throw new Error(`Missing 2017 study entry: ${file}`);
       return <li key={entry.id}><a href={entryUrl(entry)+'/'}>{entry.title}</a></li>;

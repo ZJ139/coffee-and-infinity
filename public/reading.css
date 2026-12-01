@@ -741,6 +741,7 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 .reading-downloads a{text-decoration:underline;text-underline-offset:.2em}
 
 /* 2017 edition: independent, labelled panes keep source and analysis together. */
+.study-section-links{list-style:none;padding-left:0}
 .article-shell[data-reading-comparison]{max-width:1480px}
 .article-shell[data-reading-comparison] .reading-page{max-width:none}
 .reading-comparison-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:start}
