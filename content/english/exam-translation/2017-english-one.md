@@ -5,12 +5,62 @@ category: exam-translation
 subject: "考研英语（一）"
 tags: ["2017", "英译汉", "真题翻译"]
 created_at: "2026-11-16"
-updated_at: "2026-11-16"
+updated_at: "2026-12-01"
 ---
+
+[2017整套精排](/english/2017-study/) · [下载对照PDF](/files/english/2017-study-guide.pdf)
 
 [打开站内原卷第 7 页，先独立翻译五处画线句](/files/english/exams/2017英一.pdf#page=7)。开篇说，几十年来，用英语进行国际交流的人越来越多。读到第 46 题，先想一个问题：使用者增多，是否就意味着英语相对于其他语言的优势也在扩大？分清“人数”和“相对地位”，就能看懂后文为什么从别国的小学课程谈到英国教育行业的前景。
 
 [46 人数与地位](#第-46-题) · [47 谁持这种看法](#第-47-题) · [48 否定与比较](#第-48-题) · [49 挑战涉及谁](#第-49-题) · [50 预判如何用于规划](#第-50-题) · [考场方法](#考场方法) · [建议记忆的单词与搭配](#建议记忆的单词与搭配)
+
+## 翻译完整原文与逐段译文
+
+题目要求：Read the following text carefully and then translate the underlined segments into Chinese. Your translation should be written neatly on the ANSWER SHEET. (10 points)
+
+以下按站内原卷第7页转录完整文章。橙色部分为46—50题的画线范围；每段原文下紧接中文译文。完整译文用于理解上下文，考试只需翻译指定画线部分。
+
+### P1｜人数增长与地位变化
+
+> The growth of the use of English as the world’s primary language for international communication has obviously been continuing for several decades.
+>
+> (46) [But even as the number of English speakers expands further there are signs that the global predominance of the language may fade within the foreseeable future.](#第-46-题 "pink-evidence")
+
+**译文**：显然，几十年来，作为世界上国际交流主要语言的英语，其使用一直在增长。然而，就在使用英语的人数继续增加之际，已有迹象表明，在可预见的将来，英语在全球的主导地位可能会逐渐动摇。
+
+### P2｜研究为何要打破自满
+
+> Complex international, economic, technological and cultural changes could start to diminish the leading position of English as the language of the world market, and UK interests which enjoy advantage from the breadth of English usage would consequently face new pressures. Those realistic possibilities are highlighted in the study presented by David Graddol. (47) [His analysis should therefore end any self-contentedness among those who may believe that the global position of English is so stable that the young generations of the United Kingdom do not need additional language capabilities.](#第-47-题 "pink-evidence")
+
+**译文**：复杂的国际、经济、技术和文化变化，可能开始削弱英语作为世界市场语言的领先地位；英国那些受益于英语广泛使用的利益领域，也会因此面临新的压力。大卫·格拉多尔提交的研究着重指出了这些现实的可能性。因此，格拉多尔的分析应当足以打消一些人的自满情绪。这些人或许以为，英语在世界上的地位如此稳固，英国年轻人根本用不着掌握其他语言。
+
+### P3｜多语竞争与学校教育
+
+> David Graddol concludes that monoglot English graduates face a bleak economic future as qualified multilingual youngsters from other countries are proving to have a competitive advantage over their British counterparts in global companies and organisations. Alongside that, (48) [many countries are introducing English into the primary-school curriculum but British schoolchildren and students do not appear to be gaining greater encouragement to achieve fluency in other languages.](#第-48-题 "pink-evidence")
+
+**译文**：大卫·格拉多尔得出结论：只会英语的英国毕业生面临黯淡的经济前景，因为在跨国公司和组织中，来自其他国家、具备相应资格且掌握多种语言的年轻人，正显示出相对于英国同龄人的竞争优势。与此同时，许多国家正在把英语纳入小学课程，而英国的中小学生和大学生在学习流利使用其他语言方面，似乎并未得到更多鼓励。
+
+### P4｜国际教育市场的需求变化
+
+> If left to themselves, such trends will diminish the relative strength of the English language in international education markets as the demand for educational resources in languages, such as Spanish, Arabic or Mandarin grows and international business process outsourcing in other languages such as Japanese, French and German, spreads.
+
+**译文**：如果任由这些趋势发展，随着人们对西班牙语、阿拉伯语或汉语普通话等语言的教育资源需求增长，以及使用日语、法语和德语等其他语言的国际业务流程外包不断扩展，英语在国际教育市场中的相对优势将会减弱。
+
+### P5｜英国教育行业面临的挑战
+
+> (49) [The changes identified by David Graddol all present clear and major challenges to the UK’s providers of English language teaching to people of other countries and to broader education business sectors.](#第-49-题 "pink-evidence") The English language teaching sector directly earns nearly £ 1.3 billion for the UK in invisible exports and our other education related exports earn up to £ 10 billion a year more. As the international education market expands, the recent slowdown in the numbers of international students studying in the main English-speaking countries is likely to continue, especially if there are no effective strategic policies to prevent such slippage.
+
+**译文**：大卫·格拉多尔指出的每一项变化，都对英国面向外国学习者的英语教学机构构成了明显而重大的挑战。面临这些挑战的还有更广泛的教育行业。英语教学行业通过无形出口直接为英国创造了近13亿英镑的收入，英国其他与教育有关的出口每年还可额外创造高达100亿英镑的收入。随着国际教育市场扩大，近期主要英语国家留学生人数增长放缓的趋势很可能持续，尤其是在缺少有效战略政策来遏制这种下滑趋势的情况下。这里的数字均为原文写作时的表述。
+
+### P6｜把预判转化为规划依据
+
+> The anticipation of possible shifts in demand provided by this study is significant:
+>
+> (50) [It gives a basis to all organisations which seek to promote the learning and use of English, a basis for planning to meet the possibilities of what could be a very different operating environment.](#第-50-题 "pink-evidence") That is a necessary and practical approach. In this as in much else, those who wish to influence the future must prepare for it.
+
+**译文**：这项研究对需求可能发生变化的预判具有重要意义：这项预判为所有致力于推广英语学习和使用的机构提供了依据。这些机构可以据此制订计划，应对未来可能出现的各种情况，届时它们的工作环境也许会与现在大不相同。这是一种必要而务实的做法。在这件事上，如同在许多其他事情上一样，希望影响未来的人必须为未来作好准备。
+
+下文保留46—50题的独立作答、句法拆解与误译辨析，便于先看全文，再精修画线句。
 
 ## 第 46 题
 

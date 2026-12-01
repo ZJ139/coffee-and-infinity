@@ -5,14 +5,30 @@ category: "writing"
 subject: "考研英语一写作"
 tags: ["article-v0", "2017年", "大作文", "态度与行动", "2017年大作文", "大作文-态度与行动", "范文", "模板", "迁移方法"]
 created_at: "2026-10-17"
-updated_at: "2026-10-20"
+updated_at: "2026-12-01"
 ---
+
+[2017整套精排](/english/2017-study/) · [下载对照PDF](/files/english/2017-study-guide.pdf)
 
 [总览与年份索引](/english/5c215c741a3e042b60b30149/) · [小作文入口](/english/13c22d579e442a94c2890ad1/) · [大作文入口](/english/f0c619dfcdbec3eebecd688d/) · [背诵与迁移方法](/english/806827f943ebaea96cc449e6/)
 
 [题意](#题意概述) · [范文](#范文) · [模板](#模板) · [核心表达](#核心表达) · [迁移方法](#迁移方法)
 
-本文迁移自《article-v0》PDF第28—29页。范文、模板、中文分析与核心表达沿用原稿，不是官方参考答案。模板中的方括号须替换。
+本文原有范文与模板沿用《article-v0》PDF第28—29页，本版补入完整原题、原图与句式总结。不是官方参考答案。模板中的方括号须按新题替换。
+
+## 原题题目
+
+[核对站内原卷第8页](/files/english/exams/2017英一.pdf#page=8)。以下为原题题面，范文为本站原创练习答案。
+
+> 52. Directions:
+> Write an essay of 160-200 words based on the following pictures. In your essay, you should
+> 1) describe the pictures briefly,
+> 2) interpret the meaning, and
+> 3) give your comments.
+>
+> You should write neatly on the ANSWER SHEET. (20 points)
+
+![2017年英语一大作文原图：左侧说“我有这么多书”，右侧说“我争取今年读完20本书”；题注为“有书”与“读书”。](/writing-prompts/2017-figure.webp)
 
 ## 题意概述
 
@@ -24,7 +40,7 @@ updated_at: "2026-10-20"
 
 一侧的人以藏书多为满足，另一侧的人正在阅读，并给自己安排了一年读完二十本书的目标。
 
-以上文字是网页版自行撰写的图意说明，不展示原题插图，也不是原图题注的逐字转录。
+以上为图意说明；原图已列在题目下方，图中的“20本书”是人物的具体计划，不是要求每位考生倡议的统一数量。
 
 ### 原稿立意与审题提醒
 
@@ -53,6 +69,19 @@ updated_at: "2026-10-20"
 2. 书不读就不能帮助人成长；网课、学习软件同理。规律行动才能把资源的潜在价值转为真实能力。
 
 3. 少展示、多使用：选合适的书、定合理计划、做笔记。目标不是凑数量，而是理解、思考和运用。
+
+## 句式总结
+
+| 用途 | 范文句式与结构 | 迁移与避错 |
+| --- | --- | --- |
+| 描述双图对比 | The two pictures compare owning books with reading them. | compare A with B；A、B均用动名词，形式平行。具体动作须符合新图。 |
+| 从图画过渡到寓意 | The contrast highlights the difference between having resources and using them. | difference between A and B；用同一层面的概念作对比，避免空泛的“深刻意义”。 |
+| 给出原因并限定 | Books can offer knowledge, but they cannot improve us if they remain untouched. | can...but...if...串起潜在价值与实现条件；if从句的they指books。 |
+| 比较两种行为 | A student who reads ten pages carefully each day may learn more than someone who owns hundreds of books but seldom opens one. | 两个who分别限定两类人；may保留合理程度，不能夸成每天读十页就必然胜过所有人。 |
+| 提出行动方向 | We should spend less time displaying our resources and more time using them. | spend time doing；less...and more...的动作须平行。 |
+| 明确真正目标 | The aim is not simply to reach a large number, but to understand, reflect and put useful ideas into practice. | not simply...but...说明重点；两侧不定式平行，落到具体行动而不是口号。 |
+
+**篇幅与格式**：原题要求160—200词；现有范文177词，按描述图画、解释寓意、提出行动三段写，不加书信称呼和落款，也不必自拟标题。
 
 ## 模板
 

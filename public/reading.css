@@ -739,3 +739,32 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 .reading-downloads .reading-resource-grid{margin-block:12px}
 .reading-downloads .reading-resource-card{gap:8px;padding:16px 20px}
 .reading-downloads a{text-decoration:underline;text-underline-offset:.2em}
+
+/* 2017 edition: independent, labelled panes keep source and analysis together. */
+.article-shell[data-reading-comparison]{max-width:1480px}
+.article-shell[data-reading-comparison] .reading-page{max-width:none}
+.reading-comparison-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:start}
+.reading-comparison-grid .reading-section{min-width:0;margin:24px 0}
+.reading-comparison-panel{max-height:calc(100dvh - 64px);overflow:auto;scrollbar-gutter:stable;scroll-padding-block:24px;padding:4px 16px 20px 4px;overscroll-behavior:contain}
+.reading-comparison-panel:focus-visible{outline:2px solid var(--selected);outline-offset:4px;border-radius:8px}
+.reading-comparison-grid .reading-comparison-questions{border-left:1px solid var(--line);padding-left:24px}
+.reading-comparison-grid .reading-block{padding-block:18px}
+.reading-comparison-grid .reading-block>blockquote{background:transparent;border:0;padding:0;margin:10px 0 16px;line-height:1.6}
+.reading-comparison-grid .reading-section>h2{font-size:24px}
+.reading-paragraph-notes{font-size:.92em;margin-top:12px}
+.reading-paragraph-notes summary{cursor:pointer;color:var(--ink);min-height:44px;padding-block:8px;text-decoration:underline;text-decoration-color:var(--selected);text-underline-offset:5px}
+.reading-paragraph-notes[open]{border-left:2px solid var(--selected);padding-left:14px}
+.reading-paragraph-notes p{margin-block:12px;text-indent:0}
+.prose .exam-prompt-figure{display:block;margin:18px auto;max-width:min(100%,720px);height:auto}
+@media(max-width:899px){
+  .reading-comparison-grid{display:block}
+  .reading-comparison-panel{max-height:none;overflow:visible;padding:0;overscroll-behavior:auto}
+  .reading-comparison-grid .reading-comparison-questions{border-left:0;padding-left:0}
+}
+@media print{
+  .reading-comparison-grid{display:block}
+  .reading-comparison-panel{max-height:none;overflow:visible;padding:0}
+  .reading-comparison-grid .reading-comparison-questions{border:0;padding:0}
+  .reading-paragraph-notes>summary{display:none}
+  .reading-paragraph-notes::details-content{display:block}
+}
