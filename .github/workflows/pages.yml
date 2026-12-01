@@ -57,6 +57,8 @@ jobs:
           path: .latex-cache
           key: latex-${{ runner.os }}-${{ hashFiles('src/latexMath.ts', 'src/fractionSize.ts', 'src/stackedFractions.ts', 'src/cmBeaMath.ts', 'src/cmAmsMath.ts', 'assets/tex/cm-bea.sty', 'assets/fonts/fandol/*.otf', 'content/**/*.md') }}
           restore-keys: latex-${{ runner.os }}-
+      - name: Install pinned NT font runtime
+        run: python3 scripts/install-nt-fonts.py
       - name: Install pinned dependencies
         run: npm ci
       - run: npm run check

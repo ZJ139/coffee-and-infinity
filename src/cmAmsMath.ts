@@ -12,7 +12,8 @@ const rendererVersion=createHash('sha256').update(readFileSync(fileURLToPath(imp
 const stixFile = 'STIXTwoMath-Regular.ttf';
 const stixPath = path.join(root, 'assets/fonts/stix-two-math', stixFile);
 const stixVersion = createHash('sha256').update(rendererVersion).update(readFileSync(stixPath)).digest('hex');
-type ArticleFont = 'cm-ams' | 'stix-two';
+type ArticleFont = 'cm-ams' | 'stix-two' | 'nt';
+const ntVersion=createHash('sha256').update(rendererVersion).update(readFileSync(path.join(root,'assets/fonts/newtx/newtx-runtime.zip'))).digest('hex');
 const used=new Set<string>();
 // TeX reports advance widths, not ink bounds: an oblique f extends almost
 // 2pt past its 3pt advance. Keep that ink (and round-glyph overshoot) in the PDF.
@@ -23,7 +24,7 @@ function formulaId(tex:string,display:boolean,font:ArticleFont):string {
   // Only mathematical input reaches TeX. Disable file access, shell escape,
   // macro definitions and engine primitives in addition to KaTeX validation.
   if(/\\(?:input|include|includegraphics|openin|openout|read|write|special|immediate|def|gdef|edef|xdef|let|futurelet|newcommand|renewcommand|providecommand|csname|catcode|usepackage|documentclass|loop|repeat|shipout|every\w*|directlua|pdf\w*|XeTeX\w*)(?![A-Za-z])/.test(tex)||/(?<!\\)\$|\^\^/.test(tex))throw new Error('公式只允许标准数学 LaTeX 命令');
-  return createHash('sha256').update((font==='stix-two'?stixVersion:rendererVersion)+'\0'+display+'\0'+tex).digest('hex');
+  return createHash('sha256').update((font==='stix-two'?stixVersion:font==='nt'?ntVersion:rendererVersion)+'\0'+display+'\0'+tex).digest('hex');
 }
 
 type Formula = readonly [tex:string,display:boolean];
@@ -62,7 +63,12 @@ function compileBatch(formulas:readonly Formula[],font:ArticleFont){
     // files inside its allowed temporary directory, rather than symlinking out.
     for(const name of ['FandolSong-Regular.otf','FandolSong-Bold.otf'])copyFileSync(path.join(fonts,name),path.join(work,name));
     if (font === 'stix-two') copyFileSync(stixPath, path.join(work, stixFile));
-    const fontSetup = font === 'stix-two'
+    const fontSetup = font === 'nt'
+      ? String.raw`\usepackage{amsmath,amssymb}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\AtBeginDvi{\special{pdf:mapfile newtx.map}}`
+      : font === 'stix-two'
       ? String.raw`\usepackage{amsmath,unicode-math}
 \setmathfont[Path=./]{${stixFile}}`
       : String.raw`\usepackage{amsmath,amssymb}
@@ -89,7 +95,7 @@ ${pages}
 \end{document}
 `;
     writeFileSync(path.join(work,'formula.tex'),document);
-    const env={PATH:process.env.PATH,LANG:'C.UTF-8',openin_any:'p',openout_any:'p',TEXMFOUTPUT:work,XDG_CACHE_HOME:path.join(cache,'font-cache')};
+    const env={...(font==='nt'?{TEXMFHOME:path.join(root,'.nt-texmf')}:{}),PATH:process.env.PATH,LANG:'C.UTF-8',openin_any:'p',openout_any:'p',TEXMFOUTPUT:work,XDG_CACHE_HOME:path.join(cache,'font-cache')};
     const compiler=spawnSync('xelatex',['-no-shell-escape','-interaction=batchmode','-halt-on-error','formula.tex'],{cwd:work,env,timeout:30_000,encoding:'utf8'});
     if(compiler.error||compiler.status!==0)throw new Error(compiler.stderr||compiler.stdout||String(compiler.error));
     const log=readFileSync(path.join(work,'formula.log'),'utf8');
@@ -127,6 +133,7 @@ export function copyCMAmsMathAssets(destination:string){
 }
 
 export default function rehypeCMAmsMath(){ return renderArticleMath('cm-ams'); }
+export function rehypeNTMath(){ return renderArticleMath('nt'); }
 export function rehypeStixTwoMath(){ return renderArticleMath('stix-two'); }
 
 function renderArticleMath(font:ArticleFont){

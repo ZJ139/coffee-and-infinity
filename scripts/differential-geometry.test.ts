@@ -24,8 +24,8 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§1.2《向量函数》/);
+  assert.match(html,/下一节：§2.1《正则参数曲线》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,3);
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,4);
 });

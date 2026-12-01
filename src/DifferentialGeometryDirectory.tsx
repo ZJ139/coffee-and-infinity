@@ -15,7 +15,7 @@ export function DifferentialGeometryDirectory({items}:{items:PublicEntry[]}) {
     <div className="reading-page">
       <header className="article-header"><h1>微分几何</h1><p>从标架与不变量，走向曲线、曲面和内蕴几何</p></header>
       <div className="prose">
-        <p>依据《微分几何1.pdf》的原章节次序，逐节建立定义、完整证明、思想分析、例题与习题解答。网页和 A4 PDF 使用同一数学正文，复用 S 样式与 CM bea 公式。</p>
+        <p>依据《微分几何1.pdf》的原章节次序，逐节建立定义、完整证明、思想分析、例题与习题解答。网页和 A4 PDF 使用同一数学正文，复用 S 样式；绪论与 §1.1 使用 CM bea，§1.2 使用 NT 字体。</p>
         <p><strong>正文验收进度：{accepted.length} / {catalog.total} 节</strong>。已编写并提供入口：{sections.filter(s=>notes.has(s.sourcePath)).length} 节。{next&&<>下一节：§{next.number}《{next.title}》。</>}</p>
         <p>绪论单独记录：{intro?(catalog.introduction.acceptance==='accepted'?'已验收':'已提供，待线上验收'):'未发布'}；附录 0 / 3。未发布条目没有空页面链接。</p>
         <nav className="lecture-toc-shortcuts" aria-label="课程入口">{intro&&<a href={entryUrl(intro)+'/'}>绪论与知识框架</a>}{intro?.attachmentPath&&<a href={'/files/'+intro.attachmentPath}>绪论 PDF</a>}{review&&<a href={entryUrl(review)+'/'}>数学校审与勘误</a>}<a href="https://github.com/ZJ139/math-notes/blob/main/docs/differential-geometry/BUILD-CHECKLIST.md">课程建设清单</a></nav>

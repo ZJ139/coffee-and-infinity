@@ -58,3 +58,9 @@
   font-display: swap;
   src: url(/fonts/fandol/FandolSong-Bold.woff2) format("woff2");
 }
+
+/* NT: article-specific newtxtext faces, paired with newtxmath SVGs. */
+@font-face{font-family:"NT Text";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/newtx/TeXGyreTermesX-Regular.woff2) format("woff2");}
+@font-face{font-family:"NT Text";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/newtx/TeXGyreTermesX-Bold.woff2) format("woff2");}
+@font-face{font-family:"NT Text";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/newtx/TeXGyreTermesX-Italic.woff2) format("woff2");}
+@font-face{font-family:"NT Text";font-style:italic;font-weight:700;font-display:swap;src:url(/fonts/newtx/TeXGyreTermesX-BoldItalic.woff2) format("woff2");}

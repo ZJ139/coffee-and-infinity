@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Build course PDFs from the exact web Markdown, using shared S and CM bea."""
+"""Build course PDFs from the exact web Markdown, using shared S style and the selected CM bea or NT font."""
 from pathlib import Path
-import re, subprocess, shutil, sys
+import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
- stem='differential-geometry-'+('introduction' if name=='introduction' else '1-1')
+ parts=re.fullmatch(r'ch(\d+)-s(\d+)',name)
+ stem='differential-geometry-'+('introduction' if name=='introduction' else f'{int(parts[1])}-{int(parts[2])}')
+ nt='math_font: "nt"' in raw
  content=raw.split('---',2)[2].strip()
  intro=content.split('**本节目次**')[0].strip()
  body=content[content.index('\n## '):].strip()
@@ -67,11 +69,17 @@ for name in which:
 {\Large\bfseries TITLE\par}\vspace{6pt}
 {SUBTITLE\par}\end{center}
 '''.replace('SUBTITLE','绪论与课程知识框架' if name=='introduction' else r'第一章\quad 预备知识').replace('TITLE',title)
+ if nt:
+  latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}1.2.6',r'\Needspace{16\baselineskip}\section[\S{}1.2.6')
+  latex=latex.replace(r'\Needspace{6\baselineskip}'+ '\n' + r'\begin{sboxenv}{navy}{定理 1.2.8', r'\Needspace{11\baselineskip}'+ '\n' + r'\begin{sboxenv}{navy}{定理 1.2.8')
+  pre=pre.replace(r'\allowdisplaybreaks[1]',r'\allowdisplaybreaks[0]').replace(r'\predisplaypenalty=5000',r'\predisplaypenalty=10000')
+  subprocess.run([sys.executable,str(R/'scripts/install-nt-fonts.py')],check=True)
+  pre=pre.replace(r'\usepackage{assets/tex/cm-bea}',r'\usepackage{newtxtext}'+ '\n' + r'\usepackage{newtxmath}'+ '\n' + r'\AtBeginDvi{\special{pdf:mapfile newtx.map}}').replace(r'\setmainfont{Latin Modern Roman}', '')
  out=R/f'outputs/{stem}';out.mkdir(parents=True,exist_ok=True)
  tex=R/f'print/{stem}.tex'
  tex.write_text(pre+convert(intro)+r'\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup'+'\n\\clearpage\n'+latex+'\n\\end{document}\n')
  for i in range(3):
-  p=subprocess.run(['xelatex','-no-shell-escape','-interaction=nonstopmode','-halt-on-error',f'-output-directory={out}',str(tex)],cwd=R,capture_output=True,text=True)
+  p=subprocess.run(['xelatex','-no-shell-escape','-interaction=nonstopmode','-halt-on-error',f'-output-directory={out}',str(tex)],cwd=R,capture_output=True,text=True,env={**os.environ,**({'TEXMFHOME':str(R/'.nt-texmf')} if nt else {})})
   (out/'compile.txt').write_text(p.stdout+p.stderr)
   if p.returncode:raise RuntimeError((p.stdout+p.stderr)[-5000:])
  shutil.copy2(out/(stem+'.pdf'),R/f'content/notes/differential-geometry/{stem}.pdf')

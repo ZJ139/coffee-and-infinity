@@ -29,7 +29,7 @@ if(process.argv[2]==='--worker'){
   for(let i=0;i<assigned.length;i+=128){
     const batch=assigned.slice(i,i+128);
     precompileCMBeaMath(batch.filter(f=>f[2]==='cm-bea').map(f=>[f[0],f[1]]));
-    for (const font of ['cm-ams', 'stix-two'] as const) {
+    for (const font of ['cm-ams', 'stix-two', 'nt'] as const) {
       precompileCMAmsMath(batch.filter(f => f[2] === font).map(f => [f[0], f[1]]), font);
     }
     console.log(`Math worker ${index+1}/${total}: ${Math.min(i+128,assigned.length)}/${assigned.length} formulas prepared`);
