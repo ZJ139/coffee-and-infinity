@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Build course PDFs from the exact web Markdown, using shared S style and the selected CM bea or NT font."""
+"""Build course PDFs from web Markdown, retaining each entry's font and PDF layout."""
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
  parts=re.fullmatch(r'ch(\d+)-s(\d+)',name)
  stem='differential-geometry-'+('introduction' if name=='introduction' else f'{int(parts[1])}-{int(parts[2])}')
  nt='math_font: "nt"' in raw
+ reference='pdf_style: "reference"' in raw
+ cm_ams='math_font: "cm-ams"' in raw
  content=raw.split('---',2)[2].strip()
  intro=content.split('**本节目次**')[0].strip()
  body=content[content.index('\n## '):].strip()
@@ -27,7 +29,8 @@ for name in which:
   blocks.append((key,heading,color,inner));return '\n'+key+'\n'
  body=re.sub(r'^>.*(?:\n>.*)*',block,body,flags=re.M)
  def convert(s):
-  s=re.sub(r'!\[([^\]]*)\]\(/figures/differential-geometry/([a-z-]+)\.svg\)',lambda m:r'\begin{center}\includegraphics[width=\linewidth]{print/differential-geometry-figures/'+m[2]+r'.pdf}\end{center}',s)
+  figure_size=r'width=\linewidth,height=.27\textheight,keepaspectratio' if reference else r'width=\linewidth'
+  s=re.sub(r'!\[([^\]]*)\]\(/figures/differential-geometry/([a-z-]+)\.svg\)',lambda m:r'\begin{center}\includegraphics['+figure_size+']{print/differential-geometry-figures/'+m[2]+r'.pdf}\end{center}',s)
   t=subprocess.run(['pandoc','-f','markdown+tex_math_dollars+raw_tex','-t','latex','--no-highlight','--wrap=none'],input=s,text=True,capture_output=True,check=True).stdout
   t=t.replace('\\[','\\begin{equation*}').replace('\\]','\\end{equation*}')
   # Preserve the same formulas and explicit numbering, use align for long derivations.
@@ -35,7 +38,8 @@ for name in which:
   return t
  latex=convert(body)
  for key,heading,color,inner in blocks:
-  latex=latex.replace(key,'\\Needspace{6\\baselineskip}\n\\begin{sboxenv}{'+color+'}{'+convert(heading).strip()+'}\n'+convert(inner)+'\n\\end{sboxenv}')
+  statement=('\\begin{samepage}\n\\Needspace{6\\baselineskip}\n\\noindent\\textbf{'+convert(heading).strip()+'}\\par\n'+convert(inner)+'\n\\end{samepage}') if reference else ('\\Needspace{6\\baselineskip}\n\\begin{sboxenv}{'+color+'}{'+convert(heading).strip()+'}\n'+convert(inner)+'\n\\end{sboxenv}')
+  latex=latex.replace(key,statement)
  latex=latex.replace(r'\subsubsection{',r'\DGExercise{').replace(r'\subsection{',r'\Needspace{8\baselineskip}\section{').replace(r'\DGExercise{',r'\Needspace{8\baselineskip}\subsection{')
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
  pre=r'''\documentclass[11pt,a4paper]{article}
@@ -68,7 +72,24 @@ for name in which:
 \begin{center}{\LARGE\bfseries 微分几何\par}\vspace{7pt}
 {\Large\bfseries TITLE\par}\vspace{6pt}
 {SUBTITLE\par}\end{center}
-'''.replace('SUBTITLE','绪论与课程知识框架' if name=='introduction' else r'第一章\quad 预备知识').replace('TITLE',title)
+'''.replace('SUBTITLE','绪论与课程知识框架' if name=='introduction' else (r'第二章\quad 曲线论' if parts[1]=='02' else r'第一章\quad 预备知识')).replace('TITLE',title)
+ if cm_ams:
+  pre=pre.replace(r'\usepackage{assets/tex/cm-bea}', '')
+ if reference:
+  latex=latex.replace(r'\Needspace{8\baselineskip}\section',r'\Needspace{12\baselineskip}\section')
+  pre=pre.replace(r'\definecolor{sitepaper}{HTML}{FAF9F5}\pagecolor{sitepaper}',r'\definecolor{sitepaper}{HTML}{FFFFFF}')
+  pre=pre.replace(r'\definecolor{siteink}{HTML}{141413}',r'\definecolor{siteink}{HTML}{000000}')
+  pre=pre.replace(r'\usepackage{assets/tex/s-style-boxes}', '')
+  pre=pre.replace(r'\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}',r'\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}')
+  pre=pre.replace(r'\setlength{\parskip}{4pt}',r'\setlength{\parskip}{3pt}')
+  pre=pre.replace(r'\begin{document}',r'''\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第二章：曲线论}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}''')
+  pre=pre.replace(r'{\LARGE\bfseries 微分几何\par}\vspace{7pt}'+'\n', '')
+  pre=pre.replace(r'\allowdisplaybreaks[1]',r'\allowdisplaybreaks[0]').replace(r'\predisplaypenalty=5000',r'\predisplaypenalty=10000')
  if nt:
   latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}1.2.6',r'\Needspace{16\baselineskip}\section[\S{}1.2.6')
   latex=latex.replace(r'\Needspace{6\baselineskip}'+ '\n' + r'\begin{sboxenv}{navy}{定理 1.2.8', r'\Needspace{11\baselineskip}'+ '\n' + r'\begin{sboxenv}{navy}{定理 1.2.8')
