@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
@@ -38,10 +38,16 @@ for name in which:
   return t
  latex=convert(body)
  for key,heading,color,inner in blocks:
-  statement=('\\begin{samepage}\n\\Needspace{6\\baselineskip}\n\\noindent\\textbf{'+convert(heading).strip()+'}\\par\n'+convert(inner)+'\n\\end{samepage}') if reference else ('\\Needspace{6\\baselineskip}\n\\begin{sboxenv}{'+color+'}{'+convert(heading).strip()+'}\n'+convert(inner)+'\n\\end{sboxenv}')
+  statement=('\\par\n\\noindent\\begin{minipage}{\\linewidth}\n\\setlength{\\parindent}{2em}\\setlength{\\parskip}{3pt}\n\\noindent\\textbf{'+convert(heading).strip()+'}\\par\n'+convert(inner)+'\n\\end{minipage}\\par') if reference else ('\\Needspace{6\\baselineskip}\n\\begin{sboxenv}{'+color+'}{'+convert(heading).strip()+'}\n'+convert(inner)+'\n\\end{sboxenv}')
   latex=latex.replace(key,statement)
  latex=latex.replace(r'\subsubsection{',r'\DGExercise{').replace(r'\subsection{',r'\Needspace{8\baselineskip}\section{').replace(r'\DGExercise{',r'\Needspace{8\baselineskip}\subsection{')
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
+ if reference:
+  latex=re.sub(r'(?m)^证明　',lambda m:r'\Needspace{8\baselineskip}'+ '\n' + m[0],latex)
+ if name=='ch02-s3':
+  latex=latex.replace("代入 \\(R'=cR",r'\Needspace{6\baselineskip}'+ '\n' + "代入 \\(R'=cR")
+  latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 6}',r'\Needspace{16\baselineskip}\subsection{问题 6}')
+  latex=latex.replace(r'\Needspace{8\baselineskip}\subsection',r'\Needspace{14\baselineskip}\subsection')
  if name=='ch02-s2':
   latex=latex.replace('在所给非负区间上',r'\Needspace{5\baselineskip}'+ '\n' + '在所给非负区间上')
  pre=r'''\documentclass[11pt,a4paper]{article}

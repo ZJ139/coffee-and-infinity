@@ -1,0 +1,835 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={2.3 曲线的曲率和 Frenet 标架},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第二章：曲线论}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 2.3 曲线的曲率和 Frenet 标架\par}\vspace{6pt}
+{第二章\quad 曲线论\par}\end{center}
+弧长回答``走了多远''，曲率回答``走同样远时，方向改变了多少''。因此应当先消去速度大小，只研究单位切向量；再除去参数快慢，用弧长衡量转动。这两个选择直接带出曲率、主法向量和整个 Frenet 标架。
+
+教材依据：《微分几何1.pdf》§2.3，印刷第25---32页（PDF第28---35页，止于§2.4标题），并核对印刷第351页的习题提示。覆盖式(3.1)---(3.17)、定理3.1---3.2、2个教材例题与全部9题13个小问；另补4例及4道进阶题。教材以 \(\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma\) 记三个向量，本讲义对应使用 \(\mathbf T,\mathbf N,\mathbf B\)；\(\mathbf B\) 同称次法向量或副法向量。
+
+约定：曲线 \(\mathbf r:I\to\mathbb R^3\) 至少为 \(C^2\)，\(I\) 是有内点的连通区间；正则指 \(\mathbf r'(t)\ne0\)。极限沿参数区间取，端点按单侧理解。弧长参数 \(s\) 随当前参数增加，\(\frac{ds}{dt}=v=\|\mathbf r'\|>0\)。出现 \(\mathbf N,\mathbf B\) 时另要求 \(\kappa>0\)。本节只使用 \(\frac{d\mathbf T}{ds}=\kappa\mathbf N\)，挠率和完整 Frenet 公式留到§2.4。PDF采用指定参考讲义的黑白版式、Fandol宋体和标准 Computer Modern 数学字体。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}2.3.1 曲率为什么是方向的变化率]{2.3.1 曲率为什么是方向的变化率}\label{ux66f2ux7387ux4e3aux4ec0ux4e48ux662fux65b9ux5411ux7684ux53d8ux5316ux7387}
+
+以弧长为参数时，\(\mathbf T(s)=\mathbf r_s(s)\) 是单位切向量。下标 \(s\) 表示对弧长求导，撇号在一般参数公式中表示对 \(t\) 求导。恒等式 \(\mathbf T\cdot\mathbf T=1\) 给出
+
+\begin{equation*}
+\mathbf T\cdot\mathbf T_s=0.\tag{2.3.1}
+\end{equation*}
+
+这揭示了单位化的作用：长度恒定的向量只能向垂直于自身的方向变化；它的导数没有``伸缩''成分。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.3.1（切向转角的极限刻画）}\par
+设 \(\theta(h)\in[0,\pi]\) 是 \(\mathbf T(s+h)\) 与 \(\mathbf T(s)\) 的夹角，则 \begin{equation*}
+\lim_{h\to0}\frac{\theta(h)}{|h|}=\|\mathbf T_s(s)\|.
+\end{equation*} 本结论包括 \(\mathbf T_s(s)=0\) 的情形。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　两个向量都在单位球面上，其端点间的弦长为
+
+\begin{equation*}
+\|\mathbf T(s+h)-\mathbf T(s)\|=2\sin\frac{\theta(h)}2.
+\end{equation*}
+
+由连续性，\(\theta(h)\to0\)。令 \(q(\theta)=\frac{\theta}{2\sin(\theta/2)}\)，并以 \(q(0)=1\) 作连续延拓，便有对所有足够小的 \(h\ne0\) 都成立的恒等式
+
+\begin{equation*}
+\frac{\theta(h)}{|h|}
+=q(\theta(h))\left\|\frac{\mathbf T(s+h)-\mathbf T(s)}h\right\|
+\longrightarrow\|\mathbf T_s(s)\|.
+\end{equation*}
+
+在转角恰为零的那些 \(h\) 上，两边同为零；因此没有暗中除以一个可能为零的角度。也不必对 \(\arccos\) 在端点 \(1\) 处求导。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.3.1（曲率、曲率向量与曲率半径）}\par
+\begin{equation*}
+\mathbf K=\mathbf T_s=\mathbf r_{ss},\qquad
+\kappa=\|\mathbf K\|\ge0;\qquad
+\rho=\frac1\kappa\quad(\kappa>0).\tag{2.3.2}
+\end{equation*} 分别称为曲率向量、曲率和曲率半径。曲率的量纲是长度的倒数，曲率半径的量纲是长度。
+
+\end{minipage}\par
+
+半径为 \(R\) 的圆，沿圆走弧长 \(h\) 时切向量转过的角度为 \(\frac{|h|}{R}\)，所以 \(\kappa=\frac1R\)。对一般曲线，\(\rho\) 是同样弯曲程度所对应的圆半径；曲率为零时可作``无限大半径''的直观解释，但没有有限曲率中心。
+
+把所有 \(\mathbf T(s)\) 平移到同一起点，端点落在单位球面上，称为\textbf{切线像}。对任意紧子区间 \([a,b]\subset I\)，上一节的弧长公式给出
+
+\begin{equation*}
+L(\mathbf T|_{[a,b]})=\int_a^b\|\mathbf T_s\|\,ds
+=\int_a^b\kappa\,ds.\tag{2.3.3}
+\end{equation*}
+
+这里按参数计入重复描画的长度；切线像可以有零速度点，仍可使用弧长积分。曲率是切线像相对原曲线的长度变化率，\(d\widetilde s=\kappa\,ds\)。当曲率为零时，\(\widetilde s\) 未必能作为容许参数。
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/curvature-turning.pdf}\end{center}
+
+图中原圆半径为2，原曲线弧长为 \(2\theta\)，切线像的大圆弧长为 \(\theta\)；两者之比是 \(\frac12\)。右图箭头起点相同，连结端点的橙色线段才是向量差。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.3.2（直线判别）}\par
+在连通区间上，正则 \(C^2\) 曲线的曲率恒为零，当且仅当其像包含在一条直线中。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　若 \(\kappa\equiv0\)，则 \(\mathbf T_s=0\)，故 \(\mathbf T=\mathbf e\) 为固定单位向量，积分得到 \(\mathbf r(s)=\mathbf r(s_0)+(s-s_0)\mathbf e\)。反之，若像包含在直线中，可写成 \(\mathbf r(t)=\mathbf p+u(t)\mathbf e\)。正则性保证 \(u'\ne0\)，连续性和区间连通性保证 \(u'\) 符号不变，故 \(\mathbf T=\operatorname{sgn}(u')\mathbf e\) 恒定，曲率为零。
+
+``曲率在一点为零''仅表示该点的切向量一阶不变，不能推出附近为直线。结论中的``直线''也指一段直线像，不要求参数覆盖整条无限直线。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.2 从正交投影发现计算公式]{2.3.2 从正交投影发现计算公式}\label{ux4eceux6b63ux4ea4ux6295ux5f71ux53d1ux73b0ux8ba1ux7b97ux516cux5f0f}
+
+直接求弧长函数的反函数常常很困难。应问：能否在一般参数下，把加速度中只改变速度大小的部分先去掉？令 \(v=\|\mathbf r'\|\)，则
+
+\begin{align*}
+\mathbf r'&=v\mathbf T,\qquad
+v'=\frac{\mathbf r'\cdot\mathbf r''}{v},\\
+\mathbf r''&=v'\mathbf T+v\frac{d\mathbf T}{dt}
+=v'\mathbf T+v^2\mathbf K.
+\tag{2.3.4}
+\end{align*}
+
+切向部分 \(v'\mathbf T\) 只改变快慢，法向部分 \(v^2\mathbf K\) 改变方向。因此构造
+
+\begin{equation*}
+\mathbf a_\perp
+=\mathbf r''-\frac{\mathbf r'\cdot\mathbf r''}{v^2}\mathbf r'
+=v^2\mathbf K.\tag{2.3.5}
+\end{equation*}
+
+它不是凭空凑出的辅助向量，而是把 \(\mathbf r''\) 对 \(\mathbf r'\) 作正交投影后取剩余部分。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.3.3（一般参数下的曲率公式）}\par
+在所有正则点，包括曲率为零的点，都有 \begin{align*}
+\mathbf K&=\frac{\mathbf r''}{v^2}
+-\frac{\mathbf r'\cdot\mathbf r''}{v^4}\mathbf r',\\
+\kappa&=\frac{\|\mathbf r'\times\mathbf r''\|}{\|\mathbf r'\|^3}
+=\frac{\sqrt{\|\mathbf r'\|^2\|\mathbf r''\|^2-(\mathbf r'\cdot\mathbf r'')^2}}{\|\mathbf r'\|^3}.
+\tag{2.3.6}
+\end{align*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　向量公式就是式(2.3.5)。又因 \(\mathbf a_\perp\perp\mathbf r'\)，
+
+\begin{equation*}
+\|\mathbf r'\times\mathbf r''\|
+=\|\mathbf r'\times\mathbf a_\perp\|
+=v\|\mathbf a_\perp\|=v^3\kappa.
+\end{equation*}
+
+再用叉积模的平方等于相应 Gram 行列式，即得第二个表达式。整个推导只除以 \(v>0\)，没有先假定 \(\kappa>0\)，因此零曲率情形也已证明。
+
+\textbf{选择公式的依据}　若叉积很简单，用叉积；若内积容易化简，用 Gram 行列式；若速度恒定，则 \(\mathbf r'\cdot\mathbf r''=0\)，直接用 \(\kappa=\frac{\|\mathbf r''\|}{v^2}\)。切忌对任意参数都写 \(\kappa=\|\mathbf r''\|\)。
+
+平面曲线 \(\mathbf r(t)=(x(t),y(t),0)\) 的叉积只有第三分量，所以
+
+\begin{equation*}
+\kappa=\frac{|x'y''-y'x''|}{(x'^2+y'^2)^{3/2}}.
+\end{equation*}
+
+图像 \(y=f(x)\) 取 \(x\) 为参数，得到
+
+\begin{equation*}
+\kappa=\frac{|f''|}{(1+f'^2)^{3/2}}.\tag{2.3.7}
+\end{equation*}
+
+绝对值不可遗漏：本节曲率非负，不等同于依赖平面定向的带符号曲率。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.3 Frenet标架与三类平面]{2.3.3 Frenet标架与三类平面}\label{frenetux6807ux67b6ux4e0eux4e09ux7c7bux5e73ux9762}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.3.2（Frenet标架）}\par
+在 \(\kappa>0\) 处定义 \begin{equation*}
+\mathbf N=\frac{\mathbf K}{\kappa},\qquad
+\mathbf B=\mathbf T\times\mathbf N.\tag{2.3.8}
+\end{equation*} 以 \(\mathbf r\) 为原点、以 \(\mathbf T,\mathbf N,\mathbf B\) 为有序基的活动标架称为 Frenet 标架。
+
+\end{minipage}\par
+
+构造顺序包含几何信息：\(\mathbf T\) 指出前进方向；\(\mathbf N\) 指出切向量转向的方向；\(\mathbf B\) 用右手规则补齐第三轴。由式(2.3.1)，\(\mathbf T\perp\mathbf N\)；两者模为1，故 \(\mathbf B\) 也为单位向量并与二者垂直。且 \(\det(\mathbf T,\mathbf N,\mathbf B)=1\)，所以这是右手单位正交标架。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.3.4（标架的可计算形式）}\par
+令 \(c=\|\mathbf r'\times\mathbf r''\|>0\)，则 \begin{align*}
+\mathbf T&=\frac{\mathbf r'}v,\qquad
+\mathbf B=\frac{\mathbf r'\times\mathbf r''}c,\\
+\mathbf N&=\mathbf B\times\mathbf T
+=\frac{v^2\mathbf r''-(\mathbf r'\cdot\mathbf r'')\mathbf r'}{vc}.
+\tag{2.3.9}
+\end{align*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　由式(2.3.4)及 \(\mathbf K=\kappa\mathbf N\)，得 \(\mathbf r'\times\mathbf r''=v^3\kappa\mathbf B\)。其系数为正，归一化即得 \(\mathbf B\)。右手正交性给出 \(\mathbf B\times\mathbf T=\mathbf N\)；再用
+
+\begin{equation*}
+(\mathbf r'\times\mathbf r'')\times\mathbf r'
+=v^2\mathbf r''-(\mathbf r'\cdot\mathbf r'')\mathbf r'
+\end{equation*}
+
+得到最后一式。由叉积三重积求主法向量，能同时避免归一化误差和方向选反。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.3.3（三根轴与三个附属平面）}\par
+经过 \(\mathbf r\)、方向分别为 \(\mathbf T,\mathbf N,\mathbf B\) 的直线称为切线、主法线、次法线；各方程为 \(\mathbf X=\mathbf r+\lambda\mathbf T\)、\(\mathbf X=\mathbf r+\lambda\mathbf N\)、\(\mathbf X=\mathbf r+\lambda\mathbf B\)，其中 \(\lambda\in\mathbb R\)。 三个平面的方程为 \begin{align*}
+\text{法平面：}&\quad(\mathbf X-\mathbf r)\cdot\mathbf T=0,\\
+\text{从切平面：}&\quad(\mathbf X-\mathbf r)\cdot\mathbf N=0,\\
+\text{密切平面：}&\quad(\mathbf X-\mathbf r)\cdot\mathbf B=0.
+\tag{2.3.10}
+\end{align*}
+
+\end{minipage}\par
+
+法平面由 \(\mathbf N,\mathbf B\) 张成；从切平面由 \(\mathbf T,\mathbf B\) 张成；密切平面由 \(\mathbf T,\mathbf N\) 张成，也由 \(\mathbf r',\mathbf r''\) 张成。求平面方程无需把法向量单位化，密切平面可直接用 \(\mathbf r'\times\mathbf r''\) 作法向量。
+
+\textbf{为什么叫密切平面？}　固定 \(s_0\)，二阶 Taylor 公式给出
+
+\begin{equation*}
+\mathbf r(s_0+h)-\mathbf r(s_0)
+=h\mathbf T(s_0)+\frac{h^2}2\kappa(s_0)\mathbf N(s_0)+o(h^2).
+\end{equation*}
+
+因而位移在 \(\mathbf B\) 方向上的分量是 \(o(h^2)\)。反过来，若一个过 \(\mathbf r(s_0)\) 的平面，其固定单位法向量 \(\mathbf n\) 满足位移与 \(\mathbf n\) 的内积为 \(o(h^2)\)，先除以 \(h\) 取极限得到 \(\mathbf n\cdot\mathbf T=0\)，再除以 \(h^2\) 得到 \(\mathbf n\cdot\mathbf N=0\)。当 \(\kappa(s_0)>0\) 时，这唯一确定该平面。这只是二阶接触的解释，不需要挠率或三阶标准展开。
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/frenet-frame-circle.pdf}\end{center}
+
+图取 \(\mathbf r(t)=(\cos t,\sin t,\frac t2)\)、\(t=0\)。蓝色平面由 \(\mathbf T,\mathbf N\) 张成，圆心为 \(\mathbf r+\rho\mathbf N\)。空间投影一般不保持画面上的角度；三轴的正交性由解析坐标保证。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.4 换参和刚体运动下的变化]{2.3.4 换参和刚体运动下的变化}\label{ux6362ux53c2ux548cux521aux4f53ux8fd0ux52a8ux4e0bux7684ux53d8ux5316}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.3.5（参数不变性与反向符号）}\par
+作 \(C^2\) 容许换参 \(t=\phi(u)\)，\(\phi'\ne0\)；在连通区间上令 \(\varepsilon=\operatorname{sgn}\phi'\)。则在对应点 \begin{equation*}
+\widetilde\kappa=\kappa,\quad
+\widetilde{\mathbf K}=\mathbf K,\quad
+\widetilde{\mathbf T}=\varepsilon\mathbf T,\quad
+\widetilde{\mathbf N}=\mathbf N,\quad
+\widetilde{\mathbf B}=\varepsilon\mathbf B.\tag{2.3.11}
+\end{equation*} 后两式在 \(\kappa>0\) 处理解。三根无向直线和三个附属平面均不变。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　链式法则给出
+
+\begin{align*}
+\widetilde{\mathbf r}_u&=\phi'\mathbf r',\\
+\widetilde{\mathbf r}_{uu}&=(\phi')^2\mathbf r''+\phi''\mathbf r',\\
+\widetilde{\mathbf r}_u\times\widetilde{\mathbf r}_{uu}
+&=(\phi')^3(\mathbf r'\times\mathbf r'').
+\end{align*}
+
+曲率分子、分母都乘 \(|\phi'|^3\)，相消得到不变性；\(\mathbf T\) 和 \(\mathbf B\) 的符号随 \(\varepsilon\) 变化。再由 \(\mathbf N=\mathbf B\times\mathbf T\) 得到两个符号抵消。曲率向量的不变性也可直接检查：若 \(\widetilde s\) 随 \(u\) 增加，则 \(\frac d{d\widetilde s}=\varepsilon\frac d{ds}\)，故 \(\frac{d\widetilde{\mathbf T}}{d\widetilde s}=\varepsilon^2\mathbf T_s=\mathbf K\)，这个证明在 \(\kappa=0\) 处仍成立。
+
+这里``标架不变''须附带保向条件；反向时整副有向标架发生变化，但其无向轴线和平面不变。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.3.6（等距运动与缩放）}\par
+若 \(\widehat{\mathbf r}=Q\mathbf r+\mathbf b\)，其中 \(Q^TQ=I\)，则 \begin{equation*}
+\widehat\kappa=\kappa,\quad
+\widehat{\mathbf T}=Q\mathbf T,\quad
+\widehat{\mathbf N}=Q\mathbf N,\quad
+\widehat{\mathbf B}=(\det Q)Q\mathbf B.
+\end{equation*} 若 \(\widehat{\mathbf r}=a\mathbf r\)、\(a>0\)，则 \(\widehat\kappa=\frac\kappa a\)、\(\widehat\rho=a\rho\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　正交变换保持向量模、内积和弧长，所以保持 \(\kappa\)，并把 \(\mathbf T,\mathbf K,\mathbf N\) 变成各自的 \(Q\) 倍。叉积恒等式 \((Q\mathbf u)\times(Q\mathbf v)=(\det Q)Q(\mathbf u\times\mathbf v)\) 给出 \(\mathbf B\) 的变换式。该恒等式由两边与任意 \(Q\mathbf w\) 作内积、比较混合积即可证明。缩放时曲率公式分子乘 \(a^2\)、分母乘 \(a^3\)，故结论成立。
+
+保定向刚体运动下，整副标架随曲线一起运动。镜像反射时，叉积定义的副法向量多一个负号；这正是始终要求 Frenet 标架为右手系的结果。``坐标无关''指几何对象的定义不依赖选用哪套坐标，不表示其坐标分量不变。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.5 零曲率与标架延拓]{2.3.5 零曲率与标架延拓}\label{ux96f6ux66f2ux7387ux4e0eux6807ux67b6ux5ef6ux62d3}
+
+\(\kappa=0\) 时，\(\mathbf T\) 与法平面仍有定义，但 \(\frac{\mathbf K}{\|\mathbf K\|}\) 无法定义。即使曲线是一条直线，也只能任选两个固定法向量作补充标架；这种选择不由曲线唯一决定。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 2.3.1（孤立零曲率点的连续延拓）}\par
+设 \(s_0\) 是曲率的孤立零点。Frenet 标架能连续延拓到 \(s_0\)，当且仅当 \(\mathbf N(s)\) 在两侧具有同一个单位向量极限。此时 \(\mathbf B\) 的共同极限自动等于 \(\mathbf T(s_0)\) 与该极限的叉积。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　必要性来自连续性。充分性来自 \(\mathbf T\) 连续以及叉积的连续性；取极限后，单位长度、相互正交及右手性均保持。若某侧极限不存在，或两侧极限不同，就不存在连续延拓。该命题只保证连续性，不保证可微性，也没有在零曲率点恢复原来的除法定义。
+
+例如 \(\mathbf r(t)=(t,t^3,0)\) 处处正则，曲率只在零点消失，而 \(\mathbf N\) 的左右极限为 \((0,-1,0)\)、\((0,1,0)\)，不能连续延拓。换成 \(\mathbf r(t)=(t,t^4,0)\)，则两侧 \(\mathbf N\to(0,1,0)\)，可以延拓。这两个像在零点都是光滑图像，没有几何奇点。
+
+再看 \(\mathbf r(t)=(t^3,0,0)\)：原参数在零点不正则，曲率公式在该参数点不能使用；其像仍是一条光滑直线，可以另取正则参数 \(\mathbf q(u)=(u,0,0)\)。但 \(u=t^3\) 在零点不属于容许换参。相反，\(\mathbf r(t)=(t^2,t^3,0)\) 的零点是真正的尖点：邻近割线的无向极限是横轴，若像是正则曲线内点，则横坐标沿一套局部正则参数的导数非零，应穿过零点取正负值；该像的横坐标却恒非负，矛盾。
+
+\textbf{三个判断层次}　先检查当前参数的速度是否为零；若非零，再判断曲率是否为零；讨论像的几何奇性，还须判断能否以另一正则参数描述。零速度只是当前参数表示失效的信号，零曲率只表示二阶弯曲退化，二者都不能单独判定几何尖点。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.6 例题与几何方法]{2.3.6 例题与几何方法}\label{ux4f8bux9898ux4e0eux51e0ux4f55ux65b9ux6cd5}
+
+\Needspace{14\baselineskip}\subsection{例1 圆螺旋线：恒速不等于单位速率（教材例1）}\label{ux4f8b1-ux5706ux87baux65cbux7ebfux6052ux901fux4e0dux7b49ux4e8eux5355ux4f4dux901fux7387ux6559ux6750ux4f8b1}
+
+求 \(\mathbf r(t)=(a\cos t,a\sin t,bt)\) 的曲率与标架，其中 \(a>0\)，\(b\in\mathbb R\)。
+
+解　记 \(d=\sqrt{a^2+b^2}\)。有
+
+\begin{align*}
+\mathbf r'&=(-a\sin t,a\cos t,b),\\
+\mathbf r''&=(-a\cos t,-a\sin t,0),\\
+\mathbf r'\times\mathbf r''&=(ab\sin t,-ab\cos t,a^2),\qquad v=d.
+\end{align*}
+
+速度恒定，切向加速度为零，故
+
+\begin{align*}
+\kappa&=\frac{a}{a^2+b^2},\qquad \rho=\frac{a^2+b^2}{a},\\
+\mathbf T&=\frac1d(-a\sin t,a\cos t,b),\\
+\mathbf N&=(-\cos t,-\sin t,0),\\
+\mathbf B&=\frac1d(b\sin t,-b\cos t,a).
+\tag{2.3.12}
+\end{align*}
+
+以 \(s(0)=0\)，弧长参数满足 \(s=dt\)，代回得到 \(\mathbf r(s)=(a\cos\frac sd,a\sin\frac sd,\frac{bs}d)\)。固定 \(a\) 而增大 \(|b|\) 时，每单位弧长内的转向变慢，所以曲率减小。\(b=0\) 时退化为圆，公式连续地给出 \(\kappa=\frac1a\)。
+
+\Needspace{14\baselineskip}\subsection{例2 球面与柱面的交线：只求局部导数（教材例2）}\label{ux4f8b2-ux7403ux9762ux4e0eux67f1ux9762ux7684ux4ea4ux7ebfux53eaux6c42ux5c40ux90e8ux5bfcux6570ux6559ux6750ux4f8b2}
+
+求 \(x^2+y^2+z^2=1\)、\(x^2+y^2=x\) 的交线在 \(P=(0,0,1)\) 处的曲率及标架。
+
+解　两约束在 \(P\) 的梯度分别为 \((0,0,2)\)、\((-1,0,0)\)，线性无关，所以局部是一条正则曲线。无需先解出全局参数，取局部弧长参数。由一阶微分和单位速率条件得 \(x_s=z_s=0\)、\(y_s^2=1\)。选择 \(y_s=1\)，则 \(\mathbf T=(0,1,0)\)。
+
+把两个约束再求一次导数，并对单位速率等式求导，得到在 \(P\) 处
+
+\begin{equation*}
+z_{ss}=-1,\qquad x_{ss}=2y_s^2=2,\qquad y_{ss}=0.
+\end{equation*}
+
+因此
+
+\begin{equation*}
+\mathbf K=(2,0,-1),\quad \kappa=\sqrt5,\quad
+\mathbf N=\frac1{\sqrt5}(2,0,-1),\quad
+\mathbf B=\frac1{\sqrt5}(-1,0,-2).
+\end{equation*}
+
+法平面、从切平面、密切平面依次为 \(y=0\)、\(2x-z+1=0\)、\(x+2z-2=0\)。若改取 \(y_s=-1\)，则 \(\mathbf T,\mathbf B\) 反号，\(\kappa,\mathbf N\) 和三个平面均不变。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.3.7（隐式交线的二阶线性系统）}\par
+若 \(F,G\) 为 \(C^2\)，且在 \(P\) 有 \(\nabla F\times\nabla G\ne0\)，则取定 \begin{equation*}
+\mathbf T=\pm\frac{\nabla F\times\nabla G}{\|\nabla F\times\nabla G\|},
+\end{equation*} 曲率向量 \(\mathbf K\) 是下面线性系统的唯一解： \begin{align*}
+\nabla F\cdot\mathbf K&=-\mathbf T^{\mathsf T}(D^2F)\mathbf T,\\
+\nabla G\cdot\mathbf K&=-\mathbf T^{\mathsf T}(D^2G)\mathbf T,\\
+\mathbf T\cdot\mathbf K&=0.
+\tag{2.3.13}
+\end{align*} 所有梯度与Hessian矩阵均在 \(P\) 计算。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　隐函数定理保证局部正则交线存在，两次对 \(F(\mathbf r(s))=G(\mathbf r(s))=0\) 求导便得到前两式，单位速率给出第三式。\(\nabla F,\nabla G\) 线性无关，而非零的 \(\mathbf T\) 垂直于两者，故三行构成一组基，系统唯一可解。右端关于 \(\mathbf T\) 是二次的，所以反向选择不改变 \(\mathbf K\)。
+
+\textbf{可迁移方法}　约束的一阶导数确定切空间，二阶导数确定弯曲，单位速率条件补齐最后一个方程。局部几何问题只需求一个二阶导数数据，不必先解整条曲线。
+
+\Needspace{14\baselineskip}\subsection{例3 椭圆的最大与最小曲率}\label{ux4f8b3-ux692dux5706ux7684ux6700ux5927ux4e0eux6700ux5c0fux66f2ux7387}
+
+设 \(\mathbf r(t)=(a\cos t,b\sin t,0)\)，\(a\ge b>0\)，求曲率的极值及两轴端点的曲率半径。
+
+解　叉积为 \((0,0,ab)\)，所以
+
+\begin{equation*}
+\kappa(t)=\frac{ab}{(a^2\sin^2t+b^2\cos^2t)^{3/2}}.
+\end{equation*}
+
+分子不变，问题转化成分母的极值。由于 \(b^2\le a^2\sin^2t+b^2\cos^2t\le a^2\)，
+
+\begin{equation*}
+\kappa_{\max}=\frac a{b^2},\quad \rho_{(\pm a,0)}=\frac{b^2}a;
+\qquad
+\kappa_{\min}=\frac b{a^2},\quad \rho_{(0,\pm b)}=\frac{a^2}b.
+\end{equation*}
+
+当 \(a>b\) 时，长轴端点更尖，曲率更大。不要把到椭圆中心的距离误认为曲率半径；只有圆的这两个概念处处相同。
+
+\Needspace{14\baselineskip}\subsection{例4 极坐标中的正交分解与对数螺线}\label{ux4f8b4-ux6781ux5750ux6807ux4e2dux7684ux6b63ux4ea4ux5206ux89e3ux4e0eux5bf9ux6570ux87baux7ebf}
+
+设 \(\mathbf r(\theta)=R(\theta)\mathbf e_r\)，\(R>0\)，其中 \(\mathbf e_r=(\cos\theta,\sin\theta,0)\)、\(\mathbf e_\theta=(-\sin\theta,\cos\theta,0)\)。求曲率公式并应用于 \(R=ae^{c\theta}\)，\(a>0\)。
+
+解　利用 \(\mathbf e_r'=\mathbf e_\theta\)、\(\mathbf e_\theta'=-\mathbf e_r\)，有
+
+\begin{equation*}
+\mathbf r'=R'\mathbf e_r+R\mathbf e_\theta,\qquad
+\mathbf r''=(R''-R)\mathbf e_r+2R'\mathbf e_\theta.
+\end{equation*}
+
+由于这是正交分解，直接读出
+
+\begin{equation*}
+v^2=R'^2+R^2,\qquad
+\kappa=\frac{|R^2+2R'^2-RR''|}{(R^2+R'^2)^{3/2}}.
+\end{equation*}
+
+\Needspace{6\baselineskip}
+代入 \(R'=cR\)、\(R''=c^2R\)，得到
+
+\begin{equation*}
+\kappa=\frac1{R\sqrt{1+c^2}},\qquad
+\rho=R\sqrt{1+c^2},\qquad
+\mathbf N=\frac{-\mathbf e_r+c\mathbf e_\theta}{\sqrt{1+c^2}}.
+\end{equation*}
+
+当 \(c\ne0\)，曲率中心 \(\mathbf r+\rho\mathbf N=cR\mathbf e_\theta\)；它通常不在从原点指向曲线点的径向线上。正交活动基把三角运算转成两个系数的运算，但求导时必须同时微分基向量。
+
+\Needspace{14\baselineskip}\subsection{例5 球面上的曲线为何不能太平直}\label{ux4f8b5-ux7403ux9762ux4e0aux7684ux66f2ux7ebfux4e3aux4f55ux4e0dux80fdux592aux5e73ux76f4}
+
+设正则曲线落在半径 \(R>0\)、球心 \(O\) 的球面上，证明 \(\kappa\ge\frac1R\)，并描述一点取等的含义。
+
+\Needspace{8\baselineskip}
+证明　取弧长参数，对 \(\|\mathbf r-O\|^2=R^2\) 两次求导，得
+
+\begin{equation*}
+(\mathbf r-O)\cdot\mathbf T=0,\qquad
+(\mathbf r-O)\cdot\mathbf K=-1.
+\end{equation*}
+
+由 Cauchy--Schwarz 不等式，\(1\le R\kappa\)。取等当且仅当 \(\mathbf K=-\frac{\mathbf r-O}{R^2}\)，即曲率向量恰好指向球心，曲率中心就是球心。单点取等只给出该点的二阶信息，不能直接推出整条曲线是大圆。
+
+如果处处取等，则 \(\mathbf x=\mathbf r-O\) 满足 \(\mathbf x_{ss}=-\frac1{R^2}\mathbf x\)，因此
+
+\begin{equation*}
+\mathbf x(s)=\mathbf x(s_0)\cos\frac{s-s_0}R
++R\mathbf T(s_0)\sin\frac{s-s_0}R.
+\end{equation*}
+
+两系数向量正交且长度均为 \(R\)，故像在一个过球心的平面内，是大圆的一段。这里使用的常系数方程可逐坐标验证，唯一性也由差解的能量 \(\|\mathbf x_s\|^2+\frac{\|\mathbf x\|^2}{R^2}\) 守恒推出。
+
+\Needspace{14\baselineskip}\subsection{例6 曲率圆的发现与抛物线的曲率中心轨迹}\label{ux4f8b6-ux66f2ux7387ux5706ux7684ux53d1ux73b0ux4e0eux629bux7269ux7ebfux7684ux66f2ux7387ux4e2dux5fc3ux8f68ux8ff9}
+
+给定一点 \(P\) 及其 \(\mathbf T,\mathbf N\)、\(\kappa>0\)，寻找与曲线有相同一、二阶弧长导数的圆。
+
+解　圆心必须沿二阶弯曲方向，设 \(C=P+\rho\mathbf N\)。圆的单位速率参数式为
+
+\begin{equation*}
+\mathbf c(u)=C+\rho\left(\sin\frac u\rho\,\mathbf T-\cos\frac u\rho\,\mathbf N\right).
+\end{equation*}
+
+它满足 \(\mathbf c(0)=P\)、\(\mathbf c'(0)=\mathbf T\)、\(\mathbf c''(0)=\frac1\rho\mathbf N\)；要与原曲线相合，必须 \(\rho=\frac1\kappa\)。这也证明了曲率圆（密切圆）的唯一性，并给出 \(\mathbf r(s_0+u)-\mathbf c(u)=o(u^2)\)。
+
+对抛物线 \(\mathbf r(t)=(t,t^2,0)\)，
+
+\begin{equation*}
+\kappa=\frac2{(1+4t^2)^{3/2}},\qquad
+\mathbf N=\frac{(-2t,1,0)}{\sqrt{1+4t^2}}.
+\end{equation*}
+
+因此曲率中心轨迹为
+
+\begin{equation*}
+C(t)=\mathbf r+\frac1\kappa\mathbf N
+=\left(-4t^3,\frac12+3t^2,0\right).
+\end{equation*}
+
+原抛物线处处正则且曲率非零，但其曲率中心轨迹在 \(t=0\) 形成半三次尖点。这说明``原曲线的正则性''与``由它构造出的另一条轨迹的正则性''也须分别判断。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.7 教材习题全解]{2.3.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+以下按教材原编号1---9排列。所有曲率公式先说明正则范围；所有标架和平面问题补明非零曲率或定向条件。
+
+\Needspace{14\baselineskip}\subsection{问题 1}\label{ux95eeux9898-1}
+
+求四条曲线的曲率。
+
+\textbf{(1)} \(\mathbf r(t)=(at,a\sqrt2\log t,\frac at)\)，\(a>0\)。
+
+解　定义域为 \(t>0\)。计算得到
+
+\begin{align*}
+\mathbf r'&=a\left(1,\frac{\sqrt2}t,-\frac1{t^2}\right),&
+\mathbf r''&=a\left(0,-\frac{\sqrt2}{t^2},\frac2{t^3}\right),\\
+v&=\frac{a(t^2+1)}{t^2},&
+\mathbf r'\times\mathbf r''&=a^2\left(\frac{\sqrt2}{t^4},-\frac2{t^3},-\frac{\sqrt2}{t^2}\right).
+\end{align*}
+
+叉积模为 \(\frac{\sqrt2a^2(t^2+1)}{t^4}\)，故
+
+\begin{equation*}
+\kappa(t)=\frac{\sqrt2t^2}{a(1+t^2)^2},\qquad t>0.
+\end{equation*}
+
+这里两个根式都化成了 \(1+t^2\) 的倍数；识别完全平方比展开分母更有效。
+
+\textbf{(2)} \(\mathbf r(t)=(3t-t^3,3t^2,3t+t^3)\)。
+
+解　有
+
+\begin{align*}
+\mathbf r'&=3(1-t^2,2t,1+t^2),\qquad v=3\sqrt2(1+t^2),\\
+\mathbf r'\times\mathbf r''&=18(t^2-1,-2t,1+t^2),\\
+\|\mathbf r'\times\mathbf r''\|&=18\sqrt2(1+t^2).
+\end{align*}
+
+所以 \(\kappa(t)=\frac1{3(1+t^2)^2}\)，对所有 \(t\in\mathbb R\) 成立。
+
+\textbf{(3)} \(\mathbf r(t)=(a(t-\sin t),a(1-\cos t),bt)\)，\(a>0\)。
+
+解　速度平方与叉积为
+
+\begin{align*}
+v^2&=2a^2(1-\cos t)+b^2,\\
+\mathbf r'\times\mathbf r''&=(-ab\cos t,ab\sin t,a^2(\cos t-1)).
+\end{align*}
+
+因此在 \(v>0\) 的点
+
+\begin{equation*}
+\kappa(t)=\frac{a\sqrt{b^2+a^2(1-\cos t)^2}}{\bigl(b^2+2a^2(1-\cos t)\bigr)^{3/2}}.
+\end{equation*}
+
+若 \(b\ne0\)，曲线处处正则且曲率处处为正。若 \(b=0\)，必须排除 \(t=2k\pi\)，其余点化简为 \(\kappa=\frac1{4a|\sin(t/2)|}\)；被排除的点是平面摆线尖点，不能把未定义的商写成零。
+
+\textbf{(4)} \(\mathbf r(t)=(\cos^3t,\sin^3t,\cos2t)\)。
+
+解　记 \(s=\sin t,c=\cos t\)，这里的 \(s\) 仅为三角函数简记。有
+
+\begin{align*}
+\mathbf r'&=sc(-3c,3s,-4),\qquad v=5|sc|,\\
+\mathbf r'\times\mathbf r''&=3s^2c^2(4c,-4s,-3),\\
+\|\mathbf r'\times\mathbf r''\|&=15s^2c^2.
+\end{align*}
+
+故
+
+\begin{equation*}
+\kappa(t)=\frac3{25|\sin t\cos t|}
+=\frac6{25|\sin2t|},\qquad t\ne\frac{k\pi}2.
+\end{equation*}
+
+与上一节同一曲线的单位切向量定义域一致。在 \(t=0\) 附近，位移的主项为 \((-\frac32t^2,t^3,-2t^2)\)，二次与三次方向线性无关，呈现尖点；不能仅由公式的分母为零就省略几何判断。
+
+\Needspace{14\baselineskip}\subsection{问题 2}\label{ux95eeux9898-2}
+
+求两条曲线的密切平面。
+
+\textbf{(1)} \(\mathbf r(t)=(a\cos t,a\sin t,bt)\)，\(a^2+b^2\ne0\)。
+
+解　在参数 \(t_0\) 处，叉积为 \((ab\sin t_0,-ab\cos t_0,a^2)\)。若 \(a\ne0\)，密切平面方程除以非零的 \(a\)，得到
+
+\begin{equation*}
+b\sin t_0(x-a\cos t_0)-b\cos t_0(y-a\sin t_0)+a(z-bt_0)=0,
+\end{equation*}
+
+即 \(b\sin t_0\,x-b\cos t_0\,y+az-abt_0=0\)。若 \(b=0\)，它就是 \(z=0\)。
+
+教材条件还允许 \(a=0,b\ne0\)；此时曲线是正则直线，曲率恒为零，没有由 Frenet 构造唯一确定的密切平面。所有含该直线的平面都具有二阶接触，必须把这一分支单列。
+
+\textbf{(2)} \(\mathbf r(t)=(a\cos t,b\sin t,e^t)\)，\(ab\ne0\)，求 \(t=0\) 处的密切平面。
+
+解　\(P=(a,0,1)\)，\(\mathbf r'(0)=(0,b,1)\)，\(\mathbf r''(0)=(-a,0,1)\)，叉积为 \((b,-a,ab)\ne0\)。所以
+
+\begin{equation*}
+b(x-a)-ay+ab(z-1)=0.
+\end{equation*}
+
+无需先计算曲率或单位副法向量。
+
+\Needspace{14\baselineskip}\subsection{问题 3}\label{ux95eeux9898-3}
+
+求交线 \(x+\sinh x=y+\sin y\)、\(z+e^z=(x+1)+\log(x+1)\) 在原点的曲率及 Frenet 标架。
+
+解　定义域要求 \(x>-1\)。原点处两方程分别对 \(y,z\) 的偏导数为 \(-2,2\)，故可用 \(x=t\) 作局部参数。对两恒等式求导：
+
+\begin{equation*}
+1+\cosh x=(1+\cos y)y',\qquad
+(1+e^z)z'=1+\frac1{x+1}.
+\end{equation*}
+
+在原点得到 \(y'=z'=1\)。再求导得
+
+\begin{equation*}
+\sinh x=-\sin y\,(y')^2+(1+\cos y)y'',
+\qquad e^z(z')^2+(1+e^z)z''=-\frac1{(x+1)^2}.
+\end{equation*}
+
+故 \(y''(0)=0,z''(0)=-1\)。于是
+
+\begin{align*}
+\mathbf r'&=(1,1,1),\qquad \mathbf r''=(0,0,-1),\qquad
+\mathbf r'\times\mathbf r''=(-1,1,0),\\
+\kappa&=\frac{\sqrt6}9,\qquad
+\mathbf T=\frac{(1,1,1)}{\sqrt3},\qquad
+\mathbf B=\frac{(-1,1,0)}{\sqrt2},\qquad
+\mathbf N=\frac{(1,1,-2)}{\sqrt6}.
+\end{align*}
+
+这里定向取 \(x\) 增大。反向时只需同时改变 \(\mathbf T,\mathbf B\) 的符号。
+
+\Needspace{14\baselineskip}\subsection{问题 4}\label{ux95eeux9898-4}
+
+求交线 \(x^2+y^2+z^2=9\)、\(x^2-z^2=3\) 在 \(P=(2,2,1)\) 处的曲率和密切平面。
+
+解　梯度 \((4,4,2)\)、\((4,0,-2)\) 线性无关。取 \(\mathbf T=\frac13(1,-2,2)\)，设弧长二阶导数为 \(\mathbf K=(u,v,w)\)。两约束的二阶导数及 \(\mathbf T\cdot\mathbf K=0\) 给出
+
+\begin{equation*}
+2u+2v+w=-1,\qquad 2u-w=\frac13,\qquad u-2v+2w=0.
+\end{equation*}
+
+解得 \(\mathbf K=(0,-\frac13,-\frac13)\)，所以 \(\kappa=\frac{\sqrt2}3\)。又
+
+\begin{equation*}
+\mathbf T\times\mathbf K=\frac19(4,1,-1),
+\end{equation*}
+
+故密切平面为 \(4(x-2)+(y-2)-(z-1)=0\)，即 \(4x+y-z=9\)。代回检验：此法向量与 \(\mathbf T,\mathbf K\) 均正交，且平面通过 \(P\)。
+
+\Needspace{14\baselineskip}\subsection{问题 5}\label{ux95eeux9898-5}
+
+证明 \(\mathbf r(t)=(3t,3t^2,2t^3)\) 的切向量与次法向量之间的内角平分线具有固定方向。
+
+\Needspace{8\baselineskip}
+证明　令 \(d=1+2t^2\)，直接计算
+
+\begin{equation*}
+\mathbf r'=3(1,2t,2t^2),\quad v=3d,\quad
+\mathbf r'\times\mathbf r''=18(2t^2,-2t,1).
+\end{equation*}
+
+两括号中向量的模都为 \(d\)，故
+
+\begin{equation*}
+\mathbf T=\frac{(1,2t,2t^2)}d,\qquad
+\mathbf B=\frac{(2t^2,-2t,1)}d,\qquad
+\mathbf T+\mathbf B=(1,0,1).
+\end{equation*}
+
+两个单位正交向量的内角平分线沿其和，单位方向为 \(\frac1{\sqrt2}(1,0,1)\)，与参数无关。必须先单位化再相加。另一条角平分线沿 \(\mathbf T-\mathbf B\)，一般不是固定方向；原题不能理解为两条平分线都固定。
+
+\Needspace{16\baselineskip}\subsection{问题 6}\label{ux95eeux9898-6}
+
+设 \(f(t)=e^{-1/t^2}\)（\(t\ne0\)），并令
+
+\begin{equation*}
+\mathbf r(t)=
+\begin{cases}
+(f(t),t,0),&t<0,\\
+(0,0,0),&t=0,\\
+(0,t,f(t)),&t>0.
+\end{cases}
+\end{equation*}
+
+证明正则性与零点曲率结论，求标架并比较零点两侧极限。
+
+\Needspace{8\baselineskip}
+证明　任意阶 \(f^{(m)}(t)\) 都是 \(e^{-1/t^2}\) 乘以 \(\frac1t\) 的某个多项式。这由求导归纳得到，而 \(|t|^{-M}e^{-1/t^2}\to0\) 对每个 \(M\) 成立。因此补 \(f(0)=0\) 后，所有阶导数在零点均为零；两段拼接得到 \(C^\infty\) 曲线。其第二坐标恒为 \(t\)，故速度从不为零。特别地，\(\mathbf r'(0)=(0,1,0)\)、\(\mathbf r''(0)=0\)，所以 \(\kappa(0)=0\)。
+
+在 \(t\ne0\) 处记
+
+\begin{equation*}
+p=f'(t)=\frac2{t^3}e^{-1/t^2},\qquad
+q=f''(t)=\frac{2(2-3t^2)}{t^6}e^{-1/t^2},\qquad
+w=\sqrt{1+p^2}.
+\end{equation*}
+
+两侧都有 \(\kappa=\frac{|q|}{w^3}\)。当 \(q\ne0\) 时，令 \(\sigma=\operatorname{sgn}q\)，逐项得到
+
+\begin{align*}
+t<0:\quad&\mathbf T=\frac{(p,1,0)}w,
+&&\mathbf N=\frac{\sigma(1,-p,0)}w,
+&&\mathbf B=(0,0,-\sigma);\\
+t>0:\quad&\mathbf T=\frac{(0,1,p)}w,
+&&\mathbf N=\frac{\sigma(0,-p,1)}w,
+&&\mathbf B=(\sigma,0,0).
+\end{align*}
+
+由于零点附近 \(q>0\) 且 \(p\to0\)，
+
+\begin{align*}
+t\to0^-:\quad&(\mathbf T,\mathbf N,\mathbf B)
+\longrightarrow((0,1,0),(1,0,0),(0,0,-1)),\\
+t\to0^+:\quad&(\mathbf T,\mathbf N,\mathbf B)
+\longrightarrow((0,1,0),(0,0,1),(1,0,0)).
+\end{align*}
+
+故标架不能连续穿过零点。曲线本身却是以 \(y=t\) 为参数的光滑正则图像，其两侧分别位于 \(xy\)、\(yz\) 平面。这是``曲线光滑''不保证``Frenet标架连续延拓''的强反例。
+
+\textbf{原题定义域补正}　教材要求在 \(t\ne0\) 处求标架，但 \(q\) 还在 \(t=\pm\sqrt{\frac23}\) 消失。上述标架公式的确切定义域是
+
+\begin{equation*}
+\mathbb R\setminus\left\{0,-\sqrt{\frac23},\sqrt{\frac23}\right\}.
+\end{equation*}
+
+在后两个点，曲线仍正则、曲率为零，\(q\) 变号使 \(\mathbf N,\mathbf B\) 的两侧极限相反，也不能连续延拓。若只讨论原点邻域，可限制 \(|t|<\sqrt{\frac23}\)。
+
+\Needspace{14\baselineskip}\subsection{问题 7}\label{ux95eeux9898-7}
+
+证明：若一条正则曲线在各点的切线都经过固定点 \(P\)，则其像包含在一条直线中。
+
+\Needspace{8\baselineskip}
+证明　取弧长参数，存在标量函数 \(\lambda(s)\) 使
+
+\begin{equation*}
+P-\mathbf r(s)=\lambda(s)\mathbf T(s).
+\end{equation*}
+
+\(\lambda=(P-\mathbf r)\cdot\mathbf T\) 保证它可微，即使曲线经过 \(P\) 也没有除以距离。求导得到 \(-\mathbf T=\lambda'\mathbf T+\lambda\mathbf T_s\)。与 \(\mathbf T\) 作内积得 \(\lambda'=-1\)，所以 \(\lambda=c-s\)；再取正交于 \(\mathbf T\) 的部分得 \(\lambda\mathbf T_s=0\)。
+
+除至多一个点 \(s=c\) 外，均有 \(\mathbf T_s=0\)。由 \(C^2\) 性，\(\mathbf T_s\) 连续，在该点也为零。于是曲率恒为零，由定理2.3.2得结论。书末提示中的 \(\lambda\kappa=0\Rightarrow\kappa=0\) 需要这一补充，不能在 \(\lambda=0\) 处直接相除。
+
+\Needspace{14\baselineskip}\subsection{问题 8}\label{ux95eeux9898-8}
+
+证明：若正则曲线的各法平面都经过固定点 \(P\)，则其像包含在一个球面上。
+
+\Needspace{8\baselineskip}
+证明　法平面方程给出 \((\mathbf r-P)\cdot\mathbf T=0\)，故
+
+\begin{equation*}
+\frac d{ds}\|\mathbf r-P\|^2=2(\mathbf r-P)\cdot\mathbf T=0.
+\end{equation*}
+
+连通性使 \(\|\mathbf r-P\|=R\) 为常数。\(R=0\) 会使曲线恒为一点，与正则性矛盾，所以 \(R>0\)。因而曲线位于以 \(P\) 为中心、半径 \(R\) 的球面上。本题只用法平面，先验不需要 \(\kappa>0\)；由例5还可反推其曲率实际上处处为正。
+
+\Needspace{14\baselineskip}\subsection{问题 9}\label{ux95eeux9898-9}
+
+求圆螺旋线的切线与垂直于其轴的固定平面的交点轨迹。
+
+解　取 \(\mathbf r(t)=(a\cos t,a\sin t,bt)\)，\(a>0,b\ne0\)，固定平面为 \(z=h\)。切线点写成 \(\mathbf r(t)+\lambda\mathbf r'(t)\)，由 \(bt+\lambda b=h\)，令 \(t_0=\frac hb\)，得 \(\lambda=t_0-t\)。所以轨迹为
+
+\begin{align*}
+x(t)&=a\bigl(\cos t+(t-t_0)\sin t\bigr),\\
+y(t)&=a\bigl(\sin t-(t-t_0)\cos t\bigr),\\
+z(t)&=h.
+\end{align*}
+
+令 \(\mathbf e_r=(\cos t,\sin t)\)、\(\mathbf e_\theta=(-\sin t,\cos t)\)，平面部分即 \(a\mathbf e_r-a(t-t_0)\mathbf e_\theta\)：在圆上取切点，沿切线回退相应弧长，正是圆的渐开线。其导数为 \(a(t-t_0)\mathbf e_r\)，在 \(t=t_0\) 速度为零；令 \(u=t-t_0\) 后，位移的主项为 \(\frac a2u^2\mathbf e_r(t_0)+\frac a3u^3\mathbf e_\theta(t_0)\)，故此处为尖点。
+
+若允许退化的 \(b=0\)，曲线是 \(z=0\) 平面内的圆：\(h\ne0\) 时无交点，\(h=0\) 时整条切线都在固定平面内，不能得到唯一交点轨迹。若再允许 \(a=0,b\ne0\)，则是轴线，交点轨迹只有 \((0,0,h)\) 一个点。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.8 进阶问题]{2.3.8 进阶问题}\label{ux8fdbux9636ux95eeux9898}
+
+\Needspace{14\baselineskip}\subsection{问题 A（从距离极值推出曲率下界，原创）}\label{ux95eeux9898-aux4eceux8dddux79bbux6781ux503cux63a8ux51faux66f2ux7387ux4e0bux754cux539fux521b}
+
+设 \(\mathbf r\) 在弧长内点 \(s_0\) 到固定点 \(P\) 的距离取得局部极大值 \(R>0\)。证明 \(\kappa(s_0)\ge\frac1R\)。
+
+\Needspace{8\baselineskip}
+证明　构造平方距离 \(g(s)=\frac12\|\mathbf r(s)-P\|^2\)，避免平方根求导。极大点满足 \(g'(s_0)=0\)、\(g''(s_0)\le0\)，所以
+
+\begin{equation*}
+1+(\mathbf r(s_0)-P)\cdot\mathbf K(s_0)\le0.
+\end{equation*}
+
+从而 \(1\le-(\mathbf r-P)\cdot\mathbf K\le R\kappa\)。若取等，则 \(\mathbf K=-\frac{\mathbf r-P}{R^2}\) 且 \(g''=0\)；取等只限制该点，不能据此推出邻域是一段圆。若 \(s_0\) 是区间端点，二阶极值判据未必成立，结论不能照搬。
+
+\textbf{方法迁移}　几何位置约束可转成标量函数的极值，再通过二阶导数把距离与曲率联系起来。例5是平方距离处处为常数的特殊情形。
+
+\Needspace{14\baselineskip}\subsection{问题 B（平面常曲率曲线的分类，原创）}\label{ux95eeux9898-bux5e73ux9762ux5e38ux66f2ux7387ux66f2ux7ebfux7684ux5206ux7c7bux539fux521b}
+
+设 \(C^2\) 正则平面曲线的曲率恒等于 \(k>0\)。不用挠率，证明其像包含在半径 \(\frac1k\) 的圆上。
+
+\Needspace{8\baselineskip}
+证明　取该平面的固定单位法向量 \(\mathbf b\) 和弧长参数。由于 \(\mathbf T_s\) 在平面内且垂直于 \(\mathbf T\)，存在连续函数 \(a(s)\) 使
+
+\begin{equation*}
+\mathbf T_s=a(s)(\mathbf b\times\mathbf T),\qquad |a(s)|=k.
+\end{equation*}
+
+连续性和区间连通性使 \(a=\varepsilon k\) 为固定常数，其中 \(\varepsilon\in\{1,-1\}\)。因此
+
+\begin{equation*}
+\mathbf N=\varepsilon(\mathbf b\times\mathbf T),\qquad
+\mathbf N_s=\varepsilon\mathbf b\times\mathbf T_s=-k\mathbf T.
+\end{equation*}
+
+这里的 \(\mathbf N_s\) 关系由固定平面直接计算，不调用空间曲线的完整 Frenet 公式。于是 \(C=\mathbf r+\frac1k\mathbf N\) 满足 \(C_s=0\)，故为定点，且 \(\|\mathbf r-C\|=\frac1k\)，结论成立。若 \(k=0\)，由直线判别得到直线段。空间中不能删去``平面''条件，例1中 \(b\ne0\) 的圆螺旋线就是反例。
+
+\Needspace{14\baselineskip}\subsection{问题 C（由给定弯曲速率构造曲线，原创）}\label{ux95eeux9898-cux7531ux7ed9ux5b9aux5f2fux66f2ux901fux7387ux6784ux9020ux66f2ux7ebfux539fux521b}
+
+给定连续函数 \(k(s)\ge0\)，构造一条单位速率平面曲线，使其曲率为 \(k(s)\)；说明 \(k=0\) 处标架可能怎样延拓。
+
+解　方向转动的累计量应当是曲率的积分。给定 \(s_0,\theta_0\) 及起点 \(P=(x_0,y_0,0)\)，令
+
+\begin{align*}
+\theta(s)&=\theta_0+\int_{s_0}^s k(u)\,du,\\
+\mathbf r(s)&=P+\int_{s_0}^s(\cos\theta(u),\sin\theta(u),0)\,du.
+\end{align*}
+
+则 \(\mathbf T=(\cos\theta,\sin\theta,0)\)，模为1，所以 \(s\) 确为弧长；并且
+
+\begin{equation*}
+\mathbf T_s=k(s)(-\sin\theta,\cos\theta,0),\qquad \kappa=k(s).
+\end{equation*}
+
+在 \(k>0\) 处，\(\mathbf N=(-\sin\theta,\cos\theta,0)\)、\(\mathbf B=(0,0,1)\)。这两个表达式也能连续取到零曲率点，给出一组补充标架，但零曲率处的值并非由 \(\mathbf K\) 的归一化定义得到。如果 \(k\) 在一整段上为零，这段是直线，其法向选择还依赖给定的平面和前后连接信息。本题只作存在性构造，不提前建立§2.5的空间曲线基本定理。
+
+\Needspace{14\baselineskip}\subsection{问题 D（固定副法向量与平面曲线，原创）}\label{ux95eeux9898-dux56faux5b9aux526fux6cd5ux5411ux91cfux4e0eux5e73ux9762ux66f2ux7ebfux539fux521b}
+
+设曲率在连通区间上处处为正。证明曲线包含在某一固定平面中，当且仅当 \(\mathbf B\) 为常向量。
+
+\Needspace{8\baselineskip}
+证明　若 \(\mathbf B=\mathbf b\) 为常向量，则 \(\frac d{ds}(\mathbf r\cdot\mathbf b)=\mathbf T\cdot\mathbf b=0\)，故 \(\mathbf r\cdot\mathbf b=c\)，曲线在固定平面中。
+
+反之，若曲线在单位法向量为 \(\mathbf b\) 的固定平面内，则 \(\mathbf T,\mathbf T_s\) 都与 \(\mathbf b\) 垂直。曲率为正使二者线性无关，所以 \(\mathbf B=\pm\mathbf b\)；连续性和连通性保证符号固定，\(\mathbf B\) 为常向量。
+
+不能只删除正曲率条件而仍使用同一证明：教材第6题的两段曲线分别落在不同平面内，零曲率点允许它们光滑拼接；零点处不存在共同的连续 Frenet 标架。
+
+\Needspace{12\baselineskip}\section[\S{}2.3.9 方法总结与教材校审]{2.3.9 方法总结与教材校审}\label{ux65b9ux6cd5ux603bux7ed3ux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{发现公式的主线}　单位化速度去掉快慢；改用弧长去掉参数；对单位切向量求导发现法向变化；把加速度正交分解得到 \(v^2\mathbf K\)；叉积自动消去切向成分并补齐标架。这条路线比孤立记忆分母的三次方更可靠。
+
+\textbf{计算选择}　显式参数优先计算速度平方和叉积；恒速曲线直接使用法向加速度；隐式交线用梯度定切向，再用二阶线性系统求曲率向量；平面方程用非单位法向量即可；曲率中心问题统一从 \(C=\mathbf r+\frac1\kappa\mathbf N\) 出发。计算结束应检查单位长度、正交、右手性及平面过点。
+
+\textbf{假设检查}　速度为零时当前参数的公式不可用；曲率为零时曲率向量和法平面仍存在，主法向量与副法向量的归一化失效；这些情况与像的尖点不同。反向换参使 \(\mathbf T,\mathbf B\) 反号，\(\mathbf N,\mathbf K\) 不变。直线判别、符号固定和常量结论都使用了区间连通性。
+
+\textbf{教材校审}　定理3.1的弦弧比证明补上转角为零时的连续延拓；一般参数曲率公式先在不要求 \(\kappa>0\) 的条件下证明。习题2(1)的 \(a^2+b^2\ne0\) 包含没有唯一密切平面的直线分支；习题6在 \(t=\pm\sqrt{\frac23}\) 还有零曲率点；书末习题7提示需要处理标量因子为零的至多一个点。习题5按定向单位向量的内角平分线理解，习题9须单列退化圆或直线的情形。其余教材公式已按原PDF字形核对，不把文本抽取中的符号错乱当作教材错误。
+
+\end{document}
