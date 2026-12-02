@@ -23,10 +23,10 @@ for y in range(2018,2026):
  for t in range(1,5):
   p=ROOT/f'content/english/reading-answers/{y}-reading-text-{t}.md';raw=p.read_bytes();s=raw.decode();rel=p.relative_to(ROOT).as_posix()
   blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
-  url='https://zj139.github.io/math-notes'+re.search(r'\[Text '+str(t)+r'\]\(([^)]+)\)',s).group(1)
+  url='https://zj139.github.io/coffee-and-infinity'+re.search(r'\[Text '+str(t)+r'\]\(([^)]+)\)',s).group(1)
   passage=s.split('## 一、原文定位与逐段直译')[1].split('## 二、逐题作答：选项与分析')[0]
   passages.append(plain(' '.join(l[2:] for l in passage.splitlines() if l.startswith('> '))))
-  sources.append(dict(year=y,text=t,path=rel,git_blob=blob,sha256=hashlib.sha256(raw).hexdigest(),url=url,pinned_url=f'https://github.com/ZJ139/math-notes/blob/{SHA}/{rel}',bytes=len(raw)))
+  sources.append(dict(year=y,text=t,path=rel,git_blob=blob,sha256=hashlib.sha256(raw).hexdigest(),url=url,pinned_url=f'https://github.com/ZJ139/coffee-and-infinity/blob/{SHA}/{rel}',bytes=len(raw)))
   part=s.split('## 二、逐题作答：选项与分析')[1].split('## 三、全篇总结')[0]
   split=re.split(r'^### 第 (\d+) 题([^\n]*)\n',part,flags=re.M)
   for i in range(1,len(split),3):
@@ -115,7 +115,7 @@ lead('阅读顺序：','初读先掌握统一流程，再按分类读跨年例�
 lead('研究边界：','题干、选项顺序和答案沿用站内解析。本册新增的是跨题编码、比较与教学总结，并非官方分类或心理测量。未使用考生成绩、作答日志或错误率数据，也不推断个人弱项。对存在措辞边界的正确项，明确限制其解释强度。')
 lead('资料版本：','采用主分支提交 '+SHA+'。32份源文件的路径、内容哈希与逐题行号保留在网站配套核对记录中；本册末尾另列32篇可点击原解析。')
 para('本册是阅读理解材料：其中科技、政策、法律等说法均按各年试题语境分析，不作为当下事实或实际行动建议。')
-emit(r'\noindent '+href('https://zj139.github.io/math-notes/english/reading-answers/','站内真题阅读解答总目录'))
+emit(r'\noindent '+href('https://zj139.github.io/coffee-and-infinity/english/reading-answers/','站内真题阅读解答总目录'))
 emit(r'\clearpage{\setstretch{1}\tableofcontents}')
 section('统一作答与复盘流程','methods')
 for title,paragraphs in DATA['methods']:

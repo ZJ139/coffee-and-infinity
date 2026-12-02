@@ -23,19 +23,19 @@
 | 图形 | 平面/圆柱用准确参数计算 | 2幅矩阵数据生成图，SVG/PDF同源 |
 | 数学校审 | 第二轮完成 | 第二轮完成，见review及下表 |
 | 稿件完成 | 是 | 是 |
-| PR已提交 | [#183](https://github.com/ZJ139/math-notes/pull/183) | 同PR |
+| PR已提交 | [#183](https://github.com/ZJ139/coffee-and-infinity/pull/183) | 同PR |
 | PR已合并 | 是，main `7d40348` | 同提交 |
-| 部署成功 | [Pages 46600908334](https://github.com/ZJ139/math-notes/actions/runs/46600908334)，build/deploy均成功 | 同部署 |
+| 部署成功 | [Pages 46600908334](https://github.com/ZJ139/coffee-and-infinity/actions/runs/46600908334)，build/deploy均成功 | 同部署 |
 | 正式网页与PDF已验收 | 2026-12-01通过 | 2026-12-01通过 |
 
 首轮验收后正文进度为 **1/42**（当前进度见下文§1.2验收记录）；绪论完成，附录0/3。下面记录的是已完成的正文首次部署验收，随后以独立提交回填验收标志，不将未部署的稿件提前计入完成量。
 
 | 已验收资源 | 正式网页 | 正式PDF |
 | --- | --- | --- |
-| 绪论 | [绪论与课程知识框架](https://zj139.github.io/math-notes/notes/e88b2945698578e66a4721d0/) | [4页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-introduction.pdf) |
-| §1.1 | [三维欧氏空间中的标架](https://zj139.github.io/math-notes/notes/c2eaee75dafe2fbd23fd4813/) | [13页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-1-1.pdf) |
+| 绪论 | [绪论与课程知识框架](https://zj139.github.io/coffee-and-infinity/notes/e88b2945698578e66a4721d0/) | [4页PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-introduction.pdf) |
+| §1.1 | [三维欧氏空间中的标架](https://zj139.github.io/coffee-and-infinity/notes/c2eaee75dafe2fbd23fd4813/) | [13页PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-1-1.pdf) |
 
-[课程总目次](https://zj139.github.io/math-notes/math/differential-geometry/)与[数学校审记录](https://zj139.github.io/math-notes/notes/410890478fbfa84541523f1e/)同时验收。四个页面均HTTP 200，目录锚点目标有效；绪论22处、§1.1共386处公式正常加载，2幅数学示意图显示正确，336个去重图形/公式资源下载核对通过。公式SVG仅忽略不同Cairo版本在根元素宽高数字后添加的pt单位，其viewBox与字形路径一致。
+[课程总目次](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/)与[数学校审记录](https://zj139.github.io/coffee-and-infinity/notes/410890478fbfa84541523f1e/)同时验收。四个页面均HTTP 200，目录锚点目标有效；绪论22处、§1.1共386处公式正常加载，2幅数学示意图显示正确，336个去重图形/公式资源下载核对通过。公式SVG仅忽略不同Cairo版本在根元素宽高数字后添加的pt单位，其viewBox与字形路径一致。
 
 两份线上PDF与逐页验收文件逐字节相同，SHA-256如下：
 
@@ -155,9 +155,9 @@
 
 2026-12-01，正文进度更新为 **2/42**，第一章全部完成；绪论仍单独计入，下一节为 **§2.1《正则参数曲线》**。
 
-- 内容PR：[#185](https://github.com/ZJ139/math-notes/pull/185)，合并提交 `b7fadcf845717fd5c2bcbc7080f14b0d5a0a0924`。
-- 首次正式部署：[Pages 46654618968](https://github.com/ZJ139/math-notes/actions/runs/46654618968)，build与deploy均成功。
-- 正式网页：[§1.2向量函数](https://zj139.github.io/math-notes/notes/ad7b38c4765eba676cbfb314/)；[12页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-1-2.pdf)。
+- 内容PR：[#185](https://github.com/ZJ139/coffee-and-infinity/pull/185)，合并提交 `b7fadcf845717fd5c2bcbc7080f14b0d5a0a0924`。
+- 首次正式部署：[Pages 46654618968](https://github.com/ZJ139/coffee-and-infinity/actions/runs/46654618968)，build与deploy均成功。
+- 正式网页：[§1.2向量函数](https://zj139.github.io/coffee-and-infinity/notes/ad7b38c4765eba676cbfb314/)；[12页PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-1-2.pdf)。
 - 正式网页全部359处公式、1幅图及样式资源HTTP检查通过；295个去重公式资源可用，四个NT正文WOFF2与本地文件逐字节一致。
 - PDF正式下载与本地逐页验收文件逐字节一致，SHA-256：36dc028142fc45170f6e2ac7dd09daf32d5312d3226ca1031a312f2fb1a16252。
 - 课程总目次和§1.1均能到达本节；本节10个目录锚点均有目标。
@@ -198,9 +198,9 @@
 
 2026-12-02，第二章首节正式验收通过，正文进度 **3/42**；下一节为 **§2.2《曲线的弧长》**。
 
-- 内容PR：[#188](https://github.com/ZJ139/math-notes/pull/188)，合并提交 `88b70ccf1c3007534c9da19738087ea822595749`。
-- 正式部署：[Pages 46818522314](https://github.com/ZJ139/math-notes/actions/runs/46818522314)，build/deploy成功。
-- 正式网页：[§2.1正则参数曲线](https://zj139.github.io/math-notes/notes/d188d92b3d00a19e37240a60/)；[12页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-2-1.pdf)。
+- 内容PR：[#188](https://github.com/ZJ139/coffee-and-infinity/pull/188)，合并提交 `88b70ccf1c3007534c9da19738087ea822595749`。
+- 正式部署：[Pages 46818522314](https://github.com/ZJ139/coffee-and-infinity/actions/runs/46818522314)，build/deploy成功。
+- 正式网页：[§2.1正则参数曲线](https://zj139.github.io/coffee-and-infinity/notes/d188d92b3d00a19e37240a60/)；[12页PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-2-1.pdf)。
 - 网页405处公式、315个去重公式资源、4幅图及样式资源HTTP核验通过；8个目录锚点及主内容锚点有效，课程目录和上一节可到达本节。
 - 线上PDF与逐页验收文件逐字节一致：409332字节；SHA-256 `df506833341d331e066e95b29f163b78724647ae7882191477369bbc7d362651`。
 - 正式站桌面视觉和目录点击检查通过；未声称手机/iPad实机验收。此前本地check、161/161测试、1177页构建、1187个HTML与190962个站内链接/资源verify通过。

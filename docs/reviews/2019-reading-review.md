@@ -1,6 +1,6 @@
 # 2019 年英语一四篇阅读解答核验
 
-日期：2026-11-04。发布目标：ZJ139/math-notes。
+日期：2026-11-04。发布目标：ZJ139/coffee-and-infinity。
 
 原题依据为仓库 `content/english/exams/2019英一.pdf` 第 2—5 页。四篇保持该 PDF 的题干及 A—D 选项顺序，仅规范 PDF 断行及 AI 字形识别。
 

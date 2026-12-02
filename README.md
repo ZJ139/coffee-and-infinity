@@ -2,11 +2,11 @@
 
 网站、字体、数学公式和附件全部托管在 GitHub。读者无需登录；站主通过 GitHub 登录管理。网页由 Pages 发布，大附件存放在 Releases，GitHub Actions 校验通过后自动更新网站。
 
-部署目标：https://zj139.github.io/math-notes/
+部署目标：https://zj139.github.io/coffee-and-infinity/
 
 ## 复变函数讲义
 
-数学板块的 [复变函数](https://zj139.github.io/math-notes/math/complex-functions/) 栏目依史济怀、刘太顺教材建立九章四十八节目录。已完成第一至第八章共 42 节讲义，各章依次收录 63、74、49、91、58、28、25、43 道教材原题（共 431 道），定理、性质附证明，原题疑误另列校注；第九章六节待编。各章讲义 PDF 由 `python scripts/build-complex-functions-pdf.py --chapter N` 从 Markdown 生成（需 Pandoc、XeLaTeX 与 xeCJK）；第四章的既有校审附录在重新生成时保留。中文采用 Fandol 宋体，数学采用 Computer Modern，排版参数沿用既定参考文件。
+数学板块的 [复变函数](https://zj139.github.io/coffee-and-infinity/math/complex-functions/) 栏目依史济怀、刘太顺教材建立九章四十八节目录。已完成第一至第八章共 42 节讲义，各章依次收录 63、74、49、91、58、28、25、43 道教材原题（共 431 道），定理、性质附证明，原题疑误另列校注；第九章六节待编。各章讲义 PDF 由 `python scripts/build-complex-functions-pdf.py --chapter N` 从 Markdown 生成（需 Pandoc、XeLaTeX 与 xeCJK）；第四章的既有校审附录在重新生成时保留。中文采用 Fandol 宋体，数学采用 Computer Modern，排版参数沿用既定参考文件。
 
 ## 上传资料
 
@@ -189,7 +189,7 @@ npm run verify
 npm run preview
 ```
 
-预览：http://127.0.0.1:4178/math-notes/ 。发布只上传 `dist/`，不依赖本机电脑持续运行。
+预览：http://127.0.0.1:4178/coffee-and-infinity/ 。发布只上传 `dist/`，不依赖本机电脑持续运行。
 
 `site.config.json` 集中配置仓库和网址。首页、栏目、文章均预先生成完整 HTML；搜索在浏览器内进行。`robots.txt` 和 `sitemap.xml` 随构建生成，搜索与管理页为 noindex。搜索引擎收录由搜索引擎决定，GitHub Pages 无法保证所有网络均可访问。
 

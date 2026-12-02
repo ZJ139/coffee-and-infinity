@@ -1,6 +1,6 @@
 # 2021 年英语一四篇阅读解答核验
 
-日期：2026-11-05。发布目标：ZJ139/math-notes。
+日期：2026-11-05。发布目标：ZJ139/coffee-and-infinity。
 
 题干和选项依据仓库 `content/english/exams/2021英一.pdf` 第 2—5 页；原文与 `content/english/translation/2021英一阅读原文.pdf` 交叉核对。保持站内试卷的选项顺序，清理断行、重复句点、孤立竖线等转录杂符。Text 2 的 `of when`、`slowed | pace`、`more cleared land` 等按站内阅读原文恢复；`there 1s` 恢复为 `there is`。第 34 题 A 项保留原卷 `a deep-root belief` 并说明标准表达；第 39 题 A 项保留原卷 `focus on trivialities`。Text 4 按试卷保留六段。
 

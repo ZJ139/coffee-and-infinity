@@ -89,7 +89,7 @@ if section=='3.3':
   pre=pre.replace(old,new)
  pre=re.sub(r'本节对应[^\n]+',lambda _:r'本节对应《实变函数知识框架》\S3.3 与徐森林、薛春华《实变函数论》印刷第199—208页。教材例3.2.5—3.2.10及相关原题保留原编号，另附三道迁移练习。记 $m$ 为 $\mathbb R^d$ 上的 Lebesgue 测度，$E$ 为 Lebesgue 可测集。',pre)
  # Root-relative site links need an absolute destination in a standalone PDF.
- latex=latex.replace(r'\href{/notes/',r'\href{https://zj139.github.io/math-notes/notes/')
+ latex=latex.replace(r'\href{/notes/',r'\href{https://zj139.github.io/coffee-and-infinity/notes/')
 if chapter=='4':
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
  pre=pre.replace('3.1 可测函数的定义与性质',title).replace(r'第三章\quad 可测函数',r'第四章\quad Lebesgue 积分')

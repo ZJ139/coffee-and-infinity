@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 source=(ROOT/'content/problems/lou-analysis-b-41.md').read_text()
 body=source[source.index('## 问题 B282'):].split('\n本批七题全部完成。')[0]
 # Web-relative links become real links in the independent PDF.
-body=re.sub(r'\]\(/([^)]*)\)',r'](https://zj139.github.io/math-notes/\1)',body)
+body=re.sub(r'\]\(/([^)]*)\)',r'](https://zj139.github.io/coffee-and-infinity/\1)',body)
 # Use ordinary equation tags with the same numbers as the website.
 body=re.sub(r'\\qquad\\text\{\((\d+)\)\}',r'\\tag{\1}',body)
 latex=subprocess.run(['pandoc','-f','markdown+tex_math_dollars','-t','latex','--no-highlight'],input=body,text=True,capture_output=True,check=True).stdout

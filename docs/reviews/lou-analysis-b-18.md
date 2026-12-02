@@ -1,6 +1,6 @@
 # 楼红卫 B 组第十八批复核与发布记录
 
-2026-11-05。基线为 ZJ139/math-notes 的 main 提交 ab50a91db7ef1ac1353340affaaa25028d15aaee，树对象 7e9b537e3c8c0ac02dea7b385800d230acdb42de。开始时无开放 PR，最新目录和文件树仅收录至 B119，没有 B120—B126 的已发布页面。
+2026-11-05。基线为 ZJ139/coffee-and-infinity 的 main 提交 ab50a91db7ef1ac1353340affaaa25028d15aaee，树对象 7e9b537e3c8c0ac02dea7b385800d230acdb42de。开始时无开放 PR，最新目录和文件树仅收录至 B119，没有 B120—B126 的已发布页面。
 
 ## 原题与编号
 

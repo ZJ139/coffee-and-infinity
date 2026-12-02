@@ -1,6 +1,6 @@
 # 楼红卫 B 组第十七批复核与发布记录
 
-2026-11-04。基线为 ZJ139/math-notes 的 main 提交 `ff70d0e009184278a791064439ab1ffbf471f753`，树对象 `68d4de5bb06dc70db2e3a2f53f3a08898c65ca85`。开始时最新主分支收录至 B112，无开放 PR。1189 个基线文件逐一核对 Git blob SHA，全部一致。
+2026-11-04。基线为 ZJ139/coffee-and-infinity 的 main 提交 `ff70d0e009184278a791064439ab1ffbf471f753`，树对象 `68d4de5bb06dc70db2e3a2f53f3a08898c65ca85`。开始时最新主分支收录至 B112，无开放 PR。1189 个基线文件逐一核对 Git blob SHA，全部一致。
 
 ## 发布范围
 

@@ -99,7 +99,7 @@ async function redirect(route:string,target:string){
   const html='<!doctype html>'+renderToStaticMarkup(<Layout path={target} title="打开资料" noindex redirectTo={base+target}><section className="wrap collection-page"><header className="page-heading"><h1>打开资料</h1><a href={target} data-redirect="">继续阅读</a></header></section></Layout>);
   await writeFile(filename,prefix(html));
 }
-await page('','学习目录',<Home items={items}/>);
+await page('','Study Menu',<Home items={items}/>);
 await page('math/','数学',<MathOverview items={items}/>);
 await page(realFunctionsUrl.slice(1),realFunctionsTitle,<RealFunctionsDirectory items={items}/>);
 await page(realFunctionsV1Url.slice(1),realFunctionsV1Title,<RealFunctionsV1Directory items={items}/>);

@@ -1,6 +1,6 @@
 # 楼红卫《数学分析》B 组第三十六批数学复核
 
-审阅基线为 2026-11-15 的 [main 提交 15ce55a](https://github.com/ZJ139/math-notes/commit/15ce55a74916a32ee1c5b07141f66eb224b16adc)。[PR #75](https://github.com/ZJ139/math-notes/pull/75) 已合并。[下册资料页](../../content/problems/lou-analysis-v2.md) 在基线处止于 B246，两册 243 道已作答。准备审阅稿时未发现本批重复文章或开放 PR。
+审阅基线为 2026-11-15 的 [main 提交 15ce55a](https://github.com/ZJ139/coffee-and-infinity/commit/15ce55a74916a32ee1c5b07141f66eb224b16adc)。[PR #75](https://github.com/ZJ139/coffee-and-infinity/pull/75) 已合并。[下册资料页](../../content/problems/lou-analysis-v2.md) 在基线处止于 B246，两册 243 道已作答。准备审阅稿时未发现本批重复文章或开放 PR。
 
 ## 原题与结论
 

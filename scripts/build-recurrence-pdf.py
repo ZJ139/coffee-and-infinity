@@ -9,7 +9,7 @@ text=re.sub(r'\[下载完整 PDF\].*?\n', '', text)
 index=json.loads((R/'print/recurrence-problems-index.json').read_text())
 for row in index:
  text=text.replace('### 问题 '+row['id']+'\n\n**'+row['title']+'**', '### 问题 '+row['id']+'：'+row['title'])
-text=re.sub(r'\]\(/([^)]*)\)',r'](https://zj139.github.io/math-notes/\1)',text)
+text=re.sub(r'\]\(/([^)]*)\)',r'](https://zj139.github.io/coffee-and-infinity/\1)',text)
 text=text.replace('[返回目录](#目录)', r'\noindent\hyperref[contents]{返回目录}')
 text=text.replace('例如运行 `python3 scripts/explore-lou-logistic.py --r 3 3.2 --burn 100000`。', '例如运行：\n\n```text\npython3 scripts/explore-lou-logistic.py --r 3 3.2 --burn 100000\n```\n\n')
 text=re.sub(r'^## (.*)$',r'\n\\clearpage\n\n## \1',text,flags=re.M)

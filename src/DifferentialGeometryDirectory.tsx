@@ -18,7 +18,7 @@ export function DifferentialGeometryDirectory({items}:{items:PublicEntry[]}) {
         <p>依据《微分几何1.pdf》的原章节次序，逐节建立定义、完整证明、思想分析、例题与习题解答。网页和 A4 PDF 使用同一数学正文。网页沿用 S 样式；绪论与 §1.1 使用 CM bea，§1.2 使用 NT，§2.1 使用 Computer Modern 与标准讲义 PDF 版式。</p>
         <p><strong>正文验收进度：{accepted.length} / {catalog.total} 节</strong>。已编写并提供入口：{sections.filter(s=>notes.has(s.sourcePath)).length} 节。{next&&<>下一节：§{next.number}《{next.title}》。</>}</p>
         <p>绪论单独记录：{intro?(catalog.introduction.acceptance==='accepted'?'已验收':'已提供，待线上验收'):'未发布'}；附录 0 / 3。未发布条目没有空页面链接。</p>
-        <nav className="lecture-toc-shortcuts" aria-label="课程入口">{intro&&<a href={entryUrl(intro)+'/'}>绪论与知识框架</a>}{intro?.attachmentPath&&<a href={'/files/'+intro.attachmentPath}>绪论 PDF</a>}{review&&<a href={entryUrl(review)+'/'}>数学校审与勘误</a>}<a href="https://github.com/ZJ139/math-notes/blob/main/docs/differential-geometry/BUILD-CHECKLIST.md">课程建设清单</a></nav>
+        <nav className="lecture-toc-shortcuts" aria-label="课程入口">{intro&&<a href={entryUrl(intro)+'/'}>绪论与知识框架</a>}{intro?.attachmentPath&&<a href={'/files/'+intro.attachmentPath}>绪论 PDF</a>}{review&&<a href={entryUrl(review)+'/'}>数学校审与勘误</a>}<a href="https://github.com/ZJ139/coffee-and-infinity/blob/main/docs/differential-geometry/BUILD-CHECKLIST.md">课程建设清单</a></nav>
         <h2>知识框架</h2>
         <p>标架与向量函数建立语言；曲线论用 Frenet 方程联系曲率、挠率与存在唯一性；曲面两基本形式分别记录度量和弯曲；Gauss–Codazzi 方程检验可积性；测地线、平行移动和 Gauss–Bonnet 转向内蕴与整体；活动标架和外微分统一这些计算。</p>
         <h2>七章42节总目次</h2>

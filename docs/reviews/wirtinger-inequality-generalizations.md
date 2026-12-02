@@ -1,6 +1,6 @@
 # Wirtinger不等式及其推广：数学复核与发布核验
 
-- 仓库：`ZJ139/math-notes`。
+- 仓库：`ZJ139/coffee-and-infinity`。
 - 基线：`1d56680ce00bac7cf77f2d219c1c9128d0e32f36`。
 - 正文：`content/essays/wirtinger-inequality-generalizations.md`。
 - 正式路由：`/essays/07f58929b4a86ef2eb90b0f7/`。
