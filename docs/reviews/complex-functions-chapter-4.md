@@ -51,10 +51,10 @@
 ## 核验来源
 
 - 仓库基准提交：`1d56680ce00bac7cf77f2d219c1c9128d0e32f36`。
-- [课程目录](https://github.com/ZJ139/math-notes/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/src/ComplexFunctionsDirectory.tsx)
-- [第三章 Cauchy 积分公式](https://github.com/ZJ139/math-notes/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/content/notes/complex-functions/ch03-s4.md)
-- [第三章重要推论](https://github.com/ZJ139/math-notes/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/content/notes/complex-functions/ch03-s5.md)
-- [第三章数学复核](https://github.com/ZJ139/math-notes/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/docs/reviews/complex-functions-chapter-3.md)
+- [课程目录](https://github.com/ZJ139/coffee-and-infinity/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/src/ComplexFunctionsDirectory.tsx)
+- [第三章 Cauchy 积分公式](https://github.com/ZJ139/coffee-and-infinity/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/content/notes/complex-functions/ch03-s4.md)
+- [第三章重要推论](https://github.com/ZJ139/coffee-and-infinity/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/content/notes/complex-functions/ch03-s5.md)
+- [第三章数学复核](https://github.com/ZJ139/coffee-and-infinity/blob/1d56680ce00bac7cf77f2d219c1c9128d0e32f36/docs/reviews/complex-functions-chapter-3.md)
 
 本次未重新核验第三章线上部署，第三章发布状态承接用户说明；能够独立确认的是当前 main 的目录、19 节正文清单和上述证明内容。
 

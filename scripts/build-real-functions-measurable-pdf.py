@@ -10,7 +10,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'content/notes/real-functions'
 TEX = ROOT / 'print/real-functions-chapter-3.tex'
-WEB = 'https://zj139.github.io/math-notes'
+WEB = 'https://zj139.github.io/coffee-and-infinity'
 
 
 def section(number):

@@ -4,7 +4,7 @@
 
 ## GitHub 基线与防重
 
-- 仓库：`ZJ139/math-notes`，默认分支 `main`。
+- 仓库：`ZJ139/coffee-and-infinity`，默认分支 `main`。
 - 当前核查到的 `main` 最新提交：`2ae6b2b198e0ea3cf2bac63510a98e5d024a49fd`，是 PR #68 的合并提交。
 - PR #68：已合并（2026-11-12 13:26 UTC），对应第三十三批 B226—B232。
 - 已检查 `content/problems/lou-analysis-b-34.md`，`main` 上不存在此文件；按 B233 / B239 搜索未发现已发布的第三十四批 PR。
@@ -50,7 +50,7 @@
 
 ## GitHub 基线与防重
 
-- 仓库：`ZJ139/math-notes`，默认分支 `main`。
+- 仓库：`ZJ139/coffee-and-infinity`，默认分支 `main`。
 - 当前核查到的 `main` 最新提交：`2ae6b2b198e0ea3cf2bac63510a98e5d024a49fd`，是 PR #68 的合并提交。
 - PR #68：已合并（2026-11-12 13:26 UTC），对应第三十三批 B226—B232。
 - 已检查 `content/problems/lou-analysis-b-34.md`，`main` 上不存在此文件；按 B233 / B239 搜索未发现已发布的第三十四批 PR。

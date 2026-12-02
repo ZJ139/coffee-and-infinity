@@ -27,12 +27,12 @@ for y in range(2007,2017):
  for t in range(1,5):
   p=ROOT/f'content/english/reading-answers/{y}-reading-text-{t}.md';raw=p.read_bytes();s=raw.decode();rel=p.relative_to(ROOT).as_posix()
   blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest();assert blob==expected[rel],f'Source changed: {rel}'
-  url='https://zj139.github.io/math-notes/english/'+hashlib.sha256(('english/reading-answers/'+p.name).encode()).hexdigest()[:24]+'/'
+  url='https://zj139.github.io/coffee-and-infinity/english/'+hashlib.sha256(('english/reading-answers/'+p.name).encode()).hexdigest()[:24]+'/'
   passage=s.split('## 一、原文定位与逐段直译')[1].split('## 二、逐题作答：选项与分析')[0]
   para_parts=re.split(r'^### (P\d+)[^\n]*\n',passage,flags=re.M)
   for i in range(1,len(para_parts),2):paragraphs[(y,t,para_parts[i])]=plain(' '.join(l[2:] for l in para_parts[i+1].splitlines() if l.startswith('> ')))
   passages.append(plain(' '.join(l[2:] for l in passage.splitlines() if l.startswith('> '))))
-  sources.append(dict(year=y,text=t,path=rel,git_blob=blob,sha256=hashlib.sha256(raw).hexdigest(),url=url,pinned_url=f'https://github.com/ZJ139/math-notes/blob/{SHA}/{rel}',bytes=len(raw)))
+  sources.append(dict(year=y,text=t,path=rel,git_blob=blob,sha256=hashlib.sha256(raw).hexdigest(),url=url,pinned_url=f'https://github.com/ZJ139/coffee-and-infinity/blob/{SHA}/{rel}',bytes=len(raw)))
   part=s.split('## 二、逐题作答：选项与分析')[1].split('## 三、全篇总结')[0]
   split=re.split(r'^### 第 (\d+) 题([^\n]*)\n',part,flags=re.M)
   for i in range(1,len(split),3):
@@ -129,7 +129,7 @@ lead('适用读者：','词汇量约3500—4000，希望知道选项在哪一步
 lead('使用方法：','先读统一方法与分类边界，再看每类两道跨年例题。重做时遮住答案，按年份题号索引回查；粉色框标出证据，黑白打印仍可凭题号、段号和文字辨认。目录、分类与年份索引均可点击。')
 lead('资料版本：','40份解析固定于仓库提交 '+SHA[:12]+'。本册末尾列原解析入口，配套核对记录保存完整提交、每篇哈希、题目行号、选项原理由及本册分类。')
 lead('数据含义：','分类是本版的编辑判断，允许一项多类；数量不是考生错误率。本册未使用个人成绩或作答记录，也不推断个人薄弱点。材料涉及的科学、政策等内容均按各年试题语境理解。')
-emit(r'\noindent '+href('https://zj139.github.io/math-notes/english/reading-answers/','站内真题阅读解答总目录')+r'\quad '+href('https://github.com/ZJ139/math-notes/tree/'+SHA,'本版资料快照'))
+emit(r'\noindent '+href('https://zj139.github.io/coffee-and-infinity/english/reading-answers/','站内真题阅读解答总目录')+r'\quad '+href('https://github.com/ZJ139/coffee-and-infinity/tree/'+SHA,'本版资料快照'))
 emit(r'\clearpage{\setstretch{1}\setlength{\parskip}{0pt}\tableofcontents}')
 section('统一作答与复盘方法','methods')
 for title,paragraph_list in DATA['methods']:

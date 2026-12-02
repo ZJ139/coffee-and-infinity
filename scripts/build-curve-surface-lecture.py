@@ -55,7 +55,7 @@ def lecture():
  body=re.sub(r'\\qquad\\text\{\(([0-9.]+)\)\}',r'\\tag{\1}',body)
  # Diagrams use the identical vector PDF version; captions are retained.
  body=re.sub(r'!\[([^\]]+)\]\(/figures/curve-surface/([a-z-]+)\.svg\)',lambda m:'\n\\fig{'+m[2]+'}{'+m[1]+'}\n',body)
- body=re.sub(r'\]\((/[^)]*)\)',lambda m:'](https://zj139.github.io/math-notes'+m[1]+')',body)
+ body=re.sub(r'\]\((/[^)]*)\)',lambda m:'](https://zj139.github.io/coffee-and-infinity'+m[1]+')',body)
  # Shift the Markdown heading levels into standard article section/subsection.
  body=re.sub(r'^## (\d+) ',r'# §\1 ',body,flags=re.M)
  body=re.sub(r'^### (\d+\.\d+) ',r'## §\1 ',body,flags=re.M)
@@ -72,7 +72,7 @@ def lecture():
 {§1—§11\quad 16 道正文例题\quad 12 幅配图}\end{center}
 本讲义以所上传知识框架为主线，参照常庚哲、史济怀《数学分析教程》第四版下册第 11—13 章编写。四类积分各选四道科大原题，均覆盖一般计算和对称性方法。中文采用 Fandol 宋体，公式采用 CM bea，沿用指定参考文档的文章版式。
 
-\href{https://zj139.github.io/math-notes/files/notes/curve-surface-appendix-starred-cm-bea.pdf}{独立阅读附录：58 道带星号的原例题及解答。}附录完整保留上传例题文件的原过程与原有编校注，不纳入正文题数和节号。
+\href{https://zj139.github.io/coffee-and-infinity/files/notes/curve-surface-appendix-starred-cm-bea.pdf}{独立阅读附录：58 道带星号的原例题及解答。}附录完整保留上传例题文件的原过程与原有编校注，不纳入正文题数和节号。
 \hypertarget{lecture-toc}{}\begingroup\setlength{\parskip}{0pt}\small\tableofcontents\endgroup\clearpage
 '''
  compile_tex('curve-surface-integrals-cm-bea',PREAMBLE+intro+latex+'\n\\end{document}\n')

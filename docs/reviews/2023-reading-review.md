@@ -1,6 +1,6 @@
 # 2023 年英语一四篇阅读解答核验
 
-日期：2026-11-06。发布目标：ZJ139/math-notes。
+日期：2026-11-06。发布目标：ZJ139/coffee-and-infinity。
 
 题干与选项依据 `content/english/exams/2023英一.pdf` 第 2—5 页，正文依据同卷及 `content/english/translation/2023英一阅读原文.pdf` 交叉核对。保留站内原卷的选项顺序和段落次序。答案根据原文逐项论证，不标称为另行取得的官方答案。
 

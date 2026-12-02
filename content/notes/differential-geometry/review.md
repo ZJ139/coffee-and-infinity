@@ -57,12 +57,12 @@ updated_at: "2026-12-02"
 | 状态 | 可核实记录 |
 | --- | --- |
 | 稿件完成 | 同源网页与PDF、第二轮数学校审完成 |
-| PR已提交 | [PR #183](https://github.com/ZJ139/math-notes/pull/183) |
+| PR已提交 | [PR #183](https://github.com/ZJ139/coffee-and-infinity/pull/183) |
 | PR已合并 | main提交7d40348 |
-| 部署成功 | [GitHub Pages构建与部署成功](https://github.com/ZJ139/math-notes/actions/runs/46600908334) |
+| 部署成功 | [GitHub Pages构建与部署成功](https://github.com/ZJ139/coffee-and-infinity/actions/runs/46600908334) |
 | 正式网页与PDF已验收 | 目录跳转、公式与两幅示意图、PDF下载通过；线上PDF与逐页检查文件一致 |
 
-两份PDF合计17页均已逐页检查。正式页面在桌面及390px、768px响应式视口下检查通过；长公式可在自身容器完整滚动查看。响应式检查不等同于实体iPad/Safari测试。[仓库建设清单](https://github.com/ZJ139/math-notes/blob/main/docs/differential-geometry/BUILD-CHECKLIST.md)保存覆盖映射、校审细目、正式链接及PDF校验值。
+两份PDF合计17页均已逐页检查。正式页面在桌面及390px、768px响应式视口下检查通过；长公式可在自身容器完整滚动查看。响应式检查不等同于实体iPad/Safari测试。[仓库建设清单](https://github.com/ZJ139/coffee-and-infinity/blob/main/docs/differential-geometry/BUILD-CHECKLIST.md)保存覆盖映射、校审细目、正式链接及PDF校验值。
 
 [返回微分几何总目次](/math/differential-geometry/)
 
@@ -76,7 +76,7 @@ updated_at: "2026-12-02"
 
 ### §1.2正式验收记录
 
-[PR #185](https://github.com/ZJ139/math-notes/pull/185)已合并，提交b7fadcf；[GitHub Pages构建与部署成功](https://github.com/ZJ139/math-notes/actions/runs/46654618968)。[正式讲义](https://zj139.github.io/math-notes/notes/ad7b38c4765eba676cbfb314/)及[12页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-1-2.pdf)均通过验收。
+[PR #185](https://github.com/ZJ139/coffee-and-infinity/pull/185)已合并，提交b7fadcf；[GitHub Pages构建与部署成功](https://github.com/ZJ139/coffee-and-infinity/actions/runs/46654618968)。[正式讲义](https://zj139.github.io/coffee-and-infinity/notes/ad7b38c4765eba676cbfb314/)及[12页PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-1-2.pdf)均通过验收。
 
 网页359处公式、295个去重公式资源、1幅示意图及10个目录跳转已核验；NT西文正文与数学字体均已接入。线上PDF与逐页检查的本地文件完全一致，SHA-256为 `36dc028142fc45170f6e2ac7dd09daf32d5312d3226ca1031a312f2fb1a16252`。完成桌面正式页面与目录交互检查。第一章两节及章末综合训练全部完成，下一节§2.1《正则参数曲线》。
 
@@ -92,7 +92,7 @@ updated_at: "2026-12-02"
 
 ### §2.1正式验收记录
 
-[PR #188](https://github.com/ZJ139/math-notes/pull/188)已合并，提交88b70cc；[GitHub Pages部署46818522314](https://github.com/ZJ139/math-notes/actions/runs/46818522314)成功。[正式讲义](https://zj139.github.io/math-notes/notes/d188d92b3d00a19e37240a60/)和[12页PDF](https://zj139.github.io/math-notes/files/notes/differential-geometry/differential-geometry-2-1.pdf)均已核验。
+[PR #188](https://github.com/ZJ139/coffee-and-infinity/pull/188)已合并，提交88b70cc；[GitHub Pages部署46818522314](https://github.com/ZJ139/coffee-and-infinity/actions/runs/46818522314)成功。[正式讲义](https://zj139.github.io/coffee-and-infinity/notes/d188d92b3d00a19e37240a60/)和[12页PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-2-1.pdf)均已核验。
 
 正式网页405处公式、315个去重公式资源、4幅图及样式资源均可访问，8个目录锚点和主内容锚点完整；课程入口和上一节可到达本节。线上PDF与已逐页检查的文件逐字节相同（409332字节，SHA-256：`df506833341d331e066e95b29f163b78724647ae7882191477369bbc7d362651`）。正式站已完成桌面浏览器视觉与目录交互验收；不将桌面检查说成手机或iPad实机测试。check、161项测试、1177页构建及整站verify通过。
 

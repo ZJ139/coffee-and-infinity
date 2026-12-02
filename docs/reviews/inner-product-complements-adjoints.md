@@ -1,6 +1,6 @@
 # 内积空间中的补空间与伴随变换：数学复核与发布核验
 
-- 仓库：`ZJ139/math-notes`。
+- 仓库：`ZJ139/coffee-and-infinity`。
 - 基线：`63cefd20ffd0054e61ec3ba118eb354c533284f9`。
 - 新文章：`content/essays/inner-product-complements-adjoints.md`。
 - 正式路由：`/essays/0cf4f4510cb62fc3e9d9a7b3/`。

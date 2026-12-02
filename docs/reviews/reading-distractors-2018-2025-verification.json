@@ -72,7 +72,7 @@
     "download": "/files/english/reading-types/reading-distractors-2018-2025.pdf",
     "english_collection_and_mutual_topic_links_verified": true,
     "built_download_matches_reviewed_pdf_byte_for_byte": true,
-    "release_inventory_source": "Fresh GitHub connector GET /repos/ZJ139/math-notes/releases?per_page=100&page=1 returned []; used as build input after direct HTTP returned 403. Production capacity checks remain unchanged.",
+    "release_inventory_source": "Fresh GitHub connector GET /repos/ZJ139/coffee-and-infinity/releases?per_page=100&page=1 returned []; used as build input after direct HTTP returned 403. Production capacity checks remain unchanged.",
     "browser_ui": "Not completed: no installed Chromium executable, official Playwright browser download failed in this environment. Static generated HTML and every local reference were verified. Existing site UI/CSS is unchanged."
   },
   "pending": [

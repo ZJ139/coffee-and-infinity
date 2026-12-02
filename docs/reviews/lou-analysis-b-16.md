@@ -1,6 +1,6 @@
 # 楼红卫 B 组第十六批复核记录
 
-2026-11-04。基于 ZJ139/math-notes 的 main 提交 `5ae51761dd4e86255bf4601c11f7402c1bdb4a02`，树对象 `0795c0ae59b9ecbac580af34249e0e69508e1c7c`。本地基线 1182 个源码文件逐一核验 Git blob SHA，无不匹配；main 仍为 B105，无开放 PR，未发现重复作答。
+2026-11-04。基于 ZJ139/coffee-and-infinity 的 main 提交 `5ae51761dd4e86255bf4601c11f7402c1bdb4a02`，树对象 `0795c0ae59b9ecbac580af34249e0e69508e1c7c`。本地基线 1182 个源码文件逐一核验 Git blob SHA，无不匹配；main 仍为 B105，无开放 PR，未发现重复作答。
 
 ## 原题核对
 

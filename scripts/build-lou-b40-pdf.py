@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 source=(ROOT/'content/problems/lou-analysis-b-40.md').read_text()
 body=source[source.index('## 问题 B275'):].split('\n本批七题全部完成。')[0]
 # Web-relative links become real links in the independent PDF.
-body=re.sub(r'\]\(/([^)]*)\)',r'](https://zj139.github.io/math-notes/\1)',body)
+body=re.sub(r'\]\(/([^)]*)\)',r'](https://zj139.github.io/coffee-and-infinity/\1)',body)
 # Use ordinary equation tags with the same numbers as the website.
 body=re.sub(r'\\qquad\\text\{\((\d+)\)\}',r'\\tag{\1}',body)
 body=body.replace(r'''F'(x)=\frac{F(x)}{p'x}\quad\text{a.e.},

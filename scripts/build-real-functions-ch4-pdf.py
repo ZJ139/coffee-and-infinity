@@ -8,7 +8,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'content/notes/real-functions'
-WEB = 'https://zj139.github.io/math-notes'
+WEB = 'https://zj139.github.io/coffee-and-infinity'
 IDS = {'c15167148a7e99cbefa5d46f': 'ch04-s1',
        'a1a665ae4cd9f8c09efae12e': 'ch04-s2',
        'e1dec84d3fc9dd592c25bd52': 'ch04-practice'}
@@ -77,7 +77,7 @@ def main():
                      '完备性': 'ux5b8cux5907ux6027'}
             target += '-' + known.get(frag, frag)
         return r'\hyperref[' + target + ']{'
-    tex = re.sub(r'\\href\{https://zj139\.github\.io/math-notes/notes/(' + '|'.join(IDS) + r')/(?:#([^}]+))?\}\{', local_link, tex)
+    tex = re.sub(r'\\href\{https://zj139\.github\.io/coffee-and-infinity/notes/(' + '|'.join(IDS) + r')/(?:#([^}]+))?\}\{', local_link, tex)
     # Add a compact clickable exercise-number index, avoiding a 57-line TOC.
     blocks = []
     for prefix, count, label in [('4.1',16,'练习题 4.1'),('4.2',8,'练习题 4.2'),('4',33,'复习题 4')]:

@@ -1,6 +1,6 @@
 # Roth 相抵定理：数学复核与发布记录
 
-- 仓库：ZJ139/math-notes。
+- 仓库：ZJ139/coffee-and-infinity。
 - 核对基线：`e8668277974e267c90d44dc5f5c5a1b9ebba84f8`（2026-11-10）。
 - 新文章：`content/essays/roth-equivalence-theorem.md`。
 - 文章路由：`/essays/dae949692a5f250cac95b6f9/`。

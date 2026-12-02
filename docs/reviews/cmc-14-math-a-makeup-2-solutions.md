@@ -59,12 +59,12 @@
 
 ## 最新 Pages 状态与单次重试建议
 
-核查时 main 最新提交为上述基线，[Pages 工作流 42843488270](https://github.com/ZJ139/math-notes/actions/runs/42843488270) 第二次尝试状态为 `completed/failure`。
+核查时 main 最新提交为上述基线，[Pages 工作流 42843488270](https://github.com/ZJ139/coffee-and-infinity/actions/runs/42843488270) 第二次尝试状态为 `completed/failure`。
 
 - build 作业 `129933830740` 成功：类型检查、公式预编译、测试、构建、链接资源核验及 Pages 产物上传全部通过。
 - deploy 作业 `129933829577` 失败。日志显示部署已创建，经历 `deployment_queued`、`deployment_in_progress`、`syncing_files`、`finished_file_sync`，在约 600 秒后报 `Timeout reached, aborting!`，随后取消。
 - 失败时间 2026-11-10 15:46:37 UTC，即北京时间 2026-11-10 23:46:37。日志只能定位到 Pages 发布阶段超时，不能据此断定平台内部根因。
-- 最近一个成功工作流为 [42834345868](https://github.com/ZJ139/math-notes/actions/runs/42834345868)，对应提交 `e8668277974e267c90d44dc5f5c5a1b9ebba84f8`；补赛一原发布 [42827468011](https://github.com/ZJ139/math-notes/actions/runs/42827468011) 亦成功。
+- 最近一个成功工作流为 [42834345868](https://github.com/ZJ139/coffee-and-infinity/actions/runs/42834345868)，对应提交 `e8668277974e267c90d44dc5f5c5a1b9ebba84f8`；补赛一原发布 [42827468011](https://github.com/ZJ139/coffee-and-infinity/actions/runs/42827468011) 亦成功。
 - 实际 HTTP 检查正赛、补赛一及文章栏目均为 200；这只能证明已有页面可访问，不能证明最新 main 已部署成功，更不能证明本次新稿已经上线。
 
 建议批准后的处理：先重新读取最新 main、PR 和 Pages 状态。若该失败仍是最新发布阻塞，且无其他运行中的部署，只重跑最新失败工作流的 deploy 作业一次，沿用已有构建产物；不改配置、不修改工作流、不重复重试。确认该工作流成功及对应页面可访问后，再提交本次内容。若单次重试仍失败或产物不可用，停止发布推进并提供新日志摘要和下一步方案。
