@@ -16,10 +16,15 @@ function Cup({small = false}: {small?: boolean}) {
 export function CoffeeTimer() {
   return <aside id="coffee-time" className="coffee-time" aria-label="咖啡时间" hidden>
     <section id="coffee-time-panel" className="coffee-time__panel" aria-labelledby="coffee-time-title" hidden>
-      <div className="coffee-time__heading"><h2 id="coffee-time-title">咖啡时间</h2><button type="button" data-coffee-close="" aria-label="收起咖啡时间">×</button></div>
-      <div className="coffee-time__body"><Cup/><div><p className="coffee-time__number" data-coffee-number="">第 1 杯</p><output className="coffee-time__clock" data-coffee-clock="" aria-label="本节剩余时间" aria-live="off">22:00</output></div></div>
-      <p className="coffee-time__status" data-coffee-status="" role="status">一杯咖啡，专注 22 分钟</p>
-      <button className="coffee-time__action" type="button" data-coffee-action="">倒咖啡，开始计时</button>
+      <h2 id="coffee-time-title" className="sr-only">咖啡时间</h2>
+      <div className="coffee-time__body">
+        <button className="coffee-time__action" type="button" data-coffee-action="" aria-label="倒咖啡，开始计时" title="倒咖啡，开始计时">
+          <Cup/>
+          <span className="coffee-time__paused" data-coffee-paused="" aria-hidden="true" hidden><svg viewBox="0 0 12 12"><path d="M3 2v8M9 2v8" stroke="currentColor" strokeWidth="2"/></svg></span>
+        </button>
+        <button className="coffee-time__details" type="button" data-coffee-details="" title="收起咖啡时间"><output className="coffee-time__clock" data-coffee-clock="" aria-label="本节剩余时间" aria-live="off">22:00</output><span className="coffee-time__number" data-coffee-number="">第 1 杯</span><span className="sr-only">，点击收起咖啡时间</span></button>
+      </div>
+      <p className="coffee-time__status" data-coffee-status="" role="status" hidden/>
       <p className="coffee-time__storage" data-coffee-storage="" hidden>浏览器无法保存计时，刷新后将重置。</p>
     </section>
     <button className="coffee-time__toggle" type="button" data-coffee-toggle="" aria-label="展开咖啡时间" aria-expanded="false" aria-controls="coffee-time-panel"><Cup small/><span data-coffee-minutes="" aria-hidden="true">22′</span></button>
