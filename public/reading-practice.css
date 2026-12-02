@@ -13,7 +13,7 @@
 .rt-form { border-top: 1px solid #cbd2d9; padding-top: 1.4rem; }
 .rt-form fieldset { margin: 0 0 1.5rem; padding: 0; border: 0; min-inline-size: 0; }
 .rt-form legend { font-weight: 700; padding: 0 0 .5rem; }
-.rt-option { cursor: pointer; display: flex; align-items: baseline; gap: .8rem; padding: .35rem .6rem; border: 1px solid transparent; border-radius: 4px; }
+.rt-option { cursor: pointer; display: flex; align-items: baseline; gap: .8rem; padding: .35rem .6rem; border: 1px solid transparent; border-radius: var(--corner-radius); }
 .rt-option input { accent-color: #2563eb; flex: none; }
 .rt-option:has(input:checked) { border-color: #2563eb; background: #f4f8ff; }
 .rt-option:focus-within { outline: 2px solid #2563eb; outline-offset: 1px; }
