@@ -44,8 +44,8 @@
 /* A stable three-part directory, shared by the home and subject pages. */
 [hidden]{display:none!important}
 .site-header{min-height:88px;display:flex;align-items:center;gap:32px;border-bottom:1px solid var(--line)}
-.brand{display:inline-flex;align-items:center;gap:10px;font-size:25px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
-.brand-mark{display:block;width:34px;height:34px;flex:none}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:25px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.brand-mark{display:block;width:44px;height:44px;flex:none;border-radius:var(--corner-radius)}
 .site-header nav{font-weight:400;display:flex;align-items:center;gap:30px;margin-left:auto;font-size:18px}
 .site-header nav a{position:relative;padding:12px 0;white-space:nowrap}
 .site-header nav a[aria-current=page]{color:var(--selected)}
@@ -131,7 +131,7 @@
 @media(min-width:1051px){.wrap{max-width:1200px}.collection-page{max-width:1120px}.about-page{max-width:940px}}
 @media(max-width:1050px){.study-grid{gap:24px}.room-heading{gap:10px}.room-heading h2{font-size:26px}.english-directory{column-gap:14px}.english-directory>a{font-size:18px}.english-primary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){
-  .site-header{flex-wrap:wrap;gap:0;min-height:0;padding-top:20px}.brand{font-size:23px}.search-link{margin-left:auto;border:0;padding-left:20px}
+  .site-header{flex-wrap:wrap;gap:0;min-height:0;padding-top:20px}.brand{font-size:clamp(18px,4.9vw,23px);gap:8px}.search-link{margin-left:auto;border:0;padding-left:20px}
   .site-header nav{order:3;width:100%;justify-content:space-between;margin-top:12px;gap:16px;font-size:16px}.site-header nav a{padding:12px 0}
   .study-directory{padding-block:30px 36px}.directory-heading{margin-bottom:24px}.directory-heading h1{font-size:28px}
   .study-grid{grid-template-columns:1fr;gap:32px}.study-room{padding-top:20px}.room-heading{margin-bottom:14px}.room-heading h2{font-size:27px}
@@ -201,7 +201,7 @@ h1,h2{font-family:var(--heading-serif)}
 @page{
   size:A4;
   margin:23mm;
-  @top-left{content:"数学手记";font:9.9626pt/12pt "Study Latin Modern","Fandol Song",serif;text-align:left;vertical-align:bottom;width:25%;border-bottom:.4pt solid #000;margin-bottom:9mm;padding-bottom:.5mm}
+  @top-left{content:"Coffee & Infinity";font:9.9626pt/12pt "Study Latin Modern","Fandol Song",serif;text-align:left;vertical-align:bottom;width:25%;border-bottom:.4pt solid #000;margin-bottom:9mm;padding-bottom:.5mm}
   @top-right{content:var(--print-title);font:9.9626pt/12pt "Study Latin Modern","Fandol Song",serif;text-align:right;vertical-align:bottom;width:75%;border-bottom:.4pt solid #000;margin-bottom:9mm;padding-bottom:.5mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @bottom-center{content:counter(page);font:9.9626pt "Study Latin Modern",serif;color:var(--ink)}
 }
