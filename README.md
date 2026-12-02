@@ -1,4 +1,4 @@
-# 数学手记 · GitHub 公开书房
+# Coffee & Infinity（咖啡与无穷）· GitHub 公开书房
 
 网站、字体、数学公式和附件全部托管在 GitHub。读者无需登录；站主通过 GitHub 登录管理。网页由 Pages 发布，大附件存放在 Releases，GitHub Actions 校验通过后自动更新网站。
 
