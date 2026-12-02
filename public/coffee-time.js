@@ -61,6 +61,7 @@ function mount(root) {
     if (current !== state) { state = current; save(); }
     if (state.status === 'complete' && lastStatus !== 'complete') {
       panel.hidden = false;
+      toggle.hidden = true;
       toggle.setAttribute('aria-expanded', 'true');
     }
     lastStatus = state.status;
@@ -73,22 +74,28 @@ function mount(root) {
     const level = state.status === 'idle' ? 0 : remaining / DURATION;
     find('liquid').setAttribute('y', String(88 - 37 * level));
     find('liquid').setAttribute('height', String(37 * level));
-    const status = {idle: '一杯咖啡，专注 22 分钟', running: '咖啡慢慢喝，事情慢慢做', paused: '已暂停，咖啡等你回来', complete: '这杯喝完了，休息一下'}[state.status];
+    const status = state.status === 'complete' ? '这杯喝完了，休息一下' : '';
+    find('status').hidden = state.status !== 'complete';
     if (find('status').textContent !== status) find('status').textContent = status;
-    action.textContent = {idle: '倒咖啡，开始计时', running: '暂停', paused: '继续', complete: '再来一杯'}[state.status];
+    const actionLabel = {idle: '倒咖啡，开始计时', running: '暂停计时', paused: '继续计时', complete: '再来一杯'}[state.status];
+    action.setAttribute('aria-label', actionLabel);
+    action.setAttribute('title', actionLabel);
+    find('paused').hidden = state.status !== 'paused';
     toggle.setAttribute('aria-label', `${panel.hidden ? '展开' : '收起'}咖啡时间，第 ${state.cup} 杯，${state.status === 'complete' ? status : `剩余 ${clock}${state.status === 'paused' ? '，已暂停' : ''}`}`);
     find('storage').hidden = storageAvailable;
   }
   function expand(open) {
     panel.hidden = !open;
+    toggle.hidden = open;
     toggle.setAttribute('aria-expanded', String(open));
     render();
+    (open ? action : toggle).focus();
   }
   load();
   render();
   root.hidden = false;
   toggle.addEventListener('click', () => expand(panel.hidden));
-  find('close').addEventListener('click', () => { expand(false); toggle.focus(); });
+  find('details').addEventListener('click', () => expand(false));
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.hidden) { expand(false); toggle.focus(); }
   });
