@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
@@ -42,6 +42,8 @@ for name in which:
   latex=latex.replace(key,statement)
  latex=latex.replace(r'\subsubsection{',r'\DGExercise{').replace(r'\subsection{',r'\Needspace{8\baselineskip}\section{').replace(r'\DGExercise{',r'\Needspace{8\baselineskip}\subsection{')
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
+ if name=='ch02-s2':
+  latex=latex.replace('在所给非负区间上',r'\Needspace{5\baselineskip}'+ '\n' + '在所给非负区间上')
  pre=r'''\documentclass[11pt,a4paper]{article}
 \usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
 \usepackage{amsmath,amssymb}
