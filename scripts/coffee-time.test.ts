@@ -53,3 +53,20 @@ test('missing, corrupt and incompatible storage resets safely', () => {
     assert.deepEqual(readState(raw), freshState());
   }
 });
+
+test('coffee preferences default to Americano and safely restore a selected drink and position', async () => {
+  const {readPreferences, COFFEES} = await import('../public/coffee-time.js');
+  for (const raw of [null, '', '{', 'null', JSON.stringify({coffee: 'unknown', position: {right: '10', bottom: 20}})]) {
+    assert.deepEqual(readPreferences(raw), {coffee: 'americano', position: null});
+  }
+  for (const [coffee] of COFFEES) {
+    const preferences = {coffee, position: {right: 80, bottom: 120}};
+    assert.deepEqual(readPreferences(JSON.stringify(preferences)), preferences);
+  }
+});
+
+test('drag bounds keep both collapsed and expanded coffee controls inside a narrow screen', async () => {
+  const {clampPosition} = await import('../public/coffee-time.js');
+  assert.deepEqual(clampPosition({right: -100, bottom: -100}, 64, 72, 320, 568), {right: 8, bottom: 8});
+  assert.deepEqual(clampPosition({right: 1000, bottom: 1000}, 148, 178, 320, 568), {right: 164, bottom: 382});
+});

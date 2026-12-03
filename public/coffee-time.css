@@ -1,18 +1,27 @@
-.coffee-time{position:fixed;right:16px;bottom:20px;z-index:1000;color:#141413;font:400 13px/1.5 var(--serif,serif);-webkit-text-stroke:0}
+.coffee-time{position:fixed;right:16px;bottom:20px;z-index:1000;color:#141413;font:400 13px/1.5 var(--serif,serif);-webkit-text-stroke:0;--brew-light:#784321;--brew-dark:#30190e;user-select:none;touch-action:none}
+.coffee-time[data-coffee-kind="latte"]{--brew-light:#d9b484;--brew-dark:#a87543}
+.coffee-time[data-coffee-kind="cappuccino"]{--brew-light:#edd9b8;--brew-dark:#b68855}
+.coffee-time[data-coffee-kind="espresso"]{--brew-light:#66371b;--brew-dark:#24140c}
+.coffee-time[data-coffee-kind="mocha"]{--brew-light:#98633e;--brew-dark:#55321e}
+.coffee-time[data-coffee-kind="flat-white"]{--brew-light:#d3a778;--brew-dark:#966439}
+.coffee-time__brew-light{stop-color:var(--brew-light)}
+.coffee-time__brew-dark{stop-color:var(--brew-dark)}
 .coffee-time [hidden],.coffee-time[hidden]{display:none!important}
-.coffee-time button{border:1px solid rgb(217 119 87 / 45%);border-radius:var(--corner-radius,8px);background:#F9F9F7;font:inherit;cursor:pointer;touch-action:manipulation}
+.coffee-time button{border:1px solid rgb(217 119 87 / 45%);border-radius:var(--corner-radius,8px);background:#F9F9F7;font:inherit;cursor:pointer;touch-action:none;color:inherit}
 .coffee-time button:focus-visible{outline:2px solid #D97757;outline-offset:3px}
-.coffee-time__toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;padding:2px;color:#D97757}
-.coffee-time__icon{display:block;width:24px;height:24px;flex-shrink:0}
+.coffee-time__toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:72px;padding:4px}
+.coffee-time__icon{display:block;width:48px;height:48px;flex-shrink:0}
 .coffee-time__toggle span{font-size:12px;line-height:13px;font-variant-numeric:tabular-nums}
-.coffee-time__panel{position:absolute;right:0;bottom:0;width:180px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 40px);overflow:auto;padding:10px;border:1px solid rgb(217 119 87 / 45%);border-radius:var(--corner-radius,8px);background:#F9F9F7}
-.coffee-time__body{display:flex;align-items:center;gap:12px}
-.coffee-time .coffee-time__action{position:relative;display:block;flex-shrink:0;width:60px;height:60px;padding:0;border-color:transparent;color:#D97757;background:transparent}
-.coffee-time__cup{display:block;width:58px;height:58px;color:#D97757}
+.coffee-time__panel{box-sizing:border-box;width:148px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:10px;border:1px solid rgb(217 119 87 / 45%);border-radius:var(--corner-radius,8px);background:#F9F9F7;box-shadow:0 3px 14px rgb(48 25 14 / 6%)}
+.coffee-time__body{display:flex;flex-direction:column;align-items:center;gap:0}
+.coffee-time .coffee-time__action{position:relative;display:block;flex-shrink:0;width:60px;height:60px;padding:0;border-color:transparent;background:transparent}
+.coffee-time__cup{display:block;width:58px;height:58px}
 .coffee-time__paused{position:absolute;right:0;top:0;width:12px;height:12px;background:#F9F9F7}
-.coffee-time .coffee-time__details{min-width:72px;min-height:60px;padding:0;border-color:transparent;text-align:left;color:#141413;background:transparent}
+.coffee-time .coffee-time__kind{min-height:44px;width:100%;padding:4px 0;border-color:transparent;background:transparent;font-size:15px;line-height:1.2}
+.coffee-time__kind:hover{color:#8b4f30}
+.coffee-time .coffee-time__details{min-width:80px;min-height:52px;padding:0;border-color:transparent;text-align:center;background:transparent}
 .coffee-time__number{display:block;margin:0;font-size:12px}
 .coffee-time__clock{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
-.coffee-time__status{margin:8px 0 0;font-size:12px}
-.coffee-time__storage{margin:8px 0 0;font-size:12px}
+.coffee-time__status,.coffee-time__storage{margin:8px 0 0;font-size:12px;text-align:center}
+.coffee-time.is-dragging,.coffee-time.is-dragging button{cursor:grabbing}
 @media print{.coffee-time{display:none!important}}
