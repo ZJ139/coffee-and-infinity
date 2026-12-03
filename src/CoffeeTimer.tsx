@@ -2,7 +2,7 @@ import React from 'react';
 
 function Cup({small = false}: {small?: boolean}) {
   const id = small ? 'coffee-icon' : 'coffee-cup';
-  return <svg className={small ? 'coffee-time__icon' : 'coffee-time__cup'} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+  return <svg className={small ? 'coffee-time__icon' : 'coffee-time__cup'} viewBox="0 22 100 78" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id={`${id}-glass`} x1="24" y1="60" x2="84" y2="72" gradientUnits="userSpaceOnUse"><stop stopColor="#b7ac9d"/><stop offset=".18" stopColor="#fffdf7"/><stop offset=".48" stopColor="#f1e9dc"/><stop offset=".8" stopColor="#e2d6c5"/><stop offset="1" stopColor="#aa9984"/></linearGradient>
       <linearGradient id={`${id}-liquid`} x1="32" y1="51" x2="67" y2="88" gradientUnits="userSpaceOnUse"><stop className="coffee-time__brew-light"/><stop offset="1" className="coffee-time__brew-dark"/></linearGradient>
@@ -12,7 +12,7 @@ function Cup({small = false}: {small?: boolean}) {
       <radialGradient id={`${id}-shadow`}><stop stopColor="#3b291b" stopOpacity=".3"/><stop offset="1" stopColor="#3b291b" stopOpacity="0"/></radialGradient>
       <clipPath id={`${id}-clip`}><path d="M26 51c0 25 10 37 28 37s28-12 28-37Z"/></clipPath>
     </defs>
-    <path d="M48 8c12 12-13 18-5 30M66 16c10 10-11 15-5 23" stroke="#b6a593" strokeWidth="2" strokeLinecap="round" opacity=".5"/>
+    <path d="M48 24c8 5-9 8-5 14M65 28c6 4-7 7-4 11" stroke="#b6a593" strokeWidth="2" strokeLinecap="round" opacity=".5"/>
     <ellipse cx="53" cy="94" rx="43" ry="6" fill={`url(#${id}-shadow)`}/>
     <ellipse cx="53" cy="91" rx="37" ry="5" fill={`url(#${id}-glass)`} stroke="#c1b4a1" strokeWidth=".8"/>
     <path d="M20 91c13 5 53 5 66-1" stroke="#fffdf7" strokeWidth="1.2" strokeLinecap="round"/>
