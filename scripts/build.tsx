@@ -1,7 +1,8 @@
 import {DifferentialGeometryDirectory,differentialGeometryUrl} from '../src/DifferentialGeometryDirectory';
 import {ComplexFunctionsDirectory,complexFunctionsUrl,complexFunctionsTitle} from '../src/ComplexFunctionsDirectory';
 import React from 'react';
-import {English2017StudyPage} from '../src/English2017Study';
+import {EnglishStudyPage} from '../src/EnglishStudy';
+import {englishStudyYears} from '../src/englishStudyYears';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {cp,mkdir,writeFile,readFile,rm,readdir,stat,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -125,7 +126,7 @@ for(const group of sentenceGroups(items)){
   await page(`english/sentences/years/${group.year}/`,`${group.year} 年长难句`,<SentenceYearPage items={items} year={group.year}/>);
   for(const text of group.texts.filter(text=>text.entries.length))await page(`english/sentences/years/${group.year}/text-${text.text}/`,`${group.year} 年 Text ${text.text} 长难句`,<SentenceYearPage items={items} year={group.year} text={text.text}/>);
 }
-await page('english/2017-study/','2017 年英语一 · 阅读、翻译与作文精排',<English2017StudyPage items={items}/>);
+for(const year of englishStudyYears)await page(`english/${year}-study/`,`${year} 年英语一 · 阅读、翻译与作文精排`,<EnglishStudyPage items={items} year={year}/>);
 await page('english/writing/','作文',<WritingLibrary items={items}/>);
 const dailyReadings=items.filter(e=>e.section==='english'&&e.category==='daily-reading').sort((a,b)=>b.created_at.localeCompare(a.created_at)||a.id.localeCompare(b.id));
 const pacificDate=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Los_Angeles'});

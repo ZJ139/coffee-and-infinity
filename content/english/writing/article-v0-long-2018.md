@@ -5,26 +5,44 @@ category: "writing"
 subject: "考研英语一写作"
 tags: ["article-v0", "2018年", "大作文", "选择与学习", "2018年大作文", "大作文-选择与学习", "范文", "模板", "迁移方法"]
 created_at: "2026-10-17"
-updated_at: "2026-10-20"
+updated_at: "2026-12-04"
 ---
+
+[2018整套精排](/english/2018-study/) · [下载对照PDF](/files/english/2018-study-guide.pdf)
 
 [总览与年份索引](/english/5c215c741a3e042b60b30149/) · [小作文入口](/english/13c22d579e442a94c2890ad1/) · [大作文入口](/english/f0c619dfcdbec3eebecd688d/) · [背诵与迁移方法](/english/806827f943ebaea96cc449e6/)
 
 [题意](#题意概述) · [范文](#范文) · [模板](#模板) · [核心表达](#核心表达) · [迁移方法](#迁移方法)
 
-本文迁移自《article-v0》PDF第34—35页。范文、模板、中文分析与核心表达沿用原稿，不是官方参考答案。模板中的方括号须替换。
+原有范文与模板沿用《article-v0》PDF第34—35页。范文、模板、中文分析与核心表达沿用原稿，不是官方参考答案。模板中的方括号须替换。 本版据原卷补齐题面、图示核对与句式总结。
+
+## 原题题目与图示
+
+[核对站内原卷第8页](/files/english/exams/2018英一.pdf#page=8)。原图与题面同时保留；下文范文、论证和模板是本站学习材料。
+
+> 52. Directions: Write an essay of 160-200 words based on the picture below. In your essay, you should
+>
+> 1) describe the picture briefly,
+> 2) interpret the meaning, and
+> 3) give your comments. You should write neatly on the ANSWER SHEET.
+>
+> (20 points)
+
+![2018英语一原题：一名学生使用选课系统，比较“知识新、重创新、有难度”与“给分高、易通过、作业少”，题注为“选课进行时”。](/writing-prompts/2018-figure.webp)
+
+**图中文字核对**：左侧“知识新、重创新、有难度……”；右侧“给分高、易通过、作业少……”；电脑上“选课系统”；图下“选课进行时”。图中只有一名学生，两个气泡表示两类考虑因素，不表示两个学生或两门已确定名称的课程。
 
 ## 题意概述
 
 以下为讲义对历年真题要求的中文转述，不是题面逐字引文。
 
-按本册说明，本题要求描述图画、解释寓意并作评论，按160—200词练习。
+题面要求简述图画、解释寓意并评论，写160—200词。
 
 ### 图意说明
 
 一个学生在选课时权衡两类标准：新知识、创新与挑战，或高分、容易通过与较少作业。
 
-以上文字是网页版自行撰写的图意说明，不展示原题插图，也不是原图题注的逐字转录。
+以上为图意概述；图中文字与题注已在原图下逐项列明。
 
 ### 原稿立意与审题提醒
 
@@ -53,6 +71,21 @@ updated_at: "2026-10-20"
 2. 分数有用，却不该是唯一目的。适度挑战有助于发展能力；研究项目能训练信息收集和解决问题。同时要考虑现有能力与任务量。
 
 3. 选课看学习收获和可承受的要求，教师也应解释课程目标，让选择服务于真正学习和长期成长。
+
+## 句式总结与考试格式
+
+| 用途 | 范文句式与结构 | 适用范围与限制 |
+| --- | --- | --- |
+| 对照两类标准 | One set of considerations includes new knowledge, creativity and difficulty. The other focuses on high marks, easy exams and little homework. | One...the other...对应恰好两类标准；不能写成图中有两个人。描述应先忠实于图，再给评价。 |
+| 承认价值并限定 | Good marks are useful, but they should not become the only purpose of learning. | 让步后限定only，避免把分数或轻松课程一概否定。适用于有合理一面、但被过度强调的目标。 |
+| 写出作用机制 | If we always choose the easiest course, we may miss opportunities to develop new skills and think more deeply. | if从句一般现在时，主句may保留可能；用“选择—少了什么训练—影响什么能力”建立因果，不声称一定失败。 |
+| 提出双重评价标准 | Students should judge a course by what they can learn from it, as well as whether they can manage its demands. | by后接两个内容从句，分别问收获与可承受性；whether后用陈述语序。移用于职业选择时须换成岗位与实际要求。 |
+
+**考场形成正文**：用约40词描述人物、电脑和两类标准；用约100词解释只求轻松的局限、适度挑战的作用，并给一个具体学习例子；用约30词提出可行选择标准。先确认“描述—寓意—评论”三项齐全，再润色句子，不必硬凑名人名言。
+
+**格式检查**：正文三段，首行可统一缩进约四个英文字母宽度，段间不额外堆空行；不写称呼、结束语或Li Ming，也不强加标题。现有范文按空格计约172词，处在题面160—200词范围内。保持段落方式一致比追求精确缩进宽度更重要。
+
+**使用边界**：本题讨论选课标准与真实成长。若移到职业选择、兴趣培养，必须重新描述图像、替换具体机制；不能只换几个名词就照搬“课程、作业、考试”。“有难度”不是越难越好，应与基础和负荷相适应。
 
 ## 模板
 

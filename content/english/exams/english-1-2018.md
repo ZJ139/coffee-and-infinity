@@ -5,8 +5,10 @@ category: exams
 subject: "考研英语（一）"
 tags: [考研, 真题, 英语一, "2018"]
 created_at: "2026-10-22"
-updated_at: "2026-10-22"
+updated_at: "2026-12-04"
 attachment: "english/exams/2018英一.pdf"
 ---
 
 2018 年考研英语（一）真题。点击附件可打开或下载原始 PDF。
+
+[2018整套精排](/english/2018-study/) · [下载对照PDF](/files/english/2018-study-guide.pdf)

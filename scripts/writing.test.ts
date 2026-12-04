@@ -10,6 +10,7 @@ import {loadEntries} from '../src/content';
 import {Collection} from '../src/components';
 import Markdown from '../src/Markdown';
 import config from '../site.config.json';
+import {englishStudyYears,hasEnglishStudy} from '../src/englishStudyYears';
 
 const content=fileURLToPath(new URL('../content/',import.meta.url));
 const manifest=JSON.parse(await readFile(new URL('./fixtures/article-v0-parity.json',import.meta.url),'utf8'));
@@ -19,7 +20,7 @@ const normalize=(s:string)=>s.replace(/\s+/g,' ').trim();
 const digest=(s:string)=>createHash('sha256').update(normalize(s)).digest('hex');
 const entry=(name:string)=>entries.find(e=>e.sourcePath===`english/writing/article-v0-${name}.md`)!;
 
-test('article-v0 preserves all 28 source models and 28 templates with reviewed 2017 prompt images and study links',async()=>{
+test('article-v0 preserves all 28 source models and 28 templates with reviewed prompt images and study links',async()=>{
   assert.equal(entries.length,32);
   assert.equal(manifest.entries.length,28);
   for(const kind of ['short','long']){
@@ -41,11 +42,12 @@ test('article-v0 preserves all 28 source models and 28 templates with reviewed 2
   for(const e of entries){
     assert.equal(e.category,'writing');
     assert.equal(e.attachmentPath,null);
-    if(!/article-v0-(?:short|long)-2017\.md$/.test(e.sourcePath)) assert.doesNotMatch(e.body,/!\[|<img\b|data:image|\]\([^)]*\.pdf(?:[#?][^)]*)?\)/i);
+    const year=Number(e.sourcePath.match(/article-v0-(?:short|long)-(\d{4})\.md$/)?.[1]);
+    if(!hasEnglishStudy(year)) assert.doesNotMatch(e.body,/!\[|<img\b|data:image|\]\([^)]*\.pdf(?:[#?][^)]*)?\)/i);
     else {
       assert.match(e.body,/## 原题题目/);
       assert.match(e.body,/## 句式总结/);
-      assert.match(e.body,/\/files\/english\/2017-study-guide\.pdf/);
+      assert.ok(e.body.includes(`/files/english/${year}-study-guide.pdf`));
       assert.doesNotMatch(e.body,/<img\b|data:image/i);
     }
   }
@@ -63,7 +65,7 @@ test('writing year, function and theme navigation resolves to each model, templa
       const target=new URL(raw.replaceAll('&amp;','&'),`https://local.test/english/${id}/`);
       if(target.origin!=='https://local.test'||!target.pathname.startsWith('/english/'))continue;
       const targetId=target.pathname.split('/')[2];
-      if(!targetId||['/english/writing/','/english/2017-study/'].includes(target.pathname))continue; // Collection search and standalone writing directory.
+      if(!targetId||['/english/writing/',...englishStudyYears.map(year=>`/english/${year}-study/`)].includes(target.pathname))continue; // Collection search and study directories.
       const destination=destinations.get(targetId);
       assert.ok(destination,target.href);
       if(target.hash){

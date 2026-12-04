@@ -5,8 +5,10 @@ subject: "考研英语一 · 阅读理解 Part A"
 category: reading-answers
 tags: ["2018年", "考研英语一", "Text 3", "阅读理解", "逐题解答", "橙色定位"]
 created_at: "2026-11-03"
-updated_at: "2026-11-03"
+updated_at: "2026-12-04"
 ---
+
+[2018整套精排](/english/2018-study/) · [下载对照PDF](/files/english/2018-study-guide.pdf)
 
 **阅读导航**：[2018 年解答目录](/english/reading-answers/years/2018/) · [全部年份](/english/reading-answers/) · [站内原卷 · 第 4 页](/files/english/exams/2018英一.pdf#page=4) · [阅读原文 PDF](/files/english/translation/2018英一阅读原文.pdf) · [逐段直译 PDF](/files/english/translation/2018英一阅读翻译.pdf) · [阅读词汇 PDF](/files/english/translation/2018英一阅读单词.pdf)
 
@@ -273,6 +275,21 @@ updated_at: "2026-11-03"
 **本题规律**：A 混淆权衡与含糊，B 保留正反依据，C 截取好处且易错接赞语，D 无依据地加重否定语气。
 
 ## 三、全篇总结
+
+### 考场阅读过程｜从患者隐私读到收益归属
+
+1. **题干只记主体与问题。** 31题查 agreement，32题查 NHS trust 的回应，33题找P2作者主张，34题找末段 real worry，35题问医疗AI应用的态度。先把“医院、公司、专员、作者”区分开，不让相邻句的动作串到另一主体。
+2. **读P1，保留让步后面的风险。** mean well 判断动机，great potential 判断前景，都不等于协议没有问题。到 agreement 后紧接的 which 从句，确认忽视的是患者权利，回答31题。遇到 the latter，按题干出现顺序核对其指公司，不把患者的 expectations 移过去。
+3. **读P2，先分行动，再分声音。** NHS对应 has mended its ways，用来回答32题；almost apologized属于DeepMind。随后专员依据 controlled / processed 分责，But this distinction misses the point 才进入作者的反驳。把强调句还原成“加工与聚合赋予数据价值”，再作答33题。
+4. **读P3—P4，追问真正关心的关系。** P3问 who should benefit，P4用 public resources 与 private monopoly 说明公共投入和成果归属之间的张力。把 real worry 后的 What matters 连起来，34题所问便落在垄断与控制权，而非软件使用方式或药企竞争。
+5. **最后合并首尾判断态度。** P1承认应用潜力，P4警惕长期后果并欢迎审查的开端。先表述为“认可前景，同时要求约束风险”，再核对35题；两面都有明确理由，不是态度含糊。检查 welcome 的对象是报告，不能挪作对AI应用的无条件赞赏。
+
+### 阅读技巧提炼｜主体、观点层次与评价对象
+
+- **相邻句不共享主语。** 32题把每个机构与它自己的谓语配对；同时保留 almost、has、will 等程度或时态信息。
+- **转述观点与作者判断分开。** since解释专员如何分责，But引出作者为何不满意。题干问 the author argues 时，不能拿他转述的法律分类作答案。
+- **用核心动词区分近义话题。** belong to问所有权，use问使用方式，benefit问收益归属；都与数据有关，却不能互换。
+- **有条件的肯定可以明确。** 判断谨慎态度需要收益和风险两端的证据；“既有利也有弊”不自动推出 ambiguous，也不能机械地逢but就选cautious。
 
 **答案汇总（本站选项顺序）**：31 **B** · 32 **C** · 33 **D** · 34 **D** · 35 **B**。
 
