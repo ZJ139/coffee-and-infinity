@@ -1,0 +1,520 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,headsep=8.5mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[no-math]{fontspec}
+\usepackage{xeCJK}
+\usepackage{assets/tex/cm-bea,assets/tex/s-style-boxes}
+\renewcommand{\bfdefault}{bx}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,needspace,enumitem,longtable,booktabs,array,calc}
+\titleformat{\section}{\centering\normalfont\large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.5\baselineskip}{0.8\baselineskip}
+\titlespacing*{\subsection}{0pt}{1\baselineskip}{0.5\baselineskip}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 实变函数-v1}\fancyhead[R]{\small 第六章：函数空间}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\usepackage[hidelinks,unicode,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={实变函数-v1：6.5 Lp空间的对偶},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\predisplaypenalty=10000\interdisplaylinepenalty=10000
+\raggedbottom\emergencystretch=2em
+\bookmarksetup{depth=2}
+\begin{document}
+\begin{center}
+{\Large\bfseries 6.5 $L^p$空间的对偶\par}
+\vspace{7pt}{\large 实变函数-v1\par}
+\vspace{5pt}{第六章：函数空间\par}
+\end{center}
+给定一个线性读数 \(T(f)\)，能否找到一个固定的函数 \(g\)，使每一次读数都等于 \(\int f\overline g\)？Hölder 不等式已说明哪些 \(g\) 能产生有界读数。反向问题困难得多，因为开始时只有抽象泛函 \(T\)，没有可供积分的 \(g\)。在 \(L^2\) 中，非零 \(T\) 的核是一面超平面，寻找法向量就够了。在一般 \(L^p\) 中，可以改问哪个单位向量让 \(T\) 最大，再从该处单位球的切平面读出 \(g\)。
+
+以下标量域 \(\mathbb F\) 为 \(\mathbb R\) 或 \(\mathbb C\)，内积对第一变量线性。教材题中的 \(E\subset\mathbb R^d\) 取 Lebesgue 测度，函数按几乎处处相等识别。一般测度空间的结论另列条件。徐森林、薛春华《实变函数论》第四章只有 §4.1 与 §4.2，对偶表示是课程拓展。节后练习见印刷第 401---403、418 页，章末复习题 1---33 见第 418---423 页。本节补全节后练习并逐题解答全部章末复习题。
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{8\baselineskip}\section[\S{}6.5.1 对偶范数与积分配对]{6.5.1 对偶范数与积分配对}\label{ux5bf9ux5076ux8303ux6570ux4e0eux79efux5206ux914dux5bf9}
+
+\Needspace{5\baselineskip}\textbf{定义 6.5.1}　赋范空间 \(X\) 的连续对偶 \(X^*\) 由全体连续的 \(\mathbb F\)-线性泛函组成。线性保证连续性只须在原点检验。若存在 \(\delta>0\) 使 \(\|x\|<\delta\) 时 \(|T(x)|\le1\)，对非零 \(x\) 缩放到 \(\frac{\delta x}{2\|x\|}\) 即得 \(|T(x)|\le\frac{2}{\delta}\|x\|\)。反之，任何这样的线性界都给出连续性。最小的界是算子范数 \begin{equation*}
+ \|T\|=\sup_{\|x\|\le1}|T(x)|,\qquad |T(x)|\le\|T\|\,\|x\|.
+ \tag{6.5.1}
+\end{equation*} \(X^*\) 总是完备。若 \((T_n)\) 在算子范数下为 Cauchy 列，则对每个 \(x\)，\((T_nx)\) 收敛于某个 \(T(x)\)。逐点取极限保留线性。在 \(n,m\) 足够大时，\(|(T_n-T_m)x|\le\varepsilon\|x\|\) 对所有 \(x\) 同时成立。令 \(m\to\infty\)，便得 \(T\) 有界且 \(\|T_n-T\|\le\varepsilon\)。
+
+记 \(q\) 为 \(p\) 的共轭指数，\(\frac1p+\frac1q=1\)，约定 \(\frac1\infty=0\)。写 \(\omega(z)=\frac{z}{|z|}\)（\(z\ne0\)），\(\omega(0)=0\)。给定 \(g\in L^q\)，§6.2 的 Hölder 不等式给出 \begin{equation*}
+ T_g(f)=\int_E f\overline g\,d\mu,\qquad |T_g(f)|\le\|f\|_p\|g\|_q .
+ \tag{6.5.2}
+\end{equation*} 零集上的修改不影响配对。实情形 \(\omega\) 就是符号函数。复情形 \(f\mapsto T_g(f)\) 线性，而 \(T_{\alpha g}=\overline\alpha T_g\)。若用不带共轭的写法 \(\int f h\)，则取 \(h=\overline g\)，此时 \(h\mapsto T\) 是线性映射。两种记法对应同一批泛函。
+
+\Needspace{5\baselineskip}\textbf{命题 6.5.1（先求已知密度的范数）}
+
+当 \(1<p<\infty\) 时，\(\|T_g\|=\|g\|_q\)。当 \(p=\infty,\ g\in L^1\) 时也有范数等式。当 \(p=1,\ g\in L^\infty\) 时，在 \(\sigma\)-有限空间上有 \(\|T_g\|=\|g\|_\infty\)。
+
+\textbf{证明}　各情形的上界来自 (6.5.2)，\(g=0\) 可单独处理。若 \(1<p<\infty\)，要使积分无相消且 Hölder 取等，须使 \(f\) 与 \(g\) 同相位，并令 \(|f|^p\) 与 \(|g|^q\) 成比例。于是取 \begin{equation*}
+ u=\frac{\omega(g)|g|^{q-1}}{\|g\|_q^{\,q-1}},\qquad
+ \|u\|_p=1,\qquad T_g(u)=\|g\|_q .
+ \tag{6.5.3}
+\end{equation*} 此处用到 \((q-1)p=q\)。若 \(p=\infty\)，直接取 \(u=\omega(g)\) 即可。若 \(p=1\)，令 \(M=\|g\|_\infty>0\)。给定 \(0<\varepsilon<M\)，集合 \(\{|g|>M-\varepsilon\}\) 为正测集。与有限测度穷竭中的集合相交，可取其中一个 \(0<\mu(A)<\infty\) 的子集。令 \(u=\frac{\omega(g)\mathbf1_A}{\mu(A)}\)，则 \(\|u\|_1=1\) 且 \(T_g(u)>M-\varepsilon\)。让 \(\varepsilon\downarrow0\) 即得等式。在最后的构造中，单位向量可以随 \(\varepsilon\) 改变。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.2 闭核与Riesz表示]{6.5.2 闭核与Riesz表示}\label{ux95edux6838ux4e0erieszux8868ux793a}
+
+\Needspace{5\baselineskip}\textbf{定理 6.5.2（Hilbert 空间的 Riesz 表示）}
+
+对任意实或复 Hilbert 空间 \(H\) 及 \(T\in H^*\)，存在唯一 \(g\in H\) 满足 \(T(x)=\langle x,g\rangle\) 对每个 \(x\) 成立，且 \(\|g\|=\|T\|\)。在 \(H=L^2(E)\) 时，这就是 (6.5.2)。
+
+\textbf{证明}　若 \(T=0\)，取 \(g=0\)。设 \(T\ne0\)，选 \(z\) 使 \(T(z)=1\)，记 \(M=\ker T\)。连续性使 \(M\) 闭。按 §6.4 定理 6.4.4，对 \(z\) 作正交分解，令 \(v=z-P_Mz\)。于是 \(v\perp M\) 且 \(T(v)=1\)，特别地 \(v\ne0\)。对任意 \(x\)，\(x-T(x)v\) 落在 \(M\) 中，所以 \begin{equation*}
+ 0=\langle x-T(x)v,v\rangle=\langle x,v\rangle-T(x)\|v\|^2 .
+\end{equation*} 因此 \(g=\frac{v}{\|v\|^2}\) 正是所求。若 \(g_1,g_2\) 都表示 \(T\)，代入 \(x=g_1-g_2\) 得 \(\|g_1-g_2\|^2=0\)。Cauchy--Schwarz 给出 \(\|T\|\le\|g\|\)，再代入 \(x=\frac{g}{\|g\|}\) 得反向不等式。对复空间，正是对第一变量线性使上式出现 \(T(x)\) 本身。
+
+几何上，\(T(v)=1\) 的解集是 \(v+M\)，而 \(v\) 是这组解中唯一离原点最近的点。§6.4 的 Riesz--Fischer 定理处理平方可和的正交系数。这里的输入则是整个空间上的一个有界线性泛函，构造只调用已证的闭子空间投影定理。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.3 单位球的中点与极值]{6.5.3 单位球的中点与极值}\label{ux5355ux4f4dux7403ux7684ux4e2dux70b9ux4e0eux6781ux503c}
+
+在 \(p\ne2\) 时仍可沿用上一节的一个想法。若两个单位向量都几乎使 \(T\) 取得正的最大值，则它们的中点也几乎在单位球面上。只要能从中点的位置推出两向量接近，极大化列就会自行收敛。
+
+\Needspace{5\baselineskip}\textbf{引理 6.5.3（一致凸性的中点判据）}
+
+设 \(1<p<\infty\)。若 \(\|u_n\|_p,\|v_n\|_p\le1\) 且 \(\| \frac{u_n+v_n}{2}\|_p\to1\)，则 \(\|u_n-v_n\|_p\to0\)。此结论适用于任意测度空间。
+
+\textbf{证明}　对实数或复数 \(a,b\)，写 \begin{equation*}
+ S=\frac{|a|^p+|b|^p}{2},\qquad D=S-\left|\frac{a+b}{2}\right|^p .
+\end{equation*} 由三角不等式和实函数 \(t^p\) 在 \([0,\infty)\) 上严格凸，\(D\ge0\)，等号要求同相位且模相等，即 \(a=b\)。固定 \(0<\eta<1\)。在 \(S=1,\ |a-b|\ge\eta\) 的标量对所成的紧集上，\(D\) 有正的最小值 \(c_\eta\)。利用齐次性，在 \(|a-b|\ge\eta S^{\frac{1}{p}}\) 的区域有 \(D\ge c_\eta S\)。在该区域又有 \(|a-b|^p\le 2^pS\)，在其余区域有 \(|a-b|^p\le\eta^p S\)。这就把``严格''变成了可以积分的估计 \begin{equation*}
+ \|u-v\|_p^p\le \eta^p\int S+\frac{2^p}{c_\eta}\int D,\qquad
+ \int D=\frac{\|u\|_p^p+\|v\|_p^p}{2}-\left\|\frac{u+v}{2}\right\|_p^p .
+ \tag{6.5.4}
+\end{equation*} 对题中数列，\(\int S\le1\) 且 \(\int D\to0\)。先取上极限，再令 \(\eta\downarrow0\)，命题得证。
+
+\Needspace{5\baselineskip}\textbf{推论 6.5.4（找到极大化向量）}
+
+非零 \(T\in (L^p)^*\)、\(1<p<\infty\) 时，存在唯一单位向量 \(u\) 使 \(T(u)=\|T\|\)。
+
+\textbf{证明}　设 \(C=\|T\|>0\)。选单位向量 \(u_n\) 使 \(|T(u_n)|\to C\)，乘以合适的相位，使 \(T(u_n)\) 为非负实数。由 \begin{equation*}
+ 1\ge\left\|\frac{u_n+u_m}{2}\right\|_p
+ \ge\frac{T(u_n)+T(u_m)}{2C}
+\end{equation*} 可知 \(n,m\to\infty\) 时中点范数趋于 1。式 (6.5.4) 使 \((u_n)\) 为 Cauchy 列。§6.3 的完备性给出极限 \(u\)，范数和 \(T\) 的连续性分别给出 \(\|u\|_p=1\)、\(T(u)=C\)。若有两个这样的向量，其中点范数恰为 1，再由 (6.5.4) 知它们相同。相位归一化很重要，只要求 \(|T(u)|=C\) 时所有单位相位倍数也都是解。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.4 有限指数的对偶表示]{6.5.4 有限指数的对偶表示}\label{ux6709ux9650ux6307ux6570ux7684ux5bf9ux5076ux8868ux793a}
+
+\Needspace{5\baselineskip}\textbf{定理 6.5.5（\(1<p<\infty\) 的对偶）}
+
+对任意测度空间，每个 \(T\in(L^p)^*\) 均由唯一的 \(g\in L^q\) 按 (6.5.2) 表示，且 \(\|T\|=\|g\|_q\)。实数域下为线性等距同构。复数域下，采用 \(f\overline g\) 配对时为共轭线性等距同构。
+
+\textbf{证明}　\(T=0\) 已知，以下设 \(C=\|T\|>0\)，取推论 6.5.4 的 \(u\)。若沿 \(h\) 作实参数扰动 \(u+th\)，球面的支撑不等式给出 \begin{equation*}
+ C\|u+th\|_p-\operatorname{Re}T(u+th)\ge0 ,
+ \qquad C\|u\|_p-\operatorname{Re}T(u)=0 .
+\end{equation*} 左边在 \(t=0\) 取极小值。为计算导数，约定 \(|u|^{p-2}u\) 在 \(u=0\) 时取 0。当 \(|t|\le1,\ t\ne0\)，一元中值估计给出 \begin{equation*}
+ \left|\frac{|u+th|^p-|u|^p}{t}\right|
+ \le p(|u|+|h|)^{p-1}|h| .
+\end{equation*} 右边可积，因为 \((|u|+|h|)^{p-1}\in L^q\)。在 \(u\ne0\) 处，逐点导数为 \(p\operatorname{Re}(h\overline u)|u|^{p-2}\)。在 \(u=0\) 处，\(\frac{|th|^p}{t}\to0\)，这正需要 \(p>1\)。用控制收敛，再对 \(s^{\frac{1}{p}}\) 在 \(s=\|u\|_p^p=1\) 处求导，得到 \begin{equation*}
+ \left.\frac{d}{dt}\right|_{t=0}\|u+th\|_p
+ =\operatorname{Re}\int h\,\overline{\omega(u)}|u|^{p-1}\,d\mu .
+ \tag{6.5.5}
+\end{equation*} 极小值处导数为零，故 \(\operatorname{Re}T(h)=\operatorname{Re}\int h\overline g\)，其中 \begin{equation*}
+ g=C\,\omega(u)|u|^{p-1},\qquad \|g\|_q=C
+ \tag{6.5.6}
+\end{equation*} 因为 \((p-1)q=p\)。实情形证明已毕。复情形将 \(h\) 换成 \(ih\)，取实部就恢复原等式的虚部，于是 \(T(h)=\int h\overline g\)。若另有密度 \(k\)，命题 6.5.1 给出 \(\|g-k\|_q=\|T_g-T_k\|=0\)，故唯一。证明只用了 Hölder、完备性和控制收敛。
+
+\textbf{为什么得到自反性}　自然嵌入 \(J:L^p\to(L^p)^{**}\) 定义为 \(J(f)(T)=T(f)\)。由 (6.5.2) 及取等函数，\(J\) 是线性等距映射。任取 \(\Lambda\in (L^p)^{**}\)，在 \(L^q\) 上定义 \(S(g)=\overline{\Lambda(T_g)}\)，它是有界线性泛函。将刚证的定理用于 \(q\)，得某个 \(f\in L^p\) 使 \(S(g)=\int g\overline f\)。取共轭便有 \(\Lambda(T_g)=T_g(f)\)。所有泛函均形如 \(T_g\)，故 \(\Lambda=J(f)\)。这说明自然嵌入满射，称为自反；该满射发生在证明表示定理之后。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.5 两个端点与有限可加性]{6.5.5 两个端点与有限可加性}\label{ux4e24ux4e2aux7aefux70b9ux4e0eux6709ux9650ux53efux52a0ux6027}
+
+\Needspace{5\baselineskip}\textbf{定理 6.5.6（\(L^1\) 的对偶）}
+
+若 \((E,\Sigma,\mu)\) 为 \(\sigma\)-有限测度空间，每个 \(T\in (L^1)^*\) 都能唯一写成 \(T(f)=\int f\overline g\,d\mu\)，其中 \(g\in L^\infty\) 且 \(\|g\|_\infty=\|T\|\)。特别适用于任意 Lebesgue 可测集 \(E\subset\mathbb R^d\)。
+
+\textbf{证明}　写 \(C=\|T\|\)。先固定 \(\mu(A)<\infty\)。将 \(h\in L^2(A)\) 在 \(A\) 外补零，Cauchy--Schwarz 给出 \begin{equation*}
+ |T(h)|\le C\|h\|_1\le C\mu(A)^{\frac{1}{2}}\|h\|_2 .
+\end{equation*} 于是定理 6.5.2 给出 \(g_A\in L^2(A)\) 使 \(T(h)=\int_A h\overline{g_A}\)。这个局部密度还有一个\textbf{与 \(A\) 的大小无关}的界。若 \(B=\{|g_A|>C+\varepsilon\}\subset A\) 有正测度，取 \(h=\omega(g_A)\mathbf1_B\in L^2(A)\)，则 \begin{equation*}
+ (C+\varepsilon)\mu(B)<\int_B|g_A|=T(h)\le C\mu(B),
+\end{equation*} 矛盾。因此 \(\|g_A\|_\infty\le C\)。有界函数在有限测度的 \(A\) 上属于 \(L^2\)，截断表明它们在 \(L^1(A)\) 中稠密。两边在 \(L^1(A)\) 都连续，故表示对整个 \(L^1(A)\) 成立。
+
+取 \(E_n\uparrow E\) 且 \(\mu(E_n)<\infty\)。在 \(E_n\) 上，\(g_{E_{n+1}}\) 的限制与 \(g_{E_n}\) 表示同一泛函，测试它们的差，或用 Hilbert 表示的唯一性，知二者几乎处处相同。丢去可数个例外零集，把局部密度拼成 \(g\)，仍有 \(|g|\le C\) 几乎处处。对 \(f\in L^1(E)\)，\(f\mathbf1_{E_n}\to f\) 于 \(L^1\)，取极限得全空间的表示。命题 6.5.1 给出范数等式及唯一性。这条证明用到了 \(\sigma\)-有限性来穷竭和拼接，未将它当成必要条件。在 Lebesgue 情形可取 \(E_n=E\cap[-n,n]^d\)。
+
+\textbf{测度条件确有内容}　令 \(E\) 只含一点，空集测度为零，整集测度为无穷。此时 \(L^1=\{0\}\) 而 \(L^\infty=\mathbb F\)，所有有界密度给出同一个零泛函。因而在完全任意的测度空间上，\(p=1\) 的等距唯一表示需要另行讨论。
+
+\Needspace{5\baselineskip}\textbf{命题 6.5.7（\(L^\infty\) 对偶中的额外泛函）}
+
+\(g\mapsto T_g\) 将 \(L^1\) 等距嵌入 \((L^\infty)^*\)。在 \([0,1]\) 的 Lebesgue 测度下，这个嵌入严格小于整个对偶。
+
+\textbf{证明}　等距性已由命题 6.5.1 得到。把 \(C[0,1]\) 看作 \(L^\infty[0,1]\) 的子空间，连续函数模的最大值等于其本性上确界，且两个几乎处处相等的连续函数处处相等。故在此子空间上 \(h\mapsto h(0)\) 定义良好，范数为 1。用 Hahn--Banach 保范延拓定理将它延拓为 \(F\in(L^\infty)^*\)。这里只在连续子空间取点值，并未给任意等价类指定点值。
+
+取连续函数 \(h_n(x)=\max(1-nx,0)\)。它们有 \(F(h_n)=1\)，但 \(|h_n|\le1\) 且 \(h_n\to0\) 几乎处处。若 \(F=T_g\) 且 \(g\in L^1\)，则由 \(|h_n\overline g|\le|g|\) 和控制收敛，\(F(h_n)\to0\)，矛盾。这个反例用到的是线性泛函的延拓，独立于后续的 Radon--Nikodym 定理。在由有限个正测度原子组成的有限测度空间上，逐个原子取坐标就能得到全部泛函，故``严格''须指明空间。
+
+\textbf{完整对偶的含义}　把 \(F\in(L^\infty)^*\) 记录为集合函数 \(\nu(A)=F(\mathbf1_A)\)。它对不交集合有限可加，在 \(\mu\)-零集上为零。给定有限可测分割 \((A_j)\)，取 \(a_j=\overline{\omega(\nu(A_j))}\)，则 \begin{equation*}
+ \sum_j|\nu(A_j)|=F\!\left(\sum_j a_j\mathbf1_{A_j}\right)\le\|F\|.
+\end{equation*} 对分割取上确界得全变差范数 \(\|\nu\|_{\mathrm{var}}\le\|F\|\)。反向地，给定有这些性质且全变差有限的 \(\nu\)，在简单函数上定义 \(F(\sum a_j\mathbf1_{A_j})=\sum a_j\nu(A_j)\)。公共细分保证定义与写法无关，零集条件保证与代表元无关。其绝对值至多为 \(\| \sum a_j\mathbf1_{A_j}\|_\infty\|\nu\|_{\mathrm{var}}\)。每个本性有界函数都能用有限值简单函数依本性上确界范数逼近（实、虚部分别划分值域），故 \(F\) 唯一连续延拓。两边的界给出等距对应，通常记成 \((L^\infty)^*=\mathrm{ba}(\Sigma,\mu)\)。积分密度给出的是 \(\nu(A)=\int_A\overline g\,d\mu\)，它还有可列可加性。上述刻画本身没有使用任何测度导数。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.6 进阶例题]{6.5.6 进阶例题}\label{ux8fdbux9636ux4f8bux9898}
+
+\Needspace{6\baselineskip}\subsection{例 1　同一个积分在三个空间中的范数}\label{ux4f8b-1-ux540cux4e00ux4e2aux79efux5206ux5728ux4e09ux4e2aux7a7aux95f4ux4e2dux7684ux8303ux6570}
+
+在 \((0,1)\) 上设 \(T(f)=\int_0^1 x f(x)\,dx\)。它在 \(L^2,L^1,L^\infty\) 上各有多大？能否在单位球上取到？
+
+\textbf{解}　在 \(L^2\) 上，密度 \(g=x\) 的范数是 \(\frac{1}{\sqrt3}\)，取 \(f=\sqrt3 x\) 达到。在 \(L^\infty\) 上，密度的 \(L^1\) 范数为 \(\frac{1}{2}\)，取 \(f=1\) 达到。在 \(L^1\) 上，范数为 \(\|x\|_\infty=1\)。任意 \(\|f\|_1=1\) 都有 \(\int_0^1(1-x)|f|>0\)，故 \(|T(f)|<1\)。但 \(f_n=n\mathbf1_{(1-\frac{1}{n},1)}\) 的积分为 1，且 \(T(f_n)=1-\frac1{2n}\)。取不到的上确界仍是最佳常数。
+
+\Needspace{6\baselineskip}\subsection{例 2　从坐标恢复序列泛函}\label{ux4f8b-2-ux4eceux5750ux6807ux6062ux590dux5e8fux5217ux6cdbux51fd}
+
+设 \(1\le p<\infty\)，\(T\in(\ell^p)^*\)，已知 \(a_j=T(e_j)\)。证明 \(T(x)=\sum_j a_jx_j\)，并求范数。
+
+\textbf{解}　截断 \(x\) 的前 \(N\) 项后，尾部的 \(p\) 次方和趋于零，故连续性先给出这个级数表示。当 \(1<p<\infty\) 时，在前 \(N\) 个坐标对 \((\overline{a_j})\) 使用 (6.5.3)，得 \((\sum_{j\le N}|a_j|^q)^{\frac{1}{q}}\le\|T\|\)。取上限并用数项 Hölder，即得绝对收敛及 \(\|T\|=\|(a_j)\|_q\)。当 \(p=1\) 时，\(|a_j|\le\|T\|\)，反向界来自 \(\sum|a_jx_j|\le\sup_j|a_j|\|x\|_1\)。在两种情形下，使用带共轭的配对时密度的第 \(j\) 项都是 \(\overline{a_j}\)。对 \(\ell^\infty\)，常数列 1 与每个有限支撑列的距离至少是 1，上述截断论证便不再适用。
+
+\Needspace{6\baselineskip}\subsection{例 3　一个复约束的最佳解}\label{ux4f8b-3-ux4e00ux4e2aux590dux7ea6ux675fux7684ux6700ux4f73ux89e3}
+
+在复 \(L^2(0,1)\) 中求满足 \(\int_0^1(1+ix)f(x)\,dx=1\) 的最小范数函数。
+
+\textbf{解}　按第一变量线性的约定，表示向量是 \(g(x)=1-ix\)。因为 \(\|g\|_2^2=\int_0^1(1+x^2)\,dx=\frac43\)，Cauchy--Schwarz 给出 \(\|f\|_2\ge\frac{\sqrt3}{2}\)。函数 \(f_0=\frac34(1-ix)\) 满足约束并取等。任何其他解形如 \(f_0+h\)，其中 \(\langle h,g\rangle=0\)，故 \(\|f_0+h\|_2^2=\|f_0\|_2^2+\|h\|_2^2\)。这也验证了最优解唯一以及共轭所在的位置。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.7 教材节后练习补全]{6.5.7 教材节后练习补全}\label{ux6559ux6750ux8282ux540eux7ec3ux4e60ux8865ux5168}
+
+练习 4.1 的第 1、2(1)(2)、4、5、9、10 题在 \href{https://zj139.github.io/coffee-and-infinity/notes/74deda2a3b4902264c369d08/}{§6.1}，第 3、7、8 题在 \href{https://zj139.github.io/coffee-and-infinity/notes/135b325ccff54d992adc1b16/}{§6.2}，第 2(3)、6 题在 \href{https://zj139.github.io/coffee-and-infinity/notes/780c2926ff02d85cf08733f6/}{§6.3}。练习 4.2 的 8 题在 \href{https://zj139.github.io/coffee-and-infinity/notes/309719085072debf398ab006/}{§6.4}。以下补全练习 4.1 第 11---16 题。随后三个专题的``复习''均指教材的``复习题 4''，每道题保留原编号。
+
+\Needspace{6\baselineskip}\subsection{问题 4.1.11　两个平方距离}\label{ux95eeux9898-4.1.11-ux4e24ux4e2aux5e73ux65b9ux8dddux79bb}
+
+能否同时有 \(\|f-\sin\|_2^2\le\frac49\)、\(\|f-\cos\|_2^2\le\frac19\)，其中区间为 \((0,\pi)\)？
+
+\textbf{解}　若两式成立，三角不等式给出 \(\|\sin-\cos\|_2\le\frac23+\frac13=1\)。直接积分却得 \(\|\sin-\cos\|_2^2=\int_0^\pi (1-\sin2x)\,dx=\pi\)。因为 \(\sqrt\pi>1\)，两闭球不相交。
+
+\Needspace{6\baselineskip}\subsection{问题 4.1.12　乘积空间}\label{ux95eeux9898-4.1.12-ux4e58ux79efux7a7aux95f4}
+
+若 \(p,q>0\) 有限，令 \(r=\frac{pq}{p+q}\)。证明所有 \(L^p\) 函数与 \(L^q\) 函数的乘积恰组成 \(L^r\)。
+
+\textbf{证明}　\(\frac{p}{r},\frac{q}{r}\) 大于 1 且互为共轭指数，对 \(|f|^r|g|^r\) 用 Hölder 即得 \(\int|fg|^r\le(\int|f|^p)^{\frac{r}{p}}(\int|g|^q)^{\frac{r}{q}}\)。反之给定 \(h\in L^r\)，取 \(f=\omega(h)|h|^{\frac{r}{p}}\)、\(g=|h|^{\frac{r}{q}}\)。两者分别属于所需空间，且因 \(\frac rp+\frac rq=1\) 有 \(fg=h\)。整个证明也覆盖 \(r<1\)。
+
+\Needspace{6\baselineskip}\subsection{问题 4.1.13　三因子不等式}\label{ux95eeux9898-4.1.13-ux4e09ux56e0ux5b50ux4e0dux7b49ux5f0f}
+
+设 \(f,g\ge0\)，\(1\le p,q<\infty\)，\(1\le r\le\infty\)，\(\frac1r=\frac1p+\frac1q-1\)。求证 \begin{equation*}
+ \int fg\le \|f\|_p^{\,1-\frac{p}{r}}\|g\|_q^{\,1-\frac{q}{r}}
+        \left(\int f^p g^q\right)^{\frac{1}{r}}
+\end{equation*} 及 \(r=\infty\) 时的端点含义。
+
+\textbf{证明}　先取有界且有有限测度支集的函数。有限 \(r\) 时 \(r\ge p,q\)，把 \(fg\) 写成 \(f^{1-\frac{p}{r}}g^{1-\frac{q}{r}}(f^pg^q)^{\frac{1}{r}}\)。三个 Hölder 权重为 \(\frac1p-\frac1r,\frac1q-\frac1r,\frac1r\)，之和为 1。按其倒数用三因子 Hölder，便得到题式。权重为零时直接省略相应因子，故 \(p=1\) 或 \(q=1\) 也成立。一般非负函数用递增截断和有限测度穷竭取极限，消去的因子始终按 1 处理。若 \(r=\infty\)，\(\frac1p+\frac1q=1\)，原式应读作 \(\int fg\le\|f\|_p\|g\|_q\)，无需给可能无穷的积分取零次幂。零函数情形可直接检验。
+
+\Needspace{6\baselineskip}\subsection{问题 4.1.14　Young 卷积不等式}\label{ux95eeux9898-4.1.14-young-ux5377ux79efux4e0dux7b49ux5f0f}
+
+在 \(\mathbb R^d\) 上设 \(f\in L^p,g\in L^q\)，\(1\le p,q<\infty\)，\(\frac1r=\frac1p+\frac1q-1>0\)。证明 \(\|f*g\|_r\le\|f\|_p\|g\|_q\)。
+
+\textbf{证明}　对上一题用 \(|f(t)|\) 与 \(|g(x-t)|\)，范数的平移、反射不变性给出 \begin{equation*}
+ |(f*g)(x)|^r\le
+ \|f\|_p^{\,r-p}\|g\|_q^{\,r-q}
+ \int |f(t)|^p|g(x-t)|^q\,dt .
+\end{equation*} Tonelli 定理使右端最后的积分再对 \(x\) 积分恰得 \(\|f\|_p^p\|g\|_q^q\)，故卷积积分几乎处处绝对收敛，取 \(r\) 次方根即得结论。先对绝对值积分的做法也覆盖复值函数。
+
+\Needspace{6\baselineskip}\subsection{问题 4.1.15　一对指数的包含推出其他包含}\label{ux95eeux9898-4.1.15-ux4e00ux5bf9ux6307ux6570ux7684ux5305ux542bux63a8ux51faux5176ux4ed6ux5305ux542b}
+
+若 \(0<p_0<q_0<\infty\) 且 \(L^{p_0}(E)\subset L^{q_0}(E)\)，证明 \(L^p(E)\subset L^q(E)\) 对任意 \(0<p<q<\infty\) 成立。
+
+\textbf{证明}　设 \(s=\frac{q_0}{p_0}>1\)。给定 \(u\in L^t\)，由 \(|u|^{\frac{t}{p_0}}\in L^{p_0}\subset L^{q_0}\) 知 \(u\in L^{ts}\)。迭代得 \(u\in L^{ps^k}\) 对每个 \(k\) 成立，初始取 \(u\in L^p\)。选 \(k\) 使 \(ps^k\ge q\)。在 \(|u|\le1\) 处以 \(|u|^p\) 控制 \(|u|^q\)，在 \(|u|>1\) 处以 \(|u|^{ps^k}\) 控制，即得可积性。此论证只用幂次，故小于 1 的指数也有效。
+
+\Needspace{6\baselineskip}\subsection{问题 4.1.16　概率化后的幂平均}\label{ux95eeux9898-4.1.16-ux6982ux7387ux5316ux540eux7684ux5e42ux5e73ux5747}
+
+设 \(0<m(E)<\infty\)，\(N_p(f)=(\frac1{m(E)}\int_E |f|^p)^{\frac{1}{p}}\)。证明它随 \(p\ge1\) 单调不减。
+
+\textbf{证明}　把测度除以 \(m(E)\) 得概率测度 \(\nu\)。若 \(p_1<p_2\)，对 \(|f|^{p_1}\cdot1\) 用指数 \(\frac{p_2}{p_1}\) 和它的共轭指数作 Hölder 估计，得 \(\int|f|^{p_1}\,d\nu\le(\int|f|^{p_2}\,d\nu)^{\frac{p_1}{p_2}}\)。取 \(p_1\) 次方根即得，概率化恰好消去常函数 1 的范数。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.8 章末复习题一至十一]{6.5.8 章末复习题一至十一}\label{ux7ae0ux672bux590dux4e60ux9898ux4e00ux81f3ux5341ux4e00}
+
+\textbf{按题号跳转}　\hyperref[review-1]{1} · \hyperref[review-2]{2} · \hyperref[review-3]{3} · \hyperref[review-4]{4} · \hyperref[review-5]{5} · \hyperref[review-6]{6} · \hyperref[review-7]{7} · \hyperref[review-8]{8} · \hyperref[review-9]{9} · \hyperref[review-10]{10} · \hyperref[review-11]{11}
+
+\Needspace{6\baselineskip}\subsection{问题 复习 1　导数的平方积分与等度连续}\label{review-1}
+
+设各 \(f_n\) 在 \((0,\infty)\) 处处可导，\(\int_0^\infty|f_n'|^2\le M\)，且 \(|f_n(x)|\le\frac{1}{x}\)。证明全族一致有界并等度连续。
+
+\textbf{证明}　对任意 \(0<x<y\)，导数在 \([x,y]\) 上可积。由 §5.4 定理 5.4.8（处处有限可微且导数可积的 Newton--Leibniz 公式），再用 Cauchy--Schwarz， \begin{equation*}
+ |f_n(y)-f_n(x)|\le\int_x^y|f_n'|\le\sqrt M\,|y-x|^{\frac{1}{2}}.
+\end{equation*} 当 \(M>0\) 时取 \(\delta=\frac{\varepsilon^2}{M}\)，\(M=0\) 时各函数为常数，都给出等度连续性。对 \(x\ge1\) 原界至多为 1，对 \(0<x<1\) 则与 \(f_n(1)\) 比较，得 \(|f_n(x)|\le1+\sqrt M\)。这里使用了处处可导条件以合法套用积分公式。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 2　有限测度下降低指数}\label{review-2}
+
+在有限测度的 \(E\) 上，若 \(1\le q<p\) 且 \(f_k\to f\) 于 \(L^p\)，证明也在 \(L^q\) 收敛。
+
+\textbf{证明}　对 \(|f_k-f|^q\cdot1\) 用 Hölder，或当 \(p=\infty\) 时用本性上界，均得 \(\|f_k-f\|_q\le m(E)^{\frac{1}{q}-\frac{1}{p}}\|f_k-f\|_p\to0\)。\(m(E)=0\) 时结论直接成立。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 3　不定积分的极限}\label{review-3}
+
+在 \([a,b]\) 上 \(f_k\to f\) 于 \(L^p\)，\(1\le p<\infty\)。证明以 \(t\) 为上限的不定积分收敛。
+
+\textbf{证明}　取 \(q\) 共轭于 \(p\)。把积分写成与 \(\mathbf1_{[a,t]}\) 的配对，便有 \begin{equation*}
+ \sup_{a\le t\le b}\left|\int_a^t(f_k-f)\,dx\right|
+ \le (b-a)^{\frac{1}{q}}\|f_k-f\|_p\longrightarrow0 .
+\end{equation*} 这里默认 \(a<b\)，退化区间积分恒为零。\(p=1\) 时常数为 1。于是还得到对上限的一致收敛。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 4　指数降低与小测集}\label{review-4}
+
+设 \(f_k\to f\) 于 \([a,b]\) 上逐点成立，\(\int |f_k|^r\le M\)，\(0<r<\infty\)。证明 \(0<p<r\) 时 \(\int|f_k-f|^p\to0\)。
+
+\textbf{证明}　Fatou 给出 \(\int |f|^r\le M\)。令 \(h_k=f_k-f\)，由 \(|u-v|^r\le\max(1,2^{r-1})(|u|^r+|v|^r)\)，有 \(\sup_k\int|h_k|^r\le C\)。固定 \(\eta>0\)，令 \(A_k=\{|h_k|>\eta\}\)。有限测度和逐点收敛使 \(m(A_k)\to0\)。分割积分并用指数 \(\frac{r}{p}>1\) 的 Hölder，得 \begin{equation*}
+ \int|h_k|^p\le (b-a)\eta^p+C^{\frac{p}{r}}m(A_k)^{1-\frac{p}{r}}.
+\end{equation*} 先令 \(k\to\infty\)，再令 \(\eta\downarrow0\)。这里没有对 \(p<1\) 的量调用范数三角不等式。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 5　几乎处处收敛加范数收敛}\label{review-5}
+
+设 \(1\le p<\infty\)，\(f,f_k\in L^p(E)\)，\(f_k\to f\) 几乎处处，且 \(\|f_k\|_p\to\|f\|_p\)。证明 \(f_k\to f\) 于 \(L^p\)。
+
+\textbf{证明}　要控制差的积分，可把它从一个积分已知收敛的上界中减去。置 \(C=2^{p-1}\)，\(H_k=C(|f_k|^p+|f|^p)-|f_k-f|^p\ge0\)。逐点有 \(H_k\to2C|f|^p\)。Fatou 给出 \begin{equation*}
+ 2C\|f\|_p^p\le\liminf_k\int H_k
+ =2C\|f\|_p^p-\limsup_k\|f_k-f\|_p^p .
+\end{equation*} 所以非负误差趋于零。此处不需寻找共同的可积控制函数，也无需 \(m(E)<\infty\)。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 6　有界且逐点收敛的序列}\label{review-6}
+
+设 \(1<p<\infty\)，\(\sup_k\|f_k\|_p\le M\)，\(f_k\to f\) 几乎处处。证明 \(f_k\) 弱收敛到 \(f\)，即 \(T(f_k)\to T(f)\) 对所有连续线性泛函成立。
+
+\textbf{证明}　Fatou 给出 \(\|f\|_p\le M\)。设 \(h_k=f_k-f\)，则 \(\|h_k\|_p\le2M\)。在有限测度集 \(A\) 上，令 \(B_k=A\cap\{|h_k|>\eta\}\)，有 \(m(B_k)\to0\)。于是 \begin{equation*}
+ \int_A|h_k|\le\eta m(A)+2M\,m(B_k)^{\frac{1}{q}}.
+\end{equation*} 依次取极限得左边趋零。因此有界且支集测度有限的 \(v\) 满足 \(\int h_k\overline v\to0\)。给定任意 \(g\in L^q\)，用这样的 \(v\) 在 \(L^q\) 中逼近 \(g\)。其余误差由 \(2M\|g-v\|_q\) 一致控制。由定理 6.5.5 这已测试全部泛函。若 \(p=1\)，例 \(f_n=n\mathbf1_{(0,\frac{1}{n})}\) 几乎处处趋零，积分却恒为 1。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 7　乘法算子的本性界}\label{review-7}
+
+若每个 \(h\in L^2(E)\) 都满足 \(\|gh\|_2\le M\|h\|_2\)，证明 \(|g|\le M\) 几乎处处。
+
+\textbf{证明}　若 \(\{|g|>M+\varepsilon\}\) 有正测度，从中取有限正测集 \(A\)。代 \(h=\mathbf1_A\)，得 \((M+\varepsilon)\sqrt{m(A)}\le\|gh\|_2\le M\sqrt{m(A)}\)，矛盾。令 \(\varepsilon\) 沿正有理数趋零即得结论。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 8　紧支集试验函数}\label{review-8}
+
+若 \(f\in L^p(\mathbb R^d)\)，\(1<p<\infty\)，且对每个 \(\varphi\in C_c(\mathbb R^d)\) 都有 \(\int f\varphi=0\)，证明 \(f=0\) 几乎处处。
+
+\textbf{证明}　\(\varphi\) 的共轭仍在 \(C_c\)。由 §6.3，\(C_c\) 在 \(L^q\) 中稠密，\(q\) 为 \(p\) 的共轭指数。用 Hölder 取极限知 \(\int f\overline g=0\) 对一切 \(g\in L^q\) 成立。取 \(g=\omega(f)|f|^{p-1}\)，得到 \(\int|f|^p=0\)。若将指数放宽到 \(p=\infty\)，此时 \(q=1\)，同样先用稠密性，再测有限正测超水平集即可。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 9　Riemann 平方可积函数类不完备}\label{review-9}
+
+\textbf{证明}　在 \([0,1]\) 上令 \(h(x)=x^{-\frac{1}{4}}\)（\(x>0\)），其 \(L^2\) 范数有限，但它本性无界。令 \(h_n(x)=\min(n,h(x))\) 且 \(h_n(0)=n\)，则各 \(h_n\) 连续，因而正常 Riemann 平方可积。由 \(|h_n-h|^2\le x^{-\frac{1}{2}}\) 和控制收敛，\(h_n\to h\) 于 Lebesgue \(L^2\)，所以它们也是原空间的 Cauchy 列。若原空间完备，其极限必须几乎处处等于 \(h\)。闭区间上正常 Riemann 可积的函数有界，而 \(h\) 没有有界代表，矛盾。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 10　幂平均在零指数的极限}\label{review-10}
+
+设 \(m(E)=1\)，\(f\in L^r(E)\) 对某个 \(r>0\) 成立。证明 \(\lim_{p\downarrow0}\|f\|_p=\exp(\int_E\log|f|)\)，约定 \(\exp(-\infty)=0\)。
+
+\textbf{证明}　\(\log^+|f|\le \frac{|f|^r}{r}\)，故右边扩充积分有意义。若 \(m(f=0)>0\)，由 \(|f|^p\le1+|f|^r\) 得 \(\int|f|^p\to m(f\ne0)<1\)，取 \(\frac{1}{p}\) 次幂即趋零，等于右边。否则令 \(Y=\log|f|\)，几乎处处有限，\(v_p=\int e^{pY}\to1\)。在 \(Y\ge0\) 处，由指数函数的凸性， \begin{equation*}
+ 0\le\frac{e^{pY}-1}{p}\le\frac{e^{rY}-1}{r}\quad(0<p\le r).
+\end{equation*} 在 \(Y<0\) 处，\(\frac{1-e^{pY}}p=\int_0^{-Y}e^{-pt}\,dt\) 随 \(p\downarrow0\) 单调增至 \(-Y\)。两部分分别应用控制收敛和单调收敛，得 \(\frac{v_p-1}p\to\int Y\)，允许极限为 \(-\infty\)。因 \(\frac{\log v}{v-1}\to1\)（在 1 处连续补值），\(\log\|f\|_p=\frac{\log v_p}{p}\) 有同一极限。取指数即得。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 11　范数能否由积分达到}\label{review-11}
+
+设 \(m(E)>0\)。依次考察 \(p<\infty\) 时范数的取等函数、\(p=\infty\) 时的上确界，以及光滑函数能否仍无取等函数。
+
+\textbf{解}　(i) 若 \(1<p<\infty\) 且 \(f\ne0\)，取 \(g=\frac{\omega(f)|f|^{p-1}}{\|f\|_p^{p-1}}\)，则 \(\|g\|_q=1\)、\(\int f\overline g=\|f\|_p\)。若 \(p=1\) 且 \(f\ne0\)，取 \(g=\omega(f)\)。若 \(f=0\)，任取单位 \(g\) 即可，例如有限正测集的规范化指标。原题用实函数，复数域若坚持写成 \(\int f h\)，取 \(h=\overline g\)。
+
+\begin{enumerate}
+\def\labelenumi{(\roman{enumi})}
+\setcounter{enumi}{1}
+\item
+  当 \(f\in L^\infty\) 时，Hölder 给出 \(|\int f\overline g|\le\|f\|_\infty\) 对一切单位 \(g\in L^1\) 成立。在接近本性最大模的水平集上取有限正测子集 \(A\)，令 \(g=\frac{\omega(f)\mathbf1_A}{m(A)}\)。与命题 6.5.1 同理，积分可任意接近 \(\|f\|_\infty\)。\(f=0\) 时等式也成立。
+\item
+  取 \(E=(0,1)\)、\(f(x)=x\)。它光滑且 \(\|f\|_\infty=1\)，但对任意 \(\|g\|_1=1\)，\(|\int x\overline g|\le\int x|g|<1\)，因为 \((1-x)|g|\) 的积分严格为正。于是带绝对值和不带绝对值两种取等要求都不可实现。
+\end{enumerate}
+
+\Needspace{8\baselineskip}\section[\S{}6.5.9 章末复习题十二至二十二]{6.5.9 章末复习题十二至二十二}\label{ux7ae0ux672bux590dux4e60ux9898ux5341ux4e8cux81f3ux4e8cux5341ux4e8c}
+
+\textbf{按题号跳转}　\hyperref[review-12]{12} · \hyperref[review-13]{13} · \hyperref[review-14]{14} · \hyperref[review-15]{15} · \hyperref[review-16]{16} · \hyperref[review-17]{17} · \hyperref[review-18]{18} · \hyperref[review-19]{19} · \hyperref[review-20]{20} · \hyperref[review-21]{21} · \hyperref[review-22]{22}
+
+\Needspace{6\baselineskip}\subsection{问题 复习 12　对所有配对都可积}\label{review-12}
+
+若可测 \(f\) 对每个 \(h\in L^p(E)\) 都有 \(fh\in L^1\)，\(1\le p\le\infty\)，证明 \(f\in L^q\)。
+
+\textbf{证明}　\(p=\infty\) 时直接取 \(h=1\)。设 \(p<\infty\)。测试有限测度集的指标函数，可知 \(f\) 在每个这样的集合上绝对可积，故几乎处处有限。题设只说每个积分有限，须先得到统一界。若 \(\sup_{\|h\|_p\le1}\int |fh|=\infty\)，可取非负 \(h_n\) 满足 \(\|h_n\|_p\le1\)、\(\int |f|h_n>4^n\)。由 Minkowski 和单调收敛，\(H=\sum 2^{-n}h_n\in L^p\)，但 \(\int |f|H\ge2^{-n}4^n\) 对每个 \(n\) 成立，矛盾。故 \(h\mapsto\int h\overline f\) 是有界线性泛函。
+
+由定理 6.5.5 或 6.5.6，它有表示密度 \(g\in L^q\)。为确认 \(f=g\)，取有限测度集 \(A\)，测试 \(h=\omega(f-g)\mathbf1_A\)，得 \(\int_A|f-g|=0\)，所涉积分均由题设和 Hölder 保证存在。用有限测度集穷竭 \(E\) 即得 \(f=g\) 几乎处处。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 13　分布函数的两个端点}\label{review-13}
+
+设 \(f\in L^p(\mathbb R^d)\)，\(1\le p<\infty\)，\(d_f(\lambda)=m(|f|>\lambda)\)。证明 \(\lambda^p d_f(\lambda)\) 当 \(\lambda\downarrow0\) 和 \(\lambda\to\infty\) 时均趋于零。
+
+\textbf{证明}　把乘积写成 \(\int \lambda^p\mathbf1_{\{|f|>\lambda\}}\)。被积函数由 \(|f|^p\) 控制。\(\lambda\downarrow0\) 时系数趋零，\(\lambda\to\infty\) 时对 \(|f|\) 有限的每一点，指标最终为零。两次用控制收敛即得。单独的 Chebyshev 界只能给出有界性。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 14　正交系在收敛点的极限}\label{review-14}
+
+设 \((\varphi_k)\) 是 \(L^2(\mathbb R^d)\) 的规范正交系，在收敛点集 \(A\) 上令 \(f=\lim\varphi_k\)，其余处令 \(f=0\)。证明 \(f=0\) 几乎处处。
+
+\textbf{证明}　\(A\) 由逐点 Cauchy 条件写为可数集运算，故可测。令 \(h_k=\mathbf1_A\varphi_k\)。它几乎处处趋于 \(f\) 且 \(\|h_k\|_2\le1\)，复习 6 给出 \(h_k\rightharpoonup f\)。另一方面，对任意 \(g\in L^2\)， \begin{equation*}
+ \langle h_k,g\rangle=\langle\varphi_k,\mathbf1_Ag\rangle\longrightarrow0,
+\end{equation*} 因为 Bessel 不等式使这些系数平方可和。于是 \(\langle f,g\rangle=0\) 对所有 \(g\) 成立，取 \(g=f\) 即得。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 15　绝对可和的函数级数}\label{review-15}
+
+设 \(1\le p<\infty\) 且 \(\sum_k\|f_k\|_p<\infty\)。证明函数级数几乎处处绝对收敛，求和函数的范数上界，并证明部分和在 \(L^p\) 中收敛。
+
+\textbf{证明}　\(H_N=\sum_{k\le N}|f_k|\) 单调增加，且 \(\|H_N\|_p\le\sum_k\|f_k\|_p\)。单调收敛给出 \(H=\sum|f_k|\in L^p\) 及同一界，故 \(H\) 几乎处处有限。记逐点和为 \(f\)，则 \(|f|\le H\)。对尾项重复此论证得 \begin{equation*}
+ \left\|f-\sum_{k\le N}f_k\right\|_p\le\sum_{k>N}\|f_k\|_p\to0 .
+\end{equation*}
+
+\Needspace{6\baselineskip}\subsection{问题 复习 16　两个端点控制中间指数}\label{review-16}
+
+若 \(f_k\to f\) 于 \(L^1\)，且 \(M=\sup_k\|f_k\|_\infty<\infty\)，证明 \(f\in L^\infty\cap L^p\) 且 \(f_k\to f\) 于 \(L^p\)，\(1<p<\infty\)。
+
+\textbf{证明}　从 \(L^1\) 收敛抽出几乎处处收敛子列，故 \(|f|\le M\) 几乎处处。于是 \(\int|f|^p\le M^{p-1}\|f\|_1\)。再对全列用 \(\|f_k-f\|_p^p\le(2M)^{p-1}\|f_k-f\|_1\to0\)。子列只用于确定极限的本性界。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 17　绝对连续代表和导数}\label{review-17}
+
+设 \(f_n\) 在 \([0,1]\) 绝对连续，\(f_n\to f\)、\(f_n'\to g\) 都在 \(L^2\) 中成立。证明 \(f\) 有绝对连续代表；若给定代表 \(f\) 几乎处处可导，则 \(f'=g\) 几乎处处。
+
+\textbf{证明}　令 \(G_n(x)=\int_0^x f_n'\)，\(G(x)=\int_0^x g\)。由复习 3，\(G_n\to G\) 一致。Newton--Leibniz 给 \(f_n-G_n=c_n\) 为常数。因 \(f_n-G_n\to f-G\) 于 \(L^2\) 且 \(\|c_n-c_m\|_2=|c_n-c_m|\)，数列 \(c_n\) 收敛于某个 \(c\)。故 \(f=c+G\) 几乎处处，右边绝对连续且导数为 \(g\) 几乎处处。若给定代表也几乎处处可导，在它与 \(c+G\) 相等的集合的密度点，同时两者都可导时，沿集合中的点取差商，二者导数相同。这些点构成满测集。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 18　乘积空间的正交基}\label{review-18}
+
+设 \((\phi_i)\)、\((\psi_j)\) 分别是 \(L^2(A),L^2(B)\) 的完全规范正交系，证明 \((\phi_i(x)\psi_j(y))_{i,j}\) 是 \(L^2(A\times B)\) 的完全规范正交系。
+
+\textbf{证明}　对两基函数的内积用 Fubini，结果为 \(\delta_{ik}\delta_{j\ell}\)。为证完全，设 \(F\) 与所有乘积正交。对每个 \(i\) 定义 \(h_i(y)=\int_A F(x,y)\overline{\phi_i(x)}\,dx\)。由 Fubini，截面 \(F(\cdot,y)\) 几乎处处属于 \(L^2(A)\)，且 \(|h_i(y)|^2\le\int_A|F(x,y)|^2\,dx\)，所以 \(h_i\in L^2(B)\)。又 \(\langle h_i,\psi_j\rangle=0\) 对所有 \(j\) 成立，故 \(h_i=0\) 几乎处处。指标 \(i\) 可数，去掉共同零集后，各截面对所有 \(\phi_i\) 的系数为零，故截面为零。再积分得 \(\|F\|_2=0\)。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 19　正测集上的总能量}\label{review-19}
+
+若 \((\varphi_n)\) 是 \(L^2[a,b]\) 的完全规范正交系，\(A\) 为正测子集，证明 \(\sum_n\int_A|\varphi_n|^2\ge1\)。
+
+\textbf{证明}　取单位向量 \(u=\frac{\mathbf1_A}{\sqrt{m(A)}}\)。Parseval 给 \(\sum_n|\langle u,\varphi_n\rangle|^2=1\)，而对每一项在 \(A\) 上用 Cauchy--Schwarz 有 \(|\langle u,\varphi_n\rangle|^2\le\int_A|\varphi_n|^2\)。逐项求和即得。复习 29 将一个单位指标换成任意多个正交单位指标。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 20　完全系的小扰动}\label{review-20}
+
+设 \((\varphi_n)\) 是完全规范正交系，\((\psi_n)\) 是正交系，\(\theta=\sum_n\|\varphi_n-\psi_n\|_2^2<1\)。证明 \((\psi_n)\) 完全。
+
+\textbf{证明}　若 \(h\) 正交于所有 \(\psi_n\)，用 Parseval 与 Cauchy--Schwarz 得 \begin{equation*}
+ \|h\|_2^2=\sum_n|\langle h,\varphi_n-\psi_n\rangle|^2
+ \le\theta\|h\|_2^2 .
+\end{equation*} 因 \(\theta<1\)，必有 \(h=0\)。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 21　半区间上的正弦系}\label{review-21}
+
+证明 \((\sin kx)_{k\ge1}\) 在 \(L^2(0,\pi)\) 中是正交完全系。
+
+\textbf{证明}　积化和差给 \(\int_0^\pi\sin jx\sin kx\,dx=\frac\pi2\delta_{jk}\)。若 \(h\) 与所有正弦正交，将它奇延拓到 \((-\pi,\pi)\)。所得函数与常数及每个余弦由奇性正交，与每个正弦的配对是原来配对的两倍，也为零。§6.4 的三角系完全性使奇延拓为零，故 \(h=0\)。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 22　几乎处处收敛迫使系数趋零}\label{review-22}
+
+设 \((\varphi_k)\) 为 \(L^2[a,b]\) 的完全规范正交系，\(|\varphi_k|\le M\)。若 \(\sum a_k\varphi_k\) 几乎处处收敛，证明 \(a_k\to0\)。
+
+\textbf{证明}　级数收敛使其通项几乎处处趋零。若有子列 \(|a_{k_j}|\ge\varepsilon>0\)，则 \(\varphi_{k_j}\to0\) 几乎处处。由 \(|\varphi_{k_j}|^2\le M^2\) 且区间有限，控制收敛给 \(\int|\varphi_{k_j}|^2\to0\)，与规范性矛盾。此题实际只用到统一的可积控制和每项范数为 1。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.10 章末复习题二十三至三十三]{6.5.10 章末复习题二十三至三十三}\label{ux7ae0ux672bux590dux4e60ux9898ux4e8cux5341ux4e09ux81f3ux4e09ux5341ux4e09}
+
+\textbf{按题号跳转}　\hyperref[review-23]{23} · \hyperref[review-24]{24} · \hyperref[review-25]{25} · \hyperref[review-26]{26} · \hyperref[review-27]{27} · \hyperref[review-28]{28} · \hyperref[review-29]{29} · \hyperref[review-30]{30} · \hyperref[review-31]{31} · \hyperref[review-32]{32} · \hyperref[review-33]{33}
+
+\Needspace{6\baselineskip}\subsection{问题 复习 23　广义 Fourier 级数逐项积分}\label{review-23}
+
+给定 \(f\in L^2[a,b]\) 及该空间的完全规范正交系 \((\varphi_k)\)，令 \(c_k=\langle f,\varphi_k\rangle\)。对可测 \(A\subset[a,b]\)，证明 \(\int_A f=\sum_k c_k\int_A\varphi_k\)。
+
+\textbf{证明}　由教材定理 4.2.7 的范数展开（§6.4 定理 6.4.7），\(s_N=\sum_{k\le N}c_k\varphi_k\to f\) 于 \(L^2\)。\(\mathbf1_A\in L^2\)，故由内积连续性，\(|\int_A(s_N-f)|\le\sqrt{m(A)}\|s_N-f\|_2\to0\)。对有限和积分再取极限即可。数项 Cauchy--Schwarz 与 Bessel 还给出 \(\sum |c_k||\int_A\varphi_k|\le\|f\|_2\sqrt{m(A)}\)。整个论证都允许部分和没有逐点极限。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 24　有奇异矩约束的光滑函数仍然稠密}\label{review-24}
+
+在 \(L^2[0,1]\) 中证明 \(X=\{u\in C^\infty[0,1]:u(0)=0,\ \int_0^1 \frac{u(x)}{x}\,dx=0\}\) 稠密。
+
+\textbf{证明}　任取 \(\phi\in C_c^\infty(0,1)\)，记 \(c=\int_0^1\frac{\phi(x)}{x}\,dx\)。要修正这个矩，需要一个矩固定、范数却可以任意小的函数。选非负、非零的 \(\psi\in C_c^\infty(1,2)\)，归一化到 \(\int\frac{\psi(t)}{t}\,dt=1\)。对 \(0<\varepsilon<\frac{1}{2}\) 令 \(\psi_\varepsilon(x)=\psi(\frac{x}{\varepsilon})\)。换元给出 \begin{equation*}
+ \int_0^1\frac{\psi_\varepsilon(x)}x\,dx=1,\qquad
+ \|\psi_\varepsilon\|_2=\sqrt{\varepsilon}\|\psi\|_2.
+\end{equation*} 于是 \(\phi-c\psi_\varepsilon\in X\) 且依 \(L^2\) 范数趋于 \(\phi\)。再用 \(C_c^\infty(0,1)\) 的稠密性即得。权函数 \(\frac{1}{x}\) 在原点不属于 \(L^2\)，这解释了为何这个约束不会形成一个闭超平面。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 25　积分核的双向界}\label{review-25}
+
+设 \(K\) 在 \(\mathbb R^d\times\mathbb R^d\) 上可测，行、列绝对积分均几乎处处不超过 \(M\)。给定 \(f\in L^p(\mathbb R^d)\)，令 \(Tf(x)=\int K(x,y)f(y)\,dy\)。对 \(1<p<\infty\) 证明 \(\|Tf\|_p\le M\|f\|_p\)。
+
+\textbf{证明}　先在固定的 \(x\) 对测度 \(|K(x,y)|\,dy\) 用 Hölder，再对 \(x\) 积分。由行界和列界分别得到 \begin{equation*}
+ \begin{aligned}
+ |Tf(x)|^p&\le M^{p-1}\int |K(x,y)|\,|f(y)|^p\,dy,\\
+ \int|Tf|^p&\le M^{p-1}\int |f(y)|^p\!\left(\int|K(x,y)|\,dx\right)dy
+ \le M^p\|f\|_p^p .
+ \end{aligned}
+\end{equation*} 中间交换非负积分用 Tonelli。右端有限还说明原积分几乎处处绝对收敛，取根即得。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 26　弱收敛未必是范数收敛}\label{review-26}
+
+考察 \(L^2[-\pi,\pi]\) 的实三角规范正交系按常数、余弦、正弦依次排列所得序列 \((e_k)\)。
+
+\textbf{解}　给定 \(g\in L^2\)，Bessel 不等式给出 \(\sum|\langle e_k,g\rangle|^2\le\|g\|_2^2\)，故单项趋零。由 Riesz 表示，这是 \(e_k\rightharpoonup0\)。但所有 \(\|e_k\|_2=1\)，故它们不在范数下收敛到零。任意范数极限又必须是弱极限，所以此列没有范数极限。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 27　弱收敛加范数收敛}\label{review-27}
+
+若 \(f_n\rightharpoonup f\) 在 \(L^2[a,b]\) 中成立且 \(\|f_n\|_2\to\|f\|_2\)，证明平均收敛，并讨论原书要求的 \(p>1\) 推广。
+
+\textbf{证明}　在 Hilbert 空间有 \begin{equation*}
+ \|f_n-f\|_2^2=\|f_n\|_2^2+\|f\|_2^2-2\operatorname{Re}\langle f_n,f\rangle\longrightarrow0.
+\end{equation*} 对 \(1<p<\infty\)，若 \(f=0\) 直接由范数条件得证。否则令 \(u=\frac{f}{\|f\|_p}\)，略去有限项后令 \(u_n=\frac{f_n}{\|f_n\|_p}\)，则 \(u_n\rightharpoonup u\)。复习 11 给出某个范数为 1 的泛函 \(T\) 使 \(T(u)=1\)。中点范数至多为 1，又至少为 \(\operatorname{Re}T(\frac{u_n+u}{2})\to1\)。由引理 6.5.3 得 \(u_n\to u\) 于范数，乘回原范数即得。
+
+\textbf{端点检验}　在 \(L^1(0,1)\) 上，\(f_n(x)=1+\sin(2\pi nx)\) 非负且范数恒为 1。对任何 \(g\in L^\infty(0,1)\subset L^2(0,1)\)，正弦的 Fourier 系数由 Bessel 趋零，故 \(f_n\rightharpoonup1\)。但 \(\|f_n-1\|_1=\frac{2}{\pi}\)。在 \(L^\infty(0,1)\) 上，取两两不交的正测集 \(A_n\)，令 \(h_n=1-\mathbf1_{A_n}\)。对任何 \(F\in(L^\infty)^*\)，给有限个指标函数各乘一个单位相位再相加，其本性上界至多为 1，故 \(\sum_{n\le N}|F(\mathbf1_{A_n})|\le\|F\|\)。于是 \(h_n\rightharpoonup1\)，但 \(\|h_n\|_\infty=\|1\|_\infty=\|h_n-1\|_\infty=1\)。这检验的是真正的弱收敛，所有连续泛函都包括在内。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 28　有限函数系不能张成整个空间}\label{review-28}
+
+\textbf{证明}　教材的 \(E\) 取 Lebesgue 正测集。给定 \(N\) 个函数，从 \(E\) 中取有限正测子集并分成 \(N+1\) 个两两不交的正测块。这可由 Lebesgue 测度无原子性得到，也可用与半空间相交的测度连续变化来逐次平分。各块的规范指标两两正交，在它们的线性包中要求与已给 \(N\) 个函数正交，所得至多 \(N\) 个齐次线性方程有非零解。故原系不完全。零空间或只有有限个原子的空间可有有限完全系。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 29　完全正交系的逐点平方和}\label{review-29}
+
+令 \((w_k)\) 为 \(L^2[a,b]\) 的完全规范正交系。证明 \(\sum_k|w_k(x)|^2=\infty\) 几乎处处；对每个正测子集 \(e\subset[a,b]\)，\(\sum_k\int_e|w_k|^2=\infty\)。
+
+\textbf{证明}　先在 \(e\) 上积累任意多份单位能量。对任意 \(N\)，将 \(e\) 分成 \(N\) 个正测块，令 \(u_j\) 为相应规范指标。分别对 \(u_j\) 用 Parseval，再对 \(\mathbf1_e w_k\) 用有限 Bessel，得到 \begin{equation*}
+ N=\sum_k\sum_{j=1}^N|\langle u_j,w_k\rangle|^2
+ \le\sum_k\|\mathbf1_e w_k\|_2^2 .
+\end{equation*} 因 \(N\) 任意，积分和发散。若逐点和 \(W=\sum|w_k|^2\) 在正测集上有限，则某个水平集 \(\{W\le m\}\) 有正测度。对该集用单调收敛，积分和却不超过 \(m(b-a)\)，矛盾。这样也补足了从积分结论回到逐点结论所需的局部论证。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 30　截断奇异积分的精确范数}\label{review-30}
+
+设 \(f\) 是 \(2\pi\) 周期的 \(L^2[-\pi,\pi]\) 函数，\(g_n(x)=\int_{\frac{1}{n}}^{\pi}\frac{f(x+t)-f(x-t)}{t}\,dt\)。证明 \(g_n\) 平均收敛，且极限算子的最佳常数为 \(C=\int_{-\pi}^{\pi}\frac{\sin t}{t}\,dt\)。
+
+\textbf{证明}　先对单频 \(e^{ikx}\) 计算。平移分别给因子 \(e^{ikt}\) 与 \(e^{-ikt}\)，故输出的乘子为 \(m_{k,n}=2i\int_{\frac{1}{n}}^\pi\frac{\sin(kt)}t\,dt\)。对一般 \(f\)，固定 \(n\) 时核可积，Cauchy--Schwarz 或卷积估计使 \(g_n\in L^2\)。对每个 Fourier 系数可用 Fubini，因为平移保持 \(L^1\) 范数且 \(\int_{\frac{1}{n}}^\pi\frac{dt}t<\infty\)，所以同一乘子公式成立。
+
+令 \(S(v)=\int_0^v\frac{\sin t}t\,dt\)。各半周期上 \(\frac{|\sin t|}{t}\) 的积分递减，这来自平移 \(\pi\) 后分母增大。由相邻正负半波配对及每个半波内的单调性，\(0\le S(v)\le S(\pi)\) 对所有 \(v\ge0\) 成立。因此 \(m_{0,n}=0\)，对 \(k\ne0\) 有 \begin{equation*}
+ \begin{aligned}
+ m_{k,n}&=2i\,\operatorname{sgn}(k)\bigl(S(|k|\pi)-S(\frac{|k|}{n})\bigr),\\
+ m_{k,n}&\longrightarrow m_k=2i\,\operatorname{sgn}(k)S(|k|\pi),
+ \qquad |m_{k,n}|\le2S(\pi)=C .
+ \end{aligned}
+\end{equation*} 令 \(m_0=0\)。若 \(c_k\) 是 \(f\) 对规范复指数系的系数，则 \((m_kc_k)\) 平方可和，由 §6.4 的系数实现定理给出 \(g\)。Parseval 及数项控制收敛给 \begin{equation*}
+ \|g_n-g\|_2^2=\sum_{k\in\mathbb Z}|m_{k,n}-m_k|^2|c_k|^2\to0,\qquad
+ \|g\|_2\le C\|f\|_2 .
+\end{equation*} 最后 \(|m_1|=C\)，故单频达到上界。实情形取 \(f(x)=\cos x\)，极限为 \(-C\sin x\)，也精确取等。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 31　局部均值的平方逼近}\label{review-31}
+
+将 \(f\in L^2[a,b]\) 在区间外补零，设 \(f_h(x)=\frac1{2h}\int_{x-h}^{x+h} f(t)\,dt\)。证明其范数不增，且 \(f_h\to f\) 于 \(L^2[a,b]\)。
+
+\textbf{证明}　先在整条实线上估计。对区间平均用 Cauchy--Schwarz 再用 Tonelli，得 \(\|f_h\|_{L^2(\mathbb R)}^2\le\frac1{2h}\int_{-h}^h\|f(\cdot+t)\|_2^2\,dt=\|f\|_2^2\)。对 \(f(\cdot+t)-f\) 作同样运算，得 \(\|f_h-f\|_2^2\le\sup_{|t|\le h}\|f(\cdot+t)-f\|_2^2\)。§6.3 的平移连续性使上界趋零，限制回 \([a,b]\) 后两结论均成立。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 32　指数衰减与矩的唯一性}\label{review-32}
+
+设 \(f\) 在 \((a,b)\) 上几乎处处非零，\(|f(x)|\le c e^{-\delta|x|}\)（\(\delta>0\)），端点可无穷。若 \(g\in L^2(a,b)\) 对每个 \(n\ge0\) 均满足 \(\int_a^b x^nfg=0\)，证明 \(g=0\) 几乎处处。
+
+\textbf{证明}　令 \(h=fg\) 并在区间外补零。对 \(0\le s<\delta\)，Cauchy--Schwarz 给出 \begin{equation*}
+ \int_{\mathbb R}|h(x)|e^{s|x|}\,dx
+ \le c\|g\|_2\left(\int_{\mathbb R}e^{-2(\delta-s)|x|}\,dx\right)^{\frac{1}{2}}<\infty .
+\end{equation*} 因此 \(H(z)=\int h(x)e^{zx}\,dx\) 在带域 \(|\operatorname{Re}z|<\delta\) 解析。具体地，在每个闭子带上再取一个稍大的 \(s<\delta\)，可用上述指数控制幂级数或任意阶导数中的 \(|x|^n\) 因子并在积分号下求导。所有 \(H^{(n)}(0)\) 都是已知为零的矩，故 Taylor 展开与解析函数恒等定理给出整个带域上 \(H=0\)。特别地，\(\widehat h(\xi)=H(-i\xi)=0\) 对每个实数 \(\xi\) 成立。
+
+为看出这为何迫使 \(h=0\)，用高斯核 \(G_t(x)=(4\pi t)^{-\frac{1}{2}}e^{-\frac{x^2}{4t}}\)。由高斯积分，\(G_t(x)=\frac1{2\pi}\int e^{-t\xi^2}e^{ix\xi}\,d\xi\)。乘以 \(h(y)\) 再积分，Fubini 可用，因为 \(\|h\|_1\int e^{-t\xi^2}\,d\xi<\infty\)。故 \(h*G_t=0\)。另一方面， \begin{equation*}
+ \|h*G_t-h\|_1\le\int G_t(y)\|h(\cdot-y)-h\|_1\,dy\to0 .
+\end{equation*} 在 \(|y|<\eta\) 内用平移连续性，其余部分用 \(2\|h\|_1\) 和高斯核在外部的质量趋零即可。于是 \(h=0\) 几乎处处，再用 \(f\ne0\) 几乎处处得 \(g=0\)。指数衰减在这里把离散的矩条件变成了一个解析函数的全部导数条件。
+
+\Needspace{6\baselineskip}\subsection{问题 复习 33　卷积极限的收敛方式}\label{review-33}
+
+原题给出 \(g\in L^1(\mathbb R)\) 和 \(\|f_k-f\|_2\to0\)，以积分式写出卷积极限，未注明收敛方式。判断这些条件实际能保证何种收敛。
+
+\textbf{解}　由练习 4.1.14，\(\|(f_k-f)*g\|_2\le\|f_k-f\|_2\|g\|_1\to0\)。因此存在几乎处处收敛的子列。下面的例子说明，即使删掉零集，也未必能让整列收敛到目标函数。
+
+取 \(g(y)=y^{-\frac{3}{4}}\mathbf1_{(0,1)}(y)\in L^1\)，目标 \(f=0\)。对 \(n=1,2,\ldots\) 取 \(\delta=2^{-n}\)，在该组内依次列出 \begin{equation*}
+ f_{n,j}(x)=\delta^{-\frac{1}{4}}\mathbf1_{((j-1)\delta,(j+1)\delta)}(x),
+ \qquad 0\le j<2^n .
+\end{equation*} 按组串成一列，组内每项范数均为 \(\sqrt2\,\delta^{\frac{1}{4}}\to0\)。但每个 \(x\in(0,1)\) 在每组都有一个 \(j\) 使 \(j\delta\le x<(j+1)\delta\)。对 \(0<y<\delta\)，此时 \(x-y\) 落在所选支集内，故 \begin{equation*}
+ (f_{n,j}*g)(x)\ge\delta^{-\frac{1}{4}}\int_0^\delta y^{-\frac{3}{4}}\,dy=4 .
+\end{equation*} 这就排除了整列在 \((0,1)\) 的任一点收敛到零。若改取 \(g\in L^2\)，则对每个 \(x\) 用 Cauchy--Schwarz 即得 \(|((f_k-f)*g)(x)|\le\|f_k-f\|_2\|g\|_2\)，从而有对整个实轴的一致收敛。
+
+\Needspace{8\baselineskip}\section[\S{}6.5.11 第六章综合训练]{6.5.11 第六章综合训练}\label{ux7b2cux516dux7ae0ux7efcux5408ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{综合 1　到超平面的距离与最优扰动}\label{ux7efcux5408-1-ux5230ux8d85ux5e73ux9762ux7684ux8dddux79bbux4e0eux6700ux4f18ux6270ux52a8}
+
+设 \(0\ne g\in L^q\)，\(1<p<\infty\)，\(M=\{h:T_g(h)=0\}\)。求任意 \(f\in L^p\) 到 \(M\) 的距离及最近点。
+
+\textbf{解}　若 \(h\in M\)，则 \(|T_g(f)|=|T_g(f-h)|\le\|g\|_q\|f-h\|_p\)，下界为 \(\frac{|T_g(f)|}{\|g\|_q}\)。为达到它，取式 (6.5.3) 中的 \(u\)，并令 \(h_0=f-\frac{T_g(f)}{\|g\|_q}u\)。此时 \(h_0\in M\) 而 \(\|f-h_0\|_p\) 恰等于下界。若有两个不同的最优扰动且距离非零，把它们除以距离，其中点由严格凸性范数小于 1，但中点与 \(g\) 的配对模仍为 \(\|g\|_q\)，由 Hölder 其中点范数至少为 1，矛盾。距离为零时 \(h_0=f\)。在 \(p=2\) 时这个公式还原为 §6.4 的正交投影。
+
+\Needspace{6\baselineskip}\subsection{综合 2　一个约束可以闭，也可以稠密}\label{ux7efcux5408-2-ux4e00ux4e2aux7ea6ux675fux53efux4ee5ux95edux4e5fux53efux4ee5ux7a20ux5bc6}
+
+在 \(C_c^\infty(0,1)\) 上定义 \(T_\alpha(\phi)=\int_0^1\phi(x)x^{-\alpha}\,dx\)，设 \(\alpha\in\mathbb R\)，\(1<p<\infty\)。何时可连续延拓到 \(L^p\)？在临界值给出失去有界性的证据。
+
+\textbf{解}　共轭指数为 \(q\)。若 \(\alpha q<1\)，Hölder 给出唯一连续延拓，且范数为 \((1-\alpha q)^{-\frac{1}{q}}\)。反之，若有延拓，其密度 \(g\in L^q\)。在任一内部紧区间上，二者与所有紧支集光滑试验函数配对相等。用光滑函数在该区间内部的 \(L^p\) 稠密性，知 \(g=x^{-\alpha}\) 几乎处处；穷竭 \((0,1)\)，故必有 \(\alpha q<1\)。
+
+在 \(\alpha=\frac{1}{q}\) 时，先考虑 \(v_n(x)=x^{-\frac{1}{p}}\mathbf1_{(e^{-n},1)}(x)\)。它的 \(p\) 次范数幂与加权积分均等于 \(n\)。把 \(v_n\) 除以 \(n^{\frac{1}{p}}\)，所得测试的读数为 \(n^{\frac{1}{q}}\to\infty\)。对每个固定的 \(n\)，可用支集在 \((\frac{e^{-n}}{2},1)\) 内的光滑紧支集函数在 \(L^p\) 中逼近它；该处权有界，读数也随之逼近。故原定义域已能检测发散。若泛函在稠密定义域上无界，其核在 \(L^p\) 中稠密：取读数为 1 而范数趋零的修正函数，像复习 24 一样从任意试验函数中减去其读数倍的修正函数。
+
+\Needspace{6\baselineskip}\subsection{综合 3　局部平均与弱星收敛}\label{ux7efcux5408-3-ux5c40ux90e8ux5e73ux5747ux4e0eux5f31ux661fux6536ux655b}
+
+在 \(L^\infty(0,1)\) 上令 \(F_n(h)=n\int_0^{\frac{1}{n}}h(x)\,dx\)。求其范数，并判断能否有 \(g\in L^1\) 使 \(F_n(h)\to\int h\overline g\) 对所有 \(h\in L^\infty\) 成立。
+
+\textbf{解}　密度 \(n\mathbf1_{(0,\frac{1}{n})}\) 的 \(L^1\) 范数为 1，故 \(\|F_n\|=1\)，常函数 1 即取等。对 \(h\in C[0,1]\)，\(|F_n(h)-h(0)|\le\sup_{0\le x\le\frac{1}{n}}|h(x)-h(0)|\to0\)。如果题设中的 \(g\) 存在，它便会在每个连续函数上表示取值 \(h(0)\)，与命题 6.5.7 的帐篷函数检验矛盾。用对偶语言说，这列密度在 \(L^1\) 中没有这样的弱极限；把密度视为闭区间 \([0,1]\) 上的测度，以 \(C[0,1]\) 为测试空间时，它们弱星趋于点质量 \(\delta_0\)。这两个测试空间的差别决定了极限所处的位置。
+
+回看第六章，§6.1 的等价类解释了为何任意点值不能直接定义在 \(L^p\) 上。§6.2 的 Hölder 等号给出了达到范数的测试方向；§6.3 的完备性使极大化列具有极限，稠密性使局部等式延展到全空间；§6.4 的闭子空间投影产生了 Hilbert 表示向量。遇到新泛函，可以依次检验积分是否有界、候选范数是否可达到，以及已找到的密度是否穷尽所有泛函。\(L^\infty\) 的例子说明，最后一个问题必须另证。
+
+\end{document}
