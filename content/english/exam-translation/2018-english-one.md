@@ -5,14 +5,44 @@ category: exam-translation
 subject: "考研英语（一）"
 tags: ["2018", "英译汉", "真题翻译"]
 created_at: "2026-11-17"
-updated_at: "2026-11-17"
+updated_at: "2026-12-04"
 ---
+
+[2018整套精排](/english/2018-study/) · [下载对照PDF](/files/english/2018-study-guide.pdf)
 
 先打开[站内原卷第 7 页，独立翻译第 46—50 题](/files/english/exams/2018英一.pdf#page=7)。全文围绕莎士比亚时代的戏剧发展展开：宗教剧逐渐衰退，新的戏剧形式出现；职业剧团与有文学抱负的人进入公共剧院，文学创作与公众演出结合；今天能够见到的作品还不足以反映当时创作的繁盛。读这篇不必先记住所有剧作家的名字，先看清“什么在变化、谁参与变化、作者如何判断变化的规模”。
 
 各题引文按站内原卷画线范围核对，保留大小写和标点；第 47 题从小写的 *no* 开始，前面的 *and* 不在画线内。以下译文为学习用参考译文，不是唯一表达；“得分”部分说明如何保全信息，不虚拟逐词评分标准。
 
 [46 旧剧与新剧](#第-46-题) · [47 双重否定](#第-47-题) · [48 剧团与文人](#第-48-题) · [49 并列与省略](#第-49-题) · [50 作品保存与否定范围](#第-50-题) · [考场方法](#考场方法) · [建议记忆的单词与搭配](#建议记忆的单词与搭配)
+
+## 翻译完整原文与逐段译文
+
+依据[站内原卷第7页](/files/english/exams/2018英一.pdf#page=7)，按原卷三段完整呈现。英文中的粗体标出第46—50题画线范围；下接中文为全文学习译文。**正式作答只翻译五处画线部分。** 未画线的上下文用于判断指代、词义和发展顺序。
+
+### P1｜旧剧消退与新剧走向公众
+
+> Shakespeare’s lifetime was coincident with a period of extraordinary activity and achievement in the drama. (46) **By the date of his birth Europe was witnessing the passing of the religious drama, and the creation of new forms under the incentive of classical tragedy and comedy.** These new forms were at first mainly written by scholars and performed by amateurs, but in England, as everywhere else in western Europe, the growth of a class of professional actors was threatening to make the drama popular, whether it should be new or old, classical or medieval, literary or farcical. Court, school, organizations of amateurs, and the traveling actors were all rivals in supplying a widespread desire for dramatic entertainment; and (47) **no boy who went to a grammar school could be ignorant that the drama was a form of literature which gave glory to Greece and Rome and might yet bring honor to England.**
+
+**逐段译文**：莎士比亚的一生恰逢戏剧活动异常活跃、成就卓著的时期。（46）在他出生时，欧洲的宗教剧正逐渐消退，而在古典悲剧和喜剧的推动下，新的戏剧形式正在产生。这些新形式的戏剧起初主要由学者创作、业余演员表演；但在英国，同西欧其他地方一样，职业演员群体的壮大大有使戏剧走向大众之势，无论戏剧是新的还是旧的、古典的还是中世纪的、文学性的还是滑稽闹剧式的。宫廷、学校、业余演出团体和巡回演员都在竞相满足公众广泛的戏剧娱乐需求；而且，（47）凡上过文法学校的男孩，都不可能不知道：戏剧是一种文学形式，曾为希腊和罗马增光，将来也可能为英国带来荣誉。
+
+**上下文作用**：首句给出his所指的Shakespeare；These new forms接回46题的新戏剧形式。threatening to在这里突出一种即将发生的强劲趋势，不能机械写成演员在“恐吓”谁。47题前面的and不属于画线范围；翻译时保持“上过学校的人都知道”的肯定含义。
+
+### P2｜公共剧院把文学创作与职业演出连接起来
+
+> When Shakespeare was twelve years old the first public playhouse was built in London. For a time literature showed no interest in this public stage. Plays aiming at literary distinction were written for schools or court, or for the choir boys of St.Paul’s and the royal chapel, who, however, gave plays in public as well as at court. (48) **But the professional companies prospered in their permanent theaters, and university men with literary ambitions were quick to turn to these theaters as offering a means of livelihood.** By the time that Shakespeare was twenty-five, Lyly, Peele, and Greene had made comedies that were at once popular and literary; Kyd had written a tragedy that crowded the pit; and Marlowe had brought poetry and genius to triumph on the common stage — where they had played no part since the death of Euripides. (49) **A native literary drama had been created, its alliance with the public playhouses established, and at least some of its great traditions had been begun.**
+
+**逐段译文**：莎士比亚十二岁时，伦敦建起了第一座公共剧院。有一段时间，文学界对这种公共舞台没有表现出兴趣。追求文学成就的剧本是为学校、宫廷，或者圣保罗教堂及皇家礼拜堂的唱诗班男童写的；不过，这些男童既在宫廷演出，也面向公众演出。（48）然而，职业剧团在固定剧院里蓬勃发展，怀有文学抱负、受过大学教育的人也很快投向这些剧院，把它们看作提供谋生机会的地方。到莎士比亚二十五岁时，利利、皮尔和格林已创作出既受大众欢迎又具有文学性的喜剧；基德已写出让剧场池座挤满观众的悲剧；马洛则使诗意与才华在大众舞台上大获成功——自欧里庇得斯去世以来，它们在这种舞台上一直未曾发挥作用。（49）一种本土的文学戏剧已经形成，与公共剧院的联系已经建立，而且它至少有一部分重要传统已经开始形成。
+
+**上下文作用**：For a time...no interest与48题But形成“起初疏离—后来投身”的转折。companies因此取“剧团”，不是一般公司；pit按剧场语境指池座。at once popular and literary是“同时兼具大众性和文学性”，不是“立刻变得流行”。49题概括前面若干剧作家的共同成果。
+
+### P3｜存世作品还低估了当时的繁盛
+
+> The development of the Elizabethan drama for the next twenty-five years is of exceptional interest to students of literary history, for in this brief period we may trace the beginning, growth, blossoming, and decay of many kinds of plays, and of many great careers. We are amazed today at the mere number of plays produced, as well as by the number of dramatists writing at the same time for this London of two hundred thousand inhabitants. (50) **To realize how great was the dramatic activity, we must remember further that hosts of plays have been lost, and that probably there is no author of note whose entire work has survived.**
+
+**逐段译文**：此后二十五年间伊丽莎白时代戏剧的发展，对文学史研究者来说格外值得关注，因为在这短短的时期里，我们可以追溯许多类型的戏剧以及许多杰出创作生涯的起步、成长、繁盛和衰落。今天，仅仅看到当时创作出的剧本数量，以及同时为这座拥有二十万居民的伦敦城写作的剧作家人数，我们就已惊叹不已。（50）要认识到当时的戏剧活动有多么繁盛，我们还必须记住：大量剧本已经失传，而且很可能没有哪位著名剧作家的全部作品都保存了下来。
+
+**上下文作用**：先说现存数量已令人惊叹，再以further补入失传作品，说明实际规模更大。students of literary history泛指文学史学习者、研究者；great在50题落在活动规模上。“未全部保存”仍容许部分留存，不能翻成“全部未保存”。
 
 ## 第 46 题
 

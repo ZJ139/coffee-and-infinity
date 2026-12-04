@@ -744,6 +744,9 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 /* 2017 edition: independent, labelled panes keep source and analysis together. */
 .study-section-links{list-style:none;padding-left:0}
 .article-shell[data-reading-comparison]{max-width:1480px}
+.prose .exam-writing-letter p{text-indent:0}
+.prose .exam-writing-letter .exam-writing-signoff{text-align:right;margin-top:1em}
+.prose .exam-writing-essay p{text-indent:2em}
 .article-shell[data-reading-comparison] .reading-page{max-width:none}
 .reading-comparison-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:32px;align-items:start}
 .reading-comparison-grid .reading-section{min-width:0;margin:24px 0}

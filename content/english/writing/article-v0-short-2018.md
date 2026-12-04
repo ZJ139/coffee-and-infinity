@@ -5,14 +5,29 @@ category: "writing"
 subject: "考研英语一写作"
 tags: ["article-v0", "2018年", "小作文", "邀请", "2018年小作文", "小作文-邀请", "范文", "模板", "迁移方法"]
 created_at: "2026-10-17"
-updated_at: "2026-10-20"
+updated_at: "2026-12-04"
 ---
+
+[2018整套精排](/english/2018-study/) · [下载对照PDF](/files/english/2018-study-guide.pdf)
 
 [总览与年份索引](/english/5c215c741a3e042b60b30149/) · [小作文入口](/english/13c22d579e442a94c2890ad1/) · [大作文入口](/english/f0c619dfcdbec3eebecd688d/) · [背诵与迁移方法](/english/806827f943ebaea96cc449e6/)
 
 [题意](#题意概述) · [范文](#范文) · [模板](#模板) · [核心表达](#核心表达) · [迁移方法](#迁移方法)
 
-本文迁移自《article-v0》PDF第17页。范文、模板、中文分析与核心表达沿用原稿，不是官方参考答案。模板中的方括号须替换。
+原有范文与模板沿用《article-v0》PDF第17页。范文、模板、中文分析与核心表达沿用原稿，不是官方参考答案。模板中的方括号须替换。 本版据原卷补齐题面、图示核对与句式总结。
+
+## 原题题目
+
+[核对站内原卷第8页](/files/english/exams/2018英一.pdf#page=8)。以下为原题题面；范文中的具体日期、地点和流程为合理设定。
+
+> 51. Directions:
+> Write an email to all international experts on campus inviting them to attend the graduation ceremony. In your email you should include time, place and other relevant information about the ceremony.
+>
+> You should write about 100 words neatly on the ANSWER SHEET.
+>
+> Do not use your own name at the end of the email. Use “Li Ming” instead.
+>
+> (10 points)
 
 ## 题意概述
 
@@ -40,6 +55,21 @@ updated_at: "2026-10-20"
 >
 > Yours sincerely,\
 > Li Ming
+
+## 句式总结与考试格式
+
+| 用途 | 范文句式与结构 | 适用范围与限制 |
+| --- | --- | --- |
+| 发出邀请 | We would like to invite you to our graduation ceremony. | invite somebody to an event；若邀请对方做某事，用invite somebody to do something。不能因“邀请专家”就额外要求对方演讲。 |
+| 交代安排 | It will be held in the university hall at 9 a.m. on June 25. | 将来时被动交代举办时间地点；at接时刻，on接日期，in the hall说明场所。必须按题意替换。 |
+| 说明流程 | The president will give a welcome speech, followed by speeches from teachers and student representatives. | followed by引出随后安排，后接名词短语。不要写成followed by teachers will speak。可用于典礼、会议、开放日流程。 |
+| 礼貌请求回复 | Please let us know by June 18 whether you can attend. | whether引导宾语从句，用陈述语序；by是“不晚于”，不是当天才回复。回复期限必须早于活动日期。 |
+
+**考场形成正文**：先列“邀请对象—目的—时间地点—相关安排—回复”，再分三段写成句子。把日期地点看作可补细节，把all international experts和graduation ceremony看作不可换的任务要求。写完先查有无漏掉时间地点，再查词数和动词形式。
+
+**格式检查**：称呼Dear international experts,独占一行；正文分三段，段间留一行便于辨认；末段后可空一行，结束语Yours sincerely,与下一行Li Ming放在右侧同一组。这里的空行是书写建议，不是原题规定。小作文不另加标题，不编写真实邮箱或个人姓名。正文按空格计约95词，不计称呼与落款；题面要求about 100 words。
+
+**使用边界**：这是一封邀请邮件，结束语和署名不能直接移植到notice。若新题要求专家担任评委或发言，需另写职责；本题只要求出席，不能自行增加义务。
 
 ## 模板
 
