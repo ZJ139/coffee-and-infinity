@@ -50,7 +50,7 @@ export function StudyDirectory({items}:{items:PublicEntry[]}) {
       </section>
       <section className="study-room" aria-labelledby="english-heading">
         <div className="room-heading"><span className="room-number" aria-hidden="true">03</span><h2 id="english-heading"><a href="/english/">英语</a></h2></div>
-        <nav className="directory-links english-directory" aria-label="英语入口">{englishStudyCategories.map(c=><a key={c.id} href={englishCategoryUrl(c.id)}><span>{c.label}</span></a>)}<a href={practiceIndexUrl}><span>考研作文练习</span></a></nav>
+        <nav className="directory-links english-directory" aria-label="英语入口"><a href="/english/full-exams/"><span>2020—2026 整卷在线作答</span></a>{englishStudyCategories.map(c=><a key={c.id} href={englishCategoryUrl(c.id)}><span>{c.label}</span></a>)}<a href={practiceIndexUrl}><span>考研作文练习</span></a></nav>
       </section>
     </div>
   </section>;

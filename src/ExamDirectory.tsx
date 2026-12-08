@@ -18,6 +18,7 @@ export function ExamDirectory({items}:{items:PublicEntry[]}) {
     .sort((a,b)=>(b.year??0)-(a.year??0)||a.entry.title.localeCompare(b.entry.title,'zh-CN')||a.entry.id.localeCompare(b.entry.id));
   return <section className="exam-directory" data-exam-directory="" aria-labelledby="exam-years-heading" hidden>
     <h2 id="exam-years-heading">按年份查看真题</h2>
+    <p><a className="button" href="/english/full-exams/">2020—2026 整卷在线作答</a></p>
     <div className="exam-years">{exams.map(({entry,year})=>{
       const attachment=entry.attachmentUrl||(entry.attachmentPath?'/files/'+entry.attachmentPath.split('/').map(encodeURIComponent).join('/'):null);
       const pdf=!!attachment&&!entry.attachmentUrl&&/\.pdf$/i.test(entry.file_name||'');
@@ -28,6 +29,7 @@ export function ExamDirectory({items}:{items:PublicEntry[]}) {
           <span>{year?`${year} 年`:entry.title}</span><span className="exam-action">{action}</span>
 </a></h3>
         <p>{year?entry.title:'年份未标注'}</p>
+        {year!==null&&year>=2020&&year<=2026&&<p><a className="button" href={`/english/full-exams/${year}.html`} aria-label={`${year} 年英语一整卷在线作答`}>在线作答</a></p>}
         {attachment&&<a className="exam-download" href={attachment} download={entry.file_name||true} aria-label={`下载附件 · ${entry.title}`}>下载附件</a>}
       </div>;
     })}</div>

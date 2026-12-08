@@ -70,7 +70,7 @@ function TranslationYearNav({entry, items}: {entry: PublicEntry; items: PublicEn
   </nav>;
 }
 function EnglishFilters(){return <div className="english-filters">
-  <nav className="english-primary" aria-label="英语分类">{englishStudyCategories.map((c,i)=><a key={c.id} data-filter={'directory' in c?undefined:c.id} href={'directory' in c?englishCategoryUrl(c.id):'/english/?category='+c.id}><span className="category-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{c.label}</a>)}<a href={practiceIndexUrl}><span className="category-number" aria-hidden="true">{englishStudyCategories.length+1}</span>考研作文练习</a></nav>
+  <nav className="english-primary" aria-label="英语分类"><a href="/english/full-exams/">2020—2026 整卷在线作答</a>{englishStudyCategories.map((c,i)=><a key={c.id} data-filter={'directory' in c?undefined:c.id} href={'directory' in c?englishCategoryUrl(c.id):'/english/?category='+c.id}><span className="category-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{c.label}</a>)}<a href={practiceIndexUrl}><span className="category-number" aria-hidden="true">{englishStudyCategories.length+1}</span>考研作文练习</a></nav>
   <div className="category-group"><h2>阅读题型</h2><nav aria-label="阅读题型分类">{englishCategories.filter(c=>c.id.startsWith('reading-types/')).map(c=><a key={c.id} data-filter={c.id} href={'/english/?category='+encodeURIComponent(c.id)}>{c.label}</a>)}</nav></div>
   <nav className="category-utilities" aria-label="更多英语分类">{[{id:'',label:'全部英语'},{id:'reading-logic',label:'阅读逻辑'},{id:'uncategorized',label:'待分类'}].map(c=><a key={c.id} data-filter={c.id} href={'/english/?category='+c.id}>{c.label}</a>)}</nav>
   </div>;
