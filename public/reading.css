@@ -1,5 +1,5 @@
 @charset "UTF-8";
-:root{--corner-radius:8px;--paper:#FAF9F5;--link-focus:#D97757;--selected:#D97757;--selected-soft:rgb(217 119 87 / 9%);--selected-line:rgb(217 119 87 / 40%);--ink:#141413;--heading-ink:var(--ink);--rule-ink:#101010;--muted:var(--ink);--line:#deddd8;--soft:var(--paper);--serif:"Study Latin Modern","Fandol Song",serif;--heading-serif:"Study Latin Modern Heading","Fandol Song",serif;--reading-size:clamp(19px,1.125rem + .25vw,21px);--sans:var(--serif)}
+:root{--corner-radius:8px;--paper:#FFFDF9;--link-focus:#D97757;--selected:#D97757;--selected-soft:rgb(217 119 87 / 9%);--selected-line:rgb(217 119 87 / 40%);--ink:#141413;--heading-ink:var(--ink);--rule-ink:#101010;--muted:var(--ink);--line:#deddd8;--soft:var(--paper);--serif:"Study Latin Modern","Fandol Song",serif;--heading-serif:"Study Latin Modern Heading","Fandol Song",serif;--reading-size:clamp(19px,1.125rem + .25vw,21px);--sans:var(--serif)}
 /* Bounded controls share the same corners as cards and link-selection frames.
    Table cells, separator rules and the ruled answer sheet keep their geometry. */
 :where(button,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){border-radius:var(--corner-radius)}
