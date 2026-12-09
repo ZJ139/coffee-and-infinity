@@ -185,6 +185,7 @@ try {
     const fragment = await target.getAttribute('id');
     assert.ok(fragment);
     // A newly opened shared URL must reveal the answer, even before clicking a disclosure.
+    await page.goto('about:blank');
     await visit(entry.url + '#' + encodeURIComponent(fragment));
     assert.ok(await page.locator(`[id=${JSON.stringify(fragment)}]`).isVisible());
     assert.ok(await page.locator('details.daily-exercise-fold[open]').count() > 0);
