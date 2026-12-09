@@ -100,7 +100,7 @@ jobs:
         uses: actions/deploy-pages@v4
   verify-live:
     needs: [build, deploy]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
