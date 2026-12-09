@@ -6,6 +6,8 @@ import {cmcSourcePath} from './CmcDirectory';
 
 // Add a collection here and assign its category to content; empty collections stay hidden.
 export const problemCollections=[
+  {id:'daily-analysis',title:'数学分析每日压轴题',description:'按期次阅读 · 递进提示与完整证明',category:'daily-analysis'},
+  {id:'daily-algebra',title:'高等代数每日压轴题',description:'按期次阅读 · 递进提示与完整证明',category:'daily-algebra'},
   {id:'fudan-weekly',title:'复旦大学高等代数每周一题习题解答',description:'A / S 每周一题 · 按年份阅读',category:'fudan-weekly'},
   {id:'final-exams',title:'高等代数期末考试大题解答',description:'按入学年级阅读',category:'final-exams'},
   {id:'ustc-analysis',title:'科大数分习题',description:'数学分析教程 · 上册与下册',category:'ustc-analysis'},
@@ -23,7 +25,7 @@ export const entryCollection=(entry:PublicEntry)=>problemCollections.find(c=>col
 // Keep directories that offer a real choice of years, chapters, stages or files.
 export function collectionDestination(items:PublicEntry[],id:string){
   const entries=collectionEntries(items,id);
-  const directory=id==='fudan-weekly'||id==='final-exams'||entries.some(e=>isAlgebraIndex(e)||e.sourcePath===cmcSourcePath);
+  const directory=id==='daily-analysis'||id==='daily-algebra'||id==='fudan-weekly'||id==='final-exams'||entries.some(e=>isAlgebraIndex(e)||e.sourcePath===cmcSourcePath);
   return entries.length===1&&!directory?entryUrl(entries[0])+'/':collectionRoute(id);
 }
 export function ProblemCollectionCards({items}:{items:PublicEntry[]}){

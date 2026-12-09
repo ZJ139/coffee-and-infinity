@@ -776,3 +776,14 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 
 /* NT is restricted to articles that explicitly select it. */
 .article-shell:has(.prose[data-math-font="nt"]){--serif:"NT Text","Fandol Song",serif;--heading-serif:"NT Text","Fandol Song",serif;font-family:var(--serif)}
+
+/* Daily exam exercises: native collapsed hints/solutions; preserve standard LaTeX metrics. */
+.article-shell:is([data-category="daily-analysis"],[data-category="daily-algebra"]){--paper:#fff;--ink:#141413;--muted:#141413;background:#fff}
+.daily-exercise{color:#141413;min-width:0}
+.daily-exercise-fold{margin:1em 0;border:1px solid #D97757;border-radius:var(--corner-radius);background:#fff;min-width:0}
+.daily-exercise-fold>summary{cursor:pointer;min-height:44px;padding:.65em .85em;font-weight:700;color:#141413;line-height:1.5;list-style-position:inside}
+.daily-exercise-fold>summary::marker{color:#D97757}
+.daily-exercise-fold>summary:focus-visible{outline:2px solid #D97757;outline-offset:2px;border-radius:var(--corner-radius)}
+.daily-exercise-fold[open]>summary{border-bottom:1px solid #D97757}
+.daily-exercise-fold-body{padding:.25em .85em .85em;min-width:0}
+@media(max-width:540px){.daily-exercise-fold-body{padding:.15em .55em .65em}.daily-exercise-fold>summary{padding:.65em .55em}}

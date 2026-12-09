@@ -1,7 +1,7 @@
 import qiuLectureFigureSizes from './qiuLectureFigureSizes.json';
 import quadricsFigureSizes from './quadricsFigureSizes.json';
 import complexFunctionsFigureSizes from './complexFunctionsFigureSizes.json';
-import {createElement} from 'react';
+import {createElement,type ReactNode} from 'react';
 import ReactMarkdown, {type Components} from 'react-markdown';
 import remarkMath from 'remark-math';
 import remarkStackedFractions from './stackedFractions';
@@ -69,7 +69,33 @@ const readingSections = [
   ['reading-summary', '03', '全篇总结'],
 ];
 
+
+/** Native disclosure blocks for trusted exercise Markdown; no raw HTML or JS required. */
+function DailyFoldMarkdown({body,mathFont,pageStyle}:{body:string;mathFont:ArticleMathFont;pageStyle?:'s'}){
+  const stack:ReactNode[][]=[[]], labels:string[]=[];
+  let buffer:string[]=[], serial=0;
+  const add=(node:ReactNode)=>stack[stack.length-1].push(node);
+  const flush=()=>{
+    const part=buffer.join('\n').trim();buffer=[];
+    if(part)add(<Markdown key={serial++} body={part} mathFont={mathFont} pageStyle={pageStyle}/>);
+  };
+  for(const line of body.split(/\r?\n/)){
+    const opening=line.match(/^<!-- daily-fold:(.+) -->$/);
+    if(opening){flush();labels.push(opening[1]);stack.push([]);}
+    else if(line==='<!-- /daily-fold -->'){
+      flush();
+      const label=labels.pop();const children=stack.pop();
+      if(!label||!children||!stack.length)throw new Error('Unbalanced daily exercise disclosure');
+      add(<details key={serial++} className="daily-exercise-fold"><summary>{label}</summary><div className="daily-exercise-fold-body">{children}</div></details>);
+    }else buffer.push(line);
+  }
+  flush();
+  if(stack.length!==1)throw new Error('Unclosed daily exercise disclosure');
+  return <div className="daily-exercise">{stack[0]}</div>;
+}
+
 export default function Markdown({body, readingAnswers = false, readingComparison = false, exerciseSheet = false, writingExam = false, mathFont = 'cm-bea', pageStyle}: {body: string; readingAnswers?: boolean; readingComparison?: boolean; exerciseSheet?: boolean; writingExam?: boolean; mathFont?: ArticleMathFont; pageStyle?: 's'}) {
+  if(body.includes('<!-- daily-fold:'))return <DailyFoldMarkdown body={body} mathFont={mathFont} pageStyle={pageStyle}/>;
   const structured = readingAnswers && /^## 一、原文/m.test(body);
   return <div data-page-style={pageStyle} data-math-font={mathFont} style={{'--math-bleed':`${formulaSVGPaddingEm}em`} as React.CSSProperties} className={`prose${readingAnswers ? ' reading-answers' : ''}${exerciseSheet ? ' exercise-sheet' : ''}`}>
     {structured && <nav className="reading-section-nav" aria-label="阅读解答章节">
