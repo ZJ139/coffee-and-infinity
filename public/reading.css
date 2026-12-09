@@ -781,6 +781,7 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 :root:has(.daily-exercise,[data-daily-collection]){--paper:#FFFFFF;--heading-ink:#10136B}
 .daily-exercise .prose a{color:#D97757}
 .daily-exercise .prose .toc-list a{color:#10136B}
+.daily-exercise .prose[data-page-style="s"] .s-lead{border-left-color:#D97757;background:#FFFFFF}
 .article-shell:is([data-category="daily-analysis"],[data-category="daily-algebra"]){--paper:#fff;--ink:#141413;--muted:#141413;background:#fff}
 .daily-exercise{color:#141413;min-width:0}
 .daily-exercise-fold{margin:1em 0;border:1px solid #D97757;border-radius:var(--corner-radius);background:#fff;min-width:0}

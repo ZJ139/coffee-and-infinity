@@ -35,6 +35,11 @@ jobs:
           appendFileSync(process.env.GITHUB_ENV, 'SOURCE_REVISION=' + revision + '\n');
           console.log('Testing the currently published revision: ' + revision);
           JS
+      - name: Read exercise sources from the published revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SOURCE_REVISION }}
+          path: published-source
       - name: Install pinned browser acceptance runtime
         run: |
           npm install --prefix "$RUNNER_TEMP/pages-browser" --no-package-lock --ignore-scripts playwright@1.56.1
@@ -42,6 +47,7 @@ jobs:
       - name: Visit production with the current acceptance checks
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+          SOURCE_ROOT: ${{ github.workspace }}/published-source
         run: node scripts/verify-daily-live.mjs
       - uses: actions/upload-artifact@v4
         if: always()

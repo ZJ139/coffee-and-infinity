@@ -5,7 +5,7 @@ import {dailySources, sha256, subjects} from './daily-pages-manifest.mjs';
 
 // Run against deployed GitHub Pages, never a local build or preview server.
 const {chromium} = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const {config, pages: expected} = await dailySources();
+const {config, pages: expected} = await dailySources(process.env.SOURCE_ROOT || process.cwd());
 const revision = process.env.SOURCE_REVISION;
 assert.match(revision || '', /^[a-f0-9]{40}$/);
 const base = new URL(config.siteUrl);
@@ -150,6 +150,7 @@ try {
     assert.equal(await page.locator('article').getAttribute('data-category'), entry.category);
     assert.equal(await page.locator('article').getAttribute('data-page-style'), 's');
     assert.equal(await page.locator('.katex-error').count(), 0);
+    assert.doesNotMatch(await page.locator('.daily-exercise').innerText(), /\*\*/, 'Visible Markdown markers');
     const mathFonts = await page.locator('.prose').evaluateAll(elements =>
       [...new Set(elements.map(el => el.dataset.mathFont))]);
     assert.deepEqual(mathFonts, ['cm-ams']);
@@ -170,6 +171,7 @@ try {
         await fold.locator(':scope > summary').click();
         assert.equal(await fold.getAttribute('open'), '');
         assert.ok(await fold.locator(':scope > .daily-exercise-fold-body').isVisible());
+        assert.doesNotMatch(await page.locator('.daily-exercise').innerText(), /\*\*/, 'Visible Markdown markers');
         await layout(`${entry.sourcePath} ${width} fold ${i}`);
         await fold.locator(':scope > summary').click();
         assert.equal(await fold.getAttribute('open'), null);
