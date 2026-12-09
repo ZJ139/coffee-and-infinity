@@ -28,7 +28,7 @@ $$
 =\frac{\partial F_1}{\partial x}
 +\frac{\partial F_2}{\partial y}
 +\frac{\partial F_3}{\partial z}=0
-\qquad\mathbb R^3.
+\qquad((x,y,z)\in\mathbb R^3).
 $$
 
 证明：存在光滑向量场 $A$，其支集也是包含于 $Q$ 的紧集，满足
