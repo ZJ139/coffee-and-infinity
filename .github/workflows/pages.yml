@@ -77,14 +77,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm run verify
-      - name: Install English practice browser acceptance runtime
-        run: |
-          npm install --prefix "$RUNNER_TEMP/english-browser" --no-package-lock --ignore-scripts playwright@1.56.1
-          "$RUNNER_TEMP/english-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Check English translations, review colors and answer persistence before publishing
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/english-browser/node_modules/playwright/index.mjs
-        run: node scripts/verify-english-exams.mjs
       - name: Record daily exercise source and published HTML hashes
         env:
           SOURCE_REVISION: ${{ steps.source.outputs.revision }}
@@ -93,8 +85,34 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+  english-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install English practice browser acceptance runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/english-browser" --no-package-lock --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/english-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check English translations, review colors and answer persistence before publishing
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/english-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-english-exams.mjs
+      - name: Preserve English browser acceptance results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-browser-${{ github.sha }}
+          path: artifacts/english-exams/
+          if-no-files-found: warn
+          retention-days: 30
   deploy:
-    needs: build
+    needs: [build, english-browser]
     runs-on: ubuntu-latest
     permissions:
       pages: write
