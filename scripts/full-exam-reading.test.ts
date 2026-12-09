@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import {inflateSync} from 'node:zlib';
 
 const years=Array.from({length:7},(_,i)=>2020+i);
 const page=(year:number)=>readFileSync(`public/english/full-exams/${year}.html`,'utf8');
@@ -77,4 +78,45 @@ test('overlapping highlights preserve text, escape HTML and respect English word
   assert.equal((out.match(/class="vocab-word"/g)||[]).length,2);
   assert.match(out,/<mark class="evidence-line"><span class="vocab-word"/);
   assert.equal(out.replace(/<[^>]*>/g,''),'Credit accredited credit &lt;script&gt;');
+});
+
+
+// Read the embedded WOFF cmap directly: a browser's generic serif fallback can
+// otherwise hide missing Fandol glyphs when new paragraph translations are added.
+function woffHasGlyph(bytes:Buffer,code:number):boolean {
+  for(let i=0;i<bytes.readUInt16BE(12);i++){
+    const pos=44+i*20;
+    if(bytes.toString('ascii',pos,pos+4)!=='cmap')continue;
+    const offset=bytes.readUInt32BE(pos+4),size=bytes.readUInt32BE(pos+8),rawSize=bytes.readUInt32BE(pos+12);
+    const raw=bytes.subarray(offset,offset+size),cmap=size<rawSize?inflateSync(raw):raw;
+    for(let j=0;j<cmap.readUInt16BE(2);j++){
+      const sub=cmap.readUInt32BE(8+j*8);
+      if(cmap.readUInt16BE(sub)===12){
+        for(let k=0;k<cmap.readUInt32BE(sub+12);k++){
+          const group=sub+16+k*12,start=cmap.readUInt32BE(group),end=cmap.readUInt32BE(group+4);
+          if(code>=start&&code<=end&&cmap.readUInt32BE(group+8)+code-start!==0)return true;
+        }
+        continue;
+      }
+      if(cmap.readUInt16BE(sub)!==4)continue;
+      const count=cmap.readUInt16BE(sub+6)/2,ends=sub+14,starts=ends+count*2+2,deltas=starts+count*2,ranges=deltas+count*2;
+      for(let k=0;k<count;k++){
+        const start=cmap.readUInt16BE(starts+k*2),end=cmap.readUInt16BE(ends+k*2);
+        if(code<start||code>end)continue;
+        const delta=cmap.readInt16BE(deltas+k*2),range=cmap.readUInt16BE(ranges+k*2);
+        if(!range)return ((code+delta)&65535)!==0;
+        const glyph=cmap.readUInt16BE(ranges+k*2+range+(code-start)*2);
+        return glyph!==0&&((glyph+delta)&65535)!==0;
+      }
+    }
+  }
+  return false;
+}
+for(const year of [...years,'index'])test(`${year}: both Fandol weights cover all Chinese page text`,()=>{
+  const html=readFileSync(`public/english/full-exams/${year}.html`,'utf8');
+  const fonts=[...html.matchAll(/data:font\/woff;base64,([A-Za-z0-9+/=]+)/g)].map(m=>Buffer.from(m[1],'base64'));
+  assert.equal(fonts.length,2);
+  const plain=html.replace(/data:[^;\s]+;base64,[A-Za-z0-9+/=]+/g,'');
+  const chinese=[...new Set([...plain].filter(c=>c>='\u4e00'&&c<='\u9fff'))];
+  for(const font of fonts)for(const char of chinese)assert.ok(woffHasGlyph(font,char.codePointAt(0)!),`Missing Fandol glyph ${char} in ${year}`);
 });
