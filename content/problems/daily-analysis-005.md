@@ -1,76 +1,62 @@
 ---
-title: "第 005 期｜几何积分与向量场"
-description: "2026 年 12 月 9 日自动推送存档"
+title: "第 005 期｜递推数列与渐近估计"
+description: "2026 年 12 月 9 日｜科大真题递推数列专题与渐近估计深化"
 category: daily-analysis
 subject: "数学分析 · 每日压轴题"
-tags: [每日压轴题, 数学分析]
+tags: [每日压轴题, 数学分析, 递推数列, 渐近估计]
 created_at: "2026-12-09"
 updated_at: "2026-12-09"
 math_font: cm-ams
 page_style: s
 ---
 
-**日期：2026年12月9日（北京时间）｜专题：⑤几何积分与向量场**
+**日期：2026年12月9日（北京时间）｜专题：递推数列与渐近估计**
 
-设 $Q=(-1,1)^3$。对于定义在 $\mathbb R^3$ 上的向量场 $G$，记
-
-$$
-\operatorname{supp}G
-=\overline{\{(x,y,z):G(x,y,z)\ne0\}}.
-$$
-
-称 $G$ 光滑，是指各分量具有任意阶连续偏导数。
-
-设 $F=(F_1,F_2,F_3)$ 是光滑向量场，$\operatorname{supp}F$ 是包含于 $Q$ 的紧集，并且
+设 $x_0\in(0,\pi/2)$，数列 $\{x_n\}$ 满足
 
 $$
-\operatorname{div}F
-=\frac{\partial F_1}{\partial x}
-+\frac{\partial F_2}{\partial y}
-+\frac{\partial F_3}{\partial z}=0
-\qquad((x,y,z)\in\mathbb R^3).
+x_{n+1}=\sin x_n,\qquad n=0,1,2,\ldots.
 $$
 
-证明：存在光滑向量场 $A$，其支集也是包含于 $Q$ 的紧集，满足
+（1）证明 $\{x_n\}$ 收敛，并求
 
 $$
-\operatorname{curl}A=F.
+\lim_{n\to\infty}x_n,\qquad
+\lim_{n\to\infty}n x_n^2.
 $$
 
-进一步判断：对每个这样的 $F$，是否都能选取上述 $A$，使它同时满足
+（2）求与初值无关的常数 $a,b$，并证明：对每个允许的初值 $x_0$，存在有限实数 $C=C(x_0)$，使得
 
 $$
-\operatorname{div}A=0?
+\frac{1}{x_n^2}
+=an+b\log n+C
++O\!\left(\frac{\log n}{n}\right)
+\qquad(n\to\infty).
 $$
 
-若不能，请构造反例并严格证明。
+证明 $a,b$ 的唯一性，并据此把 $x_n^2$ 展开到余项为 $o(n^{-2})$ 的精度。
 
-本页为 2026 年 12 月 9 日已核实的自动推送记录，未核实具体题目出处。建议先独立思考 30—45 分钟。
+这里 $\log$ 表示自然对数，余项估计中的常数可以依赖初值。
+
+第（1）问取自中国科学技术大学 2026 年数学分析考研试题一（2）；第（2）问为本页在该题基础上设计的深化训练，并非原卷题目。递推数列也见于 2016 年第 2 题、2019 年第三题。建议独立思考 30—40 分钟。
 
 ## 独立思考
 
 <!-- daily-fold:提示 1 · 点击展开 -->
 
-暂时放下支集要求，尝试令 $A_1=0$，沿 $x$ 方向积分来满足旋度方程中的两个分量。剩余分量是否恰由 $\operatorname{div}F=0$ 保证？
+先用单调有界性确定极限，再观察 $x-\sin x$ 的首个非零项。能否找到一个关于 $x_n$ 的简单变换，使相邻两项之差趋于非零常数？
 
 <!-- /daily-fold -->
 
 <!-- daily-fold:提示 2 · 点击展开 -->
 
-这种原函数在 $x$ 足够大时可能留下一个只依赖 $y,z$ 的“尾部”。检查尾部两个分量的偏导关系。能否将它写成某个标量函数的梯度，再作不改变旋度的修正？
+试令 $y_n=x_n^{-2}$。为研究第（2）问，Taylor 展开需要比求第一问时多保留一项。先得到 $y_n$ 的一阶增长，再把这个粗估计代回递推式，判断下一项累积起来是什么数量级。
 
 <!-- /daily-fold -->
 
 <!-- daily-fold:提示 3 · 点击展开 -->
 
-附加条件是否可行，可以先寻找必要的积分约束。比较
-
-$$
-\iiint_{\mathbb R^3}xF_2\,dV,\qquad
-\iiint_{\mathbb R^3}A_3\,dV,\qquad
-\iiint_{\mathbb R^3}\operatorname{div}(zA)\,dV.
-$$
-
+得到 $y_n=an+O(\log n)$ 后，再估计 $1/y_n$ 与 $1/(an)$ 的差。减去合适的线性项和对数项以后，要证明新数列的相邻差绝对可求和；仅证明相邻差趋于零，并不能保证收敛。
 
 <!-- /daily-fold -->
 
@@ -78,266 +64,211 @@ $$
 
 ## 思路分析
 
-直接沿一个坐标积分，是求向量势最自然的尝试。然而，紧支函数的原函数未必紧支：离开原支集后，它可能变成一个非零常数。这里的“常数”还依赖另外两个坐标，形成整条向右延伸的尾部。
+正弦递推在零点附近的收缩非常慢：其导数在零点等于 $1$，直接按固定比例估计会丢失主要信息。真正决定衰减速度的是 $x-\sin x$ 中的三次项。
 
-真正有用的观察是：原场的无散条件不仅保证旋度方程成立，还迫使这个二维尾部满足恰当微分条件。因此可以把尾部写成梯度。旋度消灭梯度，便允许我们用一个经过截断的梯度把尾部精确消掉，而不破坏原方程。
+如果 $x_{n+1}-x_n$ 的主项是 $-x_n^3/6$，那么把 $x$ 换成 $x^{-2}$，其变化量就应当接近常数。这提示我们研究 $y_n=x_n^{-2}$。
 
-至于同时无散，继续尝试修改公式并不经济。紧支性使积分分部没有边界项，因而可以把两个微分条件压缩成一个关于 $F$ 的积分约束；构造违反该约束的 $F$，即可证明不可能。
+第一问只需要这个相邻差的极限。第二问还要追踪相邻差中大小为 $1/n$ 的项，因为它逐项累加后会形成对数项。最后的常数项，则来自扣除主要增长后剩下的可求和误差。
 
-## 证明
+## 解
 
-由 $\operatorname{supp}F$ 紧含于 $Q$，可以选取 $0<a<1$，使
-
-$$
-\operatorname{supp}F\subset(-a,a)^3.
-$$
-
-定义
+由于 $0<\sin t<t$ 对 $0<t<\pi/2$ 成立，归纳可得
 
 $$
-A^{(0)}(x,y,z)
-=
-\left(
-0,\,
-\int_{-\infty}^{x}F_3(t,y,z)\,dt,\,
--\int_{-\infty}^{x}F_2(t,y,z)\,dt
-\right).
+0<x_{n+1}<x_n<\frac{\pi}{2}.
 $$
 
-所有积分的被积函数均在固定有界区间外为零，因此可按参数求任意阶偏导数。于是 $A^{(0)}$ 光滑，并且
+所以 $x_n$ 单调下降且有下界，存在极限 $\ell\ge0$。由正弦函数的连续性，$\ell=\sin\ell$。又 $0\le\ell<\pi/2$，故只能有 $\ell=0$，即
 
 $$
-\begin{aligned}
-(\operatorname{curl}A^{(0)})_1
-&=-\int_{-\infty}^{x}
-  \bigl(\partial_yF_2+\partial_zF_3\bigr)(t,y,z)\,dt\\
-&=\int_{-\infty}^{x}\partial_tF_1(t,y,z)\,dt
-=F_1(x,y,z),\\
-(\operatorname{curl}A^{(0)})_2
-&=-\partial_xA^{(0)}_3=F_2,\\
-(\operatorname{curl}A^{(0)})_3
-&=\partial_xA^{(0)}_2=F_3.
-\end{aligned}
+\lim_{n\to\infty}x_n=0.
 \qquad (1)
 $$
 
-这里积分下端的 $F_1$ 为零，来自其紧支性。
-
-当 $x\le -a$ 时，$A^{(0)}=0$；当 $x\ge a$ 时，
-
-$$
-A^{(0)}(x,y,z)=(0,B(y,z),C(y,z)),
-$$
-
-其中
-
-$$
-B(y,z)=\int_{\mathbb R}F_3(t,y,z)\,dt,
-\qquad
-C(y,z)=-\int_{\mathbb R}F_2(t,y,z)\,dt.
-$$
-
-这两个函数均光滑，并在 $|y|\ge a$ 或 $|z|\ge a$ 时为零。由无散条件，
+在零点附近，Taylor 公式给出
 
 $$
 \begin{aligned}
-\partial_zB-\partial_yC
-&=\int_{\mathbb R}
-  (\partial_zF_3+\partial_yF_2)(t,y,z)\,dt\\
-&=-\int_{\mathbb R}\partial_tF_1(t,y,z)\,dt
-=0.
+\frac{\sin t}{t}
+&=1-\frac{t^2}{6}+\frac{t^4}{120}+O(t^6),\\
+\left(\frac{\sin t}{t}\right)^2
+&=1-\frac{t^2}{3}+\frac{2t^4}{45}+O(t^6),\\
+\left(\frac{\sin t}{t}\right)^{-2}
+&=1+\frac{t^2}{3}+\frac{t^4}{15}+O(t^6).
 \end{aligned}
+$$
+
+因此
+
+$$
+\frac{1}{\sin^2 t}
+=\frac{1}{t^2}+\frac13+\frac{t^2}{15}+O(t^4).
 \qquad (2)
 $$
 
-为了消除尾部，定义
+令 $y_n=x_n^{-2}$。由式（1），$y_n\to+\infty$；将 $t=x_n$ 代入式（2），得到
 
 $$
-\psi(y,z)=\int_{-\infty}^{y}B(s,z)\,ds.
-$$
-
-由式（2）及 $C(s,z)$ 在 $s\le-a$ 时为零，
-
-$$
-\begin{aligned}
-\partial_y\psi(y,z)&=B(y,z),\\
-\partial_z\psi(y,z)
-&=\int_{-\infty}^{y}\partial_zB(s,z)\,ds\\
-&=\int_{-\infty}^{y}\partial_sC(s,z)\,ds
-=C(y,z).
-\end{aligned}
+y_{n+1}-y_n
+=\frac13+\frac{1}{15y_n}
++O\!\left(\frac{1}{y_n^2}\right).
 \qquad (3)
 $$
 
-此处还必须证明 **$\psi$ 本身没有留下新的尾部**。
-
-当 $y\le-a$ 时，定义直接给出 $\psi=0$；当 $|z|\ge a$ 时，$B(s,z)$ 对所有 $s$ 都为零，故仍有 $\psi=0$。固定任意 $y\ge a$，式（3）给出
+特别地，$y_{n+1}-y_n\to1/3$。将相邻差求和并取平均，
 
 $$
-\partial_z\psi(y,z)=C(y,z)=0
-\qquad(z\in\mathbb R).
+\frac{y_n}{n}
+=\frac{y_0}{n}
++\frac1n\sum_{k=0}^{n-1}(y_{k+1}-y_k)
+\longrightarrow\frac13.
 $$
 
-所以 $\psi(y,z)$ 关于 $z$ 是常数，而这个常数在 $z\ge a$ 时等于零。因此
+这也可由 Stolz 定理得到。因此第（1）问的另一个极限为
 
 $$
-\operatorname{supp}\psi\subset[-a,a]^2.
+\lim_{n\to\infty}n x_n^2
+=\lim_{n\to\infty}\frac{n}{y_n}
+=3.
 \qquad (4)
 $$
 
-取光滑函数 $\chi:\mathbb R\to[0,1]$，满足
+下面提高估计的精度。由 $y_n/n\to1/3$，当 $n$ 充分大时，$y_n$ 被两个正常数倍的 $n$ 夹住。式（3）于是给出
 
 $$
-\chi(x)=0\quad(x\le-a),\qquad
-\chi(x)=1\quad(x\ge a).
+y_{n+1}-y_n=\frac13+O\!\left(\frac1n\right).
 $$
 
-这样的函数可以明确构造：令
+从某个固定的充分大整数求和到 $n-1$，有限个初始项并入常数，便有
 
 $$
-\rho(t)=
-\begin{cases}
-\exp\!\left(-\dfrac1{a^2-t^2}\right),&|t|<a,\\
-0,&|t|\ge a,
-\end{cases}
-\qquad
-\chi(x)=
-\frac{\displaystyle\int_{-\infty}^{x}\rho(t)\,dt}
-{\displaystyle\int_{\mathbb R}\rho(t)\,dt}.
-$$
-
-端点处各阶导数均为零，因为指数衰减快于任意负幂；具体地，
-$s^{-m}e^{-1/s}\to0$（$s\downarrow0$）对每个非负整数 $m$ 成立。
-
-现在令
-
-$$
-A=A^{(0)}-\nabla\bigl(\chi(x)\psi(y,z)\bigr).
+y_n=\frac n3+O(\log n).
 \qquad (5)
 $$
 
-混合偏导数可交换，故梯度场的旋度为零。结合式（1），
+利用式（5）以及 $y_n$ 与 $n$ 同阶，
 
 $$
-\operatorname{curl}A=F.
-$$
-
-式（3）还将式（5）写成
-
-$$
-A=
-\left(
--\chi'(x)\psi,\,
-A^{(0)}_2-\chi(x)B,\,
-A^{(0)}_3-\chi(x)C
-\right).
+\frac1{y_n}-\frac3n
+=\frac{n-3y_n}{n y_n}
+=O\!\left(\frac{\log n}{n^2}\right).
 \qquad (6)
 $$
 
-当 $x\le-a$ 时，各项均为零；当 $x\ge a$ 时，$\chi=1$、$\chi'=0$，尾部恰好抵消。当 $|y|\ge a$ 或 $|z|\ge a$ 时，由原场的支集条件及式（4），各项也都为零。因此
+将式（6）代回式（3），得
 
 $$
-\operatorname{supp}A\subset[-a,a]^3\subset Q.
-$$
-
-这就证明了所需向量势的存在性，也涵盖 $F\equiv0$ 的情形。
-
-下面证明，一般不能再要求 $\operatorname{div}A=0$。
-
-对任意光滑紧支向量场 $A$，若 $\operatorname{curl}A=F$，则
-
-$$
-F_2=\partial_zA_1-\partial_xA_3.
-$$
-
-在 $\mathbb R^3$ 上积分分部，所有边界项均因紧支性消失，得到
-
-$$
-\begin{aligned}
-\iiint_{\mathbb R^3}xF_2\,dV
-&=\iiint_{\mathbb R^3}
-  \left(x\partial_zA_1-x\partial_xA_3\right)\,dV\\
-&=\iiint_{\mathbb R^3}A_3\,dV.
-\end{aligned}
+y_{n+1}-y_n
+=\frac13+\frac{1}{5n}
++O\!\left(\frac{\log n}{n^2}\right).
 \qquad (7)
 $$
 
-若同时 $\operatorname{div}A=0$，则
+对 $n\ge2$ 定义
 
 $$
-\operatorname{div}(zA)=A_3+z\operatorname{div}A=A_3.
+z_n=y_n-\frac n3-\frac15\log n.
 $$
 
-对一个包含 $\operatorname{supp}A$ 的大立方体应用散度定理，边界通量为零，故
+由于 $\log(1+1/n)=1/n+O(n^{-2})$，由式（7）可得
 
 $$
-\iiint_{\mathbb R^3}A_3\,dV=0.
-$$
-
-所以这两个条件共同要求
-
-$$
-\iiint_{\mathbb R^3}xF_2\,dV=0.
+\begin{aligned}
+z_{n+1}-z_n
+&=y_{n+1}-y_n-\frac13
+-\frac15\log\left(1+\frac1n\right)\\
+&=O\!\left(\frac{\log n}{n^2}\right).
+\end{aligned}
 \qquad (8)
 $$
 
-取
+而级数
 
 $$
-\eta(t)=
-\begin{cases}
-\exp\!\left(-\dfrac1{1-4t^2}\right),&|t|<\frac12,\\
-0,&|t|\ge\frac12,
-\end{cases}
-\qquad
-\varphi(x,y,z)=\eta(x)\eta(y)\eta(z),
+\sum_{n=2}^{\infty}\frac{\log n}{n^2}
 $$
 
-并令
+收敛，故式（8）说明 $z_n$ 的相邻差绝对可求和。于是 $\{z_n\}$ 为 Cauchy 数列，收敛于某个有限实数 $C=C(x_0)$。
+
+对式（8）的尾部求和，并用积分比较估计，可得
 
 $$
-F=(-\partial_y\varphi,\ \partial_x\varphi,\ 0).
+|z_n-C|
+\le K\sum_{k=n}^{\infty}\frac{\log k}{k^2}
+=O\!\left(\frac{\log n}{n}\right),
 $$
 
-则 $F$ 光滑，支集包含于 $[-\tfrac12,\tfrac12]^3$，且
+其中 $K$ 是与初值有关的常数。因此
 
 $$
-\operatorname{div}F
-=-\partial_x\partial_y\varphi
-+\partial_y\partial_x\varphi=0.
+\frac{1}{x_n^2}
+=\frac n3+\frac15\log n+C
++O\!\left(\frac{\log n}{n}\right).
+\qquad (9)
 $$
 
-然而 $\varphi\ge0$ 且不恒为零，因此
+所求系数为
 
 $$
-\iiint_{\mathbb R^3}xF_2\,dV
-=\iiint_{\mathbb R^3}x\partial_x\varphi\,dV
-=-\iiint_{\mathbb R^3}\varphi\,dV<0,
+a=\frac13,\qquad b=\frac15.
 $$
 
-与式（8）矛盾。
-
-故此 $F$ 虽然存在支集紧含于 $Q$ 的光滑向量势，却不存在同时无散的光滑紧支向量势。证毕。
-
----
-
-## 可迁移的数学思想
-
-- **原函数产生尾部时，先研究尾部满足的方程。** 本题的尾部并非任意二维向量场，而是受无散条件约束的梯度场。识别这种结构，才能精确修正，避免截断引入新误差。
-
-- **需要保留微分方程时，在算子的零空间内修正。** 因为 $\operatorname{curl}\nabla h=0$，减去梯度可以调整支集而保持旋度。这里选择的是 $\nabla(\chi\psi)$，其完整乘积求导至关重要。
-
-- **多个局部条件是否兼容，可以用整体积分检测。** 紧支性让积分分部无边界项；乘上坐标函数后，导数方程转化成矩约束。本题只需一个一阶矩，就能排除所有候选向量势。这个约束在本证明中只是必要条件，并未证明它充分。
-
-## 最容易误用的地方
-
-直接给 $A^{(0)}$ 乘截断函数通常会失败，因为
+若另有一对系数 $\widetilde a,\widetilde b$ 也满足题设展开，固定任一允许的初值，将它与式（9）相减，得到
 
 $$
-\operatorname{curl}(\theta A^{(0)})
-=\theta F+\nabla\theta\times A^{(0)},
+\left(\widetilde a-\frac13\right)n
++\left(\widetilde b-\frac15\right)\log n
++(\widetilde C-C)
+=O\!\left(\frac{\log n}{n}\right).
 $$
 
-额外项没有理由为零。另一方面，“无散场存在向量势”也不自动保证向量势具有指定支集，更不保证能够同时无散；这正是题目两层要求的区别。
+先除以 $n$ 并令 $n\to\infty$，可得 $\widetilde a=1/3$；再除以 $\log n$ 并取极限，可得 $\widetilde b=1/5$。所以这两个系数唯一，且确实不依赖初值。
+
+最后，将式（9）写为
+
+$$
+y_n=\frac n3(1+\varepsilon_n),\qquad
+\varepsilon_n
+=\frac{3\log n}{5n}+\frac{3C}{n}
++O\!\left(\frac{\log n}{n^2}\right).
+$$
+
+这里 $\varepsilon_n=O(\log n/n)\to0$。利用
+$(1+\varepsilon_n)^{-1}=1-\varepsilon_n+O(\varepsilon_n^2)$，得到
+
+$$
+\begin{aligned}
+x_n^2
+&=\frac3n
+-\frac{9\log n}{5n^2}
+-\frac{9C}{n^2}
++O\!\left(\frac{(\log n)^2}{n^3}\right)\\
+&=\frac3n
+-\frac{9\log n}{5n^2}
+-\frac{9C}{n^2}
++o(n^{-2}).
+\end{aligned}
+\qquad (10)
+$$
+
+这就是所需精度的展开。
+
+## 可迁移的方法
+
+**从递推的首个非线性项选择变换。** 本题的变化量是三次量级，而 $x^{-2}$ 的导数是 $-2x^{-3}$，两者相乘恰好消去变量的主要幂次。这解释了为什么倒数平方会把递推转化为接近等差的增长。
+
+**先证明粗估计，再把它代回递推式。** 从 $y_n\sim n/3$ 出发，先得到式（5），再得到式（6）。每一次提高精度，都使用上一层已经证明的估计；不能直接把渐近等价当作任意精度的误差控制。
+
+**用相邻差的累积判断修正项。** 常数项累积成线性增长，$1/n$ 项累积成对数增长。扣除这两项以后，可求和的剩余相邻差才保证存在有限常数项。
+
+## 易错处与复盘
+
+$x_{n+1}/x_n\to1$ 不能推出 $n x_n^2$ 的极限；它没有提供衰减的具体速度。
+
+只得到 $y_n=n/3+o(n)$，尚不足以证明式（9）中余项的精度。必须通过式（5）和式（6）补上误差估计。
+
+$z_{n+1}-z_n\to0$ 也不足以推出 $z_n$ 收敛。这里用到的是更强的绝对可求和性，它同时给出了收敛速度。
+
+完成后合上解答，检查自己能否重建三个关键连接：从三次变化量想到倒数平方；从线性增长识别对数修正；从可求和的相邻差得到常数项与尾项估计。
 
 <!-- /daily-fold -->
