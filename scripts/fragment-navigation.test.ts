@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const script = readFileSync(new URL('../public/fragment-navigation.js', import.meta.url), 'utf8') + '\n'
   + readFileSync(new URL('../public/site.js', import.meta.url), 'utf8');
 
-function page(initialHash = '', reducedMotion = false) {
+function page(initialHash = '', reducedMotion = false, collapsed = false) {
   const location = new URL('https://example.org/math-notes/english/article/?q=reading' + initialHash);
   const historyEntries = ['https://example.org/math-notes/english/reading-answers/', location.href];
   const listeners = new Map<string, (() => void)[]>();
@@ -30,6 +30,10 @@ function page(initialHash = '', reducedMotion = false) {
     scrollIntoView(options: any) { this.scrolls.push(options); }
   }
   const targets = new Map(['q21', 'evidence-q21', 'question-q21', 'reading-summary', '中文'].map(id => [id, new Target()]));
+  const outer = new Target(), inner = new Target();
+  outer.tagName = inner.tagName = 'DETAILS';
+  inner.parentElement = outer;
+  if (collapsed) targets.get('q21')!.parentElement = inner;
   const document = {
     querySelector: () => null,
     getElementById: (id: string) => targets.get(id) ?? null,
@@ -58,7 +62,7 @@ function page(initialHash = '', reducedMotion = false) {
     clicks.forEach(callback => callback(event));
     return event.defaultPrevented;
   }
-  return {click, targets, location, history, historyEntries, state, addEventListener, dispatchEvent, Target,
+  return {click, targets, location, history, historyEntries, state, addEventListener, dispatchEvent, Target, outer, inner,
     replacements: () => replacements};
 }
 
@@ -129,3 +133,17 @@ test('rate-limited history updates still scroll without creating an entry', () =
   assert.equal(p.historyEntries.length, 2);
   assert.equal(p.targets.get('q21')!.scrolls.length, 1);
 });
+
+test('shared solution fragments and native history open every collapsed ancestor', () => {
+  const p = page('#q21', false, true);
+  assert.ok(p.outer.open && p.inner.open);
+  assert.equal(p.targets.get('q21')!.scrolls.length, 1);
+  p.outer.open = p.inner.open = false;
+  p.dispatchEvent({type: 'hashchange'});
+  assert.ok(p.outer.open && p.inner.open);
+  p.outer.open = p.inner.open = false;
+  p.dispatchEvent({type: 'popstate'});
+  assert.ok(p.outer.open && p.inner.open);
+  assert.equal(p.replacements(), 0);
+});
+

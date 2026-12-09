@@ -95,7 +95,7 @@ export function ProblemLibrary({items,collection,cohort}:{items:PublicEntry[];co
   const directory=!cohort&&(!collection||collection==='fudan-weekly'||collection==='final-exams'||collection==='lou-analysis'||(collection==='cmc-mathematics'&&!!cmcEntry)||!!algebraEntry);
   const compilation=collection&&!cohort?selected.find(e=>e.category===collection+'/compilation'):undefined;
   const other=selected.filter(e=>!entryCollection(e));
-  return <section className="collection-page wrap" data-collection="">
+  return <section className="collection-page wrap" data-collection="" data-daily-collection={collection==='daily-analysis'||collection==='daily-algebra'?collection:undefined}>
     <header className="page-heading"><div className="breadcrumb"><a href="/">首页</a><span>/</span>{collection?<a href="/problems/">题库与作答</a>:<span>题库与作答</span>}{definition&&<><span>/</span>{cohort?<a href={collectionRoute(definition.id)}>{definition.title}</a>:<span>{definition.title}</span>}</>}{cohort&&<><span>/</span><span>{cohort} 级</span></>}</div><h1>{title}</h1>
     <form className="search-form" role="search"><label className="sr-only" htmlFor="query">搜索题号、专题或解题方法</label><input id="query" name="q" type="search" maxLength={200} placeholder="搜索题号、专题或解题方法"/><input type="hidden" name="category" id="category"/><button className="button" type="submit">搜索</button></form></header>
     {compilation?.attachmentPath&&<div className="attachment">
@@ -120,3 +120,4 @@ export function WritingLibrary({items}:{items:PublicEntry[]}) {
     <noscript><p>作文目录与文章可直接阅读；启用 JavaScript 后可搜索。</p></noscript>
   </section>;
 }
+

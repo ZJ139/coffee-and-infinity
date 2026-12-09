@@ -9,11 +9,18 @@ function markFragment(target = findFragment(location.hash)) {
   fragmentTarget?.removeAttribute('data-fragment-target');
   fragmentTarget = target;
   fragmentTarget?.setAttribute('data-fragment-target', '');
+  for (let parent = target?.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName === 'DETAILS') parent.open = true;
+  }
+}
+function followFragment() {
+  markFragment();
+  fragmentTarget?.scrollIntoView({block: 'start', behavior: 'instant'});
 }
 document.documentElement.classList.add('fragment-navigation');
-markFragment();
-addEventListener('hashchange', () => markFragment());
-addEventListener('popstate', () => markFragment());
+followFragment();
+addEventListener('hashchange', followFragment);
+addEventListener('popstate', followFragment);
 // End the heading highlight when the reader moves on, including after a deep link.
 function leaveHeading(event) {
   if (fragmentTarget?.firstElementChild?.classList.contains('heading-label') &&
@@ -35,9 +42,6 @@ document.addEventListener('click', event => {
   try { history.replaceState(history.state, '', url.href); } catch { /* Keep the existing URL. */ }
   // replaceState emits no hashchange; let filtered directories reveal targets.
   dispatchEvent(new Event('fragmentnavigation'));
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
-    if (parent.tagName === 'DETAILS') parent.open = true;
-  }
   markFragment(target);
   if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
     target.setAttribute('tabindex', '-1');
@@ -46,3 +50,4 @@ document.addEventListener('click', event => {
   target.focus({preventScroll: true});
   target.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
 });
+
