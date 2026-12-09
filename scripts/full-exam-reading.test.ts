@@ -33,6 +33,9 @@ for(const year of years)test(`${year}: paired translations, review visibility an
   const html=page(year),full=data(html,'full-data'),a=app(html);
   assert.equal(full.reading.length,4);
   for(const [i,t] of full.reading.entries()){
+    assert.ok(t.paragraphs.every((p:string)=>!p.includes('pink-evidence')));
+    for(const q of t.questions)assert.ok(t.evidence.some((e:any)=>e.number===q.number),`Missing evidence for ${year} question ${q.number}`);
+    for(const e of t.evidence)assert.ok(t.paragraphs[e.paragraph].includes(e.text));
     assert.equal(t.translations.length,t.paragraphs.length);
     assert.equal(t.vocabulary.length,t.paragraphs.length);
     assert.ok(t.vocabulary.flat().length>=5);
