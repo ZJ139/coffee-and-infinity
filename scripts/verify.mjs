@@ -29,9 +29,22 @@ async function walk(dir){
     const file=path.join(dir,item.name);
     if(item.isDirectory()){await walk(file);continue;}
     const relative=path.relative(root,file).split(path.sep).join('/');
+    if(/^coffee-time(?:\.[a-f0-9]+)?\.(?:js|css)$/i.test(item.name))throw new Error(`已停用的咖啡计时器资源仍在发布产物中：${relative}`);
     if(item.name.endsWith('.html')){
       pages++;
       const html=await fs.readFile(file,'utf8');
+      if(/\bid="coffee-time(?:-[^"]+)?"|\bdata-coffee-[\w-]+(?:=|\s|>)|\b(?:src|href)="(?:[^"]*\/)?coffee-time(?:\.[a-f0-9]+)?\.(?:js|css)(?:[?#][^"]*)?"/i.test(html))
+        throw new Error(`页面仍包含已停用的咖啡计时器入口：${relative}`);
+      if(/^english\/full-exams\/(?:index|20\d{2})\.html$/.test(relative)){
+        const css=html.match(/<style[^>]*>([\s\S]*?)<\/style>/i)?.[1]||'';
+        for(const selector of [':root','body']){
+          const rules=[...css.matchAll(new RegExp('(?:^|[}\\n])\\s*'+selector+'\\s*\\{([^}]*)\\}','g'))];
+          if(!rules.some(rule=>/\bbackground(?:-color)?\s*:\s*(?:#fff(?:fff)?|white)\s*(?:;|$)/i.test(rule[1])))
+            throw new Error(`独立英语练习页面缺少纯白底色：${relative} (${selector})`);
+        }
+        if(html!==(await fs.readFile(path.join('public',relative),'utf8')))
+          throw new Error(`独立英语练习页面在构建中被改变：${relative}`);
+      }
       if(/chatgpt\.site|cloudflare:workers|OWNER_EMAIL|\/api\/entries|\/api\/files/.test(html))throw new Error(`旧平台依赖：${relative}`);
       if(/<(?:script|link)[^>]+(?:src|href)="https?:\/\//.test(html.replace(/<link rel="canonical"[^>]+>/g,'')))throw new Error('存在外部运行时依赖');
       for(const match of html.matchAll(/(?:href|src|action)="([^"<>]+)"/g))await verifyReference(match[1].replaceAll('&amp;','&'),relative);

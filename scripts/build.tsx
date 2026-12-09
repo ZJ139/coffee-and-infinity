@@ -57,17 +57,17 @@ const siteScript=`site.${createHash('sha256').update(siteCode).digest('hex').sli
 const practiceCode=await readFile(path.join(root,'public/writing-practice.js'),'utf8');
 const practiceScript=`writing-practice.${createHash('sha256').update(practiceCode).digest('hex').slice(0,16)}.js`;
 const readingScript='reading-practice.'+createHash('sha256').update(await readFile(path.join(root,'public/reading-practice.js'))).digest('hex').slice(0,16)+'.js';
-const coffeeScript='coffee-time.'+createHash('sha256').update(await readFile(path.join(root,'public/coffee-time.js'))).digest('hex').slice(0,16)+'.js';
 const stylesheets=new Map<string,string>();
 const prefix=(html:string)=>{
   html=html.replace(/((?:src|href)=")\/math\/([a-f0-9]{64}\.svg)"/g,`$1/${mathDirectory}/$2"`);
   for(const [source,target]of stylesheets)html=html.replace(`href="/${source}"`,`href="/${target}"`);
-  return html.replace('src="/coffee-time.js"',`src="/${coffeeScript}"`).replace('src="/reading-practice.js"',`src="/${readingScript}"`).replace('src="/writing-practice.js"',`src="/${practiceScript}"`).replace('src="/site.js"',`src="/${siteScript}"`).replace(/((?:href|src|action)=")\/(?!\/)/g,`$1${base}/`);
+  return html.replace('src="/reading-practice.js"',`src="/${readingScript}"`).replace('src="/writing-practice.js"',`src="/${practiceScript}"`).replace('src="/site.js"',`src="/${siteScript}"`).replace(/((?:href|src|action)=")\/(?!\/)/g,`$1${base}/`);
 };
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
-await cp(path.join(root,'public'),output,{recursive:true});
-await rename(path.join(output,'coffee-time.js'),path.join(output,coffeeScript));
+// Retain the inactive timer's source and unit tests, but do not publish its assets.
+const publicDirectory=path.join(root,'public');
+await cp(publicDirectory,output,{recursive:true,filter:source=>!['coffee-time.js','coffee-time.css'].includes(path.relative(publicDirectory,source))});
 await rm(path.join(output,'site.js'));
 await writeFile(path.join(output,siteScript),siteCode);
 await rename(path.join(output,'reading-practice.js'),path.join(output,readingScript));
@@ -79,7 +79,7 @@ const fonts=await readFile(path.join(output,'fonts.css'),'utf8');
 await writeFile(path.join(output,'fonts.css'),fonts.replaceAll('/fonts/',`${base}/fonts/`));
 // New pages must not reuse cached typography or a different renderer's CSS.
 // Keep each stylesheet in its directory so relative font URLs still resolve.
-for(const file of ['fonts.css','reading.css','writing-practice.css','reading-practice.css','coffee-time.css']){
+for(const file of ['fonts.css','reading.css','writing-practice.css','reading-practice.css']){
   const digest=createHash('sha256').update(await readFile(path.join(output,file))).digest('hex').slice(0,16);
   const fingerprinted=file.replace(/\.css$/,`.${digest}.css`);
   await rename(path.join(output,file),path.join(output,fingerprinted));

@@ -1,5 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {Layout} from '../src/components';
+import {readingPracticeUrl,readingExercises,exerciseUrl} from '../src/ReadingPractice';
+import {practiceIndexUrl,practiceYearUrl} from '../src/WritingPractice';
 import {DURATION, freshState, readState, elapsedAt, settle, act} from '../public/coffee-time.js';
 
 const start = 1_800_000_000_000;
@@ -69,4 +74,35 @@ test('drag bounds keep both collapsed and expanded coffee controls inside a narr
   const {clampPosition} = await import('../public/coffee-time.js');
   assert.deepEqual(clampPosition({right: -100, bottom: -100}, 64, 72, 320, 568), {right: 8, bottom: 8});
   assert.deepEqual(clampPosition({right: 1000, bottom: 1000}, 148, 178, 320, 568), {right: 164, bottom: 382});
+});
+
+test('shared layouts no longer mount or load the coffee timer, and retain page-specific practice assets', () => {
+  const cases = [
+    {path: '/', reading: false, writing: false},
+    {path: '/math/', reading: false, writing: false},
+    {path: '/problems/', reading: false, writing: false},
+    {path: '/english/', reading: false, writing: false},
+    {path: readingPracticeUrl, reading: true, writing: false},
+    {path: exerciseUrl(readingExercises[0]), reading: true, writing: false},
+    {path: practiceIndexUrl, reading: false, writing: true},
+    {path: practiceYearUrl(2026), reading: false, writing: true},
+    {path: '/404.html', reading: false, writing: false},
+    {path: '/math/', reading: false, writing: false, redirectTo: '/math/'},
+  ];
+  for (const page of cases) {
+    const html = renderToStaticMarkup(createElement(Layout, {
+      title: 'Regression', path: page.path, children: createElement('p', null, 'Page body'),
+      redirectTo: page.redirectTo,
+    }));
+    assert.doesNotMatch(html, /\bid="coffee-time(?:-[^"]+)?"|\bdata-coffee-[\w-]+(?:=|\s|>)/, page.path);
+    assert.doesNotMatch(html, /\b(?:src|href)="(?:[^"]*\/)?coffee-time(?:\.[a-f0-9]+)?\.(?:js|css)(?:[?#][^"]*)?"/i, page.path);
+    assert.match(html, /\bsrc="\/site\.js"/, page.path);
+    assert.match(html, /\bhref="\/reading\.css"/, page.path);
+    assert.match(html, /\bclass="brand-mark"/, page.path);
+    assert.match(html, /<main id="main"><p>Page body<\/p><\/main>/, page.path);
+    for (const [asset, enabled] of [['reading-practice', page.reading], ['writing-practice', page.writing]] as const) {
+      assert.equal(html.includes('src="/'+asset+'.js"'), enabled, page.path);
+      assert.equal(html.includes('href="/'+asset+'.css"'), enabled, page.path);
+    }
+  }
 });
