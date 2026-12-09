@@ -6,6 +6,7 @@ import {englishStudyYears} from '../src/englishStudyYears';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {cp,mkdir,writeFile,readFile,rm,readdir,stat,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadEntries} from '../src/content';
@@ -68,6 +69,8 @@ await mkdir(output,{recursive:true});
 // Retain the inactive timer's source and unit tests, but do not publish its assets.
 const publicDirectory=path.join(root,'public');
 await cp(publicDirectory,output,{recursive:true,filter:source=>!['coffee-time.js','coffee-time.css'].includes(path.relative(publicDirectory,source))});
+// Build the downloadable bundle from the same HTML as the live practice pages.
+execFileSync('python3',[path.join(root,'scripts/package-english-exams.py'),path.join(output,'english/full-exams')],{stdio:'inherit'});
 await rm(path.join(output,'site.js'));
 await writeFile(path.join(output,siteScript),siteCode);
 await rename(path.join(output,'reading-practice.js'),path.join(output,readingScript));
@@ -175,4 +178,5 @@ const size=await outputBytes(output);
 if(size>900_000_000)throw new Error('网站发布包超过 900 MB 安全阈值，请将 content 内的大附件迁至 Releases 后再发布。');
 console.log(`Storage: ${storage.usedBytes} / ${storage.totalBytes} bytes; maximum file: ${storage.maxFileBytes} bytes; site output: ${size} bytes.`);
 console.log(`Built ${urls.length+3} pages, ${items.length} published entries → ${config.siteUrl}`);
+
 

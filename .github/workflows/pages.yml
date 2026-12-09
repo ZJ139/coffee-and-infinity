@@ -77,6 +77,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm run verify
+      - name: Install English practice browser acceptance runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/english-browser" --no-package-lock --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/english-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check English translations, review colors and answer persistence before publishing
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/english-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-english-exams.mjs
       - name: Record daily exercise source and published HTML hashes
         env:
           SOURCE_REVISION: ${{ steps.source.outputs.revision }}
@@ -121,6 +129,13 @@ jobs:
           SOURCE_REVISION: ${{ needs.build.outputs.revision }}
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-daily-live.mjs
+      - name: Verify all English reading pages on the production website
+        env:
+          SOURCE_REVISION: ${{ needs.build.outputs.revision }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+          EXAM_BASE_URL: https://zj139.github.io/coffee-and-infinity/english/full-exams/
+          EXAM_ARTIFACT_DIR: artifacts/daily-live/english-exams
+        run: node scripts/verify-english-exams.mjs
       - name: Preserve production acceptance results and screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -129,4 +144,5 @@ jobs:
           path: artifacts/daily-live/
           if-no-files-found: error
           retention-days: 30
+
 
