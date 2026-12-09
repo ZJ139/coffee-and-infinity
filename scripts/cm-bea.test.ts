@@ -136,6 +136,20 @@ test('CM bea remains the default except explicit per-article choices',async()=>{
   const entries=await loadEntries(new URL('../content',import.meta.url).pathname);
   const selected=entries.filter(e=>e.mathFont==='cm-bea');
   const amsPaths=['essays/elementary-diophantine-approximation.md','essays/weyl-equidistribution.md','notes/conics-matrix-coordinate-transformations.md','notes/differential-geometry/ch02-s1.md','notes/differential-geometry/ch02-s3.md','notes/fourier-series.md'];
+  // Daily challenges are an explicitly approved CM ams series. Validate both
+  // the subject category and the stable numbered path; do not waive the font
+  // assertion for unrelated articles or silently accept other math fonts.
+  const dailyEntries=entries.filter(e=>e.section==='problems'&&
+    (e.category==='daily-analysis'||e.category==='daily-algebra'));
+  for(const e of dailyEntries){
+    assert.match(e.sourcePath,e.category==='daily-analysis'
+      ? /^problems\/daily-analysis-\d{3,}(?:-variant-\d+)?\.md$/
+      : /^problems\/daily-algebra-\d{2,}(?:-variant-\d+)?\.md$/);
+    assert.equal(e.mathFont,'cm-ams',e.sourcePath);
+    assert.equal(e.pageStyle,'s',e.sourcePath);
+  }
+  amsPaths.push(...dailyEntries.map(e=>e.sourcePath));
+  amsPaths.sort();
   assert.deepEqual(entries.filter(e=>e.mathFont==='cm-ams').map(e=>e.sourcePath).sort(),amsPaths);
   assert.deepEqual(entries.filter(e=>e.mathFont==='nt').map(e=>e.sourcePath),['notes/differential-geometry/ch01-s2.md']);
   assert.equal(selected.length,entries.length-amsPaths.length-1);
