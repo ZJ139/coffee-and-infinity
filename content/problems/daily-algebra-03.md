@@ -81,7 +81,7 @@ $$
 令 $m=n-r$。选 $Z\in\mathbb R^{n\times m}$ 的列为 $N$ 的基。因 $C$ 行满秩，可逐列求解 $CY=I_r$，得到 $Y\in\mathbb R^{n\times r}$。若 $Zu+Yv=0$，左乘 $C$ 得 $v=0$，再由 $Z$ 列独立得 $u=0$。故
 
 $$
-P=(Z,Y)\quad\text{可逆},\qquad CP=(0,I_r).\tag{1}
+P=(Z,Y)\quad\text{可逆},\qquad CP=(0,I_r).\qquad (1)
 $$
 
 置
@@ -103,7 +103,7 @@ $$
 作代换
 
 $$
-\mu=\lambda+D^{\mathsf T}u+\frac12Ev.\tag{2}
+\mu=\lambda+D^{\mathsf T}u+\frac12Ev.\qquad (2)
 $$
 
 它可逆，因为 $u,v$ 不变，并可唯一还原 $\lambda$。代入后上式恰为
@@ -115,7 +115,7 @@ $$
 再令 $a=(v+\mu)/\sqrt2$、$b=(v-\mu)/\sqrt2$，则 $2v^{\mathsf T}\mu=a^{\mathsf T}a-b^{\mathsf T}b$。两次代换均可逆，由惯性定律得到
 
 $$
-\operatorname{In}\begin{pmatrix}A&C^{\mathsf T}\\C&0\end{pmatrix}=(p+r,q+r,z).\tag{3}
+\operatorname{In}\begin{pmatrix}A&C^{\mathsf T}\\C&0\end{pmatrix}=(p+r,q+r,z).\qquad (3)
 $$
 
 特别地，零特征值个数只取决于限制型的退化程度；全过程未要求 $A$ 或 $B$ 可逆。
@@ -126,7 +126,7 @@ $$
 
 $$
 P^{\mathsf T}(A+C^{\mathsf T}HC)P=
-\begin{pmatrix}B&D\\D^{\mathsf T}&E+H\end{pmatrix}.\tag{4}
+\begin{pmatrix}B&D\\D^{\mathsf T}&E+H\end{pmatrix}.\qquad (4)
 $$
 
 若式（4）半正定，取 $v=0$ 得 $B\succeq0$。对任意 $u\in\ker B$ 和任意 $v$，在向量 $(su,v)$ 上的值为
@@ -138,7 +138,7 @@ $$
 它须对所有 $s\in\mathbb R$ 非负，因此 $u^{\mathsf T}Dv=0$。于是必要条件为
 
 $$
-B\succeq0,\qquad\ker B\subseteq\ker D^{\mathsf T}.\tag{5}
+B\succeq0,\qquad\ker B\subseteq\ker D^{\mathsf T}.\qquad (5)
 $$
 
 解释其内在含义：每个 $x\in N$ 唯一写作 $Zu$，且
@@ -167,7 +167,7 @@ $$
 理由是 $B^{\mathsf T}=B$ 给出像与核正交，两边维数又都为 $m-\dim\ker B$。式（5）说明 $D$ 每一列都与 $\ker B$ 正交，故可逐列解线性方程，选取任意
 
 $$
-L\in\mathbb R^{m\times r},\qquad BL=D.\tag{6}
+L\in\mathbb R^{m\times r},\qquad BL=D.\qquad (6)
 $$
 
 直接展开得
@@ -177,13 +177,13 @@ $$
 &u^{\mathsf T}Bu+2u^{\mathsf T}Dv+v^{\mathsf T}(E+H)v\\
 &=(u+Lv)^{\mathsf T}B(u+Lv)
 +v^{\mathsf T}(E+H-L^{\mathsf T}BL)v.
-\end{aligned}\tag{7}
+\end{aligned}\qquad (7)
 $$
 
 由 $B\succeq0$，若末项矩阵半正定，则整个式子非负；反之取 $u=-Lv$，便知该条件也是必要的。因此全部解为
 
 $$
-\boxed{H=L^{\mathsf T}BL-E+S,\qquad S=S^{\mathsf T}\succeq0.}\tag{8}
+\boxed{H=L^{\mathsf T}BL-E+S,\qquad S=S^{\mathsf T}\succeq0.}\qquad (8)
 $$
 
 这同时证明充分性与穷尽性。若另一个解为 $L+K$，则 $BK=0$，从而
@@ -211,13 +211,13 @@ $$
 (3,1,0),&t>0,\\
 (2,1,1),&t=0,\\
 (2,2,0),&t<0.
-\end{cases}\tag{9}
+\end{cases}\qquad (9)
 $$
 
 $t>0$ 时，$L=(1,1/t)^{\mathsf T}$，式（8）给出
 
 $$
-h\ge 1+\frac1t.\tag{10}
+h\ge 1+\frac1t.\qquad (10)
 $$
 
 $t<0$ 时，限制型已有负方向，任何 $h$ 都不能改变它，故无解。$t=0$ 时，$B$ 虽半正定，但 $e_2\in R$ 而 $A_0e_2=e_3\ne0$，仍无解。也可直接把 $x=(0,s,1)^{\mathsf T}$ 代入，得到 $2s+h$，它不可能对所有 $s$ 非负。
