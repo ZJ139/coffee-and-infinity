@@ -81,8 +81,8 @@ test('overlapping highlights preserve text, escape HTML and respect English word
 });
 
 
-// Read the embedded WOFF cmap directly: a browser's generic serif fallback can
-// otherwise hide missing Fandol glyphs when new paragraph translations are added.
+// Check the embedded glyphs directly so system fallback cannot mask a missing
+// English glyph, and the offline pages never bundle Chinese glyphs again.
 function woffHasGlyph(bytes:Buffer,code:number):boolean {
   for(let i=0;i<bytes.readUInt16BE(12);i++){
     const pos=44+i*20;
@@ -112,11 +112,20 @@ function woffHasGlyph(bytes:Buffer,code:number):boolean {
   }
   return false;
 }
-for(const year of [...years,'index'])test(`${year}: both Fandol weights cover all Chinese page text`,()=>{
+for(const year of [...years,'index'])test(`${year}: embed English and digits in both weights, use system fonts for Chinese`,()=>{
   const html=readFileSync(`public/english/full-exams/${year}.html`,'utf8');
-  const fonts=[...html.matchAll(/data:font\/woff;base64,([A-Za-z0-9+/=]+)/g)].map(m=>Buffer.from(m[1],'base64'));
-  assert.equal(fonts.length,2);
+  const css=html.match(/<style>([\s\S]*?)<\/style>/)![1];
+  assert.match(css,/:root\{[^}]*font-family:ExamLatin,[^;}]*\bsystem-ui\b/);
+  const faces=[...css.matchAll(/@font-face\{([^}]+)\}/g)].map(m=>m[1]);
+  assert.deepEqual(faces.map(face=>face.match(/font-weight:(\d+)/)?.[1]).sort(),['400','700']);
   const plain=html.replace(/data:[^;\s]+;base64,[A-Za-z0-9+/=]+/g,'');
-  const chinese=[...new Set([...plain].filter(c=>c>='\u4e00'&&c<='\u9fff'))];
-  for(const font of fonts)for(const char of chinese)assert.ok(woffHasGlyph(font,char.codePointAt(0)!),`Missing Fandol glyph ${char} in ${year}`);
+  const chinese=new Set(plain.match(/\p{Script=Han}/gu));
+  assert.ok(chinese.size>0);
+  for(const face of faces){
+    assert.match(face,/font-family:ExamLatin;/);
+    assert.match(face,/unicode-range:U\+0000-024F,U\+2000-22FF;/);
+    const font=Buffer.from(face.match(/data:font\/woff;base64,([A-Za-z0-9+/=]+)/)![1],'base64');
+    for(let code=32;code<=126;code++)assert.ok(woffHasGlyph(font,code),`Missing ASCII ${code} in ${year}`);
+    for(const char of chinese)assert.ok(!woffHasGlyph(font,char.codePointAt(0)!),`Embedded Han glyph ${char} in ${year}`);
+  }
 });
