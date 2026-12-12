@@ -792,3 +792,25 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 .daily-exercise-fold-body{padding:.25em .85em .85em;min-width:0}
 @media(max-width:540px){.daily-exercise-fold-body{padding:.15em .55em .65em}.daily-exercise-fold>summary{padding:.65em .55em}}
 
+
+/* The grouped Xie volume adds a section number and two PDF links per chapter.
+   Keep the original two-column volume on the shared chapter-table rules. */
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) :is(th,td) {vertical-align:middle;text-align:center}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) :is(th,td):first-child {width:33%;padding:.6em;text-align:left}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) :is(th,td):nth-child(2) {width:16%;white-space:nowrap}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) :is(th,td):nth-child(n+3) {width:25.5%}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(n+3) {padding:0}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) a.pdf-chapter-link {justify-content:center;padding:.5em .25em}
+@media screen and (max-width:760px) {
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)){display:block;font-size:17px;}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) tbody {display:block}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) tr {display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line)}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(n) {width:auto;border:0}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:first-child {font-weight:700;padding:.75em 0 .3em}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(2) {padding:.75em 0 .3em .4em}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(n+3) {grid-column:1/-1}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) a.pdf-chapter-link {justify-content:space-between;gap:.4em;padding:.4em 0;min-height:48px}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(3) a::before {content:"第一组"}
+.article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(4) a::before {content:"第二组"}
+}
