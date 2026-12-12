@@ -57,11 +57,24 @@ test('collection, cohort and cross-year articles provide static parent paths',as
 test('plain single-file collections open directly; meaningful directories and multi-file collections remain',async()=>{
   const items=await entries;
   const cards=renderToStaticMarkup(createElement(ProblemCollectionCards,{items}));
-  for(const id of ['xhm-analysis']){
-    const entry=collectionEntries(items,id)[0];
-    assert.ok(cards.includes(`href="${entryUrl(entry)}/"`));
-    assert.equal(collectionDestination(items,id),entryUrl(entry)+'/');
-    assert.equal(collectionDestination([...items,{...entry,id:'second-file'}],id),collectionRoute(id));
+  const id='xhm-analysis';
+  const xhm=collectionEntries(items,id);
+  const original=xhm.find(e=>e.sourcePath==='problems/xhm-analysis-v1.md');
+  const grouped=xhm.find(e=>e.sourcePath==='problems/xhm-analysis-reference-groups.md');
+  assert.ok(original && grouped);
+  assert.equal(original.attachmentPath,'problems/xhm数分习题-v1(1).pdf');
+  assert.equal(grouped.attachmentPath,'problems/xhm-analysis-reference-groups.pdf');
+  const single=renderToStaticMarkup(createElement(ProblemCollectionCards,{items:[original]}));
+  assert.ok(single.includes(`href="${entryUrl(original)}/"`));
+  assert.equal(collectionDestination([original],id),entryUrl(original)+'/');
+  assert.equal(collectionDestination(items,id),collectionRoute(id));
+  assert.ok(cards.includes(`href="${collectionRoute(id)}"`));
+  const directory=renderToStaticMarkup(createElement(ProblemLibrary,{items,collection:id}));
+  for(const entry of [original,grouped])assert.ok(directory.includes(`href="${entryUrl(entry)}/"`));
+  const article=renderToStaticMarkup(createElement(Article,{entry:grouped,items}));
+  assert.ok(article.includes(`href="${entryUrl(original)}/"`));
+  for(const page of [2,4,6,7,8,10,12,14,15,17,19,21,23,25,26,28,31,33]){
+    assert.ok(article.includes(`href="/files/${grouped.attachmentPath}#page=${page}"`));
   }
   for(const id of ['fudan-weekly','final-exams','ustc-analysis','analytic-geometry','lou-analysis','green-algebra','qws-algebra','cmc-mathematics']){
     assert.ok(cards.includes(`href="${collectionRoute(id)}"`));
