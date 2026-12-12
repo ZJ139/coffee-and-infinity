@@ -17,10 +17,32 @@ const artifact=process.env.EXAM_ARTIFACT_DIR||'artifacts/english-exams';
 await mkdir(artifact,{recursive:true});
 const browser=await chromium.launch();
 const results=[];
+async function checkExamFonts(page){
+  const fonts=await page.evaluate(async()=>{
+    const family=getComputedStyle(document.body).fontFamily;
+    const consistent=[...document.querySelectorAll('h1,button,dialog,textarea,.translation')].every(el=>getComputedStyle(el).fontFamily===family);
+    const matches=async(weight,text)=>(await document.fonts.load(`${weight} 18px ${family}`,text)).map(face=>face.family);
+    const faces=await Promise.all([400,700].map(async weight=>({
+      english:await matches(weight,'English 2026'),chinese:await matches(weight,'真题阅读译文')
+    })));
+    return {family,consistent,faces};
+  });
+  assert.match(fonts.family,/\bsystem-ui\b/);
+  assert.ok(fonts.consistent,'Headings, controls and translations must use the exam font stack');
+  for(const face of fonts.faces){
+    assert.deepEqual(face.english,['ExamLatin']);
+    assert.deepEqual(face.chinese,[],'Chinese must use system fonts');
+  }
+}
 try{
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:980}});
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const index=await page.goto(new URL(`index.html?review=${process.env.SOURCE_REVISION||'check'}`,base).href);
+    assert.equal(index.status(),200);
+    assert.ok((await index.body()).equals(await readFile(path.join(source,'index.html'))));
+    await checkExamFonts(page);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     for(let year=2020;year<=2026;year++){
       const response=await page.goto(new URL(`${year}.html?review=${process.env.SOURCE_REVISION||'check'}`,base).href);
       assert.equal(response.status(),200);
@@ -32,6 +54,7 @@ try{
         assert.equal(await reading.locator('.translation:visible').count(),0);
         await reading.locator('[data-ftranslation="0"]').press('Enter');
         assert.equal(await reading.locator('.translation:visible').count(),1);
+        if(ti===1)await checkExamFonts(page);
         assert.equal(await reading.locator('.vocab-word').count(),0);
         await reading.locator('[data-fall]').click();
         if(await page.locator('#confirmDialog').isVisible())await page.locator('#dialogOK').click();
