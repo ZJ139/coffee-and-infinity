@@ -5,7 +5,7 @@ category: daily-analysis
 subject: "数学分析 · 每日压轴题"
 tags: [每日压轴题, 数学分析]
 created_at: "2026-12-07"
-updated_at: "2026-12-07"
+updated_at: "2026-12-13"
 math_font: cm-ams
 page_style: s
 ---
@@ -37,129 +37,63 @@ $$
 
 <!-- daily-fold:提示 1 · 点击展开 -->
 
-尝试对 $2f(x)f(y)$ 使用带权平方恒非负，并选择只与 $x/y$ 有关的权重，使对另一个变量的积分得到常数。
+分母在同时放大两个自变量时有简单的变化规律。怎样把共同的伸缩化成平移？
 
 <!-- /daily-fold -->
 
 <!-- daily-fold:提示 2 · 点击展开 -->
 
-计算 $\int_0^\infty\sqrt{x/y}\,(x+y)^{-1}\,dy$；把估计写成一个非负余项的精确恒等式。
+令 $x=e^s$。先让右边的平方积分在新变量中仍是平方积分，再看双重积分的核依赖哪一个变量。
 
 <!-- /daily-fold -->
 
 <!-- daily-fold:提示 3 · 点击展开 -->
 
-等号所要求的函数可能不属于原函数类。尝试取其连续截断，或者用 $x=e^s$ 把齐次核变成仅依赖 $s-t$ 的核。
+用平移前后两个函数之差的平方刻画等号。若非零常数函数不在允许范围内，怎样让支撑紧的函数在有限平移下只损失很少的比例？
 
 <!-- /daily-fold -->
 
 <!-- daily-fold:点击查看完整解答 -->
 
-## 思路分析
+## 伸缩、平移与等号
 
-核 $1/(x+y)$ 具有齐次性，普通的无权估计不能得到有限的最佳常数。引入与尺度比有关的权函数后，积分估计化为常数；锐性来自形式等号函数在越来越宽的尺度区间上的连续截断。
+把 $x,y$ 同时放大相同倍数，分母也恰好放大相同倍数。要把这一点用到底，可以把伸缩变成平移。换元后既要看分母，也要让右边的平方积分保持原样，这就决定了新函数前面的因子。
 
-## 证明
+**解。** 令 $x=e^s,\ y=e^t$，把 $dx=e^s\,ds$ 中的 $e^s$ 平分给两个相同的因子。写
 
-对 $x>0$，代换 $y=xt$ 得
+$$
+g(s)=e^{s/2}f(e^s),\qquad
+K(u)=\frac{1}{e^{u/2}+e^{-u/2}}.
+$$
+
+于是 $g$ 是实轴上的连续紧支撑函数，反过来任意这样的 $g$ 都对应 $f(x)=x^{-1/2}g(\log x)\in\mathcal F$。直接换元得
 
 $$
 \begin{aligned}
-\int_0^\infty\frac{\sqrt{x/y}}{x+y}\,dy
-&=\int_0^\infty\frac{dt}{\sqrt t(1+t)}\\
-&=2\int_0^\infty\frac{du}{1+u^2}
-=\pi.
+\int_0^\infty f^2(x)\,dx&=\int_{\mathbb R}g^2(s)\,ds,\\
+Q(f)&=\int_{\mathbb R}K(u)\int_{\mathbb R}g(s)g(s-u)\,ds\,du.
 \end{aligned}
 $$
 
-由于 $f$ 连续且紧支于 $(0,\infty)$，各项积分均存在。展开平方，再用上述恒等式及交换 $x,y$ 的对称性，得到精确余项公式
+平移保持平方积分。由 $v=e^{u/2}$ 得 $\int_{\mathbb R}K=2\int_0^\infty(1+v^2)^{-1}\,dv=\pi$，故展开平方便有
 
 $$
-\begin{aligned}
-\pi\int_0^\infty f(x)^2\,dx-Q(f)
-&=\frac12\int_0^\infty\int_0^\infty\\
-&\quad\frac{\bigl[f(x)(x/y)^{1/4}
--f(y)(y/x)^{1/4}\bigr]^2}{x+y}\,dy\,dx.
-\end{aligned}
+\pi\int_0^\infty f^2-Q(f)
+=\frac12\int_{\mathbb R}K(u)
+\int_{\mathbb R}\bigl(g(s)-g(s-u)\bigr)^2\,ds\,du.
 $$
 
-因此 $Q(f)\le\pi\int_0^\infty f^2$。将同样的上界应用于 $|f|$，还得 $|Q(f)|\le\pi\int_0^\infty f^2$。
+各项绝对可积，因为 $2|g(s)g(s-u)|\le g^2(s)+g^2(s-u)$。右端非负。取 $|u|$ 大于支撑区间长度时，两份支撑不交，内积分恰为 $2\int g^2$。故 $g\ne0$ 时上式严格为正。
 
-若达到上式中的等号，则连续的非负余项被积函数在 $(0,\infty)^2$ 上恒为零，故
-
-$$
-\sqrt x\,f(x)=\sqrt y\,f(y),\qquad x,y>0.
-$$
-
-所以 $f(x)=c/\sqrt x$。由紧支性知 $c=0$，即只有零函数达到等号。
-
-下面证明常数不可减小。令 $x=e^s$，定义 $g(s)=e^{s/2}f(e^s)$。则
+还需排除更小的常数。既然损失来自平移，就让函数在一条很长的区间上保持常值。取 $g_R$ 在 $[-R,R]$ 上等于 $1$，在两侧各用长度 $1$ 的直线段降至零，其余处为零。令 $f_R$ 为对应函数。固定 $M>0$，当 $R>M$ 且 $|u|\le M$ 时，两段常值区间重叠的长度至少为 $2R-M$。由 $g_R\ge0$，
 
 $$
-\int_0^\infty f(x)^2\,dx
-=\int_{\mathbb R}g(s)^2\,ds
-$$
-
-且
-
-$$
-Q(f)=\int_{\mathbb R}\int_{\mathbb R}
-g(s)g(t)K(s-t)\,dt\,ds,
-\qquad K(v)=\frac1{2\cosh(v/2)}.
-$$
-
-由 $z=e^{v/2}$ 可得
-
-$$
-\int_{\mathbb R}K(v)\,dv
-=2\int_0^\infty\frac{dz}{1+z^2}
-=\pi.
-$$
-
-取 $R>1$，令 $g_R$ 为连续函数：
-
-$$
-g_R(s)=
-\begin{cases}
-1,&|s|\le R,\\
-R+1-|s|,&R<|s|<R+1,\\
-0,&|s|\ge R+1.
-\end{cases}
-$$
-
-定义 $f_R(x)=x^{-1/2}g_R(\log x)$，则 $f_R\in\mathcal F$，且
-
-$$
-0<\int_0^\infty f_R^2=\int_{\mathbb R}g_R^2\le2R+2.
-$$
-
-固定 $r>0$，令 $R>r$。当 $|s|\le R-r$ 且 $|s-t|\le r$ 时，$g_R(s)=g_R(t)=1$。因为 $K$ 和 $g_R$ 均非负，
-
-$$
-Q(f_R)\ge(2R-2r)\int_{-r}^r K(v)\,dv.
-$$
-
-于是
-
-$$
-\liminf_{R\to\infty}
 \frac{Q(f_R)}{\int_0^\infty f_R^2}
-\ge\int_{-r}^r K(v)\,dv.
+\ge\frac{2R-M}{2R+2}\int_{-M}^M K(u)\,du.
 $$
 
-再令 $r\to\infty$，右端趋于 $\pi$；结合已证的上界，得到
+先让 $R\to\infty$，再让 $M\to\infty$，下极限至少为 $\pi$。故最小常数是 $\pi$，只有零函数取等号。
 
-$$
-\lim_{R\to\infty}
-\frac{Q(f_R)}{\int_0^\infty f_R^2}=\pi.
-$$
-
-故最佳常数为 $\pi$，并且不存在非零等号函数。证毕。
-
-## 可迁移的数学思想
-
-- 齐次积分核可通过尺度代换寻找使边缘积分成为常数的权；配方不仅给出上界，也能提供等号信息。
-- 当形式等号函数不属于允许的函数类时，应构造满足原条件的近极值序列，不能直接将其代入。
-- 对数变量把乘法尺度转化为加法平移；连续截断的长平台提供精确的锐性估计。
+**回看。** 平移不改变的非零常值函数不可能有紧支撑，但等号条件仍然指明了逼近方法。先固定平移范围，再加宽常值区间，边缘损失的比例就趋于零。
 
 <!-- /daily-fold -->

@@ -5,7 +5,7 @@ category: daily-analysis
 subject: "数学分析 · 每日压轴题"
 tags: [每日压轴题, 数学分析]
 created_at: "2026-12-10"
-updated_at: "2026-12-12"
+updated_at: "2026-12-13"
 math_font: cm-ams
 page_style: s
 ---
@@ -57,127 +57,73 @@ $$
 
 <!-- daily-fold:点击查看完整解答 -->
 
-## 思路分析
+## 约束怎样决定等号的形状
 
-由 $f(1)=0$ 倒推出导数，再直接取绝对值，只能得到 $\tfrac12$。这个估计允许二阶导数处处等于 $-1$，可这样的函数在区间内部恒正。要利用零积分条件，关键是让取绝对值所要求的符号与零积分条件相容。同一个符号还会告诉我们，接近等号时应当比较哪两个函数。
+由两端的函数值可以把 $f'(0)$ 写成 $f''$ 的加权积分。若立刻取绝对值，等号会要求 $f''$ 一直同号，与零积分条件冲突。应先把这个条件也写成 $f''$ 的加权积分，看看能把原来的权函数改成什么样。
 
-## 证明
-
-令 $g=f''$。由带积分余项的 Taylor 公式，
+**解。** 写 $g=f''$。由两次积分和 $f(0)=f(1)=0$，
 
 $$
-f(x)=xf'(0)+\int_0^x(x-t)g(t)\,dt.
+f(x)=xf'(0)+\int_0^x(x-t)g(t)\,dt,\qquad
+f'(0)=-\int_0^1(1-t)g(t)\,dt.
 $$
 
-取 $x=1$，再对原式关于 $x$ 积分。被积函数在闭三角形上连续，可以交换积分次序，故
+再对 $x$ 积分，得 $2\int_0^1 f=-\int_0^1t(1-t)g(t)\,dt$。故只要 $g$ 连续、$|g|\le1$ 且 $\int_0^1t(1-t)g(t)\,dt=0$，上面两式反过来就给出一个合格的 $f$。
+
+把这个零积分的 $\lambda$ 倍加给 $f'(0)$，新权函数是 $(1-t)(\lambda t-1)$。要取到上界，$g$ 应跟随新权的符号。但约束中的权 $t(1-t)$ 关于中点对称，因此让符号在中点翻转，就能使两半恰好抵消。这决定了 $\lambda=2$。记
 
 $$
-\begin{aligned}
-f'(0)&=-\int_0^1(1-t)g(t)\,dt,\\
-2\int_0^1 f(x)\,dx
-&=f'(0)+\int_0^1(1-t)^2g(t)\,dt\\
-&=-\int_0^1t(1-t)g(t)\,dt .
-\end{aligned}
+w(t)=(1-t)(2t-1),\qquad G(t)=\operatorname{sgn}(2t-1).
 $$
 
-反过来，任何连续的 $g$ 只要满足 $|g|\le1$ 及 $\int_0^1t(1-t)g(t)\,dt=0$，按上两式确定初始斜率并二次积分，就得到一个属于 $\mathcal F$ 的函数。
-
-### 最佳常数与连续性的代价
-
-把为零的加权积分乘以 $2$，加到初始斜率的表达式中。记
+于是对称换元给出
 
 $$
-w(t)=(1-t)(2t-1),\qquad
-G(t)=\operatorname{sgn}(2t-1),
+f'(0)=\int_0^1wg\le\int_0^1|w|
+=\frac12\int_0^1|2t-1|\,dt=\frac14.
 $$
 
-其中取 $\operatorname{sgn}(0)=0$。这样选系数 $2$ 是为了让变号点恰好落在对称中心。于是
+若取等号，连续非负函数 $|w|-wg$ 必处处为零，故 $g$ 在中点左边恒为 $-1$，在中点与 $1$ 之间恒为 $1$。连续性排除了这种可能。
 
-$$
-\begin{aligned}
-f'(0)&=\int_0^1 w(t)g(t)\,dt
-\le\int_0^1 |w(t)|\,dt\\
-&=\frac12\int_0^1|2t-1|\,dt=\frac14 .
-\end{aligned}
-$$
-
-倒数第二个等号来自代换 $t\mapsto1-t$ 后取平均。若达到等号，连续非负函数 $|w|-wg$ 的积分为零，从而它处处为零。这迫使 $g$ 在中点左侧恒为 $-1$，在中点右侧的开区间上恒为 $1$，与连续性矛盾。
-
-对 $0<\varepsilon<\tfrac12$，把跳跃换成一小段直线，令
+为了既逼近上界又保持约束，取 $0<\varepsilon<1/2$，仅把 $G$ 中央的跳跃改成直线段，
 
 $$
 g_\varepsilon(t)=
 \begin{cases}
--1,&t\le \tfrac12-\varepsilon,\\
-\dfrac{t-\tfrac12}{\varepsilon},&
-|t-\tfrac12|<\varepsilon,\\
-1,&t\ge\tfrac12+\varepsilon .
+(t-1/2)/\varepsilon,&|t-1/2|\le\varepsilon,\\
+G(t),&|t-1/2|>\varepsilon .
 \end{cases}
 $$
 
-它连续，绝对值不超过 $1$，又关于中点反对称，故加权积分精确为零。相应地取
+它关于中点反对称，故满足零积分约束。按开头两式定义 $f_\varepsilon$。由于 $|g|\le1$，损失恰好是一个带权距离，
 
 $$
-\begin{aligned}
-f_\varepsilon(x)
-={}&\int_0^x(x-t)g_\varepsilon(t)\,dt\\
-&-x\int_0^1(1-t)g_\varepsilon(t)\,dt .
-\end{aligned}
+D=\frac14-f'(0)=\int_0^1|w|\,|g-G|.\qquad (1)
 $$
 
-由前面的逆向构造，$f_\varepsilon\in\mathcal F$。由于 $|g|\le1$，逐点有 $|w|-wg=|w|\,|g-G|$。在中点两侧令 $t=\tfrac12\pm s$，两侧的 $|w|$ 之和为 $2s$，故
+在 $t=1/2\pm s$ 处，两个权的绝对值之和为 $2s$。所以
 
 $$
 \begin{aligned}
 \frac14-f_\varepsilon'(0)
-&=\int_0^\varepsilon 2s\left(1-\frac{s}{\varepsilon}\right)ds
-=\frac{\varepsilon^2}{3},\\
+&=\int_0^\varepsilon 2s(1-s/\varepsilon)\,ds=\frac{\varepsilon^2}{3},\\
 \int_0^1|g_\varepsilon-G|\,dt
-&=2\int_0^\varepsilon\left(1-\frac{s}{\varepsilon}\right)ds
-=\varepsilon .
+&=2\int_0^\varepsilon(1-s/\varepsilon)\,ds=\varepsilon.
 \end{aligned}
 $$
 
-取 $\varepsilon=\tfrac1{4n}$ 就得到所求函数列。因此 $C=\tfrac14$，且上确界不能达到。
+取 $\varepsilon=1/(4n)$ 即得所求函数列。故 $C=1/4$，上确界不能达到。
 
-### 从带权误差恢复普通误差
-
-对任意 $f\in\mathcal F$ 记 $D=C-f'(0)>0$。前面的逐点等式给出
+**最优指数。** 式（1）中权的零点有两个，分别在 $1/2$ 和 $1$。记 $d=\min(|t-1/2|,1-t)$。两个距离中较大者至少为 $1/4$，故 $|w|\ge d/2$。在 $d<\delta$ 的部分用 $|g-G|\le2$，在其余部分使用（1），得到
 
 $$
-D=\int_0^1 |w(t)|\,|g(t)-G(t)|\,dt .
+\int_0^1|g-G|\le 6\delta+\frac{2D}{\delta}.
 $$
 
-设 $d(t)=\min\{|t-\tfrac12|,1-t\}$。这两个距离的较大者至少为 $\tfrac14$，故
+取 $\delta=\sqrt D$，即得指数 $1/2$ 和常数 $K=8$。若另一分段连续函数 $H$ 对某个正指数也满足题设估计，代入 $f_\varepsilon$ 并令 $\varepsilon\downarrow0$，三角不等式给出 $\int_0^1|H-G|=0$。故二者在共同连续点相同，且 $H$ 在中点两侧的极限不同，不可能在中点连续。
 
-$$
-|w(t)|=2(1-t)|t-\tfrac12|\ge \tfrac12d(t).
-$$
+这样，改用任何可行的 $H$ 都不会改变积分距离。仍代入同一列函数，就必须有 $\varepsilon\le K(\varepsilon^2/3)^\alpha$，从而 $\alpha\le1/2$。故最大指数恰为 $1/2$。
 
-在 $d(t)<\delta$ 的部分，总长度至多为 $3\delta$，误差至多为 $2$。在其余部分，$|w|\ge\tfrac{\delta}{2}$。于是对任意 $\delta>0$ 都有
-
-$$
-\int_0^1|g-G|\,dt\le 6\delta+\frac{2D}{\delta}.
-$$
-
-取 $\delta=\sqrt D$ 即得所求估计，其中 $K=8$，$\alpha=\tfrac12$。
-
-若另有分段连续函数 $H$ 对某个正指数也满足要求，代入 $f_\varepsilon$，由三角不等式可得 $\int_0^1|H-G|\,dt=0$。因此两者在每个共同连续点取值相同，改变有限个分点的值不影响估计。
-
-最后仍用 $f_\varepsilon$。任何可行的指数都必须满足
-
-$$
-\varepsilon\le K\left(\frac{\varepsilon^2}{3}\right)^\alpha .
-$$
-
-若 $2\alpha>1$，两边除以 $\varepsilon$ 再令它趋于零便产生矛盾。故最大指数为 $\boxed{\tfrac12}$。
-
-## 考场迁移
-
-**先把约束变成可以加进去的零。** 同一个线性量往往有许多积分表示。只要新权函数的符号能满足原约束，取绝对值才有希望给出最佳常数。
-
-**检查等号函数是否仍在题设的函数类中。** 这里理想的二阶导数有跳跃。对称地抹平跳跃，既保住矩条件，又能精确计算损失。
-
-**由等号反推稳定性。** 若误差只受到带权控制，应先找权函数的全部零点。忽略端点 $1$ 也会使直接除以权函数的估计失效。
+**回看。** 近似等号的构造同时回答了两问。宽度为 $\varepsilon$ 的过渡段产生一阶的普通误差，权又在中点消去一阶，所以目标值只损失二阶。这正是平方根出现的原因。
 
 <!-- /daily-fold -->

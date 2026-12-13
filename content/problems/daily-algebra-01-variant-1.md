@@ -5,7 +5,7 @@ category: daily-algebra
 subject: "高等代数 · 每日压轴题"
 tags: [每日压轴题, 高等代数]
 created_at: "2026-12-08"
-updated_at: "2026-12-08"
+updated_at: "2026-12-13"
 math_font: cm-ams
 page_style: s
 ---
@@ -42,79 +42,41 @@ page_style: s
 
 <!-- daily-fold:点击查看完整解答 -->
 
-## 思路分析
+## 投影的核怎样限制像
 
-秩约束本身不是线性条件。但在一个达到最大秩的矩阵附近，秩不能增加；把这一约束展开到低阶，便能得到对所有矩阵块的统一线性及双线性限制。
+固定一个最大秩矩阵后，左上方的一块已经用完了所有允许的秩。右下角便不能再提供新方向。接下来还差一个关键问题，右上角和左下角能否各自任意变化？
 
-## 证明
-
-取 $A_0\in\mathcal V$，使 $k=\operatorname{rank}A_0$ 为 $\mathcal V$ 内最大秩。若 $k=0$，则 $\mathcal V=\{0\}$，结论成立。以下设 $k>0$。通过固定可逆矩阵左乘、右乘，保持空间维数及每个矩阵的秩不变，不妨设
+**证明。** 记空间内的最大秩为 $k$。若 $k=0$ 则结论成立。否则同时对全空间左、右乘固定可逆矩阵，把一个最大秩元化为 $A_0=\operatorname{diag}(I_k,0)$。此变换保持维数和各矩阵的秩。写
 
 $$
-A_0=\begin{pmatrix}I_k&0\\0&0\end{pmatrix}.
+X=\begin{pmatrix}A&B\\ C&D\end{pmatrix}\in\mathcal V.
 $$
 
-记 $m=n-k$。对任意 $X\in\mathcal V$，分块写作
+当 $t$ 充分小时，$I_k+tA$ 可逆。对 $A_0+tX$ 作分块消元，左上角已贡献秩 $k$，所以
 
 $$
-X=\begin{pmatrix}B_X&C_X\\D_X&E_X\end{pmatrix}.
+tD-t^2C(I_k+tA)^{-1}B=0.
 $$
 
-对充分小的非零实数 $t$，$I_k+tB_X$ 可逆。因 $A_0+tX\in\mathcal V$ 且秩不超过 $k$，分块消元给出
+先除以 $t$ 令 $t\to0$，得 $D=0$。再除去余下的 $t^2$ 令 $t\to0$，得 $CB=0$。
+
+现在只记录前 $k$ 行，即取投影 $\pi(X)=(A,B)$。其核中的矩阵只可能剩下左下角 $C_0$。把刚才的乘积关系用于 $X$ 和 $X+X_0$，其中 $X_0\in\ker\pi$，相减得
 
 $$
-tE_X-t^2D_X(I_k+tB_X)^{-1}C_X=0.
+C_0 B=0.
 $$
 
-除以 $t$ 并令 $t\to0$，得 $E_X=0$。代回，再除以 $t^2$ 并令 $t\to0$，得
-
-$$
-D_XC_X=0.
-$$
-
-对 $X+Y$ 使用此式，并减去 $D_XC_X=D_YC_Y=0$，得到极化关系
-
-$$
-D_XC_Y+D_YC_X=0
-\qquad(X,Y\in\mathcal V).
-$$
-
-考虑线性投影 $\Phi:\mathcal V\to M_{k\times n}(\mathbb R)$，$\Phi(X)=(B_X,C_X)$。记 $\mathcal K=\ker\Phi$，则每个 $Y\in\mathcal K$ 只可能有左下块 $D_Y$ 非零。令
-
-$$
-L=\bigcap_{Y\in\mathcal K}\ker D_Y\subset\mathbb R^k,
-\qquad \ell=\dim L.
-$$
-
-由于 $C_Y=0$，极化关系说明 $D_YC_X=0$ 对所有 $X\in\mathcal V$、$Y\in\mathcal K$ 成立，故 $\operatorname{Im}C_X\subset L$。因此
-
-$$
-\dim\operatorname{Im}\Phi\le k^2+\ell m.
-$$
-
-另一方面，$\mathcal K$ 中的元素由 $D_Y$ 唯一确定，且 $D_Y$ 在 $L$ 上为零，所以
-
-$$
-\dim\mathcal K\le m(k-\ell).
-$$
-
-由秩—零化度定理，
+令 $E$ 为所有这类 $C_0$ 的核的交，记 $\dim E=e$。每个 $B$ 都把 $\mathbb R^{n-k}$ 映入 $E$，而每个 $C_0$ 都在 $E$ 上为零。于是
 
 $$
 \begin{aligned}
-\dim\mathcal V
-&=\dim\operatorname{Im}\Phi+\dim\mathcal K\\
-&\le k^2+\ell m+m(k-\ell)\\
-&=kn\le rn.
+\dim\operatorname{Im}\pi&\le k^2+e(n-k),\\
+\dim\ker\pi&\le(k-e)(n-k).
 \end{aligned}
 $$
 
-取所有仅前 $r$ 行可任意、其余行全为零的矩阵组成的空间。该空间维数为 $rn$，其中所有矩阵的秩均不超过 $r$，故等号可达。证毕。
+相加恰得 $\dim\mathcal V\le nk\le nr$。取仅前 $r$ 行允许非零的全体矩阵，维数为 $nr$，且每个矩阵的秩都不超过 $r$，故界能取到。
 
-## 可迁移的数学思想
-
-- 对线性矩阵空间中的全局秩上界，优先选取最大秩元素作为分块坐标的基准。
-- 对恒为零的二次表达式使用极化，可以获得两个任意元素之间的交叉约束。
-- 当投影核限制投影像时，应利用共同核或共同像建立互补维数估计，而不是独立估计两个部分。
+**回看。** 只用 $D=0$ 会多算 $k(n-k)$ 个参数。利用投影核中可以任意加入的 $C_0$，就把“同一个矩阵内部的乘积为零”变成“整个投影像都落在公共核中”。两项维数恰好此消彼长。
 
 <!-- /daily-fold -->

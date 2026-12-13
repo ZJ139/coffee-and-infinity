@@ -5,7 +5,7 @@ category: daily-analysis
 subject: "数学分析 · 每日压轴题"
 tags: [每日压轴题, 数学分析]
 created_at: "2026-12-08"
-updated_at: "2026-12-08"
+updated_at: "2026-12-13"
 math_font: cm-ams
 page_style: s
 ---
@@ -52,88 +52,45 @@ $$
 
 <!-- daily-fold:点击查看完整解答 -->
 
-## 思路分析
+## 同号累积与振荡抵消
 
-固定非零 $x$ 时，Dirichlet 判别法能控制级数；但 $x$ 接近零时正弦部分和的上界会变大。一致收敛所要求的额外衰减恰是 $na_n\to0$，需要把 $k x$ 小与大的两类指标分开处理。
+一致收敛最难控制的是靠近整周期的点。这里有两股相反的作用。$x$ 越小，正弦越小，但同号项也能积累得越久。恰在 $kx$ 达到常数量级时，可以读出对系数的要求。
 
-## 证明
-
-先设级数在 $\mathbb R$ 上一致收敛。取 $x_n=\pi/(2n)$，并记 $m_n=\lceil n/2\rceil$。对 $m_n\le k\le n$，有
+**证明。** 若级数一致收敛，允许在第 $n$ 个尾段选取专门的点 $x_n=\pi/(2n)$。从 $\lceil n/2\rceil$ 到 $n$，相位都在 $[\pi/4,\pi/2]$ 内。故
 
 $$
-\frac{\pi}{4}\le kx_n\le\frac{\pi}{2},
-\qquad \sin(kx_n)\ge\frac1{\sqrt2}.
+0\le\frac{na_n}{2\sqrt2}
+\le\sum_{k=\lceil n/2\rceil}^{n}a_k\sin(kx_n)\longrightarrow0.
 $$
 
-由 $a_k\ge a_n$，
+反之，设 $A_N=\sup_{k\ge N}ka_k\to0$。由奇性和周期性，只需估计 $0<x\le\pi$，在零点尾和为零。任取 $M\ge N$，以 $m=\lfloor1/x\rfloor$ 为界。对 $N\le k\le\min(m,M)$，每项绝对值不超过 $ka_kx\le A_Nx$，总和不超过 $mA_Nx\le A_N$。
+
+剩下的一段从 $l=\max(N,m+1)$ 开始。若 $l\le M$，由等比求和及 $\sin(x/2)\ge x/\pi$，
 
 $$
-\sum_{k=m_n}^{n}a_k\sin(kx_n)
-\ge\frac{(n-m_n+1)a_n}{\sqrt2}
-\ge\frac{na_n}{2\sqrt2}.
+\left|B_j\right|=\left|\sum_{k=l}^{j}\sin(kx)\right|
+\le\frac1{\sin(x/2)}\le\frac{\pi}{x}.
 $$
 
-而 $m_n\to\infty$，由一致柯西条件知左端趋于零，故 $na_n\to0$。
-
-反之，设 $na_n\to0$。令
-
-$$
-A_N=\sup_{k\ge N}ka_k.
-$$
-
-则 $A_N\to0$。由于有限尾和具有 $2\pi$ 周期并为奇函数，只需证明对所有 $x\in[0,\pi]$、整数 $M\ge N$ 存在统一估计。$x=0$ 时尾和为零，以下设 $0<x\le\pi$。
-
-令 $K=\lfloor1/x\rfloor$。若低频区间非空，则
+此时 $lx>1$，用单调性作分部求和，
 
 $$
 \begin{aligned}
-\left|\sum_{k=N}^{\min(M,K)}a_k\sin(kx)\right|
-&\le x\sum_{k=N}^{\min(M,K)}ka_k\\
-&\le xKA_N\le A_N.
+\left|\sum_{k=l}^M a_k\sin(kx)\right|
+&=\left|a_M B_M+\sum_{j=l}^{M-1}(a_j-a_{j+1})B_j\right|\\
+&\le\frac{\pi a_l}{x}\le\frac{\pi A_N}{lx}\le\pi A_N.
 \end{aligned}
 $$
 
-其余指标从 $l=\max(N,K+1)$ 开始。若 $l>M$，高频区间为空。否则对任意 $j\ge l$，几何级数恒等式给出
+空段按零计。合起来便有对每个 $M\ge N$ 都成立的估计
 
 $$
-\left|\sum_{k=l}^j\sin(kx)\right|
-\le\frac1{\sin(x/2)}.
+\sup_{x\in\mathbb R}\left|\sum_{k=N}^M a_k\sin(kx)\right|
+\le(1+\pi)A_N.
 $$
 
-记 $S_j=\sum_{k=l}^j\sin(kx)$。由分部求和，
+右端趋于零，故由一致柯西准则得证。
 
-$$
-\sum_{k=l}^{M}a_k\sin(kx)
-=a_M S_M+\sum_{k=l}^{M-1}(a_k-a_{k+1})S_k.
-$$
-
-结合单调性，
-
-$$
-\left|\sum_{k=l}^{M}a_k\sin(kx)\right|
-\le\frac{a_l}{\sin(x/2)}.
-$$
-
-在 $0<x\le\pi$ 上，$\sin(x/2)\ge x/\pi$；又 $l>K$，所以 $lx>1$。故
-
-$$
-\frac{a_l}{\sin(x/2)}
-\le\frac{\pi A_N}{lx}\le\pi A_N.
-$$
-
-合并两段，并将空区间的和约定为零，得到对所有 $x\in\mathbb R$、$M\ge N$ 都成立的估计
-
-$$
-\left|\sum_{k=N}^{M}a_k\sin(kx)\right|
-\le (1+\pi)A_N.
-$$
-
-右端随 $N\to\infty$ 趋于零。一致柯西准则表明原级数在整个 $\mathbb R$ 上一致收敛。证毕。
-
-## 可迁移的数学思想
-
-- 检验一致收敛的必要条件时，可选随指标移动的点，而非局限于固定点的极限。
-- 出现随参数退化的估计时，应在自然尺度上分段；此处的尺度是 $kx\approx1$。
-- 分部求和利用单调性将系数差的绝对值之和化为端点值，但无单调性时不能沿用该估计。
+**回看。** 同一尺度在两边各用了一次。必要性选一整段同号项测出大小，充分性到同号积累可能结束的地方才开始用抵消。若去掉单调性，系数差的绝对值总和就不能由首项控制。
 
 <!-- /daily-fold -->

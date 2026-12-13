@@ -5,7 +5,7 @@ category: daily-algebra
 subject: "高等代数 · 每日压轴题"
 tags: [每日压轴题, 高等代数]
 created_at: "2026-12-08"
-updated_at: "2026-12-08"
+updated_at: "2026-12-13"
 math_font: cm-ams
 page_style: s
 ---
@@ -48,81 +48,36 @@ $$
 
 <!-- daily-fold:点击查看完整解答 -->
 
-## 思路分析
+## 在每个块上取迹
 
-交换子恒有零迹，但单一整体零迹条件不能分辨每个特征值的约束。Jordan 分解允许在各对角块上分别取迹；充分性则利用幂零块的移位结构，构造一个能生成所有无常数项多项式的交换子。
+对交换子取迹只能得到 $\sum_\lambda m_\lambda p(\lambda)=0$，不同特征值的贡献可能抵消。能否把每个特征值单独留下？在分块对角基下，交换子的每个对角块本身还是交换子，恰好可以逐块取迹。
 
-## 证明
-
-取可逆矩阵 $P$ 使 $P^{-1}AP=J=\operatorname{diag}(J_1,\ldots,J_s)$ 为 Jordan 标准型。令 $Y=P^{-1}XP$，原方程等价于
-
-$$
-JY-YJ=p(J).
-$$
-
-设第 $i$ 个 Jordan 块为 $J_i=\lambda_i I_{d_i}+N_i$。对角块方程是
+**解。** 充要条件是 $p$ 在 $A$ 的每个特征值上都为零。取 $S^{-1}AS=J=\operatorname{diag}(J_1,\ldots,J_s)$，置 $Y=S^{-1}XS$。若 $J_i=\lambda I+N$ 为 $d$ 阶块，则第 $i$ 个对角块的方程是
 
 $$
 J_iY_{ii}-Y_{ii}J_i=p(J_i).
 $$
 
-取迹，由 $\operatorname{tr}(UV)=\operatorname{tr}(VU)$，得到
+左端迹为零，而右端上三角且对角元全为 $p(\lambda)$，故 $d\,p(\lambda)=0$。这就证了必要性。
+
+反过来，若 $p(\lambda)=0$，写 $p(t)=(t-\lambda)q_i(t)$，于是 $p(J_i)=Nq_i(J_i)$。因 $q_i(J_i)$ 与 $J_i$ 交换，只须先造出一个交换子等于 $N$。取对角阵 $D$ 时，$ND-DN$ 的上副对角元正是相邻对角元之差。因此取
 
 $$
-0=\operatorname{tr}p(J_i)=d_i p(\lambda_i).
+D=\operatorname{diag}(0,1,\ldots,d-1),\qquad
+Y_i=Dq_i(J_i),
 $$
 
-这里 $p(J_i)$ 是对角元均为 $p(\lambda_i)$ 的上三角矩阵，且复数域特征为零，因此 $p(\lambda_i)=0$。故必要条件为
+就有 $J_iY_i-Y_iJ_i=(ND-DN)q_i(J_i)=p(J_i)$。这也适用于 $d=1$。拼成 $X=S\operatorname{diag}(Y_1,\ldots,Y_s)S^{-1}$ 即得一解。
+
+特别地，取
 
 $$
-p(\lambda)=0\qquad(\lambda\in\sigma(A)).
-$$
-
-反之，设该条件成立。对每个 $i$，由 $p(\lambda_i)=0$，存在多项式 $q_i$ 使
-
-$$
-p(\lambda_i+t)=tq_i(t),
-\qquad p(J_i)=N_i q_i(N_i).
-$$
-
-令
-
-$$
-D_i=\operatorname{diag}(0,1,\ldots,d_i-1).
-$$
-
-按 Jordan 块上副对角线全为 $1$ 的约定，直接计算得
-
-$$
-N_iD_i-D_iN_i=N_i.
-$$
-
-取 $Y_i=D_i q_i(N_i)$，利用 $q_i(N_i)$ 与 $N_i$ 可交换，
-
-$$
-\begin{aligned}
-J_iY_i-Y_iJ_i
-&=(N_iD_i-D_iN_i)q_i(N_i)\\
-&=N_i q_i(N_i)=p(J_i).
-\end{aligned}
-$$
-
-因此 $Y=\operatorname{diag}(Y_1,\ldots,Y_s)$ 为一个解，从而 $X=PYP^{-1}$ 为原方程的解。充要条件得证。等价地，$A$ 的极小多项式的无重根部分整除 $p(t)$。
-
-对 $p(t)=t^2-t$，可解仅要求 $A$ 的每个特征值属于 $\{0,1\}$，并不要求 Jordan 块均为一阶。例如取
-
-$$
-A=\begin{pmatrix}0&1\\0&0\end{pmatrix},
-\qquad
+A=\begin{pmatrix}0&1\\0&0\end{pmatrix},\qquad
 X=\begin{pmatrix}0&0\\0&-1\end{pmatrix}.
 $$
 
-则 $AX-XA=-A=A^2-A$，但 $A^2=0\ne A$。故命题 $A^2=A$ 一般不成立。证毕。
+则 $AX-XA=-A=A^2-A$，但 $A^2=0\ne A$。
 
-## 可迁移的数学思想
-
-- 对形如 $AX-XA=B$ 的矩阵方程，先将 $A$ 化为便于分块的形式；不能只取整个矩阵的迹而忽略各块。
-- 若右端是 $A$ 的多项式，在 Jordan 块上应区分常数项和幂零部分。
-- 特征值条件不控制 Jordan 块长度；需要证明矩阵多项式恒为零时，必须进一步检查极小多项式中的重数。
+**回看。** 上面的构造能产生每个块中所有不含常数项的 $N$ 的多项式。因此可解性只看 $p$ 在谱上的值。要使 $p(A)=0$，还要让根的重数足以消去最长的链。
 
 <!-- /daily-fold -->
