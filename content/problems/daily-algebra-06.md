@@ -82,7 +82,7 @@ $$
 
 设 $T^2=-I$，定义
 $$
-P=\frac{Q-TQT}{2}. \tag{1}
+P=\frac{Q-TQT}{2}. \qquad (1)
 $$
 由于 $Q(V)\subseteq W$ 且 $T(W)\subseteq W$，有 $P(V)\subseteq W$。对 $w\in W$，$Qw=w$，且 $QTw=Tw$，所以
 $$
@@ -117,13 +117,13 @@ $$
 此外 $p_i(T)E_i=0$；若 $v\in\ker p_i(T)$，则由 Bézout 等式知 $E_iv=v$。因而
 $$
 V=\bigoplus_{i=1}^s V_i,\qquad V_i=\ker p_i(T).
-\tag{2}
+\qquad (2)
 $$
 
 现在给定 $T$-不变子空间 $W$。它也受 $T$ 的每个多项式保持，所以 $E_iW\subseteq W$。将分解（2）限制到 $W$，便得
 $$
 W=\bigoplus_i W_i,\qquad W_i=W\cap V_i.
-\tag{3}
+\qquad (3)
 $$
 这里不能仅凭 $V$ 已经分解，就跳过对 $W$ 的分解证明。
 
@@ -170,7 +170,7 @@ $$
 相对于 $V=W\oplus U_0$，记 $A=T|_W$、$B=T|_{U_0}$。每个 $W$ 的普通补空间 $U$ 都唯一写成
 $$
 U_L=\{u+Lu:u\in U_0\},\qquad L:U_0\longrightarrow W.
-\tag{4}
+\qquad (4)
 $$
 证明是：沿 $W$ 投影到 $U_0$ 的映射在 $U$ 上单射，且两者同维，故为同构；其逆必为 $u\mapsto u+Lu$。这同时保证式（4）的存在性与唯一性。
 
@@ -180,7 +180,7 @@ T(u+Lu)=Bu+ALu,
 $$
 其 $U_0$ 分量是 $Bu$。故 $U_L$ 不变当且仅当
 $$
-AL=LB. \tag{5}
+AL=LB. \qquad (5)
 $$
 
 本题中记
