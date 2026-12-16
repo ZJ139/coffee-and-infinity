@@ -35,12 +35,50 @@ async function visit(url) {
   return response;
 }
 async function ready() {
-  const broken = await page.evaluate(async () => {
+  const inspect = () => page.evaluate(async () => {
     await document.fonts.ready;
     const images = [...document.querySelectorAll('img')];
     await Promise.all(images.map(img => img.decode().catch(() => {})));
     return images.filter(img => !img.complete || !img.naturalWidth).map(img => img.src);
   });
+  let broken = await inspect();
+  const retried = new Map();
+  for (let attempt = 1; broken.length && attempt <= 3; attempt++) {
+    const eligible = broken.filter(url => failures.some(error =>
+      /^(502|503|504) /.test(error) && error.slice(4) === url));
+    if (!eligible.length) break;
+    await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+    const replacements = eligible.map(url => {
+      const retry = new URL(url);
+      retry.searchParams.set('daily-verification-retry', String(attempt));
+      const target = retry.href;
+      const original = retried.get(url) || url;
+      retried.set(url, original);
+      retried.set(target, original);
+      (report.resourceRetries ||= []).push({page: page.url(), original, failedUrl: url,
+        retryUrl: target, attempt});
+      return {url, target};
+    });
+    await page.evaluate(async replacements => {
+      const targets = new Map(replacements.map(item => [item.url, item.target]));
+      const images = [...document.querySelectorAll('img')].filter(img => targets.has(img.src));
+      for (const img of images) img.src = targets.get(img.src);
+      await Promise.all(images.map(img => img.decode().catch(() => {})));
+    }, replacements);
+    broken = await inspect();
+  }
+  // Preserve every transient failure in the report. Only a resource that actually
+  // decoded in this browser may resolve its earlier 502/503/504 response.
+  const stillBroken = new Set(broken.map(url => retried.get(url) || url));
+  for (let i = failures.length - 1; i >= 0; i--) {
+    const error = failures[i];
+    if (!/^(502|503|504) /.test(error)) continue;
+    const original = retried.get(error.slice(4));
+    if (original && !stillBroken.has(original)) {
+      (report.recoveredResourceErrors ||= []).push(error);
+      failures.splice(i, 1);
+    }
+  }
   assert.deepEqual(broken, [], 'Missing image or formula SVG');
 }
 async function layout(label) {
