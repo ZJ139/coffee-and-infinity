@@ -86,7 +86,7 @@ $$
 e^{-j}\le
 \sum_{n=N_{j-1}+1}^{N_j}\exp\!\left(-\frac j{\varepsilon_n}\right)
 \le e^{-j}+e^{-2j}.
-\tag{1}
+\qquad (1)
 $$
 这个递归对每个 $j$ 都可进行。又因 $N_j\ge j$，这些首尾相接的有限段覆盖所有正整数。定义
 $$
