@@ -53,16 +53,18 @@ const mathDirectory=`math/${mathInk.slice(1)}-${mathAppearanceVersion}`;
 const algebraCode=(await readFile(path.join(root,'public/algebra-index.js'),'utf8')).replace(/^export /gm,'');
 const fragmentCode=await readFile(path.join(root,'public/fragment-navigation.js'),'utf8');
 const linkSelectionCode=await readFile(path.join(root,'public/link-selection.js'),'utf8');
-const siteCode=linkSelectionCode+'\n'+algebraCode+'\n'+fragmentCode+'\n'+await readFile(path.join(root,'public/site.js'),'utf8');
+const readerCode=await readFile(path.join(root,'public/reader.js'),'utf8');
+const siteCode=linkSelectionCode+'\n'+algebraCode+'\n'+fragmentCode+'\n'+readerCode+'\n'+await readFile(path.join(root,'public/site.js'),'utf8');
 const siteScript=`site.${createHash('sha256').update(siteCode).digest('hex').slice(0,16)}.js`;
 const practiceCode=await readFile(path.join(root,'public/writing-practice.js'),'utf8');
 const practiceScript=`writing-practice.${createHash('sha256').update(practiceCode).digest('hex').slice(0,16)}.js`;
 const readingScript='reading-practice.'+createHash('sha256').update(await readFile(path.join(root,'public/reading-practice.js'))).digest('hex').slice(0,16)+'.js';
+const reviewScript='word-review.'+createHash('sha256').update(await readFile(path.join(root,'public/word-review.js'))).digest('hex').slice(0,16)+'.js';
 const stylesheets=new Map<string,string>();
 const prefix=(html:string)=>{
   html=html.replace(/((?:src|href)=")\/math\/([a-f0-9]{64}\.svg)"/g,`$1/${mathDirectory}/$2"`);
   for(const [source,target]of stylesheets)html=html.replace(`href="/${source}"`,`href="/${target}"`);
-  return html.replace('src="/reading-practice.js"',`src="/${readingScript}"`).replace('src="/writing-practice.js"',`src="/${practiceScript}"`).replace('src="/site.js"',`src="/${siteScript}"`).replace(/((?:href|src|action)=")\/(?!\/)/g,`$1${base}/`);
+  return html.replace('src="/word-review.js"',`src="/${reviewScript}"`).replace('src="/reading-practice.js"',`src="/${readingScript}"`).replace('src="/writing-practice.js"',`src="/${practiceScript}"`).replace('src="/site.js"',`src="/${siteScript}"`).replace(/((?:href|src|action)=")\/(?!\/)/g,`$1${base}/`);
 };
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
@@ -72,6 +74,8 @@ await cp(publicDirectory,output,{recursive:true,filter:source=>!['coffee-time.js
 // Build the downloadable bundle from the same HTML as the live practice pages.
 execFileSync('python3',[path.join(root,'scripts/package-english-exams.py'),path.join(output,'english/full-exams')],{stdio:'inherit'});
 await rm(path.join(output,'site.js'));
+await rm(path.join(output,'reader.js'));
+await rename(path.join(output,'word-review.js'),path.join(output,reviewScript));
 await writeFile(path.join(output,siteScript),siteCode);
 await rename(path.join(output,'reading-practice.js'),path.join(output,readingScript));
 await rename(path.join(output,'writing-practice.js'),path.join(output,practiceScript));
@@ -82,7 +86,7 @@ const fonts=await readFile(path.join(output,'fonts.css'),'utf8');
 await writeFile(path.join(output,'fonts.css'),fonts.replaceAll('/fonts/',`${base}/fonts/`));
 // New pages must not reuse cached typography or a different renderer's CSS.
 // Keep each stylesheet in its directory so relative font URLs still resolve.
-for(const file of ['fonts.css','reading.css','writing-practice.css','reading-practice.css']){
+for(const file of ['fonts.css','reading.css','reader.css','word-review.css','writing-practice.css','reading-practice.css']){
   const digest=createHash('sha256').update(await readFile(path.join(output,file))).digest('hex').slice(0,16);
   const fingerprinted=file.replace(/\.css$/,`.${digest}.css`);
   await rename(path.join(output,file),path.join(output,fingerprinted));

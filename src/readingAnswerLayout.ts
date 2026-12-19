@@ -114,6 +114,7 @@ export default function remarkReadingAnswerLayout({comparison = false}: {compari
         }
       }
       markers(node, currentSection === 0);
+      if (currentSection === 0 && node.type === 'blockquote') props(node, {lang:'en'});
       if (currentSection === 1 && node.type === 'list'
         && node.children?.length === 4
         && node.children.every((item, index) => textOf(item).startsWith(`[${'ABCD'[index]}]`))) {
@@ -139,6 +140,15 @@ export default function remarkReadingAnswerLayout({comparison = false}: {compari
       else (subsection ?? main).push(node);
     }
     flushMain();
+    // Keep the edition notes and original PDF links within reach without
+    // pushing the first paragraph below several screens of navigation.
+    const introEnd = grouped.findIndex(node => node.data?.hProperties?.className === 'reading-section');
+    if (introEnd > 0) {
+      const intro = grouped.splice(0, introEnd);
+      grouped.unshift({type:'blockquote', data:{hName:'details', hProperties:{className:'reading-intro'}}, children:[
+        {type:'paragraph',data:{hName:'summary'},children:[text('篇目导航、原卷与阅读说明')]}, ...intro,
+      ]});
+    }
     if (comparison) {
       const sections = grouped.filter(node => node.data?.hProperties?.className === 'reading-section');
       const [passage, questions] = sections;

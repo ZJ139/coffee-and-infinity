@@ -54,14 +54,16 @@ export function ReadingYearPage({items,year,kind}:{items:PublicEntry[];year:numb
         <a key={other.year} href={readingYearUrl(other.year, other.resources.some(r => r.kind === active.kind) ? active.kind : undefined)} aria-current={other.year === year ? 'page' : undefined}>{other.year} 年</a>
       )}</nav>
     </details>
+    <div className="reading-toolbar">
     <nav className="reading-editions" aria-label="阅读资料类型">
       {group.resources.map(resource => <a key={resource.entry.id} href={readingYearUrl(year, resource.kind)} aria-current={resource === active ? 'page' : undefined}>{resource.kind.slice(2)}</a>)}
     </nav>
     {passages.length > 0 && <nav className="reading-passages" aria-label="按篇阅读">{passages.map(number =>
       <a key={number} href={`#text-${number}`}>Text {number}</a>
     )}</nav>}
-    <article className="reading-edition" aria-label={`${year} 年${active.kind}`}>
-      <Markdown body={active.entry.body}/>
+    </div>
+    <article className="reading-edition" data-reading-kind={active.kind} aria-label={`${year} 年${active.kind}`}>
+      <Markdown body={active.entry.body} englishCategory="translation"/>
     </article>
     <details className="reading-downloads"><summary>PDF 附件</summary>
       <div className="reading-resource-grid">{group.resources.map(({entry,kind})=>{

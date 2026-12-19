@@ -8,10 +8,10 @@ type Exercise = (typeof catalog)[number];
 export const exerciseUrl = (exercise: Exercise) => readingPracticeUrl + exercise.id + '/';
 
 function Breadcrumb({exercise}: {exercise?: Exercise}) {
-  return <div className="breadcrumb">
+  return <nav className="breadcrumb" aria-label="面包屑导航">
     <a href="/english/">英语</a><span>/</span>
     {exercise ? <><a href={readingPracticeUrl}>阅读训练</a><span>/</span><span>{exercise.year} 年 · Text {exercise.text}</span></> : <span>阅读训练</span>}
-  </div>;
+  </nav>;
 }
 
 export function ReadingPracticeIndex() {
@@ -21,7 +21,7 @@ export function ReadingPracticeIndex() {
       <h2 id="training-set">高难度阅读干扰项专项训练</h2>
       <p>6 篇 · 12 道真题 · 建议 30 分钟。每篇单独提交，完成后可查看定位句、逐项解析和词汇。</p>
       <ol className="rt-index">{catalog.map(exercise => <li key={exercise.id}>
-        <div><span>{exercise.year} 年 · Text {exercise.text}</span><h3>{exercise.title}</h3><small>原题 {exercise.questions.map(q => q.number).join('、')}</small></div>
+        <div><h3>{exercise.title}</h3><small><span>{exercise.year} 年 · Text {exercise.text}</span> <span>原题 {exercise.questions.map(q => q.number).join('、')}</span></small></div>
         <a className="button" href={exerciseUrl(exercise)} aria-label={exercise.title+'，开始作答'}>开始作答</a>
       </li>)}</ol>
       <a href={readingPracticePdf} download>下载完整 PDF（含答案与错因记录表）</a>
@@ -70,7 +70,7 @@ export function ReadingPracticePage({exercise}: {exercise: Exercise}) {
   const next = catalog[catalog.indexOf(exercise)+1];
   return <article className="wrap collection-page reading-trainer" data-reading-exercise={exercise.id}>
     <header className="page-heading"><Breadcrumb exercise={exercise}/><h1>{exercise.title}</h1>
-      <p>{exercise.year} 年考研英语一 · Text {exercise.text} · 原题 {exercise.questions.map(q => q.number).join('、')}</p>
+      <p>{exercise.year} 年考研英语一 · Text {exercise.text} · <span>原题 {exercise.questions.map(q => q.number).join('、')}</span></p>
     </header>
     <section className="rt-passage" aria-label="真题原文节选">{exercise.paragraphs.map(p => <p key={p.number} lang="en">
       <span className="rt-paragraph">P{p.number}</span>{' '}
@@ -80,7 +80,7 @@ export function ReadingPracticePage({exercise}: {exercise: Exercise}) {
     </p>)}</section>
     <form className="rt-form" autoComplete="off">
       {exercise.questions.map(q => <fieldset key={q.number} data-question={q.number}>
-        <legend lang="en">{q.number}. {q.stem}</legend>
+        <legend lang="en"><strong>{q.number}.</strong> {q.stem}</legend>
         {q.options.map(option => <label className="rt-option" key={option.letter}>
           <input type="radio" name={'q'+q.number} value={option.letter} required/>
           <span lang="en"><strong>{option.letter}.</strong> {option.text}</span>

@@ -814,3 +814,10 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 .article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(3) a::before {content:"第一组"}
 .article-shell[data-category="xhm-analysis"] .prose table:has(th:nth-child(4)) td:nth-child(4) a::before {content:"第二组"}
 }
+
+@media print {
+  .article-tools, .chapter-sidebar, .site-header [popover] {display:none!important}
+  .reading-intro > summary {display:none}
+  .reading-intro::details-content {display:block;content-visibility:visible}
+  mark.writing-slot {background:none;color:inherit}
+}

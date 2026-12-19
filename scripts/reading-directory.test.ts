@@ -33,8 +33,16 @@ test('all twenty-nine years expose the original, translation and vocabulary PDFs
         assert.ok(reader.includes(`id="text-${text}"`));
       }
       if (kind === '阅读原文') assert.equal((entry.body.match(/^## Text /gm) || []).length, 4);
-      if (kind === '阅读直译') assert.ok(reader.includes('<strong>直译</strong>'));
-      if (kind === '阅读单词') assert.equal((reader.match(/<table>/g) || []).length, 8);
+      if (kind === '阅读直译') {
+        const paragraphs = (reader.match(/<strong>直译<\/strong>/g) || []).length;
+        assert.ok(paragraphs);
+        assert.equal((reader.match(/class="english-example"/g) || []).length, paragraphs);
+        assert.equal((reader.match(/class="translation-note"/g) || []).length, paragraphs);
+      }
+      if (kind === '阅读单词') {
+        assert.equal((reader.match(/<table>/g) || []).length, 8);
+        assert.equal((reader.match(/<td data-column="/g) || []).length, (reader.match(/<\/td>/g) || []).length);
+      }
       const data=await readFile(new URL('../content/'+source.path,import.meta.url));
       assert.equal(data.length,source.bytes);
       assert.equal(createHash('sha256').update(data).digest('hex'),source.sha256);

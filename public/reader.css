@@ -1,0 +1,389 @@
+/* Screen reading palette. Keep the print fonts and TeX dimensions independent. */
+:root {
+  --s-navy:#10136B;
+  --paper:#FAF9F5;
+  --line:#DDD8CE;
+  --rule-ink:var(--s-navy);
+  --muted:#615F59;
+  --rust:#B84F2B;
+  --peach:#FBE5DA;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --book:"Source Serif 4",Georgia,"Times New Roman",var(--sans);
+  --english-font:var(--book);
+  --reader-line:1.58;
+  --panel-space:clamp(15px,4vw,26px);
+}
+:root[data-reader-size=small] {--reading-size:17px}
+:root[data-reader-size=large] {--reading-size:23px}
+:root[data-reader-spacing=loose] {--reader-line:1.85}
+:root[data-reader-letters=sans] {--english-font:var(--sans)}
+body {font:400 17px/1.65 var(--sans);-webkit-text-stroke:0}
+h1,h2,h3,h4,.section-heading {font-family:var(--sans);text-wrap:pretty}
+:where(h1,h2,h3,h4) {color:var(--s-navy)}
+:where(button,summary) {touch-action:manipulation}
+summary {cursor:pointer}
+summary::marker {color:var(--selected)}
+:where(.site-header,.study-directory,.home-recent,.site-footer,.math-page) {--heading-ink:var(--s-navy)}
+.breadcrumb {align-items:center;font-size:14px;gap:0 10px;line-height:1.5}
+.breadcrumb a {color:var(--ink)}
+.breadcrumb a:hover {color:var(--rust)}
+.breadcrumb span:not(:last-child) {color:#918D84}
+.page-heading {padding-block:24px}
+.page-heading h1 {font-size:clamp(25px,3vw,34px);margin:14px 0 12px;line-height:1.35;color:var(--s-navy)}
+.page-heading p {font-size:17px}
+.button,.search-form input,.manage-search {background:white}
+.button.primary,.search-form .button {background:var(--s-navy);border-color:var(--s-navy);color:white}
+.search-form .button:hover {background:#24277E}
+.section-tabs {gap:4px 22px;font-size:16px}
+.section-tabs a {min-height:44px;align-content:center}
+.section-tabs a[aria-current=page] {color:var(--ink);font-weight:700;text-decoration-color:var(--selected)}
+.entry-row h2 {font-size:clamp(19px,2vw,23px);font-weight:700;line-height:1.45}
+.entry-row p,.entry-tags {line-height:1.65}
+.entry-row .entry-meta,.entry-tags {font-size:14px}
+.entry-row .entry-tags a:hover,.recent-list a:hover {color:var(--rust)}
+.entry-row .entry-meta>span:first-child {color:var(--rust);font-weight:600}
+.entry-row {padding-block:21px}
+
+/* Lightweight site navigation, with a native dismissible menu on phones. */
+.site-header {min-height:76px;gap:18px;padding-block:10px}
+.brand {font:700 25px/1.25 var(--book);color:var(--ink);letter-spacing:-.035em}
+.brand-mark {width:38px;height:38px}
+.site-header nav {font-size:16px;gap:32px;margin-right:14px}
+.site-header nav a[aria-current=page] {font-weight:700;color:var(--ink)}
+.site-header nav a[aria-current=page]::after {height:3px;bottom:0}
+.icon-button {
+  display:inline-grid;place-items:center;flex:none;width:44px;height:44px;
+  padding:0;border:1px solid var(--line);background:#FFFFFFA6;border-radius:50%;color:var(--ink)
+}
+.icon-button:hover {color:var(--rust);border-color:var(--selected)}
+.menu-button {display:none}
+.site-header [popover] {
+  color:var(--ink);border:1px solid var(--line);border-radius:var(--corner-radius);
+  padding:14px 18px 22px;box-shadow:0 10px 38px #31271314;background:var(--paper);
+  max-height:100dvh;overflow:auto;overscroll-behavior:contain
+}
+.drawer-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#study-menu {
+  position:fixed;inset:0 auto 0 0;margin:0;width:min(335px,84vw);height:100dvh;
+  border:0;border-right:1px solid var(--line);border-radius:0;background:#F4F3EF;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))
+}
+#study-menu::backdrop {background:#30271929}
+#study-menu strong {font:700 22px/1.2 var(--book);letter-spacing:-.03em}
+#study-menu a,#study-menu h2 {display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:48px;border-radius:var(--corner-radius)}
+#study-menu a[aria-current=page],#study-menu a:hover {background:#E9E7E1;color:var(--ink)}
+#study-menu h2 {font-size:14px;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--line);border-radius:0}
+#study-menu .chapter-jump {font-weight:700;color:var(--s-navy);background:white;border:1px solid var(--line);margin-bottom:8px}
+#study-menu h2~a svg {color:var(--muted)}
+#study-menu [data-icon=book] svg {color:var(--rust)}
+#study-menu [data-icon=plane] svg {color:#C44170}
+#reader-settings {
+  margin:0;width:min(318px,calc(100vw - 30px));inset:72px max(15px,(100vw - 1200px)/2) auto auto;
+  max-height:calc(100dvh - 86px);background:white
+}
+#reader-settings fieldset {display:flex;gap:8px;min-width:0;border:0;padding:0;margin:16px 0 0}
+#reader-settings legend {font-size:14px;padding:0 0 7px;color:var(--muted)}
+#reader-settings fieldset button {flex:1;min-height:44px;padding:4px;border:1px solid var(--line);background:white}
+#reader-settings button[value=serif] {font-family:var(--book)}
+#reader-settings button[aria-pressed=true] {background:var(--s-navy);color:white;border-color:var(--s-navy)}
+@supports not selector(:popover-open) {
+  .site-header [popover],.site-header .type-button {display:none}
+}
+@media(max-width:900px) {
+  .site-header {min-height:66px;gap:8px;justify-content:space-between}
+  .brand {font-size:clamp(18px,4.8vw,23px);gap:6px}
+  .brand-mark {width:30px;height:30px}
+  .site-header .search-link {margin-left:0}
+  @supports selector(:popover-open) {
+    .site-header nav,.site-header:has(.type-button:not([hidden])) .search-link {display:none}
+    .menu-button {display:grid}
+  }
+}
+@media(max-width:360px) {.brand-mark {display:none}}
+/* Long articles keep the menu and type controls in reach. Pages with their
+   own passage tabs use those tabs instead of stacking two sticky headers. */
+@media(max-width:900px) and (min-height:550px) {
+  html:has(.article-shell:not([data-category=reading-answers]),.reading-trainer) {
+    scroll-padding-top:78px
+  }
+  body:has(.article-shell:not([data-category=reading-answers]),.reading-trainer) .site-header {
+    position:sticky;top:0;z-index:4;background:var(--paper)
+  }
+  @supports (backdrop-filter:blur(10px)) {
+    body:has(.article-shell:not([data-category=reading-answers]),.reading-trainer) .site-header {
+      background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(10px)
+    }
+  }
+}
+
+/* A single directory, with the S section rules and orange index numbers. */
+.study-directory {padding-block:36px 44px}
+.directory-heading {align-items:center;margin-bottom:28px}
+.directory-heading h1 {font:700 clamp(32px,4.4vw,48px)/1.2 var(--book);color:var(--ink);letter-spacing:-.035em}
+.coffee-note {font-family:var(--book);margin-top:6px}
+.directory-heading>a {font-size:15px;text-decoration:underline;text-underline-offset:5px;color:var(--ink)}
+.study-grid {gap:clamp(18px,3vw,38px)}
+.study-room {border-top:3px solid var(--s-navy);padding-top:17px}
+.room-number {color:var(--rust);font:700 20px/1.2 var(--book)}
+.room-heading {margin-bottom:12px;gap:12px}
+.room-heading h2 {font-size:24px}
+.directory-links>a {min-height:48px;padding:10px 0;font-size:17px;line-height:1.48}
+.directory-links>a:hover {color:var(--rust);border-bottom-color:var(--selected)}
+.english-directory>a:first-child {grid-column:1/-1}
+.home-recent {padding-top:24px}
+.recent-list li>a {line-height:1.6;font-size:17px}
+.recent-list .entry-meta {font-size:14px}
+.recent-list .entry-meta>span {color:var(--rust)}
+.math-shelf .section-heading {padding-top:14px;border-top:3px solid var(--s-navy)}
+.math-shelf .section-heading h2 {font-size:23px}
+:is(.sentence-year-grid,.sentence-text-grid,.english-primary,.problem-collection-grid,.pattern-grid)>a,
+.exam-year,.reading-resource-card {background:white}
+.sentence-year-grid>a {padding:16px;gap:6px}
+.sentence-year-grid strong,.sentence-text-grid strong {font-family:var(--book);font-weight:700;color:var(--s-navy)}
+.english-primary>a {font-size:16px}
+.english-primary .category-number {color:var(--rust);font-weight:600}
+@media(max-width:600px){
+  .study-directory {padding-block:24px 32px}
+  .directory-heading {gap:8px;flex-wrap:wrap}
+  .coffee-note {font-size:15px}
+  .directory-links {column-gap:14px}
+  .directory-links>a {font-size:16px}
+  .study-grid {gap:28px}
+  .room-heading h2 {font-size:21px}
+  .page-heading {padding-block:10px 18px}
+  .page-heading h1 {margin-top:10px}
+  .english-primary>a {gap:6px;padding:8px;font-size:15px}
+  .english-primary>a:first-child {grid-column:1/-1}
+  .sentence-year-grid>a {padding:12px}
+  .sentence-year-grid>a>span {font-size:14px}
+}
+
+/* Article furniture is kept separate from the text. */
+.article-shell,.reading-year-page {font-size:var(--reading-size);max-width:39em;min-width:0}
+.article-shell>.breadcrumb {font-size:14px;border:0;padding:14px 0;overflow-wrap:anywhere}
+.article-shell .reading-page,.article-shell[data-page-style=s] .reading-page {max-width:none;min-width:0;padding:0}
+.article-shell .article-header,.article-shell[data-page-style=s] .article-header {
+  padding:16px 0 0;border:0;border-top:3px solid var(--s-navy);text-align:left
+}
+.article-header .eyebrow,.article-shell[data-page-style=s] .article-header .eyebrow {
+  font:600 15px/1.6 var(--sans);color:var(--rust);justify-content:flex-start
+}
+.article-shell .article-header h1,.article-shell[data-page-style=s] .article-header h1 {
+  color:var(--s-navy);font-size:1.35em;text-align:left;line-height:1.4;
+  margin:.28em 0 .25em;text-wrap:pretty;overflow-wrap:anywhere
+}
+.article-tools {display:flex;align-items:flex-start;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:14px}
+.article-tools summary,.article-tools .actions a {min-height:44px;align-content:center}
+.article-tools .actions {margin-left:auto;gap:15px}
+.article-tools .actions a {display:inline-flex;align-items:center}
+.article-tools .actions a:first-child {color:var(--s-navy);font-weight:600}
+.article-info {min-width:0}
+.article-info summary {width:fit-content;color:var(--muted)}
+.article-info[open] {width:100%}
+.article-info .entry-meta {font-size:14px;line-height:1.6;gap:0 15px;overflow-wrap:anywhere;padding-bottom:10px}
+.article-info .entry-meta a {text-decoration:underline;text-underline-offset:4px}
+.article-info .entry-meta span {max-width:100%}
+.reading-page>.sentence-return,.reading-page>.lou-article-context {font-size:14px;padding:0 0 9px;border:0}
+.reading-page>.sentence-return a {align-content:center}
+.prose {line-height:var(--reader-line)}
+.prose h2,.prose h3,.prose h4 {color:var(--s-navy);text-align:left;line-height:1.4}
+.prose h2 {font-size:1.2em}
+.prose h3 {font-size:1.06em}
+.prose :is(h1,h2,h3,h4):first-child {margin-top:0}
+.prose :is(ul,ol) {padding-inline-start:1.4em}
+.prose li {margin-bottom:.45em}
+.prose table {display:table;background:white;font-size:.9em}
+.prose th {color:var(--s-navy);background:#F1F0F8}
+.prose>p {text-align:start}
+.prose>p+p {text-indent:0}
+.prose p {margin:0 0 .9em}
+.prose a {text-decoration-color:#BCB7AB;text-underline-offset:.2em}
+.prose a:hover {color:var(--rust)}
+.prose a.pink-evidence {
+  display:inline;background:var(--peach);box-shadow:inset 0 -2px var(--selected);
+  padding:.03em .07em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone
+}
+.article-end {margin-top:1.8em;padding-top:.8em;font-size:16px}
+@media(max-width:700px) {
+  .article-shell,.reading-year-page,.reading-trainer {width:calc(100% - 9.6vw)}
+  .article-shell>.breadcrumb {padding-block:4px;gap:0 7px}
+  .article-shell .article-header h1,.article-shell[data-page-style=s] .article-header h1 {font-size:1.2em}
+  .article-header .eyebrow,.article-shell[data-page-style=s] .article-header .eyebrow {font-size:14px}
+  .reading-page>.sentence-return {padding-bottom:3px}
+}
+
+/* Mathematics uses the same measure as English. Keep the SVG's own TeX
+   bearings, depth and scrollport, including inside framed statements. */
+.article-shell[data-page-style=s] .prose {padding-top:1.1em}
+.article-shell[data-page-style=s] .prose :is(h2,h3) {margin-block:1.55em .65em;line-height:1.38}
+.article-shell[data-page-style=s] .prose :is(h2,h3):first-child {margin-top:0}
+.prose[data-page-style=s] :is(.s-box,.s-lead) {margin-block:1.25em}
+.prose[data-page-style=s] .s-box-body {background:white;border-radius:0 0 calc(var(--corner-radius) - 1px) calc(var(--corner-radius) - 1px);padding:.9em}
+.prose[data-page-style=s] .s-box-title {padding:.48em .9em}
+.prose[data-page-style=s] .s-box-title strong {color:inherit}
+.s-statement {color:var(--s-navy)}
+.s-example {color:var(--rust)}
+.s-proof {color:var(--ink)}
+.article-shell .prose :is(.s-statement,.s-proof,.s-example) {margin-inline-end:.18em}
+.article-shell .prose .katex-display {margin-block:calc(.95em - var(--math-bleed));scrollbar-width:thin;scrollbar-color:#C7C4BB transparent}
+.article-shell .prose .katex-display:focus-visible {outline:2px solid var(--selected);outline-offset:3px}
+.article-shell:has(.daily-exercise),.article-shell:has(.daily-exercise) :is(h1,h2,h3,h4) {font-family:var(--serif)}
+.article-shell:has(.daily-exercise) .prose {-webkit-text-stroke:.22px currentColor}
+.article-shell:has(.daily-exercise) .prose :is(h1,h2,h3,strong,.katex) {-webkit-text-stroke:0}
+.article-shell:has(.prose[data-math-font=nt]) .prose {font-family:var(--serif)}
+.article-shell .prose[data-page-style=s] .toc-list {font-size:.88em;gap:0 1.3em}
+.toc-list a[aria-current=location] {color:var(--s-navy);font-weight:700}
+@media(min-width:1100px) {
+  .article-shell:has(>.chapter-sidebar) {
+    display:grid;grid-template-columns:minmax(220px,280px) minmax(0,39em);
+    justify-content:center;gap:0 clamp(36px,4vw,68px);max-width:1200px
+  }
+  .article-shell:has(>.chapter-sidebar)>.breadcrumb {grid-column:1/-1}
+  .chapter-sidebar {
+    align-self:start;position:sticky;top:24px;max-height:calc(100dvh - 48px);
+    overflow:auto;scrollbar-width:thin;font-size:15px;padding:12px 12px 12px 0;
+    border-top:3px solid var(--line);overscroll-behavior:contain
+  }
+  .chapter-sidebar :is(h2,p) {margin:4px 12px 10px;font-size:16px;color:var(--s-navy)}
+  .chapter-sidebar .toc-list {list-style:none;margin:0;padding:0}
+  .chapter-sidebar a {display:flex;align-items:center;min-height:44px;padding:9px 12px;line-height:1.5;border-radius:var(--corner-radius)}
+  .chapter-sidebar a[aria-current=location] {color:var(--s-navy);background:#EBE9E2}
+  .chapter-sidebar a:hover {color:var(--rust);background:var(--selected-soft)}
+}
+@media(max-width:600px) {
+  .article-shell[data-page-style=s] .prose {font-size:min(1em,18px)}
+  [data-reader-size=large] .article-shell[data-page-style=s] .prose {font-size:1em}
+  .prose[data-page-style=s] :is(.s-box-title,.s-box-body) {padding-inline:.72em}
+  .prose[data-page-style=s] .toc-list a {border-bottom:1px solid var(--line)}
+  .prose[data-page-style=s] .toc-list li:last-child a {border:0}
+}
+
+/* English originals, model essays and bilingual notes. */
+.article-shell[data-section=english]:not([data-reading-comparison]),.reading-year-page {max-width:37em}
+.article-shell[data-section=english] .prose,.reading-edition .prose {font-size:.91em}
+:is(.article-shell[data-section=english],.reading-edition) .prose :is([lang=en],blockquote,.reading-options>li>p:first-child),
+.reading-block:has(>.reading-options)>.reading-question-links+p {
+  font-family:var(--english-font);font-size:var(--reading-size);font-weight:430;
+  line-height:var(--reader-line);text-align:start;text-indent:0;text-wrap:pretty;letter-spacing:normal
+}
+:root[data-reader-letters=sans] :is(.article-shell[data-section=english],.reading-edition) .prose :is([lang=en],blockquote) {font-weight:400}
+.article-shell[data-section=english] .prose>p,.reading-year-page .reading-edition .prose>p {margin-block:0 .88em;text-indent:0;line-height:var(--reader-line)}
+.article-shell[data-section=english] .prose>h2,.reading-edition .prose>h2 {margin:1.65em 0 .8em;font-size:1.22em}
+.article-shell[data-section=english] .prose>h2:first-child {margin-top:0}
+.article-shell[data-section=english] .prose>blockquote,
+.english-example,.reading-answers .reading-block,.reading-answers .reading-options>li {
+  min-width:0;padding:var(--panel-space);margin:0 0 1em;
+  border:1px solid var(--line);border-radius:var(--corner-radius);background:white
+}
+.article-shell[data-section=english] .prose>blockquote p {margin-bottom:.8em;text-indent:0}
+.article-shell[data-section=english] .prose>blockquote p:last-child,.english-example>:last-child {margin-bottom:0}
+.article-shell[data-category=sentences] .prose h2[id=原句]+blockquote {
+  padding:var(--panel-space);margin-bottom:.7em;border:1px solid var(--line);font-style:normal
+}
+.english-example>blockquote,.reading-answers .reading-block>blockquote {border:0;margin:0;padding:0;background:none}
+.english-example .paragraph-number,.reading-answers #reading-passage~.reading-block>h3 {
+  color:var(--rust);font:700 15px/1.5 var(--sans);margin-bottom:.65em
+}
+.english-example .translation-note,.reading-answers .reading-block>blockquote+p {margin:1em 0 0;padding-top:1em;border-top:1px dashed var(--line)}
+.english-example .translation-note>strong,.reading-block>blockquote+p>strong:first-child {color:var(--rust)}
+mark.writing-slot {border-radius:4px;padding:.04em .2em;color:var(--ink);background:var(--peach);
+  box-shadow:inset 0 -2px var(--selected);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+:where(.article-shell[data-section=english],.reading-edition) .prose td:first-child {font-family:var(--english-font)}
+.article-shell[data-section=english] .prose>p:has(>a:first-child) {font-size:.91em}
+.article-shell[data-section=english] .prose>p:has(>a[href^="#"]:first-child) {padding-block:.25em;border-block:1px solid var(--line)}
+.reading-year-page .page-heading {padding-bottom:0}
+.reading-year-page .page-heading h1 {font-size:1.35em;margin-bottom:0}
+.reading-year-page .year-picker {border:0;margin:0;padding:0;font-size:15px}
+.reading-year-page .year-picker .problem-year-switcher {margin:0;padding-bottom:12px;border:0}
+.reading-toolbar,.reading-answers .reading-section-nav {
+  display:flex;align-items:stretch;justify-content:space-between;flex-wrap:wrap;gap:0;
+  background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:3
+}
+.reading-editions,.reading-passages {margin:0;gap:clamp(2px,.8vw,10px)}
+.reading-toolbar a {font:400 16px/1.25 var(--sans);padding:8px 10px;min-height:48px;border:0;border-radius:0}
+.reading-year-page .reading-toolbar a:is([aria-current=page],[aria-current=location]),.reading-section-nav a[aria-current=location] {
+  color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--selected);background:none
+}
+.reading-toolbar .reading-passages a {font:500 16px/1.25 var(--book)}
+.reading-year-page .reading-toolbar a:hover {background:var(--selected-soft);color:var(--rust)}
+.reading-year-page .reading-edition .prose>h2 {scroll-margin-top:34px;border-top:3px solid var(--s-navy);padding-top:.8em}
+.reading-edition .prose>h2:first-child {border-top:0;margin-top:0;padding-top:1.1em}
+.reading-edition .prose>h2[id^=text-] {font-family:var(--book);font-size:1.55em;line-height:1.2;margin-bottom:.65em}
+.reading-year-page .reading-edition .prose>p>strong:first-child {color:var(--s-navy)}
+.reading-edition .table-scroll {border-radius:var(--corner-radius)}
+.reading-edition td:first-child {color:var(--s-navy);font-size:1.09em;font-weight:600}
+.prose td:first-child[data-column] {font-family:var(--english-font);color:var(--s-navy);font-weight:600;min-width:9em}
+@media(max-width:680px) {
+  .prose table:has([data-column]) {display:block;min-width:0;background:none;font-size:.95em}
+  .prose table:has([data-column]) thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .prose table:has([data-column]) tbody {display:grid;gap:12px}
+  .prose tr:has([data-column]) {display:block;min-width:0;border-radius:var(--corner-radius);padding:14px 16px;background:white;border:1px solid var(--line)}
+  .prose tr td[data-column] {display:block;width:auto;border:0;padding:0;overflow-wrap:anywhere}
+  .prose tr td[data-column]:first-child {min-width:0;font-size:1.35em;line-height:1.35}
+  .prose td[data-column]+td[data-column] {margin-top:8px}
+  .prose td[data-column]+td[data-column]::before {
+    content:attr(data-column);font:600 .85em/1.5 var(--sans);color:var(--rust);margin-inline-end:.7em
+  }
+}
+.reading-year-page .reading-edition .prose>p[lang=en] {margin-bottom:1.05em}
+@media(max-width:630px) {
+  .reading-toolbar nav {width:100%;justify-content:space-between;gap:0}
+  .reading-toolbar a {flex:1;padding:8px 4px;min-height:44px}
+  .reading-toolbar .reading-passages {border-top:1px solid var(--line)}
+  .reading-toolbar .reading-passages a {font-size:15px}
+  .reading-year-page .reading-edition .prose>h2 {scroll-margin-top:76px}
+  .reading-edition .prose>h2:first-child {padding-top:.75em}
+  .reading-year-page .page-heading h1 {font-size:1.18em}
+}
+@media(max-height:500px) {
+  .reading-year-page .reading-toolbar,.prose.reading-answers .reading-section-nav {position:static}
+  .reading-year-page .reading-edition .prose>h2 {scroll-margin-top:10px}
+}
+
+/* Evidence stays inline even when its sentence crosses multiple lines. */
+.prose.reading-answers {padding-top:0}
+.prose.reading-answers .reading-section-nav {margin:0 0 10px;border-top:0;font-size:16px}
+.prose.reading-answers .reading-section-nav a {flex:1;min-height:48px;border:0;gap:7px}
+.reading-section-nav span {color:var(--rust);font-family:var(--book);font-size:16px}
+.reading-intro {font-size:.92em;margin:0 0 1em}
+.reading-intro>summary {font:400 15px/1.5 var(--sans);min-height:44px;align-content:center;width:fit-content}
+.reading-intro[open] {padding:0 1em;border:1px solid var(--line);border-radius:var(--corner-radius);background:white}
+.reading-intro p {margin-block:.7em}
+.reading-answers .reading-section {margin:0 0 2.25em}
+.reading-answers .reading-section>h2 {margin-bottom:1em;padding:0;border:0;font-size:1.25em}
+.reading-answers .reading-block>h3 {font-size:1.1em;line-height:1.45}
+.reading-answers :is(.reading-block>h3,.reading-section>h2,.reading-block,a.reading-evidence) {scroll-margin-top:64px}
+.reading-answers .reading-block:last-child {border-bottom:1px solid var(--line)}
+.reading-answers .reading-block>p {margin-block:.8em}
+.reading-answers .reading-block>p:last-child {margin-bottom:0}
+.reading-answers .reading-block:has(>.reading-options) {background:none;border:0;padding:0}
+.reading-block:has(>.reading-options)>.reading-question-links+p strong {font:400 .9em/1.6 var(--sans)}
+.reading-block:has(>.reading-options)>.reading-question-links+p strong:first-child {color:var(--rust);font-weight:700}
+.reading-block:has(>.reading-options)>.reading-question-links+p strong:last-child:not(:first-child) {display:block;margin-top:.36em}
+.reading-answers .reading-block .reading-options>li {border:1px solid var(--line);padding:var(--panel-space);margin:0 0 .75em}
+.reading-answers .reading-options>li strong {color:var(--rust)}
+.reading-answers .reading-options>li p:first-child strong {color:var(--s-navy)}
+.reading-answers .reading-options>li p:nth-child(3) {padding-top:.7em;border-top:1px dashed var(--line)}
+.reading-answers .reading-question-links {font-size:15px}
+.reading-answers .reading-marker {font-family:var(--sans)}
+.reading-comparison-grid {gap:24px}
+.reading-comparison-grid .reading-comparison-panel {max-height:calc(100dvh - 94px);overscroll-behavior:auto;padding:8px}
+.reading-comparison-grid .reading-block {padding:18px}
+.reading-comparison-grid .reading-comparison-questions {padding-left:24px}
+.reading-comparison-panel .reading-block>h3 {scroll-margin-top:20px}
+.reading-comparison-panel .reading-paragraph-notes {font-size:1em}
+.reading-comparison-panel .reading-paragraph-notes[open] {padding:0;border:0}
+.article-shell[data-reading-comparison] .reading-intro,
+.article-shell[data-reading-comparison] .reading-answers>.reading-section {max-width:37em;margin-inline:auto}
+@media(max-width:899px) {
+  .reading-comparison-grid .reading-comparison-panel {max-height:none;padding:0}
+}
+@media(max-width:600px) {
+  .prose.reading-answers .reading-section-nav {font-size:14px}
+  .prose.reading-answers .reading-section-nav a {padding-inline:2px}
+  .reading-answers .reading-block {padding:15px}
+  .reading-answers .reading-block>blockquote {padding:0}
+  .reading-answers .reading-section>h2 {font-size:1.15em}
+  .reading-answers .reading-block>h3 {font-size:1.05em}
+}

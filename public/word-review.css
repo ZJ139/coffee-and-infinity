@@ -1,0 +1,99 @@
+.reading-edition h2:has(> .word-review-launch) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5em;
+  flex-wrap: wrap;
+}
+.word-review-launch {
+  min-height: 44px;
+  padding: .3em .9em;
+  border: 1px solid var(--selected);
+  background: transparent;
+  font: 400 16px/1.5 var(--sans);
+}
+.word-review-launch:hover { background: var(--selected-soft); }
+
+.word-review {
+  width: min(38rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(.65rem, 3.5vw, 1.4rem);
+  padding-bottom: .3em;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-radius);
+  background: #FAF9F5;
+  color: var(--ink);
+  font: 400 var(--reading-size)/1.55 var(--sans);
+  overscroll-behavior: contain;
+}
+.word-review::backdrop { background: rgb(20 20 19 / 28%); }
+.wr-card {
+  container-type: inline-size;
+  padding: clamp(.8rem, 4vw, 1.5rem);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-radius);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.word-review :is(header,footer,.wr-grade) { display: flex; align-items: center; justify-content: space-between; gap: .7em; }
+.word-review :is(h2,h3) { color: var(--s-navy); font: 700 min(5.2vw, 1.08em)/1.35 var(--sans); margin: 0; }
+.wr-count { color: var(--muted); font-size: min(4.6vw, .9em); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.word-review progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+  border: 0;
+  margin: .75em 0 0;
+}
+.word-review progress::-webkit-progress-bar { background: var(--line); }
+.word-review progress::-webkit-progress-value { background: var(--s-navy); }
+.word-review progress::-moz-progress-bar { background: var(--s-navy); }
+.wr-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: min(11em, 28dvh);
+  padding-block: min(1em, 2dvh);
+}
+.word-review button { min-height: 44px; border: 0; background: transparent; padding: .4em .65em; }
+.word-review .wr-face { display: grid; align-content: center; gap: .85em; color: var(--muted); padding-inline: 0; }
+.wr-face strong {
+  color: var(--s-navy);
+  font: 700 clamp(2rem, 10vw, 3.6rem)/1.15 var(--english-font);
+  /* Scale by the longest word, so a multiword idiom can still wrap on spaces. */
+  font-size: min(3.6rem, 12vw, 160cqi / var(--letters));
+  text-wrap: balance;
+}
+.wr-face span { font-size: .8em; }
+.wr-face:hover span { text-decoration: underline var(--selected); text-underline-offset: .25em; }
+.word-review .wr-face[aria-expanded=true] { align-content: end; }
+#wr-answer,.wr-result { align-self: start; outline: none; }
+.wr-card:has([tabindex]:focus-visible) { border-color: var(--selected); }
+.wr-result { align-self: center; }
+.wr-card p { margin: .35em 0 0; }
+.wr-card p:empty { display: none; }
+.wr-usage,.wr-common { color: var(--muted); font-size: .88em; }
+.word-review .wr-grade button,.word-review .wr-repeat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  flex: 1;
+  width: 100%;
+  min-height: clamp(44px, 7dvh, 58px);
+  font-weight: 600;
+  padding-inline: .2em;
+}
+.word-review .wr-miss { border: 1px solid var(--selected); }
+.word-review :is(.wr-known,.wr-repeat) { background: var(--s-navy); color: white; }
+.word-review .wr-miss:hover { background: var(--selected-soft); }
+.word-review kbd { font: 500 14px/1.55 var(--sans); width: 1.7em; border: 1px solid var(--line); border-radius: 4px; }
+.wr-known kbd { border-color: #FFFFFF70; }
+.word-review footer { margin-top: .35em; font-size: .86em; }
+.word-review footer button { padding-inline: .2em; }
+.word-review footer button:enabled:hover { text-decoration: underline var(--selected); text-underline-offset: .25em; }
+.word-review button:disabled { cursor: default; opacity: .5; }
+@media print { .word-review-launch,.word-review { display: none; } }

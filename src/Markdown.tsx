@@ -10,6 +10,7 @@ import rehypeKatex from 'rehype-katex';
 import remarkHeadingIds from './headingIds';
 import remarkDocumentLabels from './documentLabels';
 import remarkTableOfContents from './tableOfContents';
+import remarkEnglishLayout from './englishLayout';
 import remarkReadingAnswerLayout from './readingAnswerLayout';
 import rehypeCMBeaMath, {formulaSVGPaddingEm} from './cmBeaMath';
 import rehypeCMAmsMath, {rehypeStixTwoMath, rehypeNTMath} from './cmAmsMath';
@@ -56,12 +57,12 @@ type TextNode = {value?: string; children?: TextNode[]};
 const nodeText = (node?: TextNode): string => node?.value ?? node?.children?.map(nodeText).join('') ?? '';
 const examWritingComponents: Components = {
   ...components,
-  blockquote: ({node,children}) => {
+  blockquote: ({node,children,...props}) => {
     const text=nodeText(node).trim();
     const kind=text.startsWith('Dear ')?'letter':/^(The picture |In the picture,)/.test(text)?'essay':undefined;
-    return <blockquote className={kind?`exam-writing-${kind}`:undefined}>{children}</blockquote>;
+    return <blockquote {...props} className={kind?`exam-writing-${kind}`:undefined}>{children}</blockquote>;
   },
-  p: ({node,children}) => <p className={nodeText(node).startsWith('Yours sincerely,')?'exam-writing-signoff':undefined}>{children}</p>,
+  p: ({node,children,...props}) => <p {...props} className={nodeText(node).startsWith('Yours sincerely,')?'exam-writing-signoff':props.className}>{children}</p>,
 };
 
 const readingSections = [
@@ -94,7 +95,7 @@ function DailyFoldMarkdown({body,mathFont,pageStyle}:{body:string;mathFont:Artic
   return <div className="daily-exercise">{stack[0]}</div>;
 }
 
-export default function Markdown({body, readingAnswers = false, readingComparison = false, exerciseSheet = false, writingExam = false, mathFont = 'cm-bea', pageStyle}: {body: string; readingAnswers?: boolean; readingComparison?: boolean; exerciseSheet?: boolean; writingExam?: boolean; mathFont?: ArticleMathFont; pageStyle?: 's'}) {
+export default function Markdown({body, englishCategory, readingAnswers = false, readingComparison = false, exerciseSheet = false, writingExam = false, mathFont = 'cm-bea', pageStyle}: {body: string; englishCategory?: string; readingAnswers?: boolean; readingComparison?: boolean; exerciseSheet?: boolean; writingExam?: boolean; mathFont?: ArticleMathFont; pageStyle?: 's'}) {
   if(body.includes('<!-- daily-fold:'))return <DailyFoldMarkdown body={body} mathFont={mathFont} pageStyle={pageStyle}/>;
   const structured = readingAnswers && /^## 一、原文/m.test(body);
   return <div data-page-style={pageStyle} data-math-font={mathFont} style={{'--math-bleed':`${formulaSVGPaddingEm}em`} as React.CSSProperties} className={`prose${readingAnswers ? ' reading-answers' : ''}${exerciseSheet ? ' exercise-sheet' : ''}`}>
@@ -102,6 +103,7 @@ export default function Markdown({body, readingAnswers = false, readingCompariso
       {readingSections.map(([id, number, label]) => <a key={id} href={`#${id}`}><span>{number}</span>{label}</a>)}
     </nav>}
     <ReactMarkdown skipHtml remarkPlugins={[remarkMath, remarkGfm, remarkHeadingIds, remarkDocumentLabels, remarkTableOfContents, remarkStackedFractions,
+      ...(englishCategory && !structured ? [[remarkEnglishLayout, {category: englishCategory}] as [typeof remarkEnglishLayout, {category: string}]] : []),
       ...(structured ? [[remarkReadingAnswerLayout, {comparison: readingComparison}] as [typeof remarkReadingAnswerLayout, {comparison: boolean}]] : [])]}
       rehypePlugins={[[rehypeKatex, {throwOnError: false, strict: 'ignore', trust: false}], { 'cm-ams': rehypeCMAmsMath, 'cm-bea': rehypeCMBeaMath, 'stix-two': rehypeStixTwoMath, 'nt': rehypeNTMath }[mathFont], rehypeMathTypography, ...(pageStyle === 's' ? [rehypeSStyle] : [])]}
       components={exerciseSheet ? exerciseComponents : writingExam ? examWritingComponents : components}>{body}</ReactMarkdown>
