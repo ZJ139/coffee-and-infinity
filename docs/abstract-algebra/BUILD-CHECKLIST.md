@@ -10,7 +10,7 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | --- | --- | --- | --- |
 | [绪论与课程知识框架](../../content/notes/abstract-algebra/introduction.md) | 已校审，3 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，单列 |
 | [§1.1 集合及其运算](../../content/notes/abstract-algebra/ch01-s1.md) | 已校审，11 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，正文 1/30 |
-| [§1.2 映射及其性质](../../content/notes/abstract-algebra/ch01-s2.md) | 已校审，12 页 PDF | 待合并 | 待线上验收，正文 1/30 |
+| [§1.2 映射及其性质](../../content/notes/abstract-algebra/ch01-s2.md) | 已校审，12 页 PDF | [PR #216](https://github.com/ZJ139/coffee-and-infinity/pull/216) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50803937623/job/156798739819)通过，正文 2/30 |
 
 **下一节为 §1.3 等价关系与集合分类。** 核对主教材印刷第 9—11 页，接续习题一第 11—14 题。从非空纤维覆盖定义域且两两不交出发，比较划分诱导的关系与关系诱导的划分。完成后核对第一章全部 14 题并总结。
 
@@ -43,6 +43,14 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 - Lichao §1.2 占印刷第 4—8 页，第 9 页从 §1.3 开始。对照例 1.3—1.6、定义 1.1—1.3、定理 1.2 和 1.3 的各分项、计数思考题及印刷第 11 页第 8—10 题。对照 Yao §1.4 命题 4-2 及第一章习题第 7 题。空交、空映射和选择公理的适用范围见[校审页](../../content/notes/abstract-algebra/review.md)。
 - 另有三道补充例题和四道原创题。对大小均不超过 5 的集合穷举映射数，对至多六个元素的集合核对点亮映射的纤维与幂等映射计数。
 - 本地课程构建检查通过。PDF 共 12 页，9 个一级书签。讲义有 579 处公式与配对 MathML、9 个目录目标、2 幅矢量图。已核对前后节互链、习题入口及附件内容。
+
+### 2026 年 12 月 21 日　§1.2 上线验收
+
+[PR #216](https://github.com/ZJ139/coffee-and-infinity/pull/216) 合并至 [13e6d3a](https://github.com/ZJ139/coffee-and-infinity/commit/13e6d3a3c504382f59f9d1b32d03cdcbfc5bca52)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50803937623/job/156791918785)通过 210 项测试、构建及验证。[正式站点验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50803937623/job/156798739819)北京时间 21 时 13 分通过。
+
+- [本节正文](https://zj139.github.io/coffee-and-infinity/notes/f8f3dd59b1831cc5aff16b52/)的 579 处公式与 MathML 一一配对，无资源加载错误。核对了 9 个目录目标、习题 8—10、问题 A—D、前后节跳转及课程目录。Chromium 视口为 320、390、768、1440 像素，未在 iOS Safari 真机上测试。
+- [本节 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-1-2.pdf) 共 329015 字节，SHA-256 为 `a66b1915492b6520986ff111f8ea104d9cce9e7c537711f5a16da165f296d215`。三份线上附件均与提交版本一致。
+- 本次正文验收为 2/30，绪论单列。下次保留本节复核用例，随 §1.3 增补检查，收齐第一章习题。
 
 ## 生成与检查
 
