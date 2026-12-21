@@ -25,10 +25,12 @@ async function checkExamFonts(page){
     const faces=await Promise.all([400,700].map(async weight=>({
       english:await matches(weight,'English 2026'),chinese:await matches(weight,'真题阅读译文')
     })));
-    return {family,consistent,faces};
+    const titles = [...document.querySelectorAll('.brand,h1,h2,h3,.bank-heading')];
+    return {family,consistent,faces,weights:titles.map(el=>Number(getComputedStyle(el).fontWeight))};
   });
   assert.match(fonts.family,/\bsystem-ui\b/);
   assert.ok(fonts.consistent,'Headings, controls and translations must use the exam font stack');
+  assert.ok(fonts.weights.length && fonts.weights.every(weight=>weight===500),'Use medium headings on screen');
   for(const face of fonts.faces){
     assert.deepEqual(face.english,['ExamLatin']);
     assert.deepEqual(face.chinese,[],'Chinese must use system fonts');

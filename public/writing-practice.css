@@ -1,6 +1,6 @@
 .practice-years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 30px;border-top:1px solid var(--rule-ink)}
 .practice-years>a{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line);padding:25px 0;min-width:0}
-.practice-years strong{font:700 32px/1.2 var(--heading-serif);margin-bottom:8px}
+.practice-years strong{font:var(--title-weight,700) 32px/1.2 var(--heading-serif);margin-bottom:8px}
 .practice-years span{font-size:17px;line-height:1.65}
 .practice-years>a:hover strong{color:var(--selected)}
 .practice-note{font-size:16px;line-height:1.7;margin:20px 0;color:var(--muted);max-width:1000px}

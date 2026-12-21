@@ -38,7 +38,7 @@
   text-align: center;
 }
 .word-review :is(header,footer,.wr-grade) { display: flex; align-items: center; justify-content: space-between; gap: .7em; }
-.word-review :is(h2,h3) { color: var(--s-navy); font: 700 min(5.2vw, 1.08em)/1.35 var(--sans); margin: 0; }
+.word-review :is(h2,h3) { color: var(--s-navy); font: var(--title-weight,700) min(5.2vw, 1.08em)/1.35 var(--sans); margin: 0; }
 .wr-count { color: var(--muted); font-size: min(4.6vw, .9em); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .word-review progress {
   display: block;
@@ -62,7 +62,8 @@
 .word-review .wr-face { display: grid; align-content: center; gap: .85em; color: var(--muted); padding-inline: 0; }
 .wr-face strong {
   color: var(--s-navy);
-  font: 700 clamp(2rem, 10vw, 3.6rem)/1.15 var(--english-font);
+  font: var(--title-weight,700) clamp(2rem, 10vw, 3.6rem)/1.15 var(--english-font);
+  -webkit-text-stroke: 0;
   /* Scale by the longest word, so a multiword idiom can still wrap on spaces. */
   font-size: min(3.6rem, 12vw, 160cqi / var(--letters));
   text-wrap: balance;
