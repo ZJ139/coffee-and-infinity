@@ -17,7 +17,9 @@ const notes = [
   {name:'ch01-s2', pdf:'1-2', neighbors:['ch01-s1','ch01-s3'], exercises:[8,9,10]},
   {name:'ch01-s3', pdf:'1-3', neighbors:['ch01-s2','ch02-s1'], exercises:[11,12,13,14]},
   {name:'ch02-s1', pdf:'2-1', neighbors:['ch01-s3','ch02-s2'], exercises:[1,2,3,4,5,7,8,9,10,11,12,13,14]},
-  {name:'ch02-s2', pdf:'2-2', neighbors:['ch02-s1'], exercises:[6,15,16,17,18,19,20,21,22,23,24]},
+  {name:'ch02-s2', pdf:'2-2', neighbors:['ch02-s1','ch02-s3'], exercises:[6,15,16,17,18,19,20,21,22,23,24]},
+  {name:'ch02-s3', pdf:'2-3', neighbors:['ch02-s2','ch02-s4'], exercises:[25,26,27,28,29,30,31,32,33,34,35,36]},
+  {name:'ch02-s4', pdf:'2-4', neighbors:['ch02-s3'], exercises:[37,38,39]},
   {name:'review', neighbors:[]}
 ];
 const source = name => 'notes/abstract-algebra/'+name+'.md';

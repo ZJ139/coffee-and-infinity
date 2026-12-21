@@ -133,3 +133,25 @@ test('A01 links neighboring notes and covers all of chapter one and exercises 1�
   for(const [chapter,count] of [14,24].entries())
     assert.deepEqual(chapters[chapter].sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1));
 });
+
+test('A02 links both lectures and assigns the subgroup part of exercise 36 before normality',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const [previous,permutations,cyclic]=sections.slice(4,7).map(s=>byPath.get(s.sourcePath));
+  assert.ok(previous && permutations && cyclic);
+  for(const [left,right] of [[previous,permutations],[permutations,cyclic]]){
+    assert.ok(left.body.includes(']('+entryUrl(right)+'/)'));
+    assert.ok(right.body.includes(']('+entryUrl(left)+'/)'));
+  }
+  for(const [i,note] of [permutations,cyclic].entries()){
+    const section=sections[5+i];
+    assert.equal(section.number,'2.'+(3+i));
+    assert.equal(note.attachmentPath,'notes/abstract-algebra/abstract-algebra-2-'+(3+i)+'.pdf');
+    assert.equal(note.mathFont,'cm-ams');
+    assert.equal(note.pageStyle,'s');
+    assert.deepEqual([...note.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1])),
+      i===0?[25,26,27,28,29,30,31,32,33,34,35,36]:[37,38,39]);
+    assert.deepEqual([...note.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+  }
+  assert.match(permutations.body,/^### 习题 36（1）/m);
+  assert.doesNotMatch(permutations.body,/^### 习题 36（2）/m);
+});

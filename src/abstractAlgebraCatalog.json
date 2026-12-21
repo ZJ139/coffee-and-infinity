@@ -77,14 +77,20 @@
           "title": "变换群与置换群　群的同构",
           "page": 22,
           "sourcePath": "notes/abstract-algebra/ch02-s3.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "25–35、36（1）",
+          "exerciseAnchor": "236-教材习题全解",
+          "challengeAnchor": "237-原创进阶问题"
         },
         {
           "number": "2.4",
           "title": "循环群",
           "page": 28,
           "sourcePath": "notes/abstract-algebra/ch02-s4.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "37–39",
+          "exerciseAnchor": "246-教材习题全解",
+          "challengeAnchor": "247-原创进阶问题"
         },
         {
           "number": "2.5",

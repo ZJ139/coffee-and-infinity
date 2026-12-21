@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={2.4 循环群},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 2.4 循环群}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 2.4 循环群\par}\end{center}
+上节用 \(\rho=(1\,2\,3)(4\,5)\) 让五张牌在第六次复原。把 \(\rho^0,\rho^1,\ldots,\rho^5\) 依次标成 \(0,1,\ldots,5\)，再洗一次就相当于把标号加一，走到六又回到零。若改成每次连洗两遍，还能看到这六种排列吗？
+
+把十五张卡片依次编号为 \(0\) 到 \(14\)。置换 \(a\) 把每张卡片送到下一个位置，末尾接回开头。如果相机每隔六次移动才拍一张，照片上看到的就是 \(a^6\)。原来只有一个循环，照片上会出现几个？
+
+\textbf{七分钟独立思考}　从位置 \(0\) 开始，在移动之前拍下第一张照片，记此时为 \(k=0\)。在 \(0\leqslant k<15\) 的十五张照片里，哪些时刻能在位置 \(9\) 看到原来的零号卡片？把目标改为位置 \(10\) 呢？先不列出全部照片，想一想无解和多解之间有什么联系。
+
+\textbf{首读主线}　先把一次动作和重复次数分开。读到式（2.15）时，试着用一句话说清两个指数何时给出同一个动作。再用图 1 和问题 A 核对开头的判断。末尾回到上一节的问题，寻找能容纳指定阶置换的最少符号数。
+
+\textbf{深入推导}　定理 2.18 把子群的问题转回到整数上，例 2.25 检验循环性不能省在哪里。问题 D 中，把求平方根的范围从一个循环群扩大到整个对称群，解的个数就变了。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 28---31 页，习题二第 37---39 题见第 41 页。补充证明与例题取材于 Yao《抽象代数学》§2.5，分别标明。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}2.4.1 从一个动作生成整个群}\label{ux4eceux4e00ux4e2aux52a8ux4f5cux751fux6210ux6574ux4e2aux7fa4}
+
+把开头的置换连续做 \(k\) 次，得到 \(a^k\)。保持原状相当于做零次，往回退一步相当于做负一次。既要能顺着做，又要能撤销，计数就自然用到全体整数。
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.12}　设 \(G\) 为群。若有 \(a\in G\) 使
+
+\[
+G=(a)=\langle a\rangle=\{a^k\mid k\in\mathbb Z\},
+\]
+
+则称 \(G\) 为\textbf{循环群}，称 \(a\) 为它的\textbf{生成元}。教材用 \((a)\) 表示生成子群。为免与置换的循环记号混淆，下面多用 \(\langle a\rangle\)。
+
+对任何群中的元素 \(a\)，其全部整数次幂都构成子群，因为 \(a^i(a^j)^{-1}=a^{i-j}\)，且其中有 \(a^0=e\)。说 \(a\) 生成 \(G\)，还要证明这个子群没有漏掉 \(G\) 的任何元素。循环群一定交换，因为
+
+\[
+a^i a^j=a^{i+j}=a^{j+i}=a^j a^i.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{例 2.22}　在加法记号下，\(a^k\) 写成 \(ka\)。每个整数 \(m\) 都是 \(m\cdot1\)，每个偶数都可写成 \(m\cdot2\)。因此 \(\mathbb Z=\langle 1\rangle\)，\(2\mathbb Z=\langle 2\rangle\)。两群的生成元分别还有 \(-1\) 和 \(-2\)。例如要用 \(b\) 生成 \(\mathbb Z\)，必须有 \(kb=1\)，这就排除了 \(\pm1\) 以外的整数。
+
+\Needspace{4\baselineskip}
+\textbf{例 2.23}　取 \(c=(1\,2\,3)\)。由 \(c^2=(1\,3\,2)\) 及 \(c^3=e\) 知，
+
+\[
+A_3=\{e,c,c^2\}=\langle c\rangle=\langle c^2\rangle.
+\]
+
+最后一个等号用到 \((c^2)^2=c\)。换了起步的方向，仍能走遍这三个元素。
+
+\textbf{再看例 2.8}　任取正整数 \(n\)，令 \(\xi=\exp\!\left(\frac{2\pi i}{n}\right)\)。若 \(z^n=1\)，则 \(|z|=1\)，辐角的 \(n\) 倍是 \(2\pi\) 的整数倍，所以 \(z=\xi^k\)。反过来这些幂都满足方程，且 \(\xi^k=1\) 恰在 \(n\mid k\) 时成立。故全体 \(n\) 次单位根组成由 \(\xi\) 生成的 \(n\) 阶循环群。下一个构造只用整数，也能得到这样的群。
+
+\Needspace{9\baselineskip}\section{\S{}2.4.2 剩余类上的运算}\label{ux5269ux4f59ux7c7bux4e0aux7684ux8fd0ux7b97}
+
+给定正整数 \(n\)，规定 \(a\equiv b\pmod n\) 当且仅当 \(n\mid(a-b)\)。因为 \(n\mid0\)，整除关系在差变号后仍成立，且 \(a-c=(a-b)+(b-c)\)，所以自反性、对称性、传递性都成立。等价类与商集分别记作
+
+\[
+[a]_n=a+n\mathbb Z,\qquad
+\mathbb Z_n=\{[0],[1],\ldots,[n-1]\}.
+\]
+
+模数固定时略去下标。带余除法保证每个整数恰好落在所列的一类中。两个不同的余数之差非零且绝对值小于 \(n\)，故这些类互异。
+
+现在想把 \([a]+[b]\) 定义为 \([a+b]\)。第二个人若从同样两类中另挑两个整数，会得到同一类吗？设 \(a_i\equiv b_i\pmod n\)，其中 \(i=1,2\)。教材式（2.13）、（2.14）依次为
+
+\begin{align*}
+a_1\pm a_2&\equiv b_1\pm b_2\pmod n,\\
+a_1a_2&\equiv b_1b_2\pmod n.
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{证明}　第一行两边之差是 \((a_1-b_1)\pm(a_2-b_2)\)，两项都被 \(n\) 整除。第二行希望把同样的两个差提出来，因而先在两积之间插入 \(a_1b_2\)，得到
+
+\[
+a_1a_2-b_1b_2=a_1(a_2-b_2)+(a_1-b_1)b_2.
+\]
+
+右边仍是 \(n\) 的倍数。所以 \([a]+[b]=[a+b]\) 和 \([a]\cdot[b]=[ab]\) 均与代表元的选择无关。这就是教材此处提到的习题二第 48 题所需的检验。
+
+\Needspace{7\baselineskip}\subsection{定理 2.16　剩余类加群}\label{ux5b9aux7406-2.16-ux5269ux4f59ux7c7bux52a0ux7fa4}
+
+在上述加法下，\(\mathbb Z_n\) 是以 \([1]\) 为生成元的 \(n\) 阶循环群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　两种运算的结果都还是剩余类。既已证明换代表元无妨，可在整数中运算完毕再取类。具体地，
+
+\begin{align*}
+([a]+[b])+[c]&=[(a+b)+c]=[a]+([b]+[c]),\\
+([a][b])[c]&=[(ab)c]=[a]([b][c]),\\
+[a]([b]+[c])&=[ab+ac]=[a][b]+[a][c].
+\end{align*}
+
+两种交换律分别由 \(a+b=b+a\)、\(ab=ba\) 得到，另一侧的分配律随之成立。加法单位元是 \([0]\)，因为 \([a]+[0]=[a]\)。又有 \([a]+[-a]=[0]\)，故加法逆元是 \([-a]\)。于是加法构成群。对每个整数 \(k\)，有 \(k[1]=[k]\)，而 \([k]=[0]\) 当且仅当 \(n\mid k\)，故 \([1]\) 生成全群且阶为 \(n\)。
+
+乘法有单位元 \([1]\)，但通常不能取逆。例如在 \(\mathbb Z_6\) 中，\([2][b]=[1]\) 会迫使偶数 \(2b\) 与奇数 \(1\) 模 \(6\) 同余。若 \(n=1\)，则 \([0]=[1]\)，加群只有一个元素，它自己就是生成元。
+
+\Needspace{9\baselineskip}\section{\S{}2.4.3 哪些指数给出同一个元素}\label{ux54eaux4e9bux6307ux6570ux7ed9ux51faux540cux4e00ux4e2aux5143ux7d20}
+
+\Needspace{7\baselineskip}\subsection{定理 2.17　循环群的分类}\label{ux5b9aux7406-2.17-ux5faaux73afux7fa4ux7684ux5206ux7c7b}
+
+设 \(G=\langle a\rangle\)。若 \(o(a)=\infty\)，则 \(G\cong\mathbb Z\)。若 \(o(a)=n<\infty\)，则 \(G\cong\mathbb Z_n\)。右边两个群都取加法。
+
+\textbf{思路}　只需知道做了多少次，就能确定做出的动作。因此先写 \(F(k)=a^k\)。现在反过来问，看到最后的动作，能够确定次数到什么程度？
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由生成元的定义，\(F\colon\mathbb Z\to G\) 是满射，且 \(F(k+\ell)=F(k)F(\ell)\)。若 \(F(k)=F(\ell)\)，则 \(a^{k-\ell}=e\)。当 \(a\) 为无限阶元时，若 \(k\ne\ell\)，必要时取逆就得到 \(a^{|k-\ell|}=e\)，矛盾。故 \(k=\ell\)，从而 \(F\) 为同构。
+
+设 \(o(a)=n\)。对任意整数 \(k,\ell\) 作带余除法 \(k-\ell=nq+r\)，其中 \(0\leqslant r<n\)。于是
+
+\[
+a^{k-\ell}=(a^n)^q a^r=a^r.
+\]
+
+由于 \(n\) 是使 \(a^n=e\) 的最小正整数，\(a^r=e\) 当且仅当 \(r=0\)。这就给出教材式（2.15），
+
+\[
+a^k=a^\ell\iff k\equiv\ell\pmod n\iff n\mid(k-\ell).
+\]
+
+故 \(F\) 的每条纤维恰是一整个剩余类。把输入次数改为它所在的类，定义
+
+\[
+\overline F\colon\mathbb Z_n\longrightarrow G,\qquad [k]\longmapsto a^k.
+\]
+
+从同余推出幂相等，保证映射良定义。从幂相等推出同余，保证映射单射。每个群元素都是某个 \(a^k\)，故它又满射。最后，
+
+\[
+\overline F([k]+[\ell])=a^{k+\ell}=\overline F([k])\overline F([\ell]).
+\]
+
+所以 \(\overline F\) 是同构，逆映射正是教材所取的 \(a^k\mapsto[k]\)。这也解释了为什么有限情形中有且只有 \(e,a,\ldots,a^{n-1}\) 这 \(n\) 个不同的元素。
+
+\Needspace{4\baselineskip}
+\textbf{推论}　只要 \(a\) 是任意群中的 \(n\) 阶元，就能在 \(\langle a\rangle\) 中使用上面的证明。于是对任意整数 \(k,\ell\)，有 \(a^k=a^\ell\iff n\mid(k-\ell)\)，也有 \(a^k=e\iff n\mid k\)，后一式取 \(\ell=0\) 即得。整个群可以既无限又不交换。
+
+按同构分类，无限循环群只有一种，每个正整数 \(n\) 对应的 \(n\) 阶循环群也只有一种。两个同阶循环群都同构于同一个加群，复合其中一个同构与另一个的逆即可。特别地，\([k]\mapsto\xi^k\) 把加法变成单位根的乘法。Yao §2.5 定理 5-1 与推论 5-1 也从指数映射出发。
+
+\Needspace{9\baselineskip}\section{\S{}2.4.4 用最小正指数找子群}\label{ux7528ux6700ux5c0fux6b63ux6307ux6570ux627eux5b50ux7fa4}
+
+\Needspace{7\baselineskip}\subsection{定理 2.18　循环群的子群}\label{ux5b9aux7406-2.18-ux5faaux73afux7fa4ux7684ux5b50ux7fa4}
+
+无限循环群除单位元群以外的每个子群都是无限循环群。\(n\) 阶循环群的每个子群都是循环群，且对 \(n\) 的每个正因子 \(k\)，恰有一个 \(k\) 阶子群。
+
+\textbf{思路}　有了 \(H\leqslant\langle a\rangle\)，就问哪些整数次幂落入 \(H\)。在整数上可以比较大小，所以能谈最小正数。这里把 Yao §2.5 定理 5-2 中取原像的方法与教材的带余除法合在一起。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　取 \(M=\{t\in\mathbb Z\mid a^t\in H\}\)。因为 \(e\in H\)，所以 \(0\in M\)。若 \(s,t\in M\)，则 \(a^{s-t}=a^s(a^t)^{-1}\in H\)，故 \(s-t\in M\)。由子群判据，\(M\leqslant\mathbb Z\)。
+
+若 \(M=\{0\}\)，则 \(H=\{e\}\)。否则 \(M\) 含有非零整数及其相反数，必有最小正整数 \(m\)。从 \(m\in M\) 得 \(m\mathbb Z\subseteq M\)。反过来，任取 \(t\in M\)，写成 \(t=qm+r\)，其中 \(0\leqslant r<m\)。此时
+
+\[
+r=t-qm\in M.
+\]
+
+若 \(r>0\) 就违反 \(m\) 的最小性，故 \(r=0\)。这样得到 \(M=m\mathbb Z\)，再把次数送回群中便得 \(H=\langle a^m\rangle\)。
+
+若 \(o(a)=\infty\) 且 \(H\ne\{e\}\)，则 \(m>0\)，\(a^m\) 也必为无限阶元，否则 \(a\) 有正次幂等于 \(e\)。这证明了第一项。
+
+若 \(o(a)=n\)，即使 \(H=\{e\}\)，也有 \(n\in M\)。因此总能选到 \(m\)，并且 \(m\mid n\)。写 \(n=mk\)，则
+
+\[
+(a^m)^j=e\iff n\mid mj\iff k\mid j.
+\]
+
+所以 \(o(a^m)=k\)，\(H\) 恰有 \(k\) 个元素。反过来，任给 \(k\mid n\)，取 \(m=\frac{n}{k}\)，上述计算就构造出一个 \(k\) 阶子群。若另有一个 \(k\) 阶子群，它对应的最小正指数也只能是 \(\frac{n}{k}\)，故两子群相同。特别地，\(k=1\) 对应 \(m=n\)，\(k=n\) 对应 \(m=1\)。
+
+\textbf{先看五张牌}　因为 \(o(\rho)=6\)，偶数指数只能落在模 \(6\) 的 \([0],[2],[4]\) 三类。故 \(\langle\rho^2\rangle=\{e,\rho^2,\rho^4\}\)，另三种排列都看不到。\(\rho^3\) 只交换最后两张牌，而 \(\rho^5=\rho^{-1}\)，反向洗牌也能得到全部六种排列。
+
+\Needspace{8\baselineskip}
+\textbf{补充例 1　沿着十五个位置每次走六步}　回到开头的 \(a\)，取 \(H=\langle a^6\rangle\)。若 \(a^t\in H\)，则 \(a^t=a^{6j}\) 对某个整数 \(j\) 成立，故 \(15\mid(t-6j)\)，从而 \(3\mid t\)。另一方面，\(3=3\cdot6-15\) 给出 \(a^3=(a^6)^3\)。所以
+
+\[
+H=\langle a^3\rangle=\{e,a^3,a^6,a^9,a^{12}\}.
+\]
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/cyclic-powers.pdf}\end{center}
+\textbf{图 1}　顺箭头走一步表示做一次 \(a^6\)。从任一点出发，恰好走遍与它模 \(3\) 同余的五个位置。三个圈各有五个点，\(a^6\) 的阶为 \(5\)，它生成的子群也有五个元素。
+\end{minipage}\par
+
+\textbf{容易混淆的两个数}　\(6\) 是给定的步长，\(3\) 是能到达的最小正位置。定理 2.18 中必须整除 \(15\) 的是后者。若把 \(6\) 直接当成证明里的 \(m\)，就会错误地要求 \(6\mid15\)。
+
+\Needspace{9\baselineskip}\section{\S{}2.4.5 生成元与群的结构}\label{ux751fux6210ux5143ux4e0eux7fa4ux7684ux7ed3ux6784}
+
+\Needspace{7\baselineskip}\subsection{例 2.24　素数阶循环群}\label{ux4f8b-2.24-ux7d20ux6570ux9636ux5faaux73afux7fa4}
+
+设 \(G=\langle a\rangle\) 的阶为素数 \(p\)。每个非单位元都可以写成 \(a^j\)，其中 \(1\leqslant j<p\)。若 \((a^j)^t=e\)，则 \(p\mid jt\)。因 \(p\) 为素数且 \(p\nmid j\)，必有 \(p\mid t\)。又 \((a^j)^p=e\)，故 \(o(a^j)=p\)。它产生的 \(p\) 个不同的幂已占满 \(G\)，因此它是生成元。若阶改为 \(4\)，则 \(a^2\ne e\)，却只能生成两个元素。
+
+\Needspace{7\baselineskip}\subsection{例 2.25　四阶群的两种可能}\label{ux4f8b-2.25-ux56dbux9636ux7fa4ux7684ux4e24ux79cdux53efux80fd}
+
+四阶群若有四阶元，就由该元生成，从而同构于 \(\mathbb Z_4\)。若没有，为什么可以断言每个非单位元的阶都是 \(2\)？还需要排除 \(3\)。
+
+\textbf{补证}　固定 \(x\in G\)，用 §2.3 的左乘置换 \(L_x(g)=xg\)。由 \(L_x^t(g)=x^tg\)，右消去 \(g\) 可得
+
+\[
+L_x^t(g)=g\iff x^t=e.
+\]
+
+置换的每个点都会回到起点，首次回来的时间都等于 \(o(x)\)。因此 \(L_x\) 把四个点分成若干长度均为 \(o(x)\) 的循环。只能有 \(o(x)\mid4\)，这就排除了 \(3\)。同一论证还说明，有限群中每个元素的阶都整除群的阶。
+
+现在设 \(G=\{e,a,b,c\}\) 且没有四阶元。由上面的论证，\(a^2=b^2=c^2=e\)。若 \(ab=a\) 或 \(ab=b\)，分别消去得到 \(b=e\) 或 \(a=e\)。若 \(ab=e\)，则 \(b=a^{-1}=a\)。三个可能都排除了，所以 \(ab=c\)。这个论证适用于任意两个不同的非单位元，乘法表完全确定为
+
+\[
+\begin{array}{c|cccc}
+\cdot &e&a&b&c\\ \hline
+e&e&a&b&c\\
+a&a&e&c&b\\
+b&b&c&e&a\\
+c&c&b&a&e
+\end{array}
+\]
+
+这样的群确实存在。取两个坐标分别模 \(2\) 相加的有序对，依次用 \((0,0),(1,0),(0,1),(1,1)\) 代表 \(e,a,b,c\)，结合律由各坐标的加法保证，得到的正是上表。这就是 Klein 四元群。它与 \(\mathbb Z_4\) 都交换，却只有前者有三个二阶子群。同构保持元素的阶，故两群不同构，四阶群按同构恰有两种。
+
+\Needspace{7\baselineskip}\subsection{补充例 2　哪些改动只换了生成元}\label{ux8865ux5145ux4f8b-2-ux54eaux4e9bux6539ux52a8ux53eaux6362ux4e86ux751fux6210ux5143}
+
+参照 Yao §2.5 引理 5-2、命题 5-1、5-2 与例 1。群到自身的同构称为\textbf{自同构}。生成元的像仍生成全群，因为原来每个元素都是生成元的幂，而同构保幂且满射。对 \(\mathbb Z\) 而言，\(1\) 只能送到 \(1\) 或 \(-1\)，故只有恒等与取负两个自同构，它们在复合下构成二阶循环群。
+
+对 \(n\geqslant2\)，若 \(\mathbb Z_n\) 的自同构把 \([1]\) 送到 \([u]\)，就只能取
+
+\[
+T_u([k])=kT_u([1])=[ku].
+\]
+
+它对任意整数 \(u\) 都良定义且保持加法。要成为双射，必须能找到 \([v]\) 使 \(T_u([v])=[1]\)，即 \(uv\equiv1\pmod n\)。这迫使 \(\gcd(u,n)=1\)。反过来，互素时用裴蜀等式写出 \(uv+nw=1\)，于是 \(T_v\) 就是 \(T_u\) 的双侧逆。此处所用的裴蜀等式也能从上一节的最小正数论证得到。子群 \(u\mathbb Z+n\mathbb Z\) 的最小正数既整除 \(u,n\)，又是它们每个公因子的倍数，故恰为最大公因数。
+
+由于 \(T_u\circ T_v=T_{uv}\)，而在 \([1]\) 上取值就能恢复 \([u]\)，自同构群同构于模 \(n\) 的可逆剩余类乘法群。以 \(n=6\) 为例，只有 \([1],[5]\) 可选，仍只有恒等与取负。取 \(n=15\)，\([4]\) 也可选，且 \(4^2\equiv1\pmod{15}\)，所以把步长改为 \(4\) 后再作同样的改动，就回到原来的步长。
+
+\Needspace{9\baselineskip}\section{\S{}2.4.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 37　一次走若干步，何时第一次回来}\label{ux4e60ux9898-37-ux4e00ux6b21ux8d70ux82e5ux5e72ux6b65ux4f55ux65f6ux7b2cux4e00ux6b21ux56deux6765}
+
+设 \(a\) 是群 \(G\) 中的 \(n\) 阶元，\(r\) 是正整数。记 \(d=\gcd(r,n)\)，证明 \(a^r\) 的阶是 \(\dfrac nd\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　只算出 \((a^r)^{\frac{n}{d}}=e\)，只能说明走这么多步一定回来。为排除更早的返回，先不指定步数。写 \(n=dn_0\)、\(r=dr_0\)，则 \(\gcd(n_0,r_0)=1\)。对任意正整数 \(k\)，由式（2.15）得
+
+\begin{align*}
+(a^r)^k=e
+&\iff n\mid rk\\
+&\iff n_0\mid r_0k\\
+&\iff n_0\mid k.
+\end{align*}
+
+最后一行从左向右用到互素性。确实，取整数 \(u,v\) 使 \(un_0+vr_0=1\)，就有 \(k=un_0k+vr_0k\)，右边两项都被 \(n_0\) 整除。故全部可行步数为 \(n_0\) 的正倍数，最小者恰是 \(n_0\)。当 \(n\mid r\) 时，所得阶为 \(1\)，与 \(a^r=e\) 一致。
+
+\Needspace{7\baselineskip}\subsection{习题 38　找回原来的生成元}\label{ux4e60ux9898-38-ux627eux56deux539fux6765ux7684ux751fux6210ux5143}
+
+设 \(G=\langle a\rangle\) 为 \(n\) 阶循环群。证明 \(a^r\) 生成 \(G\) 当且仅当 \(\gcd(r,n)=1\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(a^r\) 生成 \(G\)，特别地，它必须生成 \(a\)。于是存在整数 \(u\) 使 \((a^r)^u=a\)。由式（2.15），\(n\mid ru-1\)，故有整数 \(v\) 使 \(ru+nv=1\)。凡是 \(r,n\) 的公因子都整除 \(1\)。
+
+反过来，若 \(\gcd(r,n)=1\)，由裴蜀等式取这样的 \(u,v\)，于是
+
+\[
+a=a^{ru+nv}=(a^r)^u(a^n)^v=(a^r)^u.
+\]
+
+每个 \(a^j\) 都可写成 \((a^r)^{uj}\)，所以 \(\langle a^r\rangle=G\)。这个证明还给出了还原原生成元的指数。以 \(n=15\) 为例，\(4\cdot4-15=1\)，故 \((a^4)^4=a\)。若改走 \(6\) 步，所得指数只能是 \(3\) 的倍数，无法到达 \(1\) 所在的剩余类。
+
+\Needspace{7\baselineskip}\subsection{习题 39　乘积回到单位元时能否相互抵消}\label{ux4e60ux9898-39-ux4e58ux79efux56deux5230ux5355ux4f4dux5143ux65f6ux80fdux5426ux76f8ux4e92ux62b5ux6d88}
+
+设 \(a,b\in G\)，\(ab=ba\)，且 \(o(a)=m\)、\(o(b)=n\)、\(\gcd(m,n)=1\)。证明 \(o(ab)=mn\)。
+
+\textbf{思路}　由 \((ab)^k=e\) 得到 \(a^k=b^{-k}\) 时，两边也许都不是单位元。要排除这种抵消，只需观察等号左右各自属于哪个循环子群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　任取 \(x\in\langle a\rangle\cap\langle b\rangle\)。将 \(x\) 写成 \(a\) 的幂得 \(x^m=e\)，写成 \(b\) 的幂又得 \(x^n=e\)。取整数 \(s,t\) 使 \(sm+tn=1\)，则
+
+\[
+x=x^{sm+tn}=(x^m)^s(x^n)^t=e.
+\]
+
+因此 \(\langle a\rangle\cap\langle b\rangle=\{e\}\)。现在利用 \(a,b\) 可交换，对任意正整数 \(k\) 有
+
+\begin{align*}
+(ab)^k=e
+&\iff a^k=b^{-k}\\
+&\iff a^k=e\ \text{且}\ b^k=e\\
+&\iff m\mid k\ \text{且}\ n\mid k\\
+&\iff mn\mid k.
+\end{align*}
+
+第二个等价用到交集只有单位元，最后一个等价再用一次互素性。最小的正整数 \(k\) 是 \(mn\)。
+
+\textbf{条件检查}　去掉互素性，在三阶循环群中取 \(a\) 为生成元、\(b=a^{-1}\)，二者的积只有一阶。去掉交换性，在 \(S_3\) 中取 \(a=(1\,2)\)、\(b=(1\,2\,3)\)，它们的阶互素，积却是 \((2\,3)\)。不相交循环即使长度不互素，也能从它们各自移动的符号看出没有抵消，此时应取长度的最小公倍数。
+
+\Needspace{9\baselineskip}\section{\S{}2.4.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　三次出现和一次也不出现}\label{ux95eeux9898-a-ux4e09ux6b21ux51faux73b0ux548cux4e00ux6b21ux4e5fux4e0dux51faux73b0}
+
+回答开头的拍照问题。推广到一个 \(n\) 阶循环群，求 \(x^r=a^s\) 在群中的解数，其中 \(a\) 为生成元，\(r\) 是正整数，\(s\) 是任意整数。
+
+\Needspace{4\baselineskip}
+\textbf{解}　第 \(k\) 个时刻零号卡片的位置是 \(6k\) 除以 \(15\) 的余数。要到达 \(9\)，必须且只需
+
+\[
+15\mid 6k-9\iff5\mid 2k-3\iff k\equiv4\pmod5.
+\]
+
+在指定范围内得到 \(k=4,9,14\)。位置 \(10\) 不可达，因为 \(6k\) 与 \(15\) 都是 \(3\) 的倍数，而 \(10\) 不是。
+
+一般地，写 \(x=a^k\)，问题就变成 \(rk\equiv s\pmod n\)。令 \(d=\gcd(r,n)\)，若有解，则由 \(rk-s\) 是 \(n\) 的倍数知 \(d\mid s\)。若 \(d\mid s\)，写 \(ur+vn=d\)，乘以 \(\frac{s}{d}\)，即得一个解 \(k_0=u\frac{s}{d}\)。其余解满足
+
+\[
+n\mid r(k-k_0)\iff \frac{n}{d}\mid k-k_0.
+\]
+
+这里约去 \(d\) 后用了 \(\frac{r}{d}\) 与 \(\frac{n}{d}\) 互素。因此模 \(n\) 的全部解恰为 \(k_0+j\frac{n}{d}\)，其中 \(0\leqslant j<d\)。它们对应 \(d\) 个不同的群元素。所以每个能出现的位置都出现 \(d\) 次，只能覆盖 \(\frac{n}{d}\) 个位置。
+
+\Needspace{7\baselineskip}\subsection{问题 B　只留下两个幂还能还原吗}\label{ux95eeux9898-b-ux53eaux7559ux4e0bux4e24ux4e2aux5e42ux8fd8ux80fdux8fd8ux539fux5417}
+
+某个未知置换 \(b\) 的阶是奇数。只留下 \(u=b^6\) 和 \(v=b^{10}\)，能否唯一还原 \(b\)？若去掉奇数阶条件呢？
+
+\Needspace{4\baselineskip}
+\textbf{解}　希望凑出一次幂，但 \(6\) 和 \(10\) 的整数线性组合都是偶数。能凑出的最小正整数是 \(2=2\cdot6-10\)，先取
+
+\[
+w=u^2v^{-1}=b^2.
+\]
+
+由习题 37，\(m=o(w)=o(b)\)，这个数可从已知的 \(w\) 读出。它是奇数，故
+
+\[
+w^{\frac{m+1}{2}}=b^{m+1}=b.
+\]
+
+这个表达式只由已知数据决定，在奇数阶置换中解唯一。若不限制阶，在 \(S_5\) 中取 \(b=(1\,2\,3)\) 和 \(b'=(1\,2\,3)(4\,5)\)，不相交的对换取偶次幂后消失。两者给出相同的 \(u,v\)，却是不同置换。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　只数幂方程的解能否认出循环群}\label{ux95eeux9898-c-ux53eaux6570ux5e42ux65b9ux7a0bux7684ux89e3ux80fdux5426ux8ba4ux51faux5faaux73afux7fa4}
+
+设 \(G\) 为 \(n\) 阶群。对 \(n\) 的每个正因子 \(d\)，方程 \(x^d=e\) 至多有 \(d\) 个解。证明 \(G\) 是循环群。若只保留条件 \(x^n=e\) 对所有 \(x\) 成立，结论还成立吗？
+
+\textbf{思路}　若有一个 \(d\) 阶元，它的幂已经给出了 \(d\) 个解。能不能据此限制阶恰好等于 \(d\) 的元素个数？
+
+\Needspace{4\baselineskip}
+\textbf{证明}　记 \(N_d\) 为 \(G\) 中恰有 \(d\) 阶的元素个数。记 \(\varphi(d)\) 为 \(1\) 到 \(d\) 中与 \(d\) 互素的整数个数，取 \(\varphi(1)=1\)。若 \(N_d>0\)，取 \(d\) 阶元 \(y\)，则 \(\langle y\rangle\) 中的 \(d\) 个元素已占满方程 \(x^d=e\) 的所有解。每个 \(d\) 阶元都在其中，且在其中恰为生成元。由习题 38 得 \(N_d=\varphi(d)\)。连同 \(N_d=0\) 的情形，总有 \(N_d\leqslant\varphi(d)\)。
+
+例 2.25 的左乘论证给出每个元素的阶都整除 \(n\)。另取一个已知的 \(n\) 阶循环群，按元素的阶分类。由定理 2.18，每个 \(d\mid n\) 对应唯一的 \(d\) 阶子群，它的生成元恰好收齐全部 \(d\) 阶元。因而
+
+\[
+n=\sum_{d\mid n}N_d\leqslant\sum_{d\mid n}\varphi(d)=n.
+\]
+
+总数相同，每项只能取等。特别地，\(N_n=\varphi(n)\geqslant1\)，故 \(G\) 有生成元。若只要求 \(x^n=e\)，Klein 四元群满足 \(x^4=e\)，但没有四阶元。它在 \(d=2\) 处就违反了原来的解数限制。
+
+\Needspace{7\baselineskip}\subsection{问题 D　从一个循环群到整个对称群}\label{ux95eeux9898-d-ux4eceux4e00ux4e2aux5faaux73afux7fa4ux5230ux6574ux4e2aux5bf9ux79f0ux7fa4}
+
+取 \(\sigma=(1\,2\,3\,4\,5)(6\,7\,8\,9\,10)\)。分别在 \(\langle\sigma\rangle\) 与 \(S_{10}\) 中求出方程 \(\tau^2=\sigma\) 的全部解。
+
+\Needspace{4\baselineskip}
+\textbf{解}　\(\sigma\) 的阶为 \(5\)，在它生成的群中只需解 \(2k\equiv1\pmod5\)，故唯一解是 \(\sigma^3\)。到了 \(S_{10}\) 中，不能预先假定 \(\tau\) 是 \(\sigma\) 的幂。先找出仍然成立的关系，
+
+\[
+\tau\sigma=\tau^3=\sigma\tau.
+\]
+
+把两个循环依次记成 \((x_0\,x_1\,x_2\,x_3\,x_4)\) 与 \((y_0\,y_1\,y_2\,y_3\,y_4)\)，下标按模 \(5\) 计算。由 \(\tau(x_i)=\sigma^i(\tau(x_0))\)，只要确定 \(x_0\) 的去向，整个第一圈的去向就都确定了，第二圈同理。由于 \(\tau\) 为双射，它或者分别保持两个圈，或者交换它们。
+
+\Needspace{7\baselineskip}
+若分别保持，\(\tau\) 在每个圈上都等于平移若干格。两次平移合成要走一格，所以两个圈都只能平移三格，得到 \(\sigma^3\)。若交换两圈，写成
+
+\[
+\tau(x_i)=y_{i+j},\qquad \tau(y_i)=x_{i+h}.
+\]
+
+两次作用后，两圈的下标都增加 \(j+h\)，所以条件恰为 \(j+h\equiv1\pmod5\)。任取 \(j=0,1,2,3,4\)，令 \(h=1-j\)，便给出一个解。这五个解在 \(x_0\) 上的值互异，且均交换两圈。加上原来的一个解，共有六个。
+
+\Needspace{9\baselineskip}\section{\S{}2.4.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{闭卷题}　证明六个符号排不出 \(12\) 阶置换，给出七个符号上的一个例子，并数出七个符号上有多少个这样的置换。再求它们一共生成多少个不同的循环子群。
+
+\textbf{思路}　先遮住下文。把 \(12\) 分解成互素的素数幂，想一想它们必须出现在哪些循环长度中。一个循环能否同时满足两项要求？把两项要求分给两个循环，符号数又会怎样变化？
+
+\Needspace{4\baselineskip}
+\textbf{解}　设不相交循环的长度为 \(l_1,\ldots,l_t\)，包括所有长度为 \(1\) 的不动点。长度之和等于符号数。一个正整数次幂使整个置换复原，恰好要求它使每个循环复原，故
+
+\[
+o(\sigma)=\operatorname{lcm}(l_1,\ldots,l_t).
+\]
+
+要使最小公倍数为 \(12=2^2\cdot3\)，至少要有一项被 \(4\) 整除，否则最小公倍数中 \(2\) 的指数至多为 \(1\)。也至少要有一项被 \(3\) 整除。若这两项是同一项，它至少为 \(12\)。若是不同的项，长度之和至少为 \(4+3=7\)。因此六个符号不够。
+
+七个符号时只能在第二种情形取等，循环长度恰为 \(4\) 和 \(3\)。例如 \((1\,2\,3\,4)(5\,6\,7)\) 就有阶 \(12\)。先选出四循环所用的四个符号。固定其中最小者作首项，另外三个可以任意排列，三循环同理。两个循环长度不同，已由长度区分，不再除以 \(2\)。所以置换的个数为
+
+\[
+\binom74(4-1)!(3-1)!=35\cdot6\cdot2=420.
+\]
+
+每个十二阶循环子群中，恰有指数 \(1,5,7,11\) 对应的四个生成元。每个十二阶元又只生成一个子群，故这些子群共有 \(\frac{420}{4}=105\) 个。
+
+\textbf{换一个条件}　沿用 §2.3 末题的限制，仍要求偶置换，把阶从 \(6\) 换成 \(12\)，至少需要几个符号？七个或八个符号时，被 \(4\) 整除的循环只能长 \(4\)，另一个被 \(3\) 整除的循环只能长 \(3\)，余下的至多一个符号不动。四循环是奇置换，三循环是偶置换，所得乘积总为奇置换。增加两个符号作一次对换就能改变奇偶性，又不改变最小公倍数。因此最少需要九个符号，例如
+
+\[
+(1\,2\,3\,4)(5\,6\,7)(8\,9).
+\]
+
+\Needspace{7\baselineskip}\Needspace{14\baselineskip}
+\subsection{深入推导　把十二换成任意指定的阶}\label{ux6df1ux5165ux63a8ux5bfc-ux628aux5341ux4e8cux6362ux6210ux4efbux610fux6307ux5b9aux7684ux9636}
+
+设 \(m>1\)。把它分解为不同素数的正整数次幂的乘积，记作 \(m=q_1\cdots q_s\)，其中 \(q_i=p_i^{\alpha_i}\)。能出现 \(m\) 阶置换的最少符号数为
+
+\[
+N(m)=q_1+\cdots+q_s.
+\]
+
+\textbf{构造}　各用一个循环承担一个 \(q_i\)，让这些循环互不相交。因为长度两两互素，最小公倍数就是 \(m\)。
+
+\textbf{为什么不能更少}　若最小公倍数为 \(m\)，对每个 \(q_i\) 都能找到一个长度被它整除的循环。给每个 \(q_i\) 只选一个这样的循环。若若干个素数幂选中了同一个循环，它的长度至少是它们的乘积，因为这些素数幂两两互素。
+
+把两个要求合在一起能省符号吗？对整数 \(u,v\geqslant2\)，
+
+\[
+uv-(u+v)=(u-1)(v-1)-1\geqslant0.
+\]
+
+反复使用这个不等式，乘积就至少等于和。因此每个循环的长度都不小于分给它的素数幂之和。对所有循环求和，所得下界与构造完全一致。
+
+\textbf{再加上奇偶性}　若 \(m\) 是奇数，所有循环都只能有奇数长度，以上构造已经是偶置换。若 \(m\) 为偶数，至少有一个偶长度循环。要使置换为偶，偶长度循环的个数必须为偶数，因而至少有两个。
+
+把 \(2\) 的最高次幂分给其中一个合适的循环，再找另一个偶长度循环。分给后者的素数幂全是奇数，所以它的长度除了被这些奇素数幂整除，还能额外算入一个因子 \(2\)。即使没有素数幂分给它，也至少要占两个位置。用刚才的乘积与和的比较，所需符号数至少为 \(N(m)+2\)。在原构造旁另加一个不相交的对换，恰好达到下界，阶也不变。
+
+例如 \(60=4\cdot3\cdot5\)，三个循环共用 \(12\) 个符号，若限定为偶置换则最少用 \(14\) 个。边界 \(m=1\) 单独处理，按本书的非空约定，一个符号上的恒等置换就够了。
+
+\textbf{回顾}　同一个置换有两种值得保留的信息。看它作用在哪些点上，不相交循环的长度决定要占用多少个符号。看它的全部幂，第一次复原的时间决定它生成哪个同构类型的循环群。再看式（2.15），次数相差 \(n\) 的倍数就可以替换。下一节把 \(n\mathbb Z\) 换成一般群的子群，追问两个代表元分别替换后，它们的积是否仍落在原来那一类。
+
+\end{document}

@@ -1,0 +1,772 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={2.3 变换群与置换群　群的同构},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 2.3 变换群与置换群　群的同构}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 2.3 变换群与置换群　群的同构\par}\end{center}
+把六张不同的牌排成一行，每次把最左一张移到最右，其他牌各向左挪一格。要做六次，所有的牌才第一次回到原位。若手里只有五张牌，能否设计一种固定的洗牌方法，让这五张牌也恰好到第六次才全部复原？
+
+\textbf{本批问题}　若要求恰好第十二次才复原，最少要几张牌？先把目标改成六次，试着找出比六张牌更省的办法，再到 §2.4 检验你的方法。
+
+\textbf{七分钟独立思考}　把五个位置分给两组牌，每一组只在自己的位置里轮转。试着让两组第一次同时复原的时刻尽可能晚。若改成四张牌，怎样证明你已经试遍了所有可能的规则？在问题 A 核对你的答案。
+
+\textbf{首读主线}　先读同构为什么保留元素的阶，再读第 2.3.2 节最后的左乘变换。第 2.3.3 节把整副牌复原的条件化成几个整除条件。读完问题 A，再用第 2.3.4 节的奇偶性回答闭卷题。
+
+\textbf{深入推导}　例 2.19 和例 2.20 讨论怎样选参数才能让变换在合成下封闭。例 2.21 解释只记录顶点的去向为什么足够。问题 B 从几次复原的牌数恢复循环结构，问题 C 从循环个数读出最少的对换次数。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 22---27 页及第 28 页图 2.2，习题二第 25---35 题、36（1）见第 40---41 页。第 36（2）题在 §2.5 讨论。补充材料取自 Yao《抽象代数学》§2.6，所用复合次序统一为先右后左。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}2.3.1 同构保留什么}\label{ux540cux6784ux4fddux7559ux4ec0ux4e48}
+
+把每个整数的名字改成它的两倍，原来的加法表就变成偶数的加法表。例如 \(2+3=5\) 改写成 \(4+6=10\)。若只交换 \(0\) 与 \(1\) 的名字，\(0+0=0\) 却会改写成错误的 \(1+1=1\)。怎样保证每一格都改对？
+
+\Needspace{4\baselineskip}
+\Needspace{9\baselineskip}
+\textbf{定义 2.7}　设 \((G,\circ)\)、\((G',*)\) 是两个群。若 \(f:G\to G'\) 是双射，且任意 \(a,b\in G\) 都满足
+
+\[
+f(a\circ b)=f(a)*f(b),
+\]
+
+则称 \(f\) 为这两个群之间的\textbf{同构映射}，记作 \(G\cong G'\)。双射保证所有元素一一对应，上式保证先运算再改名和先改名再运算得出同一个元素。
+
+\Needspace{4\baselineskip}
+\textbf{例 2.17}　取正整数 \(n\)，令 \(f:\mathbb Z\to n\mathbb Z\)，\(f(k)=nk\)。每个 \(nk\) 都有原像 \(k\)，且 \(nk=n\ell\) 蕴含 \(k=\ell\)。由 \(n(k+\ell)=nk+n\ell\) 得加群 \(\mathbb Z\cong n\mathbb Z\)。取 \(n=2\) 即得开头的例子。若把陪域扩大为全体整数，\(k\mapsto2k\) 就取不到 \(1\)。若允许 \(n=0\)，所有输入都变成零，单射性也失去。
+
+\Needspace{4\baselineskip}
+\textbf{例 2.18}　对 \(a>1\)，映射 \(f(x)=a^x\) 把实数加群映到正实数乘群，逆映射是 \(y\mapsto\log_a y\)。由 \(a^{x+y}=a^x a^y\) 得到同构。\(0<a<1\) 时仍然成立，因为此时对数依旧给出逆映射。\(a=1\) 时映射为常值。
+
+\Needspace{7\baselineskip}\subsection{定理 2.9　同构下的单位元与逆元}\label{ux5b9aux7406-2.9-ux540cux6784ux4e0bux7684ux5355ux4f4dux5143ux4e0eux9006ux5143}
+
+设 \(f:G\to G'\) 是同构，以下把两边的群运算都简记为乘法。记单位元为 \(e,e'\)。则 \(f(e)=e'\)，且 \(f(a^{-1})=f(a)^{-1}\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由 \(f(e)f(e)=f(e^2)=f(e)=f(e)e'\)，在 \(G'\) 中消去左因子，得到 \(f(e)=e'\)。再由 \(f(a)f(a^{-1})=f(aa^{-1})=e'\)，利用逆元的唯一性得第二式。
+
+由保乘性反复相乘，再用刚证的两式处理零次幂和负次幂，得到 \(f(a^m)=f(a)^m\) 对每个整数 \(m\) 成立。现在可以比较复原时刻了。对 \(m>0\)，
+
+\[
+f(a)^m=e'\iff f(a^m)=f(e)\iff a^m=e.
+\]
+
+末一个等价号用到单射性。两边能复原的正整数完全相同，最小者自然相同。若一边永不复原，另一边也如此。
+
+\Needspace{9\baselineskip}\section{\S{}2.3.2 从可逆变换到左乘表示}\label{ux4eceux53efux9006ux53d8ux6362ux5230ux5de6ux4e58ux8868ux793a}
+
+非空集 \(X\) 到自身的映射叫作\textbf{变换}。所有变换组成的 \(T(X)\) 对合成封闭，有结合律与单位元 \(1_X\)。当 \(X\) 至少有两个点时，常值映射把它们送到同一点，无法恢复输入。要让一批变换构成群，需要检查群里的逆到底撤销了什么。
+
+\Needspace{7\baselineskip}\subsection{定理 2.9　变换的逆与双射}\label{ux5b9aux7406-2.9-ux53d8ux6362ux7684ux9006ux4e0eux53ccux5c04}
+
+教材第 23 页的这条定理和上一条重号。设 \(G\subseteq T(X)\) 关于合成构成群，且 \(1_X\in G\)，则其中每个变换都是双射。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(1_X\) 在 \(G\) 中对每个元素都起单位元作用，由唯一性它就是 \(G\) 的单位元。给定 \(f\in G\)，取群中的逆 \(g\)，有 \(gf=fg=1_X\)。若 \(f(x)=f(y)\)，两边作 \(g\) 得 \(x=y\)。又每个 \(z\in X\) 都等于 \(f(g(z))\)。于是 \(f\) 既单又满。
+
+\Needspace{8\baselineskip}
+\textbf{补充例 1　删掉恒等变换的条件}　在 \(X=\{1,2\}\) 上令 \(p(1)=p(2)=1\)。因 \(p^2=p\)，单点集 \(\{p\}\) 关于合成构成一个群，单位元和 \(p\) 的逆都是 \(p\)。这里 \(p\) 无法还原两个输入，原因正是 \(p^2\ne1_X\)。
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.8 与定理 2.10}　由 \(X\) 上的一些双射在合成下组成的群称为 \(X\) 上的\textbf{变换群}。所有双射组成的集合 \(\operatorname{Sym}(X)\) 本身就是变换群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　双射 \(f,g\) 的合成有逆 \(g^{-1}f^{-1}\)，故仍为双射。结合律由映射合成给出，恒等映射和每个双射的逆也都在其中。由 §2.2 的子群判据，固定某点 \(x_0\) 的全体双射也成群，因为 \(f,g\) 若都固定 \(x_0\)，则 \(g^{-1}\) 和 \(fg^{-1}\) 也固定它。
+
+\Needspace{7\baselineskip}\subsection{例 2.19　旋转、平移和反射}\label{ux4f8b-2.19-ux65cbux8f6cux5e73ux79fbux548cux53cdux5c04}
+
+将平面认作复平面。绕原点旋转角 \(\theta\) 的变换是 \(T_\theta(z)=e^{i\theta}z\)，平移向量 \(b\) 的变换是 \(P_b(z)=z+b\)。依次代入便得
+
+\begin{align*}
+T_\theta T_\varphi&=T_{\theta+\varphi},& T_0&=1_X,& T_\theta^{-1}&=T_{-\theta},\\
+P_bP_d&=P_{b+d},& P_0&=1_X,& P_b^{-1}&=P_{-b}.
+\end{align*}
+
+所以全体这样的旋转、全体平移各成一个群。关于实轴的反射 \(s(z)=\overline z\) 满足 \(s^2=1_X\)。对一般直线 \(L\)，先用平移和旋转 \(h\) 把它移到实轴，再反射并还原坐标，得到 \(s_L=h^{-1}sh\)，故 \(s_L^2=1_X\)。
+
+\textbf{校注}　固定一条直线时，由反射生成的群是 \(\{1_X,s_L\}\)。若只取反射，连恒等映射都没有。过原点的反射和旋转可以用实二阶正交矩阵表示，非零平移会移动原点，需要用仿射式 \(x\mapsto Qx+b\)，也可以给列向量补上末坐标 \(1\)，用矩阵表示为
+
+\[
+\begin{pmatrix}Q&b\\0&1\end{pmatrix}
+\begin{pmatrix}x\\1\end{pmatrix}
+=\begin{pmatrix}Qx+b\\1\end{pmatrix}.
+\]
+
+\textbf{深入推导　为什么保距运动可由这些动作生成}　在 \(\mathbb R^n\) 中，\(Q^{\mathsf T}Q=I\) 等价于线性变换 \(Q\) 保持内积。两个这样的矩阵相乘仍满足此等式，逆矩阵为转置，且包含单位矩阵，故构成正交群。若 \(F\) 保持两点间的距离，先置 \(b=F(0)\) 和 \(U(x)=F(x)-b\)。于是 \(U\) 保持长度，展开 \(\|U(x)-U(y)\|^2=\|x-y\|^2\) 得
+
+\[
+\langle U(x),U(y)\rangle=\langle x,y\rangle.
+\]
+
+标准基 \(e_i\) 的像构成正交规范基，\(U(x)\) 在这组基下的第 \(i\) 个坐标为 \(\langle x,e_i\rangle=x_i\)。所以 \(U(x)=\sum_i x_iU(e_i)\) 确为线性，\(F(x)=Qx+b\)。正交群对应其中固定原点的部分。
+
+还可逐个把 \(Qe_i\) 送回 \(e_i\)。若 \(u=Qe_1\ne e_1\)，取 \(v=u-e_1\)，关于 \(v\) 的正交补作反射
+
+\[
+R_v(x)=x-\frac{2\langle x,v\rangle}{\langle v,v\rangle}v.
+\]
+
+它把平行于 \(v\) 的分量变号，垂直的分量不动。由 \(\|u\|=\|e_1\|=1\) 得 \(2\langle u,v\rangle=\langle v,v\rangle\)，故 \(R_vu=e_1\)。若已相等就略过这次反射。此后在 \(e_1\) 的正交补内重复，每次选出的法向量都垂直于已固定的基向量，因而不会破坏前面的结果。有限次后得到恒等变换。倒过来读，便把 \(Q\) 分解成反射的积，再加一次平移即可得到 \(F\)。
+
+\Needspace{7\baselineskip}\subsection{例 2.20　沿同一直线变换速度}\label{ux4f8b-2.20-ux6cbfux540cux4e00ux76f4ux7ebfux53d8ux6362ux901fux5ea6}
+
+\Needspace{4\baselineskip}
+\textbf{（1）伽利略变换}　以 \(x,t\) 为位置与时间，教材式（2.10）给出
+
+\[
+g_u\begin{pmatrix}x\\t\end{pmatrix}
+=\begin{pmatrix}1&-u\\0&1\end{pmatrix}
+\begin{pmatrix}x\\t\end{pmatrix}
+=\begin{pmatrix}x-ut\\t\end{pmatrix}.
+\]
+
+先减 \(vt\) 再减 \(ut\)，时间保持不变，所以 \(g_ug_v=g_{u+v}=g_vg_u\)。\(u\) 遍历实数，单位元为 \(g_0\)，逆为 \(g_{-u}\)。从矩阵的右上角能读回 \(u\)，这给出与实数加群的同构。
+
+\Needspace{4\baselineskip}
+\textbf{（2）洛伦兹变换}　设 \(c>0\)，取 \(|u|<c\)。教材式（2.11）写成
+
+\[
+\lambda_u=\gamma_u
+\begin{pmatrix}1&-u\\-\frac{u}{c^2}&1\end{pmatrix},
+\qquad
+\gamma_u=\frac{1}{\sqrt{1-\frac{u^2}{c^2}}}.
+\]
+
+这次时间坐标也随位置改变。将两个矩阵相乘，记 \(D=1+\frac{uv}{c^2}\)，得到
+
+\[
+\lambda_u\lambda_v=\gamma_u\gamma_v
+\begin{pmatrix}D&-(u+v)\\-\frac{u+v}{c^2}&D\end{pmatrix}.
+\]
+
+若想恢复原来的矩阵形式，应先提出对角元里的 \(D\)。由 \(|u|,|v|<c\) 知 \(D>0\)，故新的速度只能取教材式（2.12）中的
+
+\[
+w=\frac{u+v}{D}.
+\]
+
+还需核对速度范围与前面的系数。两件事由同一个等式解决，
+
+\begin{align*}
+D^2\left(1-\frac{w^2}{c^2}\right)
+&=\left(1+\frac{uv}{c^2}\right)^2-\frac{(u+v)^2}{c^2}\\
+&=\left(1-\frac{u^2}{c^2}\right)\left(1-\frac{v^2}{c^2}\right)>0.
+\end{align*}
+
+于是 \(|w|<c\)，取正平方根又得 \(\gamma_w=D\gamma_u\gamma_v\)。从而 \(\lambda_u\lambda_v=\lambda_w=\lambda_v\lambda_u\)，单位元为 \(\lambda_0\)，逆为 \(\lambda_{-u}\)。这证明了有限次合成仍在速度范围内。这里讨论的是沿同一直线的变换所成的子群。若 \(|u|=c\)，原矩阵的系数就已无定义。
+
+\Needspace{7\baselineskip}\subsection{定理 2.11　把群元素变成左乘变换}\label{ux5b9aux7406-2.11-ux628aux7fa4ux5143ux7d20ux53d8ux6210ux5de6ux4e58ux53d8ux6362}
+
+任意群 \(G\) 都同构于某个变换群。这就是 \textbf{Cayley 定理}，参见 Yao §2.6 定理 6-1。
+
+\textbf{思路}　若只给出抽象的乘法，手上已有一批可逆操作。把乘法表中第 \(a\) 行看成函数，输入列标 \(x\)，输出 \(ax\)。要认出这是哪一行，只需看单位元那一列。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　在集合 \(G\) 上令 \(L_a(x)=ax\)。由结合律，
+
+\[
+(L_aL_b)(x)=a(bx)=(ab)x=L_{ab}(x).
+\]
+
+因此 \(L_aL_b=L_{ab}\)，又 \(L_e=1_G\)，\(L_a^{-1}=L_{a^{-1}}\)。这同时证明每个 \(L_a\) 都是双射，且 \(T=\{L_a\mid a\in G\}\) 是变换群。映射 \(a\mapsto L_a\) 保乘，按 \(T\) 的定义满射。若 \(L_a=L_b\)，代入 \(e\) 得 \(a=b\)，故为同构。
+
+\textbf{补充例 2　为什么取左乘}　若直接令 \(R_a(x)=xa\)，就有 \((R_aR_b)(x)=(xb)a=x(ba)\)，因子次序颠倒。改用 \(a\mapsto R_{a^{-1}}\)，便有 \(R_{a^{-1}}R_{b^{-1}}=R_{(ab)^{-1}}\)。问题 D 将说明右乘变换与全部左乘变换之间的联系。
+
+\Needspace{9\baselineskip}\section{\S{}2.3.3 从置换的合成到循环分解}\label{ux4eceux7f6eux6362ux7684ux5408ux6210ux5230ux5faaux73afux5206ux89e3}
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.9 与定理 2.12}　非空有限集上的双射叫作\textbf{置换}。把 \(n\) 个元素编号为 \(1,\ldots,n\)，全体置换在合成下构成 \textbf{\(n\) 次对称群} \(S_n\)，阶为 \(n!\)。事实上，定理 2.10 已给出群结构。决定一个双射时，\(1\) 的像有 \(n\) 种选法，\(2\) 的像还可选 \(n-1\) 种，依次选到只剩一种。这样得到的每张表都是双射，且无重复，故共有 \(n!\) 种。\(S_n\) 的子群称为置换群。
+
+\Needspace{7\baselineskip}\subsection{两行记号怎样相乘}\label{ux4e24ux884cux8bb0ux53f7ux600eux6837ux76f8ux4e58}
+
+第一行写输入，第二行在相应位置写输出。取教材第 25 页的两个置换
+
+\[
+\sigma=\begin{pmatrix}1&2&3\\2&3&1\end{pmatrix},
+\qquad
+\tau=\begin{pmatrix}1&2&3\\3&2&1\end{pmatrix}.
+\]
+
+按 \((\sigma\tau)(i)=\sigma(\tau(i))\)，把 \(\tau\) 的第二行逐项拿去查 \(\sigma\) 的第一行，读出下方的数。也可只盯住一张牌看它连走两次。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/permutation-composition.pdf}\end{center}
+\textbf{图 1}　先作 \(\tau\)，再作 \(\sigma\)。沿橙线从 \(1\) 出发，经 \(3\) 回到 \(1\)。另外两条路径分别为 \(2\to2\to3\) 和 \(3\to1\to2\)。
+\end{minipage}\par
+
+交换两步后，从 \(1\) 出发先到 \(2\) 再留在 \(2\)。把三个输入都算完得到
+
+\[
+\sigma\tau=\begin{pmatrix}1&2&3\\1&3&2\end{pmatrix},
+\qquad
+\tau\sigma=\begin{pmatrix}1&2&3\\2&1&3\end{pmatrix}.
+\]
+
+\textbf{两本教材的次序}　Yao §2.6 第 31 页在讨论置换乘法时用右作用 \(x(\alpha\beta)=(x\alpha)\beta\)。因此该书例 1 中先作 \(\theta\) 再作 \(\tau\) 的积，在这里须写成 \(\tau\theta\)。该例的两行记号下排依次为 \((3,1,2,4)\) 与 \((1,3,2,4)\)，按这个次序合成的下排为 \((2,1,3,4)\)。
+
+\textbf{补充证明　为什么非交换群至少有六个元素}　若有限群 \(G\) 中有 \(ab\ne ba\)，则 \(e,a,b,ab,ba\) 两两不同。前面三个不同，两个积若等于 \(e\) 就有 \(b=a^{-1}\)，若等于某个因子就能消去而使另一个因子为 \(e\)。若全群恰有五个元素，\(a^2\) 不等于 \(a,ab,ba\)，也不能等于 \(b\)，否则 \(b\) 与 \(a\) 交换。所以 \(a^2=e\)，同理 \(b^2=e\)。但左乘 \(a\) 是没有不动点、做两次复原的变换，必把全群分成二元组，与五为奇数矛盾。刚才算出 \(S_3\) 不交换，且 \(|S_3|=6\)，下界达到。
+
+\Needspace{7\baselineskip}\subsection{定义 2.10　跟踪一个输入}\label{ux5b9aux4e49-2.10-ux8ddfux8e2aux4e00ux4e2aux8f93ux5165}
+
+对互不相同的 \(i_1,\ldots,i_k\)，让 \(i_1\) 去 \(i_2\)，依次向后，最后 \(i_k\) 回到 \(i_1\)，其余数字不动，得到一个 \textbf{\(k\) 循环} \((i_1\,i_2\,\ldots\,i_k)\)。长度为 \(2\) 的循环称为\textbf{对换}，长度为 \(1\) 时表示恒等置换。写循环可以任选起点，因为每个数字的后继未变。反向读则是逆置换。图 1 的两个因子为 \(\sigma=(1\,2\,3)\)、\(\tau=(1\,3)\)。
+
+\Needspace{7\baselineskip}\subsection{定理 2.13　互不相交的循环分解}\label{ux5b9aux7406-2.13-ux4e92ux4e0dux76f8ux4ea4ux7684ux5faaux73afux5206ux89e3}
+
+每个置换都能写成若干互不相交的循环的积。若把每个不动点恰好记作一个单点循环，并不计各循环起点与因子次序的差别，这种写法唯一。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　从任意一个还没处理的点 \(i\) 出发，依次记录
+
+\[
+i,\quad \sigma(i),\quad \sigma^2(i),\quad\ldots
+\]
+
+点数有限，终有重复。设 \(\sigma^k(i)=\sigma^j(i)\) 是第一次出现重复，\(0\leqslant j<k\)。若 \(j>0\)，同时作用 \(\sigma^{-1}\) 就得到更早的重复。故 \(j=0\)，第一次重复一定回到起点。这样就得到一个长度为 \(k\) 的循环 \(C\)。
+
+这个循环中的点在 \(\sigma\) 下已经互为原像与像，外面的点无法进入，故余下的集合在 \(\sigma\) 下仍作双射。也可如教材那样取 \(C^{-1}\sigma\)，它逐点固定刚处理过的点，在外面仍按 \(\sigma\) 行动。对剩下的点重复上述过程，点数严格减少，最终处理完毕。任一输入至多被一个非平凡因子移动，因此这些因子可交换，乘积在每个输入上的值都是 \(\sigma\) 的值。
+
+\textbf{唯一性与 §1.3 的联系}　参照 Yao §2.6 命题 6-1。规定 \(i\sim j\) 当且仅当存在整数 \(m\) 使 \(j=\sigma^m(i)\)。取指数 \(0\)、把指数变号、把两个指数相加，分别证明自反、对称、传递。刚才写出的每个循环恰遍历一个等价类，类内的后继由 \(\sigma\) 唯一决定。于是分组和每组的循环次序都已确定。循环的换序、起点、周期与逆也可对照 Yao §2.6 性质 6-1 至 6-4。
+
+\textbf{补充例 3　把复原时间分开计算}　对一个 \(k\) 循环，每走 \(k\) 步回到原点，少走任意正的不足 \(k\) 步都无法回去。将步数 \(m\) 除以 \(k\) 取余便知，复原等价于 \(k\mid m\)。若 \(\sigma\) 的不相交循环长度为 \(k_1,\ldots,k_r\)，所有点同时复原恰好要求
+
+\begin{align*}
+\sigma^m=e
+&\iff k_j\mid m\quad (1\leqslant j\leqslant r),\\
+o(\sigma)&=\operatorname{lcm}(k_1,\ldots,k_r).
+\end{align*}
+
+例如 \((1\,3\,2\,4)(5\,6)\) 用了六个符号，四步即复原。两个循环不相交，复原时间却有公因子 \(2\)。若循环相交，连直接取最小公倍数也会错，图 1 的两个因子阶为 \(3\) 和 \(2\)，积却只有 \(2\) 阶。
+
+\Needspace{9\baselineskip}\section{\S{}2.3.4 对换的奇偶性与交代群}\label{ux5bf9ux6362ux7684ux5947ux5076ux6027ux4e0eux4ea4ux4ee3ux7fa4}
+
+\Needspace{4\baselineskip}
+\textbf{定理 2.13 的推论}　每个置换都是若干对换的积。对 \(k\geqslant2\)，教材给出两种拆法，
+
+\begin{align*}
+(i_1\,\ldots\,i_k)
+&=(i_1\,i_2)(i_2\,i_3)\cdots(i_{k-1}\,i_k)\\
+&=(i_1\,i_k)(i_1\,i_{k-1})\cdots(i_1\,i_2).
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{证明}　第一行中 \(i_j\) 在 \(j<k\) 时先被换到 \(i_{j+1}\)，其余左侧因子都不再动它，\(i_k\) 则沿着整串对换退到 \(i_1\)。第二行中 \(i_1\) 直接去 \(i_2\)，\(1<j<k\) 时 \(i_j\) 先去 \(i_1\) 再去 \(i_{j+1}\)，\(i_k\) 最后去 \(i_1\)。两式都固定其余各点。逐个拆开定理 2.13 中的循环即可，恒等置换允许写成空积。
+
+对换个数可以增加，例如在任何地方插入两次相同的对换。要判断个数能否只增加一次，需要一个取决于置换本身、每交换两项就变号的量。线性代数中的行列式恰有这个性质。
+
+\Needspace{7\baselineskip}\subsection{定义 2.11　用范德蒙行列式确定符号}\label{ux5b9aux4e49-2.11-ux7528ux8303ux5fb7ux8499ux884cux5217ux5f0fux786eux5b9aux7b26ux53f7}
+
+在整数系数多项式环内取独立的未定元 \(x_1,\ldots,x_n\)，令
+
+\[
+V_n=\det\bigl(x_j^{i-1}\bigr)_{1\leqslant i,j\leqslant n}.
+\]
+
+行列式展开中，只有恒等排列给出单项式 \(x_1^0x_2^1\cdots x_n^{n-1}\)，系数为 \(1\)，故 \(V_n\ne0\)。用 \(\sigma\) 将每个 \(x_i\) 换为 \(x_{\sigma(i)}\)，等同于重排各列。每个对换使行列式变号，由上一推论可知结果必为 \(V_n\) 或 \(-V_n\)。记
+
+\[
+\sigma(V_n)=\operatorname{sgn}(\sigma)V_n.
+\]
+
+取值 \(+1\) 时称为\textbf{偶置换}，取值 \(-1\) 时称为\textbf{奇置换}。取未定元很重要。若一开始就让两列相同，所得零行列式便分不清两个符号。
+
+\Needspace{7\baselineskip}\subsection{定理 2.14　分解的奇偶性与交代群}\label{ux5b9aux7406-2.14-ux5206ux89e3ux7684ux5947ux5076ux6027ux4e0eux4ea4ux4ee3ux7fa4}
+
+\Needspace{4\baselineskip}
+\textbf{（1）} 一个偶置换的每种对换分解都有偶数个因子，一个奇置换的每种对换分解都有奇数个因子。
+
+\Needspace{4\baselineskip}
+\textbf{（2）} 偶置换全体构成 \(S_n\) 的子群，称为 \textbf{\(n\) 次交代群} \(A_n\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　先作变量替换 \(\tau\)，再施行替换 \(\sigma\)，原来的 \(x_i\) 就变成 \(x_{\sigma(\tau(i))}\)。因此
+
+\begin{align*}
+(\sigma\tau)(V_n)&=\sigma\bigl(\tau(V_n)\bigr)\\
+&=\operatorname{sgn}(\tau)\operatorname{sgn}(\sigma)V_n.
+\end{align*}
+
+比较符号可知 \(\operatorname{sgn}(\sigma\tau)=\operatorname{sgn}(\sigma)\operatorname{sgn}(\tau)\)。若有 \(m\) 个对换，符号就等于 \((-1)^m\)，这证明了（1）。又 \(e\) 为偶置换，从 \(\sigma\sigma^{-1}=e\) 知逆与原置换同奇偶。故 \(\sigma,\tau\) 都为偶置换时 \(\sigma\tau^{-1}\) 仍为偶置换，由子群判据得（2）。这也补齐了教材第 27 页留证的两项结论。
+
+\textbf{计数与边界}　若 \(n\geqslant2\)，左乘 \((1\,2)\) 恰好改变一次符号，且自身就是逆操作，所以奇、偶置换一一配对，\(|A_n|=\frac{n!}{2}\)。\(n=1\) 时没有这个对换，\(A_1=S_1=\{e\}\)。此处可对照 Yao §2.6 性质 6-6 及推论 6-2、6-3。
+
+一个 \(k\) 循环拆成 \(k-1\) 个对换，故\textbf{偶数长度的循环才会变号}。若把不动点也计入循环个数 \(r\)，则
+
+\[
+\operatorname{sgn}(\sigma)=(-1)^{\sum_{j=1}^r(k_j-1)}=(-1)^{n-r}.
+\]
+
+\Needspace{9\baselineskip}\section{\S{}2.3.5 从有限群到图形的对称}\label{ux4eceux6709ux9650ux7fa4ux5230ux56feux5f62ux7684ux5bf9ux79f0}
+
+\Needspace{7\baselineskip}\subsection{定理 2.15　有限群的置换表示}\label{ux5b9aux7406-2.15-ux6709ux9650ux7fa4ux7684ux7f6eux6362ux8868ux793a}
+
+每个 \(n\) 阶群都同构于 \(S_n\) 的某个子群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　给 \(G\) 的元素编号，取双射 \(b:G\to\{1,\ldots,n\}\)。对定理 2.11 的左乘变换，令 \(\pi_a=bL_ab^{-1}\)。于是
+
+\[
+\pi_a\pi_d=bL_ab^{-1}bL_db^{-1}=bL_{ad}b^{-1}=\pi_{ad}.
+\]
+
+这些置换含 \(\pi_e\)，且 \(\pi_a^{-1}=\pi_{a^{-1}}\)，故组成子群。由 \(\pi_a(b(e))=b(a)\) 可恢复 \(a\)，所以对应为单射，又满到这个子群，结论成立。
+
+这里的 \(n\) 给出一个可用的符号数。要减少符号，可以试着让群只作用在几个特别选出的点上。新的困难在于两个不同的动作可能留下相同的记录。
+
+\Needspace{7\baselineskip}\subsection{例 2.21　记录四个顶点的去向}\label{ux4f8b-2.21-ux8bb0ux5f55ux56dbux4e2aux9876ux70b9ux7684ux53bbux5411}
+
+对非空平面点集 \(T\)，使 \(F(T)=T\) 的全体平面保距双射构成它的\textbf{对称群} \(G_T\)。恒等变换合格，若 \(F,H\) 合格，则 \(H^{-1}(T)=T\)，因而 \(FH^{-1}(T)=T\)。
+
+取图 2 的三个四边形。保距运动为仿射变换，保持线段与顶点，故给出顶点置换，运动合成对应置换相乘。若两个运动对三个不共线顶点的像相同，它们的线性部分在由同一顶点出发的两个独立边向量上相同，再代回一个顶点可知平移部分也相同。因此只记录顶点就能区分全部运动。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/plane-symmetries.pdf}\end{center}
+\textbf{图 2}　三个图形的顶点都从左上角起顺时针编号，中心用蓝点标出。\(H,V\) 是水平、竖直对称轴，\(D_1,D_2\) 分别通过顶点 \(1,3\) 和 \(2,4\)。三个图形都有绕中心 \(O\) 的半周转动。
+\end{minipage}\par
+
+\Needspace{4\baselineskip}
+\textbf{（1）正方形}　顶点 \(1\) 的像有四种选择，顶点 \(2\) 的像只能是它的两个邻点之一。余下两个顶点的像随之确定，故至多有八种。按教材编号，绕 \(O\) 顺时针旋转 \(0^\circ,90^\circ,180^\circ,270^\circ\) 依次给出
+
+\begin{align*}
+\sigma_0&=e,& \sigma_1&=(1\,2\,3\,4),\\
+\sigma_2&=(1\,3)(2\,4),& \sigma_3&=(1\,4\,3\,2).
+\end{align*}
+
+关于 \(H,V,D_1,D_2\) 的反射依次给出
+
+\begin{align*}
+\sigma_4&=(1\,4)(2\,3),& \sigma_5&=(1\,2)(3\,4),\\
+\sigma_6&=(2\,4),& \sigma_7&=(1\,3).
+\end{align*}
+
+这八种都能实现，因而列举完毕。特别地，八个元素用四个符号就已分清。即使同为反射，过对边中点的轴和过顶点的轴给出的置换奇偶性也不同。
+
+\Needspace{4\baselineskip}
+\textbf{（2）非正方形的矩形}　相邻边长不同，定了 \(1\) 的像，边长便唯一确定 \(2\) 的像。至多四种，而 \(\sigma_0,\sigma_2,\sigma_4,\sigma_5\) 仍然保留，故恰有这四种。
+
+\Needspace{4\baselineskip}
+\textbf{（3）既非矩形也非菱形的平行四边形}　除了相邻边长不同，相邻内角也不同。\(1\) 只能去 \(1\) 或 \(3\)，随后顶点的像都确定了。恒等与半周旋转都能实现，恰为 \(\sigma_0,\sigma_2\)。若允许非正方形的菱形，相邻边等长，关于两条对角线的反射都恢复了，此时有四种对称。
+
+\Needspace{9\baselineskip}\section{\S{}2.3.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 25　只考察一个点就能否定交换律}\label{ux4e60ux9898-25-ux53eaux8003ux5bdfux4e00ux4e2aux70b9ux5c31ux80fdux5426ux5b9aux4ea4ux6362ux5f8b}
+
+证明当 \(n\geqslant3\) 时，\(S_n\) 不交换。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　取 \(\sigma=(1\,2)\)、\(\tau=(2\,3)\)，其余各点不动。选只被第一个对换移动的点 \(1\)，有
+
+\[
+(\sigma\tau)(1)=\sigma(1)=2,\qquad
+(\tau\sigma)(1)=\tau(2)=3.
+\]
+
+两个映射在这一点的值不同，所以 \(\sigma\tau\ne\tau\sigma\)。当 \(n=1,2\) 时，群分别只有一个、两个元素，均交换。
+
+\Needspace{7\baselineskip}\subsection{习题 26　对换个数的奇偶性与交代群}\label{ux4e60ux9898-26-ux5bf9ux6362ux4e2aux6570ux7684ux5947ux5076ux6027ux4e0eux4ea4ux4ee3ux7fa4}
+
+证明定理 2.14 的两条结论。任意对换分解的因子个数与置换本身奇偶性相同，且全体偶置换组成 \(S_n\) 的子群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　（1）关键是先找一个只由置换决定的量。取定义 2.11 的范德蒙行列式 \(V_n\)，把它看成整系数多项式。它是非零多项式，每交换两列变一次号。若 \(\pi=t_1\cdots t_m\)，其中每个 \(t_i\) 都是对换，则依次交换相应的列，得到
+
+\[
+\pi(V_n)=(-1)^m V_n.
+\]
+
+左端只取决于最后的列次序，又有 \(V_n\ne -V_n\)，故偶置换的每种分解都含偶数个对换，奇置换的每种分解都含奇数个对换。恒等置换也可取空乘积，对换个数是零。
+
+（2）恒等置换属于 \(A_n\)。若 \(\sigma,\tau\in A_n\)，由定理 2.13 的推论可分别将它们写成 \(2r\)、\(2s\) 个对换的乘积。每个对换都是自身的逆，把 \(\tau\) 的分解倒过来便得到 \(\tau^{-1}\) 的分解。因此 \(\sigma\tau^{-1}\) 可以写成 \(2r+2s\) 个对换的乘积，由（1）仍在 \(A_n\) 中，定理 2.6 给出 \(A_n\leqslant S_n\)。
+
+\Needspace{7\baselineskip}\subsection{习题 27　合成与取逆的八种写法}\label{ux4e60ux9898-27-ux5408ux6210ux4e0eux53d6ux9006ux7684ux516bux79cdux5199ux6cd5}
+
+在 \(S_4\) 中取
+
+\[
+\sigma=\begin{pmatrix}1&2&3&4\\1&4&3&2\end{pmatrix},\qquad
+\tau=\begin{pmatrix}1&2&3&4\\3&1&4&2\end{pmatrix}.
+\]
+
+依次求两种顺序的合成、各自的逆、两个逆按两种顺序的合成，以及原来两个合成的逆。
+
+\Needspace{4\baselineskip}
+\textbf{解}　把置换 \(\pi\) 在 \(1,\ldots,n\) 上的像依次写成 \([\pi(1),\ldots,\pi(n)]\)，方括号内是双行表示的下行，圆括号表示循环。始终先作用右边的因子。
+
+\Needspace{8\baselineskip}
+（1）（2）计算 \(\sigma\tau\) 时，把 \(\tau\) 的下行 \([3,1,4,2]\) 中的每个数换成它在 \(\sigma\) 下的像，即交换数值 \(2\) 和 \(4\)。计算 \(\tau\sigma\) 时，改为交换 \(\tau\) 下行的第 \(2\)、第 \(4\) 个位置。于是
+
+\begin{align*}
+\sigma\circ\tau&=[3,1,2,4]=(1\,3\,2),\\
+\tau\circ\sigma&=[3,2,4,1]=(1\,3\,4).
+\end{align*}
+
+\Needspace{7\baselineskip}
+（3）（4）\(\sigma\) 只交换两点。\(\tau\) 的下行中，\(1,2,3,4\) 分别出现在位置 \(2,4,1,3\)，读出
+
+\begin{align*}
+\sigma^{-1}&=[1,4,3,2]=(2\,4),\\
+\tau^{-1}&=[2,4,1,3]=(1\,2\,4\,3).
+\end{align*}
+
+（5）（6）在 \([2,4,1,3]\) 中分别交换数值 \(2,4\) 和位置 \(2,4\)，得到
+
+\begin{align*}
+\sigma^{-1}\circ\tau^{-1}&=[4,2,1,3]=(1\,4\,3),\\
+\tau^{-1}\circ\sigma^{-1}&=[2,3,1,4]=(1\,2\,3).
+\end{align*}
+
+（7）（8）把（1）（2）的循环反向走，得到
+
+\begin{align*}
+(\sigma\circ\tau)^{-1}&=(1\,2\,3)=\tau^{-1}\circ\sigma^{-1},\\
+(\tau\circ\sigma)^{-1}&=(1\,4\,3)=\sigma^{-1}\circ\tau^{-1}.
+\end{align*}
+
+第（7）问与第（6）问相同，第（8）问与第（5）问相同，正好核对了乘积取逆的次序。
+
+\Needspace{7\baselineskip}\subsection{习题 28　从尚未走过的点出发}\label{ux4e60ux9898-28-ux4eceux5c1aux672aux8d70ux8fc7ux7684ux70b9ux51faux53d1}
+
+把下列四个置换分别写成不相交循环的乘积。前两项沿用习题 27 的下行记法。答案中可省略不动点。
+
+\begin{align*}
+(1)\;&[3,5,6,4,1,2],\\
+(2)\;&[1,6,4,5,3,2],\\
+(3)\;&(1\,3)^{-1}(2\,4)(2\,3\,5)^{-1},\\
+(4)\;&(1\,2)(1\,3)(1\,4).
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{解}　（1）对 \([3,5,6,4,1,2]\)，沿着 \(1\) 的连续像走，得到
+
+\[
+1\to3\to6\to2\to5\to1.
+\]
+
+剩下的 \(4\) 不动，故所求为 \((1\,3\,6\,2\,5)\)。
+
+（2）对 \([1,6,4,5,3,2]\)，\(1\) 不动。从 \(2\) 出发得到 \(2\to6\to2\)，再从尚未走过的 \(3\) 出发得到 \(3\to4\to5\to3\)，故所求为 \((2\,6)(3\,4\,5)\)。
+
+\Needspace{8\baselineskip}
+（3）先把 \((2\,3\,5)^{-1}\) 写成 \((2\,5\,3)\)。它的下行是 \([1,5,2,4,3]\)，左乘 \((2\,4)\) 后成为 \([1,5,4,2,3]\)。再交换数值 \(1,3\)，得
+
+\begin{align*}
+(1\,3)^{-1}(2\,4)(2\,3\,5)^{-1}
+&=[3,5,4,2,1]\\
+&=(1\,3\,4\,2\,5).
+\end{align*}
+
+\Needspace{6\baselineskip}
+（4）右端的 \((1\,4)\) 把 \(1\) 送到 \(4\)，另外两个对换都不再动 \(4\)。以 \(4\) 为新起点，依次追踪可得 \(4\to3\to2\to1\)。故
+
+\[
+(1\,2)(1\,3)(1\,4)=(1\,4\,3\,2).
+\]
+
+\Needspace{7\baselineskip}\subsection{习题 29　先合成再拆成对换}\label{ux4e60ux9898-29-ux5148ux5408ux6210ux518dux62c6ux6210ux5bf9ux6362}
+
+把以下四个置换写成对换的乘积，分别判断奇偶性。
+
+\begin{align*}
+(1)\;&(1\,4\,5)(1\,2\,3\,5)(1\,3),\\
+(2)\;&(1\,2\,3)^{-1}(2\,3)(1\,2\,3),\\
+(3)\;&(2\,4\,5)(1\,3\,5\,4)(1\,2\,5),\\
+(4)\;&(1\,3\,4)^{-1}(1\,2)(3\,4)(1\,3\,4).
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{解}　先合成可以少写几个对换。另用原式中各个 \(k\) 循环贡献的 \(k-1\) 个对换核对奇偶性，取逆不改变这个数。
+
+（1）从右向左，内侧两因子的积是 \((1\,5)(2\,3)\)。左乘 \((1\,4\,5)\) 后，\(1\) 回到自身，\(4,5\) 互换，故
+
+\[
+(1\,4\,5)(1\,2\,3\,5)(1\,3)=(2\,3)(4\,5).
+\]
+
+这是偶置换，原式直接拆开有 \(2+3+1=6\) 个对换。
+
+（2）\((2\,3)(1\,2\,3)=(1\,3)\)，再左乘 \((1\,3\,2)\)，得到
+
+\[
+(1\,2\,3)^{-1}(2\,3)(1\,2\,3)=(1\,2).
+\]
+
+这是奇置换，原式直接拆开有 \(2+1+2=5\) 个对换。
+
+（3）内侧两因子的积是 \((1\,2\,4)(3\,5)\)，其下行为 \([2,4,5,1,3]\)。左乘 \((2\,4\,5)\) 后，下行变成 \([4,5,2,1,3]\)，故
+
+\begin{align*}
+(2\,4\,5)(1\,3\,5\,4)(1\,2\,5)
+&=(1\,4)(2\,5\,3)\\
+&=(1\,4)(2\,3)(2\,5).
+\end{align*}
+
+这是奇置换，原式直接拆开有 \(2+3+2=7\) 个对换。
+
+\Needspace{8\baselineskip}
+（4）从右边开始，\((1\,3\,4)\) 的下行 \([3,2,4,1]\) 经 \((3\,4)\)、\((1\,2)\) 依次作用变成 \([4,2,3,1]\)、\([4,1,3,2]\)。最后作用 \((1\,4\,3)\)，得到
+
+\begin{align*}
+(1\,3\,4)^{-1}(1\,2)(3\,4)(1\,3\,4)
+&=[3,4,1,2]\\
+&=(1\,3)(2\,4).
+\end{align*}
+
+这是偶置换，原式直接拆开有 \(2+1+1+2=6\) 个对换。
+
+\Needspace{7\baselineskip}\subsection{习题 30　只允许交换含有 1 的一对数}\label{ux4e60ux9898-30-ux53eaux5141ux8bb8ux4ea4ux6362ux542bux6709-1-ux7684ux4e00ux5bf9ux6570}
+
+设 \(n\geqslant2\)，证明 \(S=\{(1\,2),(1\,3),\ldots,(1\,n)\}\) 生成 \(S_n\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　定理 2.13 的推论已把问题化为造出任意对换。对 \(i,j\ne1\) 且 \(i\ne j\)，先用 \(1\) 暂时代替 \(i\)，交换 \(1,j\) 后再把 \(1\) 送回原位，得到
+
+\[
+(i\,j)=(1\,i)(1\,j)(1\,i).
+\]
+
+逐点看，右端把 \(i\) 送到 \(j\)，把 \(j\) 送到 \(i\)，把 \(1\) 送回 \(1\)，其余点不动。含 \(1\) 的对换原本就在 \(S\) 里，故 \((S)=S_n\)。当 \(n=2\) 时只需唯一的对换。
+
+\Needspace{7\baselineskip}\subsection{习题 31　由含有 1 和 2 的三循环生成交代群}\label{ux4e60ux9898-31-ux7531ux542bux6709-1-ux548c-2-ux7684ux4e09ux5faaux73afux751fux6210ux4ea4ux4ee3ux7fa4}
+
+设 \(n\geqslant3\)，证明 \(A=\{(1\,2\,3),(1\,2\,4),\ldots,(1\,2\,n)\}\) 生成 \(A_n\)。
+
+\textbf{思路}　上一题已经能用含 \(1\) 的对换写出任意置换。偶置换恰好允许我们把这些对换两两配对。难处在于一对对换中可能没有 \(2\)，可以在它们之间插入两次 \((1\,2)\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　每个三循环都是偶置换，所以 \((A)\subseteq A_n\)。记 \(t_i=(1\,i)\)，其中 \(2\leqslant i\leqslant n\)。令 \(c_i=t_i t_2\)，则 \(c_2=e\)，而 \(i\geqslant3\) 时有 \(c_i=(1\,2\,i)\)。从而对任意 \(2\leqslant i,j\leqslant n\)，
+
+\[
+t_i t_j=t_i(t_2t_2)t_j=(t_i t_2)(t_j t_2)^{-1}=c_i c_j^{-1}\in(A).
+\]
+
+任取 \(\pi\in A_n\)，由习题 30 可用 \(t_i\) 及其逆写出 \(\pi\)。又 \(t_i^{-1}=t_i\)，由习题 26 知对换的总数为偶数。按原次序相邻两个一组，每组都在 \((A)\) 中，故 \(\pi\in(A)\)。这个证明也覆盖 \(n=3\) 以及某一对中 \(i=j\) 的情形。
+
+\Needspace{7\baselineskip}\subsection{习题 32　共轭如何改变循环中的标号}\label{ux4e60ux9898-32-ux5171ux8f6dux5982ux4f55ux6539ux53d8ux5faaux73afux4e2dux7684ux6807ux53f7}
+
+对下面三组置换，分别求 \(\sigma\tau\sigma^{-1}\) 和 \(\sigma^{-1}\tau\sigma\)。
+
+\begin{align*}
+(1)\;&\sigma=[1,4,2,3,5],&&\tau=[2,1,4,5,3],\\
+(2)\;&\sigma=(1\,3\,2\,4)(5\,6),&&\tau=(1\,4\,3)(2\,5\,6),\\
+(3)\;&\sigma=(1\,2\,3\,4\,5\,6\,7),&&\tau=(1\,3)(2\,4)(5\,6\,7).
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{解}　若 \(\tau\) 把 \(i\) 送到 \(j\)，则
+
+\[
+(\sigma\tau\sigma^{-1})(\sigma(i))=\sigma(\tau(i))=\sigma(j).
+\]
+
+所以在双行表示中，可以把每一列的上下两个数都用 \(\sigma\) 换名。写成循环时，沿原方向把每个标号 \(i\) 改为 \(\sigma(i)\) 即可。由于 \(\sigma\) 是双射，原先不相交的循环仍不相交。求第二个共轭时，换名规则改为 \(i\mapsto\sigma^{-1}(i)\)。
+
+（1）\(\sigma=[1,4,2,3,5]=(2\,4\,3)\)，\(\tau=[2,1,4,5,3]=(1\,2)(3\,4\,5)\)。两种换名都保留标号 \(1\)，却把 \(2\) 分别改为 \(4,3\)。把 \(3,4,5\) 依次换为 \(2,3,5\) 或 \(4,2,5\)，得
+
+\begin{align*}
+\sigma\tau\sigma^{-1}&=(1\,4)(2\,3\,5),\\
+\sigma^{-1}\tau\sigma&=(1\,3)(4\,2\,5).
+\end{align*}
+
+（2）由 \(\sigma^{-1}=(1\,4\,2\,3)(5\,6)\)，第一组三个标号 \(1,4,3\) 依次换为 \(3,1,2\) 或 \(4,2,1\)。后一组中的 \(5,6\) 在两种换名下都互换，故
+
+\begin{align*}
+\sigma\tau\sigma^{-1}&=(3\,1\,2)(4\,6\,5),\\
+\sigma^{-1}\tau\sigma&=(4\,2\,1)(3\,6\,5).
+\end{align*}
+
+（3）按 \(\sigma\) 换名就是把每个标号加一，\(7\) 变成 \(1\)。按 \(\sigma^{-1}\) 换名则减一，\(1\) 变成 \(7\)。因此
+
+\begin{align*}
+\sigma\tau\sigma^{-1}&=(2\,4)(3\,5)(6\,7\,1),\\
+\sigma^{-1}\tau\sigma&=(7\,2)(1\,3)(4\,5\,6).
+\end{align*}
+
+\Needspace{7\baselineskip}\subsection{习题 33　等边三角形与等腰三角形的对称群}\label{ux4e60ux9898-33-ux7b49ux8fb9ux4e09ux89d2ux5f62ux4e0eux7b49ux8170ux4e09ux89d2ux5f62ux7684ux5bf9ux79f0ux7fa4}
+
+分别求这两种三角形在平面内的对称群。
+
+\Needspace{4\baselineskip}
+\textbf{解}　给三个顶点编号 \(1,2,3\)。保持三角形的平面等距变换必须把顶点送到顶点。知道三个顶点的像便知道整个变换，因为一个点到三个不共线定点的距离唯一确定它。若有两个不同的候选点，三个定点都要落在它们的垂直平分线上，产生矛盾。
+
+等边三角形的对称至多有 \(3!=6\) 个。恒等变换、绕中心转 \(\pm120^\circ\) 以及关于三条中线的反射分别实现
+
+\[
+e,\quad(1\,2\,3),\quad(1\,3\,2),\quad(2\,3),\quad(1\,3),\quad(1\,2).
+\]
+
+顶点上的作用保持合成，故对称群同构于 \(S_3\)。
+
+非等边的等腰三角形有一条长度区别于另外两边的底边。设顶角在 \(1\)，则任何对称都保留底边，因而固定 \(1\)。底边两端只能不动或互换，两者分别由恒等变换和关于底边中垂线的反射实现。故对称群为 \(\{e,(2\,3)\}\)，同构于二阶循环群。若等腰的定义允许三边相等，等边情形依上段处理。
+
+\Needspace{7\baselineskip}\Needspace{16\baselineskip}
+\subsection{习题 34　正多边形有多少种对称}\label{ux4e60ux9898-34-ux6b63ux591aux8fb9ux5f62ux6709ux591aux5c11ux79cdux5bf9ux79f0}
+
+求平面上正 \(n\) 边形的对称群，其中 \(n\geqslant3\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　把顶点按逆时针编为 \(0,1,\ldots,n-1\)，以下标号均按模 \(n\) 计算。设 \(r\) 为绕中心逆时针转 \(\frac{2\pi}{n}\)，\(s\) 为关于中心与顶点 \(0\) 所在直线的反射。它们在顶点上的作用为
+
+\[
+r(j)=j+1,\qquad s(j)=-j.
+\]
+
+一个对称把顶点 \(0\) 送到某个 \(k\) 后，必须把相邻顶点 \(1\) 送到 \(k+1\) 或 \(k-1\)。此后每个新顶点都只能送到上一个像的两个邻点中尚未用过的那个，整个顶点序列便定了。由习题 33，顶点的像确定了平面运动，故至多有 \(2n\) 种对称。
+
+另一方面，\(r^k\) 把 \(j\) 送到 \(k+j\)，\(r^ks\) 把 \(j\) 送到 \(k-j\)。这两族恰好实现每一种相邻顶点的像，且 \(n\geqslant3\) 保证 \(k+1\not\equiv k-1\pmod n\)。故对称群为
+
+\[
+D_n=\{r^k,r^ks\mid 0\leqslant k<n\},\qquad |D_n|=2n.
+\]
+
+由 \(srs(j)=-(-j+1)=j-1\) 得 \(srs=r^{-1}\)。再结合 \(r^n=s^2=e\)，就能把任何乘积中的 \(s\) 全部移到右端，算出乘法。这也解释了为什么把反射移过一次旋转时，旋转方向会反过来。
+
+\Needspace{7\baselineskip}\subsection{习题 35　同构保持元素的阶}\label{ux4e60ux9898-35-ux540cux6784ux4fddux6301ux5143ux7d20ux7684ux9636}
+
+设 \(f\colon G\to\overline G\) 为群同构，\(a\in G\)。证明（1）\(a\) 是无限阶元当且仅当 \(f(a)\) 是无限阶元。（2）\(a\) 有限阶当且仅当 \(f(a)\) 有限阶，此时 \(o(f(a))=o(a)\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　记两个单位元为 \(e,\overline e\)。由保乘法和数学归纳法，任意正整数 \(m\) 都满足 \(f(a)^m=f(a^m)\)。于是
+
+\[
+f(a)^m=\overline e
+\iff f(a^m)=f(e)
+\iff a^m=e.
+\]
+
+末个等价用到了 \(f\) 的单射性。使幂回到单位元的正整数集合完全相同。这个集合为空时，两者都是无限阶元，得到（1）。非空时，两者均有限阶且取同一个最小正整数为阶，得到（2）。
+
+\Needspace{7\baselineskip}\subsection{习题 36（1）　同构下的子群}\label{ux4e60ux9898-361-ux540cux6784ux4e0bux7684ux5b50ux7fa4}
+
+设 \(f\colon G\to\overline G\) 为群同构，\(H\subseteq G\)。证明
+
+\[
+H\leqslant G\iff f(H)=\{f(h)\mid h\in H\}\leqslant\overline G.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(H\) 为空，则 \(f(H)\) 也为空，两边都不是子群。以下设 \(H\) 非空。任取 \(x,y\in H\)，由同构保持乘法和逆元，
+
+\[
+f(x)f(y)^{-1}=f(xy^{-1}).
+\]
+
+若 \(H\leqslant G\)，右端属于 \(f(H)\)，而 \(f(H)\) 中任意两个元素都可以写成 \(f(x),f(y)\)，故由定理 2.6 得 \(f(H)\leqslant\overline G\)。反之，若 \(f(H)\leqslant\overline G\)，左端属于 \(f(H)\)，于是有 \(h\in H\) 使 \(f(xy^{-1})=f(h)\)。由单射性得 \(xy^{-1}=h\in H\)，再用定理 2.6 即得 \(H\leqslant G\)。
+
+第（2）问还要求子群在任意群元素的共轭下保持不变，留到 §2.5 讨论。
+
+\Needspace{9\baselineskip}\Needspace{14\baselineskip}
+\section{\S{}2.3.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　第一次同时回到原位}\label{ux95eeux9898-a-ux7b2cux4e00ux6b21ux540cux65f6ux56deux5230ux539fux4f4d}
+
+要让同一个换牌动作恰好做六次才第一次复原，至少需要几张牌？在最少的张数下，有多少种不同的动作？再多给一张牌，若要求每张牌都移动，答案怎样变化？
+
+\Needspace{4\baselineskip}
+\textbf{解}　设循环长度为 \(k_1,\ldots,k_r\)。要使最小公倍数为 \(6\)，每个长度只能是 \(1,2,3,6\)，且要有长度提供因子 \(2\)，有长度提供因子 \(3\)。若同一个循环提供两者，它要占六个位置。若分开提供，至少占 \(2+3=5\) 个位置，而
+
+\[
+\rho=(1\,2\,3)(4\,5)
+\]
+
+恰好做到。四张牌无论怎样安排都不够。五张牌分成两组轮转时，另一种分法 \(1+4\) 只给出四步，故 \(3+2\) 也使同时复原的时间最长。
+
+\Needspace{6\baselineskip}
+五个符号中先选三个作三循环，固定这三个符号中的最小者作起点，其余两个可按两种顺序接在后面。剩余两点只能交换。由分解的唯一性，共有 \(\binom53\cdot2=20\) 种。增加到六张且不许有不动点时，若已用三循环和对换，余下一点只能不动，故只能取一个六循环。把 \(1\) 固定在开头，其余任意排列，共 \(5!=120\) 种。
+
+\Needspace{7\baselineskip}\subsection{问题 B　只给复原的牌数}\label{ux95eeux9898-b-ux53eaux7ed9ux590dux539fux7684ux724cux6570}
+
+某个置换 \(\sigma\in S_{13}\) 做 \(m\) 次后，恰有 \(F(m)\) 张牌回到原位。已知
+
+\[
+F(1)=1,\quad F(2)=3,\quad F(3)=7,\quad F(4)=7.
+\]
+
+能否只凭这四个数求出 \(\sigma\) 的阶和奇偶性？
+
+\Needspace{4\baselineskip}
+\textbf{解}　设长度为 \(d\) 的循环共有 \(c_d\) 个。每个这样的循环在 \(d\mid m\) 时贡献全部 \(d\) 个点，否则没有一个点回来。于是
+
+\[
+F(m)=\sum_{d\mid m}dc_d.
+\]
+
+按 \(m\) 递增的次序看，每次只多出一个尚未算过的 \(c_m\)。由已知数据依次得
+
+\begin{align*}
+c_1&=1,\\
+2c_2&=3-1=2,\\
+3c_3&=7-1=6,\\
+4c_4&=7-1-2=4.
+\end{align*}
+
+关键是最后还要数一次已用的点。\(1+2+6+4=13\)，没有长循环藏在未观测的部分。故阶为 \(\operatorname{lcm}(2,3,4)=12\)。偶数长度的循环恰有两个，因而 \(\sigma\) 为偶置换。若不知道总张数，还可添入一个五循环而不改变前四次的观察结果。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　最少交换几次}\label{ux95eeux9898-c-ux6700ux5c11ux4ea4ux6362ux51e0ux6b21}
+
+只准每次交换任意两个位置。若 \(\sigma\in S_n\) 有 \(r\) 个不相交循环，计入所有单点循环，证明把它还原至少需要 \(n-r\) 次对换，且能恰好用这么多次。问题 B 的换牌动作能否用九次对换还原？
+
+\Needspace{4\baselineskip}
+\textbf{解}　长度为 \(k\) 的循环用 \(k-1\) 个对换即可写出，将分解式中的各因子倒排便得到逆置换。总数为 \(\sum_j(k_j-1)=n-r\)。
+
+为证不能更少，考察右乘 \((a\,b)\)。这会交换 \(a,b\) 两点的后继，其他点的后继不变。用 \(U,V\) 表示两段可能为空的符号串。从 \(a\) 开始沿新的后继逐个走，可见
+
+\begin{align*}
+(a\,U)(b\,V)(a\,b)&=(a\,V\,b\,U),\\
+(a\,U\,b\,V)(a\,b)&=(a\,V)(b\,U).
+\end{align*}
+
+若两点原先在不同的循环中，两圈合并。若在同一个循环中，一圈分裂成两圈。每次循环数恰好变化一，左乘也一样，因为 \((a\,b)\sigma=\sigma(\sigma^{-1}(a)\,\sigma^{-1}(b))\)。从 \(r\) 圈到恒等置换的 \(n\) 圈，至少要 \(n-r\) 次。问题 B 有五圈，最少需要八次。九次不行，因为九次增减一不可能使圈数净增八。
+
+\Needspace{7\baselineskip}\subsection{问题 D　只观察单位元够不够}\label{ux95eeux9898-d-ux53eaux89c2ux5bdfux5355ux4f4dux5143ux591fux4e0dux591f}
+
+设 \(F:G\to G\) 为任意映射，满足对每个 \(a\in G\) 都有 \(FL_a=L_aF\)。不预先假定 \(F\) 可逆，求出全部这样的映射。哪些映射还与所有右乘变换交换？
+
+\textbf{思路}　要用 \(F(e)\) 表示 \(F(x)\)，只需想办法让 \(x\) 出现在一次左乘的输出端。
+
+\Needspace{4\baselineskip}
+\textbf{解}　置 \(b=F(e)\)。对任意 \(x\in G\)，
+
+\[
+F(x)=F(L_x(e))=L_x(F(e))=xb.
+\]
+
+故 \(F=R_b\)，自动有逆 \(R_{b^{-1}}\)。反过来，\((ax)b=a(xb)\) 表明每个右乘变换都符合要求。它又与全部 \(R_a\) 交换，当且仅当对所有 \(x,a\) 都有 \((xa)b=(xb)a\)。消去 \(x\) 得 \(ab=ba\)，即 \(b\) 在 \(G\) 的中心。原条件把整张映射表压缩为一个值，靠的是每个 \(x\) 都能从 \(e\) 经左乘到达。
+
+\Needspace{9\baselineskip}\section{\S{}2.3.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{闭卷题}　仍要求一个动作恰好做六次才第一次复原，这次还要求它能用偶数次对换实现。至少需要几个符号？在最小的符号数下，符合要求的置换有多少个？
+
+\Needspace{4\baselineskip}
+\textbf{解}　若用了六循环，它本身为奇置换，至少还需一个偶数长度的循环抵消符号，合计至少八个点。若不用六循环，只能由三循环提供因子 \(3\)，由对换提供因子 \(2\)。为了使置换为偶，至少要两个对换。故最少需要 \(3+2+2=7\) 个点，例子是
+
+\[
+(1\,2\,3)(4\,5)(6\,7).
+\]
+
+达到七个点时，循环长度只能取 \(3,2,2\)。选三点排三循环共有 \(\binom73\cdot2\) 种。剩余四点中，最小的点有三个搭档可选，最后两点自动配成一对。这样不会把两个对换的先后次序重复计算，故共有 \(\binom73\cdot2\cdot3=210\) 个。
+
+\textbf{回顾}　保乘的双射保留复原时刻，循环分解把这个时刻变成最小公倍数，而偶数长度的循环个数决定符号。再看问题 A 中的 \(\rho\)，五个位置只分成两圈，\(\rho\) 的所有整数次幂却恰好给出六个不同的动作。下节将把这六个动作依次标成余数，研究哪些动作也能生成整个群。
+
+\end{document}

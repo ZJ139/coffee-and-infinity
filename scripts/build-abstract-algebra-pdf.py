@@ -82,6 +82,19 @@ def convert(text):
                          (r'\subsection{习题 22　与一个元素可交换的全体元素}', 10),
                          (r'\subsection{问题 B　检查交换性需要试遍所有元素吗}', 10)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Protect the two-line results and the sentences introducing them in A02.
+    for token, lines in [(r'\textbf{定义 2.7}', 9),
+                         (r'（1）（2）计算', 8),
+                         (r'（3）先把 \((2\,3\,5)', 8),
+                         (r'（4）从右边开始，\((1\,3\,4)', 8),
+                         (r'\section{\S{}2.3.7 原创进阶问题}', 14),
+                         (r'（3）（4）\(\sigma\) 只交换两点', 7),
+                         (r'（4）右端的 \((1\,4)\)', 6),
+                         (r'\subsection{习题 34　正多边形有多少种对称}', 16),
+                         ('五个符号中先选三个作三循环', 6),
+                         (r'若分别保持，\(\tau\)', 7),
+                         (r'\subsection{深入推导　把十二换成任意指定的阶}', 14)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):
