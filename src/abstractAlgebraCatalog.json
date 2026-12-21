@@ -1,0 +1,276 @@
+{
+  "source": "抽象代数_Lichao.pdf",
+  "supplement": "抽象代数_Yao.pdf",
+  "sourcePageOffset": 2,
+  "total": 30,
+  "introduction": {
+    "sourcePath": "notes/abstract-algebra/introduction.md",
+    "acceptance": "pending"
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "集合与映射",
+      "question": "把元素按同一个标准分类，怎样保证每个元素恰好落入一类？",
+      "exercisePage": 11,
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "集合及其运算",
+          "page": 1,
+          "sourcePath": "notes/abstract-algebra/ch01-s1.md",
+          "acceptance": "pending",
+          "exercises": "1–7",
+          "exerciseAnchor": "116-教材习题全解",
+          "challengeAnchor": "117-原创进阶问题"
+        },
+        {
+          "number": "1.2",
+          "title": "映射及其性质",
+          "page": 4,
+          "sourcePath": "notes/abstract-algebra/ch01-s2.md",
+          "acceptance": "unpublished",
+          "exercises": "8–10"
+        },
+        {
+          "number": "1.3",
+          "title": "等价关系与集合分类",
+          "page": 9,
+          "sourcePath": "notes/abstract-algebra/ch01-s3.md",
+          "acceptance": "unpublished",
+          "exercises": "11–14"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "群的基本概念",
+      "question": "从可逆变换出发，什么时候能把整个陪集当作一个元素相乘？",
+      "exercisePage": 38,
+      "sections": [
+        {
+          "number": "2.1",
+          "title": "群的定义与例子",
+          "page": 13,
+          "sourcePath": "notes/abstract-algebra/ch02-s1.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "2.2",
+          "title": "子群及其判定",
+          "page": 18,
+          "sourcePath": "notes/abstract-algebra/ch02-s2.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "2.3",
+          "title": "变换群与置换群　群的同构",
+          "page": 22,
+          "sourcePath": "notes/abstract-algebra/ch02-s3.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "2.4",
+          "title": "循环群",
+          "page": 28,
+          "sourcePath": "notes/abstract-algebra/ch02-s4.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "2.5",
+          "title": "不变子群与商群",
+          "page": 31,
+          "sourcePath": "notes/abstract-algebra/ch02-s5.md",
+          "acceptance": "unpublished"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "群同态与群作用",
+      "question": "同态把哪些元素合并在一起？一个点的轨道能告诉我们群的哪些性质？",
+      "exercisePage": 70,
+      "sections": [
+        {
+          "number": "3.1",
+          "title": "群的同态",
+          "page": 43,
+          "sourcePath": "notes/abstract-algebra/ch03-s1.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "3.2",
+          "title": "同态基本定理",
+          "page": 47,
+          "sourcePath": "notes/abstract-algebra/ch03-s2.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "3.3",
+          "title": "群作用于集合",
+          "page": 54,
+          "sourcePath": "notes/abstract-algebra/ch03-s3.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "3.4",
+          "title": "Sylow 定理",
+          "page": 59,
+          "sourcePath": "notes/abstract-algebra/ch03-s4.md",
+          "acceptance": "unpublished",
+          "starred": true
+        },
+        {
+          "number": "3.5",
+          "title": "直积与有限交换群",
+          "page": 63,
+          "sourcePath": "notes/abstract-algebra/ch03-s5.md",
+          "acceptance": "unpublished"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "环",
+      "question": "有了加法和乘法，为什么构造商环要用理想？",
+      "exercisePage": 96,
+      "sections": [
+        {
+          "number": "4.1",
+          "title": "环的定义与例子",
+          "page": 73,
+          "sourcePath": "notes/abstract-algebra/ch04-s1.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "4.2",
+          "title": "环的基本性质",
+          "page": 77,
+          "sourcePath": "notes/abstract-algebra/ch04-s2.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "4.3",
+          "title": "子环　理想与商环",
+          "page": 81,
+          "sourcePath": "notes/abstract-algebra/ch04-s3.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "4.4",
+          "title": "素理想与极大理想",
+          "page": 84,
+          "sourcePath": "notes/abstract-algebra/ch04-s4.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "4.5",
+          "title": "环的同态",
+          "page": 86,
+          "sourcePath": "notes/abstract-algebra/ch04-s5.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "4.6",
+          "title": "同态基本定理",
+          "page": 89,
+          "sourcePath": "notes/abstract-algebra/ch04-s6.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "4.7",
+          "title": "唯一分解整环",
+          "page": 91,
+          "sourcePath": "notes/abstract-algebra/ch04-s7.md",
+          "acceptance": "unpublished"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "域的扩张",
+      "question": "怎样给多项式添一个根？新域作为原域上的向量空间有多少维？",
+      "exercisePage": 112,
+      "sections": [
+        {
+          "number": "5.1",
+          "title": "分式域",
+          "page": 99,
+          "sourcePath": "notes/abstract-algebra/ch05-s1.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "5.2",
+          "title": "域的特征",
+          "page": 101,
+          "sourcePath": "notes/abstract-algebra/ch05-s2.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "5.3",
+          "title": "单纯扩张",
+          "page": 102,
+          "sourcePath": "notes/abstract-algebra/ch05-s3.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "5.4",
+          "title": "有限扩张与代数扩张",
+          "page": 105,
+          "sourcePath": "notes/abstract-algebra/ch05-s4.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "5.5",
+          "title": "分裂域",
+          "page": 108,
+          "sourcePath": "notes/abstract-algebra/ch05-s5.md",
+          "acceptance": "unpublished"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "有限域",
+      "question": "为什么有限域的大小必为素数幂？如何用多项式在其中完成运算？",
+      "exercisePage": 128,
+      "sections": [
+        {
+          "number": "6.1",
+          "title": "有限域的结构特点",
+          "page": 115,
+          "sourcePath": "notes/abstract-algebra/ch06-s1.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "6.2",
+          "title": "有限域中元素的表示与运算",
+          "page": 117,
+          "sourcePath": "notes/abstract-algebra/ch06-s2.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "6.3",
+          "title": "有限域上的多项式",
+          "page": 119,
+          "sourcePath": "notes/abstract-algebra/ch06-s3.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "6.4",
+          "title": "迹函数与范数",
+          "page": 122,
+          "sourcePath": "notes/abstract-algebra/ch06-s4.md",
+          "acceptance": "unpublished"
+        },
+        {
+          "number": "6.5",
+          "title": "有限域的应用",
+          "page": 123,
+          "sourcePath": "notes/abstract-algebra/ch06-s5.md",
+          "acceptance": "unpublished"
+        }
+      ]
+    }
+  ]
+}

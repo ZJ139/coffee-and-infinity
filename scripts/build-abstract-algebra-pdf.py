@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Compile the course's Markdown using Pandoc and XeLaTeX. Arguments are entry stems."""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTES = ROOT / 'content/notes/abstract-algebra'
+PRINT = ROOT / 'print'
+
+PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={TITLE},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small RUNHEAD}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries TITLE\par}\end{center}
+"""
+
+def convert(text):
+    def figure(match):
+        stem = match[1]
+        return (r'\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/'
+                + stem + r'.pdf}\end{center}')
+    text = re.sub(r'!\[[^\]]*\]\(/figures/abstract-algebra/([a-z-]+)\.svg\)', figure, text)
+    result = subprocess.run(['pandoc','-f','markdown+tex_math_dollars+raw_tex','-t','latex',
+                             '--no-highlight','--wrap=none'], input=text, text=True,
+                            capture_output=True, check=True).stdout
+    result = re.sub(r'\\\[\s*\\begin\{aligned\}(.*?)\\end\{aligned\}\s*\\\]',
+                    lambda m: r'\begin{align*}' + m[1] + r'\end{align*}', result, flags=re.S)
+    # Make a fresh heading stay with the statement and the start of its argument.
+    result = re.sub(r'\\subsection\{([\d.]+) (.*?)\}',
+                    lambda m: r'\Needspace{9\baselineskip}\section{\S{}' + m[1] + ' ' + m[2] + '}',result)
+    result = result.replace(r'\subsubsection{', r'\Needspace{7\baselineskip}\subsection{')
+    result = re.sub(r'(?m)^\\textbf\{(?:证明|解|（\d）|命题|定义|例 |定理|推论)',
+                    lambda m: r'\Needspace{4\baselineskip}' + '\n' + m[0], result)
+    result = re.sub(r'(\\begin\{center\}\\includegraphics.*?\\end\{center\})\s*(\\textbf\{图 \d+\}[^\n]+)',
+                    lambda m: r'\par\noindent\begin{minipage}{\linewidth}'+'\n'+m[1]+'\n'+m[2]+'\n'+r'\end{minipage}\par',result)
+    # Keep a calculation and its conclusion, or the closing review, on the same page.
+    for token,lines in [(r'\textbf{补充例 1',8),(r'\textbf{换一种余数}',15),(r'\textbf{（4）分配律}',11),
+                        (r'\textbf{证明}　封闭性',10),(r'\subsection{习题 7',10),
+                        (r'\subsection{问题 C',17),(r'\section{\S{}1.1.8',23)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    return result
+
+def build(entry):
+    raw = (NOTES / (entry+'.md')).read_text()
+    _, meta, text = raw.split('---',2)
+    def field(key):
+        return re.search(r'^'+key+r': "(.+)"$',meta,re.M)[1]
+    title = field('title')
+    stem = Path(field('attachment')).stem
+    lead, rest = text.split('**本节目次**',1)
+    body = rest[rest.index('\n## '):].split('\n[返回抽象代数总目次]')[0]
+    body = re.split(r'\n\[(?:开始学习|上一项|下一项) ',body)[0]
+    head = '绪论与课程知识框架' if entry=='introduction' else title
+    tex = PREAMBLE.replace('TITLE',title).replace('RUNHEAD',head)
+    tex += convert(lead.strip()) + '\n' + r'\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup' + '\n'
+    tex += convert(body.strip()) + '\n' + r'\end{document}' + '\n'
+    out = ROOT / 'outputs' / stem
+    out.mkdir(parents=True,exist_ok=True)
+    PRINT.mkdir(exist_ok=True)
+    path = PRINT / (stem+'.tex')
+    path.write_text(tex)
+    for _ in range(3):
+        p = subprocess.run(['xelatex','-no-shell-escape','-interaction=nonstopmode','-halt-on-error',
+                            '-output-directory='+str(out),str(path)],cwd=ROOT,capture_output=True,text=True)
+        (out/'compile.txt').write_text(p.stdout+p.stderr)
+        if p.returncode:
+            raise RuntimeError(p.stdout[-2500:]+p.stderr)
+    if re.search(r'Overfull \\[hv]box|Missing character|undefined references',p.stdout):
+        raise RuntimeError('Check '+str(out/'compile.txt'))
+    shutil.copyfile(out/(stem+'.pdf'), NOTES/(stem+'.pdf'))
+    print('Built', stem+'.pdf')
+
+if __name__=='__main__':
+    for entry in sys.argv[1:] or ['introduction','ch01-s1']:
+        build(entry)

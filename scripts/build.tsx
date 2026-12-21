@@ -1,3 +1,4 @@
+import {AbstractAlgebraDirectory,abstractAlgebraUrl} from '../src/AbstractAlgebraDirectory';
 import {DifferentialGeometryDirectory,differentialGeometryUrl} from '../src/DifferentialGeometryDirectory';
 import {ComplexFunctionsDirectory,complexFunctionsUrl,complexFunctionsTitle} from '../src/ComplexFunctionsDirectory';
 import React from 'react';
@@ -115,7 +116,15 @@ await page(realFunctionsUrl.slice(1),realFunctionsTitle,<RealFunctionsDirectory 
 await page(realFunctionsV1Url.slice(1),realFunctionsV1Title,<RealFunctionsV1Directory items={items}/>);
 await page(complexFunctionsUrl.slice(1),complexFunctionsTitle,<ComplexFunctionsDirectory items={items}/>);
 await page(ustcAnalysisUrl.slice(1),ustcAnalysisTitle,<UstcAnalysisDirectory items={items}/>);
-for(const course of pendingMathCourses)await page(course.url.slice(1),course.title,course.url===differentialGeometryUrl?<DifferentialGeometryDirectory items={items}/>:<PendingMathCourse title={course.title}/>,false,course.url===differentialGeometryUrl?'七章42节微分几何课程讲义、完整证明与逐节PDF。':pendingMathCourseDescription);
+for(const course of pendingMathCourses) {
+  const route=course.url.slice(1);
+  if(course.url===abstractAlgebraUrl)
+    await page(route,course.title,<AbstractAlgebraDirectory items={items}/>,false,'抽象代数六章30节目录，按 Lichao 讲义逐节讲解，附证明、习题解答与 PDF。');
+  else if(course.url===differentialGeometryUrl)
+    await page(route,course.title,<DifferentialGeometryDirectory items={items}/>,false,'七章42节微分几何课程讲义、完整证明与逐节PDF。');
+  else
+    await page(route,course.title,<PendingMathCourse title={course.title}/>,false,pendingMathCourseDescription);
+}
 for(const [section,title]of Object.entries(sections))await page(section+'/',title,<Collection section={section as Section} items={items.filter(e=>e.section===section)}/>);
 for(const collection of populatedCollections(items)){
   const route=collectionRoute(collection.id),target=collectionDestination(items,collection.id);
