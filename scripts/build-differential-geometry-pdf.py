@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
@@ -44,6 +44,14 @@ for name in which:
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
  if reference:
   latex=re.sub(r'(?m)^证明　',lambda m:r'\Needspace{8\baselineskip}'+ '\n' + m[0],latex)
+ if name=='ch02-s6':
+  # Keep the projection panel with its caption and the formulas with their lead-ins.
+  latex=latex.replace(r'height=.27\textheight',r'height=.225\textheight')
+  for token,lines in [(r'\textbf{如何从局部观测恢复不变量}',12),(r'\textbf{从模型回到原曲线}',10),(r'\textbf{再用求导核对一次}',12),('将叉积与三阶导数分别代入',6),(r'从 \((a_1,b_1,c_1)',7)]:
+   latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+  for heading,lines in [('问题 D　',19)]:
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{'+heading,
+                       r'\Needspace{'+str(lines)+r'\baselineskip}\subsection{'+heading)
  if name=='ch02-s5':
   # Keep a calculation with its premise, and the final review on a single page.
   for heading,lines in [('习题 3　',24),('问题 B　',22),('问题 D　',21)]:
