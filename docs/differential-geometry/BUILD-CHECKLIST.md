@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §2.6，正文 8/42。G01 的 §2.7 和 §2.8 分别待正式网页与 PDF 验收。
+- 已正式验收至 §2.8，正文 10/42，第二章完成。下一批为 G02（§3.1—3.2），从印刷第 60 页（PDF 第 63 页）起。
 
 ## 本次记录
 
@@ -96,8 +96,8 @@
 | 2.4 | 曲线的挠率和 Frenet 公式 | 32 | 正式网页与PDF已验收，PR #208、#209 |
 | 2.5 | 曲线论基本定理 | 38 | 正式网页与PDF已验收，PR #210 |
 | 2.6 | 曲线参数方程在一点的标准展开 | 43 | 正式网页与PDF已验收，PR #217 |
-| 2.7 | 存在对应关系的曲线偶 | 49 | 已编写，待正式验收 |
-| 2.8 | 平面曲线 | 54 | 已编写，待正式验收 |
+| 2.7 | 存在对应关系的曲线偶 | 49 | 正式网页与PDF已验收，PR #222 |
+| 2.8 | 平面曲线 | 54 | 正式网页与PDF已验收，PR #222 |
 | 3.1 | 正则参数曲面 | 60 | 未发布 |
 | 3.2 | 切平面和法线 | 70 | 未发布 |
 | 3.3 | 第一基本形式 | 75 | 未发布 |
@@ -403,3 +403,15 @@
 | §2.8 | 14 | 9 / 18 | 378046 | `130d235fef9774242c6c5944bd3257dd036af28f4eaa7864a6a239d54d53622c` |
 
 本地核对两份 PDF 的分页、公式、图形、目录和字体。课程构建核对网页导航、公式与 MathML 数量、插图、目录锚点及下载文件。全站测试与链接检查由 Pages 在部署前运行。部署后分别执行 `node scripts/verify-differential-geometry-live.mjs 2.7` 和 `node scripts/verify-differential-geometry-live.mjs 2.8`，通过后再登记正式验收。
+
+### G01 正式发布与验收
+
+2026 年 12 月 21 日，[PR #222](https://github.com/ZJ139/coffee-and-infinity/pull/222) 的两节内容已合并至 [a4ad327](https://github.com/ZJ139/coffee-and-infinity/commit/a4ad327110ede6c5030944ef763136b30d3e7ec2)。[Pages 构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822777374)通过，211 项测试通过，预编译 39121 个去重公式，构建 1230 个页面，核验 1247 份 HTML 和 230753 个站内链接与资源。
+
+[正式域名浏览器验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822777374/job/156873164530)逐节检查了课程目录、前一节入口、返回链接、公式和插图加载、页内定位与 PDF。Chromium 模拟宽度为 390、820、1440 像素。两篇正文均无整页横向溢出，第二个目录链接均能定位至相应标题。手机和平板未作实机测试。
+
+- [§2.7 存在对应关系的曲线偶](https://zj139.github.io/coffee-and-infinity/notes/db426df9dbf4ec1afeaecc0e/) 可从[课程目录](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-2-7)进入。核对 379 处公式与 MathML、284 个去重公式 SVG、2 幅图、8 道教材题、4 道原创题、9 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-2-7.pdf) 共 13 页，357754 字节，与校审稿的 SHA-256 一致，为 `f334a7aa00c0d8e3603f425f195df500e804ef3a90f253097277315b78203fa1`。
+
+- [§2.8 平面曲线](https://zj139.github.io/coffee-and-infinity/notes/e64d31126eb724b1d722891e/) 可从[课程目录](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-2-8)进入。核对 449 处公式与 MathML、375 个去重公式 SVG、2 幅图、8 道教材题、4 道原创题、9 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-2-8.pdf) 共 14 页，378046 字节，与校审稿的 SHA-256 一致，为 `130d235fef9774242c6c5944bd3257dd036af28f4eaa7864a6a239d54d53622c`。
+
+第二章 8 节全部验收。正文累计 **10/42**，绪论、附录单列。下一批为 **G02，§3.1 正则参数曲面、§3.2 切平面和法线**，从印刷第 60 页（PDF 第 63 页）开始。
