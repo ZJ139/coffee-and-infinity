@@ -74,14 +74,14 @@
           "title": "存在对应关系的曲线偶",
           "page": 49,
           "sourcePath": "notes/differential-geometry/ch02-s7.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "2.8",
           "title": "平面曲线",
           "page": 54,
           "sourcePath": "notes/differential-geometry/ch02-s8.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         }
       ]
     },
