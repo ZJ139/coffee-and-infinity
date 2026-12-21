@@ -1,4 +1,4 @@
-// Check the published course through its canonical Pages paths, including both PDFs.
+// Check the published course through its canonical Pages paths and compare PDFs byte for byte.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile} from 'node:fs/promises';
@@ -12,17 +12,21 @@ const route = path => new URL(path, config.siteUrl).href;
 const directory = route('math/abstract-algebra/');
 const output = 'artifacts/daily-live/abstract-algebra';
 const notes = [
-  {name:'introduction', pdf:'introduction', neighbor:'ch01-s1'},
-  {name:'ch01-s1', pdf:'1-1', neighbor:'introduction'},
-  {name:'review'}
+  {name:'introduction', pdf:'introduction', neighbors:['ch01-s1']},
+  {name:'ch01-s1', pdf:'1-1', neighbors:['introduction','ch01-s2'], exercises:[1,2,3,4,5,6,7]},
+  {name:'ch01-s2', pdf:'1-2', neighbors:['ch01-s1'], exercises:[8,9,10]},
+  {name:'review', neighbors:[]}
 ];
 const source = name => 'notes/abstract-algebra/'+name+'.md';
 const url = name => route('notes/'+sha(source(name)).slice(0,24)+'/');
 const pdfPath = slug => 'notes/abstract-algebra/abstract-algebra-'+slug+'.pdf';
 const widths = [320, 390, 768, 1440];
 const sections = catalog.chapters.flatMap(chapter=>chapter.sections);
-const first = sections.find(s=>s.sourcePath===source('ch01-s1'));
-const shortcuts = [first.exerciseAnchor,first.challengeAnchor];
+const published = sections.filter(s=>s.acceptance!=='unpublished');
+const accepted = published.filter(s=>s.acceptance==='accepted');
+const next = sections.find(s=>s.acceptance==='unpublished');
+const sectionFor = name => published.find(s=>s.sourcePath===source(name));
+const shortcuts = section => [section.exerciseAnchor,section.challengeAnchor];
 await mkdir(output, {recursive:true});
 
 // A new publication can be visible on one CDN route before its linked resources.
@@ -78,17 +82,28 @@ try {
     assert.match(await article.locator('h1').innerText(),/抽象代数/);
     assert.equal(await article.locator('section[id^="chapter-"]').count(),catalog.chapters.length);
     assert.equal(await article.locator('section[id^="section-"]').count(),catalog.total);
-    const entry = article.locator('#section-1-1');
-    assert.match(await entry.innerText(),first.acceptance==='accepted'?/已验收/:/待线上验收/);
-    for (const id of shortcuts) await link(entry,new URL('#'+id,url('ch01-s1')).href);
-    for (const {name,pdf} of notes) {
+    const summary=await article.textContent();
+    assert.ok(summary.includes('正文验收进度 '+accepted.length+' / '+catalog.total+' 节'));
+    assert.ok(summary.includes('已提供 '+published.length+' 节'));
+    if (next) assert.ok(summary.includes('下一节 §'+next.number+' '+next.title));
+    for (const {name,pdf,exercises} of notes) {
       await link(article, url(name));
       if (pdf) await link(article, route('files/'+pdfPath(pdf)));
+      if (exercises) {
+        const section=sectionFor(name);
+        assert.ok(section,'Missing section '+name);
+        const entry=article.locator('#section-'+section.number.replace('.','-'));
+        assert.match(await entry.innerText(),section.acceptance==='accepted'?/网页与 PDF 已验收/:/待线上验收/);
+        assert.ok((await entry.locator('h3').textContent()).includes('§'+section.number+' '+section.title));
+        await link(entry.locator('h3'),url(name));
+        await link(entry,route('files/'+pdfPath(pdf)));
+        for (const id of shortcuts(section)) await link(entry,new URL('#'+id,url(name)).href);
+      }
     }
   });
   await viewports('directory');
 
-  for (const {name,pdf,neighbor} of notes) {
+  for (const {name,pdf,neighbors,exercises} of notes) {
     const md=(await readFile('content/'+source(name),'utf8')).replace(/^---\r?\n[\s\S]*?\n---\r?\n/,'');
     // Each source formula has one matched pair of $ or $$ delimiters.
     const formulas=(md.match(/\$\$?/g) || []).length/2;
@@ -96,9 +111,9 @@ try {
     assert.ok(Number.isInteger(formulas), 'Unpaired math delimiter in '+name);
     const info=await visit(url(name), async()=>{
       await link(article,directory);
-      if (neighbor) {
+      if (pdf) {
         await link(prose,directory);
-        await link(prose,url(neighbor));
+        for (const neighbor of neighbors) await link(prose,url(neighbor));
         assert.equal(await prose.getAttribute('data-math-font'),'cm-ams');
       }
       const stats=await prose.evaluate(async el=>{
@@ -115,8 +130,8 @@ try {
           formulas:svgs.length, mathml:el.querySelectorAll('math').length,
           unpaired:svgs.filter(img=>!img.parentElement.querySelector('math')).length,
           errors:el.querySelectorAll('.katex-error').length,
-          exercises:labels.filter(t=>/^习题\s*\d/.test(t)).length,
-          problems:labels.filter(t=>/^问题\s*[A-D]/.test(t)).length,
+          exercises:labels.map(t=>t.match(/^习题\s*(\d+)/)?.[1]).filter(Boolean).map(Number),
+          problems:labels.map(t=>t.match(/^问题\s*([A-Z])/)?.[1]).filter(Boolean),
           headings:[...el.querySelectorAll('h2')].map(h=>h.id), anchors
         };
       });
@@ -133,10 +148,10 @@ try {
         await link(article.locator('.article-tools'),href);
         assert.equal(await article.locator('a[download]').evaluate(a=>a.href),href);
       }
-      if (name==='ch01-s1') {
-        for (const id of shortcuts) assert.ok(stats.headings.includes(id),'Invalid course shortcut #'+id);
-        assert.equal(stats.exercises,7);
-        assert.equal(stats.problems,4);
+      if (exercises) {
+        for (const id of shortcuts(sectionFor(name))) assert.ok(stats.headings.includes(id),'Invalid course shortcut #'+id);
+        assert.deepEqual(stats.exercises,exercises);
+        assert.deepEqual(stats.problems,['A','B','C','D']);
       }
       return stats;
     });

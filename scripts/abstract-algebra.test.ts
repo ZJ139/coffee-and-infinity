@@ -10,6 +10,8 @@ import {entryUrl} from '../src/model';
 
 const sections=catalog.chapters.map(c=>c.sections).flat();
 const render=(items:PublicEntry[])=>renderToStaticMarkup(createElement(AbstractAlgebraDirectory,{items}));
+let course:Promise<PublicEntry[]>|undefined;
+const loadCourse=()=>course??=loadEntries('content').then(items=>items.filter(e=>e.sourcePath.startsWith('notes/abstract-algebra/')));
 
 test('abstract algebra preserves the six chapters, section order and printed page references',()=>{
   assert.deepEqual(catalog.chapters.map(c=>c.sections.length),[3,5,5,7,5,5]);
@@ -41,12 +43,16 @@ test('course is reachable from both menus and missing lectures never create link
 });
 
 test('course links resolve to published sources, attachments and exercise anchors',async()=>{
-  const items=(await loadEntries('content')).filter(e=>e.sourcePath.startsWith('notes/abstract-algebra/'));
+  const items=await loadCourse();
   const html=render(items);
   const byPath=new Map(items.map(e=>[e.sourcePath,e]));
   const accepted=sections.filter(s=>s.acceptance==='accepted' && byPath.get(s.sourcePath)?.attachmentPath);
   assert.ok(html.includes('正文验收进度 '+accepted.length+' / 30'));
-  for(const path of [catalog.introduction.sourcePath,sections[0].sourcePath,'notes/abstract-algebra/review.md']){
+  const published=sections.filter(s=>byPath.has(s.sourcePath));
+  assert.ok(html.includes('已提供 '+published.length+' 节'));
+  const next=sections.find(s=>!byPath.has(s.sourcePath));
+  if(next)assert.ok(html.includes('下一节 §'+next.number+' '+next.title));
+  for(const path of [catalog.introduction.sourcePath,...published.map(s=>s.sourcePath),'notes/abstract-algebra/review.md']){
     const entry=byPath.get(path);
     assert.ok(entry,path);
     assert.ok(html.includes('href="'+entryUrl(entry)+'/"'));
@@ -59,8 +65,13 @@ test('course links resolve to published sources, attachments and exercise anchor
     const article=renderToStaticMarkup(createElement(Article,{entry:{...entry,body},items}));
     assert.ok(article.includes('href="'+abstractAlgebraUrl+'">抽象代数</a>'));
     assert.ok(article.includes('href="'+abstractAlgebraUrl+'">返回抽象代数目录</a>'));
-    if(path===sections[0].sourcePath){
-      for(const id of ['116-教材习题全解','117-原创进阶问题']){
+    const section=published.find(s=>s.sourcePath===path);
+    if(section){
+      assert.ok('exerciseAnchor' in section && 'challengeAnchor' in section);
+      const ids=[section.exerciseAnchor,section.challengeAnchor];
+      if(section.number==='1.1')assert.deepEqual(ids,['116-教材习题全解','117-原创进阶问题']);
+      for(const id of ids){
+        assert.ok(id);
         assert.ok(html.includes('href="'+entryUrl(entry)+'/#'+id+'"'));
         assert.ok(article.includes('id="'+id+'"'));
       }
@@ -71,4 +82,30 @@ test('course links resolve to published sources, attachments and exercise anchor
     assert.equal(Boolean(note),s.acceptance!=='unpublished',s.sourcePath);
     if(note)assert.ok(note.attachmentPath?.endsWith('.pdf'));
   }
+});
+
+test('§1.2 follows §1.1 in both directions and covers all mapping exercises',async()=>{
+  const items=await loadCourse();
+  const first=items.find(e=>e.sourcePath==='notes/abstract-algebra/ch01-s1.md');
+  const second=items.find(e=>e.sourcePath==='notes/abstract-algebra/ch01-s2.md');
+  assert.ok(first && second);
+  assert.ok(first.body.includes(']('+entryUrl(second)+'/)'));
+  assert.ok(second.body.includes(']('+entryUrl(first)+'/)'));
+  assert.equal(second.attachmentPath,'notes/abstract-algebra/abstract-algebra-1-2.pdf');
+  assert.equal(second.mathFont,'cm-ams');
+  assert.deepEqual([...second.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>m[1]),['8','9','10']);
+  assert.deepEqual([...second.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+
+  // Exercise the pending and accepted displays without depending on future chapters.
+  const pair=render([first,second]);
+  const status=sections[1].acceptance;
+  assert.equal(sections[1].sourcePath,second.sourcePath);
+  assert.ok(['pending','accepted'].includes(status));
+  assert.ok(pair.includes('正文验收进度 '+(status==='accepted'?2:1)+' / 30'));
+  assert.ok(pair.includes('已提供 2 节'));
+  assert.ok(pair.includes('下一节 §1.3 等价关系与集合分类'));
+  const row=pair.split('id="section-1-2"')[1].split('</section>')[0];
+  assert.ok(row.includes('§1.2 映射及其性质'));
+  assert.ok(row.includes('习题一第 8–10 题'));
+  assert.ok(row.includes(status==='accepted'?'网页与 PDF 已验收':'待线上验收'));
 });

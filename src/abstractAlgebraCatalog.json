@@ -29,8 +29,10 @@
           "title": "映射及其性质",
           "page": 4,
           "sourcePath": "notes/abstract-algebra/ch01-s2.md",
-          "acceptance": "unpublished",
-          "exercises": "8–10"
+          "acceptance": "pending",
+          "exercises": "8–10",
+          "exerciseAnchor": "127-教材习题全解",
+          "challengeAnchor": "128-原创进阶问题"
         },
         {
           "number": "1.3",

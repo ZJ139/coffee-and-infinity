@@ -65,6 +65,11 @@ def convert(text):
                         (r'\textbf{证明}　封闭性',10),(r'\subsection{习题 7',10),
                         (r'\subsection{问题 C',17),(r'\section{\S{}1.1.8',23)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep the lead-in to each long aligned display with its equations in §1.2.
+    for text, lines in [('原像则同时保持并与交', 9), ('最后，两个集合的交只有', 5),
+                        (r'\textbf{（2）正向传递}', 7), (r'\textbf{证明}　固定 \(x\in A\)。依次展开', 10),
+                        (r'\subsection{问题 D　只看输出能否算出另一个量}', 14)]:
+        result = result.replace(text, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+text)
     return result
 
 def build(entry):
