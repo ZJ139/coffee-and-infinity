@@ -1,5 +1,4 @@
-// Check the actual course links and the bytes served by Pages on a new publication.
-// Uses the read-only verify-live job's existing Chromium. No login or extra permissions.
+// Recheck the published lecture, navigation and PDF on the production site.
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -8,10 +7,7 @@ import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'}
 import config from '../site.config.json' with {type:'json'};
 
 const item = catalog.chapters.flatMap(c => c.sections).find(s => s.number === '2.4');
-if (item?.acceptance !== 'pending') {
-  console.log('§2.4 has no pending publication.');
-  process.exit(0);
-}
+assert.ok(item?.sourcePath, 'Missing §2.4 in the course catalog');
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const route = path => new URL(path, config.siteUrl).href;
