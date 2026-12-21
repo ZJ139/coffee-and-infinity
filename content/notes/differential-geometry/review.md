@@ -115,7 +115,7 @@ updated_at: "2026-12-22"
 
 ## 发布验收记录
 
-绪论、第一章、第二章和第三章的 §3.1、§3.2 已完成正式网页与 PDF 验收。正文进度为 **12/42**，绪论单独记录。G03（§3.3、§3.4）已完成文稿和校审，待正式网页与 PDF 验收。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论、第一章、第二章和第三章的 §3.1—3.4 已完成正式网页与 PDF 验收。正文进度为 **14/42**，绪论单独记录。下一批为 G04（§3.5、§3.6）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -304,3 +304,15 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 [§3.4 曲面上正交参数曲线网的存在性](/notes/f7cf3a8d4e2b6f418604a581/) 对应印刷第 83—87 页。核对引理、定理 4.1、4.2、式 (4.1)—(4.16)、习题 1—3，以及附录定理 1.2 和第 355 页第 2 题提示。DG-073—076 记录积分因子的正则性、局部存在性和两族轨线。
 
 两节各有四道原创进阶题及两幅矢量图。独立复算 103 项标量恒等式。正则范围、逆函数定理的适用条件、边界和覆盖次数另行核对。
+
+### G03 正式发布与验收
+
+[PR #232](https://github.com/ZJ139/coffee-and-infinity/pull/232) 已合并至 [7dcac08](https://github.com/ZJ139/coffee-and-infinity/commit/7dcac087149ec802b5c0570fe2cf65e457537170)。原排队任务由后续提交 [8aa7557](https://github.com/ZJ139/coffee-and-infinity/commit/8aa75574f16212626ac07614ccd10b839dda5292) 的[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50857375923)接续，两节讲义及验收步骤均保留。214 项测试通过，预编译 41738 个去重公式，生成 1239 个页面，核验 1256 份 HTML 及 239863 个站内链接与资源。
+
+[正式域名逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50857375923/job/156993076240)核对了目录入口、上一节与下一节的链接、回到总目次、公式及辅助 MathML、插图和 PDF。Chromium 在 390、820、1440 像素模拟视口下均能通过目录定位到正文，页面均无整体横向溢出。未作手机和平板实机测试。
+
+- [§3.3 第一基本形式](https://zj139.github.io/coffee-and-infinity/notes/943b4a16d5eac34f282a56ea/) 和[课程目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-3-3)均可访问。核对 444 处公式、365 个去重公式 SVG、2 幅图、8 道教材题、4 道进阶题和 9 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-3-3.pdf) 共 15 页，376555 字节，SHA-256 与逐页检查稿一致，为 `4c6f85536b858a27d449b687b264feb8a56fc56cde6aec337f1ca0e0b01a5e6d`。
+
+- [§3.4 曲面上正交参数曲线网的存在性](https://zj139.github.io/coffee-and-infinity/notes/f7cf3a8d4e2b6f418604a581/) 和[课程目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-3-4)均可访问。核对 361 处公式、256 个去重公式 SVG、2 幅图、3 道教材题、4 道进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-3-4.pdf) 共 11 页，327739 字节，SHA-256 与逐页检查稿一致，为 `35e4bba02285c9ab4a5f639a779e16dd8ab8393bf7136a32d34bb454c32e3fa6`。
+
+正文已验收 **14/42**，绪论、附录单列。下一批为 **G04，§3.5 保长对应和保角对应、§3.6 可展曲面**，从印刷第 87 页（PDF 第 90 页）开始。

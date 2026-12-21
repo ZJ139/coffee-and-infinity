@@ -108,14 +108,14 @@
           "title": "第一基本形式",
           "page": 75,
           "sourcePath": "notes/differential-geometry/ch03-s3.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "3.4",
           "title": "曲面上正交参数曲线网的存在性",
           "page": 83,
           "sourcePath": "notes/differential-geometry/ch03-s4.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "3.5",
