@@ -1,0 +1,29 @@
+name: Check the published differential geometry lecture
+on:
+  push:
+    branches: [geometry/2-4-acceptance]
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the deployed §2.4 webpage and PDF using Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pages-browser" --no-package-lock --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/pages-browser/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/pages-browser/node_modules/playwright/index.mjs" node scripts/verify-differential-geometry-live.mjs
+      - name: Save screenshots at the three reading widths
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-geometry-2-4
+          path: artifacts/daily-live/differential-geometry
+          retention-days: 30
