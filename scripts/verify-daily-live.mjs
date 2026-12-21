@@ -8,6 +8,9 @@ const {chromium} = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).hre
 const {config, pages: expected} = await dailySources(process.env.SOURCE_ROOT || process.cwd());
 const revision = process.env.SOURCE_REVISION;
 assert.match(revision || '', /^[a-f0-9]{40}$/);
+// The separate push-time audit can be running against an older deployment.
+// Check the new typography contract when the styles and tests are from the same revision.
+const sameRevision = !process.env.SOURCE_ROOT || revision === process.env.GITHUB_SHA;
 const base = new URL(config.siteUrl);
 assert.equal(base.protocol, 'https:');
 assert.equal(base.hostname, 'zj139.github.io');
@@ -132,6 +135,24 @@ async function renderedFonts() {
   } finally { await cdp.detach(); }
 }
 
+async function checkTypography(titles, captions) {
+  const styles = await page.evaluate(({titles, captions}) => {
+    const measure = selector => {
+      const el = document.querySelector(selector);
+      if (!el) throw new Error('Missing ' + selector);
+      const css = getComputedStyle(el);
+      return {weight: Number(css.fontWeight), stroke: css.webkitTextStrokeWidth, color: css.color};
+    };
+    return {titles: titles.map(measure), captions: captions.map(measure)};
+  }, {titles, captions});
+  styles.titles.forEach(({weight, stroke}, i) => {
+    assert.ok(weight >= 400 && weight <= 500, titles[i] + ' weight ' + weight);
+    assert.equal(stroke, '0px', titles[i]);
+  });
+  styles.captions.forEach(({color}, i) => assert.equal(color, 'rgb(20, 20, 19)', captions[i]));
+  return styles.titles.map(t => t.weight);
+}
+
 try {
   // Pages can take a short time to expose the new publication at every edge.
   let manifest;
@@ -154,6 +175,11 @@ try {
   for (const route of ['', 'math/', 'english/', 'problems/']) {
     await visit(new URL(route, base).href);
     assert.ok(await page.locator('header.site-header nav a').count() >= 4);
+    if (sameRevision) {
+      await checkTypography(['.brand','main h1','main h2'], route ? ['.footer-meta'] :
+        ['.coffee-note','.recent-list time','.footer-meta']);
+      if (!route) await page.screenshot({path: 'artifacts/daily-live/home-typography.png'});
+    }
     report.navigation.push(page.url());
   }
   const collectionLinks = await page.locator('.problem-collection-grid > a').evaluateAll(
@@ -171,6 +197,11 @@ try {
     assert.equal(new Set(actual).size, actual.length);
     await page.setViewportSize({width: 390, height: 844});
     const mobile = await layout(subject);
+    if (sameRevision) {
+      await checkTypography(['.entry-row h2'], ['.entry-row time','.breadcrumb span']);
+      const hint = await page.locator('#query').evaluate(el => getComputedStyle(el, '::placeholder').color);
+      assert.equal(hint, 'rgb(20, 20, 19)');
+    }
     await page.screenshot({path: `artifacts/daily-live/${subject}-directory.png`, fullPage: true});
     // Exercise the live filter, then restore the complete directory.
     await page.locator('#query').fill('zzzz-no-matching-exercise-987654321');
@@ -261,9 +292,16 @@ try {
   const svgFilter = () => svg.evaluate(el => getComputedStyle(el).filter);
   assert.equal(await textStroke(),'0px');
   assert.equal(await svgFilter(),'none');
+  const readTitles = () => checkTypography(['.article-header h1','.daily-exercise-fold>summary','#reader-title'],
+    ['.article-info summary','.article-info time']);
+  const initialTitles = sameRevision && await readTitles();
   await textWeight.press('End');
   const thickText = await textStroke();
   assert.ok(parseFloat(thickText) > 0);
+  if (sameRevision) {
+    assert.deepEqual(await readTitles(), initialTitles);
+    console.log('Verified screen headings, caption color #141413 and title independence at maximum body weight.');
+  }
   assert.equal(await svgFilter(),'none');
   await mathWeight.press('Home');
   assert.equal(await textStroke(),thickText);

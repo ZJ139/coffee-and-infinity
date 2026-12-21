@@ -56,7 +56,7 @@
 
 .rt-form { margin-top: 1.2em; }
 .rt-form fieldset { margin: 0 0 1em; padding: 0; border: 0; min-inline-size: 0; }
-.rt-form legend { max-width: 100%; font-weight: 700; padding: 0 0 .4em; -webkit-text-stroke: 0; }
+.rt-form legend { max-width: 100%; font-weight: var(--title-weight,700); padding: 0 0 .4em; -webkit-text-stroke: 0; }
 .rt-form strong,.rt-reasons > li > strong { color: var(--s-navy); }
 .rt-option {
   cursor: pointer;
