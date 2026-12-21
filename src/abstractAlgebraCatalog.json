@@ -39,7 +39,7 @@
           "title": "等价关系与集合分类",
           "page": 9,
           "sourcePath": "notes/abstract-algebra/ch01-s3.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "11–14",
           "exerciseAnchor": "136-教材习题全解",
           "challengeAnchor": "137-原创进阶问题"
@@ -57,7 +57,7 @@
           "title": "群的定义与例子",
           "page": 13,
           "sourcePath": "notes/abstract-algebra/ch02-s1.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "1–5、7–14",
           "exerciseAnchor": "217-教材习题全解",
           "challengeAnchor": "218-原创进阶问题"
@@ -67,7 +67,7 @@
           "title": "子群及其判定",
           "page": 18,
           "sourcePath": "notes/abstract-algebra/ch02-s2.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "6、15–24",
           "exerciseAnchor": "226-教材习题全解",
           "challengeAnchor": "227-原创进阶问题"

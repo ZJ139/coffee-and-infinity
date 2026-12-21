@@ -11,11 +11,11 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [绪论与课程知识框架](../../content/notes/abstract-algebra/introduction.md) | 已校审，3 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，单列 |
 | [§1.1 集合及其运算](../../content/notes/abstract-algebra/ch01-s1.md) | 已校审，11 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，正文 1/30 |
 | [§1.2 映射及其性质](../../content/notes/abstract-algebra/ch01-s2.md) | 已校审，12 页 PDF | [PR #216](https://github.com/ZJ139/coffee-and-infinity/pull/216) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50803937623/job/156798739819)通过，正文 2/30 |
-| [§1.3 等价关系与集合分类](../../content/notes/abstract-algebra/ch01-s3.md) | 已校审，9 页 PDF | A01 | 待线上验收 |
-| [§2.1 群的定义与例子](../../content/notes/abstract-algebra/ch02-s1.md) | 已校审，12 页 PDF | A01 | 待线上验收 |
-| [§2.2 子群及其判定](../../content/notes/abstract-algebra/ch02-s2.md) | 已校审，12 页 PDF | A01 | 待线上验收 |
+| [§1.3 等价关系与集合分类](../../content/notes/abstract-algebra/ch01-s3.md) | 已校审，9 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 3/30 |
+| [§2.1 群的定义与例子](../../content/notes/abstract-algebra/ch02-s1.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 4/30 |
+| [§2.2 子群及其判定](../../content/notes/abstract-algebra/ch02-s2.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 5/30 |
 
-**A01 已备稿，待正式验收。** 正文验收进度仍为 2/30。先复核本批三节的正式页面和 PDF，再登记各节结果。
+**下一批 A02 为 §2.3、§2.4。** 从印刷第 22 页的变换群、置换群与同构读到第 28 页起的循环群，核对习题二第 25—35 题、36（1）、37—39 题。第 36（2）题留给 §2.5。保留第一章和本批已验收的 5 节。
 
 ## 逐节维护
 
@@ -63,6 +63,18 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 - §2.1 印刷第 13—17 页，习题二第 1—5、7—14 题。例 2.6 附单侧单位元唯一时的补证。第 17 页补上两素数乘积阶非交换群的存在条件，给出 15 阶反例和不依赖后文的证明。
 - §2.2 印刷第 18 页至第 22 页开头，习题二第 6、15—24 题。例 2.11 补上偶数维条件，定理 2.8 推论 1 用取逆补证。第 16 题分一维与高维，构造倍加矩阵并分解对角部分。第 24 题不用定理 2.8。第 1—24 题无重复、无缺号。
 - 本地定向检查覆盖类型检查、5 项课程测试、公式预编译、课程网页构建、链接与图、PDF 版面和目录。三节依次为 371、650、594 处配对公式，8、9、8 个目录目标，PDF 共 33 页。各节的教材编号、补充来源和校注见[数学校审与勘误](../../content/notes/abstract-algebra/review.md)。
+
+### 2026 年 12 月 21 日　A01 上线验收
+
+[PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 合并至 [373ba14](https://github.com/ZJ139/coffee-and-infinity/commit/373ba14927be3a6685cbbb00d3690891c3f1d6c9)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156848697173)通过 211 项测试、构建与验证。部署后，[正式站点浏览器验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)在 Chromium 的 320、390、768、1440 像素视口核对目录、正文与校审页。检查了节间导航、页内目录、习题与原创题入口、插图解码及公式配对。§1.2 与 §2.2 首次加载各有图片解码失败，自动重试后全部通过。六份正式 PDF 均与仓库文件逐字节一致。未做 iOS Safari 真机测试。
+
+| 讲义 | 公式与 MathML 配对 | 目录目标 | PDF 字节数 | SHA-256 |
+| --- | --- | --- | --- | --- |
+| [§1.3 等价关系与集合分类](https://zj139.github.io/coffee-and-infinity/notes/c2c4e6bb82a5e307116f9b58/) | 371 | 8 | [298570](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-1-3.pdf) | `782ba437485cb41bff27aafb612bb6b175520b6053248559f08837d0fadb7075` |
+| [§2.1 群的定义与例子](https://zj139.github.io/coffee-and-infinity/notes/dffcc473f801471befe6a80e/) | 650 | 9 | [327264](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-2-1.pdf) | `fcbf75ca74df412d188a6e58bf2b7c99bf40c4f9ebac0be1d67ee841aea98d8a` |
+| [§2.2 子群及其判定](https://zj139.github.io/coffee-and-infinity/notes/ad728dfaf62718a8db1531af/) | 594 | 8 | [315055](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-2-2.pdf) | `4d234a1705f6199d5d6e6018590adf72d58f329ac09033b07bef62d29f8f48a5` |
+
+保留逐节复核脚本。撤下本批工作流的临时检查步骤。验收只计课程发布，学习记录单独保留。
 
 ## 生成与检查
 
