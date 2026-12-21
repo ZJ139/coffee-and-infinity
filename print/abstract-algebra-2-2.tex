@@ -1,0 +1,620 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={2.2 子群及其判定},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 2.2 子群及其判定}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 2.2 子群及其判定\par}\end{center}
+按除以 \(10\) 的非负余数给整数分类，\(3\) 和 \(13\) 同类。现在又要求 \(3\) 和 \(17\) 同类，并且把任意两个同类的数同时平移任意整数后，它们仍须同类。这一处改动会牵连多少个原来的类？
+
+\textbf{七分钟独立思考}　从 \(3\) 出发，允许每次走 \(10\) 步或 \(14\) 步，向左向右都可以。能否走到 \(5\)？能否走到 \(4\)？若只作上述要求强迫我们作出的合并，最后还剩几类？把你的走法写成整数等式，读到问题 A 再核对。
+
+\textbf{首读主线}　先看为什么对差封闭就足够，再看从几个允许的差出发怎样找到全部必须允许的差。用图 1、问题 A 和最后的闭卷题把这两件事连起来。
+
+\textbf{深入推导}　非交换群中，两个动作的次序可以改变结果。第 2.2.4、2.2.5 节分别从单个元素和两个子群研究这一点。习题 16 用一次对角变换构造换位子，再回到绪论中的矩阵倍加法。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 18---21 页及第 22 页开头，习题二第 6、15---24 题见第 38---39 页。第 1---5、7---14 题见 §2.1。Yao《抽象代数学》§2.2 的补充在相应位置标出。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}2.2.1 把群运算限制到子集}\label{ux628aux7fa4ux8fd0ux7b97ux9650ux5236ux5230ux5b50ux96c6}
+
+在整数加群中，每两个偶数相加仍是偶数，零是偶数，反向走一个偶数步也仍是偶数步。于是只允许走偶数步时，所有原有的加法、停留、退回操作都能在这个范围内完成。
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.5}　设 \(G\) 是群，\(H\) 是它的非空子集。如果把 \(G\) 的运算限制在 \(H\) 上，\(H\) 也成为群，就称 \(H\) 是 \(G\) 的\textbf{子群}，记作 \(H\leqslant G\)。
+
+\Needspace{4\baselineskip}
+\textbf{例 2.9}　\(G\) 自身当然保留所有群公理。单点集 \(\{e\}\) 中有 \(ee=e\)，且 \(e^{-1}=e\)，也构成群。教材称二者为平凡子群，其余为非平凡子群。若 \(G=\{e\}\)，这两个子群重合。
+
+\Needspace{4\baselineskip}
+\Needspace{8\baselineskip}
+\textbf{例 2.10}　依次考察加法群
+
+\[
+\mathbb Z\leqslant\mathbb Q\leqslant\mathbb R\leqslant\mathbb C.
+\]
+
+每个集合都含 \(0\)，对加法和取负封闭，且所用的加法是后一集合上加法的限制。结合律也随之保留。
+
+\Needspace{8\baselineskip}
+\textbf{补充例 1　运算必须相同}　参照 Yao §2.2 例 4。非零实数在乘法下成群，却不能据此把它当作实数加群的子群。沿用加法时，\(1+(-1)=0\) 已经越出了这个集合。
+
+\Needspace{4\baselineskip}
+\textbf{例 2.11　特殊线性群}　用 \(E\) 表示 \(n\) 阶单位矩阵，\(n\geqslant1\)。在 \(\mathrm{GL}(n,\mathbb R)\) 中取行列式为 \(1\) 的全体矩阵，得到 \(\mathrm{SL}(n,\mathbb R)\)。它含 \(E\)，若 \(\det A=\det B=1\)，则
+
+\[
+\det(AB)=\det A\det B=1,\qquad
+\det(A^{-1})=\frac{1}{\det A}=1.
+\]
+
+结合律由矩阵乘法继承，故它是子群。再看 \(\{E,-E\}\)，因为 \((-E)^2=E\) 且 \(-E\ne E\)，它在一般线性群中总是二阶子群。要把它放入特殊线性群，还须检查
+
+\[
+\det(-E)=(-1)^n.
+\]
+
+\textbf{校注}　教材例 2.11 的后一句须加上 \(n\) 为偶数这个条件。例如 \(n=3\) 时，\(-E\) 的行列式为 \(-1\)。
+
+\Needspace{7\baselineskip}\subsection{定理 2.4　单位元与逆元能否另选}\label{ux5b9aux7406-2.4-ux5355ux4f4dux5143ux4e0eux9006ux5143ux80fdux5426ux53e6ux9009}
+
+若 \(H\leqslant G\)，则两个群的单位元相同。对每个 \(a\in H\)，它在两个群中的逆元也相同。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　暂记两者的单位元为 \(e_H,e_G\)。由于 \(e_H\in G\)，在 \(G\) 内有
+
+\[
+e_H e_G=e_H=e_H e_H.
+\]
+
+左消去 \(e_H\) 得 \(e_G=e_H\)。再记 \(a\) 在 \(H\) 中的逆元为 \(b\)，在 \(G\) 中的逆元为 \(a^{-1}\)。由 \(ab=e_G=aa^{-1}\)，左消去 \(a\) 得 \(b=a^{-1}\)。这两次消去都在已知为群的 \(G\) 中进行。
+
+\Needspace{9\baselineskip}\section{\S{}2.2.2 为什么只需检查一种差}\label{ux4e3aux4ec0ux4e48ux53eaux9700ux68c0ux67e5ux4e00ux79cdux5dee}
+
+\Needspace{7\baselineskip}\subsection{定理 2.5　分别检查乘法和取逆}\label{ux5b9aux7406-2.5-ux5206ux522bux68c0ux67e5ux4e58ux6cd5ux548cux53d6ux9006}
+
+设 \(\varnothing\ne H\subseteq G\)。则 \(H\leqslant G\) 当且仅当对所有 \(a,b\in H\) 都有 \(ab\in H\)，且对每个 \(a\in H\) 都有 \(a^{-1}\in H\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(H\) 是子群，乘法在其中封闭，定理 2.4 又保证 \(G\) 中算出的逆元仍在 \(H\) 中。反过来，乘法封闭使运算可以限制到 \(H\)，结合律随之成立。由非空性取 \(a\in H\)，先取逆再相乘得 \(e=aa^{-1}\in H\)。每个元素的逆也在其中，全部群公理都已满足。
+
+\Needspace{7\baselineskip}\subsection{定理 2.6　一次运算同时找回三种元素}\label{ux5b9aux7406-2.6-ux4e00ux6b21ux8fd0ux7b97ux540cux65f6ux627eux56deux4e09ux79cdux5143ux7d20}
+
+在加法群中，若只准作减法，能不能把加法也做出来？从手头的一个数 \(u\) 得到 \(u-u=0\)，此后能算出 \(0-b=-b\)，进而算出 \(a-(-b)=a+b\)。乘法记号下，这个操作正是 \(ab^{-1}\)。
+
+设 \(\varnothing\ne H\subseteq G\)。教材式（2.4）给出
+
+\[
+H\leqslant G
+\iff
+(\forall a,b\in H)\quad ab^{-1}\in H.
+\]
+
+\Needspace{4\baselineskip}
+\Needspace{10\baselineskip}
+\textbf{证明}　必要性由定理 2.5 得到。反过来，依次把 \((u,u)\)、\((e,b)\)、\((a,b^{-1})\) 代入右端的规则，其中 \(u\) 由非空性选取，\(a,b\) 为 \(H\) 的任意元素。依次得到
+
+\begin{align*}
+uu^{-1}&=e\in H,\\
+eb^{-1}&=b^{-1}\in H,\\
+a(b^{-1})^{-1}&=ab\in H.
+\end{align*}
+
+每次代入所需的两个输入都已属于 \(H\)，故由定理 2.5 得证。若删去非空条件，空集满足全称命题，却没有单位元。
+
+\textbf{补充例 2　从一个等价类读出子群}　设整数上的等价关系在同时平移下保持，记 \(H\) 为 \(0\) 所在的类。已知 \(a,b\in H\)，由 \(a\sim0\) 和 \(0\sim b\) 先得到 \(a\sim b\)，再同时平移 \(-b\) 得到 \(a-b\sim0\)。这就解释了为什么分类问题自然引出对差封闭。把两端同时平移 \(-b\)，再用反向平移 \(b\) 验证逆命题，就有
+
+\[
+a\sim b\iff a-b\sim0\iff a-b\in H.
+\]
+
+所以只要知道零所在的类，就能恢复整个分类。末尾的闭卷题将从任意集合 \(H\) 出发，检验它能否充当这样的零类。
+
+\Needspace{7\baselineskip}\subsection{例 2.12　交集与并集的区别}\label{ux4f8b-2.12-ux4ea4ux96c6ux4e0eux5e76ux96c6ux7684ux533aux522b}
+
+任意一族子群 \(H_\alpha\leqslant G\) 的交 \(H\) 都是子群。因为 \(e\) 属于每一个 \(H_\alpha\)，所以 \(H\) 非空。若 \(a,b\in H\)，则每个 \(H_\alpha\) 都含有这两个元素，从而都含 \(ab^{-1}\)。用定理 2.6 即得结论。若在全集 \(G\) 中取空族的交，结果为 \(G\)，结论仍成立。
+
+对于并集，\(a,b\) 可能来自不同的子群。照教材取 \(G_1=\mathrm{SL}(2,\mathbb R)\)，\(G_2\) 为所有可逆实上三角二阶矩阵。\(G_2\) 含 \(E\)，上三角矩阵相乘仍为上三角，且 \(ac\ne0\) 时
+
+\[
+\begin{pmatrix}a&b\\0&c\end{pmatrix}^{-1}
+=\frac{1}{ac}\begin{pmatrix}c&-b\\0&a\end{pmatrix},
+\]
+
+故 \(G_2\) 是子群。取
+
+\[
+g_1=\begin{pmatrix}1&1\\1&2\end{pmatrix}\in G_1,\qquad
+g_2=\begin{pmatrix}1&2\\0&-1\end{pmatrix}\in G_2.
+\]
+
+积 \(g_1g_2=\begin{pmatrix}1&1\\1&0\end{pmatrix}\) 的行列式是 \(-1\)，左下角又非零，所以它不在并集中。
+
+\Needspace{7\baselineskip}\subsection{例 2.13　升链的并}\label{ux4f8b-2.13-ux5347ux94feux7684ux5e76}
+
+若 \(H_1\subseteq H_2\subseteq\cdots\) 是子群升链，则 \(U=\bigcup_{i\geqslant1}H_i\) 是子群。它包含 \(e\)。给定 \(a\in H_i\) 和 \(b\in H_j\)，取 \(m=\max\{i,j\}\)，就把这两个元素放进了同一个 \(H_m\)。因此 \(ab^{-1}\in H_m\subseteq U\)。这里无需整条链存在最大的子群，只要能同时容纳这两个元素就够了。
+
+\Needspace{9\baselineskip}\section{\S{}2.2.3 从给定元素生成子群}\label{ux4eceux7ed9ux5b9aux5143ux7d20ux751fux6210ux5b50ux7fa4}
+
+若指定一批元素 \(S\) 必须属于某个子群，哪些元素也就非收进来不可？一个元素只要能被某个合格子群排除，它就还不是必需的。因此要取所有合格子群的交。
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.6}　对非空子集 \(S\subseteq G\)，教材式（2.5）把由 \(S\) \textbf{生成的子群}定义为
+
+\[
+(S)=\bigcap_{\substack{H\leqslant G\\S\subseteq H}} H.
+\]
+
+\(G\) 自身符合条件，故有集合可交。例 2.12 保证交集为子群。若 \(S=\{a_1,\ldots,a_m\}\)，也记作 \((a_1,\ldots,a_m)\)。Yao §2.2 定义 2-3 使用 \(\langle S\rangle\)，下文在容易与有序对混淆时也用尖括号。
+
+\Needspace{4\baselineskip}
+\textbf{例 2.14}　给定 \(a\in G\)，有 \((a)=\{a^i\mid i\in\mathbb Z\}\)。右边含 \(a\)，又因 \(a^i(a^j)^{-1}=a^{i-j}\) 而成为子群，所以它包含交集 \((a)\)。反过来，任何含 \(a\) 的子群都含单位元、\(a\) 的逆以及它们的有限乘积，故含全部整数次幂。两边相等。在整数加群中，这给出 \((n)=n\mathbb Z\)，即 \(n\) 的全体整数倍。
+
+\Needspace{7\baselineskip}\subsection{定理 2.7　交集怎样变成可以写出的式子}\label{ux5b9aux7406-2.7-ux4ea4ux96c6ux600eux6837ux53d8ux6210ux53efux4ee5ux5199ux51faux7684ux5f0fux5b50}
+
+对非空的 \(S\)，有两个等价的描述。
+
+\Needspace{4\baselineskip}
+\textbf{（1）最小性}　\((S)\) 包含 \(S\)，且包含于每个含 \(S\) 的子群。
+
+\Needspace{4\baselineskip}
+\textbf{（2）有限乘积}　\((S)\) 恰由下式中所有可能的乘积组成，其中因子可以重复，次序必须保留，
+
+\[
+s_1^{\varepsilon_1}\cdots s_m^{\varepsilon_m},
+\qquad m\geqslant1,\quad s_i\in S,\quad\varepsilon_i\in\{1,-1\}.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　每个参与求交的子群都含 \(S\)，交集仍含 \(S\)，而交集又包含于每个参与者，得到（1）。设所有上述乘积组成 \(W\)。取一个正一次幂即知 \(S\subseteq W\)。若 \(u,v\in W\)，把 \(v\) 的因子倒序并把每个指数变号，得到 \(v^{-1}\) 的表达式。把它接在 \(u\) 后面，便有 \(uv^{-1}\in W\)。所以 \(W\) 是含 \(S\) 的子群，\((S)\subseteq W\)。另一方面，\((S)\) 对取逆与相乘封闭，故 \(W\subseteq(S)\)。这也补齐了教材留证的（2）。
+
+若把定义推广到 \(S=\varnothing\)，一切子群的交是 \(\{e\}\)。此时要允许长度为零的空积，才能保留第二种描述。
+
+\Needspace{7\baselineskip}\subsection{补充例 3　包含十的倍数的子群}\label{ux8865ux5145ux4f8b-3-ux5305ux542bux5341ux7684ux500dux6570ux7684ux5b50ux7fa4}
+
+设 \(H\leqslant\mathbb Z\) 且 \(10\mathbb Z\subseteq H\)。因为 \(10\in H\)，可在 \(H\) 中取最小正整数 \(d\)。对于任意 \(a\in H\)，带余除法给出
+
+\[
+a=qd+r,\qquad q\in\mathbb Z,\qquad 0\leqslant r<d.
+\]
+
+由 \(qd\in H\) 得 \(r=a-qd\in H\)，最小性迫使 \(r=0\)。于是 \(H\subseteq d\mathbb Z\)。又因 \(d\in H\)，有 \(d\mathbb Z\subseteq H\)，所以 \(H=d\mathbb Z\)。代入 \(a=10\) 知 \(d\mid10\)。反过来，每个正因子 \(d\) 都给出一个符合条件的子群。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/subgroup-lattice.pdf}\end{center}
+\textbf{图 1}　沿连线向上读，下面的子群包含于上面的子群。中间两个子群互不包含，它们的交是 \(10\mathbb Z\)，而一起生成的子群含有 \(5-2\cdot2=1\)，因而是 \(\mathbb Z\)。
+\end{minipage}\par
+
+从下向上走，允许的差变多，分类就变粗。例如把 \(10\mathbb Z\) 扩大成 \(2\mathbb Z\)，原来的十类就合并成奇数和偶数两类。
+
+\Needspace{9\baselineskip}\section{\S{}2.2.4 中心化子与换位子}\label{ux4e2dux5fc3ux5316ux5b50ux4e0eux6362ux4f4dux5b50}
+
+\Needspace{7\baselineskip}\subsection{例 2.15　哪些元素能与指定元素交换}\label{ux4f8b-2.15-ux54eaux4e9bux5143ux7d20ux80fdux4e0eux6307ux5b9aux5143ux7d20ux4ea4ux6362}
+
+固定非空子集 \(S\subseteq G\)，令
+
+\[
+C(S)=\{a\in G\mid \forall s\in S,\ as=sa\}.
+\]
+
+它称为 \(S\) 在 \(G\) 中的\textbf{中心化子}。先有 \(e\in C(S)\)。若 \(a,b\in C(S)\)，对任意 \(s\in S\)，由 \(bs=sb\) 两侧分别左乘和右乘 \(b^{-1}\) 得 \(sb^{-1}=b^{-1}s\)。于是
+
+\[
+(ab^{-1})s=a(sb^{-1})=(sa)b^{-1}=s(ab^{-1}).
+\]
+
+由定理 2.6 得 \(C(S)\leqslant G\)。当 \(S=G\) 时，所得子群 \(C(G)\) 称为群的\textbf{中心}，也常记作 \(Z(G)\)。这也证明了 Yao §2.2 命题 2-2。
+
+\Needspace{7\baselineskip}\subsection{例 2.16　交换次序要补上什么因子}\label{ux4f8b-2.16-ux4ea4ux6362ux6b21ux5e8fux8981ux8865ux4e0aux4ec0ux4e48ux56e0ux5b50}
+
+想把 \(ab\) 写成 \(ba\) 乘以一个修正因子 \(x\)。解方程 \((ba)x=ab\) 得
+
+\[
+x=(ba)^{-1}ab=a^{-1}b^{-1}ab.
+\]
+
+沿用教材的约定，记这个\textbf{换位子}为 \([a,b]\)。于是 \(ab=ba[a,b]\)，且 \([a,b]=e\) 当且仅当 \(ab=ba\)。全体换位子生成的子群为\textbf{换位子群}
+
+\[
+G'=\langle [a,b]\mid a,b\in G\rangle.
+\]
+
+这里要保留``生成''二字。定义允许把若干个换位子相乘，并未要求每个这样的乘积都能写成一个换位子。
+
+\textbf{式（2.6）}　对四个因子倒序取逆，得到 \([a,b]^{-1}=b^{-1}a^{-1}ba=[b,a]\)。
+
+\Needspace{9\baselineskip}
+\textbf{式（2.7）}　计算 \([ab,c]\) 时，先把 \(a^{-1}c^{-1}a\) 补成 \([a,c]\)。在 \(a\) 后插入 \(cc^{-1}\)，再插入 \(bb^{-1}\)，得到
+
+\begin{align*}
+[ab,c]&=b^{-1}a^{-1}c^{-1}abc\\
+&=b^{-1}[a,c]c^{-1}bc\\
+&=b^{-1}[a,c]b[b,c]\\
+&=[a,c][[a,c],b][b,c].
+\end{align*}
+
+末行用到 \(y^{-1}xy=x[x,y]\)，把右端展开即可核对。
+
+\textbf{式（2.8）}　这次先凑出 \([a,c]\)，第二个换位子需要由 \(c\) 作共轭。展开再消去相邻的逆元，有
+
+\begin{align*}
+[a,bc]&=a^{-1}c^{-1}b^{-1}abc\\
+&=(a^{-1}c^{-1}ac)c^{-1}(a^{-1}b^{-1}ab)c\\
+&=[a,c]c^{-1}[a,b]c\\
+&=[a,c][a,b][[a,b],c].
+\end{align*}
+
+\textbf{式（2.9）}　同时把两个输入取逆会得到 \(aba^{-1}b^{-1}\)。由 \([a,b]=(ba)^{-1}ab\)，在左边乘 \(ab\)、右边乘 \((ab)^{-1}\)，正好留下 \(ab(ba)^{-1}\)，即
+
+\[
+[a^{-1},b^{-1}]=(ab)[a,b](ab)^{-1}.
+\]
+
+\Needspace{9\baselineskip}\section{\S{}2.2.5 两个子群的积}\label{ux4e24ux4e2aux5b50ux7fa4ux7684ux79ef}
+
+对非空子集 \(A,B\subseteq G\)，定义 \(AB=\{ab\mid a\in A,\ b\in B\}\)。若再取非空子集 \(C\)，则 \((AB)C\) 中的元素恰为 \((ab)c\)，\(A(BC)\) 中的元素恰为 \(a(bc)\)，两边的三个变量取值范围相同。由结合律，两集合相等。
+
+给定子群 \(H,K\)，\(HK\) 只允许先写一个 \(H\) 的因子，再写一个 \(K\) 的因子。\(\langle H\cup K\rangle\) 却允许任意多次交替。两者何时相等？
+
+\Needspace{4\baselineskip}
+\textbf{定理 2.8}　记 \((H,K)=\langle H\cup K\rangle\)，则
+
+\[
+HK\leqslant G\iff HK=(H,K).
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\((H,K)\) 包含两个子群，对乘法封闭，故总有 \(HK\subseteq(H,K)\)。若 \(HK\) 也是子群，由 \(h=he\) 和 \(k=ek\) 可知它含 \(H\cup K\)。最小性给出反向包含。反过来，若两者相等，右边本身是子群，结论成立。
+
+\Needspace{4\baselineskip}
+\textbf{推论 1}　\(HK\leqslant G\) 的充要条件是 \(HK=KH\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(HK\) 是子群，它对取逆封闭，且每个元素也都是其逆元的逆元。所以
+
+\[
+HK=(HK)^{-1}=K^{-1}H^{-1}=KH.
+\]
+
+\Needspace{9\baselineskip}
+反过来，若 \(KH=HK\)，则 \(e\in HK\)，又有
+
+\begin{align*}
+(HK)(HK)&=H(KH)K=H(HK)K\\
+&=(HH)(KK)=HK,\\
+(HK)^{-1}&=KH=HK.
+\end{align*}
+
+这里 \(HH=H\) 用了乘法封闭和 \(h=he\)，\(KK=K\) 同理。由定理 2.5 得证。
+
+\textbf{校注}　必要性中，单凭 \(HK\) 是子群，还不能直接对 \(KH\) 套用定理 2.8 得 \(KH=(K,H)\)。取逆把 \(HK\) 恰好送到 \(KH\)，补上了这一环。
+
+\Needspace{4\baselineskip}
+\textbf{推论 2}　交换群中任意两个子群的积都是子群。此时每个 \(hk\) 都等于 \(kh\)，故推论 1 的条件满足。一般情形的集合等式只保证可以改写为 \(k'h'\)，允许更换两个因子。
+
+\textbf{反例}　在习题二第 4 题的实直线仿射变换群中取两个反射 \(p(x)=-x\) 和 \(q(x)=1-x\)，运算为复合，先做右边的变换。因 \(p^2=q^2=e\)，有子群 \(H=\{e,p\}\) 和 \(K=\{e,q\}\)。\(HK\) 中除 \(e,p,q\) 外只有 \(pq\)，它把 \(x\) 送到 \(x-1\)。而 \(qp\) 把 \(x\) 送到 \(x+1\)，不在 \(HK\) 中。于是 \(HK\) 不成子群。
+
+\Needspace{9\baselineskip}\section{\S{}2.2.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 6　保持交替型的矩阵}\label{ux4e60ux9898-6-ux4fddux6301ux4ea4ux66ffux578bux7684ux77e9ux9635}
+
+设 \(E_n\) 为 \(n\) 阶单位矩阵，令
+
+\[
+J=\begin{pmatrix}0&E_n\\-E_n&0\end{pmatrix},\qquad
+\mathrm{Sp}(2n,\mathbb R)=
+\{A\in\mathrm{GL}(2n,\mathbb R)\mid A^{\mathsf T}JA=J\}.
+\]
+
+证明这个集合是一般线性群的子群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　单位矩阵满足条件。若 \(A,B\) 满足条件，先在 \(B^{\mathsf T}JB=J\) 的两侧分别左乘 \((B^{-1})^{\mathsf T}\)，右乘 \(B^{-1}\)，得到 \((B^{-1})^{\mathsf T}JB^{-1}=J\)。再把 \(A^{\mathsf T}JA\) 看成整体，
+
+\begin{align*}
+(AB^{-1})^{\mathsf T}J(AB^{-1})
+&=(B^{-1})^{\mathsf T}(A^{\mathsf T}JA)B^{-1}\\
+&=(B^{-1})^{\mathsf T}JB^{-1}=J.
+\end{align*}
+
+由定理 2.6 得证。这就是辛群。运算中真正用到的是每个矩阵都保持同一个双线性型。
+
+\Needspace{7\baselineskip}\subsection{习题 15　同时把换位子的两个输入取逆}\label{ux4e60ux9898-15-ux540cux65f6ux628aux6362ux4f4dux5b50ux7684ux4e24ux4e2aux8f93ux5165ux53d6ux9006}
+
+验证 \([a^{-1},b^{-1}]=(ab)[a,b](ab)^{-1}\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　按例 2.16 的约定展开右端，保留原有因子的次序，
+
+\begin{align*}
+(ab)[a,b](ab)^{-1}
+&=(ab)(a^{-1}b^{-1})(ab)(ab)^{-1}\\
+&=aba^{-1}b^{-1}=[a^{-1},b^{-1}].
+\end{align*}
+
+最后消去的是紧挨着的 \((ab)(ab)^{-1}\)。
+
+\Needspace{7\baselineskip}\subsection{习题 16　一般线性群的换位子群}\label{ux4e60ux9898-16-ux4e00ux822cux7ebfux6027ux7fa4ux7684ux6362ux4f4dux5b50ux7fa4}
+
+证明 \(\mathrm{GL}(n,\mathbb R)'=\mathrm{SL}(n,\mathbb R)\)，其中 \(n\geqslant1\)。
+
+\textbf{思路}　每个换位子都有行列式 \(1\)。逆向的困难是构造。回想绪论中给一行加上另一行的倍数，这类操作保持行列式，而且同一位置的两次倍加可以把系数相加。若能用共轭把系数缩小一半，作差后便能留下指定的系数。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　记 \(G=\mathrm{GL}(n,\mathbb R)\)。行列式的乘法性给出
+
+\[
+\det[A,B]=(\det A)^{-1}(\det B)^{-1}\det A\det B=1.
+\]
+
+例 2.11 已证特殊线性群是子群，故它包含由全部换位子生成的 \(G'\)。若 \(n=1\)，\(G\) 交换，\(G'\) 与特殊线性群都只有单位元，以下设 \(n\geqslant2\)。
+
+\textbf{构造倍加矩阵}　对 \(i\ne j\)，记 \(E_{ij}\) 为仅在第 \(i\) 行第 \(j\) 列有一个 \(1\)、其余全为零的矩阵，令 \(T_{ij}(t)=E+tE_{ij}\)。因 \(E_{ij}^2=0\)，有
+
+\[
+T_{ij}(s)T_{ij}(t)=T_{ij}(s+t),\qquad
+T_{ij}(t)^{-1}=T_{ij}(-t).
+\]
+
+取对角矩阵 \(D\)，第 \(i\) 个对角元为 \(2\)，其余全为 \(1\)。左乘 \(D^{-1}\) 把第 \(i\) 行除以 \(2\)，右乘 \(D\) 不改变第 \(j\) 列，所以 \(D^{-1}E_{ij}D=\frac12 E_{ij}\)。于是
+
+\begin{align*}
+[D,T_{ij}(2t)]&=D^{-1}T_{ij}(-2t)D\,T_{ij}(2t)\\
+&=T_{ij}(-t)T_{ij}(2t)=T_{ij}(t).
+\end{align*}
+
+这就把每个倍加矩阵都写成了一个换位子。这里只要求 \(D\in G\)，实数域中 \(2\) 可逆。
+
+\textbf{只用倍加消去非对角元}　任取 \(A\in\mathrm{SL}(n,\mathbb R)\)。左乘 \(T_{ij}(t)\) 表示把第 \(j\) 行的 \(t\) 倍加到第 \(i\) 行。依次处理各列。若第 \(k\) 个主元为零，前 \(k-1\) 列下方已经消成零，右下角剩余方块必可逆，否则整矩阵行列式为零。因此第 \(k\) 列下方必有非零元，把相应行加到第 \(k\) 行便得到非零主元，且不破坏先前的零。
+
+用主元行的适当倍数把该列下方消成零，依次得到上三角矩阵。再从最后一列向前消去各主元上方的元素。每次使用的主元行此时只有主元非零，故不会破坏已经完成的列。于是得到
+
+\[
+PA=\operatorname{diag}(d_1,\ldots,d_n),\qquad
+d_1\cdots d_n=1,
+\]
+
+其中 \(P\) 是倍加矩阵的乘积，行列式为 \(1\)。
+
+\textbf{把对角部分也写成倍加的乘积}　倍加不改变行列式，单独缩放一行通常做不到。让两行分别缩放 \(u\) 和 \(u^{-1}\)，就消除了这个障碍。在第 \(i,n\) 两个坐标上，直接相乘得到
+
+\begin{align*}
+W(u)&=\begin{pmatrix}1&u\\0&1\end{pmatrix}
+\begin{pmatrix}1&0\\-u^{-1}&1\end{pmatrix}
+\begin{pmatrix}1&u\\0&1\end{pmatrix}\\
+&=\begin{pmatrix}0&u\\-u^{-1}&0\end{pmatrix},\\
+W(u)W(-1)&=\begin{pmatrix}u&0\\0&u^{-1}\end{pmatrix}.
+\end{align*}
+
+其余坐标上保持恒等。对每个 \(i=1,\ldots,n-1\) 在坐标 \(i,n\) 上取 \(u=d_i\)，将所得对角矩阵相乘。前 \(n-1\) 项各得 \(d_i\)，末项是 \((d_1\cdots d_{n-1})^{-1}=d_n\)。故 \(PA\in G'\)。又 \(P\in G'\)，所以 \(A=P^{-1}(PA)\in G'\)，反向包含成立。
+
+\Needspace{7\baselineskip}\subsection{习题 17　证明定理 2.7 的两项结论}\label{ux4e60ux9898-17-ux8bc1ux660eux5b9aux7406-2.7-ux7684ux4e24ux9879ux7ed3ux8bba}
+
+证明 \((S)\) 是含非空集合 \(S\) 的最小子群，并证明它的有限乘积表示。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　记 \(K\) 为含 \(S\) 的子群之交。任取这族中的 \(H\)，有 \(S\subseteq K\subseteq H\)，而例 2.12 保证 \(K\) 为子群，这就证明了最小性。再取
+
+\[
+u=s_1^{a_1}\cdots s_r^{a_r},\qquad
+v=t_1^{b_1}\cdots t_m^{b_m},
+\]
+
+各底数属于 \(S\)，各指数等于 \(1\) 或 \(-1\)。那么
+
+\[
+uv^{-1}=s_1^{a_1}\cdots s_r^{a_r}t_m^{-b_m}\cdots t_1^{-b_1}
+\]
+
+仍有同样形式。全部这样的有限乘积构成含 \(S\) 的子群，所以包含 \(K\)。又每个因子都在 \(K\) 中，故每个乘积都在 \(K\) 中。两者相等。这个倒序取逆的写法可对照 Yao §2.2 命题 2-3。
+
+\Needspace{7\baselineskip}\subsection{习题 18　有限性何时可以代替取逆}\label{ux4e60ux9898-18-ux6709ux9650ux6027ux4f55ux65f6ux53efux4ee5ux4ee3ux66ffux53d6ux9006}
+
+设 \(H\) 为群 \(G\) 的非空有限子集。证明 \(H\leqslant G\) 当且仅当 \(H\) 对乘法封闭。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　必要性是子群的定义。反过来，设乘法封闭。固定 \(a\in H\)，左乘 \(a\) 给出映射 \(L_a\colon H\to H\)。由 \(G\) 的消去律它是单射，由有限性又是满射。于是存在 \(x\in H\) 使 \(ax=a\)，在 \(G\) 中消去得 \(x=e\)，所以 \(e\in H\)。再找 \(y\in H\) 使 \(ay=e\)，便得 \(a^{-1}=y\in H\)。应用定理 2.5 即可。
+
+\textbf{另一证法}　参照 Yao §2.2 推论 2-1。保留题设非空条件。正次幂全在 \(H\) 内，故有 \(r>s\geqslant1\) 使 \(a^r=a^s\)。令 \(d=r-s\)，消去得 \(a^d=e\)。于是 \(a^{2d-1}=a^{-1}\)，取这个正指数还照顾到了 \(d=1\)。若去掉有限性，整数加群的非负整数子集对加法封闭，却不含 \(1\) 的相反数。
+
+\Needspace{7\baselineskip}\subsection{习题 19　元素的阶与所生成子群的阶}\label{ux4e60ux9898-19-ux5143ux7d20ux7684ux9636ux4e0eux6240ux751fux6210ux5b50ux7fa4ux7684ux9636}
+
+证明（1）\((a)\) 为无限阶循环群当且仅当 \(a\) 为无限阶元。（2）\((a)\) 有限当且仅当 \(o(a)\) 有限，此时 \(|(a)|=o(a)\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　例 2.14 已给出 \((a)\) 的全部元素。若存在两个不同的整数 \(i>j\) 使 \(a^i=a^j\)，则 \(a^{i-j}=e\)。所以当 \(a\) 为无限阶元时，所有整数次幂两两不同，\((a)\) 无限。
+
+若 \(o(a)=m<\infty\)，把任意整数写成 \(i=qm+r\)，\(0\leqslant r<m\)，就有 \(a^i=a^r\)。在 \(e,a,\ldots,a^{m-1}\) 中若有重复，会得到小于 \(m\) 的正指数使幂为 \(e\)，与阶的最小性矛盾。因此恰有 \(m\) 个元素，\(m=1\) 时只有 \(e\)。有限阶与无限阶两种情形穷尽所有可能，两问的反向结论也随之成立。
+
+\Needspace{7\baselineskip}\subsection{习题 20　子集乘法的结合律}\label{ux4e60ux9898-20-ux5b50ux96c6ux4e58ux6cd5ux7684ux7ed3ux5408ux5f8b}
+
+设 \(A,B,C\) 为群的非空子集，证明 \(A(BC)=(AB)C\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　对任意 \(x\in G\)，
+
+\begin{align*}
+x\in A(BC)
+&\iff \exists\,a\in A,\ b\in B,\ c\in C,\quad x=a(bc)\\
+&\iff \exists\,a\in A,\ b\in B,\ c\in C,\quad x=(ab)c\\
+&\iff x\in(AB)C.
+\end{align*}
+
+从一种括号改到另一种时沿用同一组三个因子，完全不需要分解唯一。
+
+\Needspace{7\baselineskip}\subsection{习题 21　两个子群的并}\label{ux4e60ux9898-21-ux4e24ux4e2aux5b50ux7fa4ux7684ux5e76}
+
+证明 \(H\cup K\) 为子群当且仅当 \(H\subseteq K\) 或 \(K\subseteq H\)，其中 \(H,K\leqslant G\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　有包含关系时，并集就是较大的子群。若互不包含，可选 \(h\in H\setminus K\) 与 \(k\in K\setminus H\)。若 \(hk\in H\)，则 \(k=h^{-1}(hk)\in H\)，矛盾。若 \(hk\in K\)，则 \(h=(hk)k^{-1}\in K\)，也矛盾。所以 \(hk\) 不属于并集，乘法不封闭。
+
+\Needspace{7\baselineskip}\Needspace{10\baselineskip}
+\subsection{习题 22　与一个元素可交换的全体元素}\label{ux4e60ux9898-22-ux4e0eux4e00ux4e2aux5143ux7d20ux53efux4ea4ux6362ux7684ux5168ux4f53ux5143ux7d20}
+
+固定 \(a\in G\)，证明 \(H=\{g\in G\mid ga=ag\}\) 为子群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(ea=ae\)，故 \(e\in H\)。对 \(x,y\in H\)，由 \(ya=ay\) 得 \(y^{-1}a=ay^{-1}\)。于是
+
+\[
+xy^{-1}a=xay^{-1}=axy^{-1}.
+\]
+
+所以 \(xy^{-1}\in H\)。这是例 2.15 中取 \(S=\{a\}\) 的情形。
+
+\Needspace{7\baselineskip}\subsection{习题 23　幂方程的解集}\label{ux4e60ux9898-23-ux5e42ux65b9ux7a0bux7684ux89e3ux96c6}
+
+设 \(G\) 交换，\(m\) 为正整数。证明 \(H=\{g\in G\mid g^m=e\}\) 为子群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(e^m=e\)。对 \(x,y\in H\)，利用交换律把各个 \(x\) 移到左边，得
+
+\[
+(xy^{-1})^m=x^m(y^m)^{-1}=e.
+\]
+
+由定理 2.6 得证。若不要求交换，取第 2.2.5 节的两个反射和 \(m=2\)。它们各自平方为恒等变换，乘积的平方却把 \(x\) 送到 \(x-2\)，解集对乘法不封闭。
+
+\Needspace{7\baselineskip}\subsection{习题 24　直接判断两个子群的积}\label{ux4e60ux9898-24-ux76f4ux63a5ux5224ux65adux4e24ux4e2aux5b50ux7fa4ux7684ux79ef}
+
+不使用定理 2.8，证明 \(H_1H_2\leqslant G\) 当且仅当 \(H_1H_2=H_2H_1\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(H_1H_2\) 为子群，随每个元素也含它的逆，故 \(H_1H_2=(H_1H_2)^{-1}=H_2H_1\)。反之设两积相等。积中含 \(e\)。取 \(a=h_1h_2\)，\(b=k_1k_2\)，其中 \(h_i,k_i\in H_i\)。要证
+
+\[
+ab^{-1}=h_1(h_2k_2^{-1})k_1^{-1}\in H_1H_2.
+\]
+
+中间的 \(h_2k_2^{-1}\) 属于 \(H_2\)，它与最后一个因子的积落在 \(H_2H_1\)。由题设可把这段改写成 \(u_1u_2\)，其中 \(u_i\in H_i\)。于是 \(ab^{-1}=(h_1u_1)u_2\in H_1H_2\)，用定理 2.6 即得。
+
+\Needspace{9\baselineskip}\section{\S{}2.2.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　只指定一次合并}\label{ux95eeux9898-a-ux53eaux6307ux5b9aux4e00ux6b21ux5408ux5e76}
+
+按模 \(10\) 分类，再要求 \(3\sim17\)，且同类关系在同时平移下保持。求满足条件的最细分类。若还要求 \(3\sim18\)，会怎样？
+
+\Needspace{4\baselineskip}
+\textbf{解}　\(0\) 所在的类 \(H\) 是加法子群。原有分类迫使 \(10\in H\)，新要求迫使 \(14\in H\)。反复作差，
+
+\[
+14-10=4,\qquad 10-2\cdot4=2.
+\]
+
+因此 \(H\) 至少含 \(2\mathbb Z\)。对应的走法是从 \(3\) 向右走三次 \(10\) 步，再向左走两次 \(14\) 步，到达 \(5\)。任意走法的净位移都是偶数，故到不了 \(4\)。按奇偶分类本身满足全部要求，而任何合格分类都把差为偶数的整数归在一起，所以这就是最细分类。
+
+若再要求 \(3\sim18\)，则 \(15\in H\)。由 \(15-7\cdot2=1\) 得 \(H=\mathbb Z\)，只能剩下一类。
+
+\Needspace{7\baselineskip}\Needspace{10\baselineskip}
+\subsection{问题 B　检查交换性需要试遍所有元素吗}\label{ux95eeux9898-b-ux68c0ux67e5ux4ea4ux6362ux6027ux9700ux8981ux8bd5ux904dux6240ux6709ux5143ux7d20ux5417}
+
+设非空集合 \(S\) 生成 \(G\)。证明 \(C(S)=Z(G)\)。再设 \(S\) 中任意两个元素都交换，判断 \(G\) 是否交换。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　中心的元素与 \(S\) 的元素交换。反过来，若 \(x\in C(S)\)，则 \(S\subseteq C(\{x\})\)。习题 22 保证后者是子群，故它含有 \(\langle S\rangle=G\)。所以 \(x\in Z(G)\)。
+
+若 \(S\) 中元素两两交换，则 \(S\subseteq C(S)=Z(G)\)。中心也是子群，再用一次最小性，得到 \(Z(G)=G\)，所以 \(G\) 交换。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　一个积有多少种分解}\label{ux95eeux9898-c-ux4e00ux4e2aux79efux6709ux591aux5c11ux79cdux5206ux89e3}
+
+设 \(H,K\) 为有限子群。固定 \(x\in HK\)，证明 \(x=hk\) 的表示恰有 \(|H\cap K|\) 种，并求 \(|HK|\)。这里 \(h\in H\)，\(k\in K\)，不要求 \(HK\) 为子群。
+
+\Needspace{4\baselineskip}
+\textbf{解}　先固定一种表示 \(x=h_0k_0\)。若 \(hk=h_0k_0\)，把属于 \(H\) 的两个因子移到同一边，得到
+
+\[
+h_0^{-1}h=k_0k^{-1}=t\in H\cap K.
+\]
+
+于是 \(h=h_0t\)，\(k=t^{-1}k_0\)。反过来，每个这样的 \(t\) 都给出一种表示，且第一因子便能恢复 \(t\)。所以乘法映射 \(H\times K\to HK\) 的每条纤维都有 \(|H\cap K|\) 个元素。按纤维计数得
+
+\[
+|HK|=\frac{|H|\,|K|}{|H\cap K|}.
+\]
+
+这正是 §1.2 的计数方法。求的是一个集合的大小，无须先知道它对什么运算封闭。
+
+\Needspace{7\baselineskip}\subsection{问题 D　忘记原点后还能认出子群吗}\label{ux95eeux9898-d-ux5fd8ux8bb0ux539fux70b9ux540eux8fd8ux80fdux8ba4ux51faux5b50ux7fa4ux5417}
+
+\(3+10\mathbb Z\) 不含 \(0\)，却对三元运算 \(a-b+c\) 封闭。推广到任意群。设 \(X\subseteq G\) 非空，证明对任意 \(a,b,c\in X\) 都有 \(ab^{-1}c\in X\)，当且仅当存在子群 \(H\) 及元素 \(u\in G\) 使 \(X=Hu\)。
+
+\textbf{思路}　先在 \(X\) 内选一个点 \(u\) 充当原点，让它移到单位元。为了恢复 \(X=Hu\)，应当把 \(X\) 右乘 \(u^{-1}\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　设三元运算封闭，固定 \(u\in X\)，置 \(H=Xu^{-1}\)。它含 \(e\)。任取其中两个元素 \(au^{-1},bu^{-1}\)，有
+
+\[
+(au^{-1})(bu^{-1})^{-1}=ab^{-1}=(ab^{-1}u)u^{-1}\in H.
+\]
+
+最后一步恰好用到第三个输入取 \(u\)。由定理 2.6 得 \(H\leqslant G\)，且 \(Hu=X\)。反过来，若 \(X=Hu\)，则
+
+\[
+(h_1u)(h_2u)^{-1}(h_3u)=(h_1h_2^{-1}h_3)u\in Hu
+\]
+
+对任意 \(h_1,h_2,h_3\in H\) 成立。再看原点的选择。若换成 \(v=hu\in X\)，则 \(Xv^{-1}=Hh^{-1}=H\)，所以恢复的子群与所选的点无关。
+
+\Needspace{9\baselineskip}\section{\S{}2.2.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{闭卷题}　给定任意子集 \(H\subseteq\mathbb Z\)，规定
+
+\[
+a\sim b\iff a-b\in H.
+\]
+
+证明这给出等价关系的充要条件是 \(H\) 为加法子群。若把 \(H\) 换成非负整数集，明确指出三条公理中哪一条失效，并给出具体的两个数。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若关系自反，取 \(0\sim0\) 得 \(0\in H\)。若关系对称，由 \(h\sim0\) 得 \(0\sim h\)，故 \(h\in H\) 蕴含 \(-h\in H\)。传递性要给出加法封闭，关键在于让两个已知的差首尾相接。给定 \(h,k\in H\)，把三个数选成
+
+\[
+h+k,\qquad k,\qquad 0.
+\]
+
+前两数之差为 \(h\)，后两数之差为 \(k\)。所以 \(h+k\sim k\) 且 \(k\sim0\)，由传递性得 \(h+k\sim0\)，即 \(h+k\in H\)。这就证明了 \(H\leqslant\mathbb Z\)。
+
+反过来，子群含 \(0\)，故 \(a-a\in H\)。子群对取负封闭，故从 \(a-b\in H\) 得 \(b-a\in H\)。子群对加法封闭，故从 \(a-b,b-c\in H\) 得
+
+\[
+a-c=(a-b)+(b-c)\in H.
+\]
+
+三条公理逐一成立。\(b\) 所在的类就是 \(b+H\)，取 \(H=10\mathbb Z\) 恰好恢复按模 \(10\) 分类的十条纤维。
+
+当 \(H=\{0,1,2,\ldots\}\) 时，关系成为 \(a\geqslant b\)。它自反且传递，但 \(1\sim0\) 而 \(0\not\sim1\)，失效的是对称性。
+
+\textbf{再换一个条件}　若群不交换，沿用式（2.4）的次序，规定 \(a\sim b\) 当且仅当 \(ab^{-1}\in H\)。当 \(H\) 是子群时，自反性来自 \(aa^{-1}=e\)，对称性来自 \((ab^{-1})^{-1}=ba^{-1}\)，传递性来自
+
+\[
+(ab^{-1})(bc^{-1})=ac^{-1}.
+\]
+
+反过来，若这是等价关系，则 \(e\in H\)。任取 \(a,b\in H\)，由 \(a\sim e\)、\(b\sim e\)，借对称性和传递性得 \(a\sim b\)，从而 \(ab^{-1}\in H\)，定理 2.6 再次适用。此时 \(ab^{-1}\in H\) 恰好说 \(a\in Hb\)，若改用 \(b^{-1}a\in H\)，得到的却是 \(a\in bH\)。这两种写法对应 Yao §2.2 性质 2-1 中的右陪集与左陪集。
+
+\textbf{回顾}　分类问题中，取出单位元所在的类就能看见子群。生成问题中，找出每个合格子群都必须包含的元素，就能看见最小性。下节研究置换时，可以先固定几个点，再问哪些变换依然可用。检验两个这样的变换作一次 \(ab^{-1}\) 后是否还固定那些点，就能认出一个新子群。
+
+\end{document}

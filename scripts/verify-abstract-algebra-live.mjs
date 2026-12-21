@@ -14,7 +14,10 @@ const output = 'artifacts/daily-live/abstract-algebra';
 const notes = [
   {name:'introduction', pdf:'introduction', neighbors:['ch01-s1']},
   {name:'ch01-s1', pdf:'1-1', neighbors:['introduction','ch01-s2'], exercises:[1,2,3,4,5,6,7]},
-  {name:'ch01-s2', pdf:'1-2', neighbors:['ch01-s1'], exercises:[8,9,10]},
+  {name:'ch01-s2', pdf:'1-2', neighbors:['ch01-s1','ch01-s3'], exercises:[8,9,10]},
+  {name:'ch01-s3', pdf:'1-3', neighbors:['ch01-s2','ch02-s1'], exercises:[11,12,13,14]},
+  {name:'ch02-s1', pdf:'2-1', neighbors:['ch01-s3','ch02-s2'], exercises:[1,2,3,4,5,7,8,9,10,11,12,13,14]},
+  {name:'ch02-s2', pdf:'2-2', neighbors:['ch02-s1'], exercises:[6,15,16,17,18,19,20,21,22,23,24]},
   {name:'review', neighbors:[]}
 ];
 const source = name => 'notes/abstract-algebra/'+name+'.md';
@@ -127,6 +130,7 @@ try {
         return {
           broken:[...new Set(images.filter((img,i)=>decoded[i].status==='rejected' ||
             !img.complete || !img.naturalWidth || !img.naturalHeight).map(img=>img.src))],
+          figures:el.querySelectorAll('img.article-figure').length,
           formulas:svgs.length, mathml:el.querySelectorAll('math').length,
           unpaired:svgs.filter(img=>!img.parentElement.querySelector('math')).length,
           errors:el.querySelectorAll('.katex-error').length,
@@ -138,6 +142,7 @@ try {
       assert.deepEqual(stats.broken, [],name+' has undecodable images: '+stats.broken.join(', '));
       assert.equal(stats.errors,0);
       assert.equal(stats.formulas,formulas);
+      assert.equal(stats.figures,(md.match(/^!\[/gm)||[]).length);
       assert.equal(stats.mathml,formulas);
       assert.equal(stats.unpaired,0);
       if (pdf) {

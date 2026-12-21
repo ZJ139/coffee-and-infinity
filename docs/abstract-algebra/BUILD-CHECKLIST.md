@@ -11,12 +11,15 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [绪论与课程知识框架](../../content/notes/abstract-algebra/introduction.md) | 已校审，3 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，单列 |
 | [§1.1 集合及其运算](../../content/notes/abstract-algebra/ch01-s1.md) | 已校审，11 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，正文 1/30 |
 | [§1.2 映射及其性质](../../content/notes/abstract-algebra/ch01-s2.md) | 已校审，12 页 PDF | [PR #216](https://github.com/ZJ139/coffee-and-infinity/pull/216) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50803937623/job/156798739819)通过，正文 2/30 |
+| [§1.3 等价关系与集合分类](../../content/notes/abstract-algebra/ch01-s3.md) | 已校审，9 页 PDF | A01 | 待线上验收 |
+| [§2.1 群的定义与例子](../../content/notes/abstract-algebra/ch02-s1.md) | 已校审，12 页 PDF | A01 | 待线上验收 |
+| [§2.2 子群及其判定](../../content/notes/abstract-algebra/ch02-s2.md) | 已校审，12 页 PDF | A01 | 待线上验收 |
 
-**下一节为 §1.3 等价关系与集合分类。** 核对主教材印刷第 9—11 页，接续习题一第 11—14 题。从非空纤维覆盖定义域且两两不交出发，比较划分诱导的关系与关系诱导的划分。完成后核对第一章全部 14 题并总结。
+**A01 已备稿，待正式验收。** 正文验收进度仍为 2/30。先复核本批三节的正式页面和 PDF，再登记各节结果。
 
 ## 逐节维护
 
-- [ ] 从最新 main 核对已编写和已验收的节号。每次推进原书一节，已有稿件先解决未关闭问题。
+- [ ] 从最新 main 核对已编写和已验收的节号。每次推进一个主题批次，每节保留独立入口、讲义与验收记录。有未通过的节次时从同批续接。
 - [ ] 对照教材原页和页图记录编号、星号、定理、例题和原题全部小问。习题按内容分配，章末核对总数。Yao 讲义和自编内容分开标注。
 - [ ] 提出引导问题，安排七分钟思考。写清定义、定理、完整证明、构造动机、反例、教材习题详解、四道进阶题及回顾。重要论断保留证明依赖与条件，疑误以校注说明。
 - [ ] 同步更新前后节链接、目录、习题入口与校审页。未发布章节仅显示标题、页码和状态。课程稿使用 CM ams，按已加入正文的明确路径补充字体测试。
@@ -52,6 +55,15 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 - [本节 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-1-2.pdf) 共 329015 字节，SHA-256 为 `a66b1915492b6520986ff111f8ea104d9cce9e7c537711f5a16da165f296d215`。三份线上附件均与提交版本一致。
 - 本次正文验收为 2/30，绪论单列。下次保留本节复核用例，随 §1.3 增补检查，收齐第一章习题。
 
+## A01　等价类、群与子群
+
+从一个整数的余数纤维出发，改用两个整数的差判断同类。先把余数类理解成可以撤销的平移，再问哪些平移能保留零所在的类。三节均有独立思考题、首读提示、深入推导和四道原创题。末题改变允许的差，检验等价关系与子群判据的双向推导。
+
+- §1.3 正文在印刷第 9—10 页，习题一第 11 题在第 11 页，第 12—14 题在第 12 页。全章 14 题共 28 项，已核对三种独立性反例与分划的逆构造。穷举至四元集的所有关系，验证对称且传递的关系数依次为 1、2、5、15、52（从空集开始）。
+- §2.1 印刷第 13—17 页，习题二第 1—5、7—14 题。例 2.6 附单侧单位元唯一时的补证。第 17 页补上两素数乘积阶非交换群的存在条件，给出 15 阶反例和不依赖后文的证明。
+- §2.2 印刷第 18 页至第 22 页开头，习题二第 6、15—24 题。例 2.11 补上偶数维条件，定理 2.8 推论 1 用取逆补证。第 16 题分一维与高维，构造倍加矩阵并分解对角部分。第 24 题不用定理 2.8。第 1—24 题无重复、无缺号。
+- 本地定向检查覆盖类型检查、5 项课程测试、公式预编译、课程网页构建、链接与图、PDF 版面和目录。三节依次为 371、650、594 处配对公式，8、9、8 个目录目标，PDF 共 33 页。各节的教材编号、补充来源和校注见[数学校审与勘误](../../content/notes/abstract-algebra/review.md)。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -59,9 +71,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 ```sh
 python3 scripts/build-abstract-algebra-figures.py
 python3 scripts/build-abstract-algebra-map-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2
+python3 scripts/build-abstract-algebra-a01-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与三份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与六份正式 PDF。模拟视口与真实设备分开记录。
