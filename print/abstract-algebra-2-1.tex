@@ -1,0 +1,555 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={2.1 群的定义与例子},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 2.1 群的定义与例子}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 2.1 群的定义与例子\par}\end{center}
+拨盘上有十个刻度，从 \(0\) 到 \(9\)。每拨一次，指针前进 \(4\) 格。看见指针停在 \(1\)，你能断定上一次它在 \(7\)。若换成``把刻度数乘以 \(4\)，只留个位''，看见 \(8\) 时，上一次既可能在 \(2\)，也可能在 \(7\)。两条规则都能在十个刻度上反复执行，只有前一条能从结果唯一找回起点。
+
+上一节把整数分成十类。现在把每一类看成一个动作，问这些动作能否接着做，能否撤销。把``从哪里来''写成方程，就会得到群的一种判定法。
+
+\textbf{七分钟独立思考}　若拨盘上只保留``前进 \(4\) 格''的按钮，能否退回一格？能否撤销一次操作？再加一个``前进 \(7\) 格''的按钮，能否走到任意刻度？先画出从 \(0\) 出发经过的各点，再做问题 A。
+
+\textbf{首读主线}　先读 §2.1.1---2.1.5，弄清由单侧条件推出双侧条件的顺序，再用习题 9 和 13 检查自己能否分清``可以消去''和``有解''、``各因子的阶''和``乘积的阶''。§2.1.6 是深入推导，可以第二遍再读。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 13---17 页，定义 2.1---2.4、例 2.1---2.8、定理 2.1---2.3。习题二见第 38---39 页，本节解第 1---5、7---14 题。第 6 题与第 15---24 题在 §2.2 一并处理。双侧公理和模加法对照 Yao《抽象代数学》§2.1 定义 1-1、1-2 和例 6。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}2.1.1 从余数到可逆的动作}\label{ux4eceux4f59ux6570ux5230ux53efux9006ux7684ux52a8ux4f5c}
+
+记 \([r]\) 为整数 \(r\) 模 \(10\) 所在的类。让这个类指挥一次平移，规定 \(T_r([x])=[x+r]\)。若把 \(r,x\) 分别改成 \(r+10u,x+10v\)，输出代表元只多了 \(10(u+v)\)，仍在原来那一类。这个检查让我们能放心地把动作写在类上。
+
+先做 \(T_s\)，再做 \(T_r\)，总共前进 \(s+r\) 格。因此
+
+\[
+T_rT_s=T_{r+s},\qquad T_0([x])=[x],\qquad T_{-r}T_r=T_0.
+\]
+
+这里约定变换相乘时先做右边的变换。观察 \([0]\) 的像就知道两个平移何时相同，\(T_r=T_s\) 恰好等价于 \([r]=[s]\)。于是这十个动作可以直接用十个类标记，运算写成 \([r]+[s]=[r+s]\)。加法结合律来自整数加法，两边都得到 \([r+s+t]\)。这正是 Yao §2.1 例 6 的模加法取模数 \(10\) 的情形。用最小非负余数写负元时，\(0\) 的负元仍写 \(0\)。
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.1}　设 \(G\) 非空，给定二元运算 \((a,b)\mapsto ab\)。若满足下列四条，就称 \(G\) 关于此运算构成一个\textbf{群}。
+
+\Needspace{4\baselineskip}
+\textbf{（1）封闭}　每对 \(a,b\in G\) 都有唯一的运算结果 \(ab\in G\)。写成映射 \(G\times G\to G\) 时，这一条已含在记号中。
+
+\Needspace{4\baselineskip}
+\textbf{（2）结合}　任取 \(a,b,c\in G\)，有 \((ab)c=a(bc)\)。
+
+\Needspace{4\baselineskip}
+\textbf{（3）左单位元}　存在同一个 \(e\in G\)，对所有 \(a\in G\) 都有 \(ea=a\)。
+
+\Needspace{4\baselineskip}
+\textbf{（4）左逆元}　对每个 \(a\in G\)，存在 \(b\in G\) 使 \(ba=e\)。这里的 \(e\) 就是上一条选定的元素。先用 \(b\) 记一个可用的左逆元，待唯一性证完再写 \(a^{-1}\)。
+
+有封闭运算的非空集合称为群坯。再有结合律，称为半群。主教材第 13 页把有左单位元的半群也称为幺半群。为避免混淆，本文按 Yao §2.1 定义 1-1，用``幺半群''指有双侧单位元的半群。例 2.6 会显示两种要求的差别。
+
+\textbf{为什么可以略去括号}　先规定 \(P(i,j)\) 是从 \(a_i\) 到 \(a_j\) 依次向左结合的积。要去掉任意加括号的方式，关键在于证明，任取 \(i\leqslant k<j\)，都有
+
+\[
+P(i,k)P(k+1,j)=P(i,j).
+\]
+
+对右段长度 \(j-k\) 归纳。长度为 \(1\) 时就是定义。长度大于 \(1\) 时，拆出最末的 \(a_j\)，由结合律得到
+
+\begin{align*}
+P(i,k)P(k+1,j)
+&=P(i,k)\bigl(P(k+1,j-1)a_j\bigr)\\
+&=\bigl(P(i,k)P(k+1,j-1)\bigr)a_j\\
+&=P(i,j-1)a_j=P(i,j).
+\end{align*}
+
+现在对整个积的长度归纳。单个因子无需加括号。任何较长的带括号的积在最后一次相乘时都分成两段，按归纳假设可分别写为 \(P(i,k)\) 与 \(P(k+1,j)\)，再用上式合并。全过程都保持因子的次序。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.2 从数到仿射变换}\label{ux4eceux6570ux5230ux4effux5c04ux53d8ux6362}
+
+\Needspace{7\baselineskip}\subsection{例 2.1　只有一个元素}\label{ux4f8b-2.1-ux53eaux6709ux4e00ux4e2aux5143ux7d20}
+
+在 \(\{e\}\) 上规定 \(ee=e\)。三个因子无论如何结合都得 \(e\)，且 \(e\) 自己是单位元和自己的逆元。这是单位元群。
+
+\Needspace{7\baselineskip}\subsection{例 2.2　数的加法}\label{ux4f8b-2.2-ux6570ux7684ux52a0ux6cd5}
+
+在 \(\mathbb Z,\mathbb Q,\mathbb R,\mathbb C\) 中任选一个数集。两个数之和仍在该集合中，加法满足结合律，\(0+a=a\)，\((-a)+a=0\)，并且负数运算不离开该集合。四个集合各自构成加法群。
+
+\Needspace{7\baselineskip}\subsection{例 2.3　数的乘法}\label{ux4f8b-2.3-ux6570ux7684ux4e58ux6cd5}
+
+以 \(\mathbb Q^*=\mathbb Q\setminus\{0\}\) 为例。非零有理数相乘仍为非零有理数，乘法满足结合律，单位元为 \(1\)，每个 \(a\) 的逆元为 \(\frac{1}{a}\)。同样的论证适用于 \(\mathbb R^*\) 与 \(\mathbb C^*\)。若只取非零整数，单位元只能是 \(1\)，方程 \(2x=1\) 却没有整数解。可见删去零还不足以保证逆元存在。
+
+\Needspace{7\baselineskip}\subsection{例 2.4　一般线性群与特殊线性群}\label{ux4f8b-2.4-ux4e00ux822cux7ebfux6027ux7fa4ux4e0eux7279ux6b8aux7ebfux6027ux7fa4}
+
+令 \(n\geqslant1\)。可逆实矩阵的乘积仍可逆，因为 \(B^{-1}A^{-1}\) 左右乘 \(AB\) 都得 \(I_n\)。矩阵乘法满足结合律，集合中有 \(I_n\) 以及每个矩阵的逆矩阵，故得到一般线性群 \(\mathrm{GL}(n,\mathbb R)\)。
+
+再要求行列式等于 \(1\)。由 \(\det(AB)=\det A\det B\) 和 \(\det(A^{-1})=(\det A)^{-1}\)，乘积和逆都保留这个条件，且 \(\det I_n=1\)。这个群称为特殊线性群 \(\mathrm{SL}(n,\mathbb R)\)。
+
+\Needspace{7\baselineskip}\subsection{例 2.5　上三角仿射变换}\label{ux4f8b-2.5-ux4e0aux4e09ux89d2ux4effux5c04ux53d8ux6362}
+
+把主教材式（2.1）写成两部分。先用上三角矩阵作用于列向量 \(z\)，再作平移，得到
+
+\[
+\varphi(z)=Az+u,\qquad
+A=\begin{pmatrix}a_1&a_2\\0&a_3\end{pmatrix},\qquad
+u=\begin{pmatrix}a_4\\a_5\end{pmatrix},
+\]
+
+其中 \(a_i\in\mathbb R\)，\(a_1a_3\ne0\)。把参数 \(a_i\) 换成 \(b_i\) 得另一个变换 \(\psi(z)=Bz+v\)。先做的平移 \(v\) 会再受 \(A\) 作用，所以
+
+\begin{align*}
+(\varphi\psi)(z)&=A(Bz+v)+u\\
+&=(AB)z+(Av+u),\\
+AB&=\begin{pmatrix}a_1b_1&a_1b_2+a_2b_3\\0&a_3b_3\end{pmatrix},\\
+Av+u&=\begin{pmatrix}a_1b_4+a_2b_5+a_4\\a_3b_5+a_5\end{pmatrix}.
+\end{align*}
+
+两个对角元都非零，故合成封闭。结合律来自映射复合。取 \(A=I_2,u=0\) 就是恒等变换。为撤销 \(\varphi\)，要先减去 \(u\)，再解上三角方程，于是
+
+\begin{align*}
+\varphi^{-1}(w)&=A^{-1}w-A^{-1}u,\\
+A^{-1}&=\begin{pmatrix}
+\frac{1}{a_1}&-\frac{a_2}{a_1a_3}\\
+0&\frac{1}{a_3}
+\end{pmatrix},\\
+-A^{-1}u&=\begin{pmatrix}
+\frac{a_2a_5}{a_1a_3}-\frac{a_4}{a_1}\\
+-\frac{a_5}{a_3}
+\end{pmatrix}.
+\end{align*}
+
+逆仍有规定的形式，故这些变换构成群。若先把第一坐标加 \(1\) 再乘 \(2\)，原点的第一坐标变成 \(2\)。交换两次动作的顺序只得到 \(1\)。两种动作都在这个群里。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.3 为什么只写左边就够了}\label{ux4e3aux4ec0ux4e48ux53eaux5199ux5de6ux8fb9ux5c31ux591fux4e86}
+
+给定 \(a\)，选 \(b\) 使 \(ba=e\)。我们想把 \(ab\) 化成 \(e\)，却只知道怎样化掉 \(ba\)。直接把 \(ab\) 左乘 \(b\) 会遇到 \(eb=b\)，随后若要消去 \(b\)，还须证明消去律。怎样绕开这一步？
+
+\textbf{左逆元也是右逆元}　定义对每个元素生效，尤其对新出现的 \(b\) 生效。再选 \(c\) 使 \(cb=e\)。这样就能在 \(ab\) 左侧插入一对因子，把已知的 \(ba\) 拼在中间。
+
+\begin{align*}
+ab&=e(ab)\\
+&=(cb)(ab)\\
+&=c\bigl((ba)b\bigr)\\
+&=c(eb)=cb=e.
+\end{align*}
+
+\textbf{左单位元也是右单位元}　现在才可交换使用 \(ba=e\) 和 \(ab=e\)。于是 \(ae=a(ba)=(ab)a=ea=a\)。这也证明了定义 2.1 与 Yao §2.1 定义 1-2 的双侧公理等价，反向只需保留两条左侧等式。
+
+\textbf{消去律}　若 \(ax=ay\)，则 \(x=(ba)x=b(ax)=b(ay)=(ba)y=y\)。若 \(xa=ya\)，则 \(x=x(ab)=(xa)b=(ya)b=y(ab)=y\)。左右两种消去都已得到。
+
+\Needspace{4\baselineskip}
+\textbf{定理 2.1}　群的单位元唯一，每个元素的逆元唯一。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(e,e'\) 都是单位元，就有 \(e'=ee'=e\)。若 \(ba=e\) 且 \(ad=e\)，则 \(b=b(ad)=(ba)d=d\)。已经证明每个左逆也都是右逆，所以任意两个左逆相等。以后可把唯一的逆元写成 \(a^{-1}\)。
+
+由此得到教材式（2.2）与（2.3），
+
+\[
+(a^{-1})^{-1}=a,\qquad (ab)^{-1}=b^{-1}a^{-1}.
+\]
+
+第一式因为 \(a\) 和 \(a^{-1}\) 互为逆元。第二式中，先让 \(b\) 和 \(b^{-1}\) 在中间相遇，就有 \((ab)(b^{-1}a^{-1})=e\)。由唯一性可知所求的逆。习题 14 还从另一个方向验算。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.4 用解方程识别群}\label{ux7528ux89e3ux65b9ux7a0bux8bc6ux522bux7fa4}
+
+\Needspace{4\baselineskip}
+\textbf{定理 2.2}　非空半群 \(G\) 是群，当且仅当对所有 \(a,b\in G\)，两种方程 \(ax=b\) 和 \(ya=b\) 在 \(G\) 中都有解。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(G\) 是群，则 \(a(a^{-1}b)=b\)，\((ba^{-1})a=b\)。由左右消去律，解分别唯一。这里 \(a^{-1}b\) 让 \(a\) 在右边补上一个因子得到 \(b\)，\(ba^{-1}\) 则是在左边补因子。
+
+反过来，假设两种方程总有解。寻找单位元时，指定一个元素 \(a_0\in G\)，先让它一个人保持不动。解 \(xa_0=a_0\)，取一个解 \(e\)。为什么这个 \(e\) 也能固定其他元素？另一类方程保证每个 \(a\) 都可写成 \(a_0y\)，由此
+
+\[
+ea=e(a_0y)=(ea_0)y=a_0y=a.
+\]
+
+所以 \(e\) 是公共左单位元。再对每个 \(a\) 解 \(ya=e\)，就得到关于同一个 \(e\) 的左逆元。定义 2.1 的条件全部满足。
+
+\textbf{换成映射看}　定义左平移 \(L_a(x)=ax\) 和右平移 \(R_a(x)=xa\)。方程总有解对应平移是满射，消去律对应平移是单射。只有在有限集上，才可以单凭自映射的单射性断定满射。习题 9 就用到这点。
+
+\Needspace{7\baselineskip}\subsection{例 2.6　两张只有三行的乘法表}\label{ux4f8b-2.6-ux4e24ux5f20ux53eaux6709ux4e09ux884cux7684ux4e58ux6cd5ux8868}
+
+约定行表示左因子，列表示右因子。比较 \(\{e,a,b\}\) 上的两种运算。
+
+\[
+\begin{array}{c|ccc}
+\circ_1&e&a&b\\ \hline
+e&e&a&b\\
+a&a&b&e\\
+b&b&e&a
+\end{array}
+\qquad
+\begin{array}{c|ccc}
+\circ_2&e&a&b\\ \hline
+e&e&a&b\\
+a&e&a&b\\
+b&e&a&b
+\end{array}
+\]
+
+把 \(e,a,b\) 依次标为 \(0,1,2\)。第一张表就是模 \(3\) 加法，任意三项的结果是整数总和除以 \(3\) 的余数，与括号无关。\(e\) 为单位元，\(a,b\) 互逆，故为群。
+
+第二张表的规则是 \(x\circ_2 y=y\)。三个元素相乘总得最后一个元素，故也有结合律。每个元素都是左单位元。固定 \(e\) 后，每个 \(x\) 都有右逆元 \(e\)，因为 \(x\circ_2 e=e\)。然而 \(y\circ_2 a\) 只可能是 \(a\)，不可能为 \(e\)。可见只要求左单位和右逆不能推出群公理。
+
+\textbf{改变假设}　若两条条件同时改成右侧条件，令 \(x*y=yx\)。这个新运算仍满足结合律，右单位和右逆变为左单位和左逆，故新运算构成群。将两侧等式重新倒序就得到原运算的群公理。
+
+\textbf{补证第 16 页脚注所指的情形}　若半群的左单位元 \(e\) 唯一，且每个元素都有关于 \(e\) 的右逆元，则又足以成群。给定 \(a\)，依次选 \(b,c\) 使 \(ab=e\)，\(bc=e\)。由 \(ae=a(bc)=(ab)c=c\) 得到
+
+\[
+(ba)e=b(ae)=bc=e.
+\]
+
+还不能直接删去右边的 \(e\)。但对任意 \(x\) 都有 \((ba)x=(ba)(ex)=((ba)e)x=x\)。所以 \(ba\) 是左单位元，唯一性给出 \(ba=e\)。这样就找到了所需的左逆元。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.5 幂和元素的阶}\label{ux5e42ux548cux5143ux7d20ux7684ux9636}
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.2}　若对任意 \(a,b\in G\) 总有 \(ab=ba\)，就称 \(G\) 为交换群或阿贝尔群。此时任意相邻两个因子都可以交换。要把一个指定因子移到首位，只需连续交换相邻两项。对剩下的因子反复这样做，便能排出任意次序，故有限个因子的积与顺序无关。
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.3}　按元素个数是否有限，把群分为有限群和无限群。有限群的元素个数称为群的阶，记为 \(o(G)\) 或 \(|G|\)。
+
+例 2.1 和例 2.6 的第一张表分别给出 \(1\) 阶、\(3\) 阶交换群。例 2.2、2.3 的各个群都是无限交换群。例 2.5 含有任意平移，是无限非交换群。例 2.4 要核对维数。当 \(n=1\) 时，两群分别是 \(\mathbb R^*\) 与 \(\{1\}\)。当 \(n\geqslant2\) 时，两群都含有
+
+\[
+U_t=\begin{pmatrix}1&t\\0&1\end{pmatrix},\qquad
+V=\begin{pmatrix}1&0\\1&1\end{pmatrix}
+\]
+
+所给的变换，在其余坐标上取恒等变换。参数 \(t\) 取遍实数，给出无穷多个元素。\(U_1V\) 和 \(VU_1\) 的左上角分别是 \(2\) 和 \(1\)，故两群都不交换。
+
+\Needspace{7\baselineskip}\Needspace{12\baselineskip}
+\subsection{三条指数律的适用范围}\label{ux4e09ux6761ux6307ux6570ux5f8bux7684ux9002ux7528ux8303ux56f4}
+
+规定 \(a^0=e\)。对正整数 \(n\) 规定 \(a^n=a^{n-1}a\)，\(a^{-n}=(a^{-1})^n\)。任取整数 \(k,l\)，有
+
+\begin{align*}
+a^k a^l&=a^{k+l}=a^l a^k,\\
+(a^k)^l&=a^{kl}=(a^l)^k.
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由定义，\(a^j a=a^{j+1}\) 在 \(j\geqslant0\) 时成立。若 \(j=-s<0\)，最右边的一对 \(a^{-1}a\) 抵消，仍得到这个等式。将 \(a^{j-1}a=a^j\) 右乘 \(a^{-1}\) 得 \(a^j a^{-1}=a^{j-1}\)。从 \(a^k\) 开始，连续右乘 \(a\) 或 \(a^{-1}\)，就得到第一式，包括负指数。第一式又给出 \((a^k)^{-1}=a^{-k}\)。把 \(l\) 个 \(a^k\) 相乘可证第二式中 \(l>0\) 的情形，\(l<0\) 时将 \(-l\) 个 \(a^{-k}\) 相乘，\(l=0\) 时两边同为 \(e\)。
+
+若 \(ab=ba\)，则 \((ab)^k=a^k b^k\)。对正整数 \(k\)，将所有 \(a\) 逐个移到前面即可。对负指数，注意 \(a^{-1},b^{-1}\) 也交换，这是把 \(ab=ba\) 两边取逆所得到的结论。再对 \((ab)^{-1}=a^{-1}b^{-1}\) 用正指数情形。零次幂的等式直接成立。反过来，单是 \((ab)^2=a^2b^2\) 就能从 \(abab=aabb\) 左消去 \(a\)、右消去 \(b\) 而推出 \(ba=ab\)。
+
+把交换群的运算写成加法，单位元记作 \(0\)，逆元记作 \(-a\)，幂 \(a^k\) 改写为 \(ka\)。于是 \(a+0=a\)，\((-a)+a=0\)，三条指数律依次写成
+
+\begin{align*}
+(k+l)a&=ka+la,\\
+(kl)a&=k(la),\\
+k(a+b)&=ka+kb.
+\end{align*}
+
+\Needspace{7\baselineskip}\subsection{第一次回到原处}\label{ux7b2cux4e00ux6b21ux56deux5230ux539fux5904}
+
+\Needspace{4\baselineskip}
+\textbf{定义 2.4}　使 \(a^m=e\) 的最小正整数 \(m\) 称为元素 \(a\) 的阶或周期，记作 \(o(a)\)。若不存在这样的正整数，就称 \(a\) 为无限阶元，记 \(o(a)=\infty\)。
+
+回到拨盘。前进 \(4\) 格只走遍了同一奇偶性的五个刻度。前进五次恰好回到原处，前四次都没有回来。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/translation-cycles.pdf}\end{center}
+\textbf{图 1}　从 \(0\) 出发，依次经过 \(4,8,2,6\) 再回到 \(0\)。从 \(1\) 出发，沿另一圈经过 \(5,9,3,7\) 再回到 \(1\)。十个平移组成的群有 \(10\) 个元素，其中 \(T_4\) 的阶是 \(5\)。
+\end{minipage}\par
+
+\Needspace{7\baselineskip}\subsection{例 2.7　阶的几种可能}\label{ux4f8b-2.7-ux9636ux7684ux51e0ux79cdux53efux80fd}
+
+\(a^1=e\) 当且仅当 \(a=e\)，故阶为 \(1\) 的元素恰有一个。整数加群中，非零整数的正整数倍永不为零，故非零元全是无限阶元。在 \(\mathbb C^*\) 中，\(-1\) 的平方为 \(1\)，阶为 \(2\)。而 \(\mathrm i,-\mathrm i\) 的平方均为 \(-1\)，三次幂分别为 \(-\mathrm i,\mathrm i\)，四次幂均为 \(1\)，所以阶均为 \(4\)。
+
+\Needspace{7\baselineskip}\subsection{例 2.8　每个正整数都能成为交换群的阶}\label{ux4f8b-2.8-ux6bcfux4e2aux6b63ux6574ux6570ux90fdux80fdux6210ux4e3aux4ea4ux6362ux7fa4ux7684ux9636}
+
+令 \(n\geqslant1\)，取 \(G=\{z\in\mathbb C\mid z^n=1\}\)。若 \(z,w\in G\)，则 \((zw)^n=1\)，\((z^{-1})^n=1\)。结合律和交换律来自复数乘法，且 \(1\in G\)，所以 \(G\) 为交换群。
+
+把 \(z\) 写成极形式，\(z^n=1\) 要求模为 \(1\)，辐角的 \(n\) 倍为 \(2\pi\) 的整数倍。令
+
+\[
+\xi=\cos\frac{2\pi}{n}+\mathrm i\sin\frac{2\pi}{n}.
+\]
+
+恰有 \(1,\xi,\ldots,\xi^{n-1}\) 这 \(n\) 个不同的根。又 \(\xi^k=1\) 当且仅当 \(\frac{2\pi k}{n}\) 是 \(2\pi\) 的整数倍，故 \(o(\xi)=n=|G|\)。这包括 \(n=1\) 的情形。
+
+\Needspace{4\baselineskip}
+\textbf{定理 2.3}　若 \(o(a)=m<\infty\)，则对任意整数 \(k\)，
+
+\[
+a^k=e\quad\Longleftrightarrow\quad m\mid k.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(k=mq\)，则 \(a^k=(a^m)^q=e\)。反过来，已知 \(a^k=e\)，把 \(k\) 除以 \(m\) 得 \(k=qm+r\)，其中 \(0\leqslant r<m\)。于是 \(e=a^k=(a^m)^q a^r=a^r\)。若 \(r>0\)，就比最小正周期更早回到原处，故 \(r=0\)。带余除法对负数 \(k\) 也有效。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.6 深入推导与教材校注}\label{ux6df1ux5165ux63a8ux5bfcux4e0eux6559ux6750ux6821ux6ce8}
+
+主教材第 17 页例 2.8 后关于两个不同素数的断言需要加条件。\textbf{不存在 \(15\) 阶非交换群}。一般地，设 \(p<q\) 为素数，则存在 \(pq\) 阶非交换群的充要条件是 \(p\mid(q-1)\)。取 \(p=3,q=5\) 时，\(3\) 不整除 \(4\)。下面只用平移、计数和初等整数运算证明，不预设后面的群论定理。
+
+\Needspace{7\baselineskip}\subsection{平移把有限群分成等长的圈}\label{ux5e73ux79fbux628aux6709ux9650ux7fa4ux5206ux6210ux7b49ux957fux7684ux5708}
+
+固定有限群中的 \(a\)。因为不同的幂只有有限多个，存在 \(i<j\) 使 \(a^i=a^j\)，故 \(a^{j-i}=e\)。令 \(m=o(a)\)。从任意 \(x\) 出发，反复左乘 \(a\)，第 \(k\) 次到 \(a^kx\)。由消去律，回到 \(x\) 等价于 \(a^k=e\)，因此每个圈都长 \(m\)。相遇的两个圈可以沿平移及其逆互相走遍，故它们相同。数出所有圈就得到 \(m\mid |G|\)。
+
+若 \(|G|\) 为素数，任一非单位元的阶都等于 \(|G|\)，它的幂占满全群，故群交换。若 \(|G|=4\)，有 \(4\) 阶元时同理。否则每个元素都等于自身的逆，因而 \(ab=(ab)^{-1}=ba\)。这解释了例 2.8 后的另两项判断。
+
+\Needspace{7\baselineskip}\subsection{怎样保证找到素数阶元}\label{ux600eux6837ux4fddux8bc1ux627eux5230ux7d20ux6570ux9636ux5143}
+
+\textbf{计数引理（Cauchy 定理）}　若素数 \(r\) 整除有限群 \(G\) 的阶，则 \(G\) 有 \(r\) 阶元。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　取所有满足 \(x_1\cdots x_r=e\) 的有序组。前 \(r-1\) 项任取，末项唯一，故共有 \(|G|^{r-1}\) 组，其数是 \(r\) 的倍数。把首项搬到末尾仍满足条件，因为 \(x_2\cdots x_r=x_1^{-1}\)。
+
+反复如此轮换，\(r\) 次后复原。将 \(r\) 除以最小正周期，余数次轮换也会复原，故最小正周期整除 \(r\)，只能为 \(1\) 或 \(r\)。去掉长度为 \(r\) 的各圈，剩余组数仍为 \(r\) 的倍数。剩下的组恰是 \((x,\ldots,x)\)，满足 \(x^r=e\)。它们至少含全为 \(e\) 的一组，因而至少有 \(r\) 组。取其中 \(x\ne e\) 的一组，由定理 2.3 得 \(o(x)=r\)。
+
+\Needspace{7\baselineskip}\subsection{两个素数在何处相遇}\label{ux4e24ux4e2aux7d20ux6570ux5728ux4f55ux5904ux76f8ux9047}
+
+\textbf{必要性}　设 \(|G|=pq\)。由引理取 \(o(a)=q\)，\(o(b)=p\)。记 \(A\) 为 \(a\) 的全体整数次幂。其大小是 \(q\)，且每个非单位元 \(a^i\) 的幂都能占满 \(A\)，因为 \(q\nmid i\) 时，\(0,i,\ldots,(q-1)i\) 模 \(q\) 互异。
+
+若有一个 \(q\) 阶元，其全体整数次幂组成的集合 \(C\) 不等于 \(A\)，则 \(A\cap C=\{e\}\)。否则公共非单位元的幂会同时占满两集。此时 \(x,y\) 分别取自 \(A,C\) 所得的 \(xy\) 全部互异，因为
+
+\[
+xy=x'y'\quad\Longrightarrow\quad
+(x')^{-1}x=y'y^{-1}\in A\cap C.
+\]
+
+这会产生 \(q^2>pq\) 个元素，矛盾。因此 \(A\) 唯一。又 \((bab^{-1})^k=ba^kb^{-1}\) 对正整数 \(k\) 成立，中间相邻的逆元两两抵消。所以 \(bab^{-1}\) 也有阶 \(q\)，它的所有整数次幂组成的集合正是 \(A\)。
+
+现在看 \(x\mapsto bxb^{-1}\) 在 \(A\setminus\{e\}\) 上的作用。做 \(p\) 次等于恒等变换，每圈长度为 \(1\) 或 \(p\)。若 \(p\nmid(q-1)\)，这 \(q-1\) 个元素中至少有一个不动点 \(u\)，即 \(bu=ub\)。由于 \(u\) 的幂占满 \(A\)，\(b\) 与 \(a\) 交换。再看 \(b\) 的所有整数次幂组成的集合，它与 \(A\) 只有 \(e\) 相交，因为公共元素的阶同时整除 \(p,q\)。用上面的互异性论证，\(a^i b^j\) 恰好给出 \(pq\) 个不同元素。它们两两交换，所以整个群交换。由逆否命题得到必要性。
+
+\textbf{充分性}　若 \(p\mid(q-1)\)，考虑模 \(q\) 的非零余数乘法群。因 \(q\) 是素数，每个非零余数与 \(q\) 互素，由 Bézout 等式可取到乘法逆元。此群有 \(q-1\) 个元素，引理保证存在阶为 \(p\) 的余数 \(t\)。在模 \(q\) 的全体余数上取变换
+
+\[
+F_{i,j}(x)=t^i x+j,\qquad 0\leqslant i<p,\quad 0\leqslant j<q.
+\]
+
+先看 \(0\) 的像确定 \(j\)，再看 \(1\) 的像确定 \(t^i\) 和 \(i\)，故共有 \(pq\) 个不同变换。计算得到
+
+\[
+F_{i,j}F_{k,l}=F_{i+k,\,t^i l+j},\qquad
+F_{i,j}^{-1}=F_{-i,\,-t^{-i}j},
+\]
+
+第一个下标模 \(p\)，第二个下标模 \(q\)。结合律来自复合，单位元为 \(F_{0,0}\)。最后，先加 \(1\) 再乘 \(t\) 把 \(0\) 送到 \(t\)，倒过来则送到 \(1\)。因 \(t\ne1\)，此群非交换。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+习题二第 1---12 题在印刷第 38 页，第 13、14 题在第 39 页。第 6 题的辛群与子群判据放在下一节。
+
+\Needspace{7\baselineskip}\subsection{习题 1　正有理数}\label{ux4e60ux9898-1-ux6b63ux6709ux7406ux6570}
+
+证明正有理数全体关于通常乘法成群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　正有理数的积仍为正有理数，结合律由有理数乘法继承。\(1\) 在集合内且 \(1a=a\)。若 \(a=\frac{p}{q}\)，其中 \(p,q\) 均为正整数，则 \(\frac{q}{p}\) 仍为正有理数，且与 \(a\) 的乘积为 \(1\)。故成群。
+
+\Needspace{7\baselineskip}\subsection{习题 2　把乘法写成加法}\label{ux4e60ux9898-2-ux628aux4e58ux6cd5ux5199ux6210ux52a0ux6cd5}
+
+在 \(\mathbb Q^*\) 上定义 \(a\oplus b=ab\)，证明得到加法群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　非零有理数之积仍是非零有理数。\((a\oplus b)\oplus c=(ab)c=a(bc)=a\oplus(b\oplus c)\)，且 \(a\oplus b=b\oplus a\)。由 \(1\oplus a=a\) 和 \(\frac{1}{a}\oplus a=1\)，这个加法群的零元是通常的数 \(1\)，\(a\) 的负元是通常的倒数 \(\frac{1}{a}\)。
+
+\Needspace{7\baselineskip}\subsection{习题 3　平面的平移}\label{ux4e60ux9898-3-ux5e73ux9762ux7684ux5e73ux79fb}
+
+设 \(p_{a,b}(x,y)=(x+a,y+b)\)，其中 \(a,b\in\mathbb R\)。证明全体这样的变换关于复合构成群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　直接代入得到 \(p_{a,b}p_{c,d}=p_{a+c,b+d}\)，故封闭。结合律来自映射复合。平移向量为零时得到恒等变换 \(p_{0,0}\)，且 \(p_{-a,-b}p_{a,b}=p_{0,0}\)。因此成群。两次平移的次序还可以交换。
+
+\Needspace{7\baselineskip}\subsection{习题 4　直线上的仿射变换}\label{ux4e60ux9898-4-ux76f4ux7ebfux4e0aux7684ux4effux5c04ux53d8ux6362}
+
+设 \(\beta_{a,b}(x)=ax+b\)，其中 \(a,b\in\mathbb R\) 且 \(a\ne0\)。证明全体这样的变换关于复合构成非交换群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　合成的结果为 \(\beta_{a,b}\beta_{c,d}=\beta_{ac,ad+b}\)，其中 \(ac\ne0\)，所以封闭。复合满足结合律，\(\beta_{1,0}\) 为恒等变换。从 \(y=ax+b\) 解得 \(x=\frac{1}{a}y-\frac{b}{a}\)，故逆变换也在集合内。取 \(D(x)=2x\)，\(P(x)=x+1\)，则 \(DP(0)=2\)，\(PD(0)=1\)，所以这个群不交换。
+
+\Needspace{7\baselineskip}\subsection{习题 5　正交线性变换}\label{ux4e60ux9898-5-ux6b63ux4ea4ux7ebfux6027ux53d8ux6362}
+
+设 \(V\) 为 \(n\) 维欧氏空间。证明保持内积的全体线性变换 \(V\to V\) 关于复合成群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　恒等变换保持内积。若 \(S,T\) 都保持内积，则
+
+\[
+\langle STu,STv\rangle=\langle Tu,Tv\rangle=\langle u,v\rangle,
+\]
+
+所以复合封闭，且复合满足结合律。若 \(Tu=0\)，则 \(\langle u,u\rangle=\langle Tu,Tu\rangle=0\)，由正定性得 \(u=0\)。故 \(T\) 单射。由有限维和秩零度定理，\(T\) 满射，存在逆线性变换。任取 \(x,y\)，写成 \(x=Tu,y=Tv\)，则
+
+\[
+\langle T^{-1}x,T^{-1}y\rangle
+=\langle u,v\rangle
+=\langle x,y\rangle.
+\]
+
+可见逆变换仍保持内积。这里从单射到满射用了有限维条件。
+
+\Needspace{7\baselineskip}\Needspace{10\baselineskip}
+\subsection{习题 7　实向量的加法}\label{ux4e60ux9898-7-ux5b9eux5411ux91cfux7684ux52a0ux6cd5}
+
+证明 \(\mathbb R^n\) 在向量加法下构成加法群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　向量相加时每个分量仍为实数。三向量之和的第 \(i\) 个分量无论怎样结合都是 \(x_i+y_i+z_i\)，且两向量的和可逐分量交换次序。零向量是单位元，\(x\) 的逆元是各分量都取相反数的 \(-x\)。因此成交换群。
+
+\Needspace{7\baselineskip}\subsection{习题 8　一般线性群}\label{ux4e60ux9898-8-ux4e00ux822cux7ebfux6027ux7fa4}
+
+证明全体 \(n\) 阶可逆实矩阵关于乘法构成群，并证明当 \(n>1\) 时该群非交换。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(A,B\) 都可逆，则 \(\det(AB)=\det A\det B\ne0\)，所以乘法封闭。矩阵乘法满足结合律，\(I_n\) 是单位元，\(A^{-1}\) 的逆为 \(A\)，故逆矩阵也在集合内。对 \(n>1\)，取交换前两个坐标的矩阵 \(P\) 和把第一坐标乘 \(2\) 的矩阵 \(D\)。二者都可逆。对第一个标准基向量 \(e_1\)，有 \(PDe_1=2e_2\) 而 \(DPe_1=e_2\)，故 \(PD\ne DP\)。当 \(n=1\) 时乘法交换。
+
+\Needspace{7\baselineskip}\subsection{习题 9　有限半群中的消去律}\label{ux4e60ux9898-9-ux6709ux9650ux534aux7fa4ux4e2dux7684ux6d88ux53bbux5f8b}
+
+证明有限非空半群成群的充要条件是左右消去律同时成立。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　群中左右消去律已在 §2.1.3 证明。反过来，任取 \(a\)，左消去律使 \(L_a\) 单射，右消去律使 \(R_a\) 单射。它们都是同一有限集到自身的映射，故各自的像集都有原集合那么多元素，只能是全集。因此 \(ax=b\) 和 \(ya=b\) 对每个 \(b\) 都有解。由定理 2.2，半群为群。
+
+\textbf{去掉有限性}　非负整数关于加法满足左右消去律，但 \(1+x=0\) 无解。这里平移的像中缺少了 \(0\)。
+
+\Needspace{7\baselineskip}\subsection{习题 10　阶大于二的元素有几个}\label{ux4e60ux9898-10-ux9636ux5927ux4e8eux4e8cux7684ux5143ux7d20ux6709ux51e0ux4e2a}
+
+证明有限群中阶大于 \(2\) 的元素个数为偶数。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由 \((a^{-1})^k=(a^k)^{-1}\)，\(a\) 与 \(a^{-1}\) 有相同的阶。又 \(a=a^{-1}\) 等价于 \(a^2=e\)，由定理 2.3，这恰好对应阶为 \(1\) 或 \(2\)。所以在阶大于 \(2\) 的元素中，取逆把元素两两配对，且再取一次逆就回到原元素。各对互不相交，所求个数为偶数，包括零的情形。
+
+\Needspace{7\baselineskip}\subsection{习题 11　所有元素的阶都不超过二}\label{ux4e60ux9898-11-ux6240ux6709ux5143ux7d20ux7684ux9636ux90fdux4e0dux8d85ux8fc7ux4e8c}
+
+证明在这个条件下，群 \(G\) 交换。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　每个 \(x\in G\) 都满足 \(x^2=e\)，所以 \(x=x^{-1}\)。关键是这个条件也适用于 \(ab\)。于是 \(ab=(ab)^{-1}=b^{-1}a^{-1}=ba\)。若只知两个因子分别等于各自的逆，就少了第一处等号的依据。
+
+\Needspace{7\baselineskip}\subsection{习题 12　负单位阵上的一个非零元}\label{ux4e60ux9898-12-ux8d1fux5355ux4f4dux9635ux4e0aux7684ux4e00ux4e2aux975eux96f6ux5143}
+
+设 \(a\in\mathbb R\)，考察
+
+\[
+A=\begin{pmatrix}-1&0&a\\0&-1&0\\0&0&-1\end{pmatrix}.
+\]
+
+证明当 \(a\ne0\) 时它为无限阶元，当 \(a=0\) 时它为二阶元。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　用 \(E_{ij}\) 表示仅第 \(i\) 行第 \(j\) 列为 \(1\)、其余全为 \(0\) 的矩阵。由于 \(E_{13}^2=0\)，展开时凡含两个以上 \(E_{13}\) 的项都消失。故对 \(m\geqslant1\)，
+
+\[
+A^m=(-1)^m(I_3-aE_{13})^m
+=(-1)^m(I_3-maE_{13}).
+\]
+
+若 \(a\ne0\)，右上角始终非零，故没有正次幂是单位阵。若 \(a=0\)，则 \(A=-I_3\ne I_3\) 且 \(A^2=I_3\)，故阶为 \(2\)。
+
+\Needspace{7\baselineskip}\Needspace{19\baselineskip}
+\subsection{习题 13　两个有限阶矩阵的积}\label{ux4e60ux9898-13-ux4e24ux4e2aux6709ux9650ux9636ux77e9ux9635ux7684ux79ef}
+
+在 \(\mathrm{GL}(2,\mathbb R)\) 中，给定
+
+\[
+g_1=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad
+g_2=\begin{pmatrix}0&1\\-1&-1\end{pmatrix}.
+\]
+
+证明 \(o(g_1)=4\)，\(o(g_2)=3\)，而 \(o(g_1g_2)=\infty\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　两者的行列式均为 \(1\)。直接相乘得
+
+\[
+g_1^2=-I_2,\qquad
+g_2^2=\begin{pmatrix}-1&-1\\1&0\end{pmatrix},\qquad g_2^3=I_2.
+\]
+
+\(g_1^4=I_2\) 且 \(g_1^2\ne I_2\)，由定理 2.3 得 \(o(g_1)=4\)。又 \(g_2^3=I_2\) 且 \(g_2\ne I_2\)，所以 \(o(g_2)=3\)。再计算
+
+\[
+g_1g_2=\begin{pmatrix}-1&-1\\0&-1\end{pmatrix}
+=-(I_2+E_{12}).
+\]
+
+与上一题同理，\((g_1g_2)^m=(-1)^m(I_2+mE_{12})\)。对每个正整数 \(m\)，右上角都非零，故乘积为无限阶元。若两个因子交换，乘积的十二次幂就会等于单位阵，此例也揭示了指数律的限制。
+
+\Needspace{7\baselineskip}\subsection{习题 14　两条取逆公式}\label{ux4e60ux9898-14-ux4e24ux6761ux53d6ux9006ux516cux5f0f}
+
+在任意群中证明 \((a^{-1})^{-1}=a\) 与 \((ab)^{-1}=b^{-1}a^{-1}\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由 \(aa^{-1}=a^{-1}a=e\)，\(a\) 是 \(a^{-1}\) 的逆元，由逆元唯一性得第一式。为证第二式，从乘积两端分别验算，
+
+\begin{align*}
+(b^{-1}a^{-1})(ab)&=b^{-1}(a^{-1}a)b=e,\\
+(ab)(b^{-1}a^{-1})&=a(bb^{-1})a^{-1}=e.
+\end{align*}
+
+再由唯一性得到第二式。例 2.5 中先撤销平移、再撤销线性变换，就是这条公式的具体用法。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　按钮可以撤销，却到不了每个刻度}\label{ux95eeux9898-a-ux6309ux94aeux53efux4ee5ux64a4ux9500ux5374ux5230ux4e0dux4e86ux6bcfux4e2aux523bux5ea6}
+
+回答开篇的问题。进一步，若拨盘有 \(n\geqslant2\) 个刻度，每次前进 \(s\) 格，从一个固定起点能到达多少个刻度？
+
+\Needspace{4\baselineskip}
+\textbf{解}　图 1 表明前进 \(4\) 格总保持奇偶性，故无法退一格。但再按四次即可撤销一次操作，因为 \(5\cdot4=20\)。若另有前进 \(7\) 格的按钮，两种按钮各按一次相当于前进 \(1\) 格，所以能到达全部刻度。
+
+一般地，回到原点要求 \(n\mid ks\)。令 \(d=\gcd(n,s)\)，写 \(n=dn_0,s=ds_0\)，则条件变为 \(n_0\mid ks_0\)。由 \(\gcd(n_0,s_0)=1\) 得 \(n_0\mid k\)。因此最小正周期为 \(\frac{n}{d}\)。第一次返回前不能出现重复，否则从两个相同位置减去较短的那段位移，就会更早返回。故可达刻度恰为 \(\frac{n}{d}\) 个。\(s=0\) 时也得到一个刻度。
+
+\Needspace{7\baselineskip}\subsection{问题 B　只看两个像就能恢复整张表}\label{ux95eeux9898-b-ux53eaux770bux4e24ux4e2aux50cfux5c31ux80fdux6062ux590dux6574ux5f20ux8868}
+
+在十个刻度上记 \(T=T_4\)。有多少个双射 \(F\) 满足 \(FT=TF\)？若允许 \(F\) 是任意自映射呢？
+
+\Needspace{4\baselineskip}
+\textbf{解}　从等式反复代入得到 \(F(T^jx)=T^jF(x)\)。图 1 中的两圈分别由 \(0\) 和 \(1\) 出发走遍，故只需决定 \(F(0)\) 和 \(F(1)\)。每圈长 \(5\)，又 \(T^5\) 固定所有刻度，因此任选起始像，绕完一圈所得的规定都一致。每个源圈会一一映到一个目标圈。
+
+若要双射，\(F(0)\) 有 \(10\) 种选法，\(F(1)\) 必须落在另一个圈上，有 \(5\) 种选法，共 \(50\) 个。任意自映射允许两圈重合，故有 \(10^2=100\) 个。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　几次方的等式足以逼出交换律}\label{ux95eeux9898-c-ux51e0ux6b21ux65b9ux7684ux7b49ux5f0fux8db3ux4ee5ux903cux51faux4ea4ux6362ux5f8b}
+
+群中固定 \(a,b\)。若对某个正整数 \(m\)，等式 \((ab)^k=a^k b^k\) 对 \(k=m,m+1,m+2\) 都成立，证明 \(ab=ba\)。若只知 \(k=m,m+1\) 两次成立，结论还成立吗？
+
+\Needspace{4\baselineskip}
+\textbf{证明}　比较相邻两次，得到 \(a^k b^k ab=a^{k+1}b^{k+1}\)。左消去 \(a^k\)，再右消去 \(b\)，得 \(b^ka=ab^k\)。分别取 \(k=m,m+1\)，可知 \(a\) 与 \(b^m,b^{m+1}\) 都交换。由 \(ab^m=b^ma\) 两侧同乘 \(b^{-m}\)，可知 \(a\) 也与 \(b^{-m}\) 交换，故与 \(b^{m+1}b^{-m}=b\) 交换。
+
+若只取两次，令 \(a(x)=-x\)，\(b(x)=x+1\)，在模 \(3\) 的余数上计算。\(a^2=b^3=(ab)^2=e\)，故在 \(k=6,7\) 时所给等式都成立。但 \(ab(0)=[2]\)，\(ba(0)=[1]\)，所以不能推出交换。
+
+\Needspace{7\baselineskip}\subsection{问题 D　保持差的映射}\label{ux95eeux9898-d-ux4fddux6301ux5deeux7684ux6620ux5c04}
+
+设 \(F\colon G\to G\)，不预设单射或满射。若所有 \(x,y\) 都满足 \(F(x)F(y)^{-1}=xy^{-1}\)，求所有 \(F\)。把条件换成 \(F(y)^{-1}F(x)=y^{-1}x\)，结果怎样变化？同一个映射何时能同时满足两种条件？
+
+\Needspace{4\baselineskip}
+\textbf{解}　令 \(y=e\)，记 \(c=F(e)\)。第一种条件给出 \(F(x)c^{-1}=x\)，所以 \(F(x)=xc\)。反过来，\((xc)(yc)^{-1}=xcc^{-1}y^{-1}=xy^{-1}\)，故所有右平移恰是所求的映射。
+
+第二种条件给出 \(c^{-1}F(x)=x\)，故 \(F(x)=cx\)。由 \((cy)^{-1}(cx)=y^{-1}x\) 验证所有左平移都合适。若要同时满足两式，充要条件是 \(F(x)=xc\) 且 \(c\) 与每个 \(x\) 都交换。两种情形里双射性都由平移自动得到。
+
+\Needspace{9\baselineskip}\section{\S{}2.1.9 从可逆动作回到分类}\label{ux4eceux53efux9006ux52a8ux4f5cux56deux5230ux5206ux7c7b}
+
+\textbf{回顾}　群公理使每一步都可以撤销。解 \(yb=a\) 得 \(y=ab^{-1}\)，所以 \(ab^{-1}\) 是把 \(b\) 送到 \(a\) 所需的左乘因子。从 \(c\) 到 \(b\) 再到 \(a\)，两个因子按动作的次序合成，恰有
+
+\[
+(ab^{-1})(bc^{-1})=ac^{-1}.
+\]
+
+换成整数加法，这就是 \((a-b)+(b-c)=a-c\)。想让``相差一个允许的步长''成为等价关系，就要检查原地不动、反向走、接连走两步是否都允许。模 \(10\) 分类允许的步长组成 \(10\mathbb Z\)。下一节把这些步长换成任意子集 \(H\)，从这三种动作推出子群判据。
+
+\end{document}
