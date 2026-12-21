@@ -14,10 +14,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§1.3 等价关系与集合分类](../../content/notes/abstract-algebra/ch01-s3.md) | 已校审，9 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 3/30 |
 | [§2.1 群的定义与例子](../../content/notes/abstract-algebra/ch02-s1.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 4/30 |
 | [§2.2 子群及其判定](../../content/notes/abstract-algebra/ch02-s2.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 5/30 |
-| [§2.3 变换群与置换群　群的同构](../../content/notes/abstract-algebra/ch02-s3.md) | 已校审，16 页 PDF | A02 发布 | 待正式验收 |
-| [§2.4 循环群](../../content/notes/abstract-algebra/ch02-s4.md) | 已校审，10 页 PDF | A02 发布 | 待正式验收 |
+| [§2.3 变换群与置换群　群的同构](../../content/notes/abstract-algebra/ch02-s3.md) | 已校审，16 页 PDF | [PR #225](https://github.com/ZJ139/coffee-and-infinity/pull/225) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156917678847)通过，正文 6/30 |
+| [§2.4 循环群](../../content/notes/abstract-algebra/ch02-s4.md) | 已校审，10 页 PDF | [PR #225](https://github.com/ZJ139/coffee-and-infinity/pull/225) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156917678847)通过，正文 7/30 |
 
-**A02 两节待正式验收，正文仍为 5/30。** 先查本批发布工作流与正式网址。核实两节网页及附件后分别登记，通过后继续 A03（§2.5、§3.1、§3.2）。保留已验收部分和个人学习记录。
+**下一批 A03 为 §2.5、§3.1、§3.2。** 从陪集的乘法能否脱离代表元出发，经过核与像，读到同态基本定理、同构定理及蝴蝶引理。习题二第 36（2）与 40—57 题核齐全章 57 题，再做习题三第 1—13 题。保留已验收的 7 节和个人学习记录。
 
 ## 逐节维护
 
@@ -86,6 +86,17 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 - §2.4 对照印刷第 28—31 页。定义 2.12、例 2.22—2.25、定理 2.16—2.18 及推论、式（2.13）—（2.15）。选补 Yao §2.5 的原像法及自同构例题。习题二第 37—39 题见第 41 页。第 36（2）与第 40—57 题留给 §2.5，届时核齐全章。第 48 题的代表元无关性已在 §2.4.2 论证。
 - 两节各有四道原创题。独立穷举验证七个符号上的 420 个十二阶元生成 105 个不同子群，九个符号才允许十二阶偶置换。核对十个符号上两个不相交五循环之积恰有六个置换平方根。
 - 本地通过类型检查、六项课程测试、公式预编译与抽象代数页面构建。两节分别为 673、540 组 SVG 与 MathML，各有 8 个一级目录目标，配 2 幅、1 幅矢量图。PDF 共 26 页，逐页核对，书签与目录页码相符。正式站点检查包括 320、390、768、1440 像素视口、目录与邻节链接、习题入口及附件内容。
+
+### 2026 年 12 月 22 日　A02 逐节正式验收
+
+[PR #225](https://github.com/ZJ139/coffee-and-infinity/pull/225) 合并至 [ee09c21](https://github.com/ZJ139/coffee-and-infinity/commit/ee09c21f4c0d4a5e02b58c02ed48b2c636e33044)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156908871267)通过类型检查、212 项测试、构建与验证。北京时间 00 时 12 分，[正式域名检查](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156917678847)在 Chromium 的 320、390、768、1440 像素视口核验课程目录、讲义、校审页和目录跳转。八份 PDF 与仓库版本逐字节一致。未作 iOS Safari 真机测试。
+
+| 讲义 | 公式与 MathML | 一级目录 | PDF 字节数 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§2.3 变换群与置换群　群的同构](https://zj139.github.io/coffee-and-infinity/notes/07691fb8359fc4e06d3e84ae/) | 673 | 8 | [382663](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-2-3.pdf) | `dabfcd7b481d0147164548edc3713ad4eab097d61cf1a6aa3a72fbcfa2511f2a` |
+| [§2.4 循环群](https://zj139.github.io/coffee-and-infinity/notes/e11aee998ddc773dfe3bf1d9/) | 540 | 8 | [303790](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-2-4.pdf) | `a1c680ca7c881f054a6ae0ff2741f2443c3632809331e1537991e1cba776dbfd` |
+
+两节分别计入第 6、第 7 节。保留课程复核脚本，只撤下本次临时验收步骤。学习进度独立记录。
 
 ## 生成与检查
 
