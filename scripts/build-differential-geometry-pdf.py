@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4']
 chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
@@ -62,10 +62,18 @@ for name in which:
               ('还可验证这张开带',9),('这补足了教材式',9),('由线性插值先沿',9),
               (r'设 \(a\ne0\)。这是一条绕直线',12),(r'记 \(s=\sin\frac u2',9),
               (r'\textbf{解}　取该平面的单位正交基',9)],
+   'ch03-s3':[(r'反过来，\(\Delta>0\)',9),(r'\textbf{在同一块圆柱上核对}',8),
+              ('换用参数',9),('比较系数，得',9),
+              ('检验正则性时可避开',8)],
+   'ch03-s4':[(r'其中 \(\xi,\eta\) 连续且处处非零',7),(r'由 \(\mathbf b\cdot\mathbf e_1=0\)',10),
+              (r'这里 \(v\) 由 \(y=ve^',10)],
    'ch03-s2':[(r'若 \(n_\rho\ne0\)，由隐函数定理',10),(r'在任一满足 \(u^2',9)]
   }
   for token,lines in leads.get(name,[]):
    latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+  if name=='ch03-s3':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 C　',r'\Needspace{19\baselineskip}\subsection{问题 C　')
+   latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}3.3.9',r'\Needspace{24\baselineskip}\section[\S{}3.3.9')
   if name=='ch03-s2':
    latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 C　',r'\Needspace{18\baselineskip}\subsection{问题 C　')
  if name in ('ch02-s7','ch02-s8'):

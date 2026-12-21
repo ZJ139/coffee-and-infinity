@@ -1,0 +1,687 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={3.3 第一基本形式},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第三章：曲面的第一基本形式}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 3.3 第一基本形式\par}\vspace{6pt}
+{第三章\quad 曲面的第一基本形式\par}\end{center}
+在单位圆柱上画一条竖直的母线。若用转角和高度给点编号，沿母线上升一米，只有高度读数改变。现在把每一层的角度零点沿螺旋线挪动。沿原来那条母线上升一米，两个读数都变了。怎样从这两个变化量算回一米？
+
+\textbf{七分钟独立思考}　用 \(\theta=u+v,\ z=v\) 给圆柱上的点编号。先在纸上画出 \(0\le u\le2,\ 0\le v\le1\) 在 \((\theta,z)\) 平面内的像。两条从原点出发的边有多长，夹多少度？再在展开图内找一条竖直线段。只看 \((u,v)\) 的读数，为什么会把它的长度算大？
+
+\textbf{首读主线}　从 §3.3.1 的三个内积出发，先读 §3.3.3---5，合书重画圆柱展开图。深入推导时回读 §3.3.2，检查每次转置的来由。最后用例 2 和习题 8 比较直线夹角与区域内角。下一节再问，能否总把混合项消掉？
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 75---83 页，式 (3.1)---(3.25)、定理 3.1、图 3.7、例 1---2 和习题 1---8。第 83 页读至习题 8 第三问。书末未另列本节提示。斜坐标圆柱、面积估计和进阶问题为补充。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}3.3.1 三个数怎样记录全部长度]{3.3.1 三个数怎样记录全部长度}\label{ux4e09ux4e2aux6570ux600eux6837ux8bb0ux5f55ux5168ux90e8ux957fux5ea6}
+
+固定一张 \(C^1\) 正则曲面片 \(\mathbf r(u,v)\) 和片上的一点 \(p\)。沿参数曲线走，两根自然基向量 \(\mathbf r_u,\mathbf r_v\) 告诉我们每增加一个单位读数，在空间里将以怎样的速度运动。把它们排成一个三行两列的矩阵 \(B=(\mathbf r_u,\mathbf r_v)\)。由上一节的切空间定理，每个切向量 \(X\) 恰有一种表示
+
+\begin{equation*}
+X=\mathbf r_u\,du+\mathbf r_v\,dv=B\xi,\qquad
+\xi=\begin{pmatrix}du\\dv\end{pmatrix}.
+\end{equation*}
+
+这里的 \(du,dv\) 是切向量的两个分量。例如取一条过 \(p\) 的曲线，它们可以是同一时刻的 \(u'(t),v'(t)\)。我们知道怎样计算空间中一个向量的长度。将 \(X\) 与自身作内积，展开后只会出现两个平方和一个交叉乘积。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 3.3.1（第一基本形式）}\par
+自然基的三个内积 \(E=\mathbf r_u\cdot\mathbf r_u\)、\(F=\mathbf r_u\cdot\mathbf r_v\)、\(G=\mathbf r_v\cdot\mathbf r_v\) 称为第一类基本量。在切平面上，第一基本形式是由空间内积给出的二次型
+
+\begin{equation*}
+I_p(X)=\langle X,X\rangle=E\,du^2+2F\,du\,dv+G\,dv^2.
+\end{equation*}
+
+它对应的对称双线性型记作 \(I_p(X,Y)=\langle X,Y\rangle\)。以下常省去下标 \(p\)。
+
+\end{minipage}\par
+
+把内积写成矩阵乘法，就得到教材式 (3.1)---(3.4) 的共同来源
+
+\begin{equation*}
+g=B^{\mathsf T}B=\begin{pmatrix}E&F\\F&G\end{pmatrix},
+\qquad I_p(X)=\xi^{\mathsf T}g\xi.
+\tag{3.3.1}
+\end{equation*}
+
+矩阵 \(g\) 叫作自然基的 Gram 矩阵。两根基向量各与自己相乘一次，彼此相乘两次，这就解释了混合项里的 \(2\)。只知道两个轴向的单位读数对应多长，能否恢复第三个数？再量一次对角线即可。记 \(Q(s,t)=\|s\mathbf r_u+t\mathbf r_v\|^2\)，则
+
+\begin{equation*}
+2F=Q(1,1)-Q(1,0)-Q(0,1).
+\end{equation*}
+
+同样长的两条边，夹得越紧，和向量越长。对角线比勾股定理预言的更长时，\(F>0\)，两根正向基向量夹锐角。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 3.3.1（正则性与正定性）}\par
+在每个参数点，微分 \(B\) 的秩为二，当且仅当 \(g\) 正定。此时 \(E>0,\ G>0\)，且 \(\Delta=EG-F^2>0\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　对任意 \(\xi\) 都有 \(\xi^{\mathsf T}g\xi=\|B\xi\|^2\)。此量只在 \(\xi=0\) 时为零，恰等价于 \(B\) 的两列线性无关。特别地，两列各自不为零。再用叉积的模长公式，
+
+\begin{align*}
+\Delta
+&=\|\mathbf r_u\|^2\|\mathbf r_v\|^2-(\mathbf r_u\cdot\mathbf r_v)^2\\
+&=\|\mathbf r_u\times\mathbf r_v\|^2>0.
+\end{align*}
+
+\Needspace{9\baselineskip}
+反过来，\(\Delta>0\) 就排除了共线。这里已用到 \(g\) 来自实际的两个向量。若只给一个抽象对称矩阵，要由系数判断正定，还须检查 \(E>0\)。这时将二次型配方为
+
+\begin{equation*}
+I=E\left(du+\frac FE\,dv\right)^2+\frac{\Delta}{E}\,dv^2
+\tag{3.3.2}
+\end{equation*}
+
+便得到充分性。这个配方把 \(\mathbf r_v\) 分解成沿 \(\mathbf r_u\) 的投影与垂直余量。下一节还要辨认括号里的微分式能否直接作新坐标的微分。
+
+\Needspace{12\baselineskip}\section[\S{}3.3.2 换坐标时谁在变]{3.3.2 换坐标时谁在变}\label{ux6362ux5750ux6807ux65f6ux8c01ux5728ux53d8}
+
+在同一块曲面上另取坐标 \((x,y)\)。先写清从新读数恢复旧读数的函数 \((u,v)=\Phi(x,y)\)，再作微分。设 \(\Phi\) 是两个参数域之间的 \(C^1\) 微分同胚，令
+
+\begin{equation*}
+\widetilde{\mathbf r}=\mathbf r\circ\Phi,\qquad
+A=D\Phi=\begin{pmatrix}u_x&u_y\\v_x&v_y\end{pmatrix}.
+\end{equation*}
+
+假设同一个人走过同一条路。两套坐标给出的速度分别为列向量 \(\xi\) 与 \(\eta=(dx,dy)^{\mathsf T}\)。把 \(u(x(t),y(t))\) 和 \(v(x(t),y(t))\) 求导，得到 \(\xi=A\eta\)。另一方面，链式法则给出
+
+\begin{align*}
+\widetilde{\mathbf r}_x&=u_x\mathbf r_u+v_x\mathbf r_v,\\
+\widetilde{\mathbf r}_y&=u_y\mathbf r_u+v_y\mathbf r_v.
+\end{align*}
+
+两列并起来就是 \(\widetilde B=BA\)。因此 \(\widetilde B\eta=B\xi\)，两种读数给出同一个空间速度。如果把 \(\eta\) 原样代入旧矩阵，通常已经换了一个向量。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.3.1（第一基本形式的换参律）}\par
+在对应点上，\(\widetilde g=A^{\mathsf T}(g\circ\Phi)A\)。同一切向量在两套坐标中计算出的长度相等。矩阵之间的关系是合同变换。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　以下把 \(g\) 写在对应的旧参数点。按定义，
+
+\begin{align*}
+\widetilde g
+&=(BA)^{\mathsf T}(BA)\\
+&=A^{\mathsf T}gA,\\
+\eta^{\mathsf T}\widetilde g\eta
+&=(A\eta)^{\mathsf T}g(A\eta)\\
+&=\xi^{\mathsf T}g\xi.
+\tag{3.3.3}
+\end{align*}
+
+等式的两端正是同一切向量的长度平方。为便于实际使用，把中间的矩阵乘开，
+
+\begin{align*}
+\widetilde E&=Eu_x^2+2Fu_xv_x+Gv_x^2,\\
+\widetilde F&=Eu_xu_y+F(u_xv_y+u_yv_x)+Gv_xv_y,\\
+\widetilde G&=Eu_y^2+2Fu_yv_y+Gv_y^2.
+\end{align*}
+
+\textbf{与教材互校}　教材式 (3.5)---(3.13) 把分量排成行，式 (3.10) 的 \(J\) 第一行是 \((u_x,v_x)\)，故 \(J=A^{\mathsf T}\)。教材写的 \(JgJ^{\mathsf T}\) 和这里的 \(A^{\mathsf T}gA\) 完全一致。看见转置位置不同时，先看哪一行或哪一列是沿 \(x\) 方向微分所得。
+
+\Needspace{12\baselineskip}\section[\S{}3.3.3 从长度恢复夹角]{3.3.3 从长度恢复夹角}\label{ux4eceux957fux5ea6ux6062ux590dux5939ux89d2}
+
+给定两条从同一点出发的路，只知道所有方向上的长度平方，怎样找出它们的夹角？把两个初速度 \(X=B\xi,\ Y=B\zeta\) 相加，展开和向量的长度平方。由对称性，交叉项正好出现两次。记 \(\zeta=(\delta u,\delta v)^{\mathsf T}\)，便有极化公式
+
+\begin{align*}
+I(X,Y)&=\frac{I(X+Y)-I(X)-I(Y)}2\\
+&=\xi^{\mathsf T}g\zeta\\
+&=E\,du\,\delta u+F(du\,\delta v+dv\,\delta u)+G\,dv\,\delta v.
+\tag{3.3.4}
+\end{align*}
+
+由上节的换参律，右端用到的三个长度平方都不变，故内积也不变。若 \(X,Y\) 都非零，取向量夹角 \(\alpha\in[0,\pi]\)，则
+
+\begin{equation*}
+\|X\|=\sqrt{I(X)},\qquad
+\cos\alpha=\frac{I(X,Y)}{\sqrt{I(X)}\sqrt{I(Y)}}.
+\end{equation*}
+
+这给出教材式 (3.14)---(3.18)。求两条无向切线的较小夹角时，对分子取绝对值。求区域的内角时，要先让两条边都从顶点向外发出，按区域所在的一侧选角。若是凹角，还要结合边界顺序判断是否取 \(2\pi-\alpha\)。零速度没有方向，遇到它应改用正则参数或直接求切线极限。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.3.2（教材定理 3.1）}\par
+曲面片上的参数曲线网处处正交，当且仅当 \(F\) 在参数域内恒为零。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　分别沿 \(v\) 固定、\(u\) 固定的正向参数曲线走，在交点得到速度 \(\mathbf r_u,\mathbf r_v\)。正则性保证两者非零，故
+
+\begin{equation*}
+\cos\angle(\mathbf r_u,\mathbf r_v)=\frac{F}{\sqrt{EG}}.
+\end{equation*}
+
+由此每一点处的直角都等价于该点 \(F=0\)。要断言整张网正交，就必须逐点满足此式。长度条件则另由 \(E,G\) 决定。
+
+\Needspace{12\baselineskip}\section[\S{}3.3.4 圆柱上的同一条路]{3.3.4 圆柱上的同一条路}\label{ux5706ux67f1ux4e0aux7684ux540cux4e00ux6761ux8def}
+
+设参数曲线 \((u(t),v(t))\) 分段连续可微，像曲线记作 \(\gamma(t)\)。在每个光滑段，由链式法则和式 (3.3.1)，
+
+\begin{align*}
+\gamma'(t)&=\mathbf r_u u'(t)+\mathbf r_v v'(t),\\
+L(\gamma)&=\int_{t_0}^{t_1}\sqrt{E(u')^2+2Fu'v'+G(v')^2}\,dt.
+\tag{3.3.5}
+\end{align*}
+
+系数沿路径取值。将各段相加就得到全长，这也是教材式 (3.20)---(3.21)。换曲面坐标时，被积函数逐点相等。若还换了走路的时间参数 \(t=t(s)\)，速度模会多出因子 \(|t'(s)|\)，用一元积分换元可知，沿同一路径反向走一遍仍等长。
+
+现在回到开头的单位圆柱。用通常的参数 \(\mathbf R(\theta,z)=(\cos\theta,\sin\theta,z)\)，直接得到 \(I=d\theta^2+dz^2\)。把圆柱沿一条母线剪开，摊到 \((\theta,z)\) 平面，任何留在这一片上的曲线都有相同的长度。改用斜参数
+
+\begin{equation*}
+\theta=u+av,\qquad z=v,\qquad a\in\mathbb R.
+\end{equation*}
+
+每上升一个单位高度，角度零点就转过 \(a\) 弧度。令 \(\mathbf e_\theta=(-\sin\theta,\cos\theta,0)\)，\(\mathbf e_z=(0,0,1)\)，则 \(\mathbf r_u=\mathbf e_\theta,\ \mathbf r_v=a\mathbf e_\theta+\mathbf e_z\)。既可取内积，也可直接代入微分，
+
+\begin{equation*}
+g=\begin{pmatrix}1&a\\a&1+a^2\end{pmatrix},\qquad
+I=(du+a\,dv)^2+dv^2.
+\tag{3.3.6}
+\end{equation*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/metric-shear.pdf}\end{center}
+
+\textbf{图 3.3.1}　取 \(a=1\)。左图中两坐标轴在纸面上垂直，右图把同一组参数线画在圆柱的展开平面上。两条单位参数边的实际长度为 \(1,\sqrt2\)，夹角为 \(\pi/4\)。切向量的长度和夹角应在右图中量。
+
+\textbf{核对一条路}　取 \(a=1\)，令 \(\theta=1,\ z=t,\ 0\le t\le1\)，这条母线段在左图中是 \((u,v)=(1-t,t)\)。朴素的勾股算法给出 \(\sqrt2\)。实际的速度平方为
+
+\begin{equation*}
+(-1)^2+2(-1)\cdot1+2\cdot1^2=1.
+\end{equation*}
+
+那一项负的交叉乘积恰好抵消了互相反向的周向运动。再看右边的斜边方向 \((1,1)\)，它同竖直向量 \((0,1)\) 夹角为 \(\pi/4\)。在左图中这两个向量的分量是 \((0,1)\) 和 \((-1,1)\)。按式 (3.3.4) 算得内积为 \(1\)，两长度为 \(\sqrt2\) 和 \(1\)，答案相同。这里固定了同一对方向。新旧两张坐标网本身的交角当然可以不同。
+
+\Needspace{12\baselineskip}\section[\S{}3.3.5 面积元与覆盖次数]{3.3.5 面积元与覆盖次数}\label{ux9762ux79efux5143ux4e0eux8986ux76d6ux6b21ux6570}
+
+现在要量曲面上的一小块。把参数矩形的两条边分别乘上 \(\|\mathbf r_u\|\) 和 \(\|\mathbf r_v\|\) 再相乘，漏掉了哪一项？两条边一般斜交，还要把其中一条投影到垂直于另一条的方向上。
+
+在参数点 \(q=(u_0,v_0)\) 处，以微分代替曲面，宽 \(\Delta u\)、高 \(\Delta v\) 的矩形变成切平面里的平行四边形。它的面积为
+
+\begin{align*}
+\|(\mathbf r_u\Delta u)\times(\mathbf r_v\Delta v)\|
+&=\sqrt{EG}\sin\angle(\mathbf r_u,\mathbf r_v)\,\Delta u\Delta v\\
+&=\sqrt{EG-F^2}\,\Delta u\Delta v.
+\end{align*}
+
+这一步计算的是切平面中平行四边形的准确面积。对于曲面上的有限小块，还需要一个极限过程。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/metric-area.pdf}\end{center}
+
+\textbf{图 3.3.2}　对应教材图 3.7。左图取 \(\mathbf r=(u,v,\frac12(u^2+v^2))\)，着色部分为 \([\frac12,1]^2\) 的像。右图沿法向正视左下角 \(p\) 的切平面并放大。这里 \(E=G=\frac54,\ F=\frac14\)，平行四边形面积为 \(\frac14\sqrt{\frac32}\)。曲面上这一块的面积严格更大，因为密度 \(\sqrt{1+u^2+v^2}\) 在矩形内点都比在左下角大。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.3.3（面积元）}\par
+对单射正则参数片及其参数域内的紧致分片光滑区域 \(D\)，面积元与面积分别为
+
+\begin{equation*}
+d\sigma=\sqrt{EG-F^2}\,du\,dv,\qquad
+\mathcal A=\iint_D\sqrt{EG-F^2}\,du\,dv.
+\end{equation*}
+
+在容许的参数变换下，同一区域的面积不变。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　先说明教材式 (3.22)---(3.23) 中取极限的意义。取切平面平行四边形的面积和，设 \(\rho=\|\mathbf r_u\times\mathbf r_v\|\)。在紧区域上 \(\rho\) 一致连续。若分割的每个小区域 \(D_i\) 直径至多为 \(\delta\)，记 \(\omega(\delta)\) 为相距至多 \(\delta\) 的两点上 \(\rho\) 的最大差值。任取 \(q_i\in D_i\)，由积分估计，
+
+\begin{equation*}
+\left|\sum_i\rho(q_i)\operatorname{area}(D_i)-\iint_D\rho\right|
+\le\omega(\delta)\operatorname{area}(D)\longrightarrow0.
+\end{equation*}
+
+这里用平面面积乘以微分的面积伸缩倍数，边界处被截断的小格也同样处理。这就从切平面面积和的定义得到积分，且极限与取样无关。
+
+\Needspace{9\baselineskip}
+换用参数 \(\Phi\colon\widetilde D\to D\) 时，对式 (3.3.3) 取行列式再开正平方根，
+
+\begin{align*}
+\det\widetilde g&=(\det A)^2\big((\det g)\circ\Phi\big),\\
+\sqrt{\det\widetilde g}&=|\det A|\,\big((\sqrt{\det g})\circ\Phi\big).
+\end{align*}
+
+因 \(\Phi\) 是 \(C^1\) 微分同胚，二重积分换元定理适用，从而
+
+\begin{equation*}
+\iint_{\widetilde D}\sqrt{\det\widetilde g}\,dx\,dy
+=\iint_D\sqrt{\det g}\,du\,dv.
+\tag{3.3.7}
+\end{equation*}
+
+交换两坐标会把叉积方向翻转，普通面积保持正值，绝对值正是由此而来。面积密度本身可以变，例如令 \(u=2x,\ v=y\)，密度乘了二，横向参数区间缩为一半。
+
+\Needspace{8\baselineskip}
+\textbf{在同一块圆柱上核对}　图 3.3.1 中的矩形满足 \(0\le u\le2,\ 0\le v\le1\)。按式 (3.3.6)，\(\Delta=1\)，面积为 \(2\)。换回展开坐标，须同时变换四条边界。由 \(u=\theta-z\) 得
+
+\begin{equation*}
+\mathcal A=\int_0^1\int_z^{z+2}1\,d\theta\,dz=2.
+\end{equation*}
+
+若仍用 \(0\le\theta\le2\) 作内层界，数值恰巧相同，却少算了右边的三角形，多算了左边的一块。可以额外核对一阶矩。正确区域的 \(\iint\theta\,d\sigma=\int_0^1(2z+2)\,dz=3\)，误取矩形时只有 \(2\)。比较区域时，仅核对面积有可能漏掉错误。
+
+\textbf{覆盖次数}　若让 \(\theta\) 从 \(0\) 转到 \(4\pi\)，\(0\le z\le1\)，积分给出 \(4\pi\)。实际高度为一的整个单位圆柱侧面面积为 \(2\pi\)。每个一般点都被算了两次。处处满秩保证局部可用，计算像集面积还需检查全域的覆盖次数。只有边界接缝重复时，接缝的二维面积为零。
+
+\Needspace{12\baselineskip}\section[\S{}3.3.6 旋转面与角平分轨线]{3.3.6 旋转面与角平分轨线}\label{ux65cbux8f6cux9762ux4e0eux89d2ux5e73ux5206ux8f68ux7ebf}
+
+\Needspace{8\baselineskip}\subsection{例 1　旋转面的两个长度因子}\label{ux4f8b-1-ux65cbux8f6cux9762ux7684ux4e24ux4e2aux957fux5ea6ux56e0ux5b50}
+
+求由子午面曲线 \((f(v),g(v))\) 旋转而成的曲面的第一基本形式。设 \(f>0\)，并且 \(f'^2+g'^2>0\)。
+
+\textbf{解}　取转角为 \(u\)，则
+
+\begin{align*}
+\mathbf r&=(f(v)\cos u,f(v)\sin u,g(v)),\\
+\mathbf r_u&=(-f\sin u,f\cos u,0),\\
+\mathbf r_v&=(f'\cos u,f'\sin u,g').
+\end{align*}
+
+相乘后两项 \(-ff'\sin u\cos u\) 和 \(ff'\cos u\sin u\) 抵消。于是 \(E=f^2,\ F=0,\ G=f'^2+g'^2\)，教材式 (3.24) 就是
+
+\begin{equation*}
+I=f(v)^2\,du^2+\big(f'(v)^2+g'(v)^2\big)\,dv^2.
+\end{equation*}
+
+沿纬圆走，单位转角对应的长度等于半径。沿子午线走，单位参数增量对应的长度由母线的速度决定。若用母线弧长作 \(v\)，第二个系数就化为一。在 \(f=0\) 处，转角失去意义，要另查曲面本身是否正则。
+
+\Needspace{8\baselineskip}\subsection{例 2　角平分线为什么先要单位化}\label{ux4f8b-2-ux89d2ux5e73ux5206ux7ebfux4e3aux4ec0ux4e48ux5148ux8981ux5355ux4f4dux5316}
+
+求两族参数曲线的角平分轨线所满足的微分方程。
+
+\textbf{解}　设 \(\mathbf e=\frac{\mathbf r_u}{\sqrt E},\ \mathbf f=\frac{\mathbf r_v}{\sqrt G}\)。从两个单位向量作菱形，它的两条对角线就给出两条角平分线。事实上 \(\mathbf e+\mathbf f\) 与两单位向量的内积同为 \(1+\mathbf e\cdot\mathbf f>0\)。将 \(\mathbf f\) 反向，便得到另一条。二者均非零且相互垂直。
+
+故切方向的分量与 \((\frac1{\sqrt E},\pm\frac1{\sqrt G})\) 成比例，得到教材式 (3.25) 的两支
+
+\begin{equation*}
+\sqrt E\,du-\sqrt G\,dv=0,\qquad
+\sqrt E\,du+\sqrt G\,dv=0.
+\end{equation*}
+
+也可从两夹角的余弦出发，记 \(\varepsilon=\pm1\)。约去公共的切向量长度后，
+
+\begin{align*}
+\frac{E\,du+F\,dv}{\sqrt E}
+&=\varepsilon\frac{F\,du+G\,dv}{\sqrt G},\\
+(\sqrt{EG}-\varepsilon F)\sqrt E\,du
+&=\varepsilon(\sqrt{EG}-\varepsilon F)\sqrt G\,dv.
+\end{align*}
+
+由于 \(|F|<\sqrt{EG}\)，两种取号下都能约去公因子，且每一步可以逆推。混合项虽然影响夹角大小，平分该角时沿两条边所取的实际长度却必须相等。在图 3.3.1 的例子中，内角平分线满足 \(du=\sqrt2\,dv\)。若误取 \(du=dv\)，在展开平面中得到的方向为 \((2,1)\)，与水平线的夹角为 \(\arctan\frac12\)，不等于 \(\frac{\pi}{8}\)。
+
+\Needspace{12\baselineskip}\section[\S{}3.3.7 教材习题全解]{3.3.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　三张曲面上的混合项}\label{ux4e60ux9898-1-ux4e09ux5f20ux66f2ux9762ux4e0aux7684ux6df7ux5408ux9879}
+
+求下列曲面的第一基本形式。前两问的水平投影相同，可以先把它们一起算完，再看高度怎样改变三个系数。
+
+\textbf{解}　\textbf{（1）}　设 \(\mathbf r=(u\cos v,u\sin v,f(v))\)。记 \(c=\cos v\)，\(s=\sin v\)。水平坐标的微分满足
+
+\begin{align*}
+dx&=c\,du-us\,dv,\qquad dy=s\,du+uc\,dv,\\
+dx^2+dy^2&=du^2+u^2\,dv^2.
+\end{align*}
+
+加上 \(dz^2=f'(v)^2\,dv^2\)，得
+
+\begin{equation*}
+I=du^2+\big(u^2+f'(v)^2\big)\,dv^2.
+\end{equation*}
+
+正则条件为 \(u^2+f'(v)^2>0\)。这与 §3.2 习题 6 中由叉积得到的条件一致。
+
+\textbf{（2）}　设 \(\mathbf r=(u\cos v,u\sin v,f(u)+av)\)，\(a\) 为常数。此时沿两个参数方向都可能改变高度。将 \(dz=f'(u)\,du+a\,dv\) 平方，得到
+
+\begin{align*}
+I&=\big(1+f'(u)^2\big)\,du^2+2af'(u)\,du\,dv+(u^2+a^2)\,dv^2,\\
+EG-F^2&=u^2\big(1+f'(u)^2\big)+a^2.
+\end{align*}
+
+只要 \(u,a\) 不同时为零就正则。混合项完全来自两根切向量的竖直分量。
+
+\textbf{（3）}　设 \(\mathbf r=(puc,qus,u^2h)\)，其中 \(p,q\) 为常数，\(h=p c^2+q s^2\)。由 \(h'=2(q-p)sc\) 得
+
+\begin{equation*}
+\mathbf r_u=(pc,qs,2uh),\qquad
+\mathbf r_v=(-pus,quc,u^2h').
+\end{equation*}
+
+因此 \(I=E\,du^2+2F\,du\,dv+G\,dv^2\)，其中
+
+\begin{align*}
+E&=p^2c^2+q^2s^2+4u^2h^2,\\
+F&=u(q^2-p^2)sc+2u^3hh',\\
+G&=u^2(p^2s^2+q^2c^2)+u^4(h')^2.
+\end{align*}
+
+\Needspace{8\baselineskip}
+检验正则性时可避开这三个长式子的乘法。直接作叉积，用 \(h\) 和 \(h'\) 的表达式消去同类项得
+
+\begin{equation*}
+\mathbf r_u\times\mathbf r_v=pqu(-2uc,-2us,1).
+\end{equation*}
+
+故正则条件恰为 \(pqu\ne0\)。在此条件下还能写成 \(z=\frac{x^2}{p}+\frac{y^2}{q}\)，图形的向上法向量恰是括号内的向量。
+
+\Needspace{8\baselineskip}\subsection{习题 2　球极投影为何只产生一个比例因子}\label{ux4e60ux9898-2-ux7403ux6781ux6295ux5f71ux4e3aux4f55ux53eaux4ea7ux751fux4e00ux4e2aux6bd4ux4f8bux56e0ux5b50}
+
+设 \(D=u^2+v^2+a^2\)，求球面参数式
+
+\begin{equation*}
+\mathbf r=\frac{1}{D}(2au,2av,u^2+v^2-a^2)
+\end{equation*}
+
+的第一基本形式。
+
+\textbf{解}　取 \(a\ne0\)。题给参数式就是 §3.1 习题 2 中的 \(\mathbf r_N(\frac ua,\frac va)\)，所以球的半径为 \(1\)。为同时处理三项商的导数，记 \(\mathbf w=(u,v,-a)\)，则
+
+\begin{equation*}
+D=\|\mathbf w\|^2,\qquad
+\mathbf r=(0,0,1)+\frac{2a}{D}\mathbf w.
+\end{equation*}
+
+对参数增量取 \(\mathbf h=(du,dv,0)\)。由 \(dD=2\mathbf w\cdot\mathbf h\) 得
+
+\begin{equation*}
+d\mathbf r=\frac{2a}{D}
+\left(\mathbf h-2\frac{\mathbf w\cdot\mathbf h}{\|\mathbf w\|^2}\mathbf w\right).
+\end{equation*}
+
+括号中的运算恰把 \(\mathbf h\) 沿 \(\mathbf w\) 的分量反向，垂直分量不动，故长度不变。因此所有方向的伸缩倍数相同。将上式两边的长度平方，就得到
+
+\begin{equation*}
+I=\frac{4a^2}{(u^2+v^2+a^2)^2}(du^2+dv^2).
+\end{equation*}
+
+若 \(a=0\)，除原点处无定义外，参数式恒为北极，不再正则。
+
+\Needspace{8\baselineskip}\subsection{习题 3　极坐标下的弧长和径向夹角}\label{ux4e60ux9898-3-ux6781ux5750ux6807ux4e0bux7684ux5f27ux957fux548cux5f84ux5411ux5939ux89d2}
+
+求平面在极坐标 \((r,\theta)\) 下的第一基本形式、曲线 \(r=r(\theta)\) 的弧长及其与 \(\theta=\theta_0\) 的夹角。
+
+\textbf{解}　把习题 1（1）中的高度取为零，得 \(I=dr^2+r^2\,d\theta^2\)。取 \(r>0\)，令 \(\theta\) 由 \(\theta_1\) 增至 \(\theta_2\)，则
+
+\begin{equation*}
+L=\int_{\theta_1}^{\theta_2}\sqrt{r'(\theta)^2+r(\theta)^2}\,d\theta.
+\end{equation*}
+
+在交点处，按 \(\theta\) 增大方向取曲线切向量，按 \(r\) 增大方向取径向单位向量。两者的坐标分量为 \((r',1)\) 与 \((1,0)\)，此处 \(r,r'\) 均在 \(\theta_0\) 取值。它们的夹角 \(\alpha\in[0,\pi]\) 满足
+
+\begin{equation*}
+\cos\alpha=\frac{r'}{\sqrt{(r')^2+r^2}},\qquad
+\sin\alpha=\frac{r}{\sqrt{(r')^2+r^2}}.
+\end{equation*}
+
+若只问两条无向切线的较小夹角，余弦的分子取 \(|r'|\)。在 \(r'=0\) 时交角为直角。若曲线经过极点，极坐标在那里退化，弧长仍可用直角坐标求导核对，夹角须另指定径向直线和非零切向量。
+
+\Needspace{8\baselineskip}\subsection{习题 4　从抛物面的顶点出发}\label{ux4e60ux9898-4-ux4eceux629bux7269ux9762ux7684ux9876ux70b9ux51faux53d1}
+
+在 \(\mathbf r=(u\cos v,u\sin v,\frac{u^2}{2})\) 上，求曲线 \(v=ku^2\) 从原点到 \(u=t\) 的弧长。
+
+\textbf{解}　由习题 1（2），取 \(f(u)=\frac{u^2}{2}\) 和 \(a=0\) 得
+
+\begin{equation*}
+I=(1+u^2)\,du^2+u^2\,dv^2.
+\end{equation*}
+
+沿曲线有 \(dv=2ku\,du\)。先在 \(u\ne0\) 处代入，得到速度的平方为 \(1+u^2+4k^2u^4\)。原点虽然不在这张正则坐标图内，但空间曲线
+
+\begin{equation*}
+\gamma(u)=\left(u\cos(ku^2),u\sin(ku^2),\frac{u^2}{2}\right)
+\end{equation*}
+
+满足 \(\gamma'(0)=(1,0,0)\)，正与上式连续延拓的速度大小相符。被积函数为偶函数，所以弧长为
+
+\begin{equation*}
+L(t)=\int_0^{|t|}\sqrt{1+u^2+4k^2u^4}\,du.
+\end{equation*}
+
+若约定半径 \(u\ge0\)，则只取 \(t\ge0\)。一般的 \(k\) 可保留此定积分。作为检验，\(|k|=\frac14\) 时根号内是 \((1+\frac{u^2}{2})^2\)，故 \(L(t)=|t|+\frac{|t|^3}{6}\)。
+
+\Needspace{8\baselineskip}\subsection{习题 5　不解斜率方程判断两个方向正交}\label{ux4e60ux9898-5-ux4e0dux89e3ux659cux7387ux65b9ux7a0bux5224ux65adux4e24ux4e2aux65b9ux5411ux6b63ux4ea4}
+
+设 \(P\,du^2+2Q\,du\,dv+R\,dv^2=0\) 在一点确定两条不同的实切线方向。证明这两条方向正交当且仅当 \(ER-2FQ+GP=0\)。
+
+\textbf{证明}　若除以 \(du^2\)，就可能遗漏 \(du=0\) 的方向。改用齐次分解。设两个方向的非零代表为 \(X=(a,b)\)、\(Y=(c,d)\)。沿 \(X\) 有 \(b\,du-a\,dv=0\)，沿 \(Y\) 有 \(d\,du-c\,dv=0\)。以 \(X,Y\) 为基，原二次型在两条坐标轴上都为零，只剩一个非零的混合项。因此对于某个 \(\lambda\ne0\)，
+
+\begin{equation*}
+P\,du^2+2Q\,du\,dv+R\,dv^2
+=\lambda(b\,du-a\,dv)(d\,du-c\,dv).
+\end{equation*}
+
+\Needspace{9\baselineskip}
+比较系数，得 \(P=\lambda bd\)，\(2Q=-\lambda(ad+bc)\)，\(R=\lambda ac\)。于是
+
+\begin{align*}
+ER-2FQ+GP
+&=\lambda\big(Eac+F(ad+bc)+Gbd\big)\\
+&=\lambda I(X,Y).
+\end{align*}
+
+因 \(\lambda\ne0\)，左端为零等价于两个方向正交。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 6　与经线保持固定角的球面斜线}\label{ux4e60ux9898-6-ux4e0eux7ecfux7ebfux4fddux6301ux56faux5b9aux89d2ux7684ux7403ux9762ux659cux7ebf}
+
+在球面上求与经线相交成固定角的曲线方程。
+
+\textbf{解}　取半径 \(a>0\)，以纬度 \(u\)、经度 \(v\) 表示球面，
+
+\begin{equation*}
+\mathbf r=(a\cos u\cos v,a\cos u\sin v,a\sin u),\qquad
+-\frac{\pi}{2}<u<\frac{\pi}{2}.
+\end{equation*}
+
+两偏导正交，长度分别为 \(a\) 和 \(a\cos u\)，所以 \(I=a^2(du^2+\cos^2u\,dv^2)\)。沿北向、东向单位向量分解位移，分量分别为 \(a\,du\)、\(a\cos u\,dv\)。若与经线的较小夹角为常数 \(0<\alpha<\frac{\pi}{2}\)，则 \(du\) 沿正则曲线不为零。选取向北的走向，得到
+
+\begin{equation*}
+\cos u\,\frac{dv}{du}=\pm\tan\alpha.
+\end{equation*}
+
+正负号分别对应向东和向西，在连通的光滑弧上不能跳变。把经度连续展开，利用 \((\log(\sec u+\tan u))'=\sec u\)，得
+
+\begin{equation*}
+v=C\pm\tan\alpha\log\tan\left(\frac{\pi}{4}+\frac u2\right).
+\end{equation*}
+
+这里用了半角公式 \(\frac{1+\sin u}{\cos u}=\tan(\frac{\pi}{4}+\frac u2)\)。反向求导即可验证夹角恒定。若 \(\alpha=0\)，得到经线 \(v=C\)。若 \(\alpha=\frac{\pi}{2}\)，则 \(du=0\)，得到纬线 \(u=C\)。两极处经度没有唯一值，以上方程在去掉两极的球面上使用。
+
+\Needspace{8\baselineskip}\subsection{习题 7　经度与纬度同速变化}\label{ux4e60ux9898-7-ux7ecfux5ea6ux4e0eux7eacux5ea6ux540cux901fux53d8ux5316}
+
+在习题 6 的球面上求 \(u=v\) 与 \(v=v_0\)、\(u=u_0\) 的夹角。
+
+\textbf{解}　令 \(u=v=t\)。坐标速度 \((1,1)\) 在北向、东向的实际分量为 \(a\) 和 \(a\cos t\)。所以与经线 \(v=v_0\) 相交时，取交点参数 \(t=v_0\)，有
+
+\begin{equation*}
+\cos\alpha=\frac{1}{\sqrt{1+\cos^2 v_0}}.
+\end{equation*}
+
+与纬线 \(u=u_0\) 相交时，取 \(t=u_0\)，有
+
+\begin{equation*}
+\cos\beta=\frac{\cos u_0}{\sqrt{1+\cos^2 u_0}}.
+\end{equation*}
+
+此处用习题 6 的纬度范围，角度均取两切线的较小夹角。在同一点 \(\alpha+\beta=\frac{\pi}{2}\)，只有在赤道上两角才相等。若沿用超出该纬度范围的参数，第二式分子须改为 \(|\cos u_0|\)，并排除 \(\cos t=0\) 的退化点。
+
+\Needspace{8\baselineskip}\subsection{习题 8　同一个度量下的交角、边长与面积}\label{ux4e60ux9898-8-ux540cux4e00ux4e2aux5ea6ux91cfux4e0bux7684ux4ea4ux89d2ux8fb9ux957fux4e0eux9762ux79ef}
+
+已知 \(I=du^2+(u^2+a^2)\,dv^2\)。三问都涉及 \(u=0\)，要使这里的度量正定，须有 \(a\ne0\)。记 \(b=|a|\)。
+
+\textbf{（1）求 \(u+v=0\) 与 \(u-v=0\) 的交角。}　交点为 \((0,0)\)。若都沿 \(u\) 增大的方向走，切向量分量为 \((1,-1)\) 和 \((1,1)\)。内积为 \(1-b^2\)，长度均为 \(\sqrt{1+b^2}\)，故两向量的夹角与无向切线的较小夹角分别为
+
+\begin{equation*}
+\arccos\frac{1-b^2}{1+b^2},\qquad
+\arccos\frac{|1-b^2|}{1+b^2}.
+\end{equation*}
+
+\textbf{（2）求 \(u=\frac{a}{2}v^2\)、\(u=-\frac{a}{2}v^2\) 和 \(v=1\) 所围区域的边长与内角。}　取 \(0\le v\le1\)。改变 \(a\) 的符号只交换两条曲边的位置，将它们写成 \(u=\pm\frac b2v^2\)，沿任一边有
+
+\begin{align*}
+\left(\frac{ds}{dv}\right)^2
+&=b^2v^2+\frac{b^2}{4}v^4+b^2\\
+&=b^2\left(1+\frac{v^2}{2}\right)^2.
+\end{align*}
+
+两条曲边各长 \(b\int_0^1(1+\frac{v^2}{2})\,dv=\frac{7b}{6}\)。底边 \(v=1\) 上 \(ds=|du|\)，长为 \(b\)。
+
+在原点，两条沿边离开顶点的切向量同为 \((0,1)\)，区域夹在两条相切的抛物线之间，故尖点内角为 \(0\)。在右端点 \((\frac b2,1)\)，沿底边和曲边指向另两顶点的切向量分别取 \((-1,0)\)、\((-b,-1)\)。此处 \(G=\frac54 b^2\)，所以
+
+\begin{equation*}
+\cos\beta=\frac{b}{\sqrt{b^2+\frac54 b^2}}=\frac23.
+\end{equation*}
+
+变换 \((u,v)\mapsto(-u,v)\) 保持度量，左端点角度相同。故两底角均为 \(\arccos\frac23\)。
+
+\textbf{（3）求 \(u=av\)、\(u=-av\) 和 \(v=1\) 所围区域的面积。}　面积密度 \(\sqrt{u^2+b^2}\) 只依赖 \(u\)，先沿 \(v\) 积分。固定 \(|u|\le b\) 时，\(\frac{|u|}{b}\le v\le1\)，故
+
+\begin{align*}
+A&=2\int_0^b\left(1-\frac ub\right)\sqrt{u^2+b^2}\,du\\
+&=2b^2\int_0^1(1-x)\sqrt{1+x^2}\,dx.
+\end{align*}
+
+记 \(J=\int_0^1\sqrt{1+x^2}\,dx\)。分部积分得 \(J=\sqrt2-\int_0^1\frac{x^2}{\sqrt{1+x^2}}\,dx\)。把分子写成 \((1+x^2)-1\)，移项即得 \(2J=\sqrt2+\int_0^1\frac{dx}{\sqrt{1+x^2}}\)。余下的被积函数是 \(\log(x+\sqrt{1+x^2})\) 的导数。另一项令 \(y=1+x^2\)，得到
+
+\begin{align*}
+\int_0^1\sqrt{1+x^2}\,dx
+&=\frac12\left(\sqrt2+\log(1+\sqrt2)\right),\\
+\int_0^1 x\sqrt{1+x^2}\,dx
+&=\frac{2\sqrt2-1}{3}.
+\end{align*}
+
+代回得 \(A=b^2\left(\log(1+\sqrt2)+\frac{2-\sqrt2}{3}\right)\)。第（2）问的抛物线在原点相切，本问的两条直线则相交，积分区域不能沿用。
+
+\Needspace{12\baselineskip}\section[\S{}3.3.8 原创进阶问题]{3.3.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　三次测速能恢复多少几何信息}\label{ux95eeux9898-a-ux4e09ux6b21ux6d4bux901fux80fdux6062ux590dux591aux5c11ux51e0ux4f55ux4fe1ux606f}
+
+在同一点，沿参数速度 \((1,0)\)、\((0,1)\)、\((1,1)\) 运动，测得实际速率依次为 \(a,b,c>0\)。怎样判断数据能否来自正则曲面？若能，求第四个方向 \((1,-1)\) 的速率和该点的面积密度。
+
+\textbf{解}　由前两次测量知 \(E=a^2\)，\(G=b^2\)。第三次测量给出 \(c^2=E+2F+G\)，故 \(F=\frac12(c^2-a^2-b^2)\)。由此
+
+\begin{equation*}
+4(EG-F^2)=\big((a+b)^2-c^2\big)\big(c^2-(a-b)^2\big).
+\end{equation*}
+
+正定性恰要求 \(|a-b|<c<a+b\)。这也是充分条件。取 \(\cos\theta=\frac{F}{ab}\)，\(0<\theta<\pi\)，平面参数式
+
+\begin{equation*}
+\mathbf r(u,v)=(au+bv\cos\theta,bv\sin\theta,0)
+\end{equation*}
+
+就实现了全部数据。等号情形会使两根基向量共线。所求速率为 \(\sqrt{2a^2+2b^2-c^2}\)，面积密度为
+
+\begin{equation*}
+\frac12\sqrt{\big((a+b)^2-c^2\big)\big(c^2-(a-b)^2\big)}.
+\end{equation*}
+
+将上面平面参数式的第三坐标换成 \(u^2+v^2\)，在原点处三次测量的结果仍然相同。可见一点处的全部切向内积也不能判定曲面在该点附近是否弯曲。
+
+\Needspace{8\baselineskip}\subsection{问题 B　把球面画在等面积的方格纸上}\label{ux95eeux9898-b-ux628aux7403ux9762ux753bux5728ux7b49ux9762ux79efux7684ux65b9ux683cux7eb8ux4e0a}
+
+取习题 6 中的单位球面。在一张经纬度图内保留经度 \(x=v\)，令 \(y=h(u)\)，其中 \(h\) 连续可微，\(h'>0\) 且 \(h(0)=0\)。要求平面图上每个小矩形与对应球面区域面积相等。求 \(h\)，并检验图上正方形的两条对角方向在球面上是否仍正交。
+
+\textbf{解}　球面面积元为 \(\cos u\,du\,dv\)，平面面积元换回原参数后为 \(h'(u)\,du\,dv\)。若两密度在某点不同，由连续性，它们在足够小的矩形上就有严格的大小关系，面积不可能相等。因此 \(h'=\cos u\)，积分得 \(y=\sin u\)。反过来，密度相同也保证每块区域等面积。
+
+由 \(dy=\cos u\,du\) 得
+
+\begin{equation*}
+I=(1-y^2)\,dx^2+\frac{dy^2}{1-y^2}.
+\end{equation*}
+
+两条对角方向 \((1,1)\)、\((1,-1)\) 的内积为 \((1-y^2)-\frac{1}{1-y^2}\)。在 \(|y|<1\) 内它只在 \(y=0\) 时为零。离开赤道后，一边缩短，另一边恰按倒数伸长，面积保持而对角线的夹角改变了。
+
+\Needspace{19\baselineskip}\subsection{问题 C　绕圆环面一周的最短走法}\label{ux95eeux9898-c-ux7ed5ux5706ux73afux9762ux4e00ux5468ux7684ux6700ux77edux8d70ux6cd5}
+
+在 §3.1 习题 8 的圆环面上，\(R>r>0\)。沿一条分段光滑闭曲线连续记录绕对称轴的角度 \(u\) 和截面圆上的角度 \(v\)，经过接缝时继续累加。若 \(u\) 的净增量为 \(2\pi\)，求最小长度，并判断何时达到。
+
+\textbf{解}　圆环面到对称轴的距离为 \(R+r\cos v\)。两条参数线正交，故 \(I=(R+r\cos v)^2\,du^2+r^2\,dv^2\)。在参数区间 \([0,T]\) 上，
+
+\begin{align*}
+L&=\int_0^T\sqrt{(R+r\cos v)^2\dot u^2+r^2\dot v^2}\,dt\\
+&\ge\int_0^T(R+r\cos v)|\dot u|\,dt\\
+&\ge(R-r)\int_0^T|\dot u|\,dt\\
+&\ge 2\pi(R-r).
+\end{align*}
+
+第一处等号要求 \(\dot v=0\)，由分段光滑和连续性知 \(v\) 恒定。又因 \(u\) 确有变化，第二处等号要求 \(\cos v=-1\)。最后一处等号要求 \(u\) 不回退。沿最内侧的圆周正向走一周恰好满足三条要求，故下界可达。
+
+\Needspace{8\baselineskip}\subsection{问题 D　绕无限多圈一定需要无限长的路吗}\label{ux95eeux9898-d-ux7ed5ux65e0ux9650ux591aux5708ux4e00ux5b9aux9700ux8981ux65e0ux9650ux957fux7684ux8defux5417}
+
+把习题 6 中的球面换成一般旋转面。设母线以弧长 \(s\in(0,s_0]\) 为参数，到旋转轴的距离为 \(\rho(s)>0\)，且 \(s\downarrow0\) 时 \(\rho(s)\to0\)。一条正则光滑曲线以固定角 \(0<\alpha<\frac{\pi}{2}\) 与经线相交，从 \(s=s_0\) 走到 \(s\downarrow0\)。证明它绕轴无限多圈，求其总长度。
+
+\textbf{证明}　记母线为 \((\rho(s),z(s))\)。弧长条件给出 \(\rho'^2+z'^2=1\)，所以 \(I=ds^2+\rho(s)^2\,dv^2\)。按习题 6 的分解，连续展开的经度 \(v\) 和曲线弧长 \(\ell\) 满足
+
+\begin{equation*}
+\left|\frac{dv}{ds}\right|=\frac{\tan\alpha}{\rho(s)},\qquad
+\left|\frac{d\ell}{ds}\right|=\frac{1}{\cos\alpha}.
+\end{equation*}
+
+第二式直接给出总长 \(\frac{s_0}{\cos\alpha}\)。要证明第一式的积分发散，仅知分母趋于零还不够。关键是母线以弧长为参数，故 \(|\rho'|\le1\)。对 \(0<\varepsilon<s\) 有 \(\rho(s)\le\rho(\varepsilon)+s-\varepsilon\)，令 \(\varepsilon\downarrow0\) 得 \(\rho(s)\le s\)。沿正则光滑弧，\(\frac{dv}{ds}\) 连续且不为零，因而不变号。于是
+
+\begin{equation*}
+|v(s)-v(s_0)|
+=\tan\alpha\int_s^{s_0}\frac{dt}{\rho(t)}
+\ge\tan\alpha\log\frac{s_0}{s}\longrightarrow+\infty.
+\end{equation*}
+
+越接近轴，纬圆的周长越趋近于零，有限路程容许无限转角。以上只用到轴外的正则曲面片，不要求能在轴上继续使用这组坐标。证毕。
+
+\Needspace{24\baselineskip}\section[\S{}3.3.9 方法回顾与教材校审]{3.3.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{怎样选择算法}　求度量先算 \(d\mathbf r\)。有平面极坐标时先合并 \(dx^2+dy^2\)，有长分式时试着找等长的反射。求角要把两条曲线的速度移到同一点、同一组基底下，说明取向。求面积先画参数域、数覆盖次数，再用叉积或 Gram 行列式，选较短的算法。
+
+\textbf{教材校审}　式 (3.1)---(3.13) 见 §3.3.1---2，式 (3.14)---(3.19) 和定理 3.1 见 §3.3.3，式 (3.20)---(3.23) 及图 3.7 见 §3.3.4---5。式 (3.24)---(3.25) 对应两道教材例题。习题 5 用齐次分解保留竖直方向，习题 8 的第二、三问分别围出曲边区域与直边区域。第 83 页开头的两问仍属本节。
+
+\textbf{合书自测}　将图 3.3.1 换成 \(\theta=u+av,\ z=v\)，其中 \(a\ne0\)。求 \(F\)，在两套坐标下分别算出 \(0\le u\le2,\ 0\le v\le1\) 的像的面积，并写出两条斜边的方程。再把 \(z=v\) 换成 \(z=-2v\)，哪些答案要改？
+
+\textbf{复核}　第一问 \(F=a\)，展开图中两边为 \(\theta=az,\ \theta=az+2\)。每一高度的角宽都是 \(2\)，面积为 \(2\)。改后 \(E=1,\ F=a,\ G=a^2+4\)，密度为 \(2\)。此时 \(-2\le z\le0\)，两边为 \(\theta=-\frac{az}{2},\ \theta=-\frac{az}{2}+2\)，两次计算都得到面积 \(4\)。角宽小于 \(2\pi\)，可以连续记录转角而不重计。换了高度公式也就选了不同的曲面区域。
+
+\textbf{通向下一节}　若指定圆柱上的螺旋线必须保留，能否另找一族曲线，处处垂直地穿过它们？式 (3.3.2) 能在每个点上给出垂直方向。要得到一张坐标网，还需要沿着整条曲线给这些方向配上坐标。
+
+\end{document}
