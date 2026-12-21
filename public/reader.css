@@ -119,10 +119,20 @@ summary::marker {color:var(--selected)}
 [data-reader-math=sans] .sample-formula {font-family:var(--ui-sans)}
 [data-reader-math=lm] .sample-formula {font-family:"Latin Modern Math",serif}
 [data-reader-math=stix] .sample-formula {font-family:"STIX Two Math",serif}
+/* Scope the system font to math articles and their preview. KaTeX assigns
+   its own faces to math atoms, with --song used only for CJK fallback. */
+:root[data-reader-math=katex] :is(.article-shell:has(.katex),.prose:has(.katex),.reader-sample) {
+  --song:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  --book:var(--song);--sans:var(--song);--serif:var(--song);
+  --heading-serif:var(--song);--english-font:var(--song);
+  font-family:var(--song)
+}
+[data-reader-math=katex] .sample-formula>.reader-tex {font-size:1em}
+:root:not([data-reader-math=katex]) .katex-hint {display:none}
 #reader-settings fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;border:0;padding:0;margin:13px 0 0}
 #reader-settings legend {padding:0 0 6px;color:var(--s-navy)}
 #reader-settings fieldset button {min-height:44px;padding:3px 0;border:1px solid var(--line);background:white;font-size:15px}
-#reader-settings button[value=original] {grid-column:1/-1}
+#reader-settings button[value=katex]:has(+ button[hidden]) {grid-column:1/-1}
 #reader-settings button[value=sans] {font-family:var(--ui-sans)}
 #reader-settings button[aria-pressed=true] {background:var(--s-navy);color:white;border-color:var(--s-navy)}
 #reader-settings :focus-visible {outline:2px solid var(--selected);outline-offset:2px}
