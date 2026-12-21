@@ -1,0 +1,661 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={2.7 存在对应关系的曲线偶},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第二章：曲线论}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 2.7 存在对应关系的曲线偶\par}\vspace{6pt}
+{第二章\quad 曲线论\par}\end{center}
+在圆柱上刻一条等螺距的螺旋槽，槽里贴着一根不能伸长的细线。从一点开始把线拉离槽面，让脱离槽面的那一段恰好沿切线绷直。接触点越走越高，手里握着的线端却始终留在出发时的水平面内。把圆柱沿这个平面截开，改从截面圆上放线，线端甚至会画出完全相同的轨迹。
+
+\textbf{七分钟独立思考}　接触点走过弧长 \(s\) 时，线端在哪一条直线上？从接触点回到线端要走多远？先把这两个答案写成一个向量等式。对它求导，看看线端速度的哪个分量会消失。再想想，消失的分量与高度恒定之间还差什么条件。
+
+\textbf{首读主线}　先读 §2.7.1---2，学会用两点的连线表达对应关系。接着读 §2.7.4、例 4 与习题 8，分别从速度和位置解释线端的高度。读完可直接去 §2.8，研究平面内切向转过的角。
+
+\textbf{深入推导}　§2.7.3 检查构造出的侣线有没有主法线，§2.7.5 反过来寻找渐缩线。习题 1---7 练习在同一套标架里求导，进阶问题 D 检验螺距能否改变。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 49---54 页的 §2.7，含定义 7.1、7.2，定理 7.1---7.4，式 (7.1)---(7.12)，图 2.7 及全部 8 道习题。书末第 353 页给出第 4 题的提示。以下五例和进阶问题 A---D 为补充。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}2.7.1 把对应写成位移]{2.7.1 把对应写成位移}\label{ux628aux5bf9ux5e94ux5199ux6210ux4f4dux79fb}
+
+上一节在曲线上每个正曲率点作曲率圆，圆心落在该点的主法线上。现在把圆心换成另一个待定的点。想让新点描出的曲线与原曲线共用这条主法线，需要控制新点的位置，还需要控制它向哪里弯。
+
+设两条曲线的参数为 \(t,u\)，点的对应由 \(u=u(t)\) 给出。若 \(u'(t)\ne0\)，由反函数定理，可局部用同一个 \(t\) 标记一对点。再把第一条曲线改用弧长 \(s\)，两点记为 \(\mathbf r(s),\mathbf q(s)\)。沿 \(s\) 增大的方向给第二条曲线定向，记其弧长为 \(\bar s\)，则
+
+\begin{equation*}
+v=\frac{d\bar s}{ds}=|\mathbf q'|,\qquad
+\mathbf q'=v\widetilde{\mathbf T},\qquad
+\widetilde{\mathbf T}'=v\widetilde\kappa\widetilde{\mathbf N}.
+\tag{2.7.1}
+\end{equation*}
+
+两点相互对应，并不保证它们走过相同的弧长。下文只在连通区间讨论光滑曲线和正则对应。除另有说明，撇号表示对 \(s\) 求导。用到主法线时要求该曲线的曲率为正。
+
+沿用教材 \(\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma\) 对应的右手标架 \(\mathbf T,\mathbf N,\mathbf B\)。书中的``次法线''指 \(\mathbf B\) 方向的直线。以第一条曲线为参照，反复使用
+
+\begin{equation*}
+\mathbf T'=\kappa\mathbf N,\quad
+\mathbf N'=-\kappa\mathbf T+\tau\mathbf B,\quad
+\mathbf B'=-\tau\mathbf N.
+\end{equation*}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.7.1（Bertrand 曲线偶，教材定义 7.1）}\par
+两条互不重合的曲线，若在每一对对应点处主法线为同一条直线，就互称侣线或共轭曲线，合称 Bertrand 曲线偶。
+
+\end{minipage}\par
+
+两条平行直线可以相距很远。要表达``同一条直线''，必须同时有
+
+\begin{equation*}
+\mathbf q-\mathbf r=\lambda(s)\mathbf N,\qquad
+\widetilde{\mathbf N}=\pm\mathbf N.
+\end{equation*}
+
+\textbf{平面上先试一次}　设 \(\tau=0\)、\(\kappa>0\)，取非零常数 \(\lambda\)。按教材式 (7.1)、(7.2)，沿主法线作等距偏移，则
+
+\begin{equation*}
+\mathbf q=\mathbf r+\lambda\mathbf N,\qquad
+\mathbf q'=(1-\lambda\kappa)\mathbf T.
+\end{equation*}
+
+在 \(1-\lambda\kappa\ne0\) 的区间上，单位切向为 \(\pm\mathbf T\)，对 \(\bar s\) 求导得到曲率 \(\frac{\kappa}{|1-\lambda\kappa|}>0\)，主法向为 \(\pm\mathbf N\)。取互不重合的局部弧即得侣线。若 \(\lambda\) 等于某点的曲率半径，该点速度就会消失。例 1 给出整条曲线都退化的情形。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.2 公共主法线留下两个常量]{2.7.2 公共主法线留下两个常量}\label{ux516cux5171ux4e3bux6cd5ux7ebfux7559ux4e0bux4e24ux4e2aux5e38ux91cf}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.7.1（教材定理 7.1）}\par
+Bertrand 曲线偶在对应点之间的距离恒定，切线之间的夹角也恒定。
+
+\end{minipage}\par
+
+\textbf{证明}　先不限制偏移量。对 \(\mathbf q=\mathbf r+\lambda(s)\mathbf N\) 求导，得到教材式 (7.3)、(7.4) 的展开
+
+\begin{equation*}
+v\widetilde{\mathbf T}
+=(1-\lambda\kappa)\mathbf T+\lambda'\mathbf N+\lambda\tau\mathbf B.
+\tag{2.7.2}
+\end{equation*}
+
+左边垂直于公共主法线，与 \(\mathbf N\) 作内积便得 \(\lambda'=0\)。所以有向偏移 \(\lambda\) 恒定，距离为 \(|\lambda|\)。若 \(\lambda=0\)，两条曲线将处处重合，故 \(\lambda\ne0\)。
+
+\Needspace{7\baselineskip}
+再看两根单位切向量。每根的导数都沿公共主法线，因而垂直于另一根切向量。于是
+
+\begin{align*}
+(\mathbf T\cdot\widetilde{\mathbf T})'
+&=\kappa\mathbf N\cdot\widetilde{\mathbf T}
++v\widetilde\kappa\,\mathbf T\cdot\widetilde{\mathbf N}\\
+&=0.
+\end{align*}
+
+单位切向量的夹角由内积唯一确定。取内积的绝对值也就确定了无向直线的夹角。证毕。
+
+\textbf{为何还需定角}　取任意常数 \(\lambda\)，式 (2.7.2) 都保证新曲线的速度垂直于 \(\mathbf N\)。可是在三维空间里，垂直于速度的方向有一整个平面。要让 \(\mathbf N\) 恰好指向弯曲的方向，还得看新曲线的单位切向如何变化。
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/bertrand-helices.pdf}\end{center}
+
+\textbf{图 2.7.1}　半径分别为 \(1\) 与 \(2\) 的同轴螺旋线，高度均为 \(\frac t2\)。左图为空间正投影，右图为俯视图。在同一个 \(t\) 处作水平径向直线，就得到两条曲线的公共主法线。例 2 将直接算出切向夹角。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.3 怎样判定侣线存在]{2.7.3 怎样判定侣线存在}\label{ux600eux6837ux5224ux5b9aux4fa3ux7ebfux5b58ux5728}
+
+若 \(\tau\ne0\)，式 (2.7.2) 在 \(\mathbf B\) 方向的分量非零。单位切向在 \(\mathbf T,\mathbf B\) 张成的平面内，与 \(\mathbf T\) 成定角，因而两个分量的比恒定。把这个比写出来，就能猜出曲率和挠率应满足什么关系。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.7.2（局部侣线判据，补足教材定理 7.2 的非退化条件）}\par
+设 \(\kappa>0\)、\(\tau\ne0\)。要使常量偏移 \(\mathbf q=\mathbf r+\lambda\mathbf N\) 在所考察区间上处处正则、曲率非零且共用主法线，须且只须存在常数 \(\mu\)，使同一对常数 \(\lambda\ne0,\mu\) 满足
+
+\begin{equation*}
+\lambda\kappa+\mu\tau=1,\qquad
+\mu\kappa-\lambda\tau\ne0.
+\tag{2.7.3}
+\end{equation*}
+
+这里考虑非零偏移。取互不重合的局部弧即得 Bertrand 曲线偶。
+
+\end{minipage}\par
+
+\textbf{证明}　由定理 2.7.1，任何侣线都给出常数 \(\lambda\ne0\)。令 \(A=\widetilde{\mathbf T}\cdot\mathbf T\)、\(D=\widetilde{\mathbf T}\cdot\mathbf B\)。由教材式 (7.5)，
+
+\begin{equation*}
+A=\frac{1-\lambda\kappa}{v},\qquad
+D=\frac{\lambda\tau}{v},\qquad A^2+D^2=1.
+\end{equation*}
+
+\(A\) 恒定，\(D\) 连续且不为零，故 \(D\) 也恒定。于是 \(\mu=\lambda\frac AD=\frac{1-\lambda\kappa}{\tau}\) 为常量，这给出第一式。这里允许 \(A=0\)，因而没有漏掉两根切线正交的情形。
+
+\Needspace{10\baselineskip}
+反过来，只要第一式成立，按教材式 (7.6) 构造 \(\mathbf q\)，记 \(L=\sqrt{\lambda^2+\mu^2}\)、\(\varepsilon=\operatorname{sgn}\tau\)，就有
+
+\begin{align*}
+\mathbf q'&=\tau(\mu\mathbf T+\lambda\mathbf B),\\
+v&=|\tau|L>0,\\
+\widetilde{\mathbf T}
+&=\frac{\varepsilon}{L}(\mu\mathbf T+\lambda\mathbf B).
+\end{align*}
+
+\(\tau\) 连续且不为零，故 \(\varepsilon\) 恒定。求导并除以速度得
+
+\begin{align*}
+\frac{d\widetilde{\mathbf T}}{d\bar s}
+&=\frac{\varepsilon(\mu\kappa-\lambda\tau)}
+{|\tau|L^2}\mathbf N,\\
+\widetilde\kappa
+&=\frac{|\mu\kappa-\lambda\tau|}{|\tau|L^2}.
+\tag{2.7.4}
+\end{align*}
+
+于是第二式恰好保证新曲线的主法向存在且平行于 \(\mathbf N\)。这也证明了第二式的必要性。又因对应点相距 \(|\lambda|>0\)，每一对点附近都能取互不重合的短弧。证毕。
+
+\textbf{容易漏掉的情形}　若 \(\mu\kappa-\lambda\tau=0\)，新曲线仍有非零速度，但此处单位切向的导数是零向量，无法从中读出主法向。问题 A 给出连换一对常数也无法补救的例子。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.4 沿切线放出一根线]{2.7.4 沿切线放出一根线}\label{ux6cbfux5207ux7ebfux653eux51faux4e00ux6839ux7ebf}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.7.2（教材定义 7.2）}\par
+若曲线 \(C_1\) 的切线在每对对应点处都是曲线 \(C_2\) 的一条法线，称 \(C_2\) 为 \(C_1\) 的渐伸线，称 \(C_1\) 为 \(C_2\) 的渐缩线。空间里过曲线上的点且垂直于切向的直线都是法线。
+
+\end{minipage}\par
+
+把教材图 2.7 上的小直角读成两个条件。线端 \(\mathbf q\) 在接触点 \(\mathbf r\) 的切线上，所以 \(\mathbf q-\mathbf r\) 沿 \(\mathbf T\)。线端运动垂直于这条线，所以 \(\mathbf q'\cdot\mathbf T=0\)。一个条件给出待求量，另一个条件决定它。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.7.3（渐伸线，教材定理 7.3）}\par
+对单位速曲线 \(\mathbf r(s)\)，渐伸线的候选式为
+
+\begin{equation*}
+\mathbf q(s)=\mathbf r(s)+(c-s)\mathbf T(s).
+\tag{2.7.5}
+\end{equation*}
+
+若 \(c\) 在弧长范围内，\(s=c\) 就是放线的起点。它在 \((c-s)\kappa(s)\ne0\) 的区间上给出正则渐伸线。
+
+\end{minipage}\par
+
+\textbf{证明}　将切线上的动点写成 \(\mathbf q=\mathbf r+u(s)\mathbf T\)，求导得
+
+\begin{equation*}
+\mathbf q'=(1+u')\mathbf T+u\mathbf T'.
+\end{equation*}
+
+由 \(\mathbf T'\cdot\mathbf T=0\)，与 \(\mathbf T\) 作内积得 \(1+u'=0\)，所以 \(u=c-s\)。反向代回得
+
+\begin{equation*}
+\mathbf q'=(c-s)\mathbf T',\qquad
+|\mathbf q'|=|c-s|\kappa.
+\tag{2.7.6}
+\end{equation*}
+
+速度非零时，\(\mathbf T'=\kappa\mathbf N\)，原曲线的切线经过 \(\mathbf q\) 且与 \(\mathbf q'\) 正交，正合定义。式 (2.7.6) 在零曲率点仍然成立，此时线端速度为零。证毕。
+
+\textbf{切向项去了哪里}　让接触点沿正向走过一小段弧长。点本身沿切向前进，绷直的线段恰好沿相反方向增长同样的长度。二者的一阶位移抵消，只余线段随切向转动产生的位移。这解释了式 (7.7)---(7.9)，也说明为什么还得知道 \(\mathbf N\) 的方向才能判断高度。
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/helix-involute.pdf}\end{center}
+
+\textbf{图 2.7.2}　左图为空间正投影，深蓝为 \(\mathbf r(t)=(\cos t,\sin t,\frac t2)\)，橙色为从 \(A=\mathbf r(0)\) 放出的渐伸线。取 \(t=\frac{3\pi}4\)，接触点 \(P\) 在截面圆上的垂足为 \(D\)，线端为 \(Q\)。右图按真实边长绘制，\(PD=\frac t2\)，\(DQ=t\)，\(PQ=\frac{\sqrt5}2t\)。这三条边的来由见习题 8。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.5 从法平面里找渐缩线]{2.7.5 从法平面里找渐缩线}\label{ux4eceux6cd5ux5e73ux9762ux91ccux627eux6e10ux7f29ux7ebf}
+
+现在已知线端的轨迹 \(\mathbf r(s)\)，要反求接触点的轨迹 \(\mathbf p(s)\)。已知曲线与未知曲线的角色互换了。接触点只能确定在 \(\mathbf r\) 的法平面内，因而需要两个待定系数。另一条信息是绷紧的线段沿 \(\mathbf p\) 的切线。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.7.4（渐缩线，教材定理 7.4）}\par
+设 \(\kappa>0\)，令 \(\rho=\frac1\kappa\)。取任意常数 \(\theta_0\)，置
+
+\begin{equation*}
+\theta(s)=\theta_0+\int_{s_0}^s\tau(u)\,du.
+\end{equation*}
+
+在 \(\cos\theta\ne0\) 的区间内，渐缩线的候选式为
+
+\begin{equation*}
+\mathbf p=\mathbf r+\rho\mathbf N-\rho\tan\theta\,\mathbf B.
+\tag{2.7.7}
+\end{equation*}
+
+它给出正则渐缩线的条件是 \(\rho'+\rho\tau\tan\theta\ne0\)。
+
+\end{minipage}\par
+
+\textbf{证明}　令 \(\mathbf w=\mathbf p-\mathbf r=x\mathbf N+y\mathbf B\)。由 Frenet 公式，
+
+\begin{equation*}
+\mathbf p'=(1-x\kappa)\mathbf T+(x'-y\tau)\mathbf N
++(y'+x\tau)\mathbf B.
+\end{equation*}
+
+由定义，\(\mathbf p\) 的切线经过 \(\mathbf r\) 且垂直于 \(\mathbf T\)。故 \(\mathbf p'\cdot\mathbf T=0\)，即 \(x=\rho>0\)。接触点必在上一节得到的曲率轴上。此时 \(\mathbf w\ne\mathbf0\)，与 \(\mathbf p'\) 平行。余下两个分量只需和 \((x,y)\) 成比例，用行列式表达便可包括 \(y=0\) 的情形，
+
+\begin{align*}
+0&=x(y'+x\tau)-y(x'-y\tau),\\
+\frac{xy'-yx'}{x^2+y^2}&=-\tau,\\
+\frac{d}{ds}\arctan\frac yx&=-\tau.
+\end{align*}
+
+由于 \(x>0\)，取反正切的连续分支并积分可得 \(y=-\rho\tan\theta\)。这给出教材式 (7.10)---(7.12) 中的不定积分常数。角度的负号表示连线在法平面内的相对转动恰好抵消标架绕切向的转动。
+
+反向核验时，代入 \(x=\rho\)、\(y=-\rho\tan\theta\)，用 \(\theta'=\tau\) 化简，得到
+
+\begin{align*}
+x'-y\tau&=\rho'+\rho\tau\tan\theta,\\
+y'+x\tau&=-\tan\theta\,(\rho'+\rho\tau\tan\theta),\\
+\mathbf p'&=(\rho'+\rho\tau\tan\theta)
+(\mathbf N-\tan\theta\,\mathbf B).
+\end{align*}
+
+括号内的向量等于 \(\frac{\mathbf w}{\rho}\)，永不为零。因此标量因子非零时，\(\mathbf p\) 的切线恰好经过 \(\mathbf r\) 且垂直于 \(\mathbf T\)。证毕。
+
+\textbf{同一平面内的情形}　若原曲线是平面曲线，\(\tau=0\) 使 \(\theta\) 为常数。若还要求渐缩线在原平面内，必须令 \(\tan\theta=0\)，得到 \(\mathbf p=\mathbf r+\rho\mathbf N\)。由 \(\mathbf p'=\rho'\mathbf N\)，曲率半径的驻点正是这个参数式的退化点。若允许走出原平面，常角还有其他选择。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.6 五个例题]{2.7.6 五个例题}\label{ux4e94ux4e2aux4f8bux9898}
+
+\Needspace{8\baselineskip}\subsection{例 1　平面圆的所有等距偏移都正则吗}\label{ux4f8b-1-ux5e73ux9762ux5706ux7684ux6240ux6709ux7b49ux8dddux504fux79fbux90fdux6b63ux5219ux5417}
+
+半径为 \(R\) 的圆取 \(\mathbf r(t)=R(\cos t,\sin t,0)\)，\(R>0\)。考察沿主法向移动常量 \(\lambda\) 后的轨迹。
+
+\textbf{解}　单位切向为 \((-\sin t,\cos t,0)\)，主法向为 \(-(\cos t,\sin t,0)\)，所以
+
+\begin{equation*}
+\mathbf q(t)=(R-\lambda)(\cos t,\sin t,0).
+\end{equation*}
+
+\(\lambda=R\) 时轨迹缩为圆心。\(\lambda=2R\) 时速度非零，点移到对径点，完整圆周却与原圆重合。故讨论整条曲线时，还要按定义排除重合。其余非零 \(\lambda\) 给出与原圆不同的同心圆，公共主法线就是径向直线。
+
+\Needspace{8\baselineskip}\subsection{例 2　同轴螺旋线的夹角}\label{ux4f8b-2-ux540cux8f74ux87baux65cbux7ebfux7684ux5939ux89d2}
+
+取 \(\mathbf r_a(t)=(a\cos t,a\sin t,bt)\)，\(a>0\)，令 \(h=\sqrt{a^2+b^2}\)。将半径改为 \(d>0\)、\(d\ne a\)，其余量不变。求对应点的距离与切向夹角。
+
+\textbf{解}　记 \(\mathbf e_r=(\cos t,\sin t,0)\)，\(\mathbf e_\theta=(-\sin t,\cos t,0)\)，\(\mathbf e_z=(0,0,1)\)。由 \(\frac{ds}{dt}=h\) 得
+
+\begin{equation*}
+\mathbf T_a=\frac{a\mathbf e_\theta+b\mathbf e_z}{h},\qquad
+\frac{d\mathbf T_a}{ds}=-\frac{a}{h^2}\mathbf e_r.
+\end{equation*}
+
+故两条曲线的主法向都为 \(-\mathbf e_r\)，且 \(\mathbf r_d-\mathbf r_a=(a-d)\mathbf N_a\)。对应点间距为 \(|a-d|\)，由单位切向的内积得
+
+\begin{equation*}
+\cos\varphi=\frac{ad+b^2}{\sqrt{a^2+b^2}\sqrt{d^2+b^2}}.
+\end{equation*}
+
+图 2.7.1 的深蓝线取 \(a=1\)，橙线取 \(d=2\)，\(b=\frac12\)。两线相距 \(1\)，切向夹角的余弦为 \(\frac9{\sqrt{85}}\)。俯视图能看见公共径向线，空间夹角则要用三维内积计算。
+
+\Needspace{8\baselineskip}\subsection{例 3　切线互相垂直的侣线}\label{ux4f8b-3-ux5207ux7ebfux4e92ux76f8ux5782ux76f4ux7684ux4fa3ux7ebf}
+
+若 \(\kappa=k>0\) 为常数，\(\tau\) 处处非零，能否构造切线正交的侣线？
+
+\textbf{解}　希望式 (2.7.2) 的 \(\mathbf T\) 分量恒为零，取 \(\lambda=\frac1k\)，\(\mu=0\)。此时 \(\mathbf q'=\frac{\tau}{k}\mathbf B\)，且 \(\mu\kappa-\lambda\tau=-\frac{\tau}{k}\ne0\)。故曲率圆圆心的轨迹在局部就是所求侣线。由式 (2.7.4) 得 \(\widetilde\kappa=k\)。若改取平面圆，\(\tau=0\)，同一构造恰是例 1 中的圆心。
+
+\Needspace{8\baselineskip}\subsection{例 4　只看速度就能判断渐伸线的高度吗}\label{ux4f8b-4-ux53eaux770bux901fux5ea6ux5c31ux80fdux5224ux65adux6e10ux4f38ux7ebfux7684ux9ad8ux5ea6ux5417}
+
+从例 2 中的 \(\mathbf r_a(t_0)\) 放线。先不写线端的三个坐标，证明线端高度恒定。
+
+\textbf{解}　从 \(t_0\) 起算有向弧长 \(s=h(t-t_0)\)，取 \(c=0\)。式 (2.7.6) 和例 2 给出
+
+\begin{equation*}
+\frac{d}{ds}(\mathbf q\cdot\mathbf e_z)
+=-s\kappa\,\mathbf N\cdot\mathbf e_z=0.
+\end{equation*}
+
+这里用到了螺旋线的主法向水平。于是高度恒为初值 \(bt_0\)。又因 \(\kappa=\frac a{h^2}>0\)，只有 \(t=t_0\) 处速度为零。习题 8 将从位置直接验证同一结论，并找出截面圆。
+
+\Needspace{8\baselineskip}\subsection{例 5　抛物线的渐缩线为什么有尖点}\label{ux4f8b-5-ux629bux7269ux7ebfux7684ux6e10ux7f29ux7ebfux4e3aux4ec0ux4e48ux6709ux5c16ux70b9}
+
+取平面抛物线 \(\mathbf r(t)=(t,\frac12t^2)\)，求同平面内的渐缩线。
+
+\textbf{解}　由速度 \((1,t)\) 及其导数 \((0,1)\) 得
+
+\begin{equation*}
+\mathbf N=\frac{(-t,1)}{\sqrt{1+t^2}},\qquad
+\kappa=\frac1{(1+t^2)^{3/2}}.
+\end{equation*}
+
+于是 \(\mathbf p=\mathbf r+\rho\mathbf N=(-t^3,1+\frac32t^2)\)，导数为 \((-3t^2,3t)\)。在 \(t\ne0\) 时，它沿原曲线的法线。消去参数得 \(27x^2=8(y-1)^3\)，两支在 \((0,1)\) 汇成尖点。这里原抛物线始终正则，失效的是曲率圆圆心的参数式。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.7 教材习题全解]{2.7.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+以下按印刷第 54 页题号作答。第 1---3 题的 \(c\) 取作有向距离，沿指定单位向量的正向取正，反向时换成 \(-c\)。第 1 题求的是直线夹角，两个选择给出相同结果。
+
+\Needspace{8\baselineskip}\subsection{习题 1　常挠率曲线沿次法线偏移后的次法线夹角}\label{ux4e60ux9898-1-ux5e38ux6320ux7387ux66f2ux7ebfux6cbfux6b21ux6cd5ux7ebfux504fux79fbux540eux7684ux6b21ux6cd5ux7ebfux5939ux89d2}
+
+设原曲线挠率 \(\tau\) 为非零常数，\(\mathbf q=\mathbf r+c\mathbf B\)。求两条曲线对应点的次法线夹角。
+
+\textbf{解}　要找新次法线的方向，直接作 \(\mathbf q'\times\mathbf q''\)。记 \(m=c\tau\)，则 \(m'=0\)。由 Frenet 公式，
+
+\begin{align*}
+\mathbf q'&=\mathbf T-m\mathbf N,\\
+\mathbf q''&=m\kappa\mathbf T+\kappa\mathbf N-m\tau\mathbf B,\\
+\mathbf q'\times\mathbf q''
+&=m^2\tau\mathbf T+m\tau\mathbf N+(1+m^2)\kappa\mathbf B.
+\end{align*}
+
+\Needspace{8\baselineskip}
+\(\mathbf B\) 分量严格为正，故新曲线也有次法线。叉积垂直于 \(\mathbf B\) 的分量长度为 \(|m\tau|\sqrt{1+m^2}\)，平行分量长度为 \((1+m^2)\kappa\)。故所求角为
+
+\begin{equation*}
+\varphi=\arctan\frac{|c|\tau^2}{\kappa\sqrt{1+c^2\tau^2}}.
+\end{equation*}
+
+即使挠率固定，夹角仍可能随曲率改变。
+
+\Needspace{8\baselineskip}\subsection{习题 2　沿切线偏移常量后的曲率}\label{ux4e60ux9898-2-ux6cbfux5207ux7ebfux504fux79fbux5e38ux91cfux540eux7684ux66f2ux7387}
+
+设 \(\mathbf q=\mathbf r+c\mathbf T\)，求新曲率。
+
+\textbf{解}　与放线时的 \(c-s\) 不同，常量 \(c\) 的导数为零，切向速度完整保留。依次得到
+
+\begin{align*}
+\mathbf q'&=\mathbf T+c\kappa\mathbf N,\\
+\mathbf q''&=-c\kappa^2\mathbf T+(\kappa+c\kappa')\mathbf N
++c\kappa\tau\mathbf B,\\
+\mathbf q'\times\mathbf q''
+&=c^2\kappa^2\tau\mathbf T-c\kappa\tau\mathbf N\\
+&\quad+(\kappa+c\kappa'+c^2\kappa^3)\mathbf B.
+\end{align*}
+
+用 \(\widetilde\kappa=\frac{|\mathbf q'\times\mathbf q''|}{|\mathbf q'|^3}\)，前两项平方和提取公因子，可得
+
+\begin{equation*}
+\widetilde\kappa
+=\frac{\sqrt{c^2\kappa^2\tau^2(1+c^2\kappa^2)
++[\kappa(1+c^2\kappa^2)+c\kappa']^2}}
+{(1+c^2\kappa^2)^{3/2}}.
+\end{equation*}
+
+原曲线若为半径 \(R\) 的圆，代入 \(\kappa=\frac1R\)、\(\tau=0\) 得 \(\widetilde\kappa=\frac1{\sqrt{R^2+c^2}}\)，与直角三角形算出的新半径相符。若原曲率在某点为零，Frenet 表达式在该处未定义，可直接用 \(\mathbf q'=\mathbf T+c\mathbf T'\)、\(\mathbf q''=\mathbf T'+c\mathbf T''\) 作叉积。
+
+\Needspace{8\baselineskip}\subsection{习题 3　沿次法线偏移常量后的曲率}\label{ux4e60ux9898-3-ux6cbfux6b21ux6cd5ux7ebfux504fux79fbux5e38ux91cfux540eux7684ux66f2ux7387}
+
+设 \(\mathbf q=\mathbf r+c\mathbf B\)，挠率允许变化，求新曲率。
+
+\textbf{解}　仍置 \(m=c\tau\)，这次 \(m'=c\tau'\) 必须保留。由习题 1 的计算，
+
+\begin{align*}
+\mathbf q'&=\mathbf T-m\mathbf N,\\
+\mathbf q''&=m\kappa\mathbf T+(\kappa-m')\mathbf N-m\tau\mathbf B,\\
+\mathbf q'\times\mathbf q''
+&=m^2\tau\mathbf T+m\tau\mathbf N\\
+&\quad+[(1+m^2)\kappa-m']\mathbf B.
+\end{align*}
+
+速度为 \(\sqrt{1+m^2}\)，故
+
+\begin{equation*}
+\widetilde\kappa=
+\frac{\sqrt{c^2\tau^4(1+c^2\tau^2)
++[(1+c^2\tau^2)\kappa-c\tau']^2}}
+{(1+c^2\tau^2)^{3/2}}.
+\end{equation*}
+
+若原曲线在平面内且 \(\kappa>0\)，则 \(\mathbf B\) 恒定，整条曲线只是平移，公式也给出 \(\widetilde\kappa=\kappa\)。单点的 \(\tau=0\) 却不能消去 \(\tau'\)。
+
+\Needspace{8\baselineskip}\subsection{习题 4　主法线与另一条曲线的次法线重合}\label{ux4e60ux9898-4-ux4e3bux6cd5ux7ebfux4e0eux53e6ux4e00ux6761ux66f2ux7ebfux7684ux6b21ux6cd5ux7ebfux91cdux5408}
+
+设 \(\kappa>0\)，原曲线的主法线在每对对应点处都是另一条曲线的次法线。证明对应点间距为常数 \(\lambda\)，且 \(\kappa=\lambda(\kappa^2+\tau^2)\)。
+
+\textbf{证明}　沿用书末第 353 页的思路。写 \(\mathbf q=\mathbf r+u(s)\mathbf N\)，由直线重合知 \(\widetilde{\mathbf B}=\pm\mathbf N\)。即使 \(s\) 不是 \(\mathbf q\) 的弧长，\(\mathbf q'\) 和 \(\mathbf q''\) 也都与 \(\widetilde{\mathbf B}\) 垂直，因为
+
+\begin{equation*}
+\mathbf q'=v\widetilde{\mathbf T},\qquad
+\mathbf q''=v'\widetilde{\mathbf T}
++v^2\widetilde\kappa\widetilde{\mathbf N}.
+\end{equation*}
+
+由式 (2.7.2) 得 \(\mathbf q'\cdot\mathbf N=u'=0\)，记常值为 \(\lambda\)。于是
+
+\begin{align*}
+\mathbf q'&=(1-\lambda\kappa)\mathbf T+\lambda\tau\mathbf B,\\
+0=\mathbf q''\cdot\mathbf N
+&=(1-\lambda\kappa)\kappa-\lambda\tau^2.
+\end{align*}
+
+故 \(\kappa=\lambda(\kappa^2+\tau^2)\)。由 \(\kappa>0\) 得 \(\lambda>0\)，所以这个有向常数正好等于距离。若某点 \(\tau=0\)，则该点 \(\lambda\kappa=1\)，导致 \(\mathbf q'=\mathbf0\)。题设的正则对应已排除这种情况。
+
+\Needspace{8\baselineskip}\subsection{习题 5　单位切向量描出的球面曲线}\label{ux4e60ux9898-5-ux5355ux4f4dux5207ux5411ux91cfux63cfux51faux7684ux7403ux9762ux66f2ux7ebf}
+
+设 \(\kappa>0\)，求切线像 \(\mathbf X=\mathbf T\) 的曲率和挠率。
+
+\textbf{解}　\(\mathbf X'=\kappa\mathbf N\)，故速度为 \(\kappa\)。下一题的速度向量也是 \(\mathbf N\) 的倍数。保留一般系数 \(f\ne0\)，一次求出两题真正需要的量。若 \(\mathbf X'=f\mathbf N\)，则
+
+\begin{align*}
+\mathbf X''&=f'\mathbf N+f\mathbf N',\\
+\mathbf X'''&=f''\mathbf N+2f'\mathbf N'+f\mathbf N'',\\
+\mathbf X'\times\mathbf X''&=f^2\mathbf N\times\mathbf N'
+=f^2(\tau\mathbf T+\kappa\mathbf B).
+\end{align*}
+
+叉积垂直于 \(\mathbf N,\mathbf N'\)，与三阶导数相乘时只剩最后一项。由 \(\mathbf N'=-\kappa\mathbf T+\tau\mathbf B\) 得
+
+\begin{align*}
+\mathbf N''&=-\kappa'\mathbf T-(\kappa^2+\tau^2)\mathbf N+\tau'\mathbf B,\\
+(\mathbf X'\times\mathbf X'')\cdot\mathbf X'''
+&=f^3(\kappa\tau'-\tau\kappa').
+\end{align*}
+
+置 \(W=\sqrt{\kappa^2+\tau^2}\)，\(\Delta=\kappa\tau'-\tau\kappa'\)。曲率公式要除以 \(|f|^3\)，挠率公式要除以 \(f^4W^2\)，故
+
+\begin{equation*}
+\kappa_{\mathbf X}=\frac{W}{|f|},\qquad
+\tau_{\mathbf X}=\frac{\Delta}{fW^2}.
+\tag{2.7.8}
+\end{equation*}
+
+取 \(f=\kappa\)，即得
+
+\begin{equation*}
+\widetilde\kappa=\frac{\sqrt{\kappa^2+\tau^2}}{\kappa},\qquad
+\widetilde\tau=\frac{\kappa\tau'-\tau\kappa'}
+{\kappa(\kappa^2+\tau^2)}.
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{习题 6　单位次法向量描出的球面曲线}\label{ux4e60ux9898-6-ux5355ux4f4dux6b21ux6cd5ux5411ux91cfux63cfux51faux7684ux7403ux9762ux66f2ux7ebf}
+
+设 \(\kappa>0\)，求次法线像 \(\mathbf X=\mathbf B\) 的曲率和挠率。
+
+\textbf{解}　由 \(\mathbf B'=-\tau\mathbf N\)，此像正则恰在 \(\tau\ne0\) 处。式 (2.7.8) 取 \(f=-\tau\)，得到
+
+\begin{equation*}
+\widetilde\kappa=\frac{\sqrt{\kappa^2+\tau^2}}{|\tau|},\qquad
+\widetilde\tau=-\frac{\kappa\tau'-\tau\kappa'}
+{\tau(\kappa^2+\tau^2)}.
+\end{equation*}
+
+曲率的分母取绝对值，挠率的分母要保留方向带来的负号。若原曲线是平面圆，虽有 \(\kappa>0\)，次法线像却只是一个点，不能按正则曲线求曲率与挠率。
+
+\Needspace{8\baselineskip}\subsection{习题 7　给定切线像能还原几条空间曲线}\label{ux4e60ux9898-7-ux7ed9ux5b9aux5207ux7ebfux50cfux80fdux8fd8ux539fux51e0ux6761ux7a7aux95f4ux66f2ux7ebf}
+
+已知球面曲线 \(\boldsymbol\alpha(t)\)，\(t\) 为它的弧长参数。（1）求以它为切线像的空间曲线。（2）若它是单位球面上的圆周，写出相应曲线。
+
+\textbf{解}　\textbf{（1）}　单位切向必须满足 \(|\boldsymbol\alpha|=1\)。若给定球面曲线不在以原点为心的单位球面上，就无解。满足该条件时，切向只指定运动方向，速度 \(v(t)>0\) 可以自由选择。对任意光滑正函数 \(v\) 和固定初值 \(\mathbf p\)，全部解为
+
+\begin{equation*}
+\mathbf r(t)=\mathbf p+\int_{t_*}^{t}v(u)\boldsymbol\alpha(u)\,du.
+\end{equation*}
+
+求导得到 \(\mathbf r'=v\boldsymbol\alpha\)，归一化即得所给切线像。反过来，任一解必满足这个微分方程，积分即回到上式。由 \(|\boldsymbol\alpha'|=1\) 知原曲率为 \(\frac1v\)。参数 \(t\) 是球面像的弧长，原曲线的弧长还须积分 \(v\)。
+
+\textbf{（2）}　选择圆所在平面的单位法向为第三轴，取圆心高度 \(d\)，\(|d|<1\)，置 \(R=\sqrt{1-d^2}\)。选定初相位及绕行方向后可写成
+
+\begin{equation*}
+\boldsymbol\alpha(t)=
+\left(R\cos\frac tR,R\sin\frac tR,d\right).
+\end{equation*}
+
+这里可选择与绕行方向适配的正交坐标系。圆上角速度的绝对值为 \(\frac1R\)，故像的速度为 \(1\)。全部解由下列式子给出，其中积分下限取为参数原点，
+
+\begin{align*}
+x(t)&=x_0+R\int_0^t v(u)\cos\frac uR\,du,\\
+y(t)&=y_0+R\int_0^t v(u)\sin\frac uR\,du,\\
+z(t)&=z_0+d\int_0^t v(u)\,du.
+\end{align*}
+
+每条解的单位切向与第三轴的内积恒为 \(d\)。若 \(v=v_0\) 为常数，略去平移后得到
+
+\begin{equation*}
+\mathbf r(t)=v_0\left(R^2\sin\frac tR,-R^2\cos\frac tR,dt\right).
+\end{equation*}
+
+\(d\ne0\) 时这是一条圆螺旋线，\(d=0\) 时为平面圆。若 \(v\) 变化，曲率随之变化，不能只列出常速的这一族。
+
+\Needspace{8\baselineskip}\subsection{习题 8　圆螺旋线与截面圆为什么有同一条渐伸线}\label{ux4e60ux9898-8-ux5706ux87baux65cbux7ebfux4e0eux622aux9762ux5706ux4e3aux4ec0ux4e48ux6709ux540cux4e00ux6761ux6e10ux4f38ux7ebf}
+
+证明圆螺旋线的渐伸线落在垂直于轴的平面内，并且也是该平面截其所在圆柱所得圆周的渐伸线。
+
+\textbf{证明}　用例 2 的记号，从 \(t_0\) 开始放线，记 \(u=t-t_0\)。原曲线的弧长增量为 \(hu\)。由式 (2.7.5)，
+
+\begin{align*}
+\mathbf q(t)
+&=\mathbf r_a(t)-hu\,\mathbf T_a(t)\\
+&=a\mathbf e_r+bt\mathbf e_z-u(a\mathbf e_\theta+b\mathbf e_z)\\
+&=a\mathbf e_r-au\mathbf e_\theta+bt_0\mathbf e_z.
+\tag{2.7.9}
+\end{align*}
+
+这一次直接看见上升的 \(bu\) 和退回的 \(bu\) 抵消，得到例 4 的水平面 \(z=bt_0\)。圆柱在这个高度的截面圆是 \(\mathbf d(t)=a\mathbf e_r+bt_0\mathbf e_z\)。圆的单位切向为 \(\mathbf e_\theta\)，相应弧长增量为 \(au\)。因此圆的渐伸线为
+
+\begin{equation*}
+\mathbf d(t)-au\mathbf e_\theta=\mathbf q(t).
+\end{equation*}
+
+原来绷直的线段长 \(h|u|\)，水平投影长 \(a|u|\)，恰好等于截面圆走过的弧长。这正是图 2.7.2 中的三角形关系。螺旋线与截面圆上放出的长度不同，线端位置却逐点相同。
+
+最后用 \(\frac{d\mathbf e_\theta}{dt}=-\mathbf e_r\) 验算，
+
+\begin{equation*}
+\frac{d\mathbf q}{dt}
+=a\mathbf e_\theta-a\mathbf e_\theta+au\mathbf e_r
+=au\mathbf e_r.
+\end{equation*}
+
+所以只在 \(t=t_0\) 处参数式不正则。取 \(b=0\)，原曲线就是截面圆，上述两种表达逐项相同。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.8 原创进阶问题]{2.7.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　线性关系成立，为什么还可能找不到侣线}\label{ux95eeux9898-a-ux7ebfux6027ux5173ux7cfbux6210ux7acbux4e3aux4ec0ux4e48ux8fd8ux53efux80fdux627eux4e0dux5230ux4fa3ux7ebf}
+
+在 \(|s|<\frac14\) 上给定 \(\kappa=\frac12+s\)、\(\tau=\frac12-s\)。证明存在这样的单位速曲线，且 \(\kappa+\tau=1\)，但在任何包含零点的开区间上都没有处处存在主法线的 Bertrand 侣线。
+
+\textbf{证明}　两函数光滑、曲率严格为正，由 §2.5 的曲线论基本定理，所求单位速曲线存在。若有侣线，定理 2.7.2 要求
+
+\begin{equation*}
+\frac{\lambda+\mu}{2}+(\lambda-\mu)s=1
+\end{equation*}
+
+在整个区间成立。比较常数项和一次项，唯一可能是 \(\lambda=\mu=1\)。此时 \(\mu\kappa-\lambda\tau=2s\) 在零点消失，而速度为 \(\sqrt2\,\tau>0\)。唯一候选曲线在零点的曲率为零，不满足公共主法线的要求。
+
+\Needspace{18\baselineskip}\subsection{问题 B　两条不同偏移的侣线说明了什么}\label{ux95eeux9898-b-ux4e24ux6761ux4e0dux540cux504fux79fbux7684ux4fa3ux7ebfux8bf4ux660eux4e86ux4ec0ux4e48}
+
+设 \(\kappa>0\)、\(\tau\ne0\)，同一段曲线有两条有向偏移量不同的 Bertrand 侣线。证明原曲线是一段圆螺旋线，并说明逆命题。
+
+\textbf{证明}　两条侣线给出
+
+\begin{equation*}
+\lambda_1\kappa+\mu_1\tau=1,\qquad
+\lambda_2\kappa+\mu_2\tau=1.
+\end{equation*}
+
+若系数行列式为零，两行必成比例。右端都是 \(1\)，故比例只能是 \(1\)，这与 \(\lambda_1\ne\lambda_2\) 矛盾。线性方程组有唯一解，系数和右端都恒定，所以 \(\kappa=k>0\)、\(\tau=w\ne0\) 都是常量。
+
+取 \(a=\frac{k}{k^2+w^2}\)、\(b=\frac{w}{k^2+w^2}\)。例 2 中的螺旋线有曲率 \(\frac a{a^2+b^2}=k\)，且
+
+\begin{equation*}
+\mathbf B=\frac{a\mathbf e_z-b\mathbf e_\theta}{h},\qquad
+\frac{d\mathbf B}{ds}=-\frac b{h^2}\mathbf N.
+\end{equation*}
+
+故挠率为 \(\frac b{a^2+b^2}=w\)。由曲线论基本定理的唯一性，原曲线经保定向刚体运动就是这段圆螺旋线。反过来，例 2 中任取两个不同的正半径，均与 \(a\) 不同，就得到这样的两条侣线。
+
+\Needspace{8\baselineskip}\subsection{问题 C　放线的起点附近有多尖}\label{ux95eeux9898-c-ux653eux7ebfux7684ux8d77ux70b9ux9644ux8fd1ux6709ux591aux5c16}
+
+设单位速曲线在 \(s=0\) 处有 \(\kappa_0>0\)。从该点放线，取 \(\mathbf q=\mathbf r-s\mathbf T\)。求 \(\mathbf q(s)-\mathbf q(0)\) 在 \(\mathbf N_0\) 与 \(\mathbf T_0\) 上的首个非零项，并判定两侧是否可以拼成一条通过起点的正则弧。
+
+\textbf{解}　先用 \(\mathbf q'=-s\kappa\mathbf N\)，再求两次导数，在零点得到
+
+\begin{align*}
+\mathbf q''(0)&=-\kappa_0\mathbf N_0,\\
+\mathbf q'''(0)&=2\kappa_0^2\mathbf T_0
+-2\kappa'_0\mathbf N_0-2\kappa_0\tau_0\mathbf B_0.
+\end{align*}
+
+记 \(X\) 为位移在 \(\mathbf N_0\) 上的投影坐标，\(Y\) 为在 \(\mathbf T_0\) 上的投影坐标。由 Taylor 公式，
+
+\begin{equation*}
+X=-\frac{\kappa_0}2s^2+O(s^3),\qquad
+Y=\frac{\kappa_0^2}3s^3+o(|s|^3).
+\end{equation*}
+
+两侧 \(Y\) 异号，给出不同的两支，但从起点指向两支的单位割线都趋于 \(-\mathbf N_0\)。若这两支能拼成一条以起点为内点的正则弧，两侧单位割线就应分别趋于单位切向及其反向，产生矛盾。这说明这里确有尖点，单凭原参数速度为零还得不出这个结论。
+
+\Needspace{18\baselineskip}\subsection{问题 D　螺距改变后，线端还能保持高度吗}\label{ux95eeux9898-d-ux87baux8dddux6539ux53d8ux540eux7ebfux7aefux8fd8ux80fdux4fddux6301ux9ad8ux5ea6ux5417}
+
+把圆螺旋线换成 \(\mathbf r(t)=(a\cos t,a\sin t,f(t))\)，其中 \(a>0\)，\(f\) 为光滑函数。在含 \(t_0\) 的开区间上，从 \(t_0\) 起算有向弧长。证明整个渐伸线参数式的高度恒定，当且仅当 \(f\) 为仿射函数。
+
+\textbf{证明}　从习题 8 的水平分量转向竖直分量。设
+
+\begin{equation*}
+v(t)=\sqrt{a^2+f'(t)^2},\qquad
+S(t)=\int_{t_0}^t v(u)\,du.
+\end{equation*}
+
+线端高度等于接触点高度减去线段的竖直投影，故
+
+\begin{align*}
+Z(t)&=f(t)-S(t)\frac{f'(t)}{v(t)},\\
+Z'(t)&=-S(t)\frac{d}{dt}\left(\frac{f'(t)}{v(t)}\right)\\
+&=-S(t)\frac{a^2 f''(t)}{v(t)^3}.
+\end{align*}
+
+第二行用到了 \(S'=v\)，恰好消去 \(f'\)。因 \(v>0\)，除 \(t_0\) 外都有 \(S(t)\ne0\)。若高度恒定，必有 \(f''(t)=0\) 对所有 \(t\ne t_0\) 成立，连续性再补回 \(t_0\)，故 \(f(t)=bt+d\)。反向代入得 \(Z(t)=bt_0+d\)。其中 \(b=0\) 也成立，对应水平圆。
+
+\Needspace{12\baselineskip}\section[\S{}2.7.9 方法回顾与教材校审]{2.7.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{怎样选择未知量}　看一对对应点之间的连线。若沿指定直线，只用一个有向系数。若在法平面内，用两个系数，再把平行条件写成行列式为零。把位置限制用完以后，再问哪一个速度或加速度分量必须消失。
+
+\textbf{怎样检查答案}　先看速度，再看主法线。平面圆内移一个半径时，速度已经消失。问题 A 的候选曲线速度始终非零，消失的却是曲率。问题 C 还说明，要认定轨迹有尖点，需要额外比较两侧的几何方向。
+
+\textbf{教材核对}　式 (7.1)---(7.6) 与定理 7.1、7.2 见 §2.7.1---3，注意偏移的退化、挠率的符号和新曲率的非零条件。图 2.7、式 (7.7)---(7.9) 和定理 7.3 见 §2.7.4，图 2.7.2 给出其螺旋线实例。式 (7.10)---(7.12) 与定理 7.4 见 §2.7.5，保留初始角，避免除以可能为零的次法向分量。
+
+\textbf{闭卷复述}　先用速度说明螺旋线的渐伸线为何保持高度，再从水平投影推出截面圆上要放出的弧长。把等螺距条件删去，尝试独立重做问题 D。
+
+\textbf{通向下一节}　式 (2.7.9) 的线端速度沿径向，经过放线起点时方向翻转。要区分平面曲线向左弯还是向右弯，单看非负的曲率还不够。下一节固定平面的定向，由切向的转角引出相对曲率。
+
+\end{document}
