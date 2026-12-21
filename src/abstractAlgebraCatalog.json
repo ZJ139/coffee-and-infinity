@@ -97,7 +97,7 @@
           "title": "不变子群与商群",
           "page": 31,
           "sourcePath": "notes/abstract-algebra/ch02-s5.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "36（2）、40–57",
           "exerciseAnchor": "257-教材习题全解",
           "challengeAnchor": "258-原创进阶问题"
@@ -115,7 +115,7 @@
           "title": "群的同态",
           "page": 43,
           "sourcePath": "notes/abstract-algebra/ch03-s1.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "1–4",
           "exerciseAnchor": "316-教材习题全解",
           "challengeAnchor": "317-原创进阶问题"
@@ -125,7 +125,7 @@
           "title": "同态基本定理",
           "page": 47,
           "sourcePath": "notes/abstract-algebra/ch03-s2.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "5–13",
           "exerciseAnchor": "327-教材习题全解",
           "challengeAnchor": "328-原创进阶问题"

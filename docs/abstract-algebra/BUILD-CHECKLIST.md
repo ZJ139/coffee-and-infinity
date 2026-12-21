@@ -16,11 +16,11 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§2.2 子群及其判定](../../content/notes/abstract-algebra/ch02-s2.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 5/30 |
 | [§2.3 变换群与置换群　群的同构](../../content/notes/abstract-algebra/ch02-s3.md) | 已校审，16 页 PDF | [PR #225](https://github.com/ZJ139/coffee-and-infinity/pull/225) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156917678847)通过，正文 6/30 |
 | [§2.4 循环群](../../content/notes/abstract-algebra/ch02-s4.md) | 已校审，10 页 PDF | [PR #225](https://github.com/ZJ139/coffee-and-infinity/pull/225) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156917678847)通过，正文 7/30 |
-| [§2.5 不变子群与商群](../../content/notes/abstract-algebra/ch02-s5.md) | 已校审，16 页 PDF | A03 | 待正式验收 |
-| [§3.1 群的同态](../../content/notes/abstract-algebra/ch03-s1.md) | 已校审，10 页 PDF | A03 | 待正式验收 |
-| [§3.2 同态基本定理](../../content/notes/abstract-algebra/ch03-s2.md) | 已校审，13 页 PDF | A03 | 待正式验收 |
+| [§2.5 不变子群与商群](../../content/notes/abstract-algebra/ch02-s5.md) | 已校审，16 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 8/30 |
+| [§3.1 群的同态](../../content/notes/abstract-algebra/ch03-s1.md) | 已校审，10 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 9/30 |
+| [§3.2 同态基本定理](../../content/notes/abstract-algebra/ch03-s2.md) | 已校审，13 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 10/30 |
 
-**A03 待正式验收。** 目录计入已验收的 7 节，绪论单列。复核三节的正文、习题、图、目录、前后节、PDF 与不同屏宽后再登记。下一批 A04 为 §3.3 群作用于集合、§3.4* Sylow 定理。
+**下一批 A04 为 §3.3、§3.4（星号节）。** 从正方形的对称着色出发，区分轨道长度公式与 Burnside 计数，再用共轭作用证明 Sylow 定理。核对习题三第 14—22、23—31 题。正文已验收 10/30，绪论与个人学习记录另计。
 
 ## 逐节维护
 
@@ -109,6 +109,18 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 - §3.1 印刷第 43—47 页。核对例 3.1—3.7 和定理 3.1—3.4，分清像与陪域，校正复合命题所引题号和例 3.6 的二阶商群表述。习题三第 1—4 题补齐两种运算和复合各项。
 - §3.2 印刷第 47—53 页。核对定理 3.5—3.11、例 3.8—3.12 与两幅图。蝴蝶引理用两个同核的满同态证明，习题 10 另用共轭验证。习题三第 5—13 题全解。三种配对给出满同态，限制到交代群后再比较核与像。
 - 每节四道原创题，整批四幅同源矢量图。穷举四次对称群对三种配对的 576 个复合，核对第二章习题中子群乘积与指数的算例。三节各有 795、461、680 处公式与 9、8、9 个目次目标。XeLaTeX 编译、PDF 页码、目录链接与书签已核对，合计 39 页。教材补充与勘误见[校审页](../../content/notes/abstract-algebra/review.md)。
+
+### 2026 年 12 月 22 日　A03 上线验收
+
+[PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并至 [6c62a96](https://github.com/ZJ139/coffee-and-infinity/commit/6c62a96c08efc7bcc78c301b3c64cd15f9566878)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156957859532)通过类型检查、公式预编译、213 项自动测试及站内验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156965672126)与[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)均通过。Chromium 在 320、390、768、1440 像素宽度下核对课程目录、讲义、邻节链接与目次跳转。网页公式与 MathML 一一配对，图像可加载，十一份线上 PDF 与合并版本的字节一致。未在 iOS Safari 真机上测试。
+
+| 正文 | 公式 | 目次 | PDF 字节 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§2.5 不变子群与商群](https://zj139.github.io/coffee-and-infinity/notes/596d9482d4d4fa8a2cc2090d/) | 795 | 9 | [360509](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-2-5.pdf) | `3bbc9fb3ebffad6c96b6bb6363a24b009eae0347286a34b2faa2886b9a4b622b` |
+| [§3.1 群的同态](https://zj139.github.io/coffee-and-infinity/notes/b814f8d447be5ff94f7e86d4/) | 461 | 8 | [299941](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-3-1.pdf) | `a8e1332efa351f3891f0443bb5bc2c1fe8dc602a432027d6d003258ed952c356` |
+| [§3.2 同态基本定理](https://zj139.github.io/coffee-and-infinity/notes/16be88321a7b7efb42d3baef/) | 680 | 9 | [327961](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-3-2.pdf) | `63646732742901879986e15fec106bb62e028010d837bde12b1d07f62550292c` |
+
+三节分别计入第 8、9、10 节。保留正式验收脚本与测试用例，撤下本批临时工作流步骤。
 
 ## 生成与检查
 
