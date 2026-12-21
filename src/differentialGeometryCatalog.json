@@ -94,14 +94,14 @@
           "title": "正则参数曲面",
           "page": 60,
           "sourcePath": "notes/differential-geometry/ch03-s1.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "3.2",
           "title": "切平面和法线",
           "page": 70,
           "sourcePath": "notes/differential-geometry/ch03-s2.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "3.3",
