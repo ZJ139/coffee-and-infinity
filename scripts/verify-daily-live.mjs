@@ -95,7 +95,7 @@ async function layout(label) {
       return el.scrollWidth > el.clientWidth + 2 && !['auto', 'scroll'].includes(style.overflowX);
     }).length}));
   assert.ok(result.documentWidth <= result.width + 1, `${label}: page overflow ${JSON.stringify(result)}`);
-  assert.equal(result.bodyColor, 'rgb(20, 20, 19)', label);
+  assert.equal(result.bodyColor, 'rgb(0, 0, 0)', label);
   assert.equal(result.background, 'rgb(255, 255, 255)', label);
   assert.equal(result.titleColor, 'rgb(16, 19, 107)', label);
   assert.equal(result.tinyControls, 0, label);
@@ -110,7 +110,7 @@ async function renderedFonts() {
     const {root} = await cdp.send('DOM.getDocument');
     const fonts = {};
     for (const [name, selector, face] of [
-      ['title', '.article-header h1', /FandolSong-Bold/i],
+      ['title', '.article-header h1', /FandolSong-Regular/i],
       ['body', '.daily-exercise .prose p', /FandolSong-Regular/i],
     ]) {
       const {nodeIds} = await cdp.send('DOM.querySelectorAll', {nodeId: root.nodeId, selector});
@@ -122,7 +122,12 @@ async function renderedFonts() {
       }
       assert.ok(fonts[name], `Fandol not rendered: ${name}`);
     }
-    assert.ok(fonts.title.some(font => /FandolSong-Bold/i.test(font.postScriptName)), 'Missing real bold Song');
+    const typography = await page.locator('.article-header h1').evaluate(element => {
+      const css = getComputedStyle(element);
+      return [css.fontFamily, css.fontWeight, css.webkitTextStrokeWidth, css.fontSynthesis];
+    });
+    assert.match(typography[0], /Local ShuSong.*Reader Song/);
+    assert.deepEqual(typography.slice(1), ['400','0px','none'], 'Song uses its native weight without outlines');
     return fonts;
   } finally { await cdp.detach(); }
 }
@@ -236,6 +241,58 @@ try {
     assert.equal(await page.locator('[data-entry]:visible').count(), expected.filter(e => e.category === entry.category).length);
     result.status = 'passed';
   }
+
+  // Exercise real fonts, resizing and persistence in a fresh visit to an
+  // already verified article. This runs against the published asset paths.
+  const readerUrl = expected.find(e => e.sourcePath === 'problems/daily-algebra-01.md').url;
+  await visit(readerUrl);
+  await ready();
+  await page.locator('.type-button').click();
+  const settings = page.locator('#reader-settings');
+  assert.ok(await settings.isVisible());
+  await page.locator('#reader-size').press('ArrowRight');
+  await page.locator('#reader-scale').press('ArrowRight');
+  await page.locator('#reader-spacing').press('Home');
+  await page.screenshot({path:'artifacts/daily-live/reader-panel.png'});
+  const checks = report.reader = [];
+  for (const mode of ['sans','lm','stix','cm']) {
+    const button = settings.locator('[data-choice=math] button[value=' + mode + ']');
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    const native = mode === 'lm' || mode === 'stix';
+    const target = native ? '.reader-native math' : mode === 'sans' ? '.reader-typeset .reader-tex' : '.katex .latex-svg';
+    await page.locator(target + ':visible').first().waitFor({timeout:15000});
+    await ready();
+    assert.equal(await settings.locator('[data-math-message]').innerText(), '');
+    const metrics = await page.locator('.daily-exercise .prose').first().evaluate(el => {
+      const style = getComputedStyle(el);
+      return {size:parseFloat(style.fontSize),line:parseFloat(style.lineHeight)/parseFloat(style.fontSize),
+        formula:parseFloat(getComputedStyle(document.querySelector('.daily-exercise .katex')).fontSize),
+        face:getComputedStyle(document.querySelector('.reader-native math') || el).fontFamily};
+    });
+    assert.equal(metrics.size,21);
+    assert.ok(Math.abs(metrics.formula - 24.15) < .1);
+    assert.ok(metrics.line < 1.3);
+    if (native) assert.ok(metrics.face.includes(mode === 'lm' ? 'Latin Modern Math' : 'STIX Two Math'));
+    await settings.locator('[aria-label="关闭阅读设置"]').click();
+    for (const width of [320,390,768,1440]) {
+      await page.setViewportSize({width,height:844});
+      const layoutCheck = await layout('reader ' + mode + ' ' + width);
+      checks.push({mode,metrics,layout:layoutCheck});
+      if (width === 390) await page.screenshot({path:'artifacts/daily-live/reader-' + mode + '.png'});
+    }
+    await page.locator('.type-button').click();
+  }
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.locator('#reader-size').inputValue(),'21');
+  assert.equal(await page.locator('#reader-scale').inputValue(),'115');
+  assert.equal(await page.locator('#reader-spacing').inputValue(),'0');
+  await page.locator('.type-button').click();
+  await page.locator('.reader-reset').click();
+  assert.equal(await page.locator('#reader-size').inputValue(),'20');
+  assert.equal(await page.locator('#reader-scale').inputValue(),'110');
+  assert.equal(await page.locator('#reader-spacing').inputValue(),'35');
+  console.log('Verified all four reader styles at 320, 390, 768 and 1440 px, sliders, reload and reset.');
 
   // Native reading and answer disclosures must also work with JavaScript disabled.
   const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});

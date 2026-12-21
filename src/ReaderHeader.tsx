@@ -52,17 +52,42 @@ export function SiteHeader({path}:{path:string}) {
       <h2>常用栏目</h2>
       {shortcuts.map(([url,label,icon])=><a key={url} href={url}><Icon name={icon}/>{label}</a>)}
     </aside>
-    <div id="reader-settings" popover="auto" aria-label="阅读设置">
-      <div className="drawer-heading"><strong>阅读设置</strong><button className="icon-button" aria-label="关闭阅读设置" popoverTarget="reader-settings" popoverTargetAction="hide"><Icon name="close"/></button></div>
-      <fieldset data-preference="size"><legend>正文字号</legend>
-        <button value="small">小</button><button value="normal">标准</button><button value="large">大</button>
+    <div id="reader-settings" popover="manual" role="dialog" aria-labelledby="reader-title">
+      <div className="drawer-heading">
+        <strong id="reader-title">阅读设置</strong>
+        <button type="button" className="reader-reset">恢复默认</button>
+        <button className="icon-button" aria-label="关闭阅读设置" popoverTarget="reader-settings" popoverTargetAction="hide"><Icon name="close"/></button>
+      </div>
+      <div className="reader-sample" aria-hidden="true">
+        <div>设函数 <span className="sample-formula"><i>f</i> (<i>x</i>)</span> 可微。</div>
+        <div lang="en">The derivative of a function</div>
+      </div>
+      <fieldset data-choice="math"><legend>数学公式</legend>
+        <button value="cm">CM + AMS</button><button value="sans">CM 无衬线</button>
+        <button value="lm">Latin Modern</button><button value="stix">STIX Two</button>
+        <button value="original" hidden>原稿 LaTeX</button>
       </fieldset>
-      <fieldset data-preference="spacing"><legend>行距</legend>
-        <button value="normal">标准</button><button value="loose">宽松</button>
+      <div className="reader-message" role="status" data-math-message=""></div>
+      {([
+        ['size','正文字号',15,28,1,20,'px'],
+        ['scale','公式大小',80,155,5,110,'%'],
+        ['spacing','排版疏密',0,100,5,35,''],
+      ] as const).map(([key,label,min,max,step,value,unit])=>
+        <div key={key} className="reader-slider">
+          <label htmlFor={'reader-'+key}>{label}</label>
+          <output htmlFor={'reader-'+key}>{value}{unit}</output>
+          <input type="range" id={'reader-'+key} data-range={key} min={min} max={max} step={step} defaultValue={value}/>
+        </div>)}
+      <fieldset data-choice="letters"><legend>英文字体</legend>
+        <button value="serif">Source Serif 4</button><button value="sans">Aa 无衬线</button>
       </fieldset>
-      <fieldset data-preference="letters"><legend>英文字体</legend>
-        <button value="serif">Aa 衬线</button><button value="sans">Aa 无衬线</button>
-      </fieldset>
+      <div className="reader-font">
+        <div><span>方正书宋简体</span><button type="button" data-choose-font="">导入字体</button>
+          <button type="button" data-remove-font="" hidden>移除</button></div>
+        <input type="file" accept=".ttf,.otf" hidden aria-label="选择方正书宋简体"/>
+        <div className="reader-message" data-font-message="" role="status">正在检查本机字体…</div>
+      </div>
+      <div className="reader-message" data-storage-message="" role="status"></div>
     </div>
   </header>;
 }

@@ -1,5 +1,5 @@
 @charset "UTF-8";
-:root{--corner-radius:8px;--paper:#FFFDF9;--link-focus:#D97757;--selected:#D97757;--selected-soft:rgb(217 119 87 / 9%);--selected-line:rgb(217 119 87 / 40%);--ink:#141413;--heading-ink:var(--ink);--rule-ink:#101010;--muted:var(--ink);--line:#deddd8;--soft:var(--paper);--serif:"Study Latin Modern","Fandol Song",serif;--heading-serif:"Study Latin Modern Heading","Fandol Song",serif;--reading-size:clamp(19px,1.125rem + .25vw,21px);--sans:var(--serif)}
+:root{--corner-radius:8px;--paper:#FFFDF9;--link-focus:#D97757;--selected:#D97757;--selected-soft:rgb(217 119 87 / 9%);--selected-line:rgb(217 119 87 / 40%);--ink:#000000;--heading-ink:var(--ink);--rule-ink:#101010;--muted:var(--ink);--line:#deddd8;--soft:var(--paper);--serif:"Study Latin Modern","Fandol Song",serif;--heading-serif:"Study Latin Modern Heading","Fandol Song",serif;--reading-size:clamp(19px,1.125rem + .25vw,21px);--sans:var(--serif)}
 /* Bounded controls share the same corners as cards and link-selection frames.
    Table cells, separator rules and the ruled answer sheet keep their geometry. */
 :where(button,select,summary,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){border-radius:var(--corner-radius)}
@@ -194,7 +194,7 @@ h1,h2{font-family:var(--heading-serif)}
 
 /* Keep regular screen text crisp; real bold faces need no added text stroke. */
 @media screen{
-  body{-webkit-text-stroke:.22px currentColor}
+  body{-webkit-text-stroke:0}
   h1,h2,h3,strong,b,.brand,.katex{-webkit-text-stroke:0}
   /* Screen weight lives inside each SVG; blur would close TeX's clear gaps. */
   .prose .latex-svg{filter:none}
@@ -782,10 +782,10 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 .daily-exercise .prose a{color:#D97757}
 .daily-exercise .prose .toc-list a{color:#10136B}
 .daily-exercise .prose[data-page-style="s"] .s-lead{border-left-color:#D97757;background:#FFFFFF}
-.article-shell:is([data-category="daily-analysis"],[data-category="daily-algebra"]){--paper:#fff;--ink:#141413;--muted:#141413;background:#fff}
-.daily-exercise{color:#141413;min-width:0}
+.article-shell:is([data-category="daily-analysis"],[data-category="daily-algebra"]){--paper:#fff;--ink:#000000;--muted:#000000;background:#fff}
+.daily-exercise{color:#000000;min-width:0}
 .daily-exercise-fold{margin:1em 0;border:1px solid #D97757;border-radius:var(--corner-radius);background:#fff;min-width:0}
-.daily-exercise-fold>summary{cursor:pointer;min-height:44px;padding:.65em .85em;font-weight:700;color:#141413;line-height:1.5;list-style-position:inside}
+.daily-exercise-fold>summary{cursor:pointer;min-height:44px;padding:.65em .85em;font-weight:700;color:#000000;line-height:1.5;list-style-position:inside}
 .daily-exercise-fold>summary::marker{color:#D97757}
 .daily-exercise-fold>summary:focus-visible{outline:2px solid #D97757;outline-offset:2px;border-radius:var(--corner-radius)}
 .daily-exercise-fold[open]>summary{border-bottom:1px solid #D97757}
@@ -821,3 +821,6 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
   .reading-intro::details-content {display:block;content-visibility:visible}
   mark.writing-slot {background:none;color:inherit}
 }
+
+/* Screen-only alternatives are never printed alongside the original SVG. */
+.prose .katex>.reader-tex {display:none}
