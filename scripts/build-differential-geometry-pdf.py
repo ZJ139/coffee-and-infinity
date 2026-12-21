@@ -3,12 +3,14 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2']
+chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
  parts=re.fullmatch(r'ch(\d+)-s(\d+)',name)
  stem='differential-geometry-'+('introduction' if name=='introduction' else f'{int(parts[1])}-{int(parts[2])}')
+ chapter=chapters[parts[1]] if parts else '绪论与课程知识框架'
  nt='math_font: "nt"' in raw
  reference='pdf_style: "reference"' in raw
  cm_ams='math_font: "cm-ams"' in raw
@@ -30,7 +32,16 @@ for name in which:
  body=re.sub(r'^>.*(?:\n>.*)*',block,body,flags=re.M)
  def convert(s):
   figure_size=r'width=\linewidth,height=.27\textheight,keepaspectratio' if reference else r'width=\linewidth'
-  s=re.sub(r'!\[([^\]]*)\]\(/figures/differential-geometry/([a-z-]+)\.svg\)',lambda m:r'\begin{center}\includegraphics['+figure_size+']{print/differential-geometry-figures/'+m[2]+r'.pdf}\end{center}',s)
+  def diagram(m):
+   figure=m[2]
+   reserve=''
+   size=figure_size
+   if parts and parts[1]=='03':
+    small=figure=='pole-cone'
+    reserve=r'\Needspace{14\baselineskip}' if small else r'\Needspace{17\baselineskip}'
+    if small:size=size.replace('.27','.203')
+   return reserve+r'\begin{center}\includegraphics['+size+']{print/differential-geometry-figures/'+figure+r'.pdf}\end{center}'
+  s=re.sub(r'!\[([^\]]*)\]\(/figures/differential-geometry/([a-z-]+)\.svg\)',diagram,s)
   t=subprocess.run(['pandoc','-f','markdown+tex_math_dollars+raw_tex','-t','latex','--no-highlight','--wrap=none'],input=s,text=True,capture_output=True,check=True).stdout
   t=t.replace('\\[','\\begin{equation*}').replace('\\]','\\end{equation*}')
   # Preserve the same formulas and explicit numbering, use align for long derivations.
@@ -44,6 +55,19 @@ for name in which:
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
  if reference:
   latex=re.sub(r'(?m)^证明　',lambda m:r'\Needspace{8\baselineskip}'+ '\n' + m[0],latex)
+ if parts and parts[1]=='03':
+  # Keep each figure with its caption and a calculation with its lead-in.
+  leads={
+   'ch03-s1':[(r'令 \(\mathbf X=\mathbf r\circ\Phi\)',9),('比较一次项和二次项',8),
+              ('还可验证这张开带',9),('这补足了教材式',9),('由线性插值先沿',9),
+              (r'设 \(a\ne0\)。这是一条绕直线',12),(r'记 \(s=\sin\frac u2',9),
+              (r'\textbf{解}　取该平面的单位正交基',9)],
+   'ch03-s2':[(r'若 \(n_\rho\ne0\)，由隐函数定理',10),(r'在任一满足 \(u^2',9)]
+  }
+  for token,lines in leads.get(name,[]):
+   latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+  if name=='ch03-s2':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 C　',r'\Needspace{18\baselineskip}\subsection{问题 C　')
  if name in ('ch02-s7','ch02-s8'):
   # Keep the calculation with its premise, and the closing questions together.
   units={
@@ -119,7 +143,7 @@ for name in which:
 \begin{center}{\LARGE\bfseries 微分几何\par}\vspace{7pt}
 {\Large\bfseries TITLE\par}\vspace{6pt}
 {SUBTITLE\par}\end{center}
-'''.replace('SUBTITLE','绪论与课程知识框架' if name=='introduction' else (r'第二章\quad 曲线论' if parts[1]=='02' else r'第一章\quad 预备知识')).replace('TITLE',title)
+'''.replace('SUBTITLE',chapter.replace('：',r'\quad ')).replace('TITLE',title)
  if cm_ams:
   pre=pre.replace(r'\usepackage{assets/tex/cm-bea}', '')
  if reference:
@@ -131,10 +155,10 @@ for name in which:
   pre=pre.replace(r'\setlength{\parskip}{4pt}',r'\setlength{\parskip}{3pt}')
   pre=pre.replace(r'\begin{document}',r'''\usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第二章：曲线论}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small CHAPTER}
 \fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
 \renewcommand{\headrulewidth}{0.4pt}
-\begin{document}''')
+\begin{document}'''.replace('CHAPTER',chapter))
   pre=pre.replace(r'{\LARGE\bfseries 微分几何\par}\vspace{7pt}'+'\n', '')
   pre=pre.replace(r'\allowdisplaybreaks[1]',r'\allowdisplaybreaks[0]').replace(r'\predisplaypenalty=5000',r'\predisplaypenalty=10000')
  if nt:

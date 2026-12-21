@@ -6,16 +6,18 @@ import {setTimeout as delay} from 'node:timers/promises';
 import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'};
 import config from '../site.config.json' with {type:'json'};
 
-const section = process.argv[2] ?? '2.8';
+const section = process.argv[2] ?? '3.2';
 const checks = new Map([
   ['2.4', {formulas:550, exercises:11, screenshot:'frenet'}],
   ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}],
   ['2.6', {formulas:412, exercises:4, screenshot:'contact'}],
   ['2.7', {formulas:379, exercises:8, screenshot:'pairs'}],
-  ['2.8', {formulas:449, exercises:8, screenshot:'plane'}]
+  ['2.8', {formulas:449, exercises:8, screenshot:'plane'}],
+  ['3.1', {formulas:581, exercises:9, figures:3, screenshot:'surfaces'}],
+  ['3.2', {formulas:367, exercises:6, figures:2, screenshot:'tangent'}]
 ]);
 const check = checks.get(section);
-assert.ok(check, 'Expected a section from 2.4 through 2.8');
+assert.ok(check, 'Expected a section from 2.4 through 3.2');
 const sections = catalog.chapters.flatMap(c => c.sections);
 const index = sections.findIndex(s => s.number === section);
 assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
@@ -83,7 +85,7 @@ try {
     assert.ok((await page.locator('article h1').innerText()).includes(item.title));
     assert.ok(await hasLink(prose,previous), 'Missing previous lecture link');
     assert.ok(await hasLink(prose,directory), 'Missing course directory link');
-    assert.equal(await prose.locator('img.article-figure').count(),2);
+    assert.equal(await prose.locator('img.article-figure').count(),check.figures ?? 2);
   });
   const inspect = () => prose.evaluate(async el => {
     const imgs = [...el.querySelectorAll('img')];
@@ -128,7 +130,7 @@ try {
   assert.equal(info.mathml,info.formulas);
   assert.equal(info.anchors,headings);
   assert.equal(info.exercises,check.exercises);
-  if (section==='2.7' || section==='2.8') assert.equal(info.advanced,4);
+  if (['2.7','2.8','3.1','3.2'].includes(section)) assert.equal(info.advanced,4);
   const pdfURL = await page.locator('article a[download]').evaluate(a=>a.href);
   assert.equal(pdfURL, route('files/'+pdf));
   const served = await retry(pdfURL,async () => {
