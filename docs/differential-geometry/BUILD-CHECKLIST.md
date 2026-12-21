@@ -9,7 +9,7 @@
 - 数学正文：`content/notes/differential-geometry/`；网页直接读取，PDF由同一Markdown转换。不得分别编辑生成的TeX来改变数学内容。
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
-- 每次继续先读取最新 main、本文件及 catalog，从下一未完成原小节推进。§2.4 已完成网页与 PDF 正式验收，正文 6/42。下一节为 §2.5《曲线论基本定理》，印刷第 38 页（PDF 第 41 页）起。
+- 每次继续先读取最新 main、本文件及 catalog，从下一未完成原小节推进。§2.5 已完成网页与 PDF 正式验收，正文 7/42。下一节为 §2.6《曲线参数方程在一点的标准展开》，印刷第 43 页（PDF 第 46 页）起。
 
 ## 本次记录
 
@@ -93,7 +93,7 @@
 | 2.2 | 曲线的弧长 | 23 | 正式网页与PDF已验收，PR #194 |
 | 2.3 | 曲线的曲率和 Frenet 标架 | 25 | 正式网页与PDF已验收，PR #197 |
 | 2.4 | 曲线的挠率和 Frenet 公式 | 32 | 正式网页与PDF已验收，PR #208、#209 |
-| 2.5 | 曲线论基本定理 | 38 | 已编写并校审，待正式验收 |
+| 2.5 | 曲线论基本定理 | 38 | 正式网页与PDF已验收，PR #210 |
 | 2.6 | 曲线参数方程在一点的标准展开 | 43 | 未发布 |
 | 2.7 | 存在对应关系的曲线偶 | 49 | 未发布 |
 | 2.8 | 平面曲线 | 54 | 未发布 |
@@ -342,3 +342,13 @@
 - 数学复核另运行 `python3 scripts/review-differential-geometry-reconstruction.py`，117 项标量恒等式通过。初值唯一性、可微性和分支条件另行核对。
 - A4 共 16 页，9 个书签、18 个内部链接。Fandol 宋体、粗宋体和 Computer Modern 字体嵌入，逐页核对插图和分页，无溢出和缺字。402666 字节，SHA-256 为 `7793cc511b39b1a86384600f19316b43168a030e1d43f295cbb72af0db42ea6a`。
 - 本地课程定向检查包含 TypeScript、15 项关联测试、目录及正文跳转、486 处公式与对应 MathML、403 份去重公式 SVG、2 图、9 个目录锚点和 PDF 字节比对。完整题库、NT 字体和全站测试、构建、资源校验由 Pages 工作流检查。正式页面可用 `node scripts/verify-differential-geometry-live.mjs 2.5` 核验，传入 2.4 可复查上一节。
+
+### §2.5 正式发布与验收
+
+2026 年 12 月 21 日，[PR #210](https://github.com/ZJ139/coffee-and-infinity/pull/210) 已合并到 [c960718](https://github.com/ZJ139/coffee-and-infinity/commit/c96071816323c23763c4c6a87dcd0aa623c87411)。[Pages 构建、部署和线上验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50762372719)全部成功。206 项测试通过，预编译 36,983 个去重公式，构建 1,220 个页面，核验 1,237 个 HTML 文件及 223,217 个站内链接与资源。
+
+从[课程目录](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-2-5)与 [§2.4](https://zj139.github.io/coffee-and-infinity/notes/865cd5dca627ac830fc4c2b8/) 均可进入[本节讲义](https://zj139.github.io/coffee-and-infinity/notes/9384063cc7c526ebbcabc5ee/)。[浏览器复核](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50762372719/job/156653558684)确认 486 处公式及相应 MathML、403 个去重公式 SVG、两幅数学插图、7 道原题及 9 个目录锚点。Chromium 在 390、820 和 1440 像素视口下点击 §2.5.2 均能正确定位，页面没有横向溢出。测试使用模拟视口，手机与平板实机未测。
+
+[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-2-5.pdf) 共 16 页、402666 字节，与逐页校审稿的 SHA-256 一致，均为 `7793cc511b39b1a86384600f19316b43168a030e1d43f295cbb72af0db42ea6a`。
+
+正文已验收 **7/42**。下一节是 **§2.6《曲线参数方程在一点的标准展开》**，从教材印刷第 43 页（PDF 第 46 页）开始。
