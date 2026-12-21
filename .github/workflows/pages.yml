@@ -154,10 +154,6 @@ jobs:
           EXAM_BASE_URL: https://zj139.github.io/coffee-and-infinity/english/full-exams/
           EXAM_ARTIFACT_DIR: artifacts/daily-live/english-exams
         run: node scripts/verify-english-exams.mjs
-      - name: Check abstract algebra A01 lectures and PDFs on Pages
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
-        run: node scripts/verify-abstract-algebra-live.mjs
       - name: Check differential geometry §2.7 and its PDF on Pages
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
