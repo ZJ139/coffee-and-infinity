@@ -158,6 +158,14 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-abstract-algebra-live.mjs
+      - name: Check differential geometry §3.1 and its PDF on Pages
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-differential-geometry-live.mjs 3.1
+      - name: Check differential geometry §3.2 and its PDF on Pages
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-differential-geometry-live.mjs 3.2
       - name: Preserve production acceptance results and screenshots
         if: always()
         uses: actions/upload-artifact@v4
