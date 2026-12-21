@@ -187,10 +187,10 @@ for(const e of items){
 }
 const mathOutput=path.join(output,mathDirectory);
 copyCMBeaMathAssets(mathOutput);
-copyCMAmsMathAssets(mathOutput);
+const articleMathFonts=copyCMAmsMathAssets(mathOutput);
 for(const file of await readdir(mathOutput)){
   const target=path.join(mathOutput,file);
-  await writeFile(target,colorMathSvg(screenMathSvg(await readFile(target,'utf8')),mathInk));
+  await writeFile(target,colorMathSvg(screenMathSvg(await readFile(target,'utf8'),articleMathFonts.get(file)),mathInk));
 }
 const xml=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
 await writeFile(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`<url><loc>${xml(url)}</loc></url>`).join('\n')+'\n</urlset>\n');

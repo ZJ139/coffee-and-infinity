@@ -1,9 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
 import {cmBeaMath} from '../src/cmBeaMath';
+import {cmAmsMath,copyCMAmsMathAssets} from '../src/cmAmsMath';
 import {screenMathSvg} from '../src/mathAppearance';
 import {colorMathSvg} from '../src/mathColor';
+
+test('CM ams exports native letters, scripts and rules at the standard weight',async()=>{
+  const output=await mkdtemp(path.join(tmpdir(),'cm-ams-weight-'));
+  try {
+    const inline=cmAmsMath('Np_1=0',false);
+    const display=cmAmsMath(String.raw`x^\top Xx=\frac{1}{2}`,true);
+    const fonts=copyCMAmsMathAssets(output);
+    for(const {id} of [inline,display]){
+      const file=id+'.svg';
+      const svg=await readFile(path.join(output,file),'utf8');
+      assert.equal(fonts.get(file),'cm-ams');
+      assert.equal(screenMathSvg(svg,fonts.get(file)),svg);
+      assert.doesNotMatch(svg,/math-screen-glyph|<filter/);
+    }
+  } finally { await rm(output,{recursive:true,force:true}); }
+});
 
 test('exported screen weight preserves TeX glyphs, spacing, bleed and rule geometry',async()=>{
   for(const tex of ['f','r','0',String.raw`f'(x)+f''(x)+f_n^2(x)+\int_0^T\frac{1}{x}\,dx`]){
