@@ -1,4 +1,4 @@
-// Recheck the published lecture, navigation and PDF on the production site.
+// Recheck the published lecture, navigation and PDF. Pass 2.4 to revisit Frenet.
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -6,36 +6,64 @@ import {setTimeout as delay} from 'node:timers/promises';
 import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'};
 import config from '../site.config.json' with {type:'json'};
 
-const item = catalog.chapters.flatMap(c => c.sections).find(s => s.number === '2.4');
-assert.ok(item?.sourcePath, 'Missing §2.4 in the course catalog');
+const section = process.argv[2] ?? '2.5';
+const checks = new Map([
+  ['2.4', {formulas:550, exercises:11, screenshot:'frenet'}],
+  ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}]
+]);
+const check = checks.get(section);
+assert.ok(check, 'Expected section 2.4 or 2.5');
+const sections = catalog.chapters.flatMap(c => c.sections);
+const index = sections.findIndex(s => s.number === section);
+assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
+const item = sections[index];
+const slug = section.replace('.', '-');
+const secondHeading = section.replace('.', '')+'2-';
+// Each inline or display formula in these lectures has one pair of $ or $$ delimiters.
+const source = await readFile('content/'+item.sourcePath,'utf8');
+const formulas = (source.match(/\$\$?/g) || []).length / 2;
+assert.ok(Number.isInteger(formulas) && formulas > 0);
+if (check.formulas !== undefined) assert.equal(formulas, check.formulas);
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const route = path => new URL(path, config.siteUrl).href;
 const note = path => route('notes/' + hash(path).slice(0, 24) + '/');
 const url = note(item.sourcePath);
-const previous = note('notes/differential-geometry/ch02-s3.md');
-const pdf = 'notes/differential-geometry/differential-geometry-2-4.pdf';
+const previous = note(sections[index-1].sourcePath);
+const pdf = 'notes/differential-geometry/differential-geometry-'+slug+'.pdf';
 const expected = await readFile('content/' + pdf);
 const output = 'artifacts/daily-live/differential-geometry';
 await mkdir(output, {recursive:true});
+const retry = async (target, action) => {
+  for (let attempt=1; ; attempt++) {
+    try { return await action(); }
+    catch (error) {
+      if (attempt >= 8) throw error;
+      console.warn('DG retry',target,attempt,error.message);
+      await delay(Math.min(10000,2000*attempt));
+    }
+  }
+};
 const browser = await chromium.launch({headless:true});
 try {
-  const page = await browser.newPage({reducedMotion:'reduce'});
+  const page = await browser.newPage({reducedMotion:'reduce',extraHTTPHeaders:{'Cache-Control':'no-cache'}});
   page.setDefaultTimeout(30000);
-  const visit = async target => {
-    const resp = await page.goto(target, {waitUntil:'domcontentloaded', timeout:60000});
+  // Retry the canonical routes themselves while the previous CDN version expires.
+  const visit = (target, validate) => retry(target, async () => {
+    const resp = await page.goto(target, {waitUntil:'domcontentloaded', timeout:30000});
     assert.equal(resp?.status(), 200, target);
-  };
-  // Allow the previously deployed directory to expire at the CDN.
-  for (let i = 0; i < 12; i++) {
-    await visit(route('math/differential-geometry/'));
-    if (await page.locator('#section-2-4 h3 a').count()) break;
-    if (i < 11) await delay(5000);
-  }
-  assert.equal(await page.locator('#section-2-4 h3 a').evaluate(a=>a.href), url);
-  assert.equal(await page.locator('#section-2-4 a[href$=".pdf"]').evaluate(a=>a.href), route('files/'+pdf));
-  await visit(previous);
-  assert.ok(await page.locator('a').evaluateAll((links, dest)=>links.some(a=>a.href===dest),url));
+    await validate();
+  });
+  const hasLink = (root, destination) => root.locator('a').evaluateAll((links, dest)=>links.some(a=>a.href===dest),destination);
+  const directory = route('math/differential-geometry/');
+  await visit(directory,async () => {
+    const entry = page.locator('#section-'+slug);
+    assert.ok(await hasLink(entry.locator('h3'),url), 'Missing lecture in directory');
+    assert.ok(await hasLink(entry,route('files/'+pdf)), 'Missing PDF in directory');
+  });
+  await visit(previous,async () => {
+    assert.ok(await hasLink(page.locator('article'),url), 'Missing next lecture link');
+  });
   // Keep the original resource URLs. Report each failed decode and check a fresh
   // response to that same URL before accepting a transient transport failure.
   const failures = new Map();
@@ -45,10 +73,13 @@ try {
   page.on('requestfailed', r => {
     if (r.resourceType()==='image' && !failures.has(r.url())) failures.set(r.url(), r.failure()?.errorText);
   });
-  await visit(url);
-  assert.match(await page.locator('article h1').innerText(),/曲线的挠率和 Frenet 公式/);
   const prose = page.locator('article .prose[data-math-font="cm-ams"]');
-  assert.equal(await prose.locator('img.article-figure').count(),2);
+  await visit(url,async () => {
+    assert.ok((await page.locator('article h1').innerText()).includes(item.title));
+    assert.ok(await hasLink(prose,previous), 'Missing previous lecture link');
+    assert.ok(await hasLink(prose,directory), 'Missing course directory link');
+    assert.equal(await prose.locator('img.article-figure').count(),2);
+  });
   const inspect = () => prose.evaluate(async el => {
     const imgs = [...el.querySelectorAll('img')];
     for (const img of imgs) if (img.loading==='lazy') img.loading='eager';
@@ -60,19 +91,20 @@ try {
   let broken = await inspect();
   for(let trial=1;broken.length && trial<=3;trial++){
     for(const src of broken) console.warn('DG image decode failed', src, failures.get(src), 'attempt', trial);
-    if (broken.some(src => [400,401,403,404,410].includes(failures.get(src)))) break;
+    if (broken.some(src => [400,401,403,410].includes(failures.get(src)))) break;
     await delay(1000*trial);
     failures.clear();
     // Same-origin refetch with cache reload, then decode the actual DOM elements again.
-    await prose.evaluate(async (el,urls) => {
-      for(const src of urls){
+    const refetched = await prose.evaluate(async (el,urls) => {
+      return Promise.allSettled(urls.map(async src => {
         const response = await fetch(src,{cache:'reload'});
         if(!response.ok) throw new Error(src+' HTTP '+response.status);
         await response.arrayBuffer();
         const imgs=[...el.querySelectorAll('img')].filter(img=>img.src===src);
         for(const img of imgs) img.src=src;
-      }
+      })).then(results=>results.filter(r=>r.status==='rejected').map(r=>String(r.reason)));
     },broken);
+    for(const reason of refetched) console.warn('DG refetch failed',reason);
     broken=await inspect();
   }
   assert.deepEqual(broken, [], 'Undecodable images: '+broken.join(', '));
@@ -83,33 +115,37 @@ try {
     images: el.querySelectorAll('img.article-figure').length,
     bad: el.querySelectorAll('.katex-error').length,
     exercises: [...el.querySelectorAll('h3')].filter(h=>h.innerText.startsWith('习题')).length,
-    anchors: [...el.closest('article').querySelectorAll('.toc-list a[href^="#"]')].filter(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).length
+    anchors: new Set([...el.closest('article').querySelectorAll('.toc-list a[href^="#"]')].map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(h=>h?.tagName==='H2')).size
   }));
   assert.equal(info.bad,0);
-  assert.equal(info.formulas,550);
+  assert.equal(info.formulas,formulas);
   assert.equal(info.mathml,info.formulas);
   assert.equal(info.anchors,9);
-  assert.equal(info.exercises,11);
+  assert.equal(info.exercises,check.exercises);
   const pdfURL = await page.locator('article a[download]').evaluate(a=>a.href);
   assert.equal(pdfURL, route('files/'+pdf));
-  const response = await page.request.get(pdfURL);
-  assert.equal(response.status(),200);
-  const served = await response.body();
-  assert.equal(hash(served),hash(expected));
-  console.log('DG §2.4 verified', JSON.stringify({...info,pdfBytes:served.length,sha256:hash(served),url}));
+  const served = await retry(pdfURL,async () => {
+    const response = await page.request.get(pdfURL,{headers:{'Cache-Control':'no-cache'}});
+    assert.equal(response.status(),200);
+    const bytes = await response.body();
+    assert.equal(hash(bytes),hash(expected));
+    return bytes;
+  });
+  console.log('DG §'+section+' verified', JSON.stringify({...info,pdfBytes:served.length,sha256:hash(served),url}));
   for (const width of [390,820,1440]) {
     await page.setViewportSize({width,height:960});
     // The site's reader moves the same list to a sidebar at 1100 px.
     const toc = page.locator('article .toc-list');
-    await toc.locator('a[href^="#242-"]').click();
-    await page.waitForURL(current => current.hash.startsWith('#242-'));
+    await toc.locator('a[href^="#'+secondHeading+'"]').click();
+    await page.waitForURL(current => current.hash.startsWith('#'+secondHeading));
     const anchor = await page.evaluate(()=>decodeURIComponent(location.hash.slice(1)));
-    assert.equal(anchor, await page.locator('h2[id^="242-"]').getAttribute('id'));
-    await page.locator('h2[id^="242-"]').scrollIntoViewIfNeeded();
+    const heading = page.locator('h2[id^="'+secondHeading+'"]');
+    assert.equal(anchor, await heading.getAttribute('id'));
+    await heading.scrollIntoViewIfNeeded();
     const scrollWidth = await page.evaluate(()=>document.documentElement.scrollWidth);
     assert.ok(scrollWidth<=width+1, 'Document overflow: '+scrollWidth+' at '+width);
-    await page.screenshot({path:output+'/frenet-'+width+'.png'});
-    console.log('DG §2.4 viewport',width,'document',scrollWidth,'anchor OK');
+    await page.screenshot({path:output+'/'+check.screenshot+'-'+width+'.png'});
+    console.log('DG §'+section+' viewport',width,'document',scrollWidth,'anchor OK');
   }
 } finally {
   await browser.close();
