@@ -5,7 +5,7 @@
   "total": 30,
   "introduction": {
     "sourcePath": "notes/abstract-algebra/introduction.md",
-    "acceptance": "pending"
+    "acceptance": "accepted"
   },
   "chapters": [
     {
@@ -19,7 +19,7 @@
           "title": "集合及其运算",
           "page": 1,
           "sourcePath": "notes/abstract-algebra/ch01-s1.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "1–7",
           "exerciseAnchor": "116-教材习题全解",
           "challengeAnchor": "117-原创进阶问题"
