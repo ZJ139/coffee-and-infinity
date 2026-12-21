@@ -1,4 +1,4 @@
-// Recheck the published lecture, navigation and PDF. Pass 2.4 to revisit Frenet.
+// Recheck the published lecture, navigation and PDF. Pass a section number to revisit an earlier lecture.
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -6,13 +6,14 @@ import {setTimeout as delay} from 'node:timers/promises';
 import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'};
 import config from '../site.config.json' with {type:'json'};
 
-const section = process.argv[2] ?? '2.5';
+const section = process.argv[2] ?? '2.6';
 const checks = new Map([
   ['2.4', {formulas:550, exercises:11, screenshot:'frenet'}],
-  ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}]
+  ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}],
+  ['2.6', {formulas:412, exercises:4, screenshot:'contact'}]
 ]);
 const check = checks.get(section);
-assert.ok(check, 'Expected section 2.4 or 2.5');
+assert.ok(check, 'Expected section 2.4, 2.5 or 2.6');
 const sections = catalog.chapters.flatMap(c => c.sections);
 const index = sections.findIndex(s => s.number === section);
 assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
