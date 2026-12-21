@@ -70,6 +70,18 @@ def convert(text):
                         (r'\textbf{（2）正向传递}', 7), (r'\textbf{证明}　固定 \(x\in A\)。依次展开', 10),
                         (r'\subsection{问题 D　只看输出能否算出另一个量}', 14)]:
         result = result.replace(text, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+text)
+    # Keep the main arguments, worked examples and closing reviews together in A01.
+    for token, lines in [(r'\textbf{深入推导　分类保留了哪些信息}', 7),
+                         (r'\section{\S{}1.3.8 第一章回顾}', 19),
+                         (r'\subsection{三条指数律的适用范围}', 12),
+                         (r'\subsection{习题 13　两个有限阶矩阵的积}', 19),
+                         (r'\textbf{例 2.10}', 8),
+                         (r'\textbf{证明}　必要性由定理 2.5 得到', 10),
+                         (r'\textbf{式（2.7）}', 9),
+                         (r'反过来，若 \(KH=HK\)', 9),
+                         (r'\subsection{习题 22　与一个元素可交换的全体元素}', 10),
+                         (r'\subsection{问题 B　检查交换性需要试遍所有元素吗}', 10)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

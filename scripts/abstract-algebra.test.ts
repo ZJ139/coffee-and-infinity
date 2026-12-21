@@ -109,3 +109,27 @@ test('§1.2 follows §1.1 in both directions and covers all mapping exercises',a
   assert.ok(row.includes('习题一第 8–10 题'));
   assert.ok(row.includes(status==='accepted'?'网页与 PDF 已验收':'待线上验收'));
 });
+
+test('A01 links neighboring notes and covers all of chapter one and exercises 1–24 of chapter two once',async()=>{
+  const items=await loadCourse();
+  const byPath=new Map(items.map(e=>[e.sourcePath,e]));
+  const chapters:number[][]=[[],[]];
+  let previous:PublicEntry|undefined;
+  for(const section of sections.slice(0,5)){
+    const note=byPath.get(section.sourcePath);
+    assert.ok(note,section.sourcePath);
+    assert.equal(note.attachmentPath,'notes/abstract-algebra/abstract-algebra-'+section.number.replace('.','-')+'.pdf');
+    assert.equal(note.mathFont,'cm-ams');
+    assert.equal(note.pageStyle,'s');
+    if(previous){
+      assert.ok(previous.body.includes(']('+entryUrl(note)+'/)'));
+      assert.ok(note.body.includes(']('+entryUrl(previous)+'/)'));
+    }
+    const exercises=[...note.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1]));
+    chapters[Number(section.number[0])-1].push(...exercises);
+    assert.deepEqual([...note.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+    previous=note;
+  }
+  for(const [chapter,count] of [14,24].entries())
+    assert.deepEqual(chapters[chapter].sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1));
+});

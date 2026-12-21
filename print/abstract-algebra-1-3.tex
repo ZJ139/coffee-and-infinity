@@ -1,0 +1,393 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={1.3 等价关系与集合分类},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 1.3 等价关系与集合分类}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 1.3 等价关系与集合分类\par}\end{center}
+把每个整数除以 \(10\)，只记下从 \(0\) 到 \(9\) 的余数。现在擦掉所有余数，只允许问``这两个数的差能被 \(10\) 整除吗？''怎样找回原来放在 \(-1\) 身边的那些数？
+
+拿 \(-1\) 逐个去问就够了。得到肯定回答的整数恰好是 \(-1+10k\)，其中 \(k\in\mathbb Z\)。换成 \(9\) 去问，挑出的仍是同一批数。上一节从映射出发，收集给出同一个输出的输入，得到一条纤维。现在反过来，只凭两两比较就要恢复每一条纤维。关键在于，\textbf{换一个同类的元素去问，答案必须一字不变}。
+
+\textbf{七分钟独立思考}　把比较规则改为``差能被 \(4\) 或 \(6\) 整除''。用 \(0,4,10\) 试一试。若所有已经得到的肯定回答都必须保留，至少还要把哪些整数归到 \(0\) 这一类？若把``或''改为``且''呢？见问题 A。
+
+\textbf{首读主线}　读到定理 1.4 时，试着从一个公共元素推出两类相等。再做习题 11 和 14，分别从规则得到分类、从分类找回规则。\textbf{深入推导}　看 §1.3.4---1.3.5 中的自然映射，追问把整数换成整类以后，加法还能否照常使用。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 9---10 页及第 11---12 页习题一第 11---14 题。补充材料取自 Yao《抽象代数学》§1.3 例 3、例 5 与命题 3-1，§1.4 例 6 及 §1.5 定义 5-1。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}1.3.1 从有序对到关系}\label{ux4eceux6709ux5e8fux5bf9ux5230ux5173ux7cfb}
+
+要记录一次比较，先写下谁和谁比。\textbf{有序对}满足 \((a,b)=(u,v)\) 当且仅当 \(a=u\) 且 \(b=v\)。所有可能的输入组成\textbf{笛卡尔积}
+
+\[
+A\times B=\{(a,b)\mid a\in A,\ b\in B\}.
+\]
+
+取 \(A=\{1,2\}\)，\(B=\{3,4,5\}\)。交换坐标前后分别得到
+
+\begin{align*}
+A\times B&=\{(1,3),(1,4),(1,5),(2,3),(2,4),(2,5)\},\\
+B\times A&=\{(3,1),(4,1),(5,1),(3,2),(4,2),(5,2)\}.
+\end{align*}
+
+这里两个集合没有公共元素，却有一个自然的双射 \((a,b)\mapsto(b,a)\)，交换两次就回到原处。一般地，若 \(A,B\) 有限，每个第一坐标都有 \(|B|\) 种第二坐标可配，故两种次序的元素个数都是 \(|A||B|\)。若有一个因子为空，两边也都为空。
+
+\Needspace{4\baselineskip}
+\textbf{定义 1.4}　从 \(A\) 到 \(B\) 的一个\textbf{关系}就是一个子集 \(R\subseteq A\times B\)。用 \(aRb\) 表示 \((a,b)\in R\)，用 \(a\not R b\) 表示 \((a,b)\notin R\)。当两端都是 \(A\) 时，称为 \(A\) 上的关系。
+
+\Needspace{7\baselineskip}\subsection{例 1.7　三种关系各选中了哪些有序对}\label{ux4f8b-1.7-ux4e09ux79cdux5173ux7cfbux5404ux9009ux4e2dux4e86ux54eaux4e9bux6709ux5e8fux5bf9}
+
+设 \(A=\{1,2,3,4\}\)，\(B=\{2,3,4,5,6\}\)。考察相等、小于、整除这三个关系 \(R_1,R_2,R_3\)。固定左边的 \(a\)，把右边所有符合条件的 \(b\) 收成一行，记为 \(R_i(a)\)。按 \(a=1,2,3,4\) 的次序，四行依次为
+
+\begin{align*}
+R_1:\quad &\varnothing,\quad\{2\},\quad\{3\},\quad\{4\},\\
+R_2:\quad &\{2,3,4,5,6\},\quad\{3,4,5,6\},\quad\{4,5,6\},\quad\{5,6\},\\
+R_3:\quad &\{2,3,4,5,6\},\quad\{2,4,6\},\quad\{3,6\},\quad\{4\}.
+\end{align*}
+
+例如 \(R_3(2)\) 是 \(B\) 中的所有偶数，给出 \((2,2),(2,4),(2,6)\)。每个关系都可由这些行恢复，只要把第 \(a\) 行的每个元素 \(b\) 写回 \((a,b)\)。于是三者分别含有 \(3,14,11\) 个有序对。
+
+这里也看得出关系和映射的联系。若每行恰有一个元素，就可以把这一行的唯一答案叫作 \(f(a)\)。一般关系允许空行，也允许一行出现多个答案。
+
+\Needspace{9\baselineskip}\section{\S{}1.3.2 怎样判断两点同类}\label{ux600eux6837ux5224ux65adux4e24ux70b9ux540cux7c7b}
+
+设 \(f\colon A\to B\)。若用 \(f(x)=f(y)\) 判断 \(x,y\) 是否同类，等号有三个直接后果。每个点和自己同类，两点的先后次序无关，经过中间点的两次比较还能合成一次。现在把 \(f\) 隐去，单独保留这三条要求。
+
+\Needspace{4\baselineskip}
+\textbf{定义 1.5}　集合 \(A\) 上的关系 \(\sim\) 称为\textbf{等价关系}，是指对任意 \(x,y,z\in A\) 都有
+
+\begin{align*}
+&x\sim x,\\
+&x\sim y\ \Longrightarrow\ y\sim x,\\
+&x\sim y,\ y\sim z\ \Longrightarrow\ x\sim z.
+\end{align*}
+
+依次称为反身性（自反性）、对称性、传递性。前两条允许原地不动和反向走，第三条允许把连续两段缩成一段。
+
+\Needspace{7\baselineskip}\subsection{例 1.8　同奇偶的整数}\label{ux4f8b-1.8-ux540cux5947ux5076ux7684ux6574ux6570}
+
+在 \(\mathbb Z\) 上规定 \(a\sim b\) 当且仅当 \(a-b\) 为偶数。证明这是等价关系。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　因为 \(a-a=2\cdot0\)，所以 \(a\sim a\)。若 \(a-b=2u\)，其中 \(u\in\mathbb Z\)，则 \(b-a=2(-u)\)，所以 \(b\sim a\)。若另有 \(b-c=2v\)，其中 \(v\in\mathbb Z\)，则
+
+\[
+a-c=(a-b)+(b-c)=2(u+v),
+\]
+
+从而 \(a\sim c\)。三条性质全都成立。
+
+把 \(2\) 换成任意正整数 \(n\)，证明中的 \(0,-u,u+v\) 都仍是整数。这就是 Yao §1.3 例 5 的模 \(n\) 同余。特别地，取 \(n=10\) 就回到开头的问题。
+
+\Needspace{7\baselineskip}\subsection{教材中的矩阵例子　怎样合成两次变换}\label{ux6559ux6750ux4e2dux7684ux77e9ux9635ux4f8bux5b50-ux600eux6837ux5408ux6210ux4e24ux6b21ux53d8ux6362}
+
+在全体 \(n\) 阶实方阵上，矩阵等价、合同、相似分别由下列三种形式定义。以下 \(P,Q,U,V\) 均为可逆实矩阵。每种形式取单位矩阵就能保持 \(X\) 不动，给出反身性。还要检查逆向变换与连续变换。
+
+\textbf{矩阵等价}　若 \(Y=PXQ\)，则 \(X=P^{-1}YQ^{-1}\)。若又有 \(Z=UYV\)，则 \(Z=(UP)X(QV)\)，两侧的乘子仍可逆。
+
+\textbf{合同}　若 \(Y=P^{\mathsf T}XP\)，则 \(X=(P^{-1})^{\mathsf T}YP^{-1}\)。若又有 \(Z=U^{\mathsf T}YU\)，则
+
+\[
+Z=U^{\mathsf T}P^{\mathsf T}XPU=(PU)^{\mathsf T}X(PU).
+\]
+
+\textbf{相似}　若 \(Y=P^{-1}XP\)，则 \(X=PYP^{-1}\)。若又有 \(Z=U^{-1}YU\)，则
+
+\[
+Z=U^{-1}P^{-1}XPU=(PU)^{-1}X(PU).
+\]
+
+这三次计算分别验证了对称性与传递性。特别要留意乘法的次序。合同与相似中，右边先乘 \(P\) 再乘 \(U\)，左边就自动出现 \(PU\) 的转置或逆。原矩阵 \(X\) 本身可以是奇异的。
+
+\Needspace{9\baselineskip}\section{\S{}1.3.3 一个公共元素为什么就够了}\label{ux4e00ux4e2aux516cux5171ux5143ux7d20ux4e3aux4ec0ux4e48ux5c31ux591fux4e86}
+
+\Needspace{4\baselineskip}
+\textbf{定义 1.6}　设 \(\sim\) 是 \(A\) 上的等价关系。把与 \(x\) 同类的全部元素收在一起，得到 \(x\) 的\textbf{等价类}
+
+\[
+S_x=[x]=\{u\in A\mid u\sim x\}.
+\]
+
+\(x\) 称为这个类的一个代表元。要验证开篇的想法，先看两个代表元所对应的集合。
+
+\textbf{引理}　对任意 \(x,y\in A\)，有
+
+\[
+x\sim y\quad\Longleftrightarrow\quad S_x=S_y.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　设 \(x\sim y\)。任取 \(u\in S_x\)，就有 \(u\sim x\)。把它与 \(x\sim y\) 接起来得 \(u\sim y\)，故 \(S_x\subseteq S_y\)。再由对称性得 \(y\sim x\)，同一论证给出 \(S_y\subseteq S_x\)。反过来，若 \(S_x=S_y\)，由反身性知 \(x\in S_x\)，所以 \(x\in S_y\)，即 \(x\sim y\)。
+
+\Needspace{4\baselineskip}
+\textbf{定理 1.4}　每个等价类都非空。任意两个不同的等价类互不相交。所有不同等价类的并恰好为 \(A\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　（1）对每个 \(x\in A\)，反身性给出 \(x\in S_x\)，故 \(S_x\ne\varnothing\)。
+
+\Needspace{4\baselineskip}
+\textbf{（2）}　假定 \(z\in S_x\cap S_y\)。按定义写出的是 \(z\sim x\) 和 \(z\sim y\)。这两条关系都从 \(z\) 出发，还不能直接套用传递性。先把第一条反过来，得到 \(x\sim z\)，再与 \(z\sim y\) 合成，得到 \(x\sim y\)。由引理，\(S_x=S_y\)。取逆否命题，就得到不同类不相交。
+
+\Needspace{4\baselineskip}
+\textbf{（3）}　每个 \(S_x\) 都包含在 \(A\) 内。另一方面，每个 \(u\in A\) 都属于 \(S_u\)，所以
+
+\[
+A=\bigcup_{x\in A}S_x.
+\]
+
+同一个类在右边可能写了很多次，去掉重复项并不改变并集。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/residue-fibers.pdf}\end{center}
+\textbf{图 1}　这里只画出余数为 \(0,1,9\) 的三列，每列截取三个整数。右列的 \(-1,9,19\) 任选一个作代表，都确定同一个无限集合。
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+\textbf{补充例 1　一个容易漏掉的类}　依 Yao §1.3 例 3，在平面上按到原点的距离分类。比较的是 \(f(x,y)=x^2+y^2\) 的值，故三条性质都由相等关系保证。给定 \(t>0\)，纤维是半径为 \(\sqrt t\) 的圆。给定 \(t=0\)，纤维只有原点。若把陪域写成 \(\mathbb R\)，负值处的空纤维不能列作等价类。
+
+\Needspace{9\baselineskip}\section{\S{}1.3.4 从分划找回映射}\label{ux4eceux5206ux5212ux627eux56deux6620ux5c04}
+
+\textbf{商集与分划}　把所有不同的等价类看成元素，得到\textbf{商集} \(A\mathbin{/}{\sim}=\{S_x\mid x\in A\}\)。一个子集族 \(\mathcal P\) 称为 \(A\) 的\textbf{分划}，是指各块非空、不同块两两不交、全部块的并为 \(A\)。后两条合在一起说，每个点恰好属于一块。定理 1.4 说明商集给出了一个分划。
+
+\textbf{两种构造互逆}　给定分划 \(\mathcal P\)，规定两点落在同一块时等价。习题 14 将逐条验证这是等价关系。这里依 Yao §1.3 命题 3-1，核对来回做一次能否恢复原物。
+
+若从关系出发，取等价类作块。两点同属一块，等价于它们各自所在的类相等，由引理就等价于原来的 \(x\sim y\)。若从分划出发，对 \(x\in A\) 记含它的唯一一块为 \(P_x\)。在新关系下，
+
+\[
+u\in S_x\iff P_u=P_x\iff u\in P_x.
+\]
+
+故 \(S_x=P_x\)。由于每块都非空，每块都能这样找回。若 \(A=\varnothing\)，唯一的关系是空关系，三条全称命题都成立。唯一的分划为空族，商集也是空集。
+
+\textbf{自然映射}　一个分划没有预先给各块起名字。怎样找一个映射，使非空纤维恰好是这些块？让每一块自己充当它的名字。依 Yao §1.4 例 6，定义
+
+\[
+\pi\colon A\longrightarrow A\mathbin{/}{\sim},\qquad x\longmapsto [x].
+\]
+
+每个类都有代表元，所以 \(\pi\) 是满射。而且
+
+\begin{align*}
+u\in\pi^{-1}(\{[x]\})
+&\iff [u]=[x]\\
+&\iff u\sim x\\
+&\iff u\in [x].
+\end{align*}
+
+这里 \([x]\) 是 \(A\) 的子集，也是商集里的一个点。对这个点取原像时，写作 \(\pi^{-1}(\{[x]\})\)，外面的一对花括号说明我们取的是商集的单点子集。
+
+\Needspace{7\baselineskip}
+\textbf{深入推导　分类保留了哪些信息}　假设原来就有 \(f\colon A\to B\)，并按 \(f(x)=f(y)\) 分类。定义
+
+\[
+\bar f\colon A\mathbin{/}{\sim}\longrightarrow f(A),\qquad [x]\longmapsto f(x).
+\]
+
+若 \([x]=[y]\)，则 \(x\sim y\)，故 \(f(x)=f(y)\)，这就证明换代表元不会改变答案。反过来，若 \(f(x)=f(y)\)，则 \([x]=[y]\)，所以 \(\bar f\) 单。又每个 \(b\in f(A)\) 都能写成 \(f(x)\)，从而 \(\bar f([x])=b\)，故 \(\bar f\) 满。
+
+把 \(f\) 的陪域缩到 \(f(A)\)，便有 \(f=\bar f\circ\pi\)。固定自然映射后，第二个映射也唯一，因为对每个 \([x]\)，等式都要求 \(\bar f([x])=f(x)\)。回到模 \(10\) 的例子，\(\pi\) 送出一整类，\(\bar f\) 才给这个类标上余数。擦掉标签并不影响哪些整数在一起。
+
+\Needspace{9\baselineskip}\section{\S{}1.3.5 怎样用代表元定义运算}\label{ux600eux6837ux7528ux4ee3ux8868ux5143ux5b9aux4e49ux8fd0ux7b97}
+
+Yao §1.5 定义 5-1 把集合 \(S\) 上的二元运算定义为映射 \(S\times S\to S\)。设 \(*\) 是 \(A\) 上已有的二元运算，\(\sim\) 是 \(A\) 上的等价关系。现在取 \(S=A\mathbin{/}{\sim}\)，它的元素是整类，计算时手里却只有代表元。因此，要用 \([a]\star[b]=[a*b]\) 定义运算，必须且只须验证
+
+\[
+a\sim a',\quad b\sim b'\quad\Longrightarrow\quad a*b\sim a'*b'.
+\]
+
+必要性来自映射对同一输入只能给出一个输出。反过来，若这个条件成立，每对类各取代表元就给出一个输出类，所有取法又给出同一个类，所需的映射就确定了。这叫作验证运算的\textbf{良定义性}。
+
+\textbf{补充例 2　只看余数能相加吗}　按模 \(10\) 同余分类。若 \(a-a'=10u\)，\(b-b'=10v\)，则
+
+\[
+(a+b)-(a'+b')=10(u+v).
+\]
+
+于是 \([a]+[b]=[a+b]\) 良定义。例如 \([-1]+[3]=[2]\)，而把 \(-1\) 改写成 \(9\) 得到 \([12]\)，两次答案是同一类。
+
+\textbf{补充例 3　只看平方的余数呢}　改用 \(a\approx b\iff 10\mid(a^2-b^2)\)。这是按平方的余数比较，仍是等价关系。可是 \(1\approx -1\)，给两边都加上 \(1\)，就得到 \(2\) 和 \(0\)，平方之差为 \(4\)。同一对输入类给出了两个不同的输出类，所以原来的加法规则失效了。
+
+若改做乘法，结果又变了。设 \(a\approx a'\)，\(b\approx b'\)，把两个平方的乘积相减时，先加减中间项 \((a')^2b^2\)，得到
+
+\[
+(ab)^2-(a'b')^2
+=\bigl(a^2-(a')^2\bigr)b^2+(a')^2\bigl(b^2-(b')^2\bigr).
+\]
+
+右边两项都能被 \(10\) 整除，故乘法仍良定义。中间项的选取使每次只换一个代表元，这个办法也适用于其他二元运算。
+
+\Needspace{9\baselineskip}\section{\S{}1.3.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+习题一第 11 题在印刷第 11 页，第 12---14 题在第 12 页。第 12 题的三种反例都用同一个三元集，便于比较。
+
+\Needspace{7\baselineskip}\subsection{习题 11　按差是否被十整除分类}\label{ux4e60ux9898-11-ux6309ux5deeux662fux5426ux88abux5341ux6574ux9664ux5206ux7c7b}
+
+对 \(a,b\in\mathbb Z\) 规定 \(a\sim b\iff 10\mid(a-b)\)。证明这是等价关系，并求出全部不同的等价类。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(10\mid0\) 给出反身性。若 \(a-b=10u\)，则 \(b-a=10(-u)\)，得到对称性。若再有 \(b-c=10v\)，则 \(a-c=10(u+v)\)，得到传递性。这里 \(u,v\) 均取整数。
+
+\textbf{求类}　固定 \(r\)，把判断条件直接解成关于 \(a\) 的表达式，
+
+\[
+a\in S_r\iff 10\mid(a-r)\iff \exists k\in\mathbb Z,\quad a=r+10k.
+\]
+
+由整数带余除法，每个整数都能写成 \(10q+r\)，其中 \(0\leqslant r\leqslant9\)，所以 \(S_0,S_1,\ldots,S_9\) 覆盖全体整数。若这十类中 \(S_r=S_s\)，就有 \(10\mid(r-s)\)。又因 \(|r-s|\leqslant9\)，只能有 \(r=s\)。所以全部不同的等价类正好为
+
+\[
+S_r=r+10\mathbb Z=\{r+10k\mid k\in\mathbb Z\},\qquad r=0,1,\ldots,9.
+\]
+
+\Needspace{7\baselineskip}\subsection{习题 12　三条性质能否由另外两条推出}\label{ux4e60ux9898-12-ux4e09ux6761ux6027ux8d28ux80fdux5426ux7531ux53e6ux5916ux4e24ux6761ux63a8ux51fa}
+
+依次构造只缺反身性、只缺传递性、只缺对称性的关系。取 \(A=\{0,1,2\}\)。
+
+\Needspace{4\baselineskip}
+\textbf{（1）对称、传递，缺反身}　若一个点 \(x\) 曾与某个点 \(y\) 相关，对称性就给出 \(y\sim x\)，传递性随即给出 \(x\sim x\)。所以要破坏反身性，须让某个点完全不参与比较。取 \(R=\{0,1\}\times\{0,1\}\)。任一对都能反向，任两对能首尾相接时，首尾仍在 \(\{0,1\}\) 中。可是 \((2,2)\notin R\)。
+
+\Needspace{4\baselineskip}
+\textbf{（2）反身、对称，缺传递}　规定 \(x\sim y\iff |x-y|\leqslant1\)。自身的距离为 \(0\)，交换两点也不改变距离。但 \(0\sim1\) 且 \(1\sim2\)，而 \(0\not\sim2\)。
+
+\Needspace{4\baselineskip}
+\textbf{（3）反身、传递，缺对称}　规定 \(x\sim y\iff x\leqslant y\)。每个数都小于或等于自身，且 \(x\leqslant y\leqslant z\) 推出 \(x\leqslant z\)。但 \(0\leqslant1\)，反过来不成立。
+
+\Needspace{7\baselineskip}\subsection{习题 13　一个有限集上有多少种关系}\label{ux4e60ux9898-13-ux4e00ux4e2aux6709ux9650ux96c6ux4e0aux6709ux591aux5c11ux79cdux5173ux7cfb}
+
+设 \(|A|=m\)，求 \(A\) 上不同关系的总数。
+
+\Needspace{4\baselineskip}
+\textbf{解}　共有 \(m^2\) 个有序对。对每一对独立决定选入或不选入，任意两种不同决定都会给出不同子集。由定义 1.4，答案为
+
+\[
+|2^{A\times A}|=2^{m^2}.
+\]
+
+若 \(m=0\)，仍有空关系这一种。若 \(m=2\)，共有 \(16\) 种关系，其中的等价关系只有两种，分别对应把两点分开、把两点合在一起。
+
+\Needspace{7\baselineskip}\subsection{习题 14　由分划定义等价关系}\label{ux4e60ux9898-14-ux7531ux5206ux5212ux5b9aux4e49ux7b49ux4ef7ux5173ux7cfb}
+
+设 \(\{A_i\mid i\in D\}\) 是 \(A\) 的一个分划。规定 \(x\sim y\) 当且仅当存在 \(i\in D\) 使 \(x,y\in A_i\)。证明 \(\sim\) 是等价关系。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　任取 \(x\in A\)，由覆盖性存在 \(i\) 使 \(x\in A_i\)，故 \(x\sim x\)。若 \(x,y\in A_i\)，则 \(y,x\) 也在同一块 \(A_i\)，故对称性成立。
+
+设 \(x\sim y\) 且 \(y\sim z\)。两个存在命题给出的指标可能写成不同的字母，须分别取 \(i,j\)，使
+
+\[
+x,y\in A_i,\qquad y,z\in A_j.
+\]
+
+由于 \(y\in A_i\cap A_j\)，不同块两两不交迫使 \(i=j\)。于是 \(x,z\in A_i\)，得到传递性。
+
+若只要求覆盖，取 \(\{0,1\}\) 与 \(\{1,2\}\) 覆盖三元集。按同块来定义关系，正好得到习题 12 第（2）问的反例。若允许空块，它不影响任何一次比较，却无法从等价类中恢复出来。这也解释了分划定义里的两个限制。
+
+\Needspace{9\baselineskip}\section{\S{}1.3.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　两把尺子给出的分类}\label{ux95eeux9898-a-ux4e24ux628aux5c3aux5b50ux7ed9ux51faux7684ux5206ux7c7b}
+
+对整数 \(a,b\)，用 \(4\mid(a-b)\) 与 \(6\mid(a-b)\) 作两项检验。若两项都通过才算同类，得到哪种分类？若至少通过一项就算相关，能否分类？求包含后一关系的最小等价关系。
+
+\textbf{思路}　要求同时满足时看共同倍数。允许任选其一时，传递性迫使我们把两种允许的移动接起来，还可以利用对称性反向移动。
+
+\Needspace{4\baselineskip}
+\textbf{解}　同时通过等价于 \(12\mid(a-b)\)，故得到模 \(12\) 的十二类。至少通过一项时，\(0\) 与 \(4\) 相关，\(4\) 与 \(10\) 相关，但 \(0\) 与 \(10\) 不相关，传递性失效。
+
+任何包含原关系的等价关系都必须让 \(x\) 与 \(x+6\) 同类，又让 \(x+6\) 与 \(x+2\) 同类，因此对每个 \(x\) 都有
+
+\[
+x\sim x+6\sim x+2.
+\]
+
+反复使用传递性和对称性，得到 \(x\sim x+2k\) 对所有整数 \(k\) 成立。于是每一种允许的补法都至少要合并同奇偶的整数。反过来，同奇偶本身就是等价关系，且 \(4\) 或 \(6\) 的倍数都是偶数，它已经包含原关系。所以最小的补法恰好得到奇、偶两类。
+
+\Needspace{7\baselineskip}\subsection{问题 B　允许有些点完全孤立}\label{ux95eeux9898-b-ux5141ux8bb8ux6709ux4e9bux70b9ux5b8cux5168ux5b64ux7acb}
+
+设 \(B_m\) 是 \(m\) 元集的分划数，令 \(B_0=1\)。问 \(m\) 元集上同时满足对称性、传递性的关系有多少个？用分划数表示，并给出一个能逐项计算的递推式。
+
+\Needspace{4\baselineskip}
+\textbf{解}　设 \(A\) 有 \(m\) 个元素。由习题 12 的分析，一个点只要参与任何一对关系，就必与自身相关。令 \(D=\{x\in A\mid xRx\}\)。因此所有有序对均落在 \(D\times D\)，而限制在 \(D\) 上的关系已是等价关系。
+
+反过来，任取 \(D\subseteq A\) 和 \(D\) 的一个分划，在 \(D\) 内按同块比较，\(D\) 外的点完全不参与。这给出一个对称、传递的关系，且从对角线可以唯一恢复 \(D\)。按 \(|D|=k\) 分类计数，得到 \(\sum_{k=0}^m\binom mk B_k\)。
+
+为什么这个数恰好等于 \(B_{m+1}\)？加入新点 \(\ast\)，让所有孤立点和 \(\ast\) 组成一块，保留 \(D\) 的各块。反过来，给定新集合的分划，删去含 \(\ast\) 的整块，余下的块就确定了 \(D\) 及其分划。两种操作互逆，因此
+
+\[
+B_{m+1}=\sum_{k=0}^{m}\binom mk B_k.
+\]
+
+从 \(B_0=1\) 算得 \(B_1=1\)，\(B_2=2\)，\(B_3=5\)，\(B_4=15\)。故三元集上这样的关系共有 \(15\) 个，其中 \(B_3=5\) 个还满足反身性。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　只知道哪些集合由整类组成}\label{ux95eeux9898-c-ux53eaux77e5ux9053ux54eaux4e9bux96c6ux5408ux7531ux6574ux7c7bux7ec4ux6210}
+
+给定 \(A\) 上的等价关系，定义 \(T(E)=\bigcup_{x\in E}[x]\)，其中 \(E\subseteq A\)。只告诉你哪些集合满足 \(T(E)=E\)，能否恢复原关系？若共有 \(k\) 个类，其中 \(k\) 有限，满足等式的集合有多少个？
+
+\textbf{思路}　\(T\) 会把一个点扩充为整类。要从扩充完毕的集合里辨认一个点原来属于哪一类，可以找包含它的最小者。
+
+\Needspace{4\baselineskip}
+\textbf{解}　由反身性，\(E\subseteq T(E)\)。所以 \(T(E)=E\) 当且仅当 \(x\in E\) 推出 \([x]\subseteq E\)，即 \(E\) 是若干整类的并。这种集合称为饱和集。记所有饱和集组成的族为 \(\mathcal F\)。对任意 \(x\in A\)，
+
+\[
+[x]=\bigcap_{\substack{E\in\mathcal F\\x\in E}}E.
+\]
+
+一方面，右边参与交集的每个集合都包含 \([x]\)。另一方面，\([x]\) 自己也是一个含 \(x\) 的饱和集，所以交集至多就是它。用等式恢复每个类后，只需检查 \(y\in[x]\) 就能判断 \(y\sim x\)。
+
+各类非空且两两不交，选取不同的类族一定给出不同的并。每一类可独立选择取或舍，故共有 \(2^k\) 个饱和集，包括空集。模 \(10\) 时，这样的整数子集恰有 \(1024\) 个。
+
+\Needspace{7\baselineskip}\subsection{问题 D　把差换成和}\label{ux95eeux9898-d-ux628aux5deeux6362ux6210ux548c}
+
+固定正整数 \(n\)，在整数集上规定 \(a\sim b\iff n\mid(a+b)\)。求使它成为等价关系的所有 \(n\)。如果只要求对称性和传递性，答案会变吗？
+
+\Needspace{4\baselineskip}
+\textbf{解}　若有反身性，取 \(a=1\) 得 \(n\mid2\)，故只能有 \(n=1,2\)。反过来，若 \(n\mid2\)，则对所有整数 \(a,b\) 都有
+
+\[
+(a+b)-(a-b)=2b,\qquad n\mid2b.
+\]
+
+所以 \(n\mid(a+b)\) 与 \(n\mid(a-b)\) 等价，原关系就是模 \(n\) 同余，两个候选值都成立。
+
+只要求对称性和传递性，答案仍相同。每个整数 \(a\) 都与 \(-a\) 相关，反向也成立，传递性随即推出 \(a\sim a\)。这里没有习题 12 第（1）问那样完全孤立的点。若 \(n>2\)，直接看 \(1,-1,1\) 就能发现传递性失败。
+
+\Needspace{9\baselineskip}\Needspace{19\baselineskip}
+\section{\S{}1.3.8 第一章回顾}\label{ux7b2cux4e00ux7ae0ux56deux987e}
+
+第一章的三个问题可以由同一个集合串起来。取 \(E=\{-1,0,9\}\)，令 \(f\) 记录除以 \(10\) 的非负余数。我们先在 §1.1 学会逐个判断元素是否属于一个集合，再在 §1.2 追踪这些元素的像与原像，最后用本节的分类解释多出来的元素。具体地，
+
+\begin{align*}
+f(E)&=\{0,9\},\\
+f^{-1}(f(E))&=10\mathbb Z\cup(9+10\mathbb Z).
+\end{align*}
+
+只要一个余数曾经出现，返回时就会带回它的整条纤维。问题 C 中的 \(T(E)\) 正是这样得到的。
+
+\textbf{习题一回看}　第 1---3 题练习从不同描述认出同一个集合，第 4---7 题检验并、交、端点和幂集。第 8---10 题追问映射怎样改变集合运算。第 11---14 题依次处理同余分类、三条性质的独立性、关系计数和分划的逆向构造。
+
+\textbf{通向第二章}　现在把 \(10\mathbb Z\) 换成任意 \(H\subseteq\mathbb Z\)，仍用 \(a-b\in H\) 判断两数同类。在例 1.8 中，三个关键动作分别是写出零、把差反向、把两个差相加。若从分类规则倒推，为了让任意 \(u,v\in H\) 真正出现在一条比较链里，可以取哪三个整数？试把最后那个整数定为 \(0\)。下一节先研究这些动作共同遵循的运算规律，§2.2 再用子群判据回答这个问题。
+
+\end{document}
