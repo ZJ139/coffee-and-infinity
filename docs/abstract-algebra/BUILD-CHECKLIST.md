@@ -1,0 +1,43 @@
+# 抽象代数课程建设清单
+
+[课程目录](https://zj139.github.io/coffee-and-infinity/math/abstract-algebra/) · [校审记录](https://zj139.github.io/coffee-and-infinity/notes/8c2930789aa2d57415e0a7dc/)
+
+Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、例题与习题。全课程六章 30 节，绪论单列。目录及教材页码以 [abstractAlgebraCatalog.json](../../src/abstractAlgebraCatalog.json) 为准。主教材阅读器页码为印刷页码加 2。只发布独立整理的课程稿和配图。
+
+## 进度
+
+| 内容 | 稿件与数学复核 | PR 与合并 | 部署与正式验收 |
+| --- | --- | --- | --- |
+| [绪论与课程知识框架](../../content/notes/abstract-algebra/introduction.md) | 已校审，3 页 PDF | 待合并 | 待线上验收，单列 |
+| [§1.1 集合及其运算](../../content/notes/abstract-algebra/ch01-s1.md) | 已校审，11 页 PDF | 待合并 | 待线上验收，正文 0/30 |
+
+**下一节为 §1.2 映射及其性质。** 先核对主教材印刷第 4—9 页，续做习题一第 8—10 题。由上一节的固定集合取并映射入手，比较像、原像与集合运算，辨明哪些反向包含要求单射或满射。§1.3 接续第 11—14 题，章末做第一章统一复核与总结。
+
+## 逐节维护
+
+- [ ] 从最新 main 核对已编写和已验收的节号。每次推进原书一节，已有稿件先解决未关闭问题。
+- [ ] 对照教材原页和页图记录编号、星号、定理、例题和原题全部小问。习题按内容分配，章末核对总数。Yao 讲义和自编内容分开标注。
+- [ ] 提出引导问题，安排七分钟思考。写清定义、定理、完整证明、构造动机、反例、教材习题详解、四道进阶题及回顾。重要论断保留证明依赖与条件，疑误以校注说明。
+- [ ] 同步更新前后节链接、目录、习题入口与校审页。未发布章节仅显示标题、页码和状态。课程稿使用 CM ams，按已加入正文的明确路径补充字体测试。
+- [ ] 从同一 Markdown 生成 A4 PDF 和可编辑 TeX。核对 Fandol 宋体、粗宋、Computer Modern、23 毫米版心、目录链接、书签、页码和图注。检查数学标点、公式边界、条件及分页。
+- [ ] 定向测试后创建 PR。由站点流程运行类型检查、公式预编译、自动测试、全站构建与验证。逐项核验合并提交、部署、正式网址、目录锚点、窄屏与宽屏、附件字节一致性。
+- [ ] 正式验收通过后更新目录的 acceptance 字段，并在本页附上发布 PR、提交、工作流及复核结论。仅统计通过验收的正文，绪论和学习进度均另记。
+
+## 首批复核记录
+
+- 绪论的矩阵倍加证明覆盖必要性、充分性和奇异矩阵反例。核对 Yao §2.4 例 4、§3.7 例 2。
+- §1.1 覆盖印刷第 1—4 页两道教材例题、定理 1.1 全部五组性质，补充三例及两幅矢量图。印刷第 11 页第 1—7 题计 16 项，另有原创问题 A—D。详见校审页。
+- 本地定向构建核对绪论 73 处公式、5 个目录目标，正文 458 处公式、8 个目录目标和两幅图。检查包括 SVG、配对 MathML、校审页和教材题目链接。PDF 共 14 页、13 个章节书签，逐页核对。
+
+## 生成与检查
+
+在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。首批命令如下。
+
+```sh
+python3 scripts/build-abstract-algebra-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1
+npm run check
+node --import tsx --test scripts/abstract-algebra.test.ts
+```
+
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与两份正式 PDF。模拟视口与真实设备分开记录。
