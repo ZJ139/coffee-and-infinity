@@ -8,8 +8,8 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 
 | 内容 | 稿件与数学复核 | PR 与合并 | 部署与正式验收 |
 | --- | --- | --- | --- |
-| [绪论与课程知识框架](../../content/notes/abstract-algebra/introduction.md) | 已校审，3 页 PDF | 待合并 | 待线上验收，单列 |
-| [§1.1 集合及其运算](../../content/notes/abstract-algebra/ch01-s1.md) | 已校审，11 页 PDF | 待合并 | 待线上验收，正文 0/30 |
+| [绪论与课程知识框架](../../content/notes/abstract-algebra/introduction.md) | 已校审，3 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，单列 |
+| [§1.1 集合及其运算](../../content/notes/abstract-algebra/ch01-s1.md) | 已校审，11 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，正文 1/30 |
 
 **下一节为 §1.2 映射及其性质。** 先核对主教材印刷第 4—9 页，续做习题一第 8—10 题。由上一节的固定集合取并映射入手，比较像、原像与集合运算，辨明哪些反向包含要求单射或满射。§1.3 接续第 11—14 题，章末做第一章统一复核与总结。
 
@@ -28,6 +28,14 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 - 绪论的矩阵倍加证明覆盖必要性、充分性和奇异矩阵反例。核对 Yao §2.4 例 4、§3.7 例 2。
 - §1.1 覆盖印刷第 1—4 页两道教材例题、定理 1.1 全部五组性质，补充三例及两幅矢量图。印刷第 11 页第 1—7 题计 16 项，另有原创问题 A—D。详见校审页。
 - 本地定向构建核对绪论 73 处公式、5 个目录目标，正文 458 处公式、8 个目录目标和两幅图。检查包括 SVG、配对 MathML、校审页和教材题目链接。PDF 共 14 页、13 个章节书签，逐页核对。
+
+### 2026 年 12 月 21 日　首轮上线验收
+
+[PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并至 [1b3ebe4](https://github.com/ZJ139/coffee-and-infinity/commit/1b3ebe41dca0d740fe9c04c4b038b58f07817bd1)。[Pages 工作流](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338) 通过全站 209 项自动测试、构建、验证、部署和正式域名浏览器检查。北京时间 17 时 18 分，目录、绪论、§1.1 及校审页在 Chromium 的 320、390、768、1440 像素视口均通过，含页内目录跳转与整页宽度检查。此次未作 iOS Safari 真机测试。
+
+- [绪论](https://zj139.github.io/coffee-and-infinity/notes/70ebe0f069af40aad017e34f/) 共 73 处公式，5 个目录目标。[PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-introduction.pdf) 共 206337 字节，SHA-256 为 `db23e7149d012ecd8459937ac44931558d6af6f62974eca9771d06fc2587ac4d`。
+- [§1.1](https://zj139.github.io/coffee-and-infinity/notes/cb6b5bc9cf2cbe600a3eff74/) 共 458 处公式，8 个目录目标，7 道教材习题，4 道原创进阶题。[PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-1-1.pdf) 共 325518 字节，SHA-256 为 `78ee776cbe5b0ff0760f956be07897c744a7adb05fbaba9a6c7a0927c1a337d4`。
+- 正式网站两份附件与提交内容逐字节一致，SVG 与 MathML 一一配对，未发现坏图、缺失锚点或公式错误。保留复核脚本，撤下本批临时工作流步骤。
 
 ## 生成与检查
 
