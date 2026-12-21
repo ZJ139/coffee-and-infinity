@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
@@ -44,6 +44,14 @@ for name in which:
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
  if reference:
   latex=re.sub(r'(?m)^证明　',lambda m:r'\Needspace{8\baselineskip}'+ '\n' + m[0],latex)
+ if name=='ch02-s5':
+  # Keep a calculation with its premise, and the final review on a single page.
+  for heading,lines in [('习题 3　',24),('问题 B　',22),('问题 D　',21)]:
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{'+heading,
+                       r'\Needspace{'+str(lines)+r'\baselineskip}\subsection{'+heading)
+  for token,lines in [(r'\textbf{（1）}　',17),(r'\textbf{（2）}　',15),(r'\textbf{（3）}　',19),(r'书后提示还给出行列式法',10),(r'由微积分基本定理，\(\mathbf r',11)]:
+   latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+  latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}2.5.9',r'\Needspace{22\baselineskip}\section[\S{}2.5.9')
  if name=='ch02-s4':
   # Keep diagrams with their captions, and short questions with their computations.
   latex=latex.replace(r'height=.27\textheight',r'height=.205\textheight')

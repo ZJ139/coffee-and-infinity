@@ -1,0 +1,730 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={2.5 曲线论基本定理},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第二章：曲线论}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 2.5 曲线论基本定理\par}\vspace{6pt}
+{第二章\quad 曲线论\par}\end{center}
+把一条空间曲线藏起来，只交给你两份沿路记录。每前进一个单位弧长，切向量向主法向转动多快？密切平面又绕切向量转动多快？如果把记录从头读一遍，能否把整条曲线画回来？
+
+答案取决于你手里还有什么。知道起点和初始右手标架，就能逐点恢复位置。缺少这两项，仍能确定曲线的形状。更有意思的是，这两份记录可以预先指定。只要曲率严格为正，满足本节光滑性要求的曲率和挠率就能在一个区间上同时实现。至于曲线能否按指定长度闭合，还要另算一次位移。
+
+\textbf{七分钟独立思考}　把两支笔的笔尖放在同一点，笔身指向同一切向。若两人收到的第一条指令都是``以相同的快慢转弯''，为什么笔尖仍会分开？若连初始主法向也对齐，且沿途的曲率和有符号挠率分别相同，如何用一个非负函数同时量出两副标架的差别，并证明它永远为零？
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 38---43 页的 §2.5，含定理 5.1---5.3、式 (5.1)---(5.14)、常曲率常挠率例题和全部 7 道习题。书末提示见第 352---353 页。例 1 对应教材原例，例 2---5 和进阶问题 A---D 为补充。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}2.5.1 两份记录与一个初始标架]{2.5.1 两份记录与一个初始标架}\label{ux4e24ux4efdux8bb0ux5f55ux4e0eux4e00ux4e2aux521dux59cbux6807ux67b6}
+
+在有内点的连通区间 \(I\) 上，设 \(\mathbf r\in C^3\) 以弧长 \(s\) 为参数，\(\kappa>0\)。沿用 §2.4 的右手标架 \(\mathbf T,\mathbf N,\mathbf B\)，三者依次对应教材的 \(\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma\)。取它们为列组成矩阵 \(F\)。记 \(\mathbf e_1,\mathbf e_2,\mathbf e_3\) 为固定坐标系的标准基，撇号表示对当前参数求导。
+
+上节是从位置函数求出运动规律。本节把同一组等式倒过来读。已知两个标量函数，就已经知道了矩阵 \(A\) 的每个元素，
+
+\begin{equation*}
+\mathbf r'=F\mathbf e_1,\qquad F'=FA,\qquad
+A=\begin{pmatrix}
+0&-\kappa&0\\
+\kappa&0&-\tau\\
+0&\tau&0
+\end{pmatrix}.\tag{2.5.1}
+\end{equation*}
+
+第一列说的是 \(\mathbf T'=\kappa\mathbf N\)。它也回答了开篇的问题。两支笔的切向相同，主法向却可以不同，因而下一刻的切向变化就可能不同。指定初始主法向后，副法向由 \(\mathbf B=\mathbf T\times\mathbf N\) 确定。矩阵的其余两列告诉我们怎样更新这两个方向。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.5.1（自然方程）}\par
+选定弧长原点和行进方向，把曲率与有符号挠率写成同一弧长变量的函数 \(\kappa=\kappa(s)\)、\(\tau=\tau(s)\)，称为曲线的自然方程，也称内在方程。
+
+\end{minipage}\par
+
+这里``内在''表示消除了空间位置与行进速度的影响。沿曲线只量两点之间的弧长，仍然分辨不了等长的圆弧和直线段。测量曲率还需要观察切向量在周围空间里的变化。
+
+\textbf{允许的运动}　沿用 §1.1 的约定，刚体运动写成 \(\sigma(\mathbf x)=Q\mathbf x+\mathbf b\)，其中 \(Q^{\mathsf T}Q=I_3\) 且 \(\det Q=1\)，即 \(Q\in \mathrm{SO}(3)\)。因为 \(\sigma\) 作用后的一阶、二阶导数分别是 \(Q\mathbf T\)、\(\kappa Q\mathbf N\)，曲线仍为单位速，曲率不变。由叉积的变换律，
+
+\begin{equation*}
+(Q\mathbf T)\times(Q\mathbf N)=(\det Q)\,Q\mathbf B.
+\end{equation*}
+
+对一般正交矩阵也可用此式。把副法向求导，再与新的主法向作内积，得到 \(\widetilde\tau=(\det Q)\tau\)。旋转和平移保持挠率，镜面反射把挠率变号。把曲线反向走一次则是另一种操作。此时切向、副法向同时反号，主法向不变，求导的方向也反转，所以在对应点挠率仍与原来相同。
+
+\Needspace{12\baselineskip}\section[\S{}2.5.2 唯一性与初始位置的匹配]{2.5.2 唯一性与初始位置的匹配}\label{ux552fux4e00ux6027ux4e0eux521dux59cbux4f4dux7f6eux7684ux5339ux914d}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.5.1（弧长参数下的唯一性，教材定理 5.1）}\par
+设两条 \(C^3\) 单位速曲线在同一区间 \(I\) 上有相同的 \(\kappa(s)>0\) 和 \(\tau(s)\)。则存在唯一刚体运动 \(\sigma\)，使得每个 \(s\in I\) 都满足 \(\sigma(\mathbf r_1(s))=\mathbf r_2(s)\)。
+
+\end{minipage}\par
+
+\textbf{思路}　先在一个点上把两条曲线摆到相同的位置和方向，再证明它们无法分开。只研究一个切向差会遇到主法向差，继续求导又会遇到副法向差。把三项平方一起加起来，恰好给每一个交叉项找到符号相反的配对项。
+
+\textbf{证明}　任取 \(s_0\in I\)。要使第一副标架变成第二副，必须有 \(QF_1(s_0)=F_2(s_0)\)。由两副标架都是右手单位正交标架，取
+
+\begin{equation*}
+Q=F_2(s_0)F_1(s_0)^{\mathsf T},\qquad
+\mathbf b=\mathbf r_2(s_0)-Q\mathbf r_1(s_0).\tag{2.5.2}
+\end{equation*}
+
+两因子都属于 \(\mathrm{SO}(3)\)，故 \(Q\in \mathrm{SO}(3)\)。将第一条曲线经过此运动后，仍用下标 \(1\) 表示它。此时起点与三根轴分别相同。记 \(\Delta\mathbf T=\mathbf T_1-\mathbf T_2\)，另两个差同样定义。两边的系数函数相同，相减得到
+
+\begin{align*}
+(\Delta\mathbf T)'&=\kappa\Delta\mathbf N,\\
+(\Delta\mathbf N)'&=-\kappa\Delta\mathbf T+\tau\Delta\mathbf B,\\
+(\Delta\mathbf B)'&=-\tau\Delta\mathbf N.
+\end{align*}
+
+令 \(f=\|\Delta\mathbf T\|^2+\|\Delta\mathbf N\|^2+\|\Delta\mathbf B\|^2\)。按三根轴的顺序逐项求导，
+
+\begin{align*}
+\tfrac12 f'
+&=\kappa\Delta\mathbf T\cdot\Delta\mathbf N\\
+&\quad-\kappa\Delta\mathbf N\cdot\Delta\mathbf T
+       +\tau\Delta\mathbf N\cdot\Delta\mathbf B\\
+&\quad-\tau\Delta\mathbf B\cdot\Delta\mathbf N\\
+&=0.
+\end{align*}
+
+由区间上的中值定理，\(f(s)=f(s_0)=0\)。三个平方项都非负，所以三根轴逐一相同。现在才轮到位置。令 \(\mathbf d=\mathbf r_1-\mathbf r_2\)，则 \(\mathbf d'=\Delta\mathbf T=0\)，且 \(\mathbf d(s_0)=0\)。故 \(\mathbf d\) 恒为零。教材式 (5.3) 用的是 \(g=\|\mathbf d\|^2\)，此时也有 \(g'=2\mathbf d\cdot\Delta\mathbf T=0\)。
+
+若另一个刚体运动也给出相同的逐点对应，对位置等式求一次、两次导数，就知道它在 \(s_0\) 处必须把切向和主法向分别送到指定方向。由保定向性，副法向的像也已确定。因而旋转和平移只能是式 (2.5.2) 中的取值。证毕。
+
+\textbf{更短的证明}　若希望直接找出同一个常矩阵，观察 \(Q(s)=F_2(s)F_1(s)^{\mathsf T}\)。利用 \(A^{\mathsf T}=-A\)，
+
+\begin{align*}
+Q'(s)&=F_2AF_1^{\mathsf T}+F_2A^{\mathsf T}F_1^{\mathsf T}\\
+&=F_2(A+A^{\mathsf T})F_1^{\mathsf T}=0.
+\end{align*}
+
+因此 \(Q(s)\) 为常矩阵，且 \((\mathbf r_2-Q\mathbf r_1)'=0\)。平方和中的两对抵消，在矩阵里就写成了反对称性。这个证明还直接给出运动的计算式。
+
+逐点对应是唯一性的一部分。只要求把圆的点集变成它自身，绕圆心法线的任意旋转都行。固定每个参数值的对应后，才可以用导数把运动确定下来。
+
+\Needspace{12\baselineskip}\section[\S{}2.5.3 两条曲线的参数不同怎么办]{2.5.3 两条曲线的参数不同怎么办}\label{ux4e24ux6761ux66f2ux7ebfux7684ux53c2ux6570ux4e0dux540cux600eux4e48ux529e}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.5.2（一般参数的对应，教材定理 5.2）}\par
+设 \(\mathbf r_1(t),\mathbf r_2(u)\) 为 \(C^3\) 正则曲线，曲率均为正。取沿各自参数递增的弧长坐标 \(s_1,s_2\)。若 \(u=\lambda(t)\) 为 \(C^3\) 的参数对应，\(\lambda'\ne0\)，且 \begin{align*}
+s_1(t)&=s_2(\lambda(t)),\\
+\kappa_1(t)&=\kappa_2(\lambda(t)),\\
+\tau_1(t)&=\tau_2(\lambda(t)),
+\end{align*} 则有刚体运动使 \(\sigma(\mathbf r_1(t))=\mathbf r_2(\lambda(t))\)。若要覆盖第二条曲线的整个给定参数区间，另要求 \(\lambda\) 映满该区间。
+
+\end{minipage}\par
+
+\textbf{证明}　记速度为 \(v_1,v_2\)。对第一条等式求导，有 \(v_1(t)=v_2(\lambda(t))\lambda'(t)\)。两条曲线正则，故 \(\lambda'>0\)。这个符号已由弧长等式确定。
+
+由于 \(s_i'=v_i>0\)，弧长函数严格递增。速度为 \(C^2\)，由逆函数定理，在各自的像区间上存在 \(C^3\) 逆函数 \(t=t(s)\)、\(u=u(s)\)。在第一条曲线的弧长范围内有
+
+\begin{equation*}
+s_2(\lambda(t(s)))=s=s_2(u(s)).
+\end{equation*}
+
+由单射性，\(\lambda(t(s))=u(s)\)。令 \(\mathbf R_1(s)=\mathbf r_1(t(s))\)、\(\mathbf R_2(s)=\mathbf r_2(u(s))\)。例如
+
+\begin{equation*}
+\|\mathbf R_1'(s)\|=\|\mathbf r_1'(t(s))\|\,\frac{1}{v_1(t(s))}=1.
+\end{equation*}
+
+同理第二条也是单位速。由 §2.3、§2.4 的换参公式，余下两条等式正好给出两条单位速曲线在同一 \(s\) 处的曲率和挠率相同。应用定理 2.5.1，再代回 \(s=s_1(t)\)，便得到所求的刚体运动。
+
+\textbf{实际求对应的顺序}　若只给两条曲线，先用速度积分求各自的弧长坐标。选定一对对应点后，平移弧长原点。若还允许反向对应，则由速度关系 \(v_1=v_2(\lambda)|\lambda'|\) 及 \(\lambda'\) 在区间上不变号，积分得到
+
+\begin{equation*}
+s_2(\lambda(t))=\varepsilon s_1(t)+d,\qquad \varepsilon\in\{1,-1\}.
+\end{equation*}
+
+反向时把第二条曲线改写成 \(\mathbf R_2(d-s)\) 后再比较。不要把 \(\varepsilon\) 乘在挠率上。若两条曲线只给出没有标号的点集，还须说明所选参数对应能走遍要求的部分。
+
+\Needspace{12\baselineskip}\section[\S{}2.5.4 存在性与正交性的保持]{2.5.4 存在性与正交性的保持}\label{ux5b58ux5728ux6027ux4e0eux6b63ux4ea4ux6027ux7684ux4fddux6301}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.5.3（曲线论基本定理，教材定理 5.3）}\par
+设 \(\kappa,\tau\in C^1([a,b])\)，\(a<b\) 且 \(\kappa(s)>0\)。任给 \(s_0\in[a,b]\)、点 \(\mathbf p\) 及右手单位正交标架 \(F_0\)，存在唯一 \(C^3\) 单位速曲线以它们为初值，以 \(\kappa,\tau\) 为曲率和挠率。略去初值后，所有解彼此只差一个刚体运动。
+
+\end{minipage}\par
+
+\textbf{思路}　若先求 \(\mathbf r\)，曲率和挠率是它的二、三阶导数构成的非线性表达式。把三个方向一起列为未知量，就得到线性方程。代价是要额外核实，解出的九个数始终组成一副右手单位正交标架。
+
+\textbf{证明}　先解 \(F'=FA\)，\(F(s_0)=F_0\)。把矩阵的九个元素排成一个向量便得到一阶线性系统。系数在闭区间上连续，由线性常微分方程初值问题的存在唯一性定理，解在整个 \([a,b]\) 上存在且唯一。下文给出本题所需的直接证明。又因 \(A\in C^1\)，等式 \(F'=FA\) 说明 \(F\in C^2\)。
+
+现在还不能把 \(F^{\mathsf T}\) 当成逆矩阵。观察乘积次序，选择能把 \(A\) 和 \(A^{\mathsf T}\) 放在同一位置的乘积，
+
+\begin{align*}
+(FF^{\mathsf T})'
+&=(FA)F^{\mathsf T}+F(FA)^{\mathsf T}\\
+&=F(A+A^{\mathsf T})F^{\mathsf T}=0.
+\end{align*}
+
+于是 \(FF^{\mathsf T}=F_0F_0^{\mathsf T}=I_3\)。这是方阵，所以 \(F\) 可逆且 \(F^{-1}=F^{\mathsf T}\)。现在才得到列正交。进一步，\(\det F\) 连续，取值只能是 \(1\) 或 \(-1\)，在 \(s_0\) 处等于 \(1\)，故它在整个区间上等于 \(1\)。
+
+设三列依次为 \(\mathbf f_1,\mathbf f_2,\mathbf f_3\)。定义
+
+\begin{equation*}
+\mathbf r(s)=\mathbf p+\int_{s_0}^{s}\mathbf f_1(u)\,du.\tag{2.5.3}
+\end{equation*}
+
+\Needspace{11\baselineskip}
+由微积分基本定理，\(\mathbf r'=\mathbf f_1\)，所以 \(\mathbf r\in C^3\) 且速度为 \(1\)。现在逐一认出三个方向，
+
+\begin{align*}
+\mathbf T&=\mathbf f_1,\qquad
+\|\mathbf T'\|=\|\kappa\mathbf f_2\|=\kappa,\\
+\mathbf N&=\frac{\mathbf T'}{\|\mathbf T'\|}=\mathbf f_2,\\
+\mathbf B&=\mathbf f_1\times\mathbf f_2=\mathbf f_3,\\
+-\mathbf B'\cdot\mathbf N&=-(-\tau\mathbf f_2)\cdot\mathbf f_2=\tau.
+\end{align*}
+
+第二行用到了 \(\kappa>0\)，第三行用到了右手性。给定标架后，方程解唯一。给定起点后，式 (2.5.3) 消除了积分常向量。更换初值的情形由定理 2.5.1 处理。证毕。
+
+\textbf{教材的内积法}　教材式 (5.5) 的矩阵等于这里的 \(A^{\mathsf T}\)，因为原书逐行写出各向量的导数。若直接追踪各列内积的误差，令 \(H=F^{\mathsf T}F-I_3\)，则
+
+\begin{align*}
+H'&=A^{\mathsf T}(H+I_3)+(H+I_3)A\\
+&=A^{\mathsf T}H+HA,\qquad H(s_0)=0.
+\end{align*}
+
+这是关于 \(H\) 的齐次线性系统。零矩阵是解，初值唯一性给出 \(H\equiv0\)。这里不能只凭 \(A\) 反对称便直接写 \(H'=0\)，因为一般矩阵的乘法不能交换。这正是教材式 (5.9)---(5.13) 引入九个误差函数的理由。
+
+\Needspace{8\baselineskip}\subsection{补证　为什么方程能够解到整个区间}\label{ux8865ux8bc1-ux4e3aux4ec0ux4e48ux65b9ux7a0bux80fdux591fux89e3ux5230ux6574ux4e2aux533aux95f4}
+
+下面只用逐次积分证明本节需要的存在唯一性。取矩阵算子范数，令 \(M=\max_{[a,b]}\|A(s)\|\)，\(L=b-a\)。从常矩阵 \(U_0(s)=F_0\) 出发，依次令
+
+\begin{equation*}
+U_{n+1}(s)=\int_{s_0}^{s}U_n(u)A(u)\,du.
+\end{equation*}
+
+由范数的次乘性，归纳可得
+
+\begin{equation*}
+\|U_n(s)\|\le\|F_0\|\frac{M^n|s-s_0|^n}{n!}.
+\end{equation*}
+
+事实上，第 \(n\) 项的估计再乘 \(M\)，在 \(s\) 和 \(s_0\) 之间积分一次，就多出因子 \(\frac{M|s-s_0|}{n+1}\)。当 \(s<s_0\) 时先交换积分限再估计。由指数级数收敛，\(\sum_{n\ge0}U_n\) 在整个闭区间一致收敛。记和为 \(F\)，因 \(A\) 连续有界，可以逐项积分，故
+
+\begin{equation*}
+F(s)=F_0+\int_{s_0}^{s}F(u)A(u)\,du.
+\end{equation*}
+
+右端可微，求导即得所需方程。若两个解的差为 \(D\)，则 \(D(s)=\int_{s_0}^sD(u)A(u)\,du\)。设 \(C=\max\|D\|\)，反复代入同一估计，得到每个 \(n\) 都有 \(\|D(s)\|\le C\frac{(ML)^n}{n!}\)。让 \(n\to\infty\) 得 \(D=0\)。这个论证既给出整个区间上的解，也说明了阶乘怎样控制逐次积分误差。
+
+\Needspace{12\baselineskip}\section[\S{}2.5.5 从自然方程恢复坐标]{2.5.5 从自然方程恢复坐标}\label{ux4eceux81eaux7136ux65b9ux7a0bux6062ux590dux5750ux6807}
+
+遇到具体数据，可以先问标架中有没有一个方向始终不动。假设 \(\mathbf a=x\mathbf T+y\mathbf N+z\mathbf B\)，令 \(\mathbf v=(x,y,z)^{\mathsf T}\)。由 \(\mathbf a=F\mathbf v\)，
+
+\begin{equation*}
+\mathbf a'=0\quad\Longleftrightarrow\quad \mathbf v'=-A\mathbf v.
+\end{equation*}
+
+若希望 \(x,y,z\) 本身也是常数，就要找出所有 \(A(s)\) 的公共零向量。由第一行及第二行，\(y=0\)、\(\kappa x=\tau z\)。因此当 \(\tau=c\kappa\) 时，\(c\mathbf T+\mathbf B\) 正好是固定向量。习题 1、2 将从这一个观察得到判别与通解。
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/reconstruction-helix.pdf}\end{center}
+
+\textbf{图 1}　对 \(\mathbf r(t)=(2\cos t,2\sin t,t)\) 有 \(\mathbf T=\frac1{\sqrt5}(-2\sin t,2\cos t,1)\)。把切向量的起点都移到原点，端点便落在单位球面上高度为 \(\frac1{\sqrt5}\) 的纬圆上。这里固定的是切向与轴的夹角。沿纬圆行进的快慢还可以改变。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 2.5.1（平面情形的直接积分）}\par
+设 \(\tau\equiv0\)。适当选择起点和初始标架后，令 \(\theta(s)=\int_{s_0}^s\kappa(u)\,du\)，则 \begin{equation*}
+\mathbf r(s)=\int_{s_0}^{s}(\cos\theta(u),\sin\theta(u),0)\,du.\tag{2.5.4}
+\end{equation*}
+
+\end{minipage}\par
+
+\textbf{证明}　取 \(\mathbf T(s_0)=\mathbf e_1\)、\(\mathbf N(s_0)=\mathbf e_2\)。由 \(\mathbf B'=0\) 知副法向恒为 \(\mathbf e_3\)。令 \(\mathbf T_*=(\cos\theta,\sin\theta,0)\)、\(\mathbf N_*=(-\sin\theta,\cos\theta,0)\)，则
+
+\begin{equation*}
+\mathbf T_*'=\kappa\mathbf N_*,\qquad \mathbf N_*'=-\kappa\mathbf T_*.
+\end{equation*}
+
+这对向量满足标架方程和相同初值，故它们就是所求的切向和主法向。积分切向即得式 (2.5.4)。也可以从该式直接求导，逐项验出速度、曲率和挠率。
+
+这两次积分作用不同。第一次把转弯快慢积成方向，第二次把方向积成位移。因此即使第一次积分恰好得到 \(2\pi\)，仍须检查第二次积分。
+
+\Needspace{12\baselineskip}\section[\S{}2.5.6 五个例题]{2.5.6 五个例题}\label{ux4e94ux4e2aux4f8bux9898}
+
+\Needspace{8\baselineskip}\subsection{例 1　从两个常数反求半径和螺距}\label{ux4f8b-1-ux4eceux4e24ux4e2aux5e38ux6570ux53cdux6c42ux534aux5f84ux548cux87baux8ddd}
+
+设 \(\kappa=\kappa_0>0\)、\(\tau=\tau_0\) 都是常数，求曲线的弧长参数方程。
+
+\textbf{解}　唯一性定理给我们留了一条捷径。只要找到一个满足数据的模型，就已找全所有解。圆螺旋线 \(\mathbf h(t)=(a\cos t,a\sin t,bt)\) 的半径 \(a>0\)，每转一周沿轴的有向位移为 \(2\pi b\)。令 \(D=a^2+b^2\)。因为
+
+\begin{align*}
+\mathbf h'&=(-a\sin t,a\cos t,b),\\
+\mathbf h'\times\mathbf h''&=(ab\sin t,-ab\cos t,a^2),\\
+(\mathbf h'\times\mathbf h'')\cdot\mathbf h'''&=a^2 b,
+\end{align*}
+
+速度为 \(\sqrt D\)，叉积模为 \(a\sqrt D\)，于是 \(\kappa_0=\frac aD\)、\(\tau_0=\frac bD\)。把两式平方相加就能消去两个未知量的比例。令 \(\omega=\sqrt{\kappa_0^2+\tau_0^2}\)，则
+
+\begin{equation*}
+\omega^2=\frac1D,\qquad a=\frac{\kappa_0}{\omega^2},\qquad b=\frac{\tau_0}{\omega^2}.
+\end{equation*}
+
+取 \(s(0)=0\)，由 \(s=\sqrt D\,t\) 得 \(t=\omega s\)，从而可取
+
+\begin{equation*}
+\mathbf r(s)=\left(
+\frac{\kappa_0}{\omega^2}\cos(\omega s),
+\frac{\kappa_0}{\omega^2}\sin(\omega s),
+\frac{\tau_0}{\omega}s\right).\tag{2.5.5}
+\end{equation*}
+
+\(\tau_0=0\) 时得到半径 \(\frac1{\kappa_0}\) 的圆。\(\tau_0\) 改变符号时，半径不变，轴向位移反号。若题目还指定了起点 \(\mathbf p\) 和标架 \(F_0\)，先求本式在 \(s_0\) 的标架 \(F(s_0)\)，再把上式换成 \(\mathbf p+F_0F(s_0)^{\mathsf T}(\mathbf r(s)-\mathbf r(s_0))\) 即可。
+
+\Needspace{8\baselineskip}\subsection{例 2　曲率与弧长成反比}\label{ux4f8b-2-ux66f2ux7387ux4e0eux5f27ux957fux6210ux53cdux6bd4}
+
+设 \(s>0\)，\(\kappa(s)=\frac1s\)，\(\tau=0\)。在 \(s=1\) 处指定起点为原点，初始切向、主法向为 \(\mathbf e_1,\mathbf e_2\)，求曲线并辨认其形状。
+
+\textbf{解}　由式 (2.5.4)，\(\theta(s)=\log s\)。对 \(\cos(\log u),\sin(\log u)\) 积分时作代换 \(w=\log u\)。因 \(du=e^w\,dw\)，所需的两个原函数分别为
+
+\begin{equation*}
+\frac{e^w}{2}(\cos w+\sin w),\qquad
+\frac{e^w}{2}(\sin w-\cos w).
+\end{equation*}
+
+对它们求导便可核实。代入上下限，记 \(\theta=\log s\)，得到
+
+\begin{align*}
+x(s)&=\frac{s}{2}(\cos\theta+\sin\theta)-\frac12,\\
+y(s)&=\frac{s}{2}(\sin\theta-\cos\theta)+\frac12,\qquad z(s)=0.
+\end{align*}
+
+以 \((-\frac12,\frac12)\) 为极点，半径为 \(\rho=\frac{s}{\sqrt2}\)，连续极角为 \(\phi=\log s-\frac\pi4\)。消去 \(s\) 得 \(\rho=\frac1{\sqrt2}e^{\phi+\pi/4}\)，这是一条对数螺线。虽然 \(s=0\) 不属于定义域，任意正数之间的闭区间上都可以应用基本定理。
+
+\Needspace{8\baselineskip}\subsection{例 3　参数走得不一样，怎样找到对应点}\label{ux4f8b-3-ux53c2ux6570ux8d70ux5f97ux4e0dux4e00ux6837ux600eux6837ux627eux5230ux5bf9ux5e94ux70b9}
+
+设 \(\mathbf r_1(t)=(2\cos t,2\sin t,t)\)，\(\mathbf r_2(u)=(2+2\sin(\sinh u),-2\cos(\sinh u),\sinh u)\)，参数均取实数。求一组保持方向的参数对应及相应的刚体运动。
+
+\textbf{解}　两条曲线的速度分别为 \(\sqrt5\)、\(\sqrt5\cosh u\)。以两个参数的零点为对应点，积分得到 \(s_1=\sqrt5\,t\)、\(s_2=\sqrt5\sinh u\)。因此 \(t=\sinh u\)，即 \(u=\log(t+\sqrt{1+t^2})\)。此对应严格递增并映满实轴。代回可见
+
+\begin{equation*}
+\mathbf r_2(u)=(2+2\sin t,-2\cos t,t).
+\end{equation*}
+
+所以可以取 \(\sigma(x,y,z)=(2+y,-x,z)\)，它是绕第三轴转过 \(-\frac\pi2\) 后平移 \(2\mathbf e_1\)。两条曲线的曲率和挠率分别恒为 \(\frac25\)、\(\frac15\)。这些常数本身无法告诉我们两只钟在什么时刻指向对应点，弧长等式补上了这项信息。
+
+\Needspace{8\baselineskip}\subsection{例 4　曲率和挠率的比值相同是否足够}\label{ux4f8b-4-ux66f2ux7387ux548cux6320ux7387ux7684ux6bd4ux503cux76f8ux540cux662fux5426ux8db3ux591f}
+
+设 \(\kappa(s)=1+s\)，\(\tau(s)=2(1+s)\)，\(0\le s\le1\)。判断它是否能与一段圆螺旋线重合，并确定切向与某一固定方向的夹角。
+
+\textbf{解}　圆螺旋线的曲率是常数，而本题曲率从 \(1\) 增至 \(2\)，故无论怎样换参数或改变位置都无法重合。另一方面，
+
+\begin{equation*}
+\frac{d}{ds}(2\mathbf T+\mathbf B)=(2\kappa-\tau)\mathbf N=0.
+\end{equation*}
+
+固定单位方向可取 \(\mathbf a=\frac1{\sqrt5}(2\mathbf T+\mathbf B)\)，夹角余弦为 \(\frac2{\sqrt5}\)。与图 1 相比，本题的切向端点仍在一个纬圆上，但速率 \(\|\mathbf T'\|=1+s\) 已不恒定。由此可以看出一般螺线比圆螺旋线多了哪一项自由度。
+
+\Needspace{8\baselineskip}\subsection{例 5　切向转满一圈，曲线会回到起点吗}\label{ux4f8b-5-ux5207ux5411ux8f6cux6ee1ux4e00ux5708ux66f2ux7ebfux4f1aux56deux5230ux8d77ux70b9ux5417}
+
+在 \([0,2\pi]\) 上给出 \(\tau=0\) 和 \(\kappa(s)=1+\lambda\cos s\)，其中 \(0<\lambda<1\)。证明首尾标架重合，两个端点却不同。
+
+\textbf{解}　由于 \(\kappa\ge1-\lambda>0\)，可以使用式 (2.5.4)。以原点和标准标架为初值，切向角为 \(\theta(s)=s+\lambda\sin s\)。末角正好是 \(2\pi\)，所以三根轴都回到了初始方向。
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/reconstruction-turn.pdf}\end{center}
+
+\textbf{图 2}　左图取 \(\lambda=0\)，右图取 \(\lambda=\frac34\)。两图的初始切向均朝右。右图终点在起点的左侧，下面用积分严格判明这一点。
+
+令 \(\Delta x,\Delta y\) 为总位移的两个分量。由 \(\theta(2\pi-s)=2\pi-\theta(s)\)，上下半段的正弦积分相消，余弦积分相等。因此 \(\Delta y=0\)，且
+
+\begin{align*}
+\Delta x
+&=2\int_0^\pi\cos(s+\lambda\sin s)\,ds\\
+&=2\int_0^{\pi/2}\bigl(\cos(s+\lambda\sin s)-\cos(s-\lambda\sin s)\bigr)\,ds\\
+&=-4\int_0^{\pi/2}\sin s\,\sin(\lambda\sin s)\,ds<0.
+\end{align*}
+
+第二行把 \(s\) 和 \(\pi-s\) 配对。末行被积函数在开区间内为正，故负号不能消失。总曲率给出了总转角，闭合还需要两个方向分量的积分都为零。
+
+\Needspace{12\baselineskip}\section[\S{}2.5.7 教材习题全解]{2.5.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+教材印刷第 43 页共 7 题，按第 3 题的三条曲线分开计为 9 小问。下文保留题号。第 3 题需要核对参数的符号，第 7 题需要明确主法线在哪些点存在。
+
+\Needspace{8\baselineskip}\subsection{习题 1　一般螺线的判别与轴向}\label{ux4e60ux9898-1-ux4e00ux822cux87baux7ebfux7684ux5224ux522bux4e0eux8f74ux5411}
+
+曲线的切向量若与一个固定方向成定角，就称它为定倾曲线或一般螺线。证明曲率处处非零的正则曲线是一般螺线，当且仅当 \(\frac{\tau}{\kappa}\) 为常数。
+
+\textbf{证明}　设单位常向量 \(\mathbf a\) 满足 \(\mathbf T\cdot\mathbf a=m\)，其中 \(m\) 为常数。对弧长求导得 \(\kappa\mathbf N\cdot\mathbf a=0\)。由 \(\kappa>0\) 知道，轴向始终落在 \(\mathbf T,\mathbf B\) 张成的平面内。于是
+
+\begin{equation*}
+\mathbf a=m\mathbf T+n\mathbf B,\qquad
+n=\mathbf a\cdot\mathbf B,\qquad m^2+n^2=1.
+\end{equation*}
+
+这里 \(n\) 有符号。直接求导得 \(n'=-\tau\mathbf a\cdot\mathbf N=0\)，故 \(n\) 也是常数。若 \(n=0\)，则 \(\mathbf T=\pm\mathbf a\) 恒定，与 \(\kappa>0\) 矛盾。现在对向量等式求导，得到
+
+\begin{equation*}
+\mathbf 0=(m\kappa-n\tau)\mathbf N,\qquad
+\frac{\tau}{\kappa}=\frac mn.
+\end{equation*}
+
+反过来，设 \(\tau=c\kappa\)。在 Frenet 公式中，\(\mathbf T'\) 与 \(\mathbf B'\) 都沿主法线，故可用常系数消掉它们。令 \(q=\sqrt{1+c^2}\)，则
+
+\begin{equation*}
+\mathbf a=\frac{c\mathbf T+\mathbf B}{q},\qquad
+\mathbf a'=\frac{c\kappa-\tau}{q}\mathbf N=\mathbf 0.
+\end{equation*}
+
+此时 \(|\mathbf a|=1\) 且 \(\mathbf a\cdot\mathbf T=\frac cq\)，所求方向已经找到。\(c=0\) 对应直角，平面曲线也包含在内。
+
+沿 \(\mathbf a\) 投影到垂直于它的平面，投影曲线的速度为 \(\sqrt{1-m^2}>0\)。过投影曲线上各点作平行于 \(\mathbf a\) 的直线，便得到题中所说的柱面，原曲线与各直母线成定角。
+
+\Needspace{8\baselineskip}\subsection{习题 2　由给定的曲率重建一般螺线}\label{ux4e60ux9898-2-ux7531ux7ed9ux5b9aux7684ux66f2ux7387ux91cdux5efaux4e00ux822cux87baux7ebf}
+
+给定连续可微函数 \(\kappa>0\) 和 \(\tau=c\kappa\)，其中 \(c\) 为常数。求以 \(s\) 为弧长参数、曲率和挠率分别为 \(\kappa,\tau\) 的曲线。若按题面取两者都为正，则 \(c>0\)。以下构造适用于任意实数 \(c\)。
+
+\textbf{解}　记 \(q=\sqrt{1+c^2}\)，把习题 1 的轴向取成第三坐标轴。单位切向量的竖直分量为 \(\frac cq\)，水平分量的长度为 \(\frac1q\)。只剩下水平分量的方位角 \(\theta\) 需要确定。写成
+
+\begin{equation*}
+\mathbf T=\frac1q(\cos\theta,\sin\theta,c),\qquad
+\mathbf T'=\frac{\theta'}q(-\sin\theta,\cos\theta,0).
+\end{equation*}
+
+为使 \(|\mathbf T'|=\kappa\)，取 \(\theta'=q\kappa\)。这个正号还要通过挠率检验。取 \(\theta(s_0)=0\)，把起点放在原点，积分得到
+
+\begin{align*}
+\theta(s)&=q\int_{s_0}^s\kappa(u)\,du,\\
+\mathbf r(s)&=\frac1q\left(
+\int_{s_0}^s\cos\theta(u)\,du,\,
+\int_{s_0}^s\sin\theta(u)\,du,\,
+c(s-s_0)\right).
+\end{align*}
+
+\Needspace{11\baselineskip}
+由微积分基本定理，\(\mathbf r'=\mathbf T\) 且 \(|\mathbf r'|=1\)。再算
+
+\begin{align*}
+\mathbf N&=(-\sin\theta,\cos\theta,0),\\
+\mathbf B&=\mathbf T\times\mathbf N
+=\frac1q(-c\cos\theta,-c\sin\theta,1),\\
+\mathbf B'&=-\frac{c\theta'}q\mathbf N=-c\kappa\mathbf N.
+\end{align*}
+
+这就验出了带符号的挠率。由曲线论基本定理，其余解恰为这条曲线经保向刚体运动所得的像。
+
+书后提示把 \(w=\int_{s_0}^s\kappa(u)\,du\) 选作参数。由于 \(\frac{d}{dw}=\frac1\kappa\frac{d}{ds}\)，有 \(\mathbf N_w=-\mathbf T+c\mathbf B\)，再求导便得 \(\mathbf N_{ww}=-(1+c^2)\mathbf N\)。这里的 \(\theta=qw\) 正是该方程的相位。
+
+\Needspace{24\baselineskip}\subsection{习题 3　三条曲线的曲率与有符号挠率}\label{ux4e60ux9898-3-ux4e09ux6761ux66f2ux7ebfux7684ux66f2ux7387ux4e0eux6709ux7b26ux53f7ux6320ux7387}
+
+原题要求逐条证明 \(\kappa=\tau\)。记 \(v=|\mathbf r'|\)、\(\mathbf W=\mathbf r'\times\mathbf r''\)、\(D=|\mathbf W|^2\)、\(J=\mathbf W\cdot\mathbf r'''\)。在 \(D>0\) 处使用
+
+\begin{equation*}
+\kappa=\frac{\sqrt D}{v^3},\qquad \tau=\frac JD.
+\end{equation*}
+
+\Needspace{17\baselineskip}
+\textbf{（1）}　\(\mathbf r(t)=a(3t-t^3,3t^2,3t+t^3)\)。原题未写出 \(a\) 的范围。
+
+\textbf{解}　\(a=0\) 时是常值曲线。设 \(a\ne0\)，逐次求导并作叉积，得
+
+\begin{align*}
+\mathbf r'&=3a(1-t^2,2t,1+t^2),\\
+\mathbf r''&=6a(-t,1,t),\qquad \mathbf r'''=6a(-1,0,1),\\
+\mathbf W&=18a^2(t^2-1,-2t,1+t^2).
+\end{align*}
+
+注意 \((1-t^2)^2+4t^2=(1+t^2)^2\)，因此
+
+\begin{align*}
+v^2&=18a^2(1+t^2)^2,\qquad D=648a^4(1+t^2)^2,\\
+J&=108a^3\bigl(-(t^2-1)+(1+t^2)\bigr)=216a^3,\\
+\kappa&=\frac1{3|a|(1+t^2)^2},\qquad
+\tau=\frac1{3a(1+t^2)^2}.
+\end{align*}
+
+\Needspace{15\baselineskip}
+\textbf{（2）}　\(\mathbf r(t)=\left(t,\frac{t^2}{2a},\frac{t^3}{6a^2}\right)\)，\(a\ne0\)。
+
+\textbf{解}　三阶导数仅末分量非零，故计算混合积只需叉积的末分量。令 \(h=\frac{t^2}{2a^2}\)，则
+
+\begin{align*}
+\mathbf r'&=\left(1,\frac ta,h\right),\qquad
+\mathbf r''=\left(0,\frac1a,\frac t{a^2}\right),\\
+\mathbf r'''&=\left(0,0,\frac1{a^2}\right),\qquad
+\mathbf W=\frac1a\left(h,-\frac ta,1\right),\\
+v^2&=1+2h+h^2=(1+h)^2,\\
+D&=\frac{(1+h)^2}{a^2},\qquad J=\frac1{a^3}.
+\end{align*}
+
+由于 \(1+h>0\)，开平方时应取 \(\sqrt D=\frac{1+h}{|a|}\)。从而
+
+\begin{equation*}
+\kappa=\frac{4|a|^3}{(2a^2+t^2)^2},\qquad
+\tau=\frac{4a^3}{(2a^2+t^2)^2}.
+\end{equation*}
+
+两小题在 \(a>0\) 时成立，在 \(a<0\) 时均有 \(\tau=-\kappa\)。例如第（2）问取 \(a=-1\)、\(t=0\)，就得到 \(\kappa=1\)、\(\tau=-1\)。若保留任意非零实参数，结论应写为 \(\kappa=|\tau|\)。
+
+\Needspace{19\baselineskip}
+\textbf{（3）}　\(\mathbf r(t)=\left(t+\frac{a^2}t,t-\frac{a^2}t,2a\log\frac ta\right)\)，\(t,a>0\)。
+
+\textbf{解}　记 \(x=\frac at\)，则 \(x'=-\frac xt\)。把同次幂提出后，
+
+\begin{align*}
+\mathbf r'&=(1-x^2,1+x^2,2x),\\
+\mathbf r''&=\frac{2x}t(x,-x,-1),\\
+\mathbf r'''&=\frac{2x}{t^2}(-3x,3x,2),\\
+\mathbf W&=\frac{2x}t(x^2-1,1+x^2,-2x).
+\end{align*}
+
+叉积括号内的向量与 \(\mathbf r'\) 等长。由此得到
+
+\begin{align*}
+v^2&=2(1+x^2)^2,\qquad D=\frac{8x^2}{t^2}(1+x^2)^2,\\
+J&=\frac{4x^2}{t^3}\bigl(-3x(x^2-1)+3x(1+x^2)-4x\bigr)\\
+&=\frac{8x^3}{t^3}.
+\end{align*}
+
+这一次 \(x>0\)，故 \(\displaystyle\kappa=\tau=\frac{x}{t(1+x^2)^2}=\frac{at^2}{(a^2+t^2)^2}\)。
+
+\Needspace{8\baselineskip}\subsection{习题 4　从正弦、余弦和轴向项读出旋转}\label{ux4e60ux9898-4-ux4eceux6b63ux5f26ux4f59ux5f26ux548cux8f74ux5411ux9879ux8bfbux51faux65cbux8f6c}
+
+证明下列两条曲线可经刚体运动重合。
+
+\begin{align*}
+\mathbf r(t)&=(t+\sqrt3\sin t,2\cos t,\sqrt3\,t-\sin t),\\
+\mathbf r_1(u)&=\left(2\cos\frac u2,2\sin\frac u2,-u\right).
+\end{align*}
+
+\textbf{证明}　令 \(u=2t\)，两条曲线便都由 \(\cos t,\sin t,t\) 三个函数组成。若要把 \(\mathbf r_1(2t)\) 转到 \(\mathbf r(t)\)，只需找出三个坐标轴的像。把第一条曲线写成
+
+\begin{equation*}
+\mathbf r(t)=2\cos t\,\mathbf p+2\sin t\,\mathbf q-2t\,\mathbf w,
+\end{equation*}
+
+逐项比较得到
+
+\begin{equation*}
+\mathbf p=(0,1,0),\quad
+\mathbf q=\frac12(\sqrt3,0,-1),\quad
+\mathbf w=\frac12(-1,0,-\sqrt3).
+\end{equation*}
+
+\(\mathbf p,\mathbf q\) 是相互垂直的单位向量，且 \(\mathbf p\times\mathbf q=\mathbf w\)，故以三者为列的矩阵 \(Q\) 属于 \(\mathrm{SO}(3)\)。于是 \(Q\mathbf r_1(2t)=\mathbf r(t)\)。参数变换覆盖整条曲线，平移量为零。
+
+\Needspace{8\baselineskip}\subsection{习题 5　从双曲函数读出旋转和平移}\label{ux4e60ux9898-5-ux4eceux53ccux66f2ux51fdux6570ux8bfbux51faux65cbux8f6cux548cux5e73ux79fb}
+
+证明下列两条曲线可经刚体运动重合，并求出这个运动。
+
+\begin{equation*}
+\mathbf r(t)=(\cosh t,\sinh t,t),\qquad
+\mathbf r_1(u)=\left(\frac{e^{-u}}{\sqrt2},\frac{e^u}{\sqrt2},u+1\right).
+\end{equation*}
+
+\textbf{解}　取 \(u=t\)。由 \(\cosh t-\sinh t=e^{-t}\)、\(\cosh t+\sinh t=e^t\)，前两坐标只需取差、和并各除以 \(\sqrt2\)。于是所求运动可以取为
+
+\begin{equation*}
+\sigma(x,y,z)=\left(\frac{x-y}{\sqrt2},\frac{x+y}{\sqrt2},z+1\right).
+\end{equation*}
+
+其线性部分是绕正 \(z\) 轴旋转 \(\frac\pi4\)，行列式为 \(1\)，随后沿正 \(z\) 轴平移 \(1\)。代入即得 \(\sigma(\mathbf r(t))=\mathbf r_1(t)\)。
+
+\Needspace{8\baselineskip}\subsection{习题 6　由主法线找出一般螺线}\label{ux4e60ux9898-6-ux7531ux4e3bux6cd5ux7ebfux627eux51faux4e00ux822cux87baux7ebf}
+
+证明曲率处处为正的曲线的所有主法线都平行于某一固定平面，当且仅当该曲线是一般螺线。这里平行按方向理解，允许主法线落在该平面内。
+
+\textbf{证明}　设固定平面的单位法向量为 \(\mathbf a\)。所给条件恰为 \(\mathbf a\cdot\mathbf N=0\)。由于 \(\mathbf a\) 不动，且 \(\kappa>0\)，
+
+\begin{equation*}
+\mathbf a\cdot\mathbf N=0
+\quad\Longleftrightarrow\quad
+\frac{d}{ds}(\mathbf a\cdot\mathbf T)=0
+\quad\Longleftrightarrow\quad
+\mathbf a\cdot\mathbf T\equiv m.
+\end{equation*}
+
+这里 \(m\) 是某个常数。最后一个等价用到了参数区间的连通性。所得常数就是切向量与固定方向夹角的余弦。
+
+\Needspace{10\baselineskip}
+书后提示还给出行列式法。若曲线为 \(C^4\)，由 Frenet 公式有
+
+\begin{align*}
+\mathbf N''&=-\kappa'\mathbf T-(\kappa^2+\tau^2)\mathbf N+\tau'\mathbf B,\\
+\det(\mathbf N,\mathbf N',\mathbf N'')
+&=\kappa\tau'-\tau\kappa'
+=\kappa^2\left(\frac{\tau}{\kappa}\right)'.
+\end{align*}
+
+固定平面条件使左边为零，反过来可用习题 1 找轴。直接对 \(\mathbf a\cdot\mathbf T\) 求导就能省去这一次额外的可微性要求。
+
+\Needspace{8\baselineskip}\subsection{习题 7　由主法线的方向反求第三坐标}\label{ux4e60ux9898-7-ux7531ux4e3bux6cd5ux7ebfux7684ux65b9ux5411ux53cdux6c42ux7b2cux4e09ux5750ux6807}
+
+求 \(\varphi(t)\)，使 \(\mathbf r(t)=(t,\sin t,\varphi(t))\) 的主法线都平行于 \(Oyz\) 平面。先在连通开区间 \(I\) 上要求主法线处处存在，再讨论 \(I=\mathbb R\)。
+
+\textbf{解}　平面的法向量是 \(\mathbf e_1=(1,0,0)\)。令 \(p=\varphi'\)，则
+
+\begin{equation*}
+v=\sqrt{1+\cos^2t+p^2},\qquad
+\mathbf T\cdot\mathbf e_1=\frac1v.
+\end{equation*}
+
+由习题 6 的证明，所求条件在 \(\kappa>0\) 时等价于速度为常数。因此存在常数 \(C\) 使
+
+\begin{equation*}
+p^2=C-\cos^2t,\qquad p p'=\sin t\cos t.
+\end{equation*}
+
+若 \(p\) 在某点为零，该点需有 \(\sin t\cos t=0\)。其中 \(\cos t=0\) 会给出 \(C=0\)，使附近的 \(p^2\) 取负值，故只能是 \(\sin t=0\)、\(C=1\)。这就把问题分为两类。
+
+\textbf{当 \(C=1\) 时}，\(p^2=\sin^2t\)。在相邻零点之间，连续函数 \(\frac p{\sin t}\) 只取 \(\pm1\)，所以符号固定。跨过 \(k\pi\) 时若改变这个符号，\(p\) 的两个单侧导数就分别是 \(\cos(k\pi)\) 与 \(-\cos(k\pi)\)，不可能相等。故整个区间上
+
+\begin{equation*}
+p=\varepsilon\sin t,\qquad \varphi(t)=d-\varepsilon\cos t,\qquad \varepsilon\in\{-1,1\},\quad d\in\mathbb R.
+\end{equation*}
+
+此时 \(|\mathbf r''|=1\)，由常速知 \(\kappa=\frac{|\mathbf r''|}{v^2}=\frac12\)，主法线处处存在。
+
+\textbf{当 \(C\ne1\) 时}，\(p\) 处处非零，符号固定。因此全部候选解是
+
+\begin{equation*}
+\varphi(t)=d+\varepsilon\int_{t_0}^t\sqrt{C-\cos^2u}\,du,\qquad
+\varepsilon\in\{-1,1\},\quad t_0\in I.
+\end{equation*}
+
+还须在 \(I\) 上处处满足 \(C>\cos^2t\) 和 \(\sin t\ne0\)。前者保证根式严格为正，后者来自
+
+\begin{equation*}
+\mathbf r''=\left(0,-\sin t,\frac{\sin t\cos t}{p}\right).
+\end{equation*}
+
+在常速条件下，\(\mathbf r''\ne\mathbf0\) 等价于 \(\kappa>0\)，故这两条限制也足够。若只要求在主法线有定义处平行，可允许 \(C>1\) 的解经过 \(k\pi\)，但该处曲率为零。此时速度仍为常数，因为在曲率为零处 \(\mathbf T_s=\mathbf0\)。
+
+特别地，若要求在整个实轴上每一点都有主法线，第二类解全部排除，恰剩 \(\varphi(t)=d\pm\cos t\)。
+
+\Needspace{12\baselineskip}\section[\S{}2.5.8 原创进阶问题]{2.5.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　能否少给一个初始方向}\label{ux95eeux9898-a-ux80fdux5426ux5c11ux7ed9ux4e00ux4e2aux521dux59cbux65b9ux5411}
+
+给定 \(\kappa=1,\tau=0\)，指定 \(\mathbf r(0)=\mathbf0\)、\(\mathbf T(0)=\mathbf e_1\)。找出所有满足条件的单位速曲线，并说明还剩几个自由度。
+
+\textbf{解}　由 \(\mathbf B'=0\)，曲线在某个过原点的平面内。任取与 \(\mathbf e_1\) 正交的单位向量 \(\mathbf n\) 为初始主法向，则 \(\mathbf T''=\mathbf N'=-\mathbf T\)。代入初值得
+
+\begin{equation*}
+\mathbf T(s)=\cos s\,\mathbf e_1+\sin s\,\mathbf n,\qquad
+\mathbf r(s)=\sin s\,\mathbf e_1+(1-\cos s)\mathbf n.
+\end{equation*}
+
+每个解的 \(\mathbf r''(0)\) 都恢复了唯一的 \(\mathbf n\)。反之，每个这样的 \(\mathbf n\) 都给出一个以 \(\mathbf n\) 为圆心的单位圆的相应弧段。可选的 \(\mathbf n\) 构成单位圆，还剩一个角度。这也解释了为什么在开篇还要指定笔尖向哪边转。
+
+\Needspace{22\baselineskip}\subsection{问题 B　为什么一般情形不能只积两个系数}\label{ux95eeux9898-b-ux4e3aux4ec0ux4e48ux4e00ux822cux60c5ux5f62ux4e0dux80fdux53eaux79efux4e24ux4e2aux7cfbux6570}
+
+一条单位速曲线从标准标架出发。有人建议只记录 \(\int\kappa\) 与 \(\int\tau\)，然后把所有小转动合成一次转动。试判断不同时刻的系数矩阵何时可以交换，并说明这时怎样解方程。
+
+\textbf{解}　记 \(A_i=A(s_i)\)，\(\kappa_i=\kappa(s_i)\)，\(\tau_i=\tau(s_i)\)。两个乘积的对角元相同，非对角元只须看第一行第三列和第三行第一列。直接相减得
+
+\begin{equation*}
+A_1A_2-A_2A_1
+=(\kappa_1\tau_2-\kappa_2\tau_1)
+\begin{pmatrix}
+0&0&1\\
+0&0&0\\
+-1&0&0
+\end{pmatrix}.
+\end{equation*}
+
+所以任意两时刻都可交换，当且仅当 \(\frac{\tau}{\kappa}\) 恒为常数 \(c\)。这时 \(A(s)=\kappa(s)A_*\)，其中 \(A_*\) 是把式 (2.5.1) 中的 \(\kappa,\tau\) 换成 \(1,c\) 所得的常矩阵。令 \(w(s)=\int_{s_0}^s\kappa(u)\,du\)，可取
+
+\begin{equation*}
+F(s)=F_0\exp(w(s)A_*),\qquad
+\exp(wA_*)=\sum_{n=0}^{\infty}\frac{w^n A_*^n}{n!}.
+\end{equation*}
+
+此幂级数及其导数级数在有界的 \(w\) 区间上一致收敛，逐项求导得 \(F'=F A_* w'=FA\)，初值也相符。一般情形中，若 \(K=\int_{s_0}^s A(u)\,du\)，仅二次项就有 \((K^2)'=K'K+KK'\)，不能任意改成 \(2KK'\)。而即使标架可以这样求，位置仍需积分。例 5 的两条曲线正好说明，总转角一致并不决定总位移。
+
+\Needspace{8\baselineskip}\subsection{问题 C　测量误差会使两条曲线分开多远}\label{ux95eeux9898-c-ux6d4bux91cfux8befux5deeux4f1aux4f7fux4e24ux6761ux66f2ux7ebfux5206ux5f00ux591aux8fdc}
+
+两次重建的起点和初始标架相同。对 \(s\ge s_0\)，设
+
+\begin{equation*}
+\delta(s)=\sqrt{(\kappa_2(s)-\kappa_1(s))^2+(\tau_2(s)-\tau_1(s))^2}.
+\end{equation*}
+
+若对所有 \(u\in[s_0,s]\) 均有 \(\delta(u)\le\varepsilon\)，证明位置误差不超过 \(\frac12\varepsilon(s-s_0)^2\)。
+
+\textbf{证明}　直接相减会同时出现未知的标架差与已知的系数差。沿用唯一性证明中的相对转动 \(Q=F_2F_1^{\mathsf T}\)，利用两次的 \(A\) 都反对称，得到
+
+\begin{equation*}
+Q'=F_2(A_2-A_1)F_1^{\mathsf T},\qquad Q(s_0)=I_3.
+\end{equation*}
+
+矩阵 \(A_2-A_1\) 作用于向量 \(\mathbf x\)，相当于用向量 \((\tau_2-\tau_1,0,\kappa_2-\kappa_1)\) 左叉乘 \(\mathbf x\)。叉积的长度不超过两个长度的乘积，左右乘正交矩阵都保持欧氏算子范数。因此 \(\|Q'\|\le\delta\)，从而
+
+\begin{align*}
+\|\mathbf T_2(u)-\mathbf T_1(u)\|
+&=\|(Q(u)-I_3)\mathbf T_1(u)\|\\
+&\le\int_{s_0}^u \delta(v)\,dv\le\varepsilon(u-s_0),\\
+\|\mathbf r_2(s)-\mathbf r_1(s)\|
+&\le\int_{s_0}^s\varepsilon(u-s_0)\,du\\
+&=\frac{\varepsilon}{2}(s-s_0)^2.
+\end{align*}
+
+当 \(\varepsilon=0\) 时正好回到唯一性。位置多出一个弧长因子，是因为还要把切向误差积分一次。
+
+\Needspace{21\baselineskip}\subsection{问题 D　周期数据重建出什么曲线}\label{ux95eeux9898-d-ux5468ux671fux6570ux636eux91cdux5efaux51faux4ec0ux4e48ux66f2ux7ebf}
+
+设定义在实轴上的 \(\kappa>0,\tau\) 都是 \(C^1\) 函数，具有公共周期 \(L>0\)。证明向前走一个周期，整条参数曲线恰好经历同一个刚体运动。再给出 \(L\) 为曲线周期的充分必要条件。
+
+\textbf{证明}　固定初值，在越来越大的闭区间上求解，解在重叠区间由唯一性相同，因而得到全实轴上的曲线。比较 \(\mathbf r(s)\) 与 \(\mathbf r(s+L)\)，它们具有相同的自然方程。由定理 2.5.1，
+
+\begin{align*}
+\mathbf r(s+L)&=Q\mathbf r(s)+\mathbf b,\\
+Q&=F(L)F(0)^{\mathsf T},\\
+\mathbf b&=\mathbf r(L)-Q\mathbf r(0).
+\end{align*}
+
+若 \(\mathbf r\) 以 \(L\) 为周期，其一、二阶导数也以 \(L\) 为周期，故 \(F(L)=F(0)\) 且 \(\mathbf r(L)=\mathbf r(0)\)。反过来，这两条等式使 \(Q=I_3\)、\(\mathbf b=\mathbf0\)，于是得到每个 \(s\) 处的周期性。等价地，需要同时满足
+
+\begin{equation*}
+F(L)=F(0),\qquad \int_0^L\mathbf T(s)\,ds=\mathbf0.
+\end{equation*}
+
+例 1 中若 \(\tau_0\ne0\)，取 \(L=\frac{2\pi}{\omega}\)，标架已经复位，但沿轴还平移了 \(\frac{2\pi\tau_0}{\omega^2}\)。这给出了空间中的反例。例 5 则表明平面上也有同样的障碍。
+
+\Needspace{22\baselineskip}\section[\S{}2.5.9 方法回顾与教材校审]{2.5.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{先认清要找的量}　求两曲线的运动时，先对齐弧长并核对两组自然方程，再在一点计算 \(F_2F_1^{\mathsf T}\) 和平移量。求一条曲线时，先试常系数模型、固定轴或平面转角。若都不适用，就解 \(F'=FA\)，核实正交与定向，最后积分第一列。
+
+\textbf{三个容易混淆的条件}　允许反射会改变有符号挠率。曲率为零时，本节用 \(\mathbf T'\) 认出主法向的步骤失效。教材定理 5.3 所说的任意给定是在区间上实现，不能据此推断周期数据一定给出闭曲线。
+
+\textbf{教材核对}　式 (5.1)---(5.3) 对应标架差与位置差，式 (5.4) 已补上逆函数与参数范围的论证。式 (5.5)---(5.14) 的行列约定、内积误差以及右手性的保持见 §2.5.4。习题 3 前两问保留 \(a\) 的符号，习题 7 分开说明局部与全实轴上的解。
+
+\textbf{闭卷复述}　试不看讲义重新完成三件事。用两个标架写出唯一的刚体运动，解释先求 \((FF^{\mathsf T})'\) 能省去哪一步，再举出一条首尾标架相同而端点不同的曲线。复习时可重做习题 2、3、7 和问题 C。
+
+\textbf{通向下一节}　已经知道整段曲率和挠率决定整条曲线。如果只知道一点附近的记录，把该点的标架作为坐标轴，曲线沿三个坐标方向各从几次项开始偏离？下一节将从 \(\mathbf r'=\mathbf T\) 出发，逐次求导读出这些系数。
+
+\end{document}
