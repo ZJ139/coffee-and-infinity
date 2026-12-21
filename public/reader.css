@@ -13,6 +13,9 @@
   --serif:var(--sans);
   --heading-serif:var(--serif);
   --reading-size:20px;
+  --reader-text-edge:0;
+  --reader-weight-shift:0;
+  --reader-math-filter:none;
   --formula-scale:1.1em;
   --flow:1;
   --paragraph-gap:.274em;
@@ -99,7 +102,7 @@ summary::marker {color:var(--selected)}
   font-size:var(--reading-size);line-height:var(--reader-line);overflow-wrap:anywhere
 }
 .reader-sample [lang=en] {font:400 .94em/var(--reader-line) var(--english-font)}
-.reader-sample .sample-formula {font:400 var(--formula-scale) "Study Latin Modern",serif;white-space:nowrap}
+.reader-sample .sample-formula {display:inline-block;font:400 var(--formula-scale) "Study Latin Modern",serif;white-space:nowrap}
 [data-reader-math=sans] .sample-formula {font-family:var(--ui-sans)}
 [data-reader-math=lm] .sample-formula {font-family:"Latin Modern Math",serif}
 [data-reader-math=stix] .sample-formula {font-family:"STIX Two Math",serif}
@@ -110,6 +113,10 @@ summary::marker {color:var(--selected)}
 #reader-settings button[value=sans] {font-family:var(--ui-sans)}
 #reader-settings button[aria-pressed=true] {background:var(--s-navy);color:white;border-color:var(--s-navy)}
 #reader-settings :focus-visible {outline:2px solid var(--selected);outline-offset:2px}
+@media(min-height:600px) {
+  #reader-settings .reader-sample {position:sticky;top:60px;background:white;z-index:1}
+  #reader-settings {scroll-padding-top:calc(92px + 3 * var(--reading-size) * var(--reader-line))}
+}
 .reader-slider {display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:10px;color:var(--s-navy)}
 .reader-slider output {font-size:15px;color:var(--rust);font-variant-numeric:tabular-nums}
 .reader-slider input {
@@ -279,8 +286,6 @@ summary::marker {color:var(--selected)}
 .article-shell .prose .katex-display {margin-block:calc(.73em * var(--flow) - var(--math-bleed));scrollbar-width:thin;scrollbar-color:#C7C4BB transparent}
 .article-shell .prose .katex-display:focus-visible {outline:2px solid var(--selected);outline-offset:3px}
 .article-shell:has(.daily-exercise),.article-shell:has(.daily-exercise) :is(h1,h2,h3,h4) {font-family:var(--serif)}
-.article-shell:has(.daily-exercise) .prose {-webkit-text-stroke:0}
-.article-shell:has(.daily-exercise) .prose :is(h1,h2,h3,strong,.katex) {-webkit-text-stroke:0}
 .article-shell:has(.prose[data-math-font=nt]) {--serif:var(--book);--heading-serif:var(--book);font-family:var(--book)}
 .article-shell .prose[data-page-style=s] .toc-list {font-size:.88em;gap:0 1.3em}
 .toc-list a[aria-current=location] {color:var(--s-navy);font-weight:700}
@@ -458,7 +463,7 @@ mark.writing-slot {border-radius:4px;padding:.04em .2em;color:var(--ink);backgro
 .prose[data-page-style=s] .s-box-body>:last-child {margin-bottom:0}
 .article-shell .prose :is(.s-box-title,.s-statement,.s-proof,.s-example) {font-weight:400}
 .prose[data-page-style=s] .s-box-title {background:white;color:var(--s-accent);border-bottom:1px solid var(--s-accent)}
-.prose[data-page-style=s] .s-box-theorem .s-box-title .latex-svg {filter:none}
+.prose[data-page-style=s] .s-box-theorem .s-box-title .latex-svg {filter:var(--reader-math-filter)}
 .article-shell .prose[data-math-font=cm-ams] blockquote:not(.s-box) {background:white}
 .article-shell .prose[data-math-font=cm-ams] blockquote:not(.s-box)>p:first-child {background:white;color:var(--s-navy);border-bottom:1px solid var(--s-navy)}
 .article-shell .prose .toc-list a {color:var(--s-navy)}
@@ -473,7 +478,7 @@ mark.writing-slot {border-radius:4px;padding:.04em .2em;color:var(--ink);backgro
 .article-shell[data-section=english] .prose>blockquote p {line-height:var(--reader-line)}
 .article-shell[data-section=english] .prose>blockquote p:not(:last-child) {margin-bottom:calc(.65em * var(--flow))}
 .reading-year-page .prose,.article-shell[data-section=english] .prose {font-family:var(--english-font)}
-body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line) var(--english-font);-webkit-text-stroke:0}
+body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line) var(--english-font)}
 :is(.study-directory,.home-recent,.math-page,.collection-page) :is(.directory-links>a,.recent-list li>a,.math-shelf li>a,.entry-row p,.page-heading p) {
   font-size:calc(var(--reading-size) * .9);line-height:var(--english-line);overflow-wrap:anywhere
 }
@@ -481,6 +486,29 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
 .collection-page .entry-row {padding-block:calc(21px * var(--flow))}
 .study-directory .directory-links>a>span,.math-shelf li>a>span {min-width:0}
 .home-recent .recent-list li>a,.collection-page .entry-row h2 {overflow-wrap:anywhere}
+
+/* The reading stylesheet is screen-only. Keep controls, bold text and
+   mathematics independent of the surrounding text's stroke. */
+.prose,.reader-sample,.wr-card,body .practice-page .prompt-copy,
+.reading-trainer :is(.rt-passage,.rt-option,.rt-analysis,.rt-vocabulary),
+:is(.study-directory,.home-recent,.math-page,.collection-page) :is(.directory-links>a,.recent-list li>a,.math-shelf li>a,.entry-row p,.page-heading p) {
+  -webkit-text-stroke:var(--reader-text-edge)
+}
+.prose :is(h1,h2,h3,h4,strong,b,button,summary,code,pre,.katex),.reader-sample .sample-formula {
+  -webkit-text-stroke:0
+}
+/* Use the variable font's own weights where the text is explicitly English. */
+:root[data-reader-letters=serif] :is(.reader-sample,.rt-passage,.rt-option,.rt-analysis) [lang=en],
+:root[data-reader-letters=serif] body .practice-page .prompt-copy {
+  font-weight:calc(400 + var(--reader-weight-shift));-webkit-text-stroke:0
+}
+:root[data-reader-letters=serif] :is(.article-shell[data-section=english],.reading-edition) .prose :is([lang=en],blockquote:lang(en),.reading-options>li>p:first-child:lang(en)) {
+  font-weight:calc(430 + var(--reader-weight-shift));-webkit-text-stroke:0
+}
+.reader-sample .sample-formula,.prose .katex>.latex-svg,
+.prose .reader-typeset>.reader-tex,.prose .reader-native>.katex-mathml {
+  filter:var(--reader-math-filter)
+}
 
 /* Scale the display container or the inline box once, including TeX depth.
    Leave punctuation sized in the surrounding text's em units. */

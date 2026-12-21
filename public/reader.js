@@ -36,6 +36,8 @@
     });
     const sliders = [...settings.querySelectorAll('[data-range]')];
     const legacy = {size:{small:17,normal:20,large:23},spacing:{normal:35,loose:90}};
+    const weightLabels = ['纤细','较细','稍细','标准','稍粗','较粗','加粗'];
+    const mathAlpha = document.getElementById('reader-math-alpha');
     function adjust(input) {
       const name = input.dataset.range;
       const n = input.valueAsNumber;
@@ -48,6 +50,20 @@
         css.setProperty('--formula-factor', n / 100);
         css.setProperty('--formula-scale', n / 100 + 'em');
         label = n + '%';
+      } else if (name === 'text-weight') {
+        // Song faces have a single regular cut. Adjust only their edges,
+        // keeping the original character widths and line breaks.
+        const edge = n < 0 ? -n * .0035 + 'em var(--paper)' : n * .008 + 'em currentColor';
+        css.setProperty('--reader-text-edge',edge);
+        css.setProperty('--reader-weight-shift',n * 40);
+        label = weightLabels[n + 3];
+      } else if (name === 'math-weight') {
+        // External TeX images do not inherit text styles. Change coverage
+        // only at antialiased edges (0 and 1 stay fixed) in all renderers.
+        // Limit thinning so small subscripts and fraction bars stay legible.
+        mathAlpha.setAttribute('exponent',(n < 0 ? 1 - n * .22 : .75 ** n).toFixed(4));
+        css.setProperty('--reader-math-filter',n ? 'url(#reader-math-ink)' : 'none');
+        label = weightLabels[n + 3];
       } else {
         const d = n - 35;
         const line = 1.391 + d * .0065;

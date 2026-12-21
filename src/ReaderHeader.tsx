@@ -37,6 +37,14 @@ export function SiteHeader({path}:{path:string}) {
   const current = (url:string) => url === '/' ? path === '/' :
     url === '/math/' ? /^\/(math|notes|papers|essays|books|links)\//.test(path) : path.startsWith(url);
   return <header className="site-header wrap">
+    {/* The filter must remain available when the settings popover is closed. */}
+    <svg aria-hidden="true" width="0" height="0" style={{position:'absolute'}}>
+      <defs>
+        <filter id="reader-math-ink" colorInterpolationFilters="sRGB">
+          <feComponentTransfer><feFuncA id="reader-math-alpha" type="gamma" exponent="1"/></feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
     <button className="menu-button icon-button" aria-label="打开学习目录" popoverTarget="study-menu"><Icon name="menu"/></button>
     <a className="brand" href="/" aria-label={config.title+'（'+config.titleZh+'）首页'}>
       <img className="brand-mark" src="/icons/icon-192.png?v=coffee-fuller-60c0d9ff1069" width="44" height="44" alt="" aria-hidden="true"/>{config.title}
@@ -70,12 +78,14 @@ export function SiteHeader({path}:{path:string}) {
       <div className="reader-message" role="status" data-math-message=""></div>
       {([
         ['size','正文字号',15,28,1,20,'px'],
+        ['text-weight','正文粗细',-3,3,1,0,''],
         ['scale','公式大小',80,155,5,110,'%'],
+        ['math-weight','公式粗细',-3,3,1,0,''],
         ['spacing','排版疏密',0,100,5,35,''],
       ] as const).map(([key,label,min,max,step,value,unit])=>
         <div key={key} className="reader-slider">
           <label htmlFor={'reader-'+key}>{label}</label>
-          <output htmlFor={'reader-'+key}>{value}{unit}</output>
+          <output htmlFor={'reader-'+key}>{key.endsWith('-weight') ? '标准' : value + unit}</output>
           <input type="range" id={'reader-'+key} data-range={key} min={min} max={max} step={step} defaultValue={value}/>
         </div>)}
       <fieldset data-choice="letters"><legend>英文字体</legend>
