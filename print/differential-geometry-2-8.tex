@@ -1,0 +1,679 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={2.8 平面曲线},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第二章：曲线论}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 2.8 平面曲线\par}\vspace{6pt}
+{第二章\quad 曲线论\par}\end{center}
+一根线从圆柱上的螺旋槽中逐渐拉直，线端始终留在起点的水平面上。若只看这个平面，用一根绕在截圆上的线也能描出同样的轨迹。两根线放出的长度分明不同，为什么端点却会重合？
+
+上一节从空间切线找到了答案。这一节从截圆重新出发。从尖点沿两支分别向外走，都会看见接触点留在圆上，一支却向左弯，另一支向右弯。要保留这个区别，就要给平面选定一个正向。
+
+\textbf{七分钟独立思考}　沿曲线 \(y=x^3\) 从 \(x=-1\) 走到 \(x=1\)。出发和到达时的切向相同。期间一共转过多少角度？若把向左和向右的转动分别相加，答案又是多少？试着找到一个过原点仍连续的单位法向量。
+
+\textbf{首读主线}　先读 §2.8.1---4 和例 1---3，再做习题 4、6、8。深入推导见 §2.8.5，重点是怎样用一条弦把局部切向和整圈转角连起来。最后用问题 D 检验本批的贯穿例子。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 54---59 页，式 (8.1)---(8.19)、图 2.8、定理 8.1、习题 1---8 及第 354 页第 4 题提示。例题和进阶问题为补充。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}2.8.1 从截圆重建渐伸线]{2.8.1 从截圆重建渐伸线}\label{ux4eceux622aux5706ux91cdux5efaux6e10ux4f38ux7ebf}
+
+沿用 §2.7 的圆螺旋线 \(\mathbf r(t)=(a\cos t,a\sin t,bt)\)，其中 \(a>0\)，\(h=\sqrt{a^2+b^2}\)。在高度 \(bt_0\) 的截面中，只写水平坐标。记
+
+\begin{equation*}
+\mathbf e(t)=(\cos t,\sin t),\qquad
+\mathbf u(t)=(-\sin t,\cos t).
+\end{equation*}
+
+截圆上的点为 \(P=a\mathbf e(t)\)，起点为 \(A=a\mathbf e(t_0)\)。沿逆时针方向，圆弧的有向长度是 \(a(t-t_0)\)。线端 \(Q\) 在 \(P\) 处的切线上，要把刚才走过的弧长沿切线退回去，故
+
+\begin{equation*}
+\mathbf q(t)=a\mathbf e(t)-a(t-t_0)\mathbf u(t).
+\tag{2.8.1}
+\end{equation*}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/circle-involute.pdf}\end{center}
+
+\textbf{图 2.8.1}　取 \(a=1\)、\(t_0=0\)。左图取 \(t=\frac{3\pi}{4}\)，从 \(P\) 到 \(Q\) 沿圆的反切向。右图在 \(A\) 附近分画负参数的深蓝支和正参数的橙色支。线段 \(PQ\) 的长度等于所展开的圆弧长，即使超过一圈也按实际走过的弧长计算。
+
+空间中退回的有向长度是 \(h(t-t_0)\)，而单位切向量只有 \(\frac{a}{h}\mathbf u(t)\) 的水平分量。相乘恰好得到式 (2.8.1) 中的退回量。竖直方向退回 \(b(t-t_0)\)，故只余 \(bt_0\)。还可直接看速度。设 \(\mathbf R=\mathbf r-(t-t_0)\mathbf r'\)，则
+
+\begin{equation*}
+\mathbf R'=-(t-t_0)\mathbf r''
+=\big(a(t-t_0)\mathbf e(t),0\big).
+\end{equation*}
+
+竖直速度恒为零，且 \(\mathbf R(t_0)\) 在所取截面内。这就从位置和速度两方面核对了同一结论。令 \(b=0\)，空间公式立即还原为圆的公式。
+
+\textbf{起点发生了什么}　\(\mathbf q'=a(t-t_0)\mathbf e(t)\)。在 \(t=t_0\) 速度为零，左右极限单位切向相反。写 \(w=t-t_0\)，沿起点的径向和切向展开得
+
+\begin{equation*}
+\mathbf q(t)-A
+=\frac{aw^2}{2}\mathbf e(t_0)
++\frac{aw^3}{3}\mathbf u(t_0)+O(w^4).
+\end{equation*}
+
+两支都从起点沿正径向伸出，三次项把它们分开，合在一起形成尖点。以下只在两侧的正则弧上讨论曲率。
+
+\Needspace{12\baselineskip}\section[\S{}2.8.2 在拐点也有意义的法向量]{2.8.2 在拐点也有意义的法向量}\label{ux5728ux62d0ux70b9ux4e5fux6709ux610fux4e49ux7684ux6cd5ux5411ux91cf}
+
+在右手直角坐标系中，把向量逆时针转过直角的运算记为 \(J(u,v)=(-v,u)\)。对单位速平面曲线 \(\mathbf r(s)=(x(s),y(s))\)，撇号暂表示对弧长求导。沿用教材式 (8.1)---(8.3) 的符号，令
+
+\begin{equation*}
+\boldsymbol\alpha=\mathbf r'=(x',y'),\qquad
+\boldsymbol\beta=J\boldsymbol\alpha=(-y',x').
+\end{equation*}
+
+由于 \(x'^2+y'^2=1\)，这两根轴组成正向单位正交标架。教材图 2.8 中的直角表示从切向转向左法向的正转角。只要切向存在，就能画出这个直角。即使某点曲率为零，左法向也不会因此消失。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.8.1（相对曲率）}\par
+对有向平面中的 \(C^2\) 正则曲线，按前进方向取弧长。称单位切向量的弧长导数在左法向上的分量为相对曲率，记作 \(\kappa_r\)。向左弯为正，向右弯为负。
+
+\end{minipage}\par
+
+\textbf{平面标架的运动公式}　由 \(\boldsymbol\alpha\cdot\boldsymbol\alpha=1\) 得 \(\boldsymbol\alpha'\perp\boldsymbol\alpha\)，因此 \(\boldsymbol\alpha'\) 只有左法向分量。又因 \(J^2=-I\)，得到
+
+\begin{align*}
+\mathbf r'&=\boldsymbol\alpha,\\
+\boldsymbol\alpha'&=\kappa_r\boldsymbol\beta,\\
+\boldsymbol\beta'&=J\boldsymbol\alpha'=-\kappa_r\boldsymbol\alpha.
+\tag{2.8.2}
+\end{align*}
+
+把第二式与 \(\boldsymbol\beta\) 作内积，便得到教材式 (8.5) 的行列式，
+
+\begin{equation*}
+\kappa_r=\boldsymbol\alpha'\cdot\boldsymbol\beta
+=x'y''-y'x''=\det(\mathbf r',\mathbf r'').
+\end{equation*}
+
+若把平面嵌入空间，通常的曲率为 \(\kappa=|\kappa_r|\)。在 \(\kappa_r\ne0\) 处，空间主法向 \(\mathbf N\) 等于 \(\operatorname{sgn}(\kappa_r)\boldsymbol\beta\)。教材把平面曲线视为零挠率的空间曲线，使用通常的 Frenet 挠率时要先保证曲率非零。
+
+\textbf{曲率中心与渐缩线}　由 §2.6 的曲率圆公式，
+
+\begin{equation*}
+\mathbf C=\mathbf r+\frac{\mathbf N}{\kappa}
+=\mathbf r+\frac{\boldsymbol\beta}{\kappa_r}.
+\tag{2.8.3}
+\end{equation*}
+
+相对曲率为负时，圆心在右边。若相对曲率还可微，对式 (2.8.3) 求导，切向项正好抵消，
+
+\begin{equation*}
+\mathbf C'=\left(\frac{1}{\kappa_r}\right)'\boldsymbol\beta.
+\end{equation*}
+
+因而在圆心轨迹正则的地方，它的切线就是原曲线的法线。沿该轨迹取有向弧长 \(u\)，在导数不变号的小区间内有 \(du=\pm d(\frac{1}{\kappa_r})\)。沿切线退回相应有向长度就回到 \(\mathbf r\)，所以圆心轨迹给出渐缩线。圆本身的曲率中心固定，轨迹退化为一点。
+
+\Needspace{12\baselineskip}\section[\S{}2.8.3 由方向角恢复曲线]{2.8.3 由方向角恢复曲线}\label{ux7531ux65b9ux5411ux89d2ux6062ux590dux66f2ux7ebf}
+
+把切向量看成单位圆上的动点。记它从正 \(x\) 轴起算的连续方向角为 \(\theta\)。在能连续取角的小段上，
+
+\begin{equation*}
+\boldsymbol\alpha=(\cos\theta,\sin\theta),\qquad
+\boldsymbol\beta=(-\sin\theta,\cos\theta).
+\end{equation*}
+
+局部取角的光滑性可由坐标旋转看出。把该段切向限制在右半圆，方向角就可由纵坐标与横坐标之比的反正切求得。对第一式求导，与式 (2.8.2) 比较得到
+
+\begin{equation*}
+\kappa_r=\frac{d\theta}{ds}.
+\tag{2.8.4}
+\end{equation*}
+
+\textbf{为什么可以连续记完整圈}　对任意连续单位向量场，在闭区间上由一致连续性可作有限分割，使各小段的向量与本段初始向量内积为正。这样每段都有一个开半圆容纳所有方向。选好第一段的初角后，对后一段的角加上适当的 \(2\pi\) 整数倍，使接点两值相等。逐段拼接就得到整个参数区间上的连续角。两个取法之差是连续函数，又只取 \(2\pi\) 的整数倍，故为常数。
+
+对闭曲线，也要把出发和返回看成参数区间的两个端点。即便端点切向相同，连续角的终值仍可能多出一圈或几圈。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.8.1（平面曲线的重建）}\par
+给定区间上的连续函数 \(k(s)\)、一点 \(\mathbf p\) 和初始方向角 \(\theta_0\)，存在唯一的 \(C^2\) 单位速曲线，在 \(s_0\) 处从该点沿指定方向出发，相对曲率为 \(k(s)\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　先积转角，再积速度。教材式 (8.10) 可以写成
+
+\begin{align*}
+\theta(s)&=\theta_0+\int_{s_0}^s k(u)\,du,\\
+\mathbf r(s)&=\mathbf p+\int_{s_0}^s
+(\cos\theta(u),\sin\theta(u))\,du.
+\tag{2.8.5}
+\end{align*}
+
+由微积分基本定理，所得曲线的速度模为一，方向角的导数就是 \(k\)，满足所给初值。反过来，任一解的方向角选定初值后由式 (2.8.4) 确定，位置再由速度和初始点确定。对无界或开区间，可在包含初点和所求点的任意闭子区间上应用上述论证。证毕。
+
+初角改变只会把所有速度旋转相同角度，初点改变只会平移整条曲线。因此给出相对曲率就确定了曲线，允许的自由度为平移和旋转。平面反射会改变转角的正负。
+
+\Needspace{12\baselineskip}\section[\S{}2.8.4 一般参数与整圈转角]{2.8.4 一般参数与整圈转角}\label{ux4e00ux822cux53c2ux6570ux4e0eux6574ux5708ux8f6cux89d2}
+
+\textbf{计算时先保留两个量}　对任意正则参数 \(t\)，点号表示对 \(t\) 求导。记
+
+\begin{equation*}
+W=\dot x^2+\dot y^2,\qquad
+D=\dot x\ddot y-\dot y\ddot x.
+\end{equation*}
+
+\Needspace{10\baselineskip}
+由 \(\frac{ds}{dt}=\sqrt W\)，单位切向与左法向分别为 \(\frac{\dot{\mathbf r}}{\sqrt W}\)、\(\frac{J\dot{\mathbf r}}{\sqrt W}\)。对前者求导时，分母求导生成的向量平行于速度，与左法向作内积后消失。因此
+
+\begin{align*}
+\kappa_r
+&=\frac{1}{\sqrt W}\frac{d}{dt}
+\left(\frac{\dot{\mathbf r}}{\sqrt W}\right)
+\cdot\frac{J\dot{\mathbf r}}{\sqrt W}\\
+&=\frac{\ddot{\mathbf r}\cdot J\dot{\mathbf r}}{W^{3/2}}
+=\frac{D}{W^{3/2}}.
+\tag{2.8.6}
+\end{align*}
+
+若 \(D\ne0\)，式 (2.8.3) 便成为 \(\mathbf C=\mathbf r+\frac{W}{D}J\dot{\mathbf r}\)。计算习题 1 时留下的两个量，可直接用于习题 7。
+
+\textbf{换参验算}　改用 \(t=\varphi(u)\)，速度乘以 \(\varphi'\)。加速度中含 \(\varphi''\) 的项与原速度平行，在行列式中消失，故 \(D\) 乘以 \((\varphi')^3\)，\(W^{3/2}\) 乘以 \(|\varphi'|^3\)。保向时相对曲率不变，反向时相对曲率和左法向同时变号，曲率中心不变。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.8.2（闭曲线和旋转指标）}\par
+位置首尾相等的连续曲线称为闭曲线。除首尾外不重复过点时称为简单闭曲线。若各阶导数也在接缝处相合，就得到光滑闭曲线。对 \(C^1\) 正则闭曲线，要求单位切向在接缝处相合，定义
+
+\begin{equation*}
+i(C)=\frac{\theta(L)-\theta(0)}{2\pi},
+\end{equation*}
+
+其中 \(L\) 为总弧长，\(\theta\) 沿整个区间连续选取。
+
+\end{minipage}\par
+
+切向相同意味着终角与初角相差整圈，故 \(i(C)\) 是整数，与分支选择无关。对 \(C^2\) 曲线，式 (2.8.4) 立即给出 \(\int_0^L\kappa_r\,ds=2\pi i(C)\)。这里累计的是有向转角。若要统计左右转动的总量，应积 \(|\kappa_r|\)。
+
+\textbf{角点要补多少转角}　若闭曲线由有限段正则光滑弧拼成，记接点的入射与出射单位切向为 \(\mathbf T_j^-,\mathbf T_j^+\)。当两者不反向时，从前者转至后者有唯一的短转角 \(\delta_j\in(-\pi,\pi)\)，其余弦和正弦分别为两向量的内积和行列式。每段积弧内转角，经过接点再补上 \(\delta_j\)，便得到教材式 (8.18)---(8.19)，
+
+\begin{equation*}
+2\pi i(C)=\sum_j\int_{\text{arc }j}\kappa_r\,ds+\sum_j\delta_j.
+\tag{2.8.7}
+\end{equation*}
+
+若接缝也是角点，须计一次。若两向量恰好反向，左右各转半圈都能接上，单凭这对切向不能按上述约定定号。只有分段 \(C^1\) 时，把每段的积分换为该段连续角的端点差即可。
+
+\Needspace{12\baselineskip}\section[\S{}2.8.5 简单闭曲线的旋转指标]{2.8.5 简单闭曲线的旋转指标}\label{ux7b80ux5355ux95edux66f2ux7ebfux7684ux65cbux8f6cux6307ux6807}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.8.2（旋转指标定理，教材定理 8.1）}\par
+平面上任一 \(C^1\) 正则简单闭曲线都有 \(i(C)=\pm1\)。对有限段 \(C^1\) 正则弧组成的简单闭曲线，若各段端点有非零单侧速度，相邻单位切向不反向，按短转角补入外角后结论仍成立。
+
+\end{minipage}\par
+
+\textbf{思路}　直接跟踪切线很难限制它转了几圈。但从曲线最低点看出去，所有弦都在上半平面。若把两端都能移动的弦逐渐缩短，弦就会变成切线。关键是缩短过程中不能把整圈的转动弄丢。
+
+\Needspace{8\baselineskip}
+证明　先设曲线为 \(C^1\) 正则简单闭曲线，按弧长参数化。取纵坐标最小处为起点，平移至原点。这里切线水平，必要时倒转走向，使 \(\mathbf T(0)=\mathbf T(L)=(1,0)\)。反向时切向取负且走过的顺序颠倒，方向角的总增量变号，故只需处理这一种走向。
+
+\textbf{把弦放在三角形上}　在参数三角形 \(0\le u\le v\le L\) 内考虑从 \(\mathbf r(u)\) 指向 \(\mathbf r(v)\) 的单位弦向量
+
+\begin{equation*}
+F(u,v)=\frac{\mathbf r(v)-\mathbf r(u)}{|\mathbf r(v)-\mathbf r(u)|}.
+\end{equation*}
+
+\Needspace{8\baselineskip}
+当 \(u<v\) 且 \((u,v)\ne(0,L)\) 时，简单性使分母不为零。沿对角线令 \(F(u,u)=\mathbf T(u)\)，因为弦除以参数差就是速度的区间平均，故此延拓连续。在余下的角点，由两端切向相同，
+
+\begin{equation*}
+\mathbf r(v)-\mathbf r(u)
+=-(L-v+u)\mathbf T(0)+o(L-v+u).
+\end{equation*}
+
+所以取 \(F(0,L)=-\mathbf T(0)\) 就得到整个闭三角形上的连续单位向量场。
+
+\textbf{让不同路径使用同一个角}　对三角形内的每一点 \(p=(u,v)\)，沿线段 \(tp\) 从 \(t=0\) 走到 \(1\)。由 \(F\) 的一致连续性，可以把 \([0,1]\) 等分得足够细，使对所有 \(p\)，相邻分点处的两个方向内积都为正。每对方向之间的短角由其行列式除以内积再取反正切得到，随 \(p\) 连续。把这些短角相加得到连续函数 \(\Theta(p)\)，它在原点为零，且 \((\cos\Theta,\sin\Theta)=F\)。因此在三角形内，任一路径的净转角只由两端的 \(\Theta\) 值决定。
+
+\textbf{沿两条直角边计算}　从 \((0,0)\) 到 \((0,L)\)，弦从最低点出发，方向留在闭上半圆，从向右转到向左。连续角只能从 \(0\) 走到 \(\pi\)，中间可以来回。再从 \((0,L)\) 到 \((L,L)\)，弦指回最低点，方向留在闭下半圆，从向左转到向右，角由 \(\pi\) 走到 \(2\pi\)。改沿对角线从 \((0,0)\) 走到 \((L,L)\)，角增量仍为 \(2\pi\)。对角线上正是切向量，故 \(i(C)=1\)。反向得到 \(-1\)。
+
+\textbf{为什么角点可以用短角连接}　对分段情形，用弧长作参数并周期延拓。给每个参数点选一个小邻域，使其中所有单侧切向在某个固定方向上的投影严格为正。在普通点由连续性可取，在角点取两侧单位切向之和作为投影方向即可。取局部平均曲线
+
+\begin{equation*}
+\mathbf r_\varepsilon(s)=\frac{1}{2\varepsilon}
+\int_{s-\varepsilon}^{s+\varepsilon}\mathbf r(u)\,du.
+\end{equation*}
+
+它是 \(C^1\) 闭曲线，导数正是邻域内单位切向的平均。下面核对正则性与简单性。由紧性，可取 \(\eta>0\)，使参数圆上任一长度小于 \(3\eta\) 的弧都包含在上述某个邻域中。否则有越来越短的反例弧，其起点取收敛子列后，整段最终会进入极限点的邻域，矛盾。
+
+当 \(\varepsilon<\eta\) 时，任一长度小于 \(\eta\) 的参数弧连同两端的平均窗口都在同一邻域内。平均速度沿该邻域的方向投影为正，故不会停下，且弧内两点的投影严格分开。参数圆距离至少 \(\eta\) 的点对组成紧集，原曲线上相应点之间的距离有正下界。因 \(\mathbf r_\varepsilon\) 一致趋于 \(\mathbf r\)，这些点也不会重合。所以充分小的 \(\varepsilon\) 给出正则简单闭曲线。
+
+在远离角点的每一段上，平均速度一致趋于原切向。两者间的短角一致趋零，因而两段净转角之差也趋零。围绕各角点取互不相交的小闭弧，使每段稍微扩大后，其上的所有单侧切向仍在同一开半圆内。对足够小的 \(\varepsilon\)，原小弧的平均窗口都落在扩大段内，平均速度仍在该开半圆所张的开半平面内。其方向角的净增量由两个端点唯一决定。先令 \(\varepsilon\) 趋零，再将这段缩向角点，恰好得到两侧切向的短转角。各段相加，极限就是补入外角的总转角。平均曲线的总转角只取 \(\pm2\pi\)，极限也只能是这两个数之一。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}2.8.6 三个例题]{2.8.6 三个例题}\label{ux4e09ux4e2aux4f8bux9898}
+
+\Needspace{8\baselineskip}\subsection{例 1　向右再向左是否抵消}\label{ux4f8b-1-ux5411ux53f3ux518dux5411ux5de6ux662fux5426ux62b5ux6d88}
+
+从左往右走过 \(y=x^3\) 的 \([-1,1]\) 段，求有向转角和绝对转角。
+
+\textbf{解}　速度为 \((1,3x^2)\)，始终向右，故可以一路取 \(\theta=\arctan(3x^2)\)。由式 (2.8.6) 得
+
+\begin{equation*}
+\kappa_r=\frac{6x}{(1+9x^4)^{3/2}},\qquad
+\boldsymbol\beta=\frac{(-3x^2,1)}{\sqrt{1+9x^4}}.
+\end{equation*}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/signed-turn.pdf}\end{center}
+
+\textbf{图 2.8.2}　左边沿三次曲线从深蓝段走到橙色段。右边画出同一过程中切向角 \(\theta\) 的变化。原点处左法向为 \((0,1)\)，两侧主法向的极限却相反。
+
+方向角从 \(\arctan 3\) 降到零，再升回 \(\arctan 3\)。先右转后左转，净转角为零，绝对转角为 \(2\arctan 3\)。这也回答了开头的思考题。
+
+\Needspace{8\baselineskip}\subsection{例 2　圆的渐伸线向哪边弯}\label{ux4f8b-2-ux5706ux7684ux6e10ux4f38ux7ebfux5411ux54eaux8fb9ux5f2f}
+
+对式 (2.8.1) 的两支始终按 \(t\) 增大的方向，求相对曲率和曲率中心。
+
+\textbf{解}　令 \(w=t-t_0\ne0\)。已知 \(\mathbf q'=aw\mathbf e\)，所以 \(\mathbf q''=a\mathbf e+aw\mathbf u\)。行列式 \(D=a^2w^2\)，速率 \(a|w|\)，从而
+
+\begin{equation*}
+\kappa_r=\frac{1}{a|w|},\qquad
+\boldsymbol\beta=\operatorname{sgn}(w)\mathbf u,\qquad
+\mathbf C=\mathbf q+aw\mathbf u=a\mathbf e.
+\end{equation*}
+
+两支按 \(t\) 增大走时都左弯。若从尖点向外放线，负参数支的行进方向要反过来，那一支才变成右弯。两种走法得到的曲率中心都是截圆上的接触点 \(P\)。这给出一个不用重新计算弧长的检验。
+
+\Needspace{8\baselineskip}\subsection{例 3　半圆和直径拼成的边界}\label{ux4f8b-3-ux534aux5706ux548cux76f4ux5f84ux62fcux6210ux7684ux8fb9ux754c}
+
+从 \((a,0)\) 沿上半圆走到 \((-a,0)\)，再沿直径返回，其中 \(a>0\)。检验旋转指标定理。
+
+\textbf{解}　圆弧上 \(\kappa_r=\frac1a\)，弧长为 \(\pi a\)，贡献 \(\pi\)。直径上曲率为零。在左端点从向下变为向右，在右端点从向右变为向上，各左转 \(\frac\pi2\)。总计 \(2\pi\)，故指标为一。若漏掉接缝，会少算一个直角。
+
+\Needspace{12\baselineskip}\section[\S{}2.8.7 教材习题全解]{2.8.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　六条曲线的相对曲率}\label{ux4e60ux9898-1-ux516dux6761ux66f2ux7ebfux7684ux76f8ux5bf9ux66f2ux7387}
+
+以下都按参数增大取向。常规长度参数取正，含零或负参数的变化在相应小问中说明。沿用 \(W=|\dot{\mathbf r}|^2\) 与 \(D=\det(\dot{\mathbf r},\ddot{\mathbf r})\)。
+
+\textbf{（1）椭圆}　\(\mathbf r=(a\cos t,b\sin t)\)，\(0\le t<2\pi\)，\(a,b>0\)。
+
+\textbf{解}　速度 \((-a\sin t,b\cos t)\)，加速度 \((-a\cos t,-b\sin t)\)。行列式为 \(ab(\sin^2t+\cos^2t)=ab\)，故
+
+\begin{equation*}
+W=a^2\sin^2t+b^2\cos^2t,\qquad
+\kappa_r=\frac{ab}{W^{3/2}}.
+\end{equation*}
+
+\textbf{（2）双曲线}　\(\mathbf r=(a\cosh t,b\sinh t)\)，\(t\in\mathbb R\)。
+
+\textbf{解}　速度 \((a\sinh t,b\cosh t)\)，加速度 \((a\cosh t,b\sinh t)\)，故 \(D=ab(\sinh^2t-\cosh^2t)=-ab\)，于是
+
+\begin{equation*}
+W=a^2\sinh^2t+b^2\cosh^2t,\qquad
+\kappa_r=-\frac{ab}{W^{3/2}}.
+\end{equation*}
+
+在右支顶点向上走，曲线向右弯，负号符合图形。
+
+\textbf{（3）抛物线}　\(\mathbf r=(t,at^2)\)，\(t\in\mathbb R\)。
+
+\textbf{解}　速度 \((1,2at)\)，加速度 \((0,2a)\)，所以 \(D=2a\)，\(W=1+4a^2t^2\)，得到 \(\kappa_r=\frac{2a}{W^{3/2}}\)。若 \(a=0\) 就是直线，曲率为零。
+
+\textbf{（4）摆线}　\(\mathbf r=a(t-\sin t,1-\cos t)\)，\(0\le t\le2\pi\)。
+
+\textbf{解}　速度为 \(a(1-\cos t,\sin t)\)，加速度为 \(a(\sin t,\cos t)\)。在 \(0<t<2\pi\) 有
+
+\begin{align*}
+W&=2a^2(1-\cos t)=4a^2\sin^2(\frac t2),\\
+D&=a^2(\cos t-1)=-2a^2\sin^2(\frac t2),\\
+\kappa_r&=-\frac{1}{4a\sin(\frac t2)}.
+\end{align*}
+
+两端速度为零，不能代入曲率公式。若允许 \(a<0\)，同时翻转两个坐标相当于旋转半圈，分母的 \(a\) 应换成 \(|a|\)。
+
+\textbf{（5）悬链线}　\(\mathbf r=(t,a\cosh t)\)，\(t\in\mathbb R\)。
+
+\textbf{解}　按题面保留 \(\cosh t\) 的自变量。速度为 \((1,a\sinh t)\)，加速度为 \((0,a\cosh t)\)。故 \(D=a\cosh t\)，\(W=1+a^2\sinh^2t\)，得到 \(\kappa_r=\frac{a\cosh t}{W^{3/2}}\)。
+
+\textbf{（6）曳物线}　\(\mathbf r=a(\cos t,\log(\sec t+\tan t)-\sin t)\)，\(0\le t<\frac\pi2\)。
+
+\textbf{解}　对数项的导数是 \(\sec t\)。因 \(\sec t-\cos t=\sin t\tan t\)，可把速度写成
+
+\begin{equation*}
+\dot{\mathbf r}=a\tan t\,(-\cos t,\sin t).
+\end{equation*}
+
+在 \(0<t<\frac\pi2\) 上，速率为 \(a\tan t\)，方向角为 \(\pi-t\)，故 \(\kappa_r=-\frac{1}{a\tan t}\)。另由 \(W=a^2\tan^2t\) 和 \(D=-a^2\tan^2t\) 得相同结果。零点速度为零。若 \(a<0\)，曲率分母改用 \(|a|\)。
+
+\Needspace{8\baselineskip}\subsection{习题 2　极坐标曲线}\label{ux4e60ux9898-2-ux6781ux5750ux6807ux66f2ux7ebf}
+
+已知 \(\rho=\rho(\theta)\)，按极角 \(\theta\) 增大求相对曲率。
+
+\textbf{解}　这里 \(\theta\) 表示极角。以撇号表示对它求导。利用 §2.8.1 的径向与横向单位向量，有 \(\mathbf e'=\mathbf u\)、\(\mathbf u'=-\mathbf e\)，故
+
+\begin{align*}
+\mathbf r&=\rho\mathbf e,\\
+\mathbf r'&=\rho'\mathbf e+\rho\mathbf u,\\
+\mathbf r''&=(\rho''-\rho)\mathbf e+2\rho'\mathbf u.
+\end{align*}
+
+基底正交且正向，在这组基下计算行列式即可。只要 \(\rho^2+(\rho')^2>0\)，便有
+
+\begin{equation*}
+\kappa_r=\frac{\rho^2+2(\rho')^2-\rho\rho''}
+{(\rho^2+(\rho')^2)^{3/2}}.
+\end{equation*}
+
+若 \(\rho\) 为正常数，得到半径倒数。若允许有符号极径，经过极点且 \(\rho'\ne0\) 时仍可用此式。
+
+\Needspace{8\baselineskip}\subsection{习题 3　两个极值能否确定左右弯曲}\label{ux4e60ux9898-3-ux4e24ux4e2aux6781ux503cux80fdux5426ux786eux5b9aux5de6ux53f3ux5f2fux66f2}
+
+设 \(f\in C^2[a,b]\)，仅有两个内极值点 \(x_1<x_2\)，依次为极大、极小。在两点之间取一拐点 \(x_0\)，讨论图像的相对曲率符号。
+
+\textbf{解}　按 \(x\) 增大取向，速度为 \((1,f')\)，故 \(\kappa_r=\frac{f''}{(1+(f')^2)^{3/2}}\)。严格为正和严格为负的部分恰为 \(f''>0\) 和 \(f''<0\) 的部分。若另知全区间只有 \(x_0\) 使 \(f''=0\)，则在它左、右两侧分别为负、正。理由是极大点有 \(f''(x_1)\le0\)，极小点有 \(f''(x_2)\ge0\)，两处又都不为零，连续性保证两边各自不换号。
+
+仅由题设无法这样划分。取区间 \([-\frac54,\frac54]\)，令 \(f(x)=\frac25x^5-\frac13x^3-x\)。于是
+
+\begin{equation*}
+f'(x)=(x^2-1)(1+2x^2),\qquad f''(x)=2x(4x^2-1).
+\end{equation*}
+
+一阶导数恰在 \(-1,1\) 变号。由奇性及 \(f(1)<f(\frac54)<0\)，这两个点也分别是全区间唯一的最大值点和最小值点。二阶导数却依次在 \(-\frac12,0,\frac12\) 变号，曲率符号从左到右为负、正、负、正。在极值之间任选一个拐点，都不能用它单独分出左右两类弧。
+
+\Needspace{8\baselineskip}\subsection{习题 4　微分方程给出的曲线}\label{ux4e60ux9898-4-ux5faeux5206ux65b9ux7a0bux7ed9ux51faux7684ux66f2ux7ebf}
+
+已知 \(P(x,y)\,dx+Q(x,y)\,dy=0\)，求相对曲率。设 \(P,Q\) 为 \(C^1\)，考察 \(g=\sqrt{P^2+Q^2}>0\) 的地方。
+
+\textbf{解}　方程给出法向 \((P,Q)\)，还需要选走向。选 \(\mathbf T=\frac{(-Q,P)}g\)，则左法向 \(\boldsymbol\beta=-\frac{(P,Q)}g\)。沿弧长对 \((P,Q)\cdot\mathbf T=0\) 求导，得
+
+\begin{equation*}
+0=P_xT_x^2+(P_y+Q_x)T_xT_y+Q_yT_y^2-g\kappa_r,
+\end{equation*}
+
+其中 \(T_x,T_y\) 是切向的两个分量。因此令 \(H=P_xQ^2-(P_y+Q_x)PQ+Q_yP^2\)，就有
+
+\begin{equation*}
+\kappa_r=\frac{H}{g^3}.
+\end{equation*}
+
+反向时答案取负。这个式子也覆盖 \(Q=0\) 且 \(P\ne0\) 的竖直切线。
+
+\Needspace{11\baselineskip}
+\textbf{与书末提示逐项核对}　若 \(Q\ne0\)，取 \(x\) 增大为正向，\(y'=-\frac PQ\)。由链式法则，
+
+\begin{align*}
+y''&=-\partial_x\left(\frac{P}{Q}\right)
+-\partial_y\left(\frac{P}{Q}\right)y'\\
+&=-\frac{P_xQ-PQ_x}{Q^2}
++\frac{P(P_yQ-PQ_y)}{Q^3}\\
+&=-\frac{H}{Q^3}.
+\end{align*}
+
+第 354 页提示中第二个偏导项前应为负号。用 \(P=y\)、\(Q=1\) 检验，\(y'=-y\) 导出 \(y''=y\)。将上式除以 \((1+(y')^2)^{3/2}\) 得 \(-\operatorname{sgn}(Q)\frac{H}{g^3}\)，符号变化恰好来自 \(\mathbf T\) 的横分量 \(-\frac Qg\)。
+
+\Needspace{8\baselineskip}\subsection{习题 5　隐式曲线}\label{ux4e60ux9898-5-ux9690ux5f0fux66f2ux7ebf}
+
+求 \(\Phi(x,y)=0\) 的相对曲率，其中 \(\Phi\in C^2\)。
+
+\textbf{解}　在 \(\nabla\Phi\ne0\) 处，取 \(\mathbf T=\frac{J\nabla\Phi}{|\nabla\Phi|}\)。令上题的 \(P=\Phi_x\)、\(Q=\Phi_y\)，由混合偏导相等得
+
+\begin{equation*}
+\kappa_r=
+\frac{\Phi_{xx}\Phi_y^2-2\Phi_{xy}\Phi_x\Phi_y+\Phi_{yy}\Phi_x^2}
+{(\Phi_x^2+\Phi_y^2)^{3/2}}.
+\end{equation*}
+
+取 \(\Phi=x^2+y^2-a^2\)，\(a>0\)，所得方向为逆时针，代入得 \(\frac1a\)。把 \(\Phi\) 换成 \(-\Phi\)，零点集相同，约定的方向随之反转，所以答案变号。
+
+\Needspace{8\baselineskip}\subsection{习题 6　由三种相对曲率恢复曲线}\label{ux4e60ux9898-6-ux7531ux4e09ux79cdux76f8ux5bf9ux66f2ux7387ux6062ux590dux66f2ux7ebf}
+
+已知弧长参数 \(s\) 和下列 \(\kappa_r(s)\)，求参数方程。每问各取一个方便的初角和初始位置，其余解由平移、旋转给出。
+
+\textbf{（1）\(\kappa_r=\frac{1}{1+s^2}\)。}
+
+\textbf{解}　取 \(\theta=\arctan s\)，则 \((\cos\theta,\sin\theta)=\frac{(1,s)}{\sqrt{1+s^2}}\)。分别积分，得到
+
+\begin{equation*}
+\mathbf r(s)=\big(\log(s+\sqrt{1+s^2}),\sqrt{1+s^2}\big),
+\qquad s\in\mathbb R.
+\end{equation*}
+
+第一坐标是反双曲正弦，消去 \(s\) 得 \(y=\cosh x\)，与习题 1 的第五问在 \(a=1\) 时相符。
+
+\textbf{（2）\(\kappa_r=\frac{1}{1+s}\)。}
+
+\textbf{解}　令 \(u=1+s\)，在 \(u>0\) 或 \(u<0\) 的任一连通区间上取 \(\theta=\log|u|\)。注意 \((u\cos\theta)'=\cos\theta-\sin\theta\)，\((u\sin\theta)'=\sin\theta+\cos\theta\)。作和与差便得到两个所需的原函数，
+
+\begin{equation*}
+\mathbf r(s)=\frac{u}{2}\big(\cos\theta+\sin\theta,\,
+\sin\theta-\cos\theta\big).
+\end{equation*}
+
+若按非负弧长起算，只用 \(s\ge0\) 的部分。若用有向弧长，两侧不能用同一段正则解穿过 \(s=-1\)。
+
+\textbf{（3）\(\kappa_r=\frac{1}{\sqrt{1-s^2}}\)。}
+
+\textbf{解}　取 \(\theta=\arcsin s\)，则 \(|s|<1\)，单位切向为 \((\sqrt{1-s^2},s)\)。令 \(s=\sin\theta\)，第一坐标的积分化为 \(\int\cos^2\theta\,d\theta\)，于是
+
+\begin{equation*}
+\mathbf r(s)=\frac12\big(s\sqrt{1-s^2}+\arcsin s,\ s^2\big).
+\end{equation*}
+
+在两端切向有极限，但曲率无界，不能把端点也当作相同光滑程度的普通点。
+
+\Needspace{8\baselineskip}\subsection{习题 7　六条曲线的曲率中心轨迹}\label{ux4e60ux9898-7-ux516dux6761ux66f2ux7ebfux7684ux66f2ux7387ux4e2dux5fc3ux8f68ux8ff9}
+
+按习题 1 的顺序与取值范围，求各曲率中心的参数方程。
+
+\textbf{解}　每问只需把已经算出的 \(\frac{W}{D}\) 乘以 \((-\dot y,\dot x)\)，再加回原曲线的位矢。以下涉及分母时取相应参数非零，且在原曲线正则、曲率非零处计算。
+
+\textbf{（1）椭圆}　\(\frac{W}{D}=\frac{W}{ab}\)。第一坐标是 \((a-\frac Wa)\cos t\)，第二坐标是 \((b-\frac Wb)\sin t\)。利用 \(\cos^2t+\sin^2t=1\) 消去 \(W\) 得
+
+\begin{equation*}
+\mathbf C=\left(\frac{a^2-b^2}{a}\cos^3t,\,
+\frac{b^2-a^2}{b}\sin^3t\right).
+\end{equation*}
+
+当 \(a=b\) 时，两坐标同为零。若 \(a\ne b\)，第一象限弧的两个坐标系数异号，不应同时取绝对值。
+
+\textbf{（2）双曲线}　\(\frac{W}{D}=-\frac{W}{ab}\)，故两坐标为 \((a+\frac Wa)\cosh t\) 与 \((b-\frac Wb)\sinh t\)。利用 \(\cosh^2t-\sinh^2t=1\) 得
+
+\begin{equation*}
+\mathbf C=\left(\frac{a^2+b^2}{a}\cosh^3t,\,
+-\frac{a^2+b^2}{b}\sinh^3t\right).
+\end{equation*}
+
+\textbf{（3）抛物线}　\(\frac{W}{D}=\frac{1+4a^2t^2}{2a}\)，从而
+
+\begin{equation*}
+\mathbf C=(t-Wt,at^2+\frac{W}{2a})
+=\left(-4a^2t^3,\frac{1}{2a}+3at^2\right).
+\end{equation*}
+
+\textbf{（4）摆线}　\(\frac{W}{D}=-2\)，直接代入得
+
+\begin{equation*}
+\mathbf C=a(t-\sin t,1-\cos t)-2a(-\sin t,1-\cos t)
+=a(t+\sin t,\cos t-1).
+\end{equation*}
+
+这里 \(0<t<2\pi\)。端点的中心坐标只有极限意义。
+
+\textbf{（5）悬链线}　\(\frac{W}{D}=\frac{W}{a\cosh t}\)，其中 \(W=1+a^2\sinh^2t\)，所以
+
+\begin{equation*}
+\mathbf C=\left(t-W\tanh t,\ a\cosh t+\frac{W}{a\cosh t}\right).
+\end{equation*}
+
+若 \(a=1\)，利用 \(W=\cosh^2t\) 得到 \((t-\sinh t\cosh t,2\cosh t)\)。
+
+\textbf{（6）曳物线}　\(\frac{W}{D}=-1\)，故第一坐标为 \(a\cos t+a(\sec t-\cos t)\)，第二坐标中两项 \(a\sin t\) 抵消。于是
+
+\begin{equation*}
+\mathbf C=a\big(\sec t,\log(\sec t+\tan t)\big),\qquad 0<t<\frac\pi2.
+\end{equation*}
+
+由 \((\sec t+\tan t)(\sec t-\tan t)=1\) 得 \(\cosh(\frac{C_y}{a})=\sec t\)，即 \(C_x=a\cosh(\frac{C_y}{a})\)。曲率中心描出一段横放的悬链线。
+
+\Needspace{8\baselineskip}\subsection{习题 8　圆、摆线与悬链线的渐伸线}\label{ux4e60ux9898-8-ux5706ux6446ux7ebfux4e0eux60acux94feux7ebfux7684ux6e10ux4f38ux7ebf}
+
+求三条曲线的渐伸线。每一条都保留可调的起始放线量。
+
+\textbf{解}　设 \(S(t)\) 为速率的一个原函数。沿单位切向退回有向长度，统一用
+
+\begin{equation*}
+\mathbf q(t)=\mathbf r(t)+(c-S(t))\mathbf T(t).
+\tag{2.8.8}
+\end{equation*}
+
+这里 \(c\) 为常数，改动 \(S\) 的积分常数可以吸收进 \(c\)。因 \(\dot{\mathbf q}=(c-S)\dot{\mathbf T}\)，三例在各自正则弧上曲率非零，故渐伸线恰在 \(S=c\) 处失去正则性。以下取 \(a>0\)。
+
+\textbf{（1）圆 \(x^2+y^2=a^2\)。}　取 \(\mathbf r=a\mathbf e(t)\)，则 \(S=at\)、\(\mathbf T=\mathbf u(t)\)。令 \(c=at_0\)，得到
+
+\begin{equation*}
+\mathbf q=a\big(\cos t+(t-t_0)\sin t,\,
+\sin t-(t-t_0)\cos t\big).
+\end{equation*}
+
+这与本节从截圆得到的式 (2.8.1) 相同。
+
+\Needspace{10\baselineskip}
+\textbf{（2）摆线 \(\mathbf r=a(t-\sin t,1-\cos t)\)。}　在 \(0<t<2\pi\) 上，速率为 \(2a\sin(\frac t2)\)。取 \(S=-4a\cos(\frac t2)\)，把速度除以速率得 \(\mathbf T=(\sin(\frac t2),\cos(\frac t2))\)。代入后用倍角公式合并得
+
+\begin{align*}
+\mathbf q&=a(t-\sin t,1-\cos t)+(c+4a\cos(\frac t2))\mathbf T\\
+&=a(t+\sin t,3+\cos t)+c\mathbf T.
+\end{align*}
+
+在 \(c=0\) 时，比习题 7 的摆线圆心轨迹恰好多出竖直平移 \((0,4a)\)。原摆线的两个端点仍按单侧极限处理。
+
+\textbf{（3）悬链线 \(y=a\cosh x\)。}　令 \(t=x\)，记
+
+\begin{equation*}
+v(t)=\sqrt{1+a^2\sinh^2t},\qquad
+S(t)=\int_0^t\sqrt{1+a^2\sinh^2u}\,du.
+\end{equation*}
+
+单位切向是 \(\frac{(1,a\sinh t)}{v(t)}\)，故所求的精确参数式为
+
+\begin{equation*}
+\mathbf q=(t,a\cosh t)+\frac{c-S(t)}{v(t)}(1,a\sinh t).
+\end{equation*}
+
+一般 \(a\) 下保留定积分即可。若 \(a=1\)，才有 \(v=\cosh t\) 和 \(S=\sinh t\)。再取 \(c=0\)，得到 \(\mathbf q=(t-\tanh t,\frac{1}{\cosh t})\)。以 \(t>0\) 为例，令 \(\cos u=\frac{1}{\cosh t}\)，\(0<u<\frac\pi2\)，则 \(\sin u=\tanh t\)、\(\log(\sec u+\tan u)=t\)。交换横纵坐标，就得到习题 1 的单位曳物线。
+
+\Needspace{12\baselineskip}\section[\S{}2.8.8 原创进阶问题]{2.8.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　平行曲线穿过曲率中心后怎样定号}\label{ux95eeux9898-a-ux5e73ux884cux66f2ux7ebfux7a7fux8fc7ux66f2ux7387ux4e2dux5fc3ux540eux600eux6837ux5b9aux53f7}
+
+沿 \(C^2\) 单位速平面曲线的左法向移动固定距离 \(d\)，得到 \(\mathbf p=\mathbf r+d\boldsymbol\beta\)。找出不正则点。在其余地方按 \(s\) 增大求相对曲率，并比较两条曲线的曲率中心。
+
+\textbf{解}　由式 (2.8.2) 有 \(\mathbf p'=(1-d\kappa_r)\boldsymbol\alpha\)。故恰在 \(d\kappa_r=1\) 时不正则。在任一正则区间上令 \(\lambda=1-d\kappa_r\)，则 \(\lambda\) 符号固定。新弧长满足 \(\frac{d\tilde s}{ds}=|\lambda|\)，新切向为 \(\operatorname{sgn}(\lambda)\boldsymbol\alpha\)。方向角只可能多出常数 \(\pi\)，所以
+
+\begin{equation*}
+\widetilde\kappa_r=\frac{\kappa_r}{|1-d\kappa_r|}.
+\end{equation*}
+
+这里即使原曲率只有连续性，新切向对新弧长仍连续可微。若 \(\kappa_r\ne0\)，新左法向也乘以 \(\operatorname{sgn}(\lambda)\)，故
+
+\begin{equation*}
+\mathbf p+\frac{\widetilde{\boldsymbol\beta}}{\widetilde\kappa_r}
+=\mathbf r+\left(d+\frac{\lambda}{\kappa_r}\right)\boldsymbol\beta
+=\mathbf C.
+\end{equation*}
+
+\Needspace{18\baselineskip}\subsection{问题 B　切向恰好转一圈，位置也会回来吗}\label{ux95eeux9898-b-ux5207ux5411ux6070ux597dux8f6cux4e00ux5708ux4f4dux7f6eux4e5fux4f1aux56deux6765ux5417}
+
+能否让相对曲率处处为正、总转角为 \(2\pi\)，终点却与起点不同？
+
+\textbf{解}　用切向角 \(\theta\) 作参数，先规定每转一小角要走多远。取 \(0<\varepsilon<1\)，令
+
+\begin{equation*}
+\frac{d\mathbf r}{d\theta}
+=(1+\varepsilon\cos\theta)(\cos\theta,\sin\theta),
+\qquad 0\le\theta\le2\pi.
+\end{equation*}
+
+\Needspace{8\baselineskip}
+速度模为正，故相对曲率 \(\frac{d\theta}{ds}=\frac{1}{1+\varepsilon\cos\theta}>0\)。总转角正好一圈。纵向位移为零，因为 \(\sin\theta\) 与 \(\cos\theta\sin\theta\) 在整周上的积分都为零。横向位移为
+
+\begin{equation*}
+\int_0^{2\pi}(\cos\theta+\varepsilon\cos^2\theta)\,d\theta
+=\varepsilon\pi.
+\end{equation*}
+
+向右走得稍远就足以破坏闭合。重建闭曲线还要检查单位切向对弧长的积分是否为零。
+
+\Needspace{8\baselineskip}\subsection{问题 C　有一个交叉点的闭曲线}\label{ux95eeux9898-c-ux6709ux4e00ux4e2aux4ea4ux53c9ux70b9ux7684ux95edux66f2ux7ebf}
+
+对 \(\mathbf r(t)=(\sin t,\sin 2t)\)，\(0\le t\le2\pi\)，不用积分求旋转指标，并指出定理 2.8.2 的证明在哪里失效。
+
+\textbf{解}　速度为 \((\cos t,2\cos2t)\)。若第一分量为零，则第二分量为 \(-2\)，所以曲线处处正则。位置与各阶导数首尾相合，但 \(\mathbf r(0)=\mathbf r(\pi)\)，这两处速度 \((1,2)\) 与 \((-1,2)\) 不平行。
+
+由于 \(\dot{\mathbf r}(2\pi-t)=\dot{\mathbf r}(t)\)，后半程的单位切向把前半程的方向路径倒着走了一遍，净转角为零，即 \(i(C)=0\)。证明中的三角形在 \((0,\pi)\) 处出现一条零弦，从不同端点方向靠近时极限不同，连续取角这一步失效。
+
+\Needspace{18\baselineskip}\subsection{问题 D　把截圆换成椭圆，哪些公式保留}\label{ux95eeux9898-d-ux628aux622aux5706ux6362ux6210ux692dux5706ux54eaux4e9bux516cux5f0fux4fddux7559}
+
+把例 2 的截圆换成一条逆时针走过的椭圆。从某一点起算有向弧长 \(s\)，求渐伸线的相对曲率与曲率中心。再把椭圆换成任意 \(C^3\) 单位速平面曲线，结论如何改变？
+
+\textbf{解}　设原曲线为 \(\mathbf r(s)\)，其相对曲率为 \(k(s)\)。由式 (2.8.2)，
+
+\begin{equation*}
+\mathbf q=\mathbf r-s\boldsymbol\alpha,\qquad
+\mathbf q'=-sk\boldsymbol\beta.
+\end{equation*}
+
+在 \(sk\ne0\) 的每个连通区间上，渐伸线的速率为 \(|sk|\)，单位切向为 \(-\operatorname{sgn}(sk)\boldsymbol\beta\)。它与原切向的夹角恒为有向直角，故两者的方向角对同一个 \(s\) 求导都得到 \(k\)。换成渐伸线自己的弧长 \(\tilde s\)，就有
+
+\begin{equation*}
+\kappa_{r,\mathbf q}=\frac{d\theta_{\mathbf q}}{d\tilde s}
+=\frac{k}{|sk|}=\frac{\operatorname{sgn}(k)}{|s|}.
+\end{equation*}
+
+渐伸线的左法向为 \(\operatorname{sgn}(sk)\boldsymbol\alpha\)，于是
+
+\begin{equation*}
+\mathbf C_{\mathbf q}=\mathbf q+
+\frac{\operatorname{sgn}(sk)}{\kappa_{r,\mathbf q}}\boldsymbol\alpha
+=\mathbf q+s\boldsymbol\alpha=\mathbf r.
+\end{equation*}
+
+由习题 1，逆时针椭圆上 \(k>0\)。因此，按 \(s\) 增大走，两支的相对曲率都是 \(\frac{1}{|s|}\)，曲率中心恰好回到椭圆上的接触点。这里的 \(s\) 是椭圆的弧长。换成一般曲线后，弯曲方向还取决于 \(k\) 的符号，且每个零曲率点也会使渐伸线参数退化。代入圆的 \(s=a(t-t_0)\)，正好回到例 2。
+
+\Needspace{21\baselineskip}\section[\S{}2.8.9 方法回顾与教材校审]{2.8.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{合书自测}　把圆螺旋线的参数、起点和截圆画在同一张图上。分别用放线长度的竖直投影和线端速度证明高度恒定。独立写出截圆上所得的参数式，标出失去正则性的参数，再令螺距为零核对。最后把截圆换成椭圆，判断渐伸线的曲率半径是否仍等于已经放出的线长。
+
+\textbf{核对要点}　令 \(w=t-t_0\)。空间中放出的线长是 \(h|w|\)，在水平面上的投影长为 \(a|w|\)，恰好等于截圆上放出的线长。仅在 \(t=t_0\) 速度退化。对椭圆，问题 D 中的曲率半径仍等于放线长度。求导时原曲率会在方向角变化率和渐伸线速率中各出现一次，取比值后恰好消去。
+
+\textbf{教材校审}　式 (8.1)---(8.6) 和图 2.8 的左法向见 §2.8.2，式 (8.7)---(8.10) 的连续角与重建见 §2.8.3，式 (8.11)---(8.19) 的换参与转角见 §2.8.4。定理 8.1 的证明及角点处理见 §2.8.5。习题 3 须区分极值和凹凸，习题 4 更正书末提示的一处符号，习题 8 保留教材悬链线的原参数。
+
+\textbf{通向第三章}　这一章靠一条参数曲线的非零速度确定切线。若位置依赖两个参数，两条参数曲线的速度何时能张成一个平面？如果它们在某处平行，换一组坐标能否恢复这个平面？下一节将用球面和圆锥比较这两种可能。
+
+\end{document}

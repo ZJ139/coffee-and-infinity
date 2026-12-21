@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
@@ -44,6 +44,20 @@ for name in which:
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
  if reference:
   latex=re.sub(r'(?m)^证明　',lambda m:r'\Needspace{8\baselineskip}'+ '\n' + m[0],latex)
+ if name in ('ch02-s7','ch02-s8'):
+  # Keep the calculation with its premise, and the closing questions together.
+  units={
+   'ch02-s7':[('再看两根单位切向量',7),('反过来，只要第一式成立',10),
+              (r'\(\mathbf B\) 分量严格为正',8)],
+   'ch02-s8':[(r'由 \(\frac{ds}{dt}=\sqrt W',10),(r'当 \(u<v\)',8),
+              (r'\textbf{与书末提示逐项核对}',11),(r'\textbf{（2）摆线 \(',10),('速度模为正',8)]
+  }
+  for token,lines in units[name]:
+   latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+  for heading,lines in [('问题 B　',18),('问题 D　',18)]:
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{'+heading,
+                       r'\Needspace{'+str(lines)+r'\baselineskip}\subsection{'+heading)
+  latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}2.8.9',r'\Needspace{21\baselineskip}\section[\S{}2.8.9')
  if name=='ch02-s6':
   # Keep the projection panel with its caption and the formulas with their lead-ins.
   latex=latex.replace(r'height=.27\textheight',r'height=.225\textheight')

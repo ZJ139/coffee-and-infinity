@@ -24,7 +24,7 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§2\.7《存在对应关系的曲线偶》/);
+  assert.match(html,/下一节：§3\.1《正则参数曲面》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
   assert.match(html,/differential-geometry-2-4\.pdf/);
@@ -33,5 +33,9 @@ test('course links require real entries and progress requires both entry and acc
   assert.ok(html.includes('href="/notes/9384063cc7c526ebbcabc5ee/"'));
   assert.match(html,/differential-geometry-2-6\.pdf/);
   assert.ok(html.includes('href="/notes/83e9cca7b6476d44632021fd/"'));
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,10);
+  assert.match(html,/differential-geometry-2-7\.pdf/);
+  assert.ok(html.includes('href="/notes/db426df9dbf4ec1afeaecc0e/"'));
+  assert.match(html,/differential-geometry-2-8\.pdf/);
+  assert.ok(html.includes('href="/notes/e64d31126eb724b1d722891e/"'));
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,12);
 });

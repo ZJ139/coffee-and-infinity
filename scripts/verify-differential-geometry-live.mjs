@@ -6,14 +6,16 @@ import {setTimeout as delay} from 'node:timers/promises';
 import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'};
 import config from '../site.config.json' with {type:'json'};
 
-const section = process.argv[2] ?? '2.6';
+const section = process.argv[2] ?? '2.8';
 const checks = new Map([
   ['2.4', {formulas:550, exercises:11, screenshot:'frenet'}],
   ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}],
-  ['2.6', {formulas:412, exercises:4, screenshot:'contact'}]
+  ['2.6', {formulas:412, exercises:4, screenshot:'contact'}],
+  ['2.7', {formulas:379, exercises:8, screenshot:'pairs'}],
+  ['2.8', {formulas:449, exercises:8, screenshot:'plane'}]
 ]);
 const check = checks.get(section);
-assert.ok(check, 'Expected section 2.4, 2.5 or 2.6');
+assert.ok(check, 'Expected a section from 2.4 through 2.8');
 const sections = catalog.chapters.flatMap(c => c.sections);
 const index = sections.findIndex(s => s.number === section);
 assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
@@ -25,6 +27,8 @@ const source = await readFile('content/'+item.sourcePath,'utf8');
 const formulas = (source.match(/\$\$?/g) || []).length / 2;
 assert.ok(Number.isInteger(formulas) && formulas > 0);
 if (check.formulas !== undefined) assert.equal(formulas, check.formulas);
+const headings = (source.match(/^## /gm) || []).length;
+assert.ok(headings > 1);
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const route = path => new URL(path, config.siteUrl).href;
@@ -116,13 +120,15 @@ try {
     images: el.querySelectorAll('img.article-figure').length,
     bad: el.querySelectorAll('.katex-error').length,
     exercises: [...el.querySelectorAll('h3')].filter(h=>h.innerText.startsWith('习题')).length,
+    advanced: [...el.querySelectorAll('h3')].filter(h=>/^问题 [A-D]/.test(h.innerText)).length,
     anchors: new Set([...el.closest('article').querySelectorAll('.toc-list a[href^="#"]')].map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(h=>h?.tagName==='H2')).size
   }));
   assert.equal(info.bad,0);
   assert.equal(info.formulas,formulas);
   assert.equal(info.mathml,info.formulas);
-  assert.equal(info.anchors,9);
+  assert.equal(info.anchors,headings);
   assert.equal(info.exercises,check.exercises);
+  if (section==='2.7' || section==='2.8') assert.equal(info.advanced,4);
   const pdfURL = await page.locator('article a[download]').evaluate(a=>a.href);
   assert.equal(pdfURL, route('files/'+pdf));
   const served = await retry(pdfURL,async () => {
