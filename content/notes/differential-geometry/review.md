@@ -191,3 +191,13 @@ PDF严格沿用用户最高优先参考讲义的A4黑白版式、11pt正文、�
 2026 年 12 月 21 日核对印刷第 38—43 页（PDF 第 41—46 页，止于 §2.6 标题）及第 352—353 页提示。[§2.5 曲线论基本定理](/notes/9384063cc7c526ebbcabc5ee/)与 16 页 PDF 同源，覆盖教材定理 5.1—5.3、式 (5.1)—(5.14)、常曲率常挠率原例和 7 道习题的 9 个小问。另有 4 个补充例题、4 道原创进阶题和 2 幅矢量图。
 
 第二轮复核了反射与反向换参的区别、标架方程的行列约定、逐次积分的收敛与可微性、习题 3 的参数符号、习题 4 和 5 的保向性、习题 7 的分支拼接。独立符号复算通过 117 项标量恒等式。例 5 另用积分配对法证明总位移的横分量严格为负。
+
+### §2.5 正式发布与验收
+
+2026 年 12 月 21 日，[PR #210](https://github.com/ZJ139/coffee-and-infinity/pull/210) 已合并到 [c960718](https://github.com/ZJ139/coffee-and-infinity/commit/c96071816323c23763c4c6a87dcd0aa623c87411)。[Pages 构建、部署和线上验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50762372719)全部成功。206 项测试通过，预编译 36,983 个去重公式，构建 1,220 个页面，核验 1,237 个 HTML 文件及 223,217 个站内链接与资源。
+
+从[课程目录](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-2-5)与 [§2.4](https://zj139.github.io/coffee-and-infinity/notes/865cd5dca627ac830fc4c2b8/) 均可进入[本节讲义](https://zj139.github.io/coffee-and-infinity/notes/9384063cc7c526ebbcabc5ee/)。[浏览器复核](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50762372719/job/156653558684)确认 486 处公式及相应 MathML、403 个去重公式 SVG、两幅数学插图、7 道原题及 9 个目录锚点。Chromium 在 390、820 和 1440 像素视口下点击 §2.5.2 均能正确定位，页面没有横向溢出。测试使用模拟视口，手机与平板实机未测。
+
+[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-2-5.pdf) 共 16 页、402666 字节，与逐页校审稿的 SHA-256 一致，均为 `7793cc511b39b1a86384600f19316b43168a030e1d43f295cbb72af0db42ea6a`。
+
+正文已验收 **7/42**。下一节是 **§2.6《曲线参数方程在一点的标准展开》**，从教材印刷第 43 页（PDF 第 46 页）开始。
