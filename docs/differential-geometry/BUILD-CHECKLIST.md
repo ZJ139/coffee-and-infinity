@@ -9,7 +9,7 @@
 - 数学正文：`content/notes/differential-geometry/`；网页直接读取，PDF由同一Markdown转换。不得分别编辑生成的TeX来改变数学内容。
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
-- 每次继续先读取最新main、本文件及catalog，从下一未完成原小节推进。§2.3 已完成正式验收，正文 5/42。§2.4 已编写，待正式站验收。下一未编写小节为 §2.5《曲线论基本定理》，印刷第 38 页（PDF 第 41 页）起。
+- 每次继续先读取最新 main、本文件及 catalog，从下一未完成原小节推进。§2.4 已完成网页与 PDF 正式验收，正文 6/42。下一节为 §2.5《曲线论基本定理》，印刷第 38 页（PDF 第 41 页）起。
 
 ## 本次记录
 
@@ -296,7 +296,7 @@
 
 ## §2.4 曲线的挠率和 Frenet 公式
 
-2026 年 12 月 21 日。以 ch02-s4.md 为网页与 PDF 的共同来源，采用 §2.3 的参考讲义版式和 CM ams 数学字体。正文验收计数待发布核验后再更新。
+2026 年 12 月 21 日。以 ch02-s4.md 为网页与 PDF 的共同来源，采用 §2.3 的参考讲义版式和 CM ams 数学字体。下列校审记录对应首次发布稿。
 
 | 教材位置 | 覆盖与补充 |
 | --- | --- |
@@ -310,4 +310,18 @@
 - SymPy 独立复算通过 140 项标量恒等式。定性推理另核对光滑性、连通性、零因子及非零分母。
 - PDF 为 A4 共 16 页，9 个目录书签、18 个内部链接，Fandol 宋体和粗宋体、Computer Modern 字体均嵌入。逐页核对分页与插图，未见缺字和溢出。377005 字节，SHA-256 为 `defad3c2002eaa2826d23a51d4440df5b12467dc2b44aaa0210368dd76db0683`。
 - 本地定向构建核对了 §2.3、§2.4、校审页和课程目录。§2.4 共 550 处公式、418 个去重公式 SVG、2 幅图、9 个本节目次锚点。导出 PDF 与校审稿逐字节一致。
-- 本地 TypeScript 与 15 项课程、排版和分式相关测试通过。局部工作副本不含全站题库及旧 NT 运行包，整站测试、构建、链接检查交由 Pages 发布流程执行。部署后核对正式域名的目录、前后导航、正文、窄屏和 PDF，再回填验收。
+- 本地 TypeScript 与 15 项课程、排版和分式相关测试通过。局部工作副本不含全站题库及旧 NT 运行包，整站测试、构建、链接检查交由 Pages 发布流程执行。
+
+### §2.4 正式发布与验收
+
+2026 年 12 月 21 日，[PR #208](https://github.com/ZJ139/coffee-and-infinity/pull/208) 合并至主分支，对应提交 [c36902f](https://github.com/ZJ139/coffee-and-infinity/commit/c36902f72ee0e5b365f5b88c9796939db06adc35)。[Pages 构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50704234232)均成功。206 项测试全部通过，预编译 36,655 条去重公式，构建 1,219 个页面，核验 1,236 个 HTML 文件和 222,246 个站内链接及资源。
+
+原工作流的部署后检查未通过。首次遇到图片解码失败，重试时图片已正常加载，但检查脚本在桌面端漏查移入侧栏的目录。将查找范围扩展到整篇文章后，对同一正式版本进行[独立浏览器复测](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50706955642)，以下各项均通过。讲义、图形和 PDF 未作更改。
+
+从[课程目录](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-2-4)和 §2.3 均可进入[本节讲义](https://zj139.github.io/coffee-and-infinity/notes/865cd5dca627ac830fc4c2b8/)。正式网页包含 550 处公式和相应的 MathML、2 幅插图及 11 道教材习题。9 个本节目次链接均有目标。在 Chromium 中将视口宽度分别设为 390、820 和 1440 像素，点击 §2.4.2 均能跳转，整页没有横向溢出。此次检查采用浏览器模拟视口，未进行手机或平板实机测试。
+
+[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-2-4.pdf) 共 16 页，377005 字节。下载文件与逐页校审稿的 SHA-256 一致，均为 `defad3c2002eaa2826d23a51d4440df5b12467dc2b44aaa0210368dd76db0683`。
+
+正文进度 **6/42**，绪论单独记录。下一节为 **§2.5《曲线论基本定理》**，从教材印刷第 38 页（PDF 第 41 页）开始。
+
+本次验收后恢复原有 Pages 发布流程。已安装 Playwright 和 Chromium 的环境可在仓库根目录运行 `node scripts/verify-differential-geometry-live.mjs` 复查本节。
