@@ -24,8 +24,10 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§2.4《曲线的挠率和 Frenet 公式》/);
+  assert.match(html,/下一节：§2.5《曲线论基本定理》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,7);
+  assert.match(html,/differential-geometry-2-4\.pdf/);
+  assert.ok(html.includes('href="/notes/865cd5dca627ac830fc4c2b8/"'));
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,8);
 });
