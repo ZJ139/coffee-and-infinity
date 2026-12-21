@@ -10,8 +10,9 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | --- | --- | --- | --- |
 | [绪论与课程知识框架](../../content/notes/abstract-algebra/introduction.md) | 已校审，3 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，单列 |
 | [§1.1 集合及其运算](../../content/notes/abstract-algebra/ch01-s1.md) | 已校审，11 页 PDF | [PR #211](https://github.com/ZJ139/coffee-and-infinity/pull/211) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50764844338/job/156663182444)通过，正文 1/30 |
+| [§1.2 映射及其性质](../../content/notes/abstract-algebra/ch01-s2.md) | 已校审，12 页 PDF | 待合并 | 待线上验收，正文 1/30 |
 
-**下一节为 §1.2 映射及其性质。** 先核对主教材印刷第 4—9 页，续做习题一第 8—10 题。由上一节的固定集合取并映射入手，比较像、原像与集合运算，辨明哪些反向包含要求单射或满射。§1.3 接续第 11—14 题，章末做第一章统一复核与总结。
+**下一节为 §1.3 等价关系与集合分类。** 核对主教材印刷第 9—11 页，接续习题一第 11—14 题。从非空纤维覆盖定义域且两两不交出发，比较划分诱导的关系与关系诱导的划分。完成后核对第一章全部 14 题并总结。
 
 ## 逐节维护
 
@@ -37,15 +38,22 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 - [§1.1](https://zj139.github.io/coffee-and-infinity/notes/cb6b5bc9cf2cbe600a3eff74/) 共 458 处公式，8 个目录目标，7 道教材习题，4 道原创进阶题。[PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-1-1.pdf) 共 325518 字节，SHA-256 为 `78ee776cbe5b0ff0760f956be07897c744a7adb05fbaba9a6c7a0927c1a337d4`。
 - 正式网站两份附件与提交内容逐字节一致，SVG 与 MathML 一一配对，未发现坏图、缺失锚点或公式错误。保留复核脚本，撤下本批临时工作流步骤。
 
+## §1.2　映射及其性质
+
+- Lichao §1.2 占印刷第 4—8 页，第 9 页从 §1.3 开始。对照例 1.3—1.6、定义 1.1—1.3、定理 1.2 和 1.3 的各分项、计数思考题及印刷第 11 页第 8—10 题。对照 Yao §1.4 命题 4-2 及第一章习题第 7 题。空交、空映射和选择公理的适用范围见[校审页](../../content/notes/abstract-algebra/review.md)。
+- 另有三道补充例题和四道原创题。对大小均不超过 5 的集合穷举映射数，对至多六个元素的集合核对点亮映射的纤维与幂等映射计数。
+- 本地课程构建检查通过。PDF 共 12 页，9 个一级书签。讲义有 579 处公式与配对 MathML、9 个目录目标、2 幅矢量图。已核对前后节互链、习题入口及附件内容。
+
 ## 生成与检查
 
-在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。首批命令如下。
+在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
 
 ```sh
 python3 scripts/build-abstract-algebra-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1
+python3 scripts/build-abstract-algebra-map-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与两份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与三份正式 PDF。模拟视口与真实设备分开记录。
