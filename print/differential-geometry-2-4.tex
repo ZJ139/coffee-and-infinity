@@ -1,0 +1,803 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={2.4 曲线的挠率和 Frenet 公式},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第二章：曲线论}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 2.4 曲线的挠率和 Frenet 公式\par}\vspace{6pt}
+{第二章\quad 曲线论\par}\end{center}
+半径为 \(2\) 的圆和螺旋线 \(\mathbf r(t)=(\cos t,\sin t,t)\) 有相同的曲率 \(\frac12\)。把它们在一点的切线和主法线分别对齐，再沿弧长前进一小段，怎样看出两条曲线开始分离？试把手掌贴在密切平面上，让指尖指向切线正向。沿圆移动时掌心始终朝向同一方向，沿螺旋线移动时掌心却在转动。这个差别由挠率记录。
+
+本节先从三个单位向量的正交关系推出全部运动公式，再研究两个逆向问题。若要证明曲线在固定平面内，应设法找出一个不动的法向量。若要证明曲线在固定球面上，应设法找出一个不动的球心。两种证明都要回答同一个问题。把一个未知的常向量写在随曲线转动的标架上，它的系数应当怎样变化？
+
+\textbf{记号与范围}　沿用 §2.3 的右手标架 \(\mathbf T,\mathbf N,\mathbf B\)，分别对应教材的 \(\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma\)。曲线定义在有内点的连通区间 \(I\) 上，通常假设 \(\mathbf r\in C^3\)、速度 \(v>0\)、曲率 \(\kappa>0\)。需要更高阶导数或允许曲率为零时另行说明。下标 \(s\) 表示对弧长求导，撇号表示对当前参数求导。
+
+\textbf{阅读建议}　先用七分钟独立思考。已知 \(\mathbf T_s=\kappa\mathbf N\)，能否只通过对内积求导，写出 \(\mathbf B_s\) 的方向与 \(\mathbf N_s\) 的全部系数？读完后合上讲义，再做习题 3、4、8，分别检验换弧长、消因子和定向符号。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 32---38 页的 §2.4，含定义 4.1、定理 4.1---4.3、式 (4.1)---(4.20) 和全部 11 题。第 1、2 题回引第 31 页，书后提示见第 352 页。另设 5 个例题与 4 道进阶题。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}2.4.1 密切平面怎样转动]{2.4.1 密切平面怎样转动}\label{ux5bc6ux5207ux5e73ux9762ux600eux6837ux8f6cux52a8}
+
+密切平面经过 \(\mathbf r(s)\)，由 \(\mathbf T(s),\mathbf N(s)\) 张成。平面的基点在移动，比较两个平面的方向时，可以先把它们平移到同一点，再比较两个单位法向量 \(\mathbf B=\mathbf T\times\mathbf N\)。先问一个更简单的问题：\(\mathbf B\) 能向哪里动？
+
+由 \(\mathbf B\cdot\mathbf B=1\) 及 \(\mathbf B\cdot\mathbf T=0\)，依次得到
+
+\begin{align*}
+\mathbf B_s\cdot\mathbf B&=0,\\
+\mathbf B_s\cdot\mathbf T&=-\mathbf B\cdot\mathbf T_s\\
+&=-\kappa\,\mathbf B\cdot\mathbf N=0.
+\end{align*}
+
+垂直于 \(\mathbf B\) 和 \(\mathbf T\) 的方向只有一条直线，故 \(\mathbf B_s\) 只有主法向分量，允许这个分量为零。也可直接对叉积求导，因为 \(\mathbf T_s\times\mathbf N=0\)，所以 \(\mathbf B_s=\mathbf T\times\mathbf N_s\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 2.4.1（挠率）}\par
+在右手 Frenet 标架存在处，定义有符号的挠率为 \begin{equation*}
+\tau=-\mathbf B_s\cdot\mathbf N,\qquad
+\mathbf B_s=-\tau\mathbf N.\tag{2.4.1}
+\end{equation*}
+
+\end{minipage}\par
+
+负号来自右手转动的约定。绕 \(\mathbf T\) 正向转动时，\(\mathbf N\) 趋向 \(\mathbf B\)，而 \(\mathbf B\) 趋向 \(\mathbf T\times\mathbf B=-\mathbf N\)。所以正挠率表示副法向量向负主法向转动。仅看转动快慢会丢失这个符号。
+
+\begin{center}\includegraphics[width=\linewidth,height=.205\textheight,keepaspectratio]{print/differential-geometry-figures/torsion-planes.pdf}\end{center}
+
+\textbf{图 1}　螺旋线 \((\cos t,\sin t,t)\) 在 \(t=0\) 与 \(t=\frac{\pi}{2}\) 的密切平面。把两支副法向量平移到同一起点，二者内积为 \(\frac12\)。图示夹角为 \(\frac\pi3\)，挠率描述的是弧长增量趋于零时的变化。
+
+\textbf{转角的极限}　记 \(\theta(h)\) 为 \(\mathbf B(s+h)\) 与 \(\mathbf B(s)\) 的夹角。当 \(h\) 足够小时，连续性保证它也是两个密切平面的锐角或零角。单位球上对应的弦长给出
+
+\begin{equation*}
+2\sin\frac{\theta(h)}2=\|\mathbf B(s+h)-\mathbf B(s)\|.
+\end{equation*}
+
+令 \(\frac{x}{2\sin(\frac x2)}\) 在 \(x=0\) 处取连续延拓值 \(1\)，便不必排除某些转角恰为零的情形。两边除以 \(|h|\) 后取极限，得到
+
+\begin{equation*}
+\lim_{h\to0}\frac{\theta(h)}{|h|}
+=\|\mathbf B_s(s)\|=|\tau(s)|.
+\end{equation*}
+
+一点上 \(\tau=0\) 只说明此处平面的方向一阶不变。整体共面性须在区间上判断。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.2 从正交关系推出 Frenet 公式]{2.4.2 从正交关系推出 Frenet 公式}\label{ux4eceux6b63ux4ea4ux5173ux7cfbux63a8ux51fa-frenet-ux516cux5f0f}
+
+只剩下 \(\mathbf N_s\) 尚未确定。若把 \(\mathbf N=\frac{\mathbf T_s}{\kappa}\) 直接求导，就要处理 \(\kappa_s\)。换一个角度，已知一根轴怎样转，便能读出另一根轴沿它的分量，因为两根轴必须一直正交。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.4.1（Frenet 公式）}\par
+在正曲率的正则曲线上，随弧长变化的点和右手单位正交标架满足 \begin{align*}
+\mathbf r_s&=\mathbf T,\\
+\mathbf T_s&=\kappa\mathbf N,\\
+\mathbf N_s&=-\kappa\mathbf T+\tau\mathbf B,\\
+\mathbf B_s&=-\tau\mathbf N.
+\tag{2.4.2}
+\end{align*}
+
+\end{minipage}\par
+
+\textbf{证明}　把 \(\mathbf N_s\) 正交投影到三根坐标轴上。由内积的乘积法则及式 (2.4.1)，
+
+\begin{align*}
+\mathbf N_s\cdot\mathbf T&=-\mathbf N\cdot\mathbf T_s=-\kappa,\\
+\mathbf N_s\cdot\mathbf N&=\tfrac12(\mathbf N\cdot\mathbf N)_s=0,\\
+\mathbf N_s\cdot\mathbf B&=-\mathbf N\cdot\mathbf B_s=\tau.
+\end{align*}
+
+由正交展开即得第三式。前两式是弧长与曲率的定义，最后一式已在前一小节推出，故全部方程成立。
+
+\textbf{矩阵怎样放置}　把三个向量分别作为列组成 \(F=(\mathbf T,\mathbf N,\mathbf B)\)。右乘矩阵的第 \(j\) 列应当给出第 \(j\) 根轴的导数在旧标架下的坐标，因而
+
+\begin{equation*}
+F_s=FA,\qquad
+A=\begin{pmatrix}
+0&-\kappa&0\\
+\kappa&0&-\tau\\
+0&\tau&0
+\end{pmatrix}.\tag{2.4.3}
+\end{equation*}
+
+教材把三根轴逐行排列，转置后得到 \((F^{\mathsf T})_s=A^{\mathsf T}F^{\mathsf T}\)。核对符号时只看第一根轴即可：列写法读第一列，行写法读第一行，二者都必须还原 \(\mathbf T_s=\kappa\mathbf N\)。一般参数下由 \(\frac{ds}{dt}=v\) 得 \(F_t=vFA\)，位置方程也相应变为 \(\mathbf r_t=v\mathbf T\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 2.4.1（正交性与反对称性）}\par
+对任意可微的正交标架 \(F\)，矩阵 \(F^{\mathsf T}F_s\) 都反对称。反过来，若 \(F_s=FA\) 且 \(A^{\mathsf T}=-A\)，则初始正交的方阵一直正交，初始右手性也保持不变。
+
+\end{minipage}\par
+
+\textbf{证明}　对 \(F^{\mathsf T}F=I_3\) 求导，得到 \((F^{\mathsf T}F_s)^{\mathsf T}+F^{\mathsf T}F_s=0\)。反向证明时，尚不知道 \(F\) 是否正交。改对顺序相反的乘积求导，两个中间项就能相消：
+
+\begin{align*}
+(FF^{\mathsf T})_s
+&=F_sF^{\mathsf T}+F F_s^{\mathsf T}\\
+&=F(A+A^{\mathsf T})F^{\mathsf T}=0.
+\end{align*}
+
+所以 \(FF^{\mathsf T}\) 恒等于初值 \(I_3\)。方阵有右逆便可逆，故 \(F^{\mathsf T}F=I_3\)。行列式只能取 \(\pm1\)，连续性和区间的连通性保证它不变号。
+
+\textbf{为什么只需两个函数}　一般三阶反对称矩阵有三个自由系数。Frenet 标架专门把 \(\mathbf N\) 选在 \(\mathbf T_s\) 的方向上，这就令 \(\mathbf T_s\) 的副法向分量恒为零。余下两个自由系数正是 \(\kappa,\tau\)。习题 6 会把它们合成一根表示瞬时转动的向量。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.3 一般参数下的计算与定向]{2.4.3 一般参数下的计算与定向}\label{ux4e00ux822cux53c2ux6570ux4e0bux7684ux8ba1ux7b97ux4e0eux5b9aux5411}
+
+记混合积 \([\mathbf a,\mathbf b,\mathbf c]=(\mathbf a\times\mathbf b)\cdot\mathbf c\)。对当前参数 \(t\)，简记
+
+\begin{equation*}
+\mathbf W=\mathbf r'\times\mathbf r'',\qquad
+D=\|\mathbf W\|^2,\qquad J=[\mathbf r',\mathbf r'',\mathbf r'''].
+\end{equation*}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.4.2（挠率的计算公式）}\par
+若 \(D>0\)，则 \begin{equation*}
+\kappa=\frac{\sqrt D}{v^3},\qquad
+\tau=\frac{J}{D}.\tag{2.4.4}
+\end{equation*} 当参数为弧长时，第二式的分母化为 \(\|\mathbf r_{ss}\|^2=\kappa^2\)。
+
+\end{minipage}\par
+
+\textbf{证明}　挠率衡量曲线怎样偏离当前的密切平面。速度、加速度已经在这个平面内，所以应到三阶导数中寻找垂直分量。由式 (2.4.2) 和链式法则，
+
+\begin{align*}
+\mathbf r'&=v\mathbf T,\\
+\mathbf r''&=v'\mathbf T+v^2\kappa\mathbf N,\\
+\mathbf W&=v^3\kappa\mathbf B.
+\end{align*}
+
+再求导时，不必展开 \(\mathbf r'''\) 的全部分量。只有 \(\mathbf N\) 的导数含 \(\mathbf B\)，由 \(\mathbf N_t=v(-\kappa\mathbf T+\tau\mathbf B)\) 得
+
+\begin{equation*}
+\mathbf r'''\cdot\mathbf B=v^3\kappa\tau.
+\end{equation*}
+
+于是 \(D=v^6\kappa^2\)，而 \(J=v^6\kappa^2\tau\)。由 \(v>0\)、\(\kappa>0\) 得式 (2.4.4)。当 \(v=1\) 时，\(\mathbf r_{ss}=\kappa\mathbf N\)，故弧长公式也成立。
+
+\textbf{从教材的单位化公式复核}　由 §2.3 知
+
+\begin{align*}
+\mathbf T&=\frac{\mathbf r'}v,\qquad \mathbf B=\frac{\mathbf W}{\sqrt D},\\
+\mathbf N&=\mathbf B\times\mathbf T\\
+&=\frac{v}{\sqrt D}\,\mathbf r''
+-\frac{\mathbf r'\cdot\mathbf r''}{v\sqrt D}\,\mathbf r'.
+\end{align*}
+
+对 \(\mathbf B\) 求导，分母的导数只贡献沿 \(\mathbf W\) 的分量，与 \(\mathbf N\) 点乘即为零。又有 \(\mathbf W'=\mathbf r'\times\mathbf r'''\)，所以
+
+\begin{align*}
+-v\tau&=\mathbf B_t\cdot\mathbf N\\
+&=\frac{v}{D}[\mathbf r',\mathbf r''',\mathbf r'']\\
+&=-\frac{vJ}{D}.
+\end{align*}
+
+最后一行的负号来自交换混合积后两列。它恰与定义中的负号相消。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 2.4.2（反向换参与空间反射）}\par
+正则换参保持对应点的挠率，包括反向换参。对固定正交矩阵 \(Q\) 和常向量 \(\mathbf c\)，若 \(\widehat{\mathbf r}=Q\mathbf r+\mathbf c\)，则 \(\widehat\tau=(\det Q)\tau\)。
+
+\end{minipage}\par
+
+\Needspace{9\baselineskip}
+\textbf{证明}　令 \(t=\varphi(u)\)，\(\varphi\in C^3\)，且 \(p=\varphi'(u)\ne0\)。在对应点有
+
+\begin{align*}
+\widetilde{\mathbf r}_u&=p\mathbf r',\\
+\widetilde{\mathbf r}_{uu}&=p^2\mathbf r''+p'\mathbf r',\\
+\widetilde{\mathbf r}_{uuu}&=p^3\mathbf r'''+3pp'\mathbf r''+p''\mathbf r'.
+\end{align*}
+
+叉积消去平行项，得到 \(\widetilde{\mathbf W}=p^3\mathbf W\)。混合积消去重复列，得到 \(\widetilde J=p^6J\)。分母也有 \(\widetilde D=p^6D\)，故商不变。若 \(p<0\)，\(\mathbf T,\mathbf B\) 同时反号，\(\mathbf N\) 保持不变。
+
+对空间正交变换，内积保持，故 Gram 行列式 \(D=\|\mathbf r'\|^2\|\mathbf r''\|^2-(\mathbf r'\cdot\mathbf r'')^2\) 保持。混合积是行列式，变为 \((\det Q)J\)。平移的导数为零，结论得证。特别地，沿一条螺旋线倒走和把它放进镜子里，产生的是两种不同的符号结果。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.4 平面判别与零曲率点]{2.4.4 平面判别与零曲率点}\label{ux5e73ux9762ux5224ux522bux4e0eux96f6ux66f2ux7387ux70b9}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.4.3（平面曲线判别）}\par
+若曲线在整个区间上正则且曲率处处为正，则以下三件事等价：曲线落在某一固定平面内，\(\tau\equiv0\)，以及 \(J\equiv0\)。
+
+\end{minipage}\par
+
+\textbf{证明}　设曲线所在平面的单位法向量为 \(\mathbf b\)。平面方程 \(\mathbf r\cdot\mathbf b=d\) 对弧长求两次导数，得到
+
+\begin{equation*}
+\mathbf T\cdot\mathbf b=0,\qquad
+\kappa\mathbf N\cdot\mathbf b=0.
+\end{equation*}
+
+因 \(\kappa>0\)，\(\mathbf b\) 同时垂直于 \(\mathbf T,\mathbf N\)，故 \(\mathbf B=\pm\mathbf b\)。符号在连通区间上固定，于是 \(\mathbf B_s=0\)，由定义得 \(\tau=0\)。
+
+反过来，若 \(\tau\equiv0\)，则式 (2.4.1) 给出 \(\mathbf B_s\equiv0\)。设 \(\mathbf b=\mathbf B(s_0)\)，便有 \(\mathbf B(s)=\mathbf b\)。这时
+
+\begin{equation*}
+\frac{d}{ds}\big((\mathbf r(s)-\mathbf r(s_0))\cdot\mathbf b\big)
+=\mathbf T(s)\cdot\mathbf b=0.
+\end{equation*}
+
+括号内的标量在 \(s_0\) 处为零，故恒为零。这就写出了所求平面。最后利用 \(D>0\) 和式 (2.4.4)，得到 \(\tau\equiv0\iff J\equiv0\)。
+
+\textbf{哪一步需要正曲率}　即使允许 \(\kappa=0\)，共面仍推出 \(J=0\)，因为前三阶导数全与同一法向量垂直。若 \(\kappa\equiv0\)，由 \(\mathbf T_s=0\) 知曲线在直线上，当然共面。困难出在曲率只在部分点消失，此时相邻两段的平面可能不同。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{反例 2.4.1（混合积恒为零，整条曲线却不共面）}\par
+令 \(f(t)=e^{-\frac1{t^2}}\)（\(t\ne0\)），\(f(0)=0\)。在 \(|t|<\frac12\) 内取 \begin{equation*}
+\mathbf r(t)=
+\begin{cases}
+(t,f(t),0),&t<0,\\
+(0,0,0),&t=0,\\
+(t,0,f(t)),&t>0.
+\end{cases}
+\end{equation*}
+
+\end{minipage}\par
+
+\textbf{证明}　对每个非负整数 \(m\)，都有 \(|t|^{-m}f(t)\to0\)，因为指数衰减快于任意幂。逐次求导所得各项都是 \(f(t)\) 乘以 \(\frac1t\) 的多项式，差商在零点仍趋于零。因此曲线光滑，且第一坐标的导数为 \(1\)，处处正则。
+
+在 \(0<|t|<\frac12\) 时，\(f''(t)=\frac{4-6t^2}{t^6}e^{-\frac1{t^2}}>0\)，故仅在零点曲率消失。
+
+两侧各自在坐标平面内，均有 \(J=0\)。在零点，二、三阶导数全为零，所以 \(J(0)=0\)。若存在一个公共平面，因经过原点可写为 \(ax+by+cz=0\)。在负半段有 \(at+bf(t)=0\)，除以 \(t\) 再令 \(t\to0^-\) 得 \(a=0\)，继而 \(b=0\)。正半段迫使 \(c=0\)，矛盾。这里甚至只有一个零曲率点。
+
+\textbf{可用的补充条件}　若曲率只有孤立零点，且每个零点两侧副法向量所张的直线有同一极限，则各段的常法线方向相同。任取两个内部参数点，它们之间的紧区间内只有有限个零点，否则零点集的闭性将给出非孤立零点。逐段跨过这些点便得到共同的法线方向。由连续性切向量始终垂直于它，积分即得固定平面。这里允许 \(\mathbf B\) 变号。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.5 怎样找出固定球心]{2.4.5 怎样找出固定球心}\label{ux600eux6837ux627eux51faux56faux5b9aux7403ux5fc3}
+
+把平面问题中的``找常法向量''换成``找常点''。若 \(C\) 是球心，\(P=\mathbf r(s)\) 是曲线上一点，则 \(\|C-\mathbf r\|^2\) 恒定。对弧长求导，得 \((C-\mathbf r)\cdot\mathbf T=0\)。这个等式把球心限制在每一点的法平面内，因此只需研究两个未知系数。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 2.4.4（球心的标架坐标）}\par
+设 \(\kappa>0\)，记曲率半径 \(\rho=\frac1\kappa\)。曲线落在某个球面上，当且仅当存在 \(C^1\) 函数 \(q\) 满足 \begin{equation*}
+\rho_s=\tau q,\qquad q_s=-\tau\rho.\tag{2.4.5}
+\end{equation*} 此时可取球心 \(C=\mathbf r+\rho\mathbf N+q\mathbf B\)，半径 \(R=\sqrt{\rho^2+q^2}\)。这一判据允许 \(\tau\) 有零点。
+
+\end{minipage}\par
+
+\textbf{证明}　若球心存在，由上面的正交关系写成 \(C=\mathbf r+x\mathbf N+y\mathbf B\)。系数是 \(C-\mathbf r\) 与相应单位向量的内积，故可微。对等式求导并按标架展开：
+
+\begin{align*}
+0&=\mathbf T+x_s\mathbf N+x(-\kappa\mathbf T+\tau\mathbf B)
++y_s\mathbf B-y\tau\mathbf N\\
+&=(1-\kappa x)\mathbf T+(x_s-\tau y)\mathbf N
++(y_s+\tau x)\mathbf B.
+\end{align*}
+
+三个系数分别为零。切向方程给出 \(x=\rho\)，另外两式就是式 (2.4.5)，其中 \(q=y\)。平方距离给出半径公式。
+
+反过来，若存在这样的 \(q\)，把 \(x=\rho,y=q\) 代入上述求导式，得到候选球心的导数恒为零。又有 \((\rho^2+q^2)_s=2\rho\tau q-2q\tau\rho=0\)，且 \(\rho>0\)，故到该固定点的距离是正常数，结论成立。
+
+\begin{center}\includegraphics[width=\linewidth,height=.205\textheight,keepaspectratio]{print/differential-geometry-figures/torsion-center.pdf}\end{center}
+
+\textbf{图 2}　球心 \(C\) 在 \(P\) 的法平面内，因此截圆是大圆。曲率中心 \(H=P+\rho\mathbf N\) 是 \(C\) 在主法线上的正交投影。图中 \(\rho=4\)、\(q=3\)、\(R=5\)。一般地，\(q\) 有正负，线段 \(HC\) 的长度为 \(|q|\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{推论 2.4.1（挠率不为零时的判据）}\par
+若 \(\tau\) 处处非零，取 \(q=\frac{\rho_s}{\tau}\)。曲线在球面上的充要条件是 \(q\) 可微且 \begin{equation*}
+\left(\frac{\rho_s}{\tau}\right)_s+\rho\tau=0.\tag{2.4.6}
+\end{equation*} 因此球面曲线必满足 \begin{equation*}
+\rho^2+\left(\frac{\rho_s}{\tau}\right)^2=R^2.\tag{2.4.7}
+\end{equation*}
+
+\end{minipage}\par
+
+\textbf{证明}　\(\tau\ne0\) 使式 (2.4.5) 的第一式唯一确定 \(q\)，代入第二式即得式 (2.4.6)。反过来，式 (2.4.6) 保证 \(q_s=-\rho\tau\) 连续，故可用定理 2.4.4。式 (2.4.7) 是定理中的半径公式，正是教材定理 4.2 的必要条件。
+
+\textbf{为什么还要检验球心}　若只知道式 (2.4.7)，并假设 \(q\) 可微，求导只能得到
+
+\begin{equation*}
+q(q_s+\rho\tau)=0.
+\end{equation*}
+
+当 \(q=0\) 时，等式没有告诉我们第二个因子是否为零。圆螺旋线给出最直接的警告。如何在 \(\kappa\) 非常数时严密地跨过零点，见习题 4。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.6 五个例题]{2.4.6 五个例题}\label{ux4e94ux4e2aux4f8bux9898}
+
+\Needspace{8\baselineskip}\subsection{例 1　相同曲率的圆与螺旋线}\label{ux4f8b-1-ux76f8ux540cux66f2ux7387ux7684ux5706ux4e0eux87baux65cbux7ebf}
+
+设 \(\mathbf r(t)=(a\cos t,a\sin t,bt)\)，其中 \(a>0\)，\(b\in\mathbb R\)。求其曲率和挠率，并判断其是否落在球面上。
+
+\textbf{解}　令 \(c=\sqrt{a^2+b^2}\)，则 \(v=c\)。直接求导得
+
+\begin{align*}
+\mathbf r'&=(-a\sin t,a\cos t,b),\\
+\mathbf r''&=(-a\cos t,-a\sin t,0),\\
+\mathbf W&=(ab\sin t,-ab\cos t,a^2),\\
+D&=a^2c^2,\qquad J=a^2b.
+\end{align*}
+
+由式 (2.4.4) 得 \(\kappa=\frac{a}{c^2}\)、\(\tau=\frac b{c^2}\)。当 \(a=b=1\) 时，曲率与半径 \(2\) 的圆相同，挠率却为 \(\frac12\)。此时 \(\mathbf B=\frac1{\sqrt2}(\sin t,-\cos t,1)\)，给出图 1 的方向。
+
+若 \(b=0\)，曲线是圆，球心可取轴线上任一点。若 \(b\ne0\)，则 \(\rho\) 为常数，\(q=0\)。此时式 (2.4.7) 成立，但 \(q_s+\rho\tau=\frac ba\ne0\)。故即使只截取一小段，也不会落在任何球面上。单靠曲线无界无法判断短弧的情形。
+
+\Needspace{12\baselineskip}\subsection{例 2　挠率在一点为零}\label{ux4f8b-2-ux6320ux7387ux5728ux4e00ux70b9ux4e3aux96f6}
+
+求 \(\mathbf r(t)=(t,t^2,t^4)\) 的挠率，并判断原点附近是否存在一段平面弧。
+
+\textbf{解}　由 \(\mathbf r''=(0,2,12t^2)\)、\(\mathbf r'''=(0,0,24t)\) 得
+
+\begin{equation*}
+\mathbf W=(16t^3,-12t^2,2),\qquad
+\tau(t)=\frac{48t}{256t^6+144t^4+4}.
+\end{equation*}
+
+分母恒正。\(\tau(0)=0\)，而任意邻域内都有 \(\tau\ne0\) 的点，故不存在包含原点的非平凡平面弧。零点处的密切平面是 \(z=0\)，实际高度 \(t^4\) 也表明曲线在那里与平面贴得很近，却没有留在平面内。
+
+\Needspace{8\baselineskip}\subsection{例 3　直接读取离开密切平面的高度}\label{ux4f8b-3-ux76f4ux63a5ux8bfbux53d6ux79bbux5f00ux5bc6ux5207ux5e73ux9762ux7684ux9ad8ux5ea6}
+
+在弧长原点 \(s_0\) 固定密切平面，记曲线上邻点到这张平面的有向距离为 \(h(u)\)，正向选 \(\mathbf B(s_0)\)。求首个可能非零的项。
+
+\textbf{解}　应固定原来的法向量，因而 \(h(u)=(\mathbf r(s_0+u)-\mathbf r(s_0))\cdot\mathbf B(s_0)\)。常数项、一次项及二次项都为零。由 Frenet 公式，
+
+\begin{equation*}
+\mathbf r_{sss}=-\kappa^2\mathbf T+\kappa_s\mathbf N+\kappa\tau\mathbf B.
+\end{equation*}
+
+三阶 Taylor 公式给出
+
+\begin{equation*}
+h(u)=\frac{\kappa(s_0)\tau(s_0)}6u^3+o(u^3).
+\end{equation*}
+
+这就回答了开篇的问题。曲率相同时，两条对齐的单位速曲线在二阶以内相合。上述螺旋线沿初始副法向的高度为 \(\frac1{24}u^3+o(u^3)\)，圆的高度恒为零。
+
+\Needspace{8\baselineskip}\subsection{例 4　怎样从曲率和挠率验出球面}\label{ux4f8b-4-ux600eux6837ux4eceux66f2ux7387ux548cux6320ux7387ux9a8cux51faux7403ux9762}
+
+一条已知的单位速曲线在 \(|s|<\frac\pi2\) 上满足 \(\kappa=\frac1{\cos s}\)、\(\tau=1\)。求出球心，并检查 \(s=0\) 处是否需要另作假设。
+
+\textbf{解}　\(\rho=\cos s\)，故 \(q=-\sin s\)，\(q_s=-\cos s=-\rho\tau\)。所以
+
+\begin{equation*}
+C=\mathbf r+\cos s\,\mathbf N-\sin s\,\mathbf B
+=\mathbf r(0)+\mathbf N(0),\qquad R=1.
+\end{equation*}
+
+这里 \(q(0)=0\)，只说明此刻曲率中心与球心重合。检验 \(q_s+\rho\tau\) 时并未除以 \(q\)，零点不妨碍结论。
+
+\Needspace{8\baselineskip}\subsection{例 5　已知球面，怎样处理挠率零点}\label{ux4f8b-5-ux5df2ux77e5ux7403ux9762ux600eux6837ux5904ux7406ux6320ux7387ux96f6ux70b9}
+
+设一段曲线位于半径为 \(R\) 的球面上。在某点 \(s_0\) 有 \(\tau(s_0)=0\)，能否断定 \(\kappa(s_0)=\frac1R\)？
+
+\textbf{解}　式 (2.4.5) 只给出 \(\rho_s(s_0)=q_s(s_0)=0\)。由 \(R^2=\rho^2+q^2\) 可知 \(\kappa\ge\frac1R\)，等号成立当且仅当 \(q=0\)。取球面 \(x^2+y^2+z^2=R^2\) 与平面 \(z=d\) 的交圆，\(0<|d|<R\)。其挠率恒为零，而曲率为 \(\frac1{\sqrt{R^2-d^2}}>\frac1R\)。这个例子也说明，允许挠率为零时，保留两个一阶方程更方便。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.7 教材习题全解]{2.4.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+以下按教材编号重述题意。第 1 题的四条曲线逐一计算，其余 10 题各为一问。建议先写下分母的非零条件，再展开计算。
+
+\Needspace{8\baselineskip}\subsection{习题 1　四条曲线的挠率}\label{ux4e60ux9898-1-ux56dbux6761ux66f2ux7ebfux7684ux6320ux7387}
+
+\textbf{（1）}　\(\mathbf r(t)=a(t,\sqrt2\log t,\frac1t)\)，其中 \(a>0\)、\(t>0\)。
+
+\textbf{解}　提出公因子 \(a\)，前三阶导数除以 \(a\) 后分别为
+
+\begin{equation*}
+\left(1,\frac{\sqrt2}{t},-\frac1{t^2}\right),\quad
+\left(0,-\frac{\sqrt2}{t^2},\frac2{t^3}\right),\quad
+\left(0,\frac{2\sqrt2}{t^3},-\frac6{t^4}\right).
+\end{equation*}
+
+对前两行作叉积，再与第三行作内积，恢复相应次数的 \(a\)，得
+
+\begin{align*}
+\mathbf W&=a^2\left(\frac{\sqrt2}{t^4},-\frac2{t^3},-\frac{\sqrt2}{t^2}\right),\\
+D&=\frac{2a^4}{t^8}(1+2t^2+t^4),\\
+J&=\frac{a^3}{t^6}(-4\sqrt2+6\sqrt2).
+\end{align*}
+
+故 \(\displaystyle\tau=\frac{\sqrt2\,t^2}{a(1+t^2)^2}\)。整体放大 \(a\) 倍，挠率缩小为原来的 \(\frac1a\)，与结果相符。
+
+\textbf{（2）}　\(\mathbf r(t)=(3t-t^3,3t^2,3t+t^3)\)。
+
+\textbf{解}　提取常数后，\(\mathbf r'=3(1-t^2,2t,1+t^2)\)，\(\mathbf r''=6(-t,1,t)\)，\(\mathbf r'''=6(-1,0,1)\)。从而
+
+\begin{align*}
+\mathbf W&=18(t^2-1,-2t,1+t^2),\\
+D&=18^2\big((t^2-1)^2+4t^2+(1+t^2)^2\big)\\
+&=648(1+t^2)^2,\\
+J&=108\big(-(t^2-1)+(1+t^2)\big)=216.
+\end{align*}
+
+因此 \(\displaystyle\tau=\frac1{3(1+t^2)^2}\)，对所有实数 \(t\) 成立。
+
+\textbf{（3）}　\(\mathbf r(t)=(a(t-\sin t),a(1-\cos t),bt)\)，其中 \(a>0\)。
+
+\textbf{解}　记 \(S=\sin t\)、\(C=\cos t\)。有 \(\mathbf r'=(a(1-C),aS,b)\)、\(\mathbf r''=(aS,aC,0)\)、\(\mathbf r'''=(aC,-aS,0)\)。从而
+
+\begin{align*}
+\mathbf W&=(-abC,abS,a^2(C-1)),\\
+D&=a^2\big(b^2+a^2(1-C)^2\big),\\
+J&=-a^2b(C^2+S^2)=-a^2b.
+\end{align*}
+
+若 \(b\ne0\)，则 \(\displaystyle\tau=-\frac b{b^2+a^2(1-\cos t)^2}\)。若 \(b=0\)，在 \(t\notin2\pi\mathbb Z\) 处挠率为零，在 \(t\in2\pi\mathbb Z\) 处速度为零，不能使用该公式。
+
+\Needspace{10\baselineskip}
+\textbf{（4）}　\(\mathbf r(t)=(\cos^3t,\sin^3t,\cos 2t)\)。
+
+\textbf{解}　先把速度中的公因子保留下来。令 \(f=\sin t\cos t\)，\(\mathbf u=(-3\cos t,3\sin t,-4)\)，则 \(\mathbf r'=f\mathbf u\)。由叉积和混合积的交替性，
+
+\begin{align*}
+\mathbf W&=f^2(\mathbf u\times\mathbf u'),\\
+J&=[f\mathbf u,f'\mathbf u+f\mathbf u',f''\mathbf u+2f'\mathbf u'+f\mathbf u'']\\
+&=f^3[\mathbf u,\mathbf u',\mathbf u''].
+\end{align*}
+
+计算 \(\mathbf u\times\mathbf u'=(12\cos t,-12\sin t,-9)\)，其模平方为 \(225\)，与 \(\mathbf u''\) 的内积为 \(36\)。因此
+
+\begin{equation*}
+\tau=\frac{36f^3}{225f^4}=\frac4{25\sin t\cos t},
+\qquad t\notin\frac{\pi}{2}\mathbb Z.
+\end{equation*}
+
+被排除的点恰是速度为零的点。\(J\) 中的 \(f^3\) 保留符号，不能写成 \(|f|^3\)。
+
+\Needspace{8\baselineskip}\subsection{习题 2　隐式交线在原点的挠率}\label{ux4e60ux9898-2-ux9690ux5f0fux4ea4ux7ebfux5728ux539fux70b9ux7684ux6320ux7387}
+
+求下列两曲面交线在原点的挠率：
+
+\begin{equation*}
+x+\sinh x=y+\sin y,\qquad z+e^z=1+x+\log(1+x).
+\end{equation*}
+
+\textbf{解}　将两式分别移到左侧，对 \((y,z)\) 的 Jacobian 矩阵在原点为 \(\operatorname{diag}(-2,2)\)。由隐函数定理，可取 \(x\) 为参数，解出光滑的 \(y(x),z(x)\)。只求一个点的挠率，确定三阶系数已经足够。
+
+把第一式展开至三阶。由于 \(y(0)=0\) 且 \(y\) 可微，\(y=O(x)\)，故
+
+\begin{equation*}
+2x+\frac{x^3}{6}=2y-\frac{y^3}{6}+O(x^4).
+\end{equation*}
+
+比较一次、二次系数得 \(y=x+O(x^3)\)，再代入右侧三次项得 \(y=x+\frac{x^3}6+O(x^4)\)。对第二式同理，
+
+\begin{equation*}
+2z+\frac{z^2}2+\frac{z^3}6
+=2x-\frac{x^2}2+\frac{x^3}3+O(x^4).
+\end{equation*}
+
+写 \(z=x+Ax^2+Bx^3+O(x^4)\)。则 \(2A+\frac12=-\frac12\)，\(2B+A+\frac16=\frac13\)，从而 \(A=-\frac12\)、\(B=\frac13\)。恢复导数时要乘上相应阶的阶乘，故在原点
+
+\begin{equation*}
+\mathbf r'=(1,1,1),\qquad
+\mathbf r''=(0,0,-1),\qquad
+\mathbf r'''=(0,1,2).
+\end{equation*}
+
+因此 \(\mathbf W=(-1,1,0)\)，\(D=2\)，\(J=1\)，所求挠率为 \(\frac12\)。
+
+\Needspace{8\baselineskip}\subsection{习题 3　挠率为非零常数时的伴随曲线}\label{ux4e60ux9898-3-ux6320ux7387ux4e3aux975eux96f6ux5e38ux6570ux65f6ux7684ux4f34ux968fux66f2ux7ebf}
+
+原曲线以弧长 \(s\) 为参数，\(\tau=c\ne0\) 为常数。求
+
+\begin{equation*}
+\widetilde{\mathbf r}(s)=\frac1c\mathbf N(s)-\int_{s_0}^s\mathbf B(u)\,du
+\end{equation*}
+
+的曲率和挠率。改变积分常数只会平移曲线。
+
+\textbf{解}　这个组合的用意在于消去副法向分量。求导得
+
+\begin{equation*}
+\widetilde{\mathbf r}_s
+=\frac1c(-\kappa\mathbf T+c\mathbf B)-\mathbf B
+=-\frac{\kappa}{c}\mathbf T.
+\end{equation*}
+
+原弧长通常并非新弧长。记 \(\varepsilon=\operatorname{sgn}c\)，选取随 \(s\) 增加的新弧长 \(\widetilde s\)，则
+
+\begin{equation*}
+\frac{d\widetilde s}{ds}=\frac{\kappa}{|c|},\qquad
+\widetilde{\mathbf T}=-\varepsilon\mathbf T,\qquad
+\frac{d}{d\widetilde s}=\frac{|c|}{\kappa}\frac{d}{ds}.
+\end{equation*}
+
+所以 \(\frac{d\widetilde{\mathbf T}}{d\widetilde s}=-\varepsilon|c|\mathbf N\)，这给出 \(\widetilde\kappa=|c|\)、\(\widetilde{\mathbf N}=-\varepsilon\mathbf N\)。两次符号相消，得到 \(\widetilde{\mathbf B}=\mathbf B\)。再算
+
+\begin{equation*}
+\frac{d\widetilde{\mathbf B}}{d\widetilde s}
+=-\frac{c|c|}{\kappa}\mathbf N
+=\frac{c^2}{\kappa}\widetilde{\mathbf N}.
+\end{equation*}
+
+与式 (2.4.1) 对照，结论为 \(\displaystyle\widetilde\kappa=|\tau|,\quad\widetilde\tau=-\frac{\tau^2}{\kappa}\)。即使 \(c<0\)，新曲线的挠率仍为负。这里 \(\kappa\in C^1\) 使新弧长的反函数为 \(C^2\)，故新单位切向量作为新弧长的函数为 \(C^2\)，足以定义上述挠率。
+
+\Needspace{8\baselineskip}\subsection{习题 4　球面判别中的零因子}\label{ux4e60ux9898-4-ux7403ux9762ux5224ux522bux4e2dux7684ux96f6ux56e0ux5b50}
+
+设原曲线为单位速，\(\tau\) 处处非零，\(\kappa>0\) 且非常数，式 (2.4.7) 成立。试证曲线位于球面上。
+
+\textbf{条件辨析}　以下证明假设 \(q=\frac{\rho_s}{\tau}\in C^1\)，例如曲线为 \(C^4\) 时满足。若只按正则曲线的 \(C^3\) 基本要求理解，原命题有反例。下面分别处理。
+
+\textbf{证明}　由 \(\rho^2+q^2=R^2\) 及 \(\rho_s=\tau q\) 得
+
+\begin{equation*}
+0=\rho\rho_s+qq_s=q(\rho\tau+q_s).
+\end{equation*}
+
+记 \(G=\rho\tau+q_s\)，要证 \(G\equiv0\)。在 \(q\ne0\) 处可以消去 \(q\)。但``\(\kappa\) 非常数''只保证 \(q\) 不恒为零，不能排除它在某一段恒为零。
+
+改从可能出错的点入手。设 \(U=\{s\in I:G(s)\ne0\}\)。由连续性，\(U\) 在 \(I\) 中相对开。若 \(s\in U\)，在它的一个邻域内 \(G\) 都非零，乘积恒为零便迫使 \(q\) 在这个邻域恒为零。因此 \(q_s=0\)，即 \(G=\rho\tau\) 在 \(U\) 上成立。
+
+取 \(U\) 内任意收敛到 \(s_*\in I\) 的点列。由连续性有 \(G(s_*)=\rho(s_*)\tau(s_*)\ne0\)，故 \(s_*\in U\)。这说明 \(U\) 也相对闭。区间连通，所以 \(U\) 为空或为整个 \(I\)。若 \(U=I\)，则 \(q\equiv0\)，\(\rho_s\equiv0\)，与 \(\kappa\) 非常数矛盾。故 \(G\equiv0\)，由推论 2.4.1 得所求球面。
+
+\textbf{为什么需要补条件}　在 \(-1<s<1\) 上取 \(\tau=1\)，并令
+
+\begin{equation*}
+\rho(s)=
+\begin{cases}
+1,&s\le0,\\
+\cos s,&s>0,
+\end{cases}
+\qquad \kappa=\frac1\rho.
+\end{equation*}
+
+这里 \(\kappa\) 为正的 \(C^1\) 非常数函数，\(\rho^2+\rho_s^2=1\) 恒成立。但 \(q=\rho_s\) 在零点左右的导数分别为 \(0,-1\)。还须证明这组数据确实来自一条 \(C^3\) 曲线。
+
+把 \(\kappa,\tau\) 代入式 (2.4.3)，取 \(F(0)=I_3\)。线性常微分方程的存在唯一性定理适用于区间上连续的系数，且此处 \(A\in C^1\)，故解 \(F\) 为 \(C^2\)。由命题 2.4.1，它始终是右手正交标架。把第一列记为 \(\mathbf T\)，令 \(\mathbf r(s)=\int_0^s\mathbf T(u)\,du\)。这条 \(C^3\) 曲线为单位速，因 \(\mathbf T_s=\kappa\mathbf N\) 且 \(\kappa>0\)，其主法向量正是第二列，副法向量为第三列，因而挠率确为 \(1\)。
+
+在负半段上，\(\rho=1\)、\(q=0\)，却有 \(q_s+\rho\tau=1\)。这个弧段已不在任何球面内，整条曲线更不可能在球面上。反例也解释了为何不能从半径公式直接约去 \(q\)。
+
+\Needspace{8\baselineskip}\subsection{习题 5　密切平面都经过一个固定点}\label{ux4e60ux9898-5-ux5bc6ux5207ux5e73ux9762ux90fdux7ecfux8fc7ux4e00ux4e2aux56faux5b9aux70b9}
+
+设 \(\kappa>0\)，每一点的密切平面都经过同一固定点 \(P\)。证明曲线在某个固定平面内。
+
+\textbf{证明}　令 \(\mathbf X=\mathbf r-P\)。由题设 \(\mathbf X\cdot\mathbf B=0\)，求导得 \(-\tau\mathbf X\cdot\mathbf N=0\)。若某点挠率非零，由连续性可在该点附近选一开区间，使 \(\tau\) 在整段非零。只在此段上约去 \(\tau\)，得到 \(\mathbf X\cdot\mathbf N=0\)。再求导得
+
+\begin{equation*}
+0=\mathbf T\cdot\mathbf N-\kappa\mathbf X\cdot\mathbf T
++\tau\mathbf X\cdot\mathbf B
+=-\kappa\mathbf X\cdot\mathbf T.
+\end{equation*}
+
+由 \(\kappa>0\)，\(\mathbf X\) 的三项投影全为零，故 \(\mathbf r=P\) 在该段恒成立，与单位速度矛盾。因此不存在挠率非零的点，定理 2.4.3 给出结论。
+
+\Needspace{8\baselineskip}\subsection{习题 6　三根轴共同的角速度}\label{ux4e60ux9898-6-ux4e09ux6839ux8f74ux5171ux540cux7684ux89d2ux901fux5ea6}
+
+求向量场 \(\boldsymbol\omega\)，使每根标架轴 \(\mathbf e=\mathbf T,\mathbf N,\mathbf B\) 都满足 \(\mathbf e_s=\boldsymbol\omega\times\mathbf e\)。
+
+\textbf{解}　设 \(\boldsymbol\omega=x\mathbf T+y\mathbf N+z\mathbf B\)。沿右手顺序作叉积，
+
+\begin{align*}
+\boldsymbol\omega\times\mathbf T&=z\mathbf N-y\mathbf B,\\
+\boldsymbol\omega\times\mathbf B&=y\mathbf T-x\mathbf N.
+\end{align*}
+
+与两根轴的导数比较，必有 \(z=\kappa\)、\(y=0\)、\(x=\tau\)。再算 \(\boldsymbol\omega\times\mathbf N=-\kappa\mathbf T+\tau\mathbf B\)，第三根轴也符合要求。因此唯一解为
+
+\begin{equation*}
+\boldsymbol\omega=\tau\mathbf T+\kappa\mathbf B.
+\end{equation*}
+
+这就是 Darboux 向量。改用一般参数时，每单位参数的角速度为 \(v\boldsymbol\omega\)。
+
+\Needspace{8\baselineskip}\subsection{习题 7　带根式的单位速曲线}\label{ux4e60ux9898-7-ux5e26ux6839ux5f0fux7684ux5355ux4f4dux901fux66f2ux7ebf}
+
+在 \(-1<t<1\) 上，求下列曲线的曲率、挠率和 Frenet 标架：
+
+\begin{equation*}
+\mathbf r(t)=\left(\frac{(1+t)^{\frac32}}3,\frac{(1-t)^{\frac32}}3,\frac t{\sqrt2}\right).
+\end{equation*}
+
+\textbf{解}　令 \(a=\sqrt{1+t}\)，\(b=\sqrt{1-t}\)。利用 \(a^2+b^2=2\) 可得
+
+\begin{equation*}
+\|\mathbf r'\|^2=\frac{a^2+b^2}4+\frac12=1.
+\end{equation*}
+
+\Needspace{10\baselineskip}
+故 \(t\) 本身就是弧长参数，差一个起点常数。只要对单位向量依次求导，便可以避免展开三阶根式。由
+
+\begin{align*}
+\mathbf T&=\left(\frac a2,-\frac b2,\frac1{\sqrt2}\right),\\
+\mathbf T'&=\left(\frac1{4a},\frac1{4b},0\right)
+=\frac1{4ab}(b,a,0),
+\end{align*}
+
+得到 \(\kappa=\frac1{2\sqrt2\,ab}\) 和 \(\mathbf N=\frac1{\sqrt2}(b,a,0)\)。再作叉积，
+
+\begin{align*}
+\mathbf B&=\mathbf T\times\mathbf N
+=\left(-\frac a2,\frac b2,\frac1{\sqrt2}\right),\\
+\mathbf B'&=-\mathbf T'=-\kappa\mathbf N.
+\end{align*}
+
+因此标架由原点 \(\mathbf r(t)\) 和上面三根轴组成，且 \(\displaystyle\tau=\kappa=\frac1{2\sqrt2\sqrt{1-t^2}}\)。也可从 \(\mathbf T+\mathbf B=(0,0,\sqrt2)\) 为常向量复核符号。
+
+\Needspace{8\baselineskip}\subsection{习题 8　两个混合积的乘积}\label{ux4e60ux9898-8-ux4e24ux4e2aux6df7ux5408ux79efux7684ux4e58ux79ef}
+
+设曲线以一般参数 \(t\) 表示，令 \(\varepsilon=\operatorname{sgn}\tau\)。假设所需二阶标架导数存在，例如 \(\mathbf r\in C^4\)。证明
+
+\begin{equation*}
+[\mathbf T,\mathbf T',\mathbf T'']\,[\mathbf B,\mathbf B',\mathbf B'']
+=\varepsilon\|\mathbf T'\|^3\|\mathbf B'\|^3.
+\end{equation*}
+
+\textbf{证明}　两组混合积的第二个向量都沿 \(\mathbf N\)。因此再求导后，所有平行于 \(\mathbf N\) 的项都会消失。保留完整的速度因子，有
+
+\begin{align*}
+\mathbf T'&=v\kappa\mathbf N,\\
+\mathbf T''&=(v\kappa)'\mathbf N+v^2\kappa(-\kappa\mathbf T+\tau\mathbf B),\\
+\mathbf B'&=-v\tau\mathbf N,\\
+\mathbf B''&=-(v\tau)'\mathbf N-v^2\tau(-\kappa\mathbf T+\tau\mathbf B).
+\end{align*}
+
+利用 \([\mathbf T,\mathbf N,\mathbf B]=1\) 和 \([\mathbf B,\mathbf N,\mathbf T]=-1\)，得到
+
+\begin{align*}
+[\mathbf T,\mathbf T',\mathbf T'']&=v^3\kappa^2\tau,\\
+[\mathbf B,\mathbf B',\mathbf B'']&=(-v\tau)(v^2\tau\kappa)(-1)=v^3\kappa\tau^2.
+\end{align*}
+
+乘积为 \(v^6\kappa^3\tau^3\)。另一方面，\(\|\mathbf T'\|=v\kappa\)、\(\|\mathbf B'\|=v|\tau|\)，故右端与之相同。取 \(\operatorname{sgn}0=0\)，等式在 \(\tau=0\) 处仍成立。
+
+\Needspace{13\baselineskip}\subsection{习题 9　把副法向量积分成一条曲线}\label{ux4e60ux9898-9-ux628aux526fux6cd5ux5411ux91cfux79efux5206ux6210ux4e00ux6761ux66f2ux7ebf}
+
+设 \(s\) 为弧长参数且 \(\tau>0\)。对 \(\widetilde{\mathbf r}(s)=\int_{s_0}^s\mathbf B(t)\,dt\)，证明新曲率为 \(\tau\)，新挠率为 \(\kappa\)。以下取原曲线为 \(C^4\)，以保证新曲线为 \(C^3\)。
+
+\textbf{证明}　\(\widetilde{\mathbf r}_s=\mathbf B\) 为单位向量，所以 \(s\) 仍是新弧长。由 \(\widetilde{\mathbf T}_s=\mathbf B_s=-\tau\mathbf N\) 和 \(\tau>0\) 得
+
+\begin{equation*}
+\widetilde\kappa=\tau,\qquad
+\widetilde{\mathbf N}=-\mathbf N,\qquad
+\widetilde{\mathbf B}=\mathbf B\times(-\mathbf N)=\mathbf T.
+\end{equation*}
+
+于是 \(\widetilde{\mathbf B}_s=\kappa\mathbf N=-\kappa\widetilde{\mathbf N}\)，故 \(\widetilde\tau=\kappa\)。与习题 3 对照，本题积分后速度恰为 \(1\)，不需要额外的换参因子。
+
+\Needspace{8\baselineskip}\subsection{习题 10　经纬度同时变化的球面曲线}\label{ux4e60ux9898-10-ux7ecfux7eacux5ea6ux540cux65f6ux53d8ux5316ux7684ux7403ux9762ux66f2ux7ebf}
+
+单位球面上一点的经度为 \(t\)，纬度为 \(\frac\pi2-t\)。求轨迹的参数方程、曲率与挠率。
+
+\textbf{解}　取北极为 \(z\) 轴正向，赤道面投影的半径为 \(\sin t\)，高度为 \(\cos t\)。在 \(0<t<\pi\) 上有
+
+\begin{equation*}
+\mathbf r(t)=(\sin t\cos t,\sin^2t,\cos t).
+\end{equation*}
+
+先把前两项改写为二倍角形式。令 \(S=\sin t\)、\(C=\cos t\)，得到
+
+\begin{align*}
+\mathbf r'&=(\cos 2t,\sin 2t,-S),\\
+\mathbf r''&=(-2\sin 2t,2\cos 2t,-C),\\
+\mathbf r'''&=(-4\cos 2t,-4\sin 2t,S).
+\end{align*}
+
+所以 \(v^2=1+S^2\)，\(\|\mathbf r''\|^2=4+C^2\)，\(\mathbf r'\cdot\mathbf r''=SC\)。用 Gram 行列式可少展开一次三角多项式：
+
+\begin{align*}
+D&=(1+S^2)(4+C^2)-S^2C^2=5+3S^2,\\
+\mathbf r'''&=-4\mathbf r'+(0,0,-3S),\\
+J&=-3S(\mathbf r'\times\mathbf r'')_3=-6S.
+\end{align*}
+
+最后一步用到叉积的第三分量为 \(2(\cos^22t+\sin^22t)=2\)。故
+
+\begin{equation*}
+\kappa=\frac{\sqrt{5+3\sin^2t}}{(1+\sin^2t)^{\frac32}},\qquad
+\tau=-\frac{6\sin t}{5+3\sin^2t}.
+\end{equation*}
+
+在两极，经度没有唯一意义，但上面的参数式光滑延拓至 \(t=0,\pi\)，并且速度不为零。延拓曲线在两极有 \(\kappa=\sqrt5\)、\(\tau=0\)。
+
+\Needspace{14\baselineskip}\subsection{习题 11　一般正交标架的导数系数}\label{ux4e60ux9898-11-ux4e00ux822cux6b63ux4ea4ux6807ux67b6ux7684ux5bfcux6570ux7cfbux6570}
+
+设 \(\mathbf e_1,\mathbf e_2,\mathbf e_3\) 是沿曲线的可微单位正交标架，\(\mathbf e_i'=\sum_{j=1}^3\lambda_{ij}\mathbf e_j\)。证明 \(\lambda_{ij}+\lambda_{ji}=0\)。
+
+\textbf{证明}　由正交性，\(\mathbf e_i'\cdot\mathbf e_j=\lambda_{ij}\)。对内积恒等式求导得到
+
+\begin{align*}
+0&=\frac d{dt}(\mathbf e_i\cdot\mathbf e_j)\\
+&=\mathbf e_i'\cdot\mathbf e_j+\mathbf e_i\cdot\mathbf e_j'\\
+&=\lambda_{ij}+\lambda_{ji}.
+\end{align*}
+
+当 \(i=j\) 时得到 \(\lambda_{ii}=0\)，即各轴没有沿自身的伸缩分量。整个论证只用了正交归一性，不要求标架是右手的，也不要求 \(t\) 是弧长。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.8 进阶问题]{2.4.8 进阶问题}\label{ux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　简单零点能否改变平面}\label{ux95eeux9898-a-ux7b80ux5355ux96f6ux70b9ux80fdux5426ux6539ux53d8ux5e73ux9762}
+
+设 \(\mathbf r\) 为 \(C^3\) 正则曲线且 \(J\equiv0\)。若 \(\mathbf W\) 的每一个零点 \(t_0\) 都满足 \(\mathbf W'(t_0)\ne0\)，证明整条曲线共面。
+
+\textbf{证明}　对每个零点，有 \(\mathbf W(t)=(t-t_0)(\mathbf W'(t_0)+o(1))\)。故 \(t_0\) 必为孤立零点，并且在其左右
+
+\begin{equation*}
+\lim_{t\to t_0^\pm}\frac{\mathbf W(t)}{\|\mathbf W(t)\|}
+=\pm\frac{\mathbf W'(t_0)}{\|\mathbf W'(t_0)\|}.
+\end{equation*}
+
+两侧的法向量反号，所张的法线方向却相同。在每个无零点的区间上，由 \(J=0\) 和定理 2.4.3，法向量为常向量。应用 §2.4.4 中的拼接论证即得共面。反例 2.4.1 的零点是无穷阶平坦的，无法作上述一阶归一化。
+
+\Needspace{8\baselineskip}\subsection{问题 B　怎样消去法平面内的转动}\label{ux95eeux9898-b-ux600eux6837ux6d88ux53bbux6cd5ux5e73ux9762ux5185ux7684ux8f6cux52a8}
+
+设 \(\mathbf E_1=\cos\theta\,\mathbf N+\sin\theta\,\mathbf B\)，\(\mathbf E_2=-\sin\theta\,\mathbf N+\cos\theta\,\mathbf B\)。求函数 \(\theta\)，使两根新法向量的导数都平行于 \(\mathbf T\)。
+
+\textbf{解}　代入式 (2.4.2)，将含角度导数的项与含挠率的项合并，得到
+
+\begin{align*}
+(\mathbf E_1)_s&=-\kappa\cos\theta\,\mathbf T+(\theta_s+\tau)\mathbf E_2,\\
+(\mathbf E_2)_s&=\kappa\sin\theta\,\mathbf T-(\theta_s+\tau)\mathbf E_1.
+\end{align*}
+
+故充要条件为 \(\theta_s=-\tau\)。所有解为 \(\theta(s)=\theta_0-\int_{s_0}^s\tau(u)\,du\)。给定初始角后，所求正交法向量场唯一。这里旋转的是法平面内的基，原曲线的挠率没有改变。
+
+\Needspace{14\baselineskip}\subsection{问题 C　不用除以挠率的球面判别}\label{ux95eeux9898-c-ux4e0dux7528ux9664ux4ee5ux6320ux7387ux7684ux7403ux9762ux5224ux522b}
+
+令 \(\Phi(s)=\int_{s_0}^s\tau(u)\,du\)。证明当 \(\kappa>0\) 时，曲线位于某球面上的充要条件是存在实常数 \(a,b\) 使
+
+\begin{equation*}
+\frac1{\kappa(s)}=a\cos\Phi(s)+b\sin\Phi(s).
+\end{equation*}
+
+\textbf{证明}　若曲线位于球面上，由式 (2.4.5) 得 \(\rho_s=\tau q\) 和 \(q_s=-\tau\rho\)。对下列两个量求导，利用 \(\Phi_s=\tau\)，每个导数都恰好为零：
+
+\begin{equation*}
+a=\rho\cos\Phi-q\sin\Phi,\qquad b=\rho\sin\Phi+q\cos\Phi.
+\end{equation*}
+
+反解此旋转关系得到 \(\rho=a\cos\Phi+b\sin\Phi\)、\(q=-a\sin\Phi+b\cos\Phi\)。反之，若前式成立，用后式定义 \(q\)，直接求导便满足式 (2.4.5)，所以曲线位于半径 \(\sqrt{a^2+b^2}\) 的球面上。即使 \(\tau\) 在一整段上消失，这一证明仍有效。
+
+\Needspace{14\baselineskip}\subsection{问题 D　把习题 9 的构造做两次}\label{ux95eeux9898-d-ux628aux4e60ux9898-9-ux7684ux6784ux9020ux505aux4e24ux6b21}
+
+设原曲线为 \(C^5\)，\(\kappa>0\)。定义 \(\mathcal D\mathbf r(s)=\int_{s_0}^s\mathbf B(u)\,du\)。分别在 \(\tau>0\) 和 \(\tau<0\) 两种情形下求 \(\mathcal D^2\mathbf r\)。
+
+\textbf{解}　设 \(\varepsilon=\operatorname{sgn}\tau\) 在区间上恒为 \(1\) 或 \(-1\)。第一次构造后，\(\widetilde{\mathbf T}=\mathbf B\)，\(\widetilde\kappa=|\tau|\)，\(\widetilde{\mathbf N}=-\varepsilon\mathbf N\)。因此 \(\widetilde{\mathbf B}=\varepsilon\mathbf T\)。第二次积分即得
+
+\begin{equation*}
+\mathcal D^2\mathbf r(s)
+=\varepsilon\int_{s_0}^s\mathbf T(u)\,du
+=\varepsilon\big(\mathbf r(s)-\mathbf r(s_0)\big).
+\end{equation*}
+
+正挠率时得到原曲线的一次平移，负挠率时还要作中心反演。若挠率有零点，则第一次构造所得曲线在那里曲率为零，不能直接定义第二次构造的副法向量。
+
+\Needspace{12\baselineskip}\section[\S{}2.4.9 方法回顾与教材校审]{2.4.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{从题意选方法}　已给参数方程时，先求 \(v^2\) 和 \(D\)。若只求挠率，计算 \(J\) 即可，不必把标架三轴全部写出。只问某点时，三阶 Taylor 系数就够用。若新曲线由原标架组合而成，先求新速度。若要寻找固定点或固定方向，把未知量沿活动标架分解，对整个组合求导，再令三个分量分别为零。
+
+\textbf{需要保留的条件}　教材定理 4.1 和 4.3 的平面判别在正曲率区间内成立。直线另论，混合积条件跨过一般零曲率点时需要补充假设。教材定理 4.2 给出必要条件，式 (4.16) 用到副法向系数的导数。由常半径倒推固定球心时，应检查习题 4 的光滑性与零因子。习题 5 的反证只需在挠率非零点附近进行。习题 8、9 应核对副法向量的二阶可微性。
+
+\textbf{闭卷复述}　试从 \(\mathbf T_s=\kappa\mathbf N\) 开始，不看公式写出 \(\mathbf B_s\) 与 \(\mathbf N_s\)。再解释三阶混合积为什么除以叉积模的平方，最后由 \(C=\mathbf r+x\mathbf N+y\mathbf B\) 重新推出球面判据。如果能说清每次除法为什么允许，就已经掌握了这三段推导的关键。
+
+\textbf{通向下一节}　把 \(\kappa,\tau\) 当作已知函数，式 (2.4.3) 就给出了标架的微分方程。命题 2.4.1 已说明怎样保持正交性。接下来的问题是，若初始点和初始标架不同，两次重建所得的曲线之间究竟相差什么运动？
+
+\end{document}

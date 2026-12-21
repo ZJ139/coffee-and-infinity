@@ -135,7 +135,7 @@ test('batched equations retain independent fonts, exact bounds and baselines',as
 test('CM bea remains the default except explicit per-article choices',async()=>{
   const entries=await loadEntries(new URL('../content',import.meta.url).pathname);
   const selected=entries.filter(e=>e.mathFont==='cm-bea');
-  const amsPaths=['essays/elementary-diophantine-approximation.md','essays/weyl-equidistribution.md','notes/conics-matrix-coordinate-transformations.md','notes/differential-geometry/ch02-s1.md','notes/differential-geometry/ch02-s3.md','notes/fourier-series.md'];
+  const amsPaths=['essays/elementary-diophantine-approximation.md','essays/weyl-equidistribution.md','notes/conics-matrix-coordinate-transformations.md','notes/differential-geometry/ch02-s1.md','notes/differential-geometry/ch02-s3.md','notes/differential-geometry/ch02-s4.md','notes/fourier-series.md'];
   // Daily challenges are an explicitly approved CM ams series. Validate both
   // the subject category and the stable numbered path; do not waive the font
   // assertion for unrelated articles or silently accept other math fonts.

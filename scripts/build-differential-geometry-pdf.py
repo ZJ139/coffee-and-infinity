@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4']
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
@@ -44,6 +44,15 @@ for name in which:
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
  if reference:
   latex=re.sub(r'(?m)^证明　',lambda m:r'\Needspace{8\baselineskip}'+ '\n' + m[0],latex)
+ if name=='ch02-s4':
+  # Keep diagrams with their captions, and short questions with their computations.
+  latex=latex.replace(r'height=.27\textheight',r'height=.205\textheight')
+  for heading,lines in [('例 2　',12),('习题 9　',13),('习题 11　',14),('问题 C　',14),('问题 D　',14)]:
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{'+heading,
+                       r'\Needspace{'+str(lines)+r'\baselineskip}\subsection{'+heading)
+  for start,lines in [(r'\textbf{（4）}',10),(r'故 \(t\) 本身就是弧长参数',10),(r'\textbf{证明}　令 \(t=\varphi(u)\)',9)]:
+   latex=latex.replace(start,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+start)
+  latex=latex.replace(r'\Needspace{12\baselineskip}\section[\S{}2.4.7',r'\Needspace{20\baselineskip}\section[\S{}2.4.7')
  if name=='ch02-s3':
   latex=latex.replace("代入 \\(R'=cR",r'\Needspace{6\baselineskip}'+ '\n' + "代入 \\(R'=cR")
   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 6}',r'\Needspace{16\baselineskip}\subsection{问题 6}')
