@@ -5,27 +5,279 @@
   const article = document.querySelector('.article-shell');
   const archive = document.querySelector('.reading-year-page');
   const settings = document.getElementById('reader-settings');
-  const english = archive || article?.dataset.section === 'english' || document.querySelector('.reading-trainer');
-  if (settings && (english || article?.querySelector('.prose')) && 'showPopover' in settings) {
-    document.querySelector('.type-button').hidden = false;
-    for (const field of settings.querySelectorAll('fieldset')) {
-      const key = field.dataset.preference;
-      if (key === 'letters' && !english) { field.hidden = true; continue; }
-      const buttons = [...field.querySelectorAll('button')];
-      const storageKey = 'coffee-infinity:reader:' + key;
-      function apply(value) {
-        const current = buttons.find(b => b.value === value) || buttons.find(b => b.value === 'normal') || buttons[0];
-        root.setAttribute('data-reader-' + key, current.value);
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b === current));
+  const scriptBase = document.currentScript?.src || document.baseURI;
+  if (settings) {
+    const trigger = document.querySelector('.type-button');
+    const popovers = 'showPopover' in settings;
+    trigger.hidden = false;
+    if (!popovers) {
+      settings.hidden = true;
+      trigger.onclick = () => { settings.hidden = !settings.hidden; };
+      settings.querySelector('[popoverTargetAction="hide"]').onclick = () => { settings.hidden = true; };
+    }
+    const key = 'coffee-infinity:reader:';
+    const read = name => { try { return localStorage.getItem(key + name); } catch { return null; } };
+    const remember = (name, value) => {
+      try { localStorage.setItem(key + name, value); }
+      catch { settings.querySelector('[data-storage-message]').textContent = '浏览器未开放存储，本页仍可调节。'; }
+    };
+    function restoreFocus() { trigger.focus({preventScroll:true}); }
+    settings.addEventListener('toggle', event => {
+      if (event.newState === 'open') {
+        document.getElementById('study-menu')?.hidePopover?.();
+        settings.scrollTop = 0;
+        settings.querySelector('[popoverTargetAction="hide"]').focus({preventScroll:true});
+      } else restoreFocus();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (popovers && settings.matches(':popover-open')) settings.hidePopover();
+      else if (!popovers && !settings.hidden) { settings.hidden = true; restoreFocus(); }
+    });
+    const sliders = [...settings.querySelectorAll('[data-range]')];
+    const legacy = {size:{small:17,normal:20,large:23},spacing:{normal:35,loose:90}};
+    function adjust(input) {
+      const name = input.dataset.range;
+      const n = input.valueAsNumber;
+      const css = root.style;
+      let label;
+      if (name === 'size') {
+        css.setProperty('--reading-size', n + 'px');
+        label = n + ' px';
+      } else if (name === 'scale') {
+        css.setProperty('--formula-factor', n / 100);
+        css.setProperty('--formula-scale', n / 100 + 'em');
+        label = n + '%';
+      } else {
+        const d = n - 35;
+        const line = 1.391 + d * .0065;
+        const englishLine = 1.58 + d * .006;
+        const activeLine = archive || article?.dataset.section === 'english' || document.querySelector('.reading-trainer,.practice-page') ? englishLine : line;
+        css.setProperty('--reader-line', line.toFixed(4));
+        css.setProperty('--english-line', englishLine.toFixed(4));
+        css.setProperty('--flow', (1 + d * .012).toFixed(3));
+        css.setProperty('--paragraph-gap', (.274 + d * .0062).toFixed(3) + 'em');
+        label = (n < 30 ? '紧凑' : n > 45 ? '宽松' : '标准') + ' · ' + activeLine.toFixed(2) + ' 倍';
       }
-      let saved;
-      try { saved = localStorage.getItem(storageKey); } catch { /* private browsing */ }
-      apply(saved);
-      for (const button of buttons) button.addEventListener('click', () => {
-        apply(button.value);
-        try { localStorage.setItem(storageKey, button.value); } catch { /* session only */ }
+      input.parentNode.querySelector('output').textContent = label;
+      input.setAttribute('aria-valuetext', label);
+      const fill = (n - Number(input.min)) / (Number(input.max) - Number(input.min));
+      input.style.setProperty('--fill', 'calc(' + fill * 100 + '% + ' + (18 - fill * 36) + 'px)');
+    }
+    for (const input of sliders) {
+      const name = input.dataset.range;
+      const saved = read(name);
+      const value = legacy[name]?.[saved] ?? Number(saved);
+      input.value = value >= Number(input.min) && value <= Number(input.max) && saved !== null ? value : input.defaultValue;
+      adjust(input);
+      input.oninput = () => { adjust(input); remember(name, input.value); };
+    }
+
+    // TeX SVGs stay in the page for print, no-script access and any failed
+    // switch. Only the selected face is loaded. Never replace the MathML.
+    const formulas = [...document.querySelectorAll('.prose .katex')];
+    for (const p of document.querySelectorAll('.article-shell:not([data-section=english]) .prose>p')) {
+      if (p.firstChild?.nodeType === Node.TEXT_NODE && !p.matches('.s-lead,.exercise-equation') &&
+          !p.previousElementSibling?.classList.contains('katex-display')) p.classList.add('reader-paragraph');
+    }
+    const note = settings.querySelector('[data-math-message]');
+    const original = settings.querySelector('[value=original]');
+    const sources = new Set(formulas.map(el => el.closest('.prose').dataset.mathFont));
+    if (sources.has('nt') || sources.has('stix-two')) {
+      original.hidden = false;
+      original.textContent = sources.has('nt') ? '原稿 · NT' : '原稿 · STIX Two';
+    }
+    if (sources.has('cm-bea')) settings.querySelector('[data-choice=math] [value=sans]').textContent = 'CM bea';
+    let generation = 0, runtime, observer;
+    function loadTypesetter() {
+      if (!runtime) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.media = 'screen';
+        link.href = new URL('reader-math/katex.css',scriptBase);
+        const ready = new Promise((resolve,reject) => {
+          link.onload = resolve;
+          link.onerror = reject;
+          document.head.append(link);
+        });
+        runtime = Promise.all([import(new URL('reader-math/katex.js',scriptBase).href), ready])
+          .then(([module]) => module).catch(error => { runtime = null; link.remove(); throw error; });
+      }
+      return runtime;
+    }
+    function typeset(el, render, sans) {
+      if (!el.querySelector('.reader-tex')) {
+        const tex = el.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+        if (!tex) return;
+        try {
+          const box = document.createElement('span');
+          render(tex, box, {displayMode:el.parentNode.classList.contains('katex-display'),output:'html',
+            strict:'ignore',throwOnError:true,trust:false});
+          const glyphs = box.querySelector('.katex');
+          glyphs.classList.replace('katex','reader-tex');
+          glyphs.setAttribute('aria-hidden','true');
+          el.append(glyphs);
+        } catch { note.textContent = '部分公式保留原稿排版。'; return; }
+      }
+      el.classList.toggle('reader-sans',sans);
+      el.classList.add('reader-typeset');
+    }
+    async function mathStyle(mode) {
+      const id = ++generation;
+      observer?.disconnect();
+      note.textContent = '';
+      for (const el of formulas) el.classList.remove('reader-native','reader-typeset','reader-sans');
+      if (!formulas.length || mode === 'original') return;
+      const face = {lm:'Latin Modern Math',stix:'STIX Two Math'}[mode];
+      try {
+        if (face) {
+          if (!window.MathMLElement || !(await document.fonts.load('20px "' + face + '"','x')).length) throw Error();
+          if (id !== generation) return;
+          root.style.setProperty('--math-face','"' + face + '"');
+          for (const el of formulas) {
+            // MathML Core does not implement every LaTeX construct or
+            // mathvariant. Preserve an exact TeX image for unsupported notation.
+            if (el.querySelector('math') && !el.querySelector('menclose,mglyph,[mathvariant]:not([mathvariant=normal]):not([mathvariant=italic])'))
+              el.classList.add('reader-native');
+          }
+        } else {
+          const sans = mode === 'sans';
+          const requested = sans ? 'cm-bea' : 'cm-ams';
+          const pending = formulas.filter(el => el.closest('.prose').dataset.mathFont !== requested);
+          if (!pending.length) return;
+          const {render} = await loadTypesetter();
+          if (id !== generation) return;
+          if (pending.length > 350 && 'IntersectionObserver' in window) {
+            const current = observer = new IntersectionObserver(entries => {
+              if (generation !== id) return;
+              for (const entry of entries) if (entry.isIntersecting) {
+                typeset(entry.target,render,sans);
+                current.unobserve(entry.target);
+              }
+            },{rootMargin:'900px'});
+            pending.forEach(el => current.observe(el));
+          } else pending.forEach(el => typeset(el,render,sans));
+        }
+      } catch {
+        if (generation === id) note.textContent = '当前数学字体加载失败，已保留原稿公式。';
+      }
+    }
+    const groups = [...settings.querySelectorAll('fieldset[data-choice]')];
+    function choose(group,value) {
+      const buttons = [...group.querySelectorAll('button')];
+      const selected = buttons.find(b => b.value === value && !b.hidden) || buttons[0];
+      for (const button of buttons) button.setAttribute('aria-pressed',String(button === selected));
+      const name = group.dataset.choice;
+      root.setAttribute('data-reader-' + name,selected.value);
+      if (name === 'math') mathStyle(selected.value);
+    }
+    for (const group of groups) {
+      choose(group,read(group.dataset.choice));
+      group.onclick = event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        choose(group,button.value);
+        remember(group.dataset.choice,button.value);
+      };
+    }
+    settings.querySelector('.reader-reset').onclick = () => {
+      for (const input of sliders) { input.value = input.defaultValue; input.oninput(); }
+      for (const group of groups) group.querySelector('button').click();
+    };
+
+    // Keep a licensed local font on this device only. Check its SFNT name
+    // table before claiming ShuSong is active, and never upload font bytes.
+    const fileInput = settings.querySelector('input[type=file]');
+    const fontNote = settings.querySelector('[data-font-message]');
+    const remove = settings.querySelector('[data-remove-font]');
+    const pick = settings.querySelector('[data-choose-font]');
+    let imported, action = 0;
+    function fontStore(operation, bytes) {
+      return new Promise((resolve,reject) => {
+        const open = indexedDB.open('coffee-infinity-reader',1);
+        open.onupgradeneeded = () => open.result.createObjectStore('faces');
+        open.onerror = () => reject(open.error);
+        open.onblocked = () => reject(new Error("Storage busy"));
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('faces',operation === 'get' ? 'readonly' : 'readwrite');
+          const store = tx.objectStore('faces');
+          const request = operation === 'put' ? store.put(bytes,'shusong') : store[operation]('shusong');
+          tx.oncomplete = () => { db.close(); resolve(request.result); };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+        };
       });
     }
+    function isShuSong(bytes) {
+      const view = new DataView(bytes);
+      const u16 = offset => view.getUint16(offset);
+      for (let i = 0; i < u16(4); i++) {
+        const table = 12 + 16*i;
+        if (view.getUint32(table) !== 0x6e616d65) continue; // name
+        const offset = view.getUint32(table+8);
+        for (let j = 0; j < u16(offset+2); j++) {
+          const record = offset + 6 + j*12;
+          if (![1,4,6].includes(u16(record+6))) continue;
+          const start = offset + u16(offset+4) + u16(record+10);
+          const name = new TextDecoder(u16(record) === 1 ? 'ascii' : 'utf-16be')
+            .decode(new Uint8Array(bytes,start,u16(record+8)));
+          if (/^(FZShuSong[- ]?Z01S|方正书宋简体)(?:-Regular)?$/i.test(name)) return true;
+        }
+      }
+      return false;
+    }
+    async function install(bytes, token) {
+      if (!isShuSong(bytes)) throw Error();
+      const face = await new FontFace('Imported ShuSong',bytes,{
+        unicodeRange:'U+2E80-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF01-FF60,U+20000-323AF'
+      }).load();
+      if (token !== action) return;
+      if (imported) document.fonts.delete(imported);
+      document.fonts.add(face);
+      imported = face;
+      remove.hidden = false;
+      fontNote.textContent = '已使用方正书宋，仅保存在此浏览器。';
+    }
+    async function localStatus(token) {
+      const found = await document.fonts.load('20px "Local ShuSong"','书宋').catch(() => []);
+      if (token === action) fontNote.textContent = found.length ? '已使用本机方正书宋。'
+        : '当前使用 Fandol 宋体。可导入 FZSSJW.TTF，仅保存在此浏览器。';
+    }
+    (async () => {
+      const token = action;
+      try {
+        const bytes = await fontStore('get');
+        if (bytes) { await install(bytes,token); return; }
+      } catch { /* Storage may be unavailable. */ }
+      await localStatus(token);
+    })();
+    pick.onclick = () => fileInput.click();
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const token = ++action;
+      fileInput.value = '';
+      pick.disabled = remove.disabled = true;
+      try {
+        if (file.size > 32*1024*1024) throw Error();
+        const bytes = await file.arrayBuffer();
+        await install(bytes,token);
+        try { await fontStore('put',bytes); }
+        catch { fontNote.textContent = '方正书宋已启用，浏览器只允许本页使用。'; }
+      } catch { fontNote.textContent = '未能导入。请选择有效的方正书宋简体 TTF 或 OTF 文件。'; }
+      finally { pick.disabled = remove.disabled = false; }
+    };
+    remove.onclick = async () => {
+      const token = ++action;
+      pick.disabled = remove.disabled = true;
+      try { await fontStore('delete'); }
+      catch { fontNote.textContent = '浏览器无法清除本机记录。'; return; }
+      finally { pick.disabled = remove.disabled = false; }
+      document.fonts.delete(imported);
+      imported = null;
+      remove.hidden = true;
+      await localStatus(token);
+    };
   }
 
   // Follow the actual section, including keyboard jumps, manual scrolling and

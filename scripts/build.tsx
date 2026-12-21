@@ -72,6 +72,17 @@ await mkdir(output,{recursive:true});
 // Retain the inactive timer's source and unit tests, but do not publish its assets.
 const publicDirectory=path.join(root,'public');
 await cp(publicDirectory,output,{recursive:true,filter:source=>!['coffee-time.js','coffee-time.css'].includes(path.relative(publicDirectory,source))});
+// Use the same pinned KaTeX as the Markdown compiler. Reader-only assets
+// are requested on demand. Keep their selectors separate from the TeX SVGs.
+const katexDir=path.join(root,'node_modules/katex');
+const mathRuntime=path.join(output,'reader-math');
+await mkdir(mathRuntime,{recursive:true});
+await cp(path.join(katexDir,'dist/fonts'),path.join(mathRuntime,'fonts'),{recursive:true});
+await cp(path.join(katexDir,'LICENSE'),path.join(mathRuntime,'LICENSE'));
+await cp(path.join(katexDir,'dist/katex.mjs'),path.join(mathRuntime,'katex.js'));
+const katexCss=await readFile(path.join(katexDir,'dist/katex.min.css'),'utf8');
+await writeFile(path.join(mathRuntime,'katex.css'),katexCss.replace(/\.katex(?![-\w])/g,'.reader-tex').replaceAll('.katex-display','.reader-display'));
+await cp(path.join(root,'assets/fonts/stix-two-math'),path.join(output,'fonts/stix-two-math'),{recursive:true});
 // Build the downloadable bundle from the same HTML as the live practice pages.
 execFileSync('python3',[path.join(root,'scripts/package-english-exams.py'),path.join(output,'english/full-exams')],{stdio:'inherit'});
 await rm(path.join(output,'site.js'));
