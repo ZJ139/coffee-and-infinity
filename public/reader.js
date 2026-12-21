@@ -63,6 +63,8 @@
         // Limit thinning so small subscripts and fraction bars stay legible.
         mathAlpha.setAttribute('exponent',(n < 0 ? 1 - n * .22 : .75 ** n).toFixed(4));
         css.setProperty('--reader-math-filter',n ? 'url(#reader-math-ink)' : 'none');
+        // Fade out the regular CM correction towards the original heaviest stop.
+        css.setProperty('--reader-cm-trim',1 - Math.max(n,0) / 3);
         label = weightLabels[n + 3];
       } else {
         const d = n - 35;
@@ -123,12 +125,21 @@
       }
       return runtime;
     }
+    const regularClasses = new Set(['mord','mop','mopen','mclose','mpunct','mathnormal','mathrm','mainrm','mtight']);
     function renderGlyphs(render, tex, displayMode) {
       const box = document.createElement('span');
       render(tex, box, {displayMode,output:'html',strict:'ignore',throwOnError:true,trust:false});
       const glyphs = box.querySelector('.katex');
       glyphs.classList.replace('katex','reader-tex');
       glyphs.setAttribute('aria-hidden','true');
+      // Only ordinary letters, digits and punctuation are heavier than their
+      // TeX equivalents. A wrapper would also stroke its rules and operators.
+      for (const atom of glyphs.querySelectorAll('.mord,.mop,.mopen,.mclose,.mpunct')) {
+        if (atom.firstElementChild || ![...atom.classList].every(c => regularClasses.has(c))) continue;
+        const text = atom.textContent;
+        if (/^[A-Za-z0-9\u0370-\u03ff.,]+$/.test(text)) atom.dataset.cmGlyph = 'regular';
+        else if (text === '(' || text === ')') atom.dataset.cmGlyph = 'paren';
+      }
       return glyphs;
     }
     function typeset(el, render, mode) {

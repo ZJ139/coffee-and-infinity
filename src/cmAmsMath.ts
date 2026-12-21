@@ -14,7 +14,7 @@ const stixPath = path.join(root, 'assets/fonts/stix-two-math', stixFile);
 const stixVersion = createHash('sha256').update(rendererVersion).update(readFileSync(stixPath)).digest('hex');
 type ArticleFont = 'cm-ams' | 'stix-two' | 'nt';
 const ntVersion=createHash('sha256').update(rendererVersion).update(readFileSync(path.join(root,'assets/fonts/newtx/newtx-runtime.zip'))).digest('hex');
-const used=new Set<string>();
+const used=new Map<string,ArticleFont>();
 // TeX reports advance widths, not ink bounds: an oblique f extends almost
 // 2pt past its 3pt advance. Keep that ink (and round-glyph overshoot) in the PDF.
 export const formulaSVGPaddingEm=0.3;
@@ -33,7 +33,7 @@ export function cmAmsMath(tex:string,display:boolean,font:ArticleFont='cm-ams'):
   const id=formulaId(tex,display,font);
   const metadata=path.join(cache,id+'.json');
   if(!existsSync(metadata)||!existsSync(path.join(cache,id+'.svg')))compileBatch([[tex,display]],font);
-  used.add(id);
+  used.set(id+'.svg',font);
   return JSON.parse(readFileSync(metadata,'utf8'));
 }
 
@@ -127,9 +127,10 @@ ${pages}
   }finally{rmSync(work,{recursive:true,force:true});}
 }
 
-export function copyCMAmsMathAssets(destination:string){
+export function copyCMAmsMathAssets(destination:string):ReadonlyMap<string,ArticleFont>{
   mkdirSync(destination,{recursive:true});
-  for(const id of used)copyFileSync(path.join(cache,id+'.svg'),path.join(destination,id+'.svg'));
+  for(const file of used.keys())copyFileSync(path.join(cache,file),path.join(destination,file));
+  return used;
 }
 
 export default function rehypeCMAmsMath(){ return renderArticleMath('cm-ams'); }

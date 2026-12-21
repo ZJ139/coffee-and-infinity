@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import type {ArticleMathFont} from './content';
 
 // An external <img> cannot inherit text stroke/font weight from the page.
 // Put a crisp, centered outline inside the SVG itself, only for screens.
@@ -9,7 +10,9 @@ import {readFileSync} from 'node:fs';
 const screenStyle='@media screen{.math-screen-glyph{stroke:currentColor;stroke-width:0.04;stroke-linejoin:round;paint-order:stroke fill}}';
 export const mathAppearanceVersion=createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex').slice(0,16);
 
-export function screenMathSvg(svg:string):string {
+export function screenMathSvg(svg:string,font:ArticleMathFont='cm-bea'):string {
+  // CM ams already has the reference stem widths, including script sizes.
+  if(font==='cm-ams')return svg;
   // Cairo versions use either fill attributes or inline fill declarations.
   // Mirror each paint into color so reused glyphs keep their own ink, including
   // explicitly colored mathematics. Do not rely on SVG2 context-fill support.

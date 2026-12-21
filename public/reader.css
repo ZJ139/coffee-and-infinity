@@ -554,6 +554,20 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
 .reader-native math {font-family:var(--math-face),var(--song);font-size:1em;line-height:normal}
 .reader-native mtext {font-family:var(--math-face),var(--song)}
 .prose .reader-typeset .reader-tex {font-size:1em;line-height:1.2;white-space:nowrap;flex:none}
+/* KaTeX regular letters carry about .015em more ink across a stem than
+   CM 10. Work in the atom's own em, including in nested scripts. The
+   selector follows the current choice when cached markup is reused. */
+:root:is([data-reader-math=katex],[data-reader-math=cm]) .reader-tex {
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale
+}
+@media not (forced-colors:active) {
+  :root:is([data-reader-math=katex],[data-reader-math=cm]) .reader-tex [data-cm-glyph] {
+    -webkit-text-stroke:calc(var(--reader-cm-trim,1) * .015em) var(--paper)
+  }
+  :root:is([data-reader-math=katex],[data-reader-math=cm]) .reader-tex [data-cm-glyph=paren] {
+    -webkit-text-stroke-width:calc(var(--reader-cm-trim,1) * .02em)
+  }
+}
 .prose .reader-typeset .reader-tex :is(.cjk_fallback,.cjk-fallback) {font-family:var(--song)}
 .prose .reader-typeset.reader-sans .reader-tex :is(.mathnormal,.mathrm,.mathit,.mathbf,.mord:not([class*=" "]),.mop:not(.op-symbol)) {
   font-family:KaTeX_SansSerif,KaTeX_Main,var(--song)

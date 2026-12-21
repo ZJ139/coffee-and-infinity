@@ -339,11 +339,35 @@ try {
     const dimensions = () => equation.evaluate(el => [el.offsetWidth,el.offsetHeight,getComputedStyle(el).fontSize]);
     const before = await dimensions();
     const light = await equation.screenshot();
+    let standard;
+    if (mode === 'katex' && sameRevision) {
+      for (let i=0;i<3;i++) await mathWeight.press('ArrowRight');
+      assert.equal(await mathWeight.inputValue(),'0');
+      assert.equal(await mathWeight.getAttribute('aria-valuetext'),'标准');
+      assert.equal(await equation.evaluate(el => getComputedStyle(el).filter),'none');
+      const edge = selector => page.locator(selector + ':visible').first().evaluate(el => {
+        const style = getComputedStyle(el);
+        return parseFloat(style.webkitTextStrokeWidth) / parseFloat(style.fontSize);
+      });
+      for (const selector of ['.sample-formula .mathnormal','.daily-exercise p .reader-tex .mathnormal',
+        '.daily-exercise .katex-display .reader-tex .mathnormal','.daily-exercise .msupsub .mathnormal']) {
+        assert.ok(Math.abs(await edge(selector) - .015) < .001,selector);
+      }
+      for (const selector of ['.daily-exercise .reader-tex .mrel','.daily-exercise .reader-tex .mathbb'])
+        assert.equal(await edge(selector),0,selector);
+      standard = await equation.screenshot();
+      assert.ok(!light.equals(standard));
+      assert.deepEqual(await dimensions(),before);
+      assert.equal(await textStroke(),thickText);
+    }
     await mathWeight.press('End');
     const heavy = await equation.screenshot();
     assert.ok(!light.equals(heavy),mode + ' equation did not change weight');
+    if (standard) assert.ok(!standard.equals(heavy));
     assert.deepEqual(await dimensions(),before);
-    await mathWeight.press('Home');
+    if (standard) {
+      for (let i=0;i<3;i++) await mathWeight.press('ArrowLeft');
+    } else await mathWeight.press('Home');
     const metrics = await page.locator('.daily-exercise .prose').first().evaluate(el => {
       const style = getComputedStyle(el);
       return {size:parseFloat(style.fontSize),line:parseFloat(style.lineHeight)/parseFloat(style.fontSize),
@@ -362,6 +386,7 @@ try {
       if (width === 390) await page.screenshot({path:'artifacts/daily-live/reader-' + mode + '.png'});
     }
     await page.locator('.type-button').click();
+    if (standard) await mathWeight.press('Home');
   }
   await page.reload({waitUntil:'networkidle'});
   if (modes.includes('katex')) {
@@ -394,6 +419,23 @@ try {
   assert.equal(await textStroke(),'0px');
   assert.equal(await svgFilter(),'none');
   console.log('Verified ' + modes.join(', ') + ' at 320, 390, 768 and 1440 px, independent text and equation weights, rendered pixels, print, reload and reset.');
+
+  if (sameRevision) {
+    const phone = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
+    try {
+      await phone.goto(readerUrl,{waitUntil:'networkidle'});
+      await phone.locator('.type-button').click();
+      await phone.locator('#reader-settings [value=katex]').click();
+      await phone.locator('#reader-settings [aria-label="关闭阅读设置"]').click();
+      await phone.locator('.daily-exercise .reader-tex .mathnormal:visible').first().waitFor();
+      await phone.evaluate(() => document.fonts.ready);
+      assert.equal(await phone.locator('#reader-math-weight').inputValue(),'0');
+      assert.equal(await phone.locator('#reader-text-weight').inputValue(),'0');
+      assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await phone.screenshot({path:'artifacts/daily-live/reader-katex-standard-3x.png'});
+      console.log('Verified KaTeX at standard weight on a 390 px mobile viewport at 3x.');
+    } finally { await phone.close(); }
+  }
 
   // Native reading and answer disclosures must also work with JavaScript disabled.
   const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
