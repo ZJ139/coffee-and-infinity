@@ -95,6 +95,29 @@ def convert(text):
                          (r'若分别保持，\(\tau\)', 7),
                          (r'\subsection{深入推导　把十二换成任意指定的阶}', 14)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Protect A03 headings, proof introductions and the closing transfer problem.
+    for token, lines in [(r'\textbf{补证　一个非交换的 Hamilton 群}', 10),
+                         (r'\textbf{深入推导　拉格朗日定理的逆向问题}', 10),
+                         (r'\textbf{阅读边界}　教材还提到', 9),
+                         (r'所以 \(AH_2\mapsto r(A)\)', 9),
+                         (r'\subsection{习题 57　最小素因子如何迫使子群正规}', 27),
+                         (r'\section{\S{}2.5.9 第二章回顾}', 18),
+                         (r'\subsection{习题 41　认出乘法表中的四元群}', 14),
+                         (r'\subsection{习题 45　子群在哪个范围内正规}', 14),
+                         (r'\subsection{习题 51　让商群交换，必须消去哪部分}', 15),
+                         (r'\subsection{问题 B　对一个元素检验包含关系}', 15),
+                         (r'\subsection{问题 D　只知道所有陪集的去向}', 32),
+                         (r'\subsection{习题 54　一个乘积有多少种写法}', 19),
+                         (r'\textbf{另一种证明}　参照 Yao §2.4', 8),
+                         (r'\section{\S{}3.1.7 原创进阶问题}', 15),
+                         (r'\subsection{问题 D　能否选出一套保持乘法的代表}', 15),
+                         (r'\section{\S{}3.2.1 一条纤维决定全部纤维}', 16),
+                         (r'\subsection{定理 3.9　第二同构定理}', 12),
+                         ('最后证（3）。从', 7),
+                         ('这就是教材式（3.4）', 9),
+                         (r'\subsection{习题 13　互素的阶与指数}', 14),
+                         (r'\section{\S{}3.2.9 闭卷迁移与回顾}', 40)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

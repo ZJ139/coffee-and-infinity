@@ -1,0 +1,600 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={3.2 同态基本定理},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 3.2 同态基本定理}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 3.2 同态基本定理\par}\end{center}
+把 \(S_3\) 的六个置换写在六张卡片上。只告诉你抽到的置换 \(\sigma\) 是奇置换，三张卡片仍有可能。现在允许在它右边再乘一个置换 \(\tau\)。哪些 \(\tau\) 不会改变已经得到的答案？
+
+这个问题容易回答，所有偶置换都可以。再问一句，固定一张奇置换卡片，用这种办法能得到其余每一张奇置换卡片吗？给定另一张 \(\rho\)，等式 \(\sigma\tau=\rho\) 已经把 \(\tau\) 唯一确定为 \(\sigma^{-1}\rho\)。它恰好是偶置换。于是知道了符号，也就知道了一个完整的陪集。
+
+\textbf{七分钟独立思考}　设 \(f\colon G\to G'\) 是同态，\(N\) 是 \(G\) 的不变子群。想把 \(gN\) 的值规定成 \(f(g)\)。为了让这个规定不依赖代表元，\(N\) 应当尽量大还是尽量小？为了让不同陪集取不同的值呢？用整数模 \(6\) 的映射，分别试一试 \(12\mathbb Z\)、\(6\mathbb Z\) 和 \(3\mathbb Z\)。
+
+\textbf{首读主线}　先读 §3.2.1---§3.2.3。把图 1 中的每支箭头写成一个元素的去向，再用例 3.11 和末尾的闭卷题，两次辨认同一个六阶商群。想一想，为什么单凭阶数不能完成辨认？
+
+\textbf{深入推导}　§3.2.4 从两个子群的公共部分出发证明蝴蝶引理。若乘积与交集的下标容易混淆，可先做问题 C。§3.2.5---§3.2.6 再把群元素送到它引起的共轭变换，补证教材末尾关于对称群的论断。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 47---53 页，习题三第 5---13 题见第 70 页。定理的序号及名称沿用主教材。映射分解和子群对应补自 Yao《抽象代数学》§2.4。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\Needspace{16\baselineskip}
+\section{\S{}3.2.1 一条纤维决定全部纤维}\label{ux4e00ux6761ux7ea4ux7ef4ux51b3ux5b9aux5168ux90e8ux7ea4ux7ef4}
+
+\Needspace{7\baselineskip}\subsection{定理 3.5　核与完全原像}\label{ux5b9aux7406-3.5-ux6838ux4e0eux5b8cux5168ux539fux50cf}
+
+设 \(f\colon G\to G'\) 为群同态，两群的单位元分别记作 \(e,e'\)。取 \(a\in G\) 和子群 \(H\leqslant G\)，令 \(K=\{g\in G\mid f(g)=e'\}\)。则
+
+\begin{align*}
+&\text{（1）}\quad K\trianglelefteq G,\\
+&\text{（2）}\quad f^{-1}(\{f(a)\})=aK,\\
+&\text{（3）}\quad f^{-1}(f(H))=HK.
+\end{align*}
+
+这里的 \(f^{-1}\) 表示取集合的原像，不要求 \(f\) 有逆映射。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　因 \(f(e)=e'\)，有 \(e\in K\)。对 \(u,v\in K\)，有 \(f(uv^{-1})=f(u)f(v)^{-1}=e'\)，故 \(K\) 是子群。再取任意 \(x\in G\)，则
+
+\[
+f(xux^{-1})=f(x)e'f(x)^{-1}=e'.
+\]
+
+于是 \(xKx^{-1}\subseteq K\)，把 \(x\) 换成 \(x^{-1}\) 后再共轭回来便得反向包含。故 \(K\) 是不变子群。
+
+把开头的``同为奇置换''换成``像相同''。对每个 \(g\in G\)，有
+
+\begin{align*}
+f(g)=f(a)
+&\iff f(a)^{-1}f(g)=e'\\
+&\iff f(a^{-1}g)=e'\\
+&\iff a^{-1}g\in K\\
+&\iff g\in aK.
+\end{align*}
+
+这给出（2）。而 \(f(g)\in f(H)\) 当且仅当存在 \(h\in H\) 使 \(f(g)=f(h)\)。让 \(h\) 在 \(H\) 中变化，便将刚才的一条纤维换成了一族纤维，故
+
+\[
+f^{-1}(f(H))=\bigcup_{h\in H}hK=HK.
+\]
+
+若 \(H\) 不包含 \(K\)，原像中至少多出了 \(K\) 里不属于 \(H\) 的元素。以符号同态为例，\(H=\langle(1\,2)\rangle\) 只有两个元素，却已经取遍两个符号。再取原像，得到的是整个 \(S_3\)。
+
+\Needspace{4\baselineskip}
+\textbf{定义 3.2}　称 \(K\) 为 \(f\) 的\textbf{核}，记作 \(\ker f\)。称 \(f(G)\) 为 \(f\) 的\textbf{像}，记作 \(\operatorname{Im}f\)。像含 \(e'\)，且 \(f(u)f(v)^{-1}=f(uv^{-1})\)，故为 \(G'\) 的子群。定理 3.5 说，每个实际取到的值都对应核的一个陪集。未取到的值，其原像为空。
+
+\Needspace{7\baselineskip}\subsection{定理 3.6　如何检验单射与满射}\label{ux5b9aux7406-3.6-ux5982ux4f55ux68c0ux9a8cux5355ux5c04ux4e0eux6ee1ux5c04}
+
+\(f\) 是单同态当且仅当 \(\ker f=\{e\}\)，是满同态当且仅当 \(\operatorname{Im}f=G'\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(f\) 单射，则 \(f(g)=e'=f(e)\) 强迫 \(g=e\)。反过来，若核平凡，由 \(f(g)=f(a)\) 得 \(a^{-1}g=e\)，即 \(g=a\)。至于满射，要求每个 \(y\in G'\) 都有原像，恰好就是 \(G'\subseteq f(G)\)，而另一向包含总成立。
+
+\Needspace{9\baselineskip}\section{\S{}3.2.2 从商群到同态像}\label{ux4eceux5546ux7fa4ux5230ux540cux6001ux50cf}
+
+\Needspace{7\baselineskip}\subsection{定理 3.7　同态基本定理}\label{ux5b9aux7406-3.7-ux540cux6001ux57faux672cux5b9aux7406}
+
+\(G\) 的每个商群都是 \(G\) 的同态像。反过来，若 \(f\colon G\to G'\) 为满同态，则
+
+\[
+G{/}\ker f\cong G'.
+\]
+
+\textbf{思路}　回到七分钟问题。要规定 \(gN\mapsto f(g)\)，先比较一个陪集中的两个代表元，再比较取同一值的两个元素。前者要求
+
+\[
+aN=bN\ \Longrightarrow\ f(a)=f(b),
+\]
+
+即 \(a^{-1}b\in N\) 蕴含 \(a^{-1}b\in K\)，所以需要且只需要 \(N\subseteq K\)。后者要求反方向的蕴含，即 \(K\subseteq N\)。这里任意元素都能写成 \(a^{-1}b\)，只要取 \(a=e\) 即可。两边都要，便只有 \(N=K\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　给定 \(N\trianglelefteq G\)，自然映射 \(\pi_N(g)=gN\) 取遍所有陪集，又满足 \(\pi_N(ab)=(aN)(bN)\)，且 \(\ker\pi_N=N\)。这证明了前半句，也说明每个不变子群都能作为核出现。
+
+反过来取 \(K=\ker f\)。由上面的两个方向，\(\bar f(aK)=f(a)\) 良定义且单射。它保持乘法，因为
+
+\[
+\bar f((aK)(bK))=\bar f(abK)=f(a)f(b)=\bar f(aK)\bar f(bK).
+\]
+
+对每个 \(y\in G'\)，由满射性可取 \(a\) 使 \(f(a)=y\)，从而 \(\bar f(aK)=y\)。这就得到了同构。
+
+\Needspace{4\baselineskip}
+\textbf{推论}　对任意同态，只须把陪域缩成 \(\operatorname{Im}f\) 就得到满同态，核也没有改变。因此 \(G{/}\ker f\cong\operatorname{Im}f\)。这是教材定理 3.8 后的推论。若忘了缩小陪域，整数到整数的同态 \(t\mapsto2t\) 已能说明问题。它的核平凡，诱导的映射却取不到任何奇数。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/factor-map.pdf}\end{center}
+\textbf{图 1}　把 Lichao 图 3.1 的满同态情形推广到任意同态，参照 Yao §2.4 推论 4-2。\(\pi\) 取陪集，\(\bar f\) 把陪集映到它的公共值，\(j\) 是包含映射。两条路都把 \(g\) 送到 \(f(g)\)，故 \(f=j\circ\bar f\circ\pi\)。又因每个陪集都能写成 \(\pi(g)\)，中间的同构也由此式唯一确定。
+\end{minipage}\par
+
+\textbf{开头问题的答案}　取 \(f(t)=[t]_6\)。模 \(12\) 的类可以送到模 \(6\) 的类，但 \([0]_{12}\) 与 \([6]_{12}\) 取值相同。模 \(3\) 的同一类里有 \(0\) 和 \(3\)，送到模 \(6\) 时给出两个不同的值。只有按 \(6\mathbb Z\) 取商，两种障碍才一起消失。
+
+\Needspace{7\baselineskip}\subsection{例 3.8　单群出发的同态}\label{ux4f8b-3.8-ux5355ux7fa4ux51faux53d1ux7684ux540cux6001}
+
+若 \(G\) 是单群，则它的不变子群只有 \(\{e\}\) 和 \(G\)。前者作为核时，\(f\) 是单同态。后者作为核时，所有元素都送到 \(e'\)，即 \(f\) 为零同态。这里限制的是出发的群。例如符号同态 \(S_3\to\{1,-1\}\) 的目标群为素数阶单群，映射却既非单射也非零同态。
+
+\Needspace{7\baselineskip}\subsection{例 3.9　奇偶性和行列式}\label{ux4f8b-3.9-ux5947ux5076ux6027ux548cux884cux5217ux5f0f}
+
+例 3.2 的符号同态的核是 \(A_n\)。当 \(n\geqslant2\) 时，一个对换和恒等置换分别给出 \(-1\) 和 \(1\)，故 \(S_n{/}A_n\cong\{1,-1\}\)。若 \(n=1\)，像和商群都是平凡群。
+
+例 3.4 的行列式满足 \(\det(AB)=\det A\det B\)。任取非零实数 \(t\)，矩阵 \(\operatorname{diag}(t,1,\ldots,1)\) 的行列式为 \(t\)。核正是行列式为 \(1\) 的矩阵全体，故对 \(n\geqslant1\) 有
+
+\[
+\mathrm{GL}(n,\mathbb R){/}\mathrm{SL}(n,\mathbb R)
+\cong(\mathbb R^\times,\cdot).
+\]
+
+\Needspace{7\baselineskip}\subsection{例 3.10　有限循环群之间的满同态}\label{ux4f8b-3.10-ux6709ux9650ux5faaux73afux7fa4ux4e4bux95f4ux7684ux6ee1ux540cux6001}
+
+设 \(\langle a\rangle\) 和 \(\langle b\rangle\) 的阶分别为 \(m,n\)。存在从前者到后者的满同态，当且仅当 \(n\mid m\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若有这样的 \(f\)，由同态基本定理和拉格朗日定理，\(m=|\ker f|n\)。反过来若 \(n\mid m\)，试令 \(f(a^k)=b^k\)。由 \(a^k=a^\ell\) 得 \(m\mid(k-\ell)\)，进而 \(n\mid(k-\ell)\)，故 \(b^k=b^\ell\)，规定良好。它把 \(a^ka^\ell\) 送到 \(b^{k+\ell}=b^kb^\ell\)，且取遍 \(b\) 的一切幂，所求满同态已经构造出来。
+
+\Needspace{9\baselineskip}\section{\S{}3.2.3 复合与限制}\label{ux590dux5408ux4e0eux9650ux5236}
+
+同态基本定理把辨认商群变成找映射的问题。现在有两种改动可做。若目标群还要取商，就在原映射之后接一次自然同态。若只关心某个子群能取到的值，就把定义域限制在这个子群上。
+
+\Needspace{7\baselineskip}\subsection{定理 3.8　第一同构定理}\label{ux5b9aux7406-3.8-ux7b2cux4e00ux540cux6784ux5b9aux7406}
+
+设 \(f\colon G\to G'\) 为满同态，\(H'\leqslant G'\)。则（1）\(H=f^{-1}(H')\leqslant G\)。（2）若 \(H'\trianglelefteq G'\)，则 \(H\trianglelefteq G\)，且 \(G{/}H\cong G'{/}H'\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　因 \(f(e)=e'\in H'\)，有 \(e\in H\)。若 \(a,b\in H\)，则 \(f(ab^{-1})=f(a)f(b)^{-1}\in H'\)，故 \(ab^{-1}\in H\)。若 \(H'\) 还正规，取商映射 \(q\colon G'\to G'{/}H'\)。在 \(G\) 上考察复合 \(q\circ f\)，有
+
+\[
+(q\circ f)(g)=H'\iff f(g)\in H'\iff g\in H.
+\]
+
+可见 \(H\) 是这个复合的核，因而正规。到此都不需要满射。由于 \(q,f\) 均满，复合才取遍了整个 \(G'{/}H'\)。定理 3.7 给出的同构为 \(gH\mapsto f(g)H'\)。
+
+\textbf{补充　子群对应}　参照 Yao §2.4 定理 4-2。若 \(f\) 满，取像与取原像在下面两族子群之间互为逆运算，
+
+\[
+\{H\leqslant G\mid \ker f\subseteq H\}
+\ \longleftrightarrow\
+\{H'\leqslant G'\}.
+\]
+
+事实上 \(f(f^{-1}(H'))=H'\) 用的是满射性，\(f^{-1}(f(H))=H\ker f=H\) 用的是包含核。它们都保持包含关系。若 \(H\) 正规，对任意 \(y\in G'\)，取 \(x\) 使 \(f(x)=y\)，便有 \(yf(H)y^{-1}=f(xHx^{-1})=f(H)\)。反方向正是定理 3.8。于是正规性也在这两族子群之间对应。
+
+\Needspace{7\baselineskip}\Needspace{12\baselineskip}
+\subsection{定理 3.9　第二同构定理}\label{ux5b9aux7406-3.9-ux7b2cux4e8cux540cux6784ux5b9aux7406}
+
+设 \(H\leqslant G\)，\(K\trianglelefteq G\)。则（1）\(H\cap K\trianglelefteq H\)，（2）\(HK\leqslant G\)，（3）\(HK{/}K\cong H{/}(H\cap K)\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　取自然同态 \(q\colon G\to G{/}K\)。把它限制到 \(H\) 上，得到 \(h\mapsto hK\)。定义域已经缩小，核也随之缩小为 \(H\cap K\)，因此（1）成立。为确定它的像，先在 \(G\) 里看哪些元素能给出 \(H\) 中的代表元。由定理 3.5，
+
+\[
+q^{-1}(q(H))=HK.
+\]
+
+像 \(q(H)\) 是子群，原像也为子群，得到（2）。又 \(K\) 在 \(G\) 中正规，故在 \(HK\) 中正规。由于 \((hk)K=hK\)，恰有 \(q(H)=HK{/}K\)。对限制映射用定理 3.7 的一般形式，便得（3）。
+
+\textbf{条件检查}　这里并未要求 \(H\) 正规。若连 \(K\) 的正规性也删去，取 \(S_3\) 中的 \(H=\langle(1\,2)\rangle\)、\(K=\langle(2\,3)\rangle\)，乘积集合为 \(\{e,(1\,2),(2\,3),(1\,2\,3)\}\)。它的大小不整除 \(6\)，连子群都不能构成。
+
+\Needspace{7\baselineskip}\subsection{例 3.11　六个陪集里各选一个代表}\label{ux4f8b-3.11-ux516dux4e2aux966aux96c6ux91ccux5404ux9009ux4e00ux4e2aux4ee3ux8868}
+
+在 \(S_4\) 中令
+
+\[
+V=\{e,(1\,2)(3\,4),(1\,3)(2\,4),(1\,4)(2\,3)\}.
+\]
+
+三个非单位元都自逆，其中任意两个不同者相乘得到第三个。共轭只改变符号的名字，故 \(V\trianglelefteq S_4\)。取固定 \(4\) 的子群 \(T\)，它在前三个符号上可以任意置换，故 \(T\cong S_3\)。为什么特意让它固定一点？因为 \(V\) 的三个非单位元都移动了所有点，于是 \(T\cap V=\{e\}\)。
+
+若 \(tv=t'v'\)，则 \(t'^{-1}t=v'v^{-1}\in T\cap V\)，故 \(t=t'\) 且 \(v=v'\)。因此 \(TV\) 有 \(6\cdot4=24\) 个元素，占满 \(S_4\)。由第二同构定理，
+
+\[
+S_4{/}V=TV{/}V\cong T{/}(T\cap V)\cong S_3.
+\]
+
+映射 \(t\mapsto tV\) 就是从 \(T\) 到商群的同构。闭卷题要反过来，直接让整个 \(S_4\) 在三个对象上产生置换。
+
+\Needspace{7\baselineskip}\subsection{例 3.12　分两次取商}\label{ux4f8b-3.12-ux5206ux4e24ux6b21ux53d6ux5546}
+
+设 \(H,K\trianglelefteq G\) 且 \(H\subseteq K\)。先补上教材留证的正规性。对任意 \(x\in G\) 和 \(k\in K\)，
+
+\[
+(xH)(kH)(xH)^{-1}=(xkx^{-1})H\in K{/}H,
+\]
+
+所以 \(K{/}H\trianglelefteq G{/}H\)。想从较细的分类走到较粗的分类，只须把 \(aH\) 送到 \(aK\)。若 \(aH=bH\)，则 \(a^{-1}b\in H\subseteq K\)，故 \(aK=bK\)。这个映射把 \((aH)(bH)\) 送到 \(abK=(aK)(bK)\)，并取遍全部 \(K\) 的陪集。其核由 \(aK=K\) 确定，正是 \(K{/}H\)。故
+
+\[
+(G{/}H){/}(K{/}H)\cong G{/}K.
+\]
+
+Yao §2.4 定理 4-3 称这个公式为第一同构定理。它也可由主教材的定理 3.8 得到，只需对自然同态 \(G\to G{/}H\) 取目标中的子群 \(K{/}H\)，其原像正是 \(K\)。
+
+\Needspace{9\baselineskip}\section{\S{}3.2.4 从公共部分证明蝴蝶引理}\label{ux4eceux516cux5171ux90e8ux5206ux8bc1ux660eux8774ux8776ux5f15ux7406}
+
+\Needspace{7\baselineskip}\subsection{定理 3.10　第三同构定理}\label{ux5b9aux7406-3.10-ux7b2cux4e09ux540cux6784ux5b9aux7406}
+
+设 \(H_1,H_2\leqslant G\)，且 \(K_1\trianglelefteq H_1\)、\(K_2\trianglelefteq H_2\)。没有假定 \(K_1,K_2\) 在整个 \(G\) 中正规。为方便看清各个乘积来自哪里，记
+
+\begin{align*}
+L&=H_1\cap H_2,\\
+N_1&=L\cap K_1=H_2\cap K_1,\\
+N_2&=L\cap K_2=H_1\cap K_2,\\
+D&=N_1N_2.
+\end{align*}
+
+则（1）\(K_1N_2\trianglelefteq K_1L\) 且 \(K_2N_1\trianglelefteq K_2L\)。（2）\(D\trianglelefteq L\)。（3）以下三个商群同构，
+
+\[
+(K_1L){/}(K_1N_2)\cong L{/}D\cong (K_2L){/}(K_2N_1).
+\]
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/butterfly.pdf}\end{center}
+\textbf{图 2}　按 Lichao 图 3.2 的三个商群重画。每列用上方的群对下方的不变子群取商。左右两列都可以从中间一列得到。左边分母中出现 \(N_2\)，因为 \(N_1\) 已包含在 \(K_1\) 中。
+\end{minipage}\par
+
+\textbf{思路}　给定 \(K_1L\) 中的元素 \(k\ell\)，只要分母包含 \(K_1\)，取商后就可以只看 \(\ell\)。右边也能只看 \(\ell\)。因此两边的代表元都可以到 \(L\) 中去选。接下来只需弄清楚，在两边分别有哪些 \(\ell\) 会变成单位元。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　先证（2）。任取 \(\ell\in L\)。由于 \(\ell\) 同时在 \(H_1,H_2\) 中，共轭 \(x\mapsto\ell x\ell^{-1}\) 同时保留 \(L,K_1,K_2\)，因而保留 \(N_1,N_2\)。所以 \(N_1,N_2\trianglelefteq L\)。由定理 3.9，\(D\) 是子群，再由 \(\ell D\ell^{-1}=N_1N_2=D\) 得 \(D\trianglelefteq L\)。
+
+再证（1）。把 \(H_1\) 的商映射限制到 \(L\) 上，写为
+
+\[
+q_1\colon L\longrightarrow K_1L{/}K_1,\qquad
+\ell\longmapsto\ell K_1.
+\]
+
+这里 \(K_1\) 在 \(H_1\) 中正规，且 \(L\leqslant H_1\)，故 \(K_1L=LK_1\leqslant H_1\)，每个陪集都有 \(L\) 中的代表元。于是 \(q_1\) 满射，核为 \(N_1\)。因为 \(N_2\trianglelefteq L\)，由满射下正规子群的像仍正规，得到
+
+\[
+q_1(N_2)=K_1N_2{/}K_1\trianglelefteq K_1L{/}K_1.
+\]
+
+在自然同态 \(K_1L\to K_1L{/}K_1\) 下取原像，即有 \(K_1N_2\trianglelefteq K_1L\)。互换下标 \(1,2\)，映射 \(\ell\mapsto\ell K_2\) 取遍 \(K_2L{/}K_2\)，使 \(N_1\) 的像正规。取原像得 \(K_2N_1\trianglelefteq K_2L\)。
+
+\Needspace{7\baselineskip}
+最后证（3）。从 \(L\) 到左侧商群取映射
+
+\[
+p_1(\ell)=\ell(K_1N_2).
+\]
+
+这是商映射的限制，且 \(K_1L=LK_1\)，故满射。把核算到最后一项，便知道中间的群为何恰是 \(D\)，
+
+\[
+\ker p_1=L\cap(K_1N_2)=(L\cap K_1)N_2=N_1N_2.
+\]
+
+其中关键的等号要用 \(N_2\subseteq L\)。确实，若 \(\ell=k_1n_2\in L\)，则 \(k_1=\ell n_2^{-1}\in L\cap K_1\)。反方向中两个因子本来都在 \(L\) 内，乘积也属于 \(K_1N_2\)。
+
+同样，\(p_2(\ell)=\ell(K_2N_1)\) 是到右侧商群的满同态，其核为 \(N_2N_1=N_1N_2\)，最后一步用到 \(N_1\) 在 \(L\) 中正规。对 \(p_1,p_2\) 各用一次定理 3.7，便得所证同构。具体地说，左边的 \(\ell(K_1N_2)\) 先还原成 \(\ell D\)，再送到右边的 \(\ell(K_2N_1)\)。若换了 \(\ell\)，两次选取相差一个 \(D\) 中的元素，所以右边的结果不变。
+
+\Needspace{9\baselineskip}\section{\S{}3.2.5 内自同构与中心}\label{ux5185ux81eaux540cux6784ux4e0eux4e2dux5fc3}
+
+\Needspace{4\baselineskip}
+\textbf{定义 3.3}　\(G\) 到自身的同构叫作\textbf{自同构}。所有自同构在复合下组成自同构群 \(\operatorname{Aut}G\)。两次保乘法的双射复合后仍是保乘法的双射，复合满足结合律，恒等映射是单位元。若 \(\sigma\) 是自同构，写 \(u=\sigma(x),v=\sigma(y)\)，则
+
+\[
+\sigma^{-1}(uv)=\sigma^{-1}(\sigma(xy))
+=xy=\sigma^{-1}(u)\sigma^{-1}(v),
+\]
+
+故逆映射也在其中。
+
+\Needspace{4\baselineskip}
+\textbf{定义 3.4}　固定 \(g\in G\)，按教材式（3.3）令 \(I_g(x)=gxg^{-1}\)。它有逆映射 \(I_{g^{-1}}\)，且
+
+\[
+I_g(xy)=gx(g^{-1}g)yg^{-1}=I_g(x)I_g(y).
+\]
+
+这样的自同构称为\textbf{内自同构}，全体记作 \(\operatorname{Inn}G\)。若存在 \(g\) 使 \(y=I_g(x)\)，则称 \(x,y\) 共轭。不属于 \(\operatorname{Inn}G\) 的自同构称为外自同构。例如整数加群上的取负映射保加法且自逆，而交换群的每个内自同构都是恒等映射，所以取负是整数加群的外自同构。
+
+\Needspace{7\baselineskip}\subsection{定理 3.11　共轭变换能认出元素到什么程度}\label{ux5b9aux7406-3.11-ux5171ux8f6dux53d8ux6362ux80fdux8ba4ux51faux5143ux7d20ux5230ux4ec0ux4e48ux7a0bux5ea6}
+
+设 \(C(G)=\{g\in G\mid gx=xg,\ \forall x\in G\}\) 是群的中心。则
+
+\[
+\operatorname{Inn}G\trianglelefteq\operatorname{Aut}G,\qquad
+G{/}C(G)\cong\operatorname{Inn}G.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　把 \(g\) 送到 \(I_g\)。这个映射的运算从群乘法变成映射复合，因为
+
+\[
+(I_g\circ I_h)(x)=g(hxh^{-1})g^{-1}=(gh)x(gh)^{-1}.
+\]
+
+\Needspace{9\baselineskip}
+这就是教材式（3.4）\(I_g\circ I_h=I_{gh}\)。所以 \(\operatorname{Inn}G\) 是同态像，从而是子群。为证它在整个自同构群里正规，任取 \(\sigma\in\operatorname{Aut}G\)，
+
+\begin{align*}
+(\sigma\circ I_g\circ\sigma^{-1})(x)
+&=\sigma(g\sigma^{-1}(x)g^{-1})\\
+&=\sigma(g)x\sigma(g)^{-1}\\
+&=I_{\sigma(g)}(x).
+\end{align*}
+
+可见共轭后仍是内自同构。最后，\(I_g\) 是恒等映射，当且仅当对一切 \(x\) 都有 \(gxg^{-1}=x\)，即 \(g\in C(G)\)。于是映射 \(g\mapsto I_g\) 的核为中心，应用定理 3.7 即得同构。
+
+特别地，\(I_g=I_h\) 当且仅当 \(h^{-1}g\in C(G)\)。若中心只有单位元，则共轭变换唯一确定 \(g\)，故 \(\operatorname{Inn}G\cong G\)。若中心等于全群，则所有 \(I_g\) 都相同，此时 \(G\) 交换。
+
+\Needspace{9\baselineskip}\section{\S{}3.2.6 对称群的自同构}\label{ux5bf9ux79f0ux7fa4ux7684ux81eaux540cux6784}
+
+\textbf{深入推导}　教材第 53 页提到，\(n\ne6\) 时有 \(\operatorname{Aut}(S_n)=\operatorname{Inn}(S_n)\)。下面只用对换、共轭和计数补证。关键问题是，若只给出抽象的群运算，能不能辨认出哪些元素是对换？
+
+\textbf{辨认对换}　\(n=1,2\) 时自同构只能固定每个元素。以下设 \(n\geqslant3\)。自同构保持元素的阶，又把 \(x\) 的全体共轭元双射到其像的全体共轭元，因为 \(\sigma(gxg^{-1})=\sigma(g)\sigma(x)\sigma(g)^{-1}\)，且 \(\sigma\) 取遍全群。
+
+二阶置换恰由 \(k\) 个互不相交的对换组成，\(1\leqslant 2k\leqslant n\)。共轭可任意重命名符号，所以同一个 \(k\) 对应一个共轭类。先顺序选出 \(2k\) 个符号，再除去每对内部的顺序和各对之间的顺序，得到类的大小 \(c_k\) 及其与对换类大小的比值，
+
+\[
+c_k=\frac{n!}{(n-2k)!\,2^k k!},\qquad
+\frac{c_k}{c_1}=\frac{(n-2)!}{(n-2k)!\,2^{k-1}k!}.
+\]
+
+对固定的 \(k\geqslant2\)，这个比值随 \(n\) 严格递增。若 \(k=2\)，在 \(n=4,5\) 时分别是 \(\frac12,\frac32\)，跳过了 \(1\)。若 \(k=3\)，在 \(n=6\) 时恰为 \(1\)。若 \(k\geqslant4\)，在 \(n=2k\) 时最小，最小值为
+
+\[
+b_k=\frac{(2k-2)!}{2^{k-1}k!},\qquad
+\frac{b_{k+1}}{b_k}=\frac{2k(2k-1)}{2(k+1)}>1.
+\]
+
+又 \(b_4=\frac{15}{4}>1\)。于是只要 \(n\ne6\)，自同构必将对换送到对换。\(n=6\) 时对换与三个不相交对换的积各有 \(15\) 个，仅凭这项计数不能区分它们。
+
+\textbf{从对换还原符号}　考虑 \(t_i=(1\,i)\)，其中 \(2\leqslant i\leqslant n\)。它们两两不交换，且生成 \(S_n\)，因为 \(t_it_jt_i=(i\,j)\) 对不同的 \(i,j\) 成立，而一切置换都是对换的乘积。因此它们的像也是两两不交换、生成全群的一族对换。
+
+把对换看作连接两个符号的边。不同对换不交换恰好表示两条边共用一个端点。任选两条像边，写成 \(\{a,b\},\{a,c\}\)。若有一条像边不经过 \(a\)，它要同时碰到前两条，只能是 \(\{b,c\}\)。再没有第四条不同的边能同时碰到这个三角形的三条边。因此这种情形只有三条像边，迫使 \(n=4\)。但三角形上的对换都固定第四个点，不可能生成 \(S_4\)。
+
+故所有像边有公共端点 \(a\)，另外的端点 \(b_i\) 各不相同。置换 \(s\) 由 \(s(1)=a\)、\(s(i)=b_i\) 确定。于是 \(\sigma(t_i)=(a\,b_i)=st_is^{-1}\)。两个同态在生成元上相同，代入任意生成元乘积后仍相同，故 \(\sigma=I_s\)，证明完毕。
+
+\Needspace{9\baselineskip}\section{\S{}3.2.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 5　矩阵相乘的次序}\label{ux4e60ux9898-5-ux77e9ux9635ux76f8ux4e58ux7684ux6b21ux5e8f}
+
+证明 \(\mathrm{GL}(3,\mathbb R){/}\mathrm{SL}(3,\mathbb R)\) 是交换群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　例 3.9 已将它同构到非零实数乘法群。也可以直接检查哪两个陪集相同。记 \(N=\mathrm{SL}(3,\mathbb R)\)，则对任意可逆矩阵 \(A,B\)，
+
+\[
+\det((BA)^{-1}AB)=\frac{\det A\det B}{\det B\det A}=1.
+\]
+
+故 \((BA)^{-1}AB\in N\)，即 \((AB)N=(BA)N\)。于是 \((AN)(BN)=(BN)(AN)\)。这里仅要求两积落在同一陪集中，即使矩阵本身不交换也成立。
+
+\Needspace{7\baselineskip}\subsection{习题 6　保留一个有理指数}\label{ux4e60ux9898-6-ux4fddux7559ux4e00ux4e2aux6709ux7406ux6307ux6570}
+
+设 \(G=\{3^r5^s\mid r,s\in\mathbb Q\}\) 取通常的乘法。证明 \(G\) 是群，证明 \(f(3^r5^s)=3^r\) 定义了 \(G\) 到自身的同态，并求像与核。
+
+\Needspace{4\baselineskip}
+\textbf{解}　\(1=3^05^0\) 在集合内，两元素相除时各自的指数相减，仍为有理数，故 \(G\) 是正实数乘法群的子群。
+
+先检查同一个数能否有两种写法。若 \(3^r5^s=3^u5^v\)，取正整数 \(d\) 清去四个有理数的分母，得到
+
+\[
+3^{d(r-u)}=5^{d(v-s)}.
+\]
+
+把负指数的因子移到另一边，由正整数的素因数分解唯一性，两边素数 \(3\) 和 \(5\) 的指数分别相等。因此 \(d(r-u)=d(v-s)=0\)。这证明了两个指数均唯一。
+
+乘积的第一个指数是 \(r+u\)，故 \(f((3^r5^s)(3^u5^v))=3^{r+u}=3^r3^u\)。令 \(s=0\) 可取到每个 \(3^r\)，而输出为 \(1\) 恰在 \(r=0\) 时成立。于是
+
+\[
+\operatorname{Im}f=\{3^r\mid r\in\mathbb Q\},\qquad
+\ker f=\{5^s\mid s\in\mathbb Q\}.
+\]
+
+\Needspace{7\baselineskip}\Needspace{10\baselineskip}
+\subsection{习题 7　从有理数中取出二的指数}\label{ux4e60ux9898-7-ux4eceux6709ux7406ux6570ux4e2dux53d6ux51faux4e8cux7684ux6307ux6570}
+
+把正有理数 \(r\) 写成 \(2^n\frac pq\)，其中 \(n\in\mathbb Z\)，\(p,q\) 均为正奇数。证明 \(\varphi(r)=n\) 是到整数加群的同态，求像与核。
+
+\Needspace{4\baselineskip}
+\textbf{解}　将分子和分母里的因子 \(2\) 全部提出，两边的次数作差就是 \(n\)。若另有写法 \(2^m\frac uv\) 且 \(m>n\)，则交叉相乘并约去 \(2^n\) 得 \(pv=2^{m-n}uq\)，左奇右偶，矛盾。交换两种写法也排除了 \(m<n\)，故 \(n\) 唯一。
+
+两个奇数之比相乘仍为奇数之比，故 \(\varphi(rs)=\varphi(r)+\varphi(s)\)。每个整数 \(k\) 都是 \(\varphi(2^k)\)，而 \(n=0\) 恰表示原数可以写成奇数之比。因此
+
+\[
+\operatorname{Im}\varphi=\mathbb Z,\qquad
+\ker\varphi=\left\{\frac pq\ \middle|\ p,q\text{ 是正奇数}\right\}.
+\]
+
+\Needspace{7\baselineskip}\subsection{习题 8　先取像再取原像}\label{ux4e60ux9898-8-ux5148ux53d6ux50cfux518dux53d6ux539fux50cf}
+
+设 \(f\colon G\to G'\) 为同态，\(H\leqslant G\)。证明 \(f^{-1}(f(H))=H\ker f\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(x\in f^{-1}(f(H))\)，取 \(h\in H\) 使 \(f(x)=f(h)\)。于是 \(k=h^{-1}x\) 满足 \(f(k)=e'\)，从而 \(x=hk\in H\ker f\)。反过来，若 \(x=hk\) 且 \(h\in H\)、\(k\in\ker f\)，则 \(f(x)=f(h)\)，所以 \(x\in f^{-1}(f(H))\)。这个逐个元素的证明也给出了定理 3.5（3）中分解 \(x\) 的办法。
+
+\Needspace{7\baselineskip}\subsection{习题 9　整数与四次单位根}\label{ux4e60ux9898-9-ux6574ux6570ux4e0eux56dbux6b21ux5355ux4f4dux6839}
+
+证明 \(f\colon\mathbb Z\to\{1,-1,i,-i\}\)，\(n\mapsto i^n\) 是从加群到乘法群的同态，求像与核。
+
+\Needspace{4\baselineskip}
+\textbf{解}　对任意整数 \(m,n\)，有 \(i^{m+n}=i^mi^n\)。指数 \(0,1,2,3\) 依次给出 \(1,i,-1,-i\)，所以像是整个目标群。将任意整数写成 \(4q+r\)，其中 \(0\leqslant r<4\)，则 \(i^{4q+r}=i^r\)。恰有 \(r=0\) 时取值 \(1\)，故 \(\ker f=4\mathbb Z\)。
+
+\Needspace{7\baselineskip}\subsection{习题 10　蝴蝶引理中的三处正规性}\label{ux4e60ux9898-10-ux8774ux8776ux5f15ux7406ux4e2dux7684ux4e09ux5904ux6b63ux89c4ux6027}
+
+证明定理 3.10 的（1）（2）。沿用 \(L,N_1,N_2,D\) 的记号，直接用共轭检验，以免把 \(K_i\trianglelefteq H_i\) 误用成 \(K_i\trianglelefteq G\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(L\) 中每个元素都在两个 \(H_i\) 内，所以共轭时同时保持 \(L\) 与 \(K_i\)，从而保持 \(N_i=L\cap K_i\)。故 \(N_1,N_2\) 在 \(L\) 中都正规，它们的乘积 \(D\) 由定理 3.9 成为子群，且仍在 \(L\) 的每个共轭下不变。这是（2）。
+
+对（1），令 \((i,j)\) 为 \((1,2)\) 或 \((2,1)\)。因 \(N_j\leqslant L\leqslant H_i\) 且 \(K_i\trianglelefteq H_i\)，两个乘积 \(K_iN_j,K_iL\) 都是子群。共轭 \(K_iN_j\) 时，\(L\) 中的元素分别保持两个因子，\(K_i\) 中的元素则属于 \(K_iN_j\) 本身，所以也保持这个子群。每个 \(K_iL\) 中的元素都是这两类元素之积，共轭变换是两次共轭的复合。故 \(K_iN_j\trianglelefteq K_iL\)，两个下标次序给出所求两式。
+
+\Needspace{7\baselineskip}\subsection{习题 11　内自同构群只有一个元素}\label{ux4e60ux9898-11-ux5185ux81eaux540cux6784ux7fa4ux53eaux6709ux4e00ux4e2aux5143ux7d20}
+
+证明 \(G\) 交换当且仅当 \(\operatorname{Inn}G\) 是单位元群。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(G\) 交换，则对所有 \(g,x\) 有 \(gxg^{-1}=x\)，所以每个 \(I_g\) 都是恒等映射。反过来，若内自同构只有一个，由 \(I_e\) 是恒等映射，知每个 \(I_g\) 都固定每个 \(x\)。在 \(gxg^{-1}=x\) 两边右乘 \(g\) 即得 \(gx=xg\)，故 \(G\) 交换。
+
+\Needspace{7\baselineskip}\subsection{习题 12　两个不变子群的乘积}\label{ux4e60ux9898-12-ux4e24ux4e2aux4e0dux53d8ux5b50ux7fa4ux7684ux4e58ux79ef}
+
+设 \(H,K\trianglelefteq G\)，证明 \(G{/}HK\cong(G{/}H){/}(HK{/}H)\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由定理 3.9，\(HK\) 为子群。对任意 \(x\in G\)，
+
+\[
+x(HK)x^{-1}=(xHx^{-1})(xKx^{-1})=HK,
+\]
+
+故 \(HK\trianglelefteq G\)。又 \(H\subseteq HK\)，所以例 3.12 适用于 \(H\) 和 \(HK\)。其同构把 \((gH)(HK{/}H)\) 送到 \(gHK\)，取逆便是题目所要求的方向。这里不要求 \(H,K\) 之间有包含关系。
+
+\Needspace{7\baselineskip}\Needspace{14\baselineskip}
+\subsection{习题 13　互素的阶与指数}\label{ux4e60ux9898-13-ux4e92ux7d20ux7684ux9636ux4e0eux6307ux6570}
+
+设 \(H\trianglelefteq G\)，\([G:H]=m\)，\(|H|=n\)，且 \(\gcd(m,n)=1\)。证明 \(H\) 是 \(G\) 中唯一的 \(n\) 阶子群。
+
+\textbf{思路}　要证明另一个子群 \(T\) 落在 \(H\) 内，只需让 \(T\) 在 \(G{/}H\) 中的像缩成一个点。它的阶能从两边受到什么限制？
+
+\Needspace{4\baselineskip}
+\textbf{证明}　令 \(T\leqslant G\) 且 \(|T|=n\)，记 \(q\colon G\to G{/}H\) 为自然同态。因 \(q(T)\leqslant G{/}H\)，由拉格朗日定理有 \(|q(T)|\mid m\)。另一方面，对 \(q\) 在 \(T\) 上的限制应用同态基本定理，
+
+\[
+|q(T)|=[T:T\cap H]\mid n.
+\]
+
+互素性迫使 \(|q(T)|=1\)，故 \(T\subseteq\ker q=H\)。两个有限群阶相等，所以 \(T=H\)。若删掉正规性，\(S_3\) 中三个由对换生成的子群都有阶 \(2\)、指数 \(3\)。若删掉互素性，Klein 四元群中三个二阶子群都正规，指数也都是 \(2\)。
+
+\Needspace{9\baselineskip}\section{\S{}3.2.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　从一项记录算出另一项}\label{ux95eeux9898-a-ux4eceux4e00ux9879ux8bb0ux5f55ux7b97ux51faux53e6ux4e00ux9879}
+
+设 \(f\colon G\to U\)、\(h\colon G\to W\) 为群同态。只知道 \(f(g)\)，要能唯一确定 \(h(g)\)，充要条件是什么？若能确定，所得规则一定是同态吗？再用 \(f(t)=[t]_{12}\) 试算 \(h(t)=[5t]_8\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　能唯一确定，意味着若 \(f(a)=f(b)\) 则 \(h(a)=h(b)\)。取 \(b=e\) 得 \(\ker f\subseteq\ker h\)。反过来，若有这个包含关系，则 \(a^{-1}b\in\ker f\) 蕴含 \(a^{-1}b\in\ker h\)，从而同一个 \(f\) 值一定给出同一个 \(h\) 值。
+
+在 \(\operatorname{Im}f\) 上只可能规定 \(u(f(g))=h(g)\)。已经证得它良定义，而
+
+\[
+u(f(a)f(b))=u(f(ab))=h(a)h(b)=u(f(a))u(f(b)),
+\]
+
+故它是同态。唯一性只涉及实际出现的输入。在所给整数例子中，\(0\) 和 \(12\) 都给出 \([0]_{12}\)，却分别给出 \([0]_8\) 和 \([4]_8\)。若把 \(5\) 改成整数 \(c\)，则充要条件为 \(8\mid12c\)，即 \(c\) 是偶数。
+
+\Needspace{7\baselineskip}\subsection{问题 B　两个陪集能否同时指定}\label{ux95eeux9898-b-ux4e24ux4e2aux966aux96c6ux80fdux5426ux540cux65f6ux6307ux5b9a}
+
+设 \(H,K\trianglelefteq G\)。希望由一个 \(g\) 同时实现 \(gH=aH\) 和 \(gK=bK\)。给出关于 \(a,b\) 的充要条件，描述所有解，并判断何时任意一对陪集都能实现。
+
+\Needspace{4\baselineskip}
+\textbf{解}　若有解，写 \(g=ah=bk\)，则 \(a^{-1}b=hk^{-1}\in HK\)。反过来若 \(a^{-1}b\in HK\)，可写为 \(hk^{-1}\)，此时 \(g_0=ah=bk\) 就是一个解。有了它，
+
+\[
+gH=g_0H,\quad gK=g_0K
+\iff g_0^{-1}g\in H\cap K.
+\]
+
+因此全体解为 \(g_0(H\cap K)\)。令 \(a=e\)，让 \(b\) 取遍 \(G\)，可见任意一对都能实现当且仅当 \(HK=G\)。若还要求总是唯一，就要再加上 \(H\cap K=\{e\}\)。
+
+例如在整数加群里取 \(H=4\mathbb Z\)、\(K=6\mathbb Z\)，两者之和为 \(2\mathbb Z\)，交为 \(12\mathbb Z\)。两项余数同奇偶就能同时实现，一旦实现便恰好确定了一个模 \(12\) 的剩余类。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　沿蝴蝶图送一个元素过去}\label{ux95eeux9898-c-ux6cbfux8774ux8776ux56feux9001ux4e00ux4e2aux5143ux7d20ux8fc7ux53bb}
+
+在整数加群中取 \(H_1=2\mathbb Z\)、\(H_2=3\mathbb Z\)、\(K_1=20\mathbb Z\)、\(K_2=45\mathbb Z\)。写出定理 3.10 的三个商群，求左边 \(2\) 所在的类在右边对应哪个类。为什么不能直接沿用代表元 \(2\)？
+
+\Needspace{4\baselineskip}
+\textbf{解}　整数子群的交由最小公倍数生成，和由最大公因数生成，后者用裴蜀等式。于是
+
+\begin{align*}
+L&=6\mathbb Z,\quad N_1=60\mathbb Z,\quad N_2=90\mathbb Z,\\
+D&=60\mathbb Z+90\mathbb Z=30\mathbb Z.
+\end{align*}
+
+左列的和是 \(20\mathbb Z+6\mathbb Z=2\mathbb Z\) 和 \(20\mathbb Z+90\mathbb Z=10\mathbb Z\)。右列相应地取 \(45\) 与 \(6\)、\(45\) 与 \(60\) 的最大公因数。故三群依次为
+
+\[
+2\mathbb Z{/}10\mathbb Z\cong
+6\mathbb Z{/}30\mathbb Z\cong
+3\mathbb Z{/}15\mathbb Z.
+\]
+
+整数 \(2\) 不在 \(3\mathbb Z\) 中。必须找一个属于 \(L\) 的代表元，既是 \(6\) 的倍数，又与 \(2\) 模 \(10\) 同余。取 \(12\) 即可。中间对应 \(12+30\mathbb Z\)，右边对应 \(12+15\mathbb Z\)。任意两个合适的代表元相差 \(30\) 的倍数，故右边给出同一类。
+
+\Needspace{7\baselineskip}\subsection{问题 D　商群交换还能推出什么}\label{ux95eeux9898-d-ux5546ux7fa4ux4ea4ux6362ux8fd8ux80fdux63a8ux51faux4ec0ux4e48}
+
+若 \(G{/}C(G)\) 交换，是否能像例 3.7 那样推出 \(G\) 交换？在正方形的对称群中求出中心、内自同构群，并指出例 3.7 的证明在哪一句失效。
+
+\Needspace{4\baselineskip}
+\textbf{解}　取四分之一转 \(r\) 和一条对称轴的反射 \(s\)，有 \(r^4=s^2=e\)、\(srs^{-1}=r^{-1}\)。正方形的对称由一个顶点的像及相邻顶点的像决定，至多八种，\(r^j,r^js\) 在 \(0\leqslant j<4\) 时已给出八种。因 \(r^{-1}\ne r\)，本群不交换。
+
+每个 \(r^js\) 都把 \(r\) 共轭到 \(r^{-1}\)，故都不在中心。旋转 \(r^j\) 自动与 \(r\) 交换，与 \(s\) 交换恰在 \(r^j=r^{-j}\) 时成立，即 \(j\) 为偶数。因此 \(C(G)=\{e,r^2\}\)。商群只有四个元素，\(r,s,rs\) 的平方都在中心，三个非单位陪集均为二阶。由例 2.25 和定理 3.11，商群与内自同构群都同构于 Klein 四元群。
+
+例 3.7 要把任意两个元素写成同一个 \(a\) 的幂再各乘一个中心元。这里每个陪集生成的子群至多含两个陪集，找不到这样一个 \(a\)。
+
+\Needspace{9\baselineskip}\Needspace{40\baselineskip}
+\section{\S{}3.2.9 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{闭卷题}　四个符号分成两对，不计对内和对间顺序，恰有
+
+\[
+P_1=12\mid34,\qquad P_2=13\mid24,\qquad P_3=14\mid23.
+\]
+
+让 \(S_4\) 置换这三种配对。写出到 \(S_3\) 的满同态，直接求核，并解释为什么相应商群同构于 \(S_3\)。再把出发的群换成 \(A_4\)，核与像各有什么变化？
+
+\textbf{提示}　先把下文遮住。要证明满射，只须算两个合适的对换。要求核，先想一想，一个保持每种配对不变的置换，一旦确定了 \(1\) 的像，另外三个符号还有多少选择？
+
+\Needspace{4\baselineskip}
+\textbf{解}　对 \(\sigma\in S_4\)，把每一对中的每个符号 \(a\) 都换成 \(\sigma(a)\)。由于 \(\sigma\) 是双射，得到的仍是配对，且用 \(\sigma^{-1}\) 可以复原。定义 \(\Phi(\sigma)(i)=j\) 当且仅当 \(\sigma(P_i)=P_j\)。按先右后左的约定，
+
+\[
+(\sigma\tau)(P_i)=\sigma(P_{\Phi(\tau)(i)})
+=P_{\Phi(\sigma)(\Phi(\tau)(i))}.
+\]
+
+故 \(\Phi(\sigma\tau)=\Phi(\sigma)\Phi(\tau)\)。对换 \((1\,2)\) 固定 \(P_1\) 而交换 \(P_2,P_3\)，对换 \((1\,3)\) 固定 \(P_2\) 而交换 \(P_1,P_3\)。因此
+
+\[
+\Phi((1\,2))=(2\,3),\qquad
+\Phi((1\,3))=(1\,3).
+\]
+
+右边的两个对换生成 \(S_3\)，因为把后者用前者共轭便得到第三个对换。所以 \(\Phi\) 满射。
+
+若 \(\sigma\) 在核中且 \(\sigma(1)=a\)，那么 \(\sigma(2)\) 必须是 \(P_1\) 中与 \(a\) 配对的符号，\(\sigma(3)\) 必须是 \(P_2\) 中与 \(a\) 配对的符号，\(\sigma(4)\) 必须是 \(P_3\) 中与 \(a\) 配对的符号。按 \(a=1,2,3,4\) 依次写出，只有下列四个候选者，
+
+\[
+e,\quad (1\,2)(3\,4),\quad (1\,3)(2\,4),\quad (1\,4)(2\,3).
+\]
+
+每个双对换在相应配对中分别交换两对的内部符号，在另两种配对中则交换整对，因而都固定三种配对。故 \(\ker\Phi=V\)，与例 3.11 中的子群恰好相同。现在定理 3.7 给出具体的同构
+
+\[
+S_4{/}V\longrightarrow S_3,\qquad
+\sigma V\longmapsto\Phi(\sigma).
+\]
+
+只算出阶为 \(6\) 还留有循环群的可能，两个不交换的像已经把这种可能排除。
+
+\textbf{换一个条件}　限制到 \(A_4\) 后，\(V\) 中四个元素都是偶置换，故核仍为 \(V\)。像的阶变为 \(\frac{12}{4}=3\)，而 \(S_3\) 中两个三循环恰好生成同一个三阶子群 \(A_3\)。所以像缩为 \(A_3\)，且 \(A_4{/}V\cong A_3\)。
+
+\textbf{回顾}　在 §2.5 中，先给定一类希望忽略的变化，检查它们能否与乘法相容。在 §3.1 中，先给定要保留的量，检查能否由两个量算出乘积的量。本节把两种问法接在一起。只要记录方式是同态，保持记录不变的右乘因子便恰好组成核。末题中，对每个配对都不作改变的置换组成了核。若只要求固定 \(P_1\)，又会得到多大的子群？下一节将用轨道和稳定子回答这个问题。
+
+\end{document}
