@@ -14,8 +14,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§1.3 等价关系与集合分类](../../content/notes/abstract-algebra/ch01-s3.md) | 已校审，9 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 3/30 |
 | [§2.1 群的定义与例子](../../content/notes/abstract-algebra/ch02-s1.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 4/30 |
 | [§2.2 子群及其判定](../../content/notes/abstract-algebra/ch02-s2.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 5/30 |
+| [§2.3 变换群与置换群　群的同构](../../content/notes/abstract-algebra/ch02-s3.md) | 已校审，16 页 PDF | A02 发布 | 待正式验收 |
+| [§2.4 循环群](../../content/notes/abstract-algebra/ch02-s4.md) | 已校审，10 页 PDF | A02 发布 | 待正式验收 |
 
-**下一批 A02 为 §2.3、§2.4。** 从印刷第 22 页的变换群、置换群与同构读到第 28 页起的循环群，核对习题二第 25—35 题、36（1）、37—39 题。第 36（2）题留给 §2.5。保留第一章和本批已验收的 5 节。
+**A02 两节待正式验收，正文仍为 5/30。** 先查本批发布工作流与正式网址。核实两节网页及附件后分别登记，通过后继续 A03（§2.5、§3.1、§3.2）。保留已验收部分和个人学习记录。
 
 ## 逐节维护
 
@@ -76,6 +78,15 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 
 保留逐节复核脚本。撤下本批工作流的临时检查步骤。验收只计课程发布，学习记录单独保留。
 
+## A02　置换、同构与循环群
+
+五张牌分成三循环与对换，六次才一起复原。把这六个动作依次标上余数，再研究幂的周期、子群与生成元。结尾由十二阶置换的最少用牌数推到任意给定的阶，并分别处理奇、偶置换的限制。
+
+- §2.3 对照印刷第 22—27 页及第 28 页图 2.2。定义 2.7—2.11，例 2.17—2.21，印刷第 22、23 页同号的两条定理 2.9，定理 2.10—2.15 与推论，式（2.10）—（2.12），图 2.1、2.2。核对 Yao §2.6 的作用次序。习题二第 25—35 题与第 36（1）题见第 40—41 页。定理 2.14 两项均证。逐点计算第 27—29、32 题的 22 个结果。第 31 题另在 3 至 7 个符号上穷举生成子群。
+- §2.4 对照印刷第 28—31 页。定义 2.12、例 2.22—2.25、定理 2.16—2.18 及推论、式（2.13）—（2.15）。选补 Yao §2.5 的原像法及自同构例题。习题二第 37—39 题见第 41 页。第 36（2）与第 40—57 题留给 §2.5，届时核齐全章。第 48 题的代表元无关性已在 §2.4.2 论证。
+- 两节各有四道原创题。独立穷举验证七个符号上的 420 个十二阶元生成 105 个不同子群，九个符号才允许十二阶偶置换。核对十个符号上两个不相交五循环之积恰有六个置换平方根。
+- 本地通过类型检查、六项课程测试、公式预编译与抽象代数页面构建。两节分别为 673、540 组 SVG 与 MathML，各有 8 个一级目录目标，配 2 幅、1 幅矢量图。PDF 共 26 页，逐页核对，书签与目录页码相符。正式站点检查包括 320、390、768、1440 像素视口、目录与邻节链接、习题入口及附件内容。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -84,9 +95,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 python3 scripts/build-abstract-algebra-figures.py
 python3 scripts/build-abstract-algebra-map-figures.py
 python3 scripts/build-abstract-algebra-a01-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2
+python3 scripts/build-abstract-algebra-a02-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与六份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与八份正式 PDF。模拟视口与真实设备分开记录。
