@@ -16,8 +16,11 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§2.2 子群及其判定](../../content/notes/abstract-algebra/ch02-s2.md) | 已校审，12 页 PDF | [PR #221](https://github.com/ZJ139/coffee-and-infinity/pull/221) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50822575204/job/156860798087)通过，正文 5/30 |
 | [§2.3 变换群与置换群　群的同构](../../content/notes/abstract-algebra/ch02-s3.md) | 已校审，16 页 PDF | [PR #225](https://github.com/ZJ139/coffee-and-infinity/pull/225) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156917678847)通过，正文 6/30 |
 | [§2.4 循环群](../../content/notes/abstract-algebra/ch02-s4.md) | 已校审，10 页 PDF | [PR #225](https://github.com/ZJ139/coffee-and-infinity/pull/225) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50839864859/job/156917678847)通过，正文 7/30 |
+| [§2.5 不变子群与商群](../../content/notes/abstract-algebra/ch02-s5.md) | 已校审，16 页 PDF | A03 | 待正式验收 |
+| [§3.1 群的同态](../../content/notes/abstract-algebra/ch03-s1.md) | 已校审，10 页 PDF | A03 | 待正式验收 |
+| [§3.2 同态基本定理](../../content/notes/abstract-algebra/ch03-s2.md) | 已校审，13 页 PDF | A03 | 待正式验收 |
 
-**下一批 A03 为 §2.5、§3.1、§3.2。** 从陪集的乘法能否脱离代表元出发，经过核与像，读到同态基本定理、同构定理及蝴蝶引理。习题二第 36（2）与 40—57 题核齐全章 57 题，再做习题三第 1—13 题。保留已验收的 7 节和个人学习记录。
+**A03 待正式验收。** 目录计入已验收的 7 节，绪论单列。复核三节的正文、习题、图、目录、前后节、PDF 与不同屏宽后再登记。下一批 A04 为 §3.3 群作用于集合、§3.4* Sylow 定理。
 
 ## 逐节维护
 
@@ -98,6 +101,15 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 
 两节分别计入第 6、第 7 节。保留课程复核脚本，只撤下本次临时验收步骤。学习进度独立记录。
 
+## A03　陪集、商群与同态基本定理
+
+两次洗牌只记录第三张牌的去向，无法确定合成后的去向。换成奇偶性便能确定。沿着这个例子，从代表元无关性得到正规性，再从纤维找核，最后对四个符号的三种配对应用同态基本定理。
+
+- §2.5 印刷第 31—37 页。核对定义 2.13—2.16、定理 2.19—2.25、例 2.26—2.36 与图 2.3。补出商群乘法的必要性、非交换 Hamilton 群及交代群的单性证明。第 36 页例 2.34 所指的习题是第 40 题。习题二 36（2）、40—57 计 25 个作答项，连同前四节核齐全章 57 题。
+- §3.1 印刷第 43—47 页。核对例 3.1—3.7 和定理 3.1—3.4，分清像与陪域，校正复合命题所引题号和例 3.6 的二阶商群表述。习题三第 1—4 题补齐两种运算和复合各项。
+- §3.2 印刷第 47—53 页。核对定理 3.5—3.11、例 3.8—3.12 与两幅图。蝴蝶引理用两个同核的满同态证明，习题 10 另用共轭验证。习题三第 5—13 题全解。三种配对给出满同态，限制到交代群后再比较核与像。
+- 每节四道原创题，整批四幅同源矢量图。穷举四次对称群对三种配对的 576 个复合，核对第二章习题中子群乘积与指数的算例。三节各有 795、461、680 处公式与 9、8、9 个目次目标。XeLaTeX 编译、PDF 页码、目录链接与书签已核对，合计 39 页。教材补充与勘误见[校审页](../../content/notes/abstract-algebra/review.md)。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -107,9 +119,10 @@ python3 scripts/build-abstract-algebra-figures.py
 python3 scripts/build-abstract-algebra-map-figures.py
 python3 scripts/build-abstract-algebra-a01-figures.py
 python3 scripts/build-abstract-algebra-a02-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4
+python3 scripts/build-abstract-algebra-a03-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与八份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十一份正式 PDF。模拟视口与真实设备分开记录。

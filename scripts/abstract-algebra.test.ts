@@ -155,3 +155,37 @@ test('A02 links both lectures and assigns the subgroup part of exercise 36 befor
   assert.match(permutations.body,/^### 习题 36（1）/m);
   assert.doesNotMatch(permutations.body,/^### 习题 36（2）/m);
 });
+
+test('A03 completes all 57 chapter two exercises and links the first 13 chapter three exercises',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const seen:number[][]=[[],[]];
+  let previous:PublicEntry|undefined;
+  for(const section of sections.slice(3,10)){
+    const entry=byPath.get(section.sourcePath);
+    assert.ok(entry,section.sourcePath);
+    if(previous){
+      assert.ok(previous.body.includes(']('+entryUrl(entry)+'/)'));
+      assert.ok(entry.body.includes(']('+entryUrl(previous)+'/)'));
+    }
+    const chapter=Number(section.number[0])-2;
+    for(const m of entry.body.matchAll(/^### 习题\s*(\d+)(（[12]）)?/gm)){
+      if(chapter===0 && m[1]==='36'){
+        assert.equal(m[2],section.number==='2.3'?'（1）':'（2）');
+        if(section.number==='2.3')continue;
+        assert.equal(section.number,'2.5');
+      }
+      seen[chapter].push(Number(m[1]));
+    }
+    if(['2.5','3.1','3.2'].includes(section.number)){
+      assert.equal(entry.mathFont,'cm-ams');
+      assert.equal(entry.pageStyle,'s');
+      assert.equal(entry.attachmentPath,'notes/abstract-algebra/abstract-algebra-'+section.number.replace('.','-')+'.pdf');
+      assert.deepEqual([...entry.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+      assert.equal((entry.body.match(/^!\[/gm)||[]).length,section.number==='3.2'?2:1);
+      assert.ok(entry.body.includes('七分钟独立思考') && entry.body.includes('首读主线') && entry.body.includes('深入推导'));
+    }
+    previous=entry;
+  }
+  for(const [chapter,count] of [57,13].entries())
+    assert.deepEqual(seen[chapter].sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1));
+});
