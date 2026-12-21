@@ -309,19 +309,33 @@ try {
   assert.equal(await page.locator('.daily-exercise .katex').first().evaluate(el => getComputedStyle(el).webkitTextStrokeWidth),'0px');
   await page.screenshot({path:'artifacts/daily-live/reader-panel.png'});
   const checks = report.reader = [];
-  for (const mode of ['sans','lm','stix','cm']) {
+  // The independent push audit may still be visiting the preceding deployment.
+  const modes = ['sans','lm','stix','cm'];
+  if (sameRevision || await settings.locator('button[value=katex]').count()) modes.push('katex');
+  for (const mode of modes) {
     await page.setViewportSize({width:1440,height:900});
     const button = settings.locator('[data-choice=math] button[value=' + mode + ']');
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
     const native = mode === 'lm' || mode === 'stix';
-    const target = native ? '.reader-native math' : mode === 'sans' ? '.reader-typeset .reader-tex' : '.katex .latex-svg';
+    const html = mode === 'sans' || mode === 'katex';
+    const target = native ? '.reader-native math' : html ? '.reader-typeset .reader-tex' : '.katex .latex-svg';
     await page.locator(target + ':visible').first().waitFor({timeout:15000});
     await ready();
     assert.equal(await settings.locator('[data-math-message]').innerText(), '');
+    if (mode === 'katex') {
+      const face = selector => page.locator(selector + ':visible').first().evaluate(el => getComputedStyle(el).fontFamily);
+      assert.match(await face('.daily-exercise .prose p'), /system-ui/);
+      assert.match(await face('.sample-formula .mathnormal'), /KaTeX_Math/);
+      assert.match(await face('.daily-exercise p .reader-tex .mathbb'), /KaTeX_AMS/);
+      assert.match(await face('.daily-exercise .katex-display .reader-tex .mathnormal'), /KaTeX_Math/);
+      assert.equal(await page.locator('.daily-exercise .reader-sans,.daily-exercise .latex-svg:visible').count(),0);
+      const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family));
+      for (const family of ['KaTeX_Main','KaTeX_Math','KaTeX_AMS']) assert.ok(loaded.includes(family),family);
+    }
     // Compare the painted equation, not just the position of the slider.
     const equation = page.locator('.daily-exercise .katex-display ' +
-      (native ? '.reader-native>.katex-mathml' : mode === 'sans' ? '.reader-typeset>.reader-tex' : '.latex-svg') + ':visible').first();
+      (native ? '.reader-native>.katex-mathml' : html ? '.reader-typeset>.reader-tex' : '.latex-svg') + ':visible').first();
     const dimensions = () => equation.evaluate(el => [el.offsetWidth,el.offsetHeight,getComputedStyle(el).fontSize]);
     const before = await dimensions();
     const light = await equation.screenshot();
@@ -350,6 +364,10 @@ try {
     await page.locator('.type-button').click();
   }
   await page.reload({waitUntil:'networkidle'});
+  if (modes.includes('katex')) {
+    await page.locator('.daily-exercise .reader-typeset>.reader-tex:visible').first().waitFor();
+    assert.equal(await settings.locator('button[value=katex]').getAttribute('aria-pressed'),'true');
+  }
   assert.equal(await page.locator('#reader-size').inputValue(),'21');
   assert.equal(await page.locator('#reader-scale').inputValue(),'115');
   assert.equal(await page.locator('#reader-spacing').inputValue(),'0');
@@ -358,11 +376,16 @@ try {
   assert.equal(await textStroke(),thickText);
   assert.match(await svgFilter(),/reader-math-ink/);
   await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('.daily-exercise .reader-tex:visible').count(),0);
+  assert.ok(await svg.isVisible());
   assert.equal(await textStroke(),'0px');
   assert.equal(await svgFilter(),'none');
   await page.emulateMedia({media:'screen'});
   await page.locator('.type-button').click();
   await page.locator('.reader-reset').click();
+  assert.equal(await settings.locator('button[value=cm]').getAttribute('aria-pressed'),'true');
+  assert.ok(await svg.isVisible());
+  assert.doesNotMatch(await paragraph.evaluate(el => getComputedStyle(el).fontFamily),/system-ui/);
   assert.equal(await page.locator('#reader-size').inputValue(),'20');
   assert.equal(await page.locator('#reader-scale').inputValue(),'110');
   assert.equal(await page.locator('#reader-spacing').inputValue(),'35');
@@ -370,7 +393,7 @@ try {
   assert.equal(await mathWeight.inputValue(),'0');
   assert.equal(await textStroke(),'0px');
   assert.equal(await svgFilter(),'none');
-  console.log('Verified all four reader styles at 320, 390, 768 and 1440 px, independent text and equation weights, rendered pixels, print, reload and reset.');
+  console.log('Verified ' + modes.join(', ') + ' at 320, 390, 768 and 1440 px, independent text and equation weights, rendered pixels, print, reload and reset.');
 
   // Native reading and answer disclosures must also work with JavaScript disabled.
   const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});

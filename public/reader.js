@@ -97,6 +97,8 @@
           !p.previousElementSibling?.classList.contains('katex-display')) p.classList.add('reader-paragraph');
     }
     const note = settings.querySelector('[data-math-message]');
+    const sample = settings.querySelector('.sample-formula');
+    const sampleText = [...sample.childNodes];
     const original = settings.querySelector('[value=original]');
     const sources = new Set(formulas.map(el => el.closest('.prose').dataset.mathFont));
     if (sources.has('nt') || sources.has('stix-two')) {
@@ -121,29 +123,38 @@
       }
       return runtime;
     }
-    function typeset(el, render, sans) {
+    function renderGlyphs(render, tex, displayMode) {
+      const box = document.createElement('span');
+      render(tex, box, {displayMode,output:'html',strict:'ignore',throwOnError:true,trust:false});
+      const glyphs = box.querySelector('.katex');
+      glyphs.classList.replace('katex','reader-tex');
+      glyphs.setAttribute('aria-hidden','true');
+      return glyphs;
+    }
+    function typeset(el, render, mode) {
+      const display = el.parentNode.classList.contains('katex-display');
       if (!el.querySelector('.reader-tex')) {
         const tex = el.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
         if (!tex) return;
         try {
-          const box = document.createElement('span');
-          render(tex, box, {displayMode:el.parentNode.classList.contains('katex-display'),output:'html',
-            strict:'ignore',throwOnError:true,trust:false});
-          const glyphs = box.querySelector('.katex');
-          glyphs.classList.replace('katex','reader-tex');
-          glyphs.setAttribute('aria-hidden','true');
-          el.append(glyphs);
+          el.append(renderGlyphs(render,tex,display));
         } catch { note.textContent = '部分公式保留原稿排版。'; return; }
       }
-      el.classList.toggle('reader-sans',sans);
+      el.classList.toggle('reader-sans',mode === 'sans');
+      // Reuse the existing scroll box for KaTeX display and tag rules.
+      el.classList.toggle('reader-display',mode === 'katex' && display);
       el.classList.add('reader-typeset');
     }
     async function mathStyle(mode) {
       const id = ++generation;
       observer?.disconnect();
       note.textContent = '';
-      for (const el of formulas) el.classList.remove('reader-native','reader-typeset','reader-sans');
-      if (!formulas.length || mode === 'original') return;
+      sample.replaceChildren(...sampleText);
+      for (const el of formulas) el.classList.remove('reader-native','reader-typeset','reader-sans','reader-display');
+      const katex = mode === 'katex';
+      if (mode === 'original') return;
+      // Text-only pages need the runtime only while previewing the setting.
+      if (!formulas.length && (!katex || !settings.getClientRects().length)) return;
       const face = {lm:'Latin Modern Math',stix:'STIX Two Math'}[mode];
       try {
         if (face) {
@@ -157,28 +168,38 @@
               el.classList.add('reader-native');
           }
         } else {
-          const sans = mode === 'sans';
-          const requested = sans ? 'cm-bea' : 'cm-ams';
-          const pending = formulas.filter(el => el.closest('.prose').dataset.mathFont !== requested);
-          if (!pending.length) return;
+          const requested = mode === 'sans' ? 'cm-bea' : 'cm-ams';
+          // The explicit KaTeX choice also replaces matching CM ams SVGs.
+          const pending = katex ? formulas : formulas.filter(el => el.closest('.prose').dataset.mathFont !== requested);
+          if (!pending.length && !katex) return;
           const {render} = await loadTypesetter();
           if (id !== generation) return;
+          if (katex) {
+            const fonts = await Promise.all([document.fonts.load('20px KaTeX_Main','('),
+              document.fonts.load('italic 20px KaTeX_Math','x')]);
+            if (id !== generation) return;
+            if (fonts.some(faces => !faces.length)) throw Error();
+            sample.replaceChildren(renderGlyphs(render,'f(x)',false));
+          }
           if (pending.length > 350 && 'IntersectionObserver' in window) {
             const current = observer = new IntersectionObserver(entries => {
               if (generation !== id) return;
               for (const entry of entries) if (entry.isIntersecting) {
-                typeset(entry.target,render,sans);
+                typeset(entry.target,render,mode);
                 current.unobserve(entry.target);
               }
             },{rootMargin:'900px'});
             pending.forEach(el => current.observe(el));
-          } else pending.forEach(el => typeset(el,render,sans));
+          } else pending.forEach(el => typeset(el,render,mode));
         }
       } catch {
         if (generation === id) note.textContent = '当前数学字体加载失败，已保留原稿公式。';
       }
     }
     const groups = [...settings.querySelectorAll('fieldset[data-choice]')];
+    if (!formulas.length) trigger.addEventListener('click', () => requestAnimationFrame(() => {
+      if (root.dataset.readerMath === 'katex' && !sample.querySelector('.reader-tex')) mathStyle('katex');
+    }));
     function choose(group,value) {
       const buttons = [...group.querySelectorAll('button')];
       const selected = buttons.find(b => b.value === value && !b.hidden) || buttons[0];
