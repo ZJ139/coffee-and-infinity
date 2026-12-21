@@ -253,9 +253,26 @@ try {
   await page.locator('#reader-size').press('ArrowRight');
   await page.locator('#reader-scale').press('ArrowRight');
   await page.locator('#reader-spacing').press('Home');
+  const textWeight = settings.locator('#reader-text-weight');
+  const mathWeight = settings.locator('#reader-math-weight');
+  const paragraph = page.locator('.daily-exercise .prose p').first();
+  const svg = page.locator('.daily-exercise .latex-svg').first();
+  const textStroke = () => paragraph.evaluate(el => getComputedStyle(el).webkitTextStrokeWidth);
+  const svgFilter = () => svg.evaluate(el => getComputedStyle(el).filter);
+  assert.equal(await textStroke(),'0px');
+  assert.equal(await svgFilter(),'none');
+  await textWeight.press('End');
+  const thickText = await textStroke();
+  assert.ok(parseFloat(thickText) > 0);
+  assert.equal(await svgFilter(),'none');
+  await mathWeight.press('Home');
+  assert.equal(await textStroke(),thickText);
+  assert.match(await svgFilter(),/reader-math-ink/);
+  assert.equal(await page.locator('.daily-exercise .katex').first().evaluate(el => getComputedStyle(el).webkitTextStrokeWidth),'0px');
   await page.screenshot({path:'artifacts/daily-live/reader-panel.png'});
   const checks = report.reader = [];
   for (const mode of ['sans','lm','stix','cm']) {
+    await page.setViewportSize({width:1440,height:900});
     const button = settings.locator('[data-choice=math] button[value=' + mode + ']');
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
@@ -264,6 +281,17 @@ try {
     await page.locator(target + ':visible').first().waitFor({timeout:15000});
     await ready();
     assert.equal(await settings.locator('[data-math-message]').innerText(), '');
+    // Compare the painted equation, not just the position of the slider.
+    const equation = page.locator('.daily-exercise .katex-display ' +
+      (native ? '.reader-native>.katex-mathml' : mode === 'sans' ? '.reader-typeset>.reader-tex' : '.latex-svg') + ':visible').first();
+    const dimensions = () => equation.evaluate(el => [el.offsetWidth,el.offsetHeight,getComputedStyle(el).fontSize]);
+    const before = await dimensions();
+    const light = await equation.screenshot();
+    await mathWeight.press('End');
+    const heavy = await equation.screenshot();
+    assert.ok(!light.equals(heavy),mode + ' equation did not change weight');
+    assert.deepEqual(await dimensions(),before);
+    await mathWeight.press('Home');
     const metrics = await page.locator('.daily-exercise .prose').first().evaluate(el => {
       const style = getComputedStyle(el);
       return {size:parseFloat(style.fontSize),line:parseFloat(style.lineHeight)/parseFloat(style.fontSize),
@@ -287,12 +315,24 @@ try {
   assert.equal(await page.locator('#reader-size').inputValue(),'21');
   assert.equal(await page.locator('#reader-scale').inputValue(),'115');
   assert.equal(await page.locator('#reader-spacing').inputValue(),'0');
+  assert.equal(await textWeight.inputValue(),'3');
+  assert.equal(await mathWeight.inputValue(),'-3');
+  assert.equal(await textStroke(),thickText);
+  assert.match(await svgFilter(),/reader-math-ink/);
+  await page.emulateMedia({media:'print'});
+  assert.equal(await textStroke(),'0px');
+  assert.equal(await svgFilter(),'none');
+  await page.emulateMedia({media:'screen'});
   await page.locator('.type-button').click();
   await page.locator('.reader-reset').click();
   assert.equal(await page.locator('#reader-size').inputValue(),'20');
   assert.equal(await page.locator('#reader-scale').inputValue(),'110');
   assert.equal(await page.locator('#reader-spacing').inputValue(),'35');
-  console.log('Verified all four reader styles at 320, 390, 768 and 1440 px, sliders, reload and reset.');
+  assert.equal(await textWeight.inputValue(),'0');
+  assert.equal(await mathWeight.inputValue(),'0');
+  assert.equal(await textStroke(),'0px');
+  assert.equal(await svgFilter(),'none');
+  console.log('Verified all four reader styles at 320, 390, 768 and 1440 px, independent text and equation weights, rendered pixels, print, reload and reset.');
 
   // Native reading and answer disclosures must also work with JavaScript disabled.
   const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
