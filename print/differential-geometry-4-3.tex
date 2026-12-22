@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={4.3 Weingarten 映射和主曲率},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第四章：曲面的第二基本形式}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 4.3 Weingarten 映射和主曲率\par}\vspace{6pt}
+{第四章\quad 曲面的第二基本形式\par}\end{center}
+从一张纸上剪出一个直角三角形，把一条直角边沿圆柱的横截圆贴好，另一条沿母线贴好。如果改用第一条直角边和斜边作为两根坐标轴，同一个切向量的坐标也可能跟着变。圆柱的弯曲程度会变吗？
+
+\textbf{七分钟独立思考}　半径为 \(R\) 的圆柱取外法向，以横截圆的弧长 \(s\) 和高度 \(z\) 为坐标。上节算得 \(I=ds^2+dz^2\)，\(II=-\frac1R\,ds^2\)。换成 \(s=u+v,\ z=v\) 后，写出 \(II\) 的矩阵，求它的两个特征值。其中一个值竟然比圆柱上最小的法曲率还小。试找出计算中偷偷改变的长度约束。
+
+\textbf{首读主线}　先在 §4.3.1 跟随圆柱上的法向量，再读 §4.3.2 的内积等式和 §4.3.3 的极值证明。回到 §4.3.4，在一张图上找出两种坐标下相同的单位切向量。
+
+\textbf{深入推导}　用 §4.3.5 的法线直纹面识别曲率线。习题 3 和问题 C 用同一个求导办法，分别处理一条曲线与一个曲面的关系、两个曲面沿交线的关系。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 124---130 页，式 (3.1)---(3.21)、图 4.3、定理 3.1---3.6、平点与圆点的命题、定义 3.1、例 1---2 及习题 1---6。另核对附录 §2 第 334---337 页和第 358 页习题 3 的提示。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}4.3.1 法向量在球面上走多远]{4.3.1 法向量在球面上走多远}\label{ux6cd5ux5411ux91cfux5728ux7403ux9762ux4e0aux8d70ux591aux8fdc}
+
+在圆柱上取两个点 \(p,q\)。若它们位于同一条直母线上，无论相距多远，外单位法向量总是相同。若改为沿横截圆走过弧长 \(\Delta s\)，法向量便转过有向角 \(\frac{\Delta s}{R}\)。把所有法向量的起点平移到同一原点，沿哪条路走、法向转得多快，就能在一个单位球面上比较。
+
+设 \(S\) 是二阶连续可微的正则曲面片，选定一支连续单位法向 \(\mathbf n\)。它由归一化的叉积或其相反向量给出，因而一阶连续可微。教材式 (3.1) 的 \textbf{Gauss 映射} 为\nopagebreak[4]
+
+\begin{equation*}
+g:S\longrightarrow\mathbb S^2,\qquad
+g(\mathbf r(u,v))=\mathbf n(u,v).
+\end{equation*}
+
+在有自交的参数曲面上，先限定在所研究的一张局部曲面片。下面的圆柱可以直接写成\nopagebreak[4]
+
+\begin{align*}
+\mathbf r(s,z)&=\left(R\cos\frac sR,R\sin\frac sR,z\right),\\
+g(\mathbf r(s,z))&=\left(\cos\frac sR,\sin\frac sR,0\right).
+\end{align*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/gauss-cylinder.pdf}\end{center}
+
+\textbf{图 4.3.1}　沿用教材图 4.3 的作图方法。左图小块内每条母线段都映成右图赤道上的一个点，例如 \(g(p)=g(q)\)。整块的像只是一段弧，它的球面面积为零。把半径缩得很小，横向的法向变化可以任意快，像的面积仍为零。单用面积变化会漏掉沿一个方向的弯曲。
+
+\textbf{沿曲线求导}　以下 \(s,z\) 是圆柱的专用参数。回到一般的参数 \(u,v\)，给定 \(X=a\mathbf r_u+b\mathbf r_v\in T_pS\)，取经过 \(p\) 的曲线 \(\gamma(t)=\mathbf r(u(t),v(t))\)，使 \(\dot u(0)=a,\ \dot v(0)=b\)。让参数沿直线变化即可做到。链式法则给出教材式 (3.2)---(3.4) 的切映射\nopagebreak[4]
+
+\begin{align*}
+dg_p(X)&=(g\circ\gamma)'(0)\\
+&=a\mathbf n_u+b\mathbf n_v.
+\end{align*}
+
+这个结果只依赖初速度。它落在哪一个平面里？对 \(\mathbf n\cdot\mathbf n=1\) 求导，得 \(\mathbf n\cdot dg_p(X)=0\)。原曲面在 \(p\) 的切空间与单位球面在 \(g(p)\) 的切空间，平移到原点后都是 \(\mathbf n(p)^\perp\)。这就允许我们直接比较 \(dg_p(X)\) 和 \(X\) 的方向。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{Weingarten 映射（教材式 (3.5)）}\par
+把上述两个切空间认同，定义形算子 \(W_p=-dg_p:T_pS\to T_pS\)。固定点时省去下标，故 \(W\mathbf r_u=-\mathbf n_u\)，\(W\mathbf r_v=-\mathbf n_v\)。
+
+\end{minipage}\par
+
+负号可由 §4.2 检查。圆柱的 \(\mathbf n_s=\frac1R\mathbf r_s\)，而沿横截圆的曲率向量指向轴线。取负号后，\(W\mathbf r_s=-\frac1R\mathbf r_s\)，系数正是外法向下的法曲率。沿直母线则有 \(W\mathbf r_z=0\)。
+
+\Needspace{12\baselineskip}\section[\S{}4.3.2 第二基本形式如何确定一个算子]{4.3.2 第二基本形式如何确定一个算子}\label{ux7b2cux4e8cux57faux672cux5f62ux5f0fux5982ux4f55ux786eux5b9aux4e00ux4e2aux7b97ux5b50}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.3.1（教材定理 3.1）}\par
+记 \(I(X,Y)=\langle X,Y\rangle\) 为切平面上的内积，\(II(X,Y)\) 为第二基本形式对应的对称双线性型。则 \(II(X,Y)=\langle WX,Y\rangle\)，特别地 \(II(X,X)=\langle WX,X\rangle\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　令 \(\mathbf r_1=\mathbf r_u,\ \mathbf r_2=\mathbf r_v\)，下标 \(i,j\) 表示按对应参数求导。对恒等式 \(\mathbf n\cdot\mathbf r_j=0\) 关于第 \(i\) 个参数求导，\nopagebreak[4]
+
+\begin{align*}
+\langle W\mathbf r_i,\mathbf r_j\rangle
+&=-\mathbf n_i\cdot\mathbf r_j\\
+&=\mathbf n\cdot\mathbf r_{ij}.
+\end{align*}
+
+右端依次给出 \(L,M,M,N\)。令 \(Y=c\mathbf r_u+d\mathbf r_v\)，对两个变量分别作线性展开，\nopagebreak[4]
+
+\begin{equation*}
+\langle WX,Y\rangle=Lac+M(ad+bc)+Nbd.
+\tag{4.3.1}
+\end{equation*}
+
+取 \(Y=X\) 就得到教材式 (3.6)---(3.8) 中的 \(II=-d\mathbf n\cdot d\mathbf r\)。证毕。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.3.2（教材定理 3.2）}\par
+\(W\) 对第一基本形式自伴，即教材所称的自共轭。对任意 \(X,Y\in T_pS\)，都有 \(\langle WX,Y\rangle=\langle X,WY\rangle\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　混合偏导相等使式 (4.3.1) 中两个交叉项的系数相同。交换 \(X,Y\)，右端不变，左端成为 \(\langle WY,X\rangle=\langle X,WY\rangle\)。证毕。
+
+\textbf{反过来怎样找回向量}　固定 \(X\)，让 \(Y\) 遍历切平面。知道 \(II(X,Y)\)，就知道了 \(WX\) 与每一个 \(Y\) 的内积。若两个向量都合要求，取它们的差作 \(Y\)，差向量的长度平方为零，故解唯一。存在性也能直接看出。在单位正交基 \(\mathbf f_1,\mathbf f_2\) 下，\nopagebreak[4]
+
+\begin{equation*}
+WX=II(X,\mathbf f_1)\mathbf f_1+II(X,\mathbf f_2)\mathbf f_2.
+\end{equation*}
+
+若只知道二次型 \(Q(X)=II(X,X)\)，展开 \(Q(X+Y)\) 就得到 \(2II(X,Y)=Q(X+Y)-Q(X)-Q(Y)\)。这里把内积值直接当成分量，用到了基的单位正交性。换到一般基，这一步需要修正。
+
+\Needspace{12\baselineskip}\section[\S{}4.3.3 从极值到主方向与脐点]{4.3.3 从极值到主方向与脐点}\label{ux4eceux6781ux503cux5230ux4e3bux65b9ux5411ux4e0eux8110ux70b9}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.3.3（教材定理 3.3）}\par
+\(W\) 的两个特征值按重数计恰为主曲率 \(\kappa_1\ge\kappa_2\)。一个非零切向量给出主方向，当且仅当它是 \(W\) 的特征向量。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　由 §4.2 和定理 4.3.1，\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n(X)=\frac{\langle WX,X\rangle}{\langle X,X\rangle},
+\qquad X\ne0.
+\tag{4.3.2}
+\end{equation*}
+
+若 \(WX=\lambda X\)，约去长度平方得 \(\kappa_n(X)=\lambda\)。还要证明取极值的方向必为特征方向，以及每个特征值确实给出极值。
+
+单位圆紧，连续函数 \(\langle WX,X\rangle\) 在其上有最大点 \(\mathbf e_1\)。选垂直于 \(\mathbf e_1\) 的单位向量 \(\mathbf e_2\)。沿单位圆微动，令\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e(\theta)=\mathbf e_1\cos\theta+\mathbf e_2\sin\theta.
+\end{equation*}
+
+极值处的一阶变化必须为零。利用自伴性合并两项，\nopagebreak[4]
+
+\begin{align*}
+0&=\left.\frac{d}{d\theta}
+\langle W\mathbf e(\theta),\mathbf e(\theta)\rangle\right|_{\theta=0}\\
+&=\langle W\mathbf e_2,\mathbf e_1\rangle
++\langle W\mathbf e_1,\mathbf e_2\rangle\\
+&=2\langle W\mathbf e_1,\mathbf e_2\rangle.
+\end{align*}
+
+所以 \(W\mathbf e_1\) 沿 \(\mathbf e_1\)，且 \(W\mathbf e_2\) 也沿 \(\mathbf e_2\)，两者均容许为零。记相应系数为 \(\lambda_1,\lambda_2\)。由于第一方向取最大值，\(\lambda_1\ge\lambda_2\)。代回任意单位方向可得\nopagebreak[4]
+
+\begin{align*}
+\kappa_n(\theta)
+&=\lambda_1\cos^2\theta+\lambda_2\sin^2\theta\\
+&=\lambda_2+(\lambda_1-\lambda_2)\cos^2\theta .
+\end{align*}
+
+最小值为 \(\lambda_2\)。两值不等时，极值只在两条特征直线上取得。两值相等时 \(W\) 是恒等变换的标量倍，每一方向都取到两个极值。证毕。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.3.4（Euler 公式，教材定理 3.4）}\par
+在单位正交主方向基下，若切方向与 \(\mathbf e_1\) 成角 \(\theta\)，则 \(\kappa_n(\theta)=\kappa_1\cos^2\theta+\kappa_2\sin^2\theta\)。
+
+\end{minipage}\par
+
+这正是上一证明的末式。教材式 (3.13) 用正弦、余弦展开时应先将向量单位化。若直接用非单位向量，保留式 (4.3.2) 的分母即可。
+
+\textbf{与附录 §2 对照}　上面的极值证明同时给出了二维自伴算子的单位正交特征基。一般维数下，若 \(Wv=\lambda v\)，则对 \(x\perp v\) 有 \(\langle Wx,v\rangle=\lambda\langle x,v\rangle=0\)。所以 \(v^\perp\) 不变，限制在其上继续取极值即可。这也是附录定理 2.3---2.4 的归纳思路。若 \(x\) 对应另一特征值 \(\mu\)，则 \((\mu-\lambda)\langle x,v\rangle=0\) 直接给出异值正交性。
+
+\textbf{脐点的判据}　两主曲率相等的点称为脐点。记公共值为 \(k\)。此时 \(W=k\,\mathrm{Id}\)，等价于 \(II=kI\)。在任意参数系下，分别代入系数对 \((1,0),(0,1),(1,1)\)，便得到\nopagebreak[4]
+
+\begin{equation*}
+L=kE,\qquad M=kF,\qquad N=kG.
+\tag{4.3.3}
+\end{equation*}
+
+反过来，这三式保证各方向的法曲率都为 \(k\)。这样写在正交参数 \(F=0\) 时仍然有效，教材式 (3.17) 的中间比值此时无定义。\(k=0\) 称为平点，\(k\ne0\) 称为圆点。圆柱上只有一个主曲率为零，所以没有平点。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题（教材第 128 页）}\par
+在连通光滑曲面片上，处处为平点当且仅当它落在同一平面内，处处为圆点当且仅当它落在同一球面上。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　若各点均为脐点，则 \(\mathbf n_u=-k\mathbf r_u,\ \mathbf n_v=-k\mathbf r_v\)。取三阶连续可微的曲面片，\(k=\frac LE\) 一阶连续可微。对两式交叉求导，消去混合偏导得\nopagebreak[4]
+
+\begin{equation*}
+k_v\mathbf r_u=k_u\mathbf r_v.
+\end{equation*}
+
+正则性使 \(k_u=k_v=0\)，由连通性知 \(k\) 为常数。若 \(k=0\)，法向恒定，\(\mathbf n\cdot\mathbf r\) 的两个偏导均为零，得到平面。若 \(k\ne0\)，\(\mathbf r+\frac1k\mathbf n\) 的两个偏导均为零，得到固定球心和半径 \(\frac1{|k|}\)。反之，平面法向不变，半径 \(R\) 的球面取外法向时 \(d\mathbf n=\frac1R\,d\mathbf r\)，内法向则相反。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}4.3.4 斜坐标里的圆柱]{4.3.4 斜坐标里的圆柱}\label{ux659cux5750ux6807ux91ccux7684ux5706ux67f1}
+
+把圆柱的单位正交基记作 \(\mathbf e_s=\mathbf r_s,\ \mathbf e_z=\mathbf r_z\)。开头的换参 \(s=u+v,\ z=v\) 给出\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u=\mathbf e_s,\qquad
+\mathbf r_v=\mathbf e_s+\mathbf e_z .
+\end{equation*}
+
+设 \(X=a\mathbf r_u+b\mathbf r_v\)，参数列向量为 \(\xi=(a,b)^{\mathsf T}\)。在实际切平面的单位正交基下，\(X\) 的分量是 \((a+b,b)\)。于是\nopagebreak[4]
+
+\begin{align*}
+I(X,X)&=(a+b)^2+b^2,\\
+II(X,X)&=-\frac1R(a+b)^2.
+\end{align*}
+
+两种形式分别用矩阵 \(A,B\) 表示，\nopagebreak[4]
+
+\begin{equation*}
+A=\begin{pmatrix}1&1\\1&2\end{pmatrix},
+\qquad
+B=-\frac1R\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\end{equation*}
+
+矩阵 \(B\) 的普通特征值为 \(0,-\frac2R\)。后一个值来自 \((a,b)=(\frac1{\sqrt2},\frac1{\sqrt2})\)。代回第一式，这个向量的长度平方是 \(\frac52\)，所以它的实际法曲率是 \(-\frac4{5R}\)。求 \(B\) 的普通特征值时，我们在 \(a^2+b^2=1\) 上取了极值。真正该用的约束是 \(\xi^{\mathsf T}A\xi=1\)。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/principal-ellipse.pdf}\end{center}
+
+\textbf{图 4.3.2}　左图椭圆 \((a+b)^2+b^2=1\) 经 \((a,b)\mapsto(a+b,b)\) 变成右图的单位圆。蓝色的 \((1,0)\) 沿横截圆，橙色的 \((-1,1)\) 沿母线。两者在左图纸面上斜交，但用 \(A\) 作内积正好为零。
+
+沿椭圆有 \((a+b)^2=1-b^2\)，故 \(II\) 的最小值为 \(-\frac1R\)，在 \(b=0\) 时取得。最大值为零，在 \(a+b=0\) 时取得。这与直接观察法向变化得到的结果完全一致。
+
+\textbf{怎样把内积值还原为坐标}　仍用列向量，记 \(W\) 的矩阵为 \(C\)。若 \(Y\) 的坐标是 \(\eta\)，则对所有 \(\eta\)，\nopagebreak[4]
+
+\begin{equation*}
+\eta^{\mathsf T}AC\xi=\langle Y,WX\rangle
+=II(Y,X)=\eta^{\mathsf T}B\xi.
+\end{equation*}
+
+由于 \(A\) 正定，得到\nopagebreak[4]
+
+\begin{equation*}
+AC=B,\qquad C=A^{-1}B,\qquad C^{\mathsf T}A=AC.
+\tag{4.3.4}
+\end{equation*}
+
+在圆柱上，\(C=-\frac1R\begin{pmatrix}1&1\\0&0\end{pmatrix}\)，两列分别表示 \(W\mathbf r_u\) 与 \(W\mathbf r_v\)，它们都等于 \(-\frac1R\mathbf e_s\)。这个矩阵不对称，仍满足式 (4.3.4) 的自伴条件。教材附录式 (2.6) 将向量坐标写成行，右乘的矩阵相应为 \(C^{\mathsf T}=BA^{-1}\)。
+
+\Needspace{20\baselineskip}\section[\S{}4.3.5 曲率线与法线可展面]{4.3.5 曲率线与法线可展面}\label{ux66f2ux7387ux7ebfux4e0eux6cd5ux7ebfux53efux5c55ux9762}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 4.3.1（教材定义 3.1）}\par
+正则曲线 \(\gamma\) 若在每一点都沿曲面的一个主方向行进，就称为曲率线。在光滑曲面的非脐点附近，两个单特征值及其特征直线随点光滑变化，沿两族直线场分别积分可得曲率线。脐点处的逐点条件不限制切向。
+
+\end{minipage}\par
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.3.5（Rodrigues 定理，教材定理 3.5）}\par
+一条正则曲线是曲率线，当且仅当沿它的单位法向导数满足 \(\mathbf n'(t)=-k(t)\gamma'(t)\)。这里 \(k(t)\) 为相应主曲率，允许为零。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　\(\mathbf n'=dg(\gamma')=-W\gamma'\)。因 \(\gamma'\ne0\)，所给等式恰为 \(\gamma'\) 是特征向量的条件。两边与 \(\gamma'\) 作内积并除以 \(|\gamma'|^2\)，得 \(k=\kappa_n(\gamma')\)。证毕。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.3.6（教材定理 3.6）}\par
+沿一条正则曲线作曲面的法线。所得直纹面在正则部分可展，当且仅当原曲线是曲率线。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　用弧长 \(\ell\) 表示曲线，令 \(\mathbf T=\gamma'(\ell)\)，取法线上有向距离 \(t\) 为第二参数。设曲面和曲线足够光滑，令\nopagebreak[4]
+
+\begin{equation*}
+\mathbf X(\ell,t)=\gamma(\ell)+t\mathbf n(\ell).
+\end{equation*}
+
+在 \(t=0\) 处，\(\mathbf X_\ell=\mathbf T\) 与 \(\mathbf X_t=\mathbf n\) 正交，故曲线附近总有正则带。沿一根固定母线，切平面由 \(\mathbf n\) 和 \(\mathbf T+t\mathbf n'\) 张成。由于 \(\mathbf T,\mathbf n'\) 都垂直于 \(\mathbf n\)，要使此平面不随 \(t\) 变化，恰需 \(\mathbf n'\) 为 \(\mathbf T\) 的倍数。这就是定理 4.3.5 的条件。
+
+用 §3.6 的混合积判据也可核对。若 \(\mathbf T\times\mathbf n'=\lambda\mathbf n\)，则\nopagebreak[4]
+
+\begin{equation*}
+(\mathbf T,\mathbf n,\mathbf n')
+=-(\mathbf T\times\mathbf n')\cdot\mathbf n=-\lambda .
+\end{equation*}
+
+可展相当于 \(\lambda=0\)。当 \(\mathbf n'=-k\mathbf T\) 时，\(\mathbf X_\ell=(1-tk)\mathbf T\)，故 \(tk=1\) 处失去正则性。\(k=0\) 时没有这个例外。证毕。
+
+\Needspace{8\baselineskip}\subsection{例 1　旋转面的曲率线}\label{ux4f8b-1-ux65cbux8f6cux9762ux7684ux66f2ux7387ux7ebf}
+
+取弧长参数化的母线 \((f(u),h(u))\)，使 \(f>0\)，\(f'^2+h'^2=1\)。记 \(\mathbf e_r=(\cos v,\sin v,0)\)，\(\mathbf e_\varphi=(-\sin v,\cos v,0)\)，\(\mathbf e_z=(0,0,1)\)。则\nopagebreak[4]
+
+\begin{align*}
+\mathbf r&=f\mathbf e_r+h\mathbf e_z,\\
+\mathbf r_u&=f'\mathbf e_r+h'\mathbf e_z,\qquad
+\mathbf r_v=f\mathbf e_\varphi,\\
+\mathbf n&=-h'\mathbf e_r+f'\mathbf e_z .
+\end{align*}
+
+沿经线，\(\mathbf n_u\) 留在经线平面内，又与 \(\mathbf n\) 垂直，故为 \(\mathbf r_u\) 的倍数。沿纬线，\(\mathbf n_v=-h'\mathbf e_\varphi=-\frac{h'}f\mathbf r_v\)。两族都是曲率线，在非脐点处给出全部主方向。
+
+从法线看，经线上的法线落在同一平面内。对固定的 \(u\)，若 \(h'\ne0\)，取 \(t=\frac f{h'}\)，则 \(\mathbf r+t\mathbf n\) 落在轴上且与 \(v\) 无关。若 \(h'=0\)，整条纬线的法线都平行于轴，生成圆柱面，仍可展。旋转轴上 \(f=0\) 时这套坐标失效，须另取正则坐标讨论。
+
+\Needspace{8\baselineskip}\subsection{例 2　可展直纹面的曲率线}\label{ux4f8b-2-ux53efux5c55ux76f4ux7eb9ux9762ux7684ux66f2ux7387ux7ebf}
+
+在正则部分，母线上的切平面恒定，连续选取的单位法向也恒定。因此母线方向属于 \(\ker W\)。由自伴性，它在切平面内的一维正交补在 \(W\) 下不变，故也是特征方向。母线和母线的正交轨线便给出两族曲率线。在平点所有方向都满足逐点条件，在整块平面上每条正则曲线都是曲率线。
+
+\Needspace{12\baselineskip}\section[\S{}4.3.6 教材习题全解]{4.3.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　抛物面顶点的法曲率}\label{ux4e60ux9898-1-ux629bux7269ux9762ux9876ux70b9ux7684ux6cd5ux66f2ux7387}
+
+求 \(z=\frac{x^2}{\alpha^2}+\frac{y^2}{\beta^2}\) 在原点处的法曲率和主曲率，其中 \(\alpha\beta\ne0\)。
+
+\textbf{解}　取向上单位法向。在原点两个一阶偏导均为零，故坐标切向量恰为水平单位正交基。两个纯二阶偏导为 \(\frac2{\alpha^2},\frac2{\beta^2}\)，混合偏导为零。若单位方向与 \(x\) 轴成角 \(\theta\)，则\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n(\theta)=\frac2{\alpha^2}\cos^2\theta+
+\frac2{\beta^2}\sin^2\theta.
+\end{equation*}
+
+两个主曲率就是上式的两个系数，较大者记为 \(\kappa_1\)。两系数不等时主方向为两坐标轴，相等时原点是圆点。法向改为向下时两值都变号，按大小重新排列。
+
+\Needspace{8\baselineskip}\subsection{习题 2　两个正交方向的曲率和}\label{ux4e60ux9898-2-ux4e24ux4e2aux6b63ux4ea4ux65b9ux5411ux7684ux66f2ux7387ux548c}
+
+证明固定点处任意两个正交切方向上的法曲率之和为常数。
+
+\textbf{证明}　两方向相对第一主方向的角可取 \(\theta,\theta+\frac\pi2\)。后一方向的余弦平方与正弦平方恰好互换。相加得到\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n(\theta)+\kappa_n\left(\theta+\frac\pi2\right)
+=\kappa_1+\kappa_2.
+\end{equation*}
+
+这个和也是 \(W\) 在任意单位正交基下的两个对角元之和，即 \(\operatorname{tr}W\)。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 3　密切平面与切平面成定角}\label{ux4e60ux9898-3-ux5bc6ux5207ux5e73ux9762ux4e0eux5207ux5e73ux9762ux6210ux5b9aux89d2}
+
+一条曲率线不是渐近曲线，且其密切平面与曲面切平面成定角。证明这是一条平面曲线。
+
+\textbf{证明}　在题设密切平面处处有定义的连通曲线段上，取三阶连续可微的弧长参数，设曲率 \(\kappa>0\)。记 Frenet 标架为 \((\mathbf T,\boldsymbol\beta,\mathbf B)\)。两平面的法向分别为 \(\mathbf B,\mathbf n\)，所以 \(|\mathbf B\cdot\mathbf n|\) 恒定。由连续性，\(\mathbf B\cdot\mathbf n\) 本身也恒定。
+
+由于 \(\mathbf n\perp\mathbf T\)，有\nopagebreak[4]
+
+\begin{equation*}
+(\boldsymbol\beta\cdot\mathbf n)^2
+=1-(\mathbf B\cdot\mathbf n)^2 .
+\end{equation*}
+
+右端为常数。非渐近条件给出至少一点 \(\kappa_n=\kappa\boldsymbol\beta\cdot\mathbf n\ne0\)，于是这个常数为正。这样便补足书末提示中由一点非零推到处处非零的一环。现在用 Rodrigues 定理及 Frenet 公式求导，\nopagebreak[4]
+
+\begin{align*}
+0&=(\mathbf B\cdot\mathbf n)'\\
+&=-\tau\boldsymbol\beta\cdot\mathbf n
+-\kappa_n\mathbf B\cdot\mathbf T\\
+&=-\tau\boldsymbol\beta\cdot\mathbf n .
+\end{align*}
+
+故 \(\tau=0\)，\(\mathbf B\) 为定向量。再由 \((\gamma\cdot\mathbf B)'=0\)，曲线落在一个固定平面内。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 4　在一点指定正交坐标网的方向}\label{ux4e60ux9898-4-ux5728ux4e00ux70b9ux6307ux5b9aux6b63ux4ea4ux5750ux6807ux7f51ux7684ux65b9ux5411}
+
+证明任一点 \(p\) 附近都可取正交参数，使两条参数线在 \(p\) 的切向是两个互相垂直的主方向。
+
+\textbf{证明}　选一对单位正交主向 \(\mathbf e_1,\mathbf e_2\)。在原参数域内作可逆线性换参并平移原点，使 \(p=\mathbf r(0,0)\)，\(\mathbf r_x(p)=\mathbf e_1,\ \mathbf r_y(p)=\mathbf e_2\)。具体地，取这两个向量在原切基下的坐标作为换参矩阵的两列。它们线性无关，故可以换参。
+
+保留 \(y\) 不变的曲线族。为作正交轨线，令 \(E=|\mathbf r_x|^2,\ F=\mathbf r_x\cdot\mathbf r_y\)。用 \(v=y\) 参数化轨线，以 \(u\) 标记其与 \(y=0\) 的交点。解\nopagebreak[4]
+
+\begin{equation*}
+x_v(u,v)=-\frac{F(x(u,v),v)}{E(x(u,v),v)},
+\qquad x(u,0)=u .
+\end{equation*}
+
+因 \(E>0\) 且右端连续可微，常微分方程的局部存在唯一性和解对初值的可微依赖给出 \(x(u,v)\)。换参的 Jacobian 为 \(x_u\)，在 \(v=0\) 上等于 \(1\)，缩小邻域后仍非零。令 \(\mathbf R(u,v)=\mathbf r(x(u,v),v)\)，便有\nopagebreak[4]
+
+\begin{equation*}
+\mathbf R_u\cdot\mathbf R_v
+=x_u(Ex_v+F)=0.
+\end{equation*}
+
+原点处 \(F=0\)，故 \(x_v=0\)，两个新切向恰好仍是 \(\mathbf e_1,\mathbf e_2\)。这里邻域内保持的是正交条件，主方向条件只要求在 \(p\) 成立，因此也适用于脐点。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 5　各方向的法曲率平均值}\label{ux4e60ux9898-5-ux5404ux65b9ux5411ux7684ux6cd5ux66f2ux7387ux5e73ux5747ux503c}
+
+在一点固定一个主方向，证明法曲率关于方向角的平均值等于 \(H=\frac{\kappa_1+\kappa_2}{2}\)。
+
+\textbf{证明}　以第一主方向为起点。用倍角公式写成\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n(\theta)=H+\frac{\kappa_1-\kappa_2}{2}\cos 2\theta .
+\end{equation*}
+
+余弦项在整圈上的积分为 \([\frac12\sin 2\theta]_0^{2\pi}=0\)，故\nopagebreak[4]
+
+\begin{equation*}
+\frac1{2\pi}\int_0^{2\pi}\kappa_n(\theta)\,d\theta=H.
+\end{equation*}
+
+改用另一主方向作起点只改变余弦项的符号。这里均匀取的是实际切平面的角度。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 6　什么夹角保证曲率和不变}\label{ux4e60ux9898-6-ux4ec0ux4e48ux5939ux89d2ux4fddux8bc1ux66f2ux7387ux548cux4e0dux53d8}
+
+设 \(p\) 不是脐点。若任意两个夹角为 \(\theta_0\) 的切方向上的法曲率之和固定，证明 \(\theta_0=\frac\pi2\)。
+
+\textbf{证明}　取 \(0\le\theta_0\le\pi\)。沿用上一题的倍角式，得到\nopagebreak[4]
+
+\begin{align*}
+&\kappa_n(\theta)+\kappa_n(\theta+\theta_0)\\
+&\qquad=2H+(\kappa_1-\kappa_2)\cos\theta_0
+\cos(2\theta+\theta_0).
+\end{align*}
+
+最后的余弦随 \(\theta\) 可以取到 \(1\) 和 \(-1\)。因 \(\kappa_1\ne\kappa_2\)，和为常数只可能有 \(\cos\theta_0=0\)，即 \(\theta_0=\frac\pi2\)。反向结论见习题 2。若去掉非脐点假设，每个夹角都符合条件。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}4.3.7 原创进阶问题]{4.3.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　法向转动速度能否代替法曲率}\label{ux95eeux9898-a-ux6cd5ux5411ux8f6cux52a8ux901fux5ea6ux80fdux5426ux4ee3ux66ffux6cd5ux66f2ux7387}
+
+单位速曲线经过一点时，记其切向为 \(\mathbf T\)。证明 \(|\kappa_n|\le|\mathbf n'|\) 并找出等号条件。在 \(z=xy\) 的原点找出一个法曲率为零而法向仍在转动的方向。
+
+\textbf{解}　将 \(\mathbf n'=-W\mathbf T\) 分成沿 \(\mathbf T\) 与垂直于 \(\mathbf T\) 的两部分。第一部分是 \(-\kappa_n\mathbf T\)，由勾股定理，\nopagebreak[4]
+
+\begin{equation*}
+|\mathbf n'|^2=\kappa_n^2+|\mathbf n'+\kappa_n\mathbf T|^2.
+\end{equation*}
+
+等号恰在 \(\mathbf T\) 为主方向时成立。取曲面上的直线 \(\gamma(t)=(t,0,0)\)，向上单位法向为 \(\mathbf n(t)=\frac{(0,-t,1)}{\sqrt{1+t^2}}\)。在零点，\(\mathbf n'=(0,-1,0)\) 与切向 \((1,0,0)\) 垂直，故 \(\kappa_n=0\)，但 \(|\mathbf n'|=1\)。
+
+\Needspace{8\baselineskip}\subsection{问题 B　相同的法曲率能否识别脐点}\label{ux95eeux9898-b-ux76f8ux540cux7684ux6cd5ux66f2ux7387ux80fdux5426ux8bc6ux522bux8110ux70b9}
+
+在一点找到两个不共线的单位切向量 \(X,Y\)，二者法曲率相同。这足以说明该点是脐点吗？若再知 \(X\) 是主方向呢？
+
+\textbf{解}　圆柱上取 \(X=\frac1{\sqrt2}(\mathbf e_s+\mathbf e_z)\) 与 \(Y=\frac1{\sqrt2}(\mathbf e_s-\mathbf e_z)\)，两者都给出 \(-\frac1{2R}\)，而该点不是脐点。若 \(X\) 是主方向，记其主曲率为 \(k\)，另一条正交主方向的主曲率为 \(l\)，记 \(Y\) 与 \(X\) 的夹角为 \(\theta\)。则\nopagebreak[4]
+
+\begin{equation*}
+0=\kappa_n(Y)-\kappa_n(X)=(l-k)\sin^2\theta .
+\end{equation*}
+
+不共线保证 \(\sin\theta\ne0\)，故 \(l=k\)，此时确为脐点。
+
+\Needspace{8\baselineskip}\subsection{问题 C　沿交线传递主方向}\label{ux95eeux9898-c-ux6cbfux4ea4ux7ebfux4f20ux9012ux4e3bux65b9ux5411}
+
+两张光滑曲面沿正则曲线横截相交，所选两支单位法向 \(\mathbf n_1,\mathbf n_2\) 夹角恒定。若交线在第一张曲面上是曲率线，证明它在第二张曲面上也是曲率线。
+
+\textbf{证明}　记交线的单位切向为 \(\mathbf T\)，对弧长求导。由第一张曲面上的 Rodrigues 定理，\(\mathbf n_1'=-k\mathbf T\)。于是\nopagebreak[4]
+
+\begin{equation*}
+0=(\mathbf n_1\cdot\mathbf n_2)'
+=-k\mathbf T\cdot\mathbf n_2+\mathbf n_1\cdot\mathbf n_2'
+=\mathbf n_1\cdot\mathbf n_2'.
+\end{equation*}
+
+同时 \(\mathbf n_2\cdot\mathbf n_2'=0\)。横截相交保证两个法向线性无关，故它们的公共垂线恰是 \(\mathbf T\) 所在直线。因此 \(\mathbf n_2'\) 是 \(\mathbf T\) 的倍数，再用 Rodrigues 定理即得结论。证毕。
+
+例如，平面切割曲面时，若沿交线两者恒成非零夹角，交线便是曲面上的曲率线，因为平面上的曲线总是曲率线。
+
+\Needspace{16\baselineskip}\subsection{问题 D　一条主曲率沿曲率线不变}\label{ux95eeux9898-d-ux4e00ux6761ux4e3bux66f2ux7387ux6cbfux66f2ux7387ux7ebfux4e0dux53d8}
+
+设曲率线 \(\gamma(\ell)\) 沿自身的主曲率 \(k\) 是非零常数。证明其法线共点。若只知道法线共点，能否反推出曲线是曲率线且相应主曲率恒定？
+
+\textbf{证明}　由 \(\mathbf n'=-k\gamma'\)，取 \(\mathbf c=\gamma+\frac1k\mathbf n\)，得 \(\mathbf c'=0\)。故法线都经过定点 \(\mathbf c\)。
+
+反过来，设有定点 \(\mathbf c=\gamma+t(\ell)\mathbf n\)。其中 \(t=(\mathbf c-\gamma)\cdot\mathbf n\) 可微。两边求导并与 \(\mathbf n\) 作内积，\nopagebreak[4]
+
+\begin{equation*}
+0=\gamma'+t'\mathbf n+t\mathbf n',
+\qquad 0=t'.
+\end{equation*}
+
+所以 \(t\) 为常数。若 \(t=0\)，曲线缩成一点，违反正则性。故 \(\mathbf n'=-\frac1t\gamma'\)，所求主曲率为恒定的 \(\frac1t\)。若把共点条件换成所有法线平行，则连续性使 \(\mathbf n\) 恒定，对应主曲率为零。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}4.3.8 方法回顾与教材校审]{4.3.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　法向量沿曲线的导数给出 \(-WX\)，把 \(WX\) 与速度作内积给出 \(II(X,X)\)，再除以速度平方才是法曲率。只有沿主方向，法向导数的全部信息才能由该法曲率和速度恢复。问曲率线时，可先观察法线是否共面、共点或平行，再用 Rodrigues 定理核对。
+
+\textbf{教材校审}　第 127 页式 (3.13) 应取单位向量。第 128 页式 (3.17) 用式 (4.3.3) 代替，页末``定义 3.2''回指本节定义 3.1。第 129 页式 (3.20) 后混合积为 \(-\lambda\)，取零的结论不变。第 130 页例 1 须容许纬线法线平行于轴。第 358 页的提示用定角保证除去的因子处处非零。
+
+\textbf{合书自测}　把圆柱的参数改成 \(s=u+2v,\ z=v\)。沿母线走时，参数速度比是多少？不解二次方程，求两主曲率，再检查 \(B\) 的普通特征值。把外法向换成内法向后，主方向和主曲率的排序怎样变化？
+
+\textbf{核对}　母线由 \(a+2b=0\) 给出，故可取 \((a,b)=(-2,1)\)。横截圆方向取 \((1,0)\)。两者对应的法曲率分别为 \(0,-\frac1R\)，而 \(B=-\frac1R\begin{pmatrix}1&2\\2&4\end{pmatrix}\) 的普通特征值是 \(0,-\frac5R\)。换内法向后主方向直线不变，横截圆方向改取最大值 \(\frac1R\)，母线方向改取最小值 \(0\)。
+
+\textbf{通向下一节}　如果曲面没有圆柱这样醒目的对称性，如何从系数找回这两条直线？把 \(C\xi=k\xi\) 两边同乘 \(A\)，便得到下一节计算的起点 \(B\xi=kA\xi\)。
+
+\end{document}
