@@ -36,11 +36,11 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§5.5 分裂域](../../content/notes/abstract-algebra/ch05-s5.md) | 已校审，11 页 PDF | [PR #261](https://github.com/ZJ139/coffee-and-infinity/pull/261) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)通过，正文 25/30 |
 | [§6.1 有限域的结构特点](../../content/notes/abstract-algebra/ch06-s1.md) | 已校审，8 页 PDF | [PR #268](https://github.com/ZJ139/coffee-and-infinity/pull/268) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)通过，正文 26/30 |
 | [§6.2 有限域中元素的表示与运算](../../content/notes/abstract-algebra/ch06-s2.md) | 已校审，9 页 PDF | [PR #268](https://github.com/ZJ139/coffee-and-infinity/pull/268) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)通过，正文 27/30 |
-| [§6.3 有限域上的多项式](../../content/notes/abstract-algebra/ch06-s3.md) | 已校审，9 页 PDF | A12 | 待正式验收 |
-| [§6.4 迹函数与范数](../../content/notes/abstract-algebra/ch06-s4.md) | 已校审，8 页 PDF | A12 | 待正式验收 |
-| [§6.5 有限域的应用](../../content/notes/abstract-algebra/ch06-s5.md) | 已校审，10 页 PDF | A12 | 待正式验收 |
+| [§6.3 有限域上的多项式](../../content/notes/abstract-algebra/ch06-s3.md) | 已校审，9 页 PDF | [PR #273](https://github.com/ZJ139/coffee-and-infinity/pull/273) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103921610/job/157839981966)通过，正文 28/30 |
+| [§6.4 迹函数与范数](../../content/notes/abstract-algebra/ch06-s4.md) | 已校审，8 页 PDF | [PR #273](https://github.com/ZJ139/coffee-and-infinity/pull/273) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103921610/job/157839981966)通过，正文 29/30 |
+| [§6.5 有限域的应用](../../content/notes/abstract-algebra/ch06-s5.md) | 已校审，10 页 PDF | [PR #273](https://github.com/ZJ139/coffee-and-infinity/pull/273) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103921610/job/157839981966)通过，正文 30/30 |
 
-**A12 逐节待验收。** 六章正文已全部编写。当前正文已验收 27/30，绪论单列，个人学习记录另计。
+**A01—A12 已全部验收。** 六章正文 30/30，绪论单列。六章教材习题依次为 14、57、46、26、17、13 题，共 173 题，跨节拆分的小问按同一题号计。另有 120 道原创进阶题。含绪论的 31 份 PDF 合计 326 页。个人学习记录另计。
 
 ## 逐节维护
 
@@ -307,6 +307,20 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 - §6.4 核对第 122、128 页，定义 6.5、例 6.6、定理 6.10 六项与 6.11 三项、第 12 题两问和第 13 题。对照 Yao §4.8 定理 8-2、习题 5。逐次相乘检验九行表，校正例 6.6 中的迹为一，范数为二。
 - §6.5 核对第 123—127 页，例 6.7 的三类序列、定义 6.6、定理 6.12 三项和图 6.2，补写证明和例题留算。用四位系数独立生成十五项幂表，检查一条 GMW 序列和两组各四条序列的全部 495 个周期相关值。习题六按节为 1、2、5、6 | 3、4 | 7—11 | 12、13。第 1—13 题恰好各一次，末节另列教材留题与索引。
 - 定向类型检查、19 项课程测试、公式预编译及 33 个课程页面的静态检查通过。三节依次 393、352、359 组公式与 MathML。四幅矢量图由同一脚本生成网页和印刷版本。三份同源 A4 PDF 合计 27 页，核对字体、分页、页码、24 个书签、48 个目录链接和 5 个跨节链接。
+
+### A12 正式验收
+
+[PR #273](https://github.com/ZJ139/coffee-and-infinity/pull/273) 已合并至 [7859fdb](https://github.com/ZJ139/coffee-and-infinity/commit/7859fdb9c2e5099f392e6a7808dd374a4fdbe770)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103921610/job/157825024884)通过类型检查、公式预编译、229 项自动测试及 1296 个 HTML 页面的验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103921610/job/157839465039)后，[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103921610/job/157839981966)于 2026 年 12 月 22 日 16:50 UTC 通过。
+
+Chromium 在 320、390、768、1440 像素视口核验目录、绪论、30 节正文和校审页，共 132 次视口检查。三节新增 1104 组 SVG 与 MathML，4 幅图均可解码。核对相邻页面、目次及练习入口。含绪论的 31 份正式 PDF 均与提交版本逐字节一致。另在本地用五种数学字体、八档宽度检查三节的长公式滚动范围。未使用 iOS Safari 真机。
+
+| 正文 | 公式 | 目次 | PDF 字节 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§6.3 有限域上的多项式](https://zj139.github.io/coffee-and-infinity/notes/c2c9d9037b75f1b0be78fd8a/) | 393 | 8 | [265699](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-6-3.pdf) | `c2b257cd49ecb6d5dfba498e6fa86151828df0b42b12eaabe27387678ee433dc` |
+| [§6.4 迹函数与范数](https://zj139.github.io/coffee-and-infinity/notes/567762a621a6695ed78b9d2b/) | 352 | 8 | [263902](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-6-4.pdf) | `48885f95e34da808109759c54809fb536c9eab207d18fe7699e3934f1a94c917` |
+| [§6.5 有限域的应用](https://zj139.github.io/coffee-and-infinity/notes/feb66ee050d9023b1e7a773e/) | 359 | 8 | [319999](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-6-5.pdf) | `5d464f2af666b8330c1a6430502681d417f7f5feab424899118202d888c2b3fe` |
+
+§6.3—6.5 依次计入第 28—30 节。习题六第 1—13 题各收一次。保留课程回归测试和正式验收脚本，登记复核仅在本课程的登记提交上执行。
 
 ## 生成与检查
 

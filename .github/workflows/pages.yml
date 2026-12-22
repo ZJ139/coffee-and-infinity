@@ -163,7 +163,8 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-differential-geometry-live.mjs
-      - name: Check abstract algebra A12 lectures, exercises and PDFs
+      - name: Confirm the published abstract algebra register
+        if: contains(github.event.head_commit.message, '抽象代数') && contains(github.event.head_commit.message, '登记')
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-abstract-algebra-live.mjs

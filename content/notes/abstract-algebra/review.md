@@ -306,6 +306,8 @@ updated_at: "2026-12-22"
 
 ## 发布与验收记录
 
+A12 的[§6.3 有限域上的多项式](https://zj139.github.io/coffee-and-infinity/notes/c2c9d9037b75f1b0be78fd8a/)、[§6.4 迹函数与范数](https://zj139.github.io/coffee-and-infinity/notes/567762a621a6695ed78b9d2b/)和[§6.5 有限域的应用](https://zj139.github.io/coffee-and-infinity/notes/feb66ee050d9023b1e7a773e/)已通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103921610/job/157839981966)。第六章五节与十三道教材习题全部核齐。全课六章正文 30 / 30 节，绪论单列。三十一份 PDF 与发布版本一致。这里记录讲义的发布进度，个人阅读和答题进度另计。
+
 2026 年 12 月 22 日，A11 的 [§6.1 有限域的结构特点](https://zj139.github.io/coffee-and-infinity/notes/0c5d63c0fc5c06a114e0745e/)和[§6.2 有限域中元素的表示与运算](https://zj139.github.io/coffee-and-infinity/notes/030dfdf3faac0f3ffed8e30b/)均通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)。习题六第 1—6 题各出现一次。正文 27 / 30 节，绪论单列。下批 A12 研读 §6.3—6.5，核对第 7—13 题并回查全章。
 
 2026 年 12 月 22 日，A10 的 [§5.5 分裂域](https://zj139.github.io/coffee-and-infinity/notes/53f7e95d37fc57162a857765/) 和[配套 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-5-5.pdf) 通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)。第五章五节与习题五第 1—17 题均已核齐。正文 25 / 30 节，绪论单列。下批 A11 研读 §6.1 有限域的结构特点、§6.2 有限域中元素的表示与运算。
