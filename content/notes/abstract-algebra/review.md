@@ -262,6 +262,8 @@ updated_at: "2026-12-22"
 
 ## 发布与验收记录
 
+2026 年 12 月 22 日，A10 的 [§5.5 分裂域](https://zj139.github.io/coffee-and-infinity/notes/53f7e95d37fc57162a857765/) 和[配套 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-5-5.pdf) 通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)。第五章五节与习题五第 1—17 题均已核齐。正文 25 / 30 节，绪论单列。下批 A11 研读 §6.1 有限域的结构特点、§6.2 有限域中元素的表示与运算。
+
 2026 年 12 月 22 日，A09 的 [§5.1 分式域](https://zj139.github.io/coffee-and-infinity/notes/11864d26d4b20df7ab1b14e1/)、[§5.2 域的特征](https://zj139.github.io/coffee-and-infinity/notes/6078f936b34dccb3882117c1/)、[§5.3 单纯扩张](https://zj139.github.io/coffee-and-infinity/notes/e16af54b36db7276a415066e/)、[§5.4 有限扩张与代数扩张](https://zj139.github.io/coffee-and-infinity/notes/55ea9758191eba7e2850e8e5/)均通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)。正文 24 / 30 节，绪论单列。习题五第 1—11 题各收一次。下批 A10 精读 §5.5《分裂域》，核齐第 12—17 题。
 
 2026 年 12 月 22 日，A08 的 [§4.7 唯一分解整环](https://zj139.github.io/coffee-and-infinity/notes/e7b6f2c55043c29bb0989cad/)与[配套 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-7.pdf)已通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454391231)。第四章七节与习题四第 1—26 题全部核齐。正文 20 / 30 节，绪论单列。下一批 A09 从 §5.1 分式域到 §5.4 有限扩张与代数扩张。
