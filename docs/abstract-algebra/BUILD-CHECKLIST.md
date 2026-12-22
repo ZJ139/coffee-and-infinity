@@ -21,9 +21,9 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§3.2 同态基本定理](../../content/notes/abstract-algebra/ch03-s2.md) | 已校审，13 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 10/30 |
 | [§3.3 群作用于集合](../../content/notes/abstract-algebra/ch03-s3.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 11/30 |
 | [§3.4* Sylow 定理](../../content/notes/abstract-algebra/ch03-s4.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 12/30 |
-| [§3.5 直积与有限交换群](../../content/notes/abstract-algebra/ch03-s5.md) | 已校审，16 页 PDF | A05 发布 | 待正式验收，暂不计入进度 |
+| [§3.5 直积与有限交换群](../../content/notes/abstract-algebra/ch03-s5.md) | 已校审，16 页 PDF | [PR #240](https://github.com/ZJ139/coffee-and-infinity/pull/240) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300819102)通过，正文 13/30 |
 
-**A05 待正式验收。** 正文已验收 12/30，绪论与个人学习记录另计。先核对 §3.5 线上讲义、习题、插图和 PDF，通过后方可登记 13/30。下批 A06 为 §4.1—4.2。
+**下一批 A06 为 §4.1《环的定义与例子》、§4.2《环的基本性质》。** 从模十二的两道乘法方程出发，对照整数环、剩余类环与矩阵环，区分可逆、无零因子与单侧消去的条件。完成习题四第 1—9 题。第三章 46 题已核齐，正文已验收 13/30，绪论与个人学习记录另计。
 
 ## 逐节维护
 
@@ -151,6 +151,18 @@ Chromium 在 320、390、768、1440 像素视口下核验课程目录、前后�
 - 核对 Lichao 印刷第 63—69、71—72 页，定义 3.12—3.13、定理 3.20—3.25、例 3.21—3.27、无编号引理及习题三第 32—46 题。对照 Yao §2.9 例 4、§2.10 式（2.24）。[校审记录](../../content/notes/abstract-algebra/review.md)说明第 64 页消去次序、内直积条件、非平凡子群和两种唯一性的区别。
 - 以六十阶交换群为主例，用四十阶分类和八十阶的核大小作迁移。两幅矢量图分别按初等因子的指数和按素数分行的幂生成。习题 45 的四阶子群另经枚举核对。第三章习题共 46 题，题号连续，无重复。
 - 本地课程测试 9 项通过。核对 16 个课程页面中的公式、MathML、插图及节内链接。§3.5 有 712 处公式、9 个目次目标、2 幅插图、15 道教材习题、4 道原创进阶题。同源 PDF 共 16 页，复核全部目次链接、书签、字体和分页。
+
+### 2026 年 12 月 22 日　A05 上线验收
+
+[PR #240](https://github.com/ZJ139/coffee-and-infinity/pull/240) 已合并至 [0b9fd9c](https://github.com/ZJ139/coffee-and-infinity/commit/0b9fd9c7b37d7b60912e19f716e970532b17fc3e)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157294078689)通过类型检查、公式预编译、216 项自动测试及 1,263 个 HTML 页面的站内验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300580939)与[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300819102)均通过。
+
+Chromium 在 320、390、768、1440 像素视口下检查课程目录、前后节、习题入口、页内目次与页面宽度。两幅图均正常加载，712 处公式与 MathML 逐项配对，未发现公式错误。含绪论的 14 份线上 PDF 与合并版本逐字节一致。未使用 iOS Safari 真机测试。
+
+| 正文 | 公式 | 目次 | PDF 字节 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§3.5 直积与有限交换群](https://zj139.github.io/coffee-and-infinity/notes/49322a465b8f7524d96b3d7f/) | 712 | 9 | [367375](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-3-5.pdf) | `c25303f49aa8b1438dd39aea31339d04b1f5b5ca7abc1f5718e531194e38045d` |
+
+§3.5 计入第 13 节，第三章验收完成。保留课程测试和正式验收脚本，撤下本批临时工作流步骤。
 
 ## 生成与检查
 
