@@ -13,21 +13,24 @@
 \makeatletter
 \AtBeginDocument{%
   \SetSymbolFont{operators}{normal}{OT1}{cmss}{\mddefault}{n}%
-  \SetSymbolFont{operators}{bold}{OT1}{cmss}{\bfdefault}{n}%
+  % fontspec can select series b, but CM Sans only ships upright bold as
+  % bx. Use the companion Latin Modern bold oblique for slanted variables
+  % so \boldsymbol{x}, \mathbf{x} and x remain three distinct glyphs.
+  \SetSymbolFont{operators}{bold}{OT1}{cmss}{bx}{n}%
   \DeclareSymbolFont{numbers}{OT1}{cmss}{\mddefault}{n}%
   \DeclareSymbolFont{pureletters}{OT1}{cmss}{\mddefault}{it}%
   \SetMathAlphabet{\mathrm}{normal}{OT1}{cmr}{\mddefault}{n}%
-  \DeclareMathAlphabet{\mathbf}{OT1}{cmss}{\bfdefault}{n}%
+  \DeclareMathAlphabet{\mathbf}{OT1}{cmss}{bx}{n}%
   \DeclareMathAlphabet{\mathsf}{OT1}{cmss}{\mddefault}{n}%
   \DeclareMathAlphabet{\mathit}{OT1}{cmss}{\mddefault}{it}%
   \DeclareMathAlphabet{\mathtt}{OT1}{cmtt}{\mddefault}{n}%
   \ifx\mv@bold\@undefined\else
-  \SetSymbolFont{numbers}{bold}{OT1}{cmss}{\bfdefault}{n}%
-  \SetSymbolFont{pureletters}{bold}{OT1}{cmss}{\bfdefault}{it}%
-  \SetMathAlphabet{\mathrm}{bold}{OT1}{cmr}{\bfdefault}{n}%
-  \SetMathAlphabet{\mathbf}{bold}{OT1}{cmss}{\bfdefault}{n}%
-  \SetMathAlphabet{\mathsf}{bold}{OT1}{cmss}{\bfdefault}{n}%
-  \SetMathAlphabet{\mathit}{bold}{OT1}{cmss}{\bfdefault}{it}%
+  \SetSymbolFont{numbers}{bold}{OT1}{cmss}{bx}{n}%
+  \SetSymbolFont{pureletters}{bold}{OT1}{lmss}{bx}{sl}%
+  \SetMathAlphabet{\mathrm}{bold}{OT1}{cmr}{bx}{n}%
+  \SetMathAlphabet{\mathbf}{bold}{OT1}{cmss}{bx}{n}%
+  \SetMathAlphabet{\mathsf}{bold}{OT1}{cmss}{bx}{n}%
+  \SetMathAlphabet{\mathit}{bold}{OT1}{lmss}{bx}{sl}%
   \SetMathAlphabet{\mathtt}{bold}{OT1}{cmtt}{\bfdefault}{n}%
   \fi
 %

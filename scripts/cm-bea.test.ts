@@ -12,6 +12,18 @@ import {loadEntries} from '../src/content';
 import {LouBatchArticle} from '../src/LouAnalysisDirectory';
 import Markdown from '../src/Markdown';
 
+test('CM bea keeps normal, upright bold and oblique bold symbols distinct',()=>{
+  for (const [tex,face] of [
+    ['0','CMSS10'], [String.raw`\mathbf{0}`,'CMSSBX10'],
+    ['x','CMSSI10'], [String.raw`\mathbf{x}`,'CMSSBX10'],
+    [String.raw`\boldsymbol{x}`,'LMSans10-BoldOblique'],
+    [String.raw`\boldsymbol{\alpha}`,'CMMIB10'],
+  ]){
+    const {fonts}=cmBeaMath(tex,false);
+    assert.ok(fonts.includes(face),tex+' needs '+face+' but got '+fonts.join(', '));
+  }
+});
+
 test('CM bea matches classic Beamer math metrics and embedded fonts',async()=>{
   const work=await mkdtemp(path.join(tmpdir(),'bea-reference-'));
   const tex=String.raw`f(x)+f'(x)+f''(x)+f'''(x)+f^2(x)+f_n(x)+\sin x+\alpha+\int_0^1 t\,dt`;
