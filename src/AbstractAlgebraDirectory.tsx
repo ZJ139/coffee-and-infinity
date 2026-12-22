@@ -45,7 +45,7 @@ export function AbstractAlgebraDirectory({items}:{items:PublicEntry[]}) {
               <p>第 {s.page} 页{'exercises' in s && s.exercises && <> · 习题{'一二三四五六'[chapter.number-1]}第 {s.exercises} 题</>} · {note?(s.acceptance==='accepted' && note.attachmentPath?'网页与 PDF 已验收':'待线上验收'):'未发布'}</p>
               {note&&<nav className="lecture-toc-shortcuts" aria-label={'§'+s.number+' 学习资料'}>
                 {note.attachmentPath&&<a href={'/files/'+note.attachmentPath}>本节 PDF</a>}
-                {'exerciseAnchor' in s && s.exerciseAnchor && <a href={entryUrl(note)+'/#'+s.exerciseAnchor}>教材习题全解</a>}
+                {'exerciseAnchor' in s && s.exerciseAnchor && <a href={entryUrl(note)+'/#'+s.exerciseAnchor}>{'exerciseLabel' in s ? s.exerciseLabel : '教材习题全解'}</a>}
                 {'challengeAnchor' in s && s.challengeAnchor && <a href={entryUrl(note)+'/#'+s.challengeAnchor}>原创进阶问题</a>}
               </nav>}
             </section>;

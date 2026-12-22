@@ -475,3 +475,95 @@ test('A11 connects finite field structure and computation with exercises 1–6 e
   assert.ok(texts[0].includes('定义 6.1') && texts[0].includes('例 6.1'));
   assert.ok(texts[1].includes('例 6.2') && texts[1].includes('例 6.3'));
 });
+
+test('A12 completes the five finite field lectures with all 13 exercises exactly once',async()=>{
+  const items=await loadCourse();
+  const byPath=new Map(items.map(e=>[e.sourcePath,e]));
+  const chapter=catalog.chapters[5];
+  const notes=chapter.sections.map(s=>{
+    const note=byPath.get(s.sourcePath);
+    assert.ok(note);
+    return note;
+  });
+  assert.equal(sections.filter(s=>byPath.has(s.sourcePath)).length,catalog.total);
+  const groups=notes.map(n=>[...n.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1])));
+  assert.deepEqual(groups,[[1,2,5,6],[3,4],[7,8,9,10,11],[12,13],[]]);
+  assert.deepEqual(groups.flat().sort((a,b)=>a-b),Array.from({length:13},(_,i)=>i+1));
+  const html=render(items);
+  assert.ok(html.includes('例 6.7 留题与习题索引'));
+  assert.doesNotMatch(html,/下一节 §|未发布/);
+  for(let i=2;i<5;i++){
+    const note=notes[i], prev=notes[i-1], s=chapter.sections[i];
+    assert.equal(note.title,s.number+' '+s.title);
+    assert.equal(note.mathFont,'cm-ams');
+    assert.equal(note.pageStyle,'s');
+    assert.equal(note.attachmentPath,'notes/abstract-algebra/abstract-algebra-6-'+(i+1)+'.pdf');
+    assert.ok(prev.body.includes(']('+entryUrl(note)+'/)'));
+    assert.ok(note.body.includes(']('+entryUrl(prev)+'/)'));
+    assert.deepEqual([...note.body.matchAll(/^## (\d\.\d\.\d) /gm)].map(m=>m[1]),
+      Array.from({length:8},(_,j)=>s.number+'.'+(j+1)));
+    assert.deepEqual([...note.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+    for(const term of ['七分钟独立思考','首读主线','深入推导','闭卷迁移'])
+      assert.ok(note.body.includes(term),term);
+    assert.equal((note.body.match(/^!\[/gm)||[]).length,i===4?2:1);
+  }
+  const body=notes.slice(2).map(n=>n.body).join('\n');
+  for(const [kind,start,end] of [['定义',2,6],['定理',6,12],['例',4,7]] as const)
+    for(let n=start;n<=end;n++)assert.match(body,new RegExp(kind+' 6\\.'+n+'(?!\\d)'));
+});
+
+test('A12 verifies example 6.6 and every row of the trace and norm table by multiplication',async()=>{
+  const body=(await loadCourse()).find(e=>e.sourcePath.endsWith('abstract-algebra/ch06-s4.md'))!.body;
+  const labels=['0','1','2','\\alpha','1+\\alpha','2+\\alpha','2\\alpha','1+2\\alpha','2+2\\alpha'];
+  const mul=(x:number,y:number)=>{
+    const a=x%3,b=Math.floor(x/3),c=y%3,d=Math.floor(y/3);
+    return (a*c-b*d+6)%3 + 3*((a*d+b*c)%3);
+  };
+  const rows=body.split('### 习题 13')[1].split('\\hline')[1].split('\\end{array}')[0]
+    .replace(/\s/g,'').split('\\\\');
+  assert.equal(rows.length,9);
+  for(const [x,u] of labels.entries()){
+    const y=mul(mul(x,x),x);
+    assert.equal((Math.floor(x/3)+Math.floor(y/3))%3,0);
+    assert.equal(rows[x],[u,labels[y],(x+y)%3,mul(x,y)].join('&'));
+  }
+  assert.equal(rows[5],'2+\\alpha&2+2\\alpha&1&2');
+});
+
+test('A12 reproduces the 15 symbols of example 6.7 and checks all periodic correlations',async()=>{
+  const body=(await loadCourse()).find(e=>e.sourcePath.endsWith('abstract-algebra/ch06-s5.md'))!.body;
+  // Four binary coefficients in the basis 1, θ, θ², θ³. Reduce by θ⁴+θ+1.
+  function mul(x:number,y:number){
+    let z=0;
+    while(y){
+      if(y&1)z^=x;
+      y>>=1;
+      x<<=1;
+      if(x&16)x^=19;
+    }
+    return z;
+  }
+  const sq=(x:number)=>mul(x,x), h=(x:number)=>x^sq(x);
+  const powers=[1];
+  for(let i=1;i<15;i++)powers.push(mul(powers[i-1],2));
+  assert.equal(new Set(powers).size,15);
+  assert.equal(mul(powers[14],2),1);
+  const b=powers[5], parameters=[0,1,b,sq(b)];
+  const rows=powers.map(x=>({t:x^sq(sq(x)),n:mul(x,sq(sq(x)))}));
+  const gmw=rows.map(({t})=>h(sq(t)));
+  const kasami=parameters.map(a=>rows.map(({t,n})=>h(t^mul(a,n))));
+  const no=parameters.map(a=>rows.map(({t,n})=>h(sq(sq(t)^mul(a,n)))));
+  for(const [name,bits] of [['s_2',gmw],['k_b',kasami[2]],['v_b',no[2]]] as const){
+    assert.ok(bits.every(x=>x===0||x===1));
+    assert.ok(body.includes(name+'='+bits.join('')),name);
+  }
+  for(const family of [[gmw],kasami,no]){
+    const counts=new Map<number,number>();
+    for(const x of family)for(const y of family)for(let shift=0;shift<15;shift++){
+      const value=x.reduce((s,u,t)=>s+(u===y[(t+shift)%15]?1:-1),0);
+      counts.set(value,(counts.get(value)??0)+1);
+    }
+    assert.deepEqual([...counts].sort(([a],[b])=>a-b),family.length===1?
+      [[-1,14],[15,1]]:[[-5,68],[-1,56],[3,112],[15,4]]);
+  }
+});

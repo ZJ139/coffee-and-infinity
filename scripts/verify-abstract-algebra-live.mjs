@@ -39,7 +39,10 @@ const notes = [
   {name:'ch05-s4', pdf:'5-4', neighbors:['ch05-s3','ch05-s5'], exercises:[4,5,6,8,9,10]},
   {name:'ch05-s5', pdf:'5-5', neighbors:['ch05-s4','ch06-s1'], exercises:[12,13,14,15,16,17]},
   {name:'ch06-s1', pdf:'6-1', neighbors:['ch05-s5','ch06-s2'], exercises:[1,2,5,6]},
-  {name:'ch06-s2', pdf:'6-2', neighbors:['ch06-s1'], exercises:[3,4]},
+  {name:'ch06-s2', pdf:'6-2', neighbors:['ch06-s1','ch06-s3'], exercises:[3,4]},
+  {name:'ch06-s3', pdf:'6-3', neighbors:['ch06-s2','ch06-s4'], exercises:[7,8,9,10,11]},
+  {name:'ch06-s4', pdf:'6-4', neighbors:['ch06-s3','ch06-s5'], exercises:[12,13]},
+  {name:'ch06-s5', pdf:'6-5', neighbors:['ch06-s4'], exercises:[]},
   {name:'review', neighbors:[]}
 ];
 const source = name => 'notes/abstract-algebra/'+name+'.md';
@@ -132,9 +135,10 @@ try {
       }
     }
   });
+  console.log('Abstract algebra directory verified', accepted.length, 'accepted,', published.length, 'published');
   await viewports('directory');
 
-  const chapterFourExercises=[], chapterFiveExercises=[];
+  const chapterFourExercises=[], chapterFiveExercises=[], chapterSixExercises=[];
   for (const {name,pdf,neighbors,exercises} of notes) {
     const md=(await readFile('content/'+source(name),'utf8')).replace(/^---\r?\n[\s\S]*?\n---\r?\n/,'');
     // Each source formula has one matched pair of $ or $$ delimiters.
@@ -202,13 +206,19 @@ try {
         assert.equal(stats.headings.length,9);
         assert.deepEqual(stats.headings.slice(6),['557-教材习题全解','558-原创进阶问题','559-第五章回顾与闭卷迁移']);
       }
-      if (/^ch06-s[12]$/.test(name)) {
+      if (/^ch06-s[1-4]$/.test(name)) {
         assert.equal(stats.figures,1);
         assert.equal(stats.headings.length,8);
         assert.equal(stats.headings[7],'6'+name.at(-1)+'8-闭卷迁移与回顾');
       }
+      if (name==='ch06-s5') {
+        assert.equal(stats.figures,2);
+        assert.equal(stats.headings.length,8);
+        assert.deepEqual(stats.headings.slice(5),['656-教材留题与全章习题索引','657-原创进阶问题','658-第六章回顾与闭卷迁移']);
+      }
       return stats;
     });
+    if (name.startsWith('ch06-')) chapterSixExercises.push(...info.exercises);
     if (name.startsWith('ch05-')) chapterFiveExercises.push(...info.exercises);
     if (name.startsWith('ch04-')) chapterFourExercises.push(...info.exercises);
     console.log('Abstract algebra',url(name),JSON.stringify(info));
@@ -225,6 +235,8 @@ try {
     }
     await viewports(name,pdf?info.anchors:[]);
   }
+  assert.deepEqual(chapterSixExercises.sort((a,b)=>a-b),Array.from({length:13},(_,i)=>i+1));
+  console.log('Abstract algebra chapter six exercises 1–13 verified exactly once');
   assert.deepEqual(chapterFiveExercises.sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i+1));
   console.log('Abstract algebra chapter five exercises 1–17 verified exactly once');
   assert.deepEqual(chapterFourExercises.sort((a,b)=>a-b),Array.from({length:26},(_,i)=>i+1));

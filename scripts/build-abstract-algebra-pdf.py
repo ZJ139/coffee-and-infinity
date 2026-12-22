@@ -207,6 +207,18 @@ def convert(text):
                          (r'非零元的乘积按指数模七相加填入', 16),
                          (r'\section{\S{}6.2.8 闭卷迁移与回顾}', 27)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep A12 headings with their first problem and the finite-field tables with the lead.
+    for token, lines in [(r'\section{\S{}6.3.6 教材习题全解}', 16),
+                         (r'这里要同时检查两个数', 5),
+                         (r'若 \(p\mid n\)，只知道', 6),
+                         (r'\textbf{例 6.5}　在', 14),
+                         (r'若 \(-1=i^2\) 在', 10),
+                         (r'\subsection{习题 13　九元域中全部元素的迹与范数}', 21),
+                         (r'\textbf{Massey', 13),
+                         (r'\section{\S{}6.5.7 原创进阶问题}', 16),
+                         (r'\subsection{问题 D　序列太多时能否处处正交}', 20),
+                         (r'\section{\S{}6.5.8 第六章回顾与闭卷迁移}', 26)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

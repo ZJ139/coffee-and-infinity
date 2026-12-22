@@ -1,0 +1,371 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={6.4 迹函数与范数},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 6.4 迹函数与范数}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.4 迹函数与范数\par}\end{center}
+把九元域中的 \(1+\alpha\) 换成 \(1-\alpha\)，其中 \(\alpha^2=-1\)，你能从它在 \(\mathbb F_3\) 上的极小多项式察觉这次替换吗？两者都是 \(X^2+X+2\) 的根。我们失去了辨别两个根的能力，却还知道它们的和与积。把这两项信息单独取出来，就得到了迹与范数。
+
+\textbf{七分钟独立思考}　令 \(u=a+b\alpha\)。心算 \(u+u^3\) 和 \(uu^3\)，再反过来找出所有满足 \(u+u^3=2\)、\(uu^3=2\) 的 \(u\)。若只把第二个等式的右端改成 \(0\)，写下来的二次方程仍然有根。这样的根符合题意吗？
+
+\textbf{首读主线}　先读 §6.4.1，再到 §6.4.3 看变号怎样消掉 \(\alpha\)。遮住习题 13 表格的末两列，自己填一次。问题 D 解释开头的二次方程为什么有时会给出多余的根。
+
+\textbf{深入推导}　读 §6.4.2，比较一个元素的极小多项式与乘法变换的特征多项式。接着读 §6.4.4---6.4.5，找出两种计数各自依赖的结构。问题 B、C 把计数用在方程的可解性上。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 122 页的定义 6.5、例 6.6、定理 6.10---6.11，及第 128 页习题六第 12、13 题。选补 Yao《抽象代数学》§4.8 定理 8-2 和习题 5。问题 A---D 与闭卷变式另拟。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}6.4.1 怎样让计算结果回到底域}\label{ux600eux6837ux8ba9ux8ba1ux7b97ux7ed3ux679cux56deux5230ux5e95ux57df}
+
+设 \(p\) 为素数，\(m,e\) 为正整数，\(n=me\)。为使指数易读，记
+
+\[
+q=p^m,\qquad K=\mathbb F_q,\qquad E=\mathbb F_{q^e}.
+\]
+
+从 \(E\) 中取一个 \(u\)，希望由它构造一个落在 \(K\) 中的量。上一节给出了判别办法。令 \(\sigma(u)=u^q\)，则 \(K\) 中的 \(q\) 个元素都被 \(\sigma\) 固定，而 \(X^q-X\) 至多有 \(q\) 个根，故固定点恰好是 \(K\)。
+
+那么，怎样造出固定点？把 \(u\) 连同它在 \(\sigma\) 下的像排成一列，
+
+\[
+u,\ \sigma(u),\ \ldots,\ \sigma^{e-1}(u).
+\]
+
+再施行一次 \(\sigma\)，每一项移到下一项，末项变成 \(u^{q^e}=u\)。把所有项相加或相乘，结果都不受这次轮换影响。
+
+\Needspace{4\baselineskip}
+\textbf{定义 6.5}　扩张 \(E/K\) 的迹函数和范数分别定义为
+
+\begin{align*}
+T(u)=\operatorname{tr}_m^n(u)
+&=\sum_{i=0}^{e-1}u^{q^i},\\
+N(u)=N_m^n(u)
+&=\prod_{i=0}^{e-1}u^{q^i}
+=u^{(q^e-1)/(q-1)}.
+\end{align*}
+
+最后的指数是等比数列之和。因 \(\sigma\) 既保加法又保乘法，上面的轮换证明了 \(T(u),N(u)\in K\)，并且
+
+\[
+T(u^q)=T(u),\qquad N(u^q)=N(u).
+\]
+
+这里包括 \(u=0\)。若改用 \(N(u)^{q-1}=1\) 判定归属，必须先排除零，另验 \(N(0)=0\)。
+
+\textbf{选补　Yao §4.8 定理 8-2}　固定 \(K\) 的 \(E\) 的自同构恰是 \(\sigma^i\)，其中 \(0\le i<e\)。事实上，\(\sigma\) 是域上的单射，因 \(E\) 有限而为双射。若 \(0<j<e\) 且 \(\sigma^j\) 为恒等，则 \(X^{q^j}-X\) 至少有 \(q^e\) 个根，与次数矛盾。故已找到 \(e\) 个不同的自同构。
+
+取 \(E^\times\) 的生成元 \(\theta\)，则 \(K(\theta)=E\)，\(\theta\) 的极小多项式次数为 \(e\)。任一固定 \(K\) 的自同构由 \(\theta\) 的像唯一决定，像又必为该多项式的根，故至多有 \(e\) 个选择。这也说明了为何公式总取 \(e\) 项，即使有些项取值相同。
+
+\Needspace{9\baselineskip}\section{\S{}6.4.2 一条短轨道要算几遍}\label{ux4e00ux6761ux77edux8f68ux9053ux8981ux7b97ux51e0ux904d}
+
+设 \(f\) 是 \(u\) 在 \(K\) 上的首一极小多项式，\(d=\deg f\)。因 \(u^{q^e}=u\)，有 \(f\mid X^{q^e}-X\)。由定理 6.6，\(d\mid e\)，而使 \(u^{q^j}=u\) 的最小正整数 \(j\) 就是 \(d\)。由于 \(f\) 的系数都被 \(\sigma\) 固定，前 \(d\) 项全是 \(f\) 的根，且互不相同。
+
+令 \(r=e/d\)。把 \(e\) 项依次排下去，每个不同的根都出现 \(r\) 次。于是
+
+\begin{align*}
+g_u(X)&=\prod_{i=0}^{e-1}(X-u^{q^i})\\
+&=f(X)^r.
+\end{align*}
+
+展开时，从一个因子取常数、其余都取 \(X\)，得到次高项。全部取常数得到常数项。用 \([X^j]g\) 表示 \(g\) 中 \(X^j\) 的系数，则
+
+\[
+T(u)=-[X^{e-1}]g_u,\qquad
+N(u)=(-1)^e g_u(0).
+\]
+
+特别地，若 \(f=X^d+\sum_{j=0}^{d-1}c_jX^j\)，把每轮的贡献合在一起，有
+
+\[
+T(u)=-r c_{d-1},\qquad N(u)=\bigl((-1)^d c_0\bigr)^r.
+\]
+
+\textbf{为什么称为特征多项式}　在 \(K\) 上考虑线性变换 \(M_u:v\mapsto uv\)。取 \(L=K(u)\)，选 \(E\) 在 \(L\) 上的一组基 \(v_1,\ldots,v_r\)。由于 \(1,u,\ldots,u^{d-1}\) 是 \(L\) 在 \(K\) 上的基，按组写出的
+
+\[
+v_j,\ uv_j,\ \ldots,\ u^{d-1}v_j
+\qquad (1\le j\le r)
+\]
+
+合起来就是 \(E\) 在 \(K\) 上的基。乘以 \(u\) 把每组中相邻的向量依次相接，最后一个用 \(f(u)=0\) 化回本组。每组给出同一个 \(d\) 阶矩阵。一个多项式作用于这一块为零，当且仅当它在 \(u\) 处取值为零，这一点只需把它作用到 \(v_j\ne0\) 上便知。因而每块的极小多项式是 \(f\)。由 Cayley--Hamilton 定理，极小多项式整除特征多项式，两者同为首一 \(d\) 次式，必相等。
+
+全矩阵分块对角，故其特征多项式正是 \(f^r\)。从而 \(T(u)\) 是 \(M_u\) 的矩阵迹，\(N(u)\) 是它的行列式。若 \(u=1\)，极小多项式仅为 \(X-1\)，但 \(M_1\) 是 \(e\) 维空间的恒等变换，特征多项式为 \((X-1)^e\)。只数不同根会把迹从 \(e\cdot1_K\) 错读成 \(1_K\)。
+
+\Needspace{9\baselineskip}\section{\S{}6.4.3 九元域里的和与积}\label{ux4e5dux5143ux57dfux91ccux7684ux548cux4e0eux79ef}
+
+\Needspace{4\baselineskip}
+\textbf{例 6.6}　沿用例 6.2 的 \(\mathbb F_9=\mathbb F_3(\alpha)\)，其中 \(\alpha^2=-1\)。对 \(u=a+b\alpha\)，由 \(a^3=a\)、\(b^3=b\)、\(\alpha^3=-\alpha\) 得
+
+\begin{align*}
+u^3&=a-b\alpha,\\
+T(u)&=(a+b\alpha)+(a-b\alpha)=2a,\\
+N(u)&=(a+b\alpha)(a-b\alpha)=a^2+b^2.
+\end{align*}
+
+回看 §6.2，求逆时特意配上的 \(a-b\alpha\) 正是 \(u^3\)，分母正是 \(N(u)\)。从基 \(1,\alpha\) 看，乘法矩阵为
+
+\[
+M_u=\begin{pmatrix}a&-b\\ b&a\end{pmatrix}.
+\]
+
+它的迹与行列式正是上面算出的两个值。
+
+\textbf{校注}　印刷第 122 页例 6.6 将 \(2+\alpha\) 的迹写作 \(0\)。在特征三下，应有
+
+\begin{align*}
+T(2+\alpha)&=(2+\alpha)+(2+2\alpha)\\
+&=4+3\alpha=1,\\
+N(2+\alpha)&=2^2+1^2=2.
+\end{align*}
+
+可用另一条路复核。将 \(\alpha=u-2\) 代入 \(\alpha^2+1=0\)，得到 \(u^2-u+2=0\)。由于 \(u\notin\mathbb F_3\)，这就是它的极小方程。一次项系数为 \(-1\)，故迹为 \(1\)。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/nine-traces.pdf}\end{center}
+\textbf{图 1}　从左到右 \(a=0,1,2\)，三列的迹依次为 \(0,2,1\)。从上到下 \(b=1,0,-1\)，立方把上下两点对换，中间的点不动。黑点、蓝圆和橙方依次表示范数 \(0,1,2\)。沿同一列看，每个迹恰出现三次。按标记数，两个非零范数各出现四次。
+\end{minipage}\par
+
+\Needspace{9\baselineskip}\section{\S{}6.4.4 每个迹值有多少个原像}\label{ux6bcfux4e2aux8ff9ux503cux6709ux591aux5c11ux4e2aux539fux50cf}
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.10}　对 \(u,v\in E\) 和 \(c\in K\)，迹有以下六条性质。
+
+\begin{align*}
+\text{(1)}\quad T(u+v)&=T(u)+T(v),\\
+\text{(2)}\quad T(cu)&=cT(u),\\
+\text{(3)}\quad T(c)&=ec,\\
+\text{(4)}\quad T(u^q)&=T(u),\\
+\text{(5)}\quad \#\{x\in E:T(x)=c\}&=p^{n-m},\\
+\text{(6)}\quad \operatorname{tr}_1^n(u)
+&=\operatorname{tr}_1^m(\operatorname{tr}_m^n(u)).
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{证明}　每个 \(\sigma^i\) 保持加法，且固定 \(c\)，故把 \((u+v)^{q^i}\) 和 \((cu)^{q^i}\) 分别展开、求和，得到（1）（2）。在 \(T(c)\) 的和式里，每一项都等于 \(c\)，共 \(e\) 项，得到（3）。（4）正是 §6.4.1 的轮换。
+
+要证（5），只差找到一个迹不为零的元素。因为（1）（2）说明 \(T:E\to K\) 是 \(K\) 线性映射，而目标空间只有一维。若 \(p\nmid e\)，取 \(1\) 即可。若 \(p\mid e\)，整个底域都落在核中，继续在底域试值只会一再得到零。
+
+此时把迹看成多项式函数。令
+
+\[
+H(X)=\sum_{i=0}^{e-1}X^{q^i}.
+\]
+
+各项的次数互异，首项系数为一，故 \(H\) 是非零多项式。它的次数为 \(q^{e-1}<q^e\)，不可能在 \(E\) 的每一点都为零。这个证明对两种情形都成立。于是 \(T\) 满射，核的维数是 \(e-1\)。若 \(T(x_0)=c\)，全部解恰为 \(x_0+\ker T\)，所以解数为
+
+\[
+q^{e-1}=p^{m(e-1)}=p^{n-m}.
+\]
+
+最后证明（6）。先求到 \(K\) 的迹，再求到 \(\mathbb F_p\) 的迹。外层的每一次乘方都能分配到内层各项上，得到
+
+\begin{align*}
+\operatorname{tr}_1^m(T(u))
+&=\sum_{j=0}^{m-1}\left(\sum_{i=0}^{e-1}u^{p^{mi}}\right)^{p^j}\\
+&=\sum_{i=0}^{e-1}\sum_{j=0}^{m-1}u^{p^{mi+j}}\\
+&=\sum_{k=0}^{n-1}u^{p^k}.
+\end{align*}
+
+末步用到带余除法。每个 \(0\le k<n\) 都有唯一表示 \(k=mi+j\)，其中 \(0\le j<m\)。因此每个指数恰好用到一次。
+
+\textbf{随手检验}　在 \(\mathbb F_4/\mathbb F_2\) 中取 \(\omega^2+\omega+1=0\)。此时 \(T(1)=0\)，而 \(T(\omega)=\omega+\omega^2=1\)。迹限制到底域可以恒为零，迹在扩域上仍然满射。
+
+\Needspace{9\baselineskip}\section{\S{}6.4.5 每个非零范数有多少个原像}\label{ux6bcfux4e2aux975eux96f6ux8303ux6570ux6709ux591aux5c11ux4e2aux539fux50cf}
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.11}　对 \(u,v\in E\) 和 \(c\in K\)，有
+
+\begin{align*}
+\text{(1)}\quad N(uv)&=N(u)N(v),\\
+\text{(2)}\quad N(c)&=c^e,\\
+\text{(3)}\quad N(u^q)&=N(u).
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由 \((uv)^{q^i}=u^{q^i}v^{q^i}\)，将全部因子按 \(u,v\) 分组即得（1）。若 \(c\in K\)，每个因子 \(c^{q^i}=c\)，相乘即得（2）。（3）由共轭项的循环移位得到。以上各式对零也成立。
+
+\textbf{补证　范数的原像数}　零的范数为零，非零元的全部共轭都非零，故 \(N(u)=0\) 恰有一个解。限制在乘法群上，\(N:E^\times\to K^\times\) 是群同态。取 \(E^\times\) 的生成元 \(\theta\)，令
+
+\[
+h=\frac{q^e-1}{q-1}.
+\]
+
+因 \(h\mid q^e-1\)，\(N(\theta)=\theta^h\) 的阶为 \((q^e-1)/h=q-1\)，故它生成 \(K^\times\)。于是范数满射，核有 \(h\) 个元素。对每个 \(c\ne0\)，若 \(N(u_0)=c\)，则 \(N(u)=c\) 等价于 \(u/u_0\) 属于核，解也有 \(h\) 个。这就解释了图 1 中的 \(1,4,4\)。
+
+\textbf{选补　Yao §4.8 习题 5}　证明任一有限域 \(K\) 中的每个元素 \(c\) 都能表示为两个平方之和。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若特征为二，平方映射是自同构，可令第二项为零。以下设特征为奇数。若 \(-1\) 不是平方，取 \(i^2=-1\)，则 \(K(i)/K\) 为二次扩张，\(i^q\) 也是 \(X^2+1\) 的根且不等于 \(i\)，所以 \(i^q=-i\)。由范数满射可取 \(a,b\in K\)，使得
+
+\[
+c=N(a+bi)=(a+bi)(a-bi)=a^2+b^2.
+\]
+
+\Needspace{10\baselineskip}
+若 \(-1=i^2\) 在 \(K\) 内已有解，添入 \(i\) 就得不到二次扩张了。但此时可以直接指定两个因子的值。令 \(a+bi=c\)、\(a-bi=1\)，解出
+
+\[
+a=\frac{c+1}{2},\qquad b=\frac{c-1}{2i}.
+\]
+
+把指定的两个因子相乘仍得 \(a^2+b^2=c\)。这里用到了 \(2\) 和 \(i\) 在 \(K\) 中都非零。
+
+\Needspace{9\baselineskip}\section{\S{}6.4.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 12　迹与范数的运算规则}\label{ux4e60ux9898-12-ux8ff9ux4e0eux8303ux6570ux7684ux8fd0ux7b97ux89c4ux5219}
+
+设 \(n=em\)，考虑 \(\mathbb F_{p^n}/\mathbb F_{p^m}\) 的迹 \(\operatorname{tr}_m^n\) 和范数 \(N_m^n\)。仍简记为 \(T,N\)。
+
+\Needspace{4\baselineskip}
+\textbf{（1）}　对任意 \(\alpha,\beta\in\mathbb F_{p^n}\)，证明迹保持加法，范数保持乘法。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　写 \(s_i=p^{mi}\)，以下求和、求积均取 \(0\le i<e\)。特征 \(p\) 下，二项式展开的中间系数 \(\binom pj\) 在 \(0<j<p\) 时都为零，将 \(p\) 次幂映射迭代 \(mi\) 次即得
+
+\begin{align*}
+T(\alpha+\beta)
+&=\sum_i(\alpha^{s_i}+\beta^{s_i})\\
+&=T(\alpha)+T(\beta).
+\end{align*}
+
+乘法利用域中因子可交换，
+
+\begin{align*}
+N(\alpha\beta)
+&=\prod_i\bigl(\alpha^{s_i}\beta^{s_i}\bigr)\\
+&=\left(\prod_i\alpha^{s_i}\right)
+  \left(\prod_i\beta^{s_i}\right)\\
+&=N(\alpha)N(\beta).
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{（2）}　若 \(\alpha\in\mathbb F_{p^m}\)，证明
+
+\[
+T(\alpha)=\frac{n}{m}\alpha,\qquad
+N(\alpha)=\alpha^{n/m}.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　因 \(\alpha^{p^m}=\alpha\)，反复取 \(p^m\) 次幂总得到 \(\alpha\)。迹为 \(e\) 个 \(\alpha\) 的和，范数为 \(e\) 个 \(\alpha\) 的积。代入整数 \(e=n/m\) 即得。这里先在整数中求商。即使 \(p\mid m\)，也无须在域中求 \(m\) 的逆元。
+
+\Needspace{7\baselineskip}\Needspace{21\baselineskip}
+\subsection{习题 13　九元域中全部元素的迹与范数}\label{ux4e60ux9898-13-ux4e5dux5143ux57dfux4e2dux5168ux90e8ux5143ux7d20ux7684ux8ff9ux4e0eux8303ux6570}
+
+求例 6.2 中九个元素相对于 \(\mathbb F_3\) 的迹与范数。
+
+\Needspace{4\baselineskip}
+\textbf{解}　按例 6.2 的顺序排列。对每个 \(u=a+b\alpha\)，先把 \(b\) 变号得到第二列，再用 \(2a\) 和 \(a^2+b^2\) 填末两列。所有数均已按模三化简。
+
+\[
+\begin{array}{c|c|cc}
+u&u^3&T(u)&N(u)\\\hline
+0&0&0&0\\
+1&1&2&1\\
+2&2&1&1\\
+\alpha&2\alpha&0&1\\
+1+\alpha&1+2\alpha&2&2\\
+2+\alpha&2+2\alpha&1&2\\
+2\alpha&\alpha&0&1\\
+1+2\alpha&1+\alpha&2&2\\
+2+2\alpha&2+\alpha&1&2
+\end{array}
+\]
+
+\textbf{复核}　交换前两列只会重排行次，不会改变同行的和与积。再由 \(N(u)=u^4\) 可知，范数为 \(2=-1\) 的四个元素恰好是 §6.2 习题 4 找出的全部八阶元。表格同时核对了图 1 的两种计数。
+
+\Needspace{9\baselineskip}\section{\S{}6.4.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　怎样从两个迹值恢复坐标}\label{ux95eeux9898-a-ux600eux6837ux4eceux4e24ux4e2aux8ff9ux503cux6062ux590dux5750ux6807}
+
+证明对每个非零的 \(a\in E\) 都能找到 \(x\in E\) 使 \(T(ax)=1\)。在九元域中，已知 \(T(u)\) 与 \(T(\alpha u)\)，能否唯一恢复 \(u\)？
+
+\Needspace{4\baselineskip}
+\textbf{解}　由迹满射，存在 \(z\) 使 \(T(z)=1\)。取 \(x=a^{-1}z\) 即可。因此若 \(T(ax)\) 对一切 \(x\) 为零，只能有 \(a=0\)。这正是双线性型 \((a,x)\mapsto T(ax)\) 的非退化性，哪怕 \(T(1)=0\) 也成立。
+
+在九元域写 \(u=a+b\alpha\)，则 \(\alpha u=-b+a\alpha\)。因此 \(T(u)=2a\)，\(T(\alpha u)=-2b=b\)，解得
+
+\[
+u=2T(u)+T(\alpha u)\alpha.
+\]
+
+单独一个迹会把同列的三点看作一样。乘以 \(\alpha\) 再取迹，正好补上另一个坐标。
+
+\Needspace{7\baselineskip}\subsection{问题 B　差分方程何时有解}\label{ux95eeux9898-b-ux5deeux5206ux65b9ux7a0bux4f55ux65f6ux6709ux89e3}
+
+对 \(c\in E\)，证明 \(x^q-x=c\) 在 \(E\) 中有解当且仅当 \(T(c)=0\)，并给出有解时的解数。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　令 \(D(x)=x^q-x\)。由迹的加法性与轮换不变性，\(T(D(x))=0\)，所以 \(\operatorname{im}D\subseteq\ker T\)。怎样证明没有漏掉某些迹为零的元素？\(D\) 是 \(K\) 线性映射，核恰为 \(K\)，维数为一。故其像的维数为 \(e-1\)，正好等于 \(\ker T\) 的维数，包含关系只能是相等。若 \(x_0\) 为一个解，全部解即 \(x_0+K\)，共 \(q\) 个。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　把相减换成相除}\label{ux95eeux9898-c-ux628aux76f8ux51cfux6362ux6210ux76f8ux9664}
+
+对 \(c\in E^\times\)，证明 \(x^q/x=c\) 在 \(E^\times\) 中有解当且仅当 \(N(c)=1\)，并求解数。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　映射 \(R(x)=x^{q-1}\) 是乘法群同态。由 \(N(x^q)=N(x)\) 得 \(N(R(x))=1\)，故其像包含在范数为一的集合中。方程 \(R(x)=1\) 等价于 \(x^q=x\) 且 \(x\ne0\)，所以 \(\ker R=K^\times\)。于是
+
+\[
+|\operatorname{im}R|=\frac{q^e-1}{q-1}=|\ker N|.
+\]
+
+两个有限集合相等。若 \(x_0\) 是一个解，全部解为 \(x_0K^\times\)，共 \(q-1\) 个。问题 B 用减法消去共同部分，本题则须先排除零，才能用除法完成相同的论证。
+
+\Needspace{7\baselineskip}\subsection{问题 D　给定和与积就能找到共轭对吗}\label{ux95eeux9898-d-ux7ed9ux5b9aux548cux4e0eux79efux5c31ux80fdux627eux5230ux5171ux8f6dux5bf9ux5417}
+
+设 \(E=\mathbb F_{q^2}\)，给定 \(t,s\in K\)。判定满足 \(T(u)=t\) 且 \(N(u)=s\) 的元素个数。
+
+\Needspace{4\baselineskip}
+\textbf{解}　候选者必为 \(P(X)=X^2-tX+s\) 的根，因为
+
+\[
+(X-u)(X-u^q)=X^2-T(u)X+N(u).
+\]
+
+还要检查两个根能否由取 \(q\) 次幂相互交换。
+
+若 \(P\) 在 \(K\) 上不可约，由定理 6.6 它整除 \(X^{q^2}-X\)，在 \(E\) 中有两个不同的根。取 \(q\) 次幂必须将两根互换，因为它们都不在 \(K\)。两根都符合要求，共两个解。
+
+若 \(P\) 有重根 \(r\)，则 \(r^q\) 也是它的根，唯一性给出 \(r^q=r\)。此时 \(t=2r\)、\(s=r^2\)，恰有一个解。这个论证也适用于特征二。
+
+若 \(P\) 在 \(K\) 中有两个不同的根，每个都被单独固定，无法构成所需的共轭对，故无解。回到开头，\((t,s)=(2,2)\) 给出 \(1+\alpha\) 与 \(1-\alpha\)。换成 \((2,0)\)，二次式分解为 \(X(X-2)\)，两个候选者都不合要求。
+
+\Needspace{9\baselineskip}\section{\S{}6.4.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{先合书}　固定 \(u=1+\alpha\)，其中 \(\alpha^2=-1\)。把 \(\mathbb F_9\) 嵌入 \(\mathbb F_{81}\)，底域仍取 \(\mathbb F_3\)。求 \(u\) 在新扩张中的极小多项式、特征多项式、迹与范数。如果再把底域换为 \(\mathbb F_9\)，结果怎样？
+
+\textbf{核对}　底域仍是 \(\mathbb F_3\) 时，\(u\) 满足的底域多项式关系完全没变，极小多项式仍为 \(f=X^2+X+2\)。扩张次数从二变为四，而 \(u\) 的立方轨道依旧只有两个元素。依次写下
+
+\[
+1+\alpha,\quad 1-\alpha,\quad 1+\alpha,\quad 1-\alpha.
+\]
+
+因此特征多项式变为 \(f^2\)，迹变为 \(2\cdot2=1\)，范数变为 \(2^2=1\)。若改用 \(\mathbb F_9\) 作底域，Frobenius 变为九次幂，\(u\) 本身已被固定。此时极小多项式为 \(X-u\)，特征多项式为 \((X-u)^2\)，迹为 \(2u=2+2\alpha\)，范数为 \(u^2=2\alpha\)。把 \(2+2\alpha\) 代回习题 13 的表中，读出迹为 \(1\)，恰好核对了迹的传递公式。
+
+\textbf{回顾}　先认定底域，才知道每次取几次幂。再认定扩张次数，才知道一共要取几项。下一节把本原元的幂依次送入迹函数。若幂恰好走遍所有非零元，数一数哪个迹值比其他值少出现一次，就能看出删去零元对序列的影响。
+
+\end{document}

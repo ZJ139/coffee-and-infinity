@@ -36,8 +36,11 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§5.5 分裂域](../../content/notes/abstract-algebra/ch05-s5.md) | 已校审，11 页 PDF | [PR #261](https://github.com/ZJ139/coffee-and-infinity/pull/261) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)通过，正文 25/30 |
 | [§6.1 有限域的结构特点](../../content/notes/abstract-algebra/ch06-s1.md) | 已校审，8 页 PDF | [PR #268](https://github.com/ZJ139/coffee-and-infinity/pull/268) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)通过，正文 26/30 |
 | [§6.2 有限域中元素的表示与运算](../../content/notes/abstract-algebra/ch06-s2.md) | 已校审，9 页 PDF | [PR #268](https://github.com/ZJ139/coffee-and-infinity/pull/268) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)通过，正文 27/30 |
+| [§6.3 有限域上的多项式](../../content/notes/abstract-algebra/ch06-s3.md) | 已校审，9 页 PDF | A12 | 待正式验收 |
+| [§6.4 迹函数与范数](../../content/notes/abstract-algebra/ch06-s4.md) | 已校审，8 页 PDF | A12 | 待正式验收 |
+| [§6.5 有限域的应用](../../content/notes/abstract-algebra/ch06-s5.md) | 已校审，10 页 PDF | A12 | 待正式验收 |
 
-**下一批 A12 研读 §6.3—6.5。** 用九元域中元素的 Frobenius 轨道联系极小多项式、迹与范数，接着研读教材应用。核对习题六第 7—13 题和全章 13 题。正文已验收 27/30，绪论单列，个人学习记录另计。
+**A12 逐节待验收。** 六章正文已全部编写。当前正文已验收 27/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -297,6 +300,14 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 
 §6.1、§6.2 依次计入第 26、27 节。保留课程测试和线上复核脚本，撤下本批的临时工作流步骤。
 
+## A12　有限域多项式、迹、范数与应用
+
+- 主线是九元域中元素的共轭。先用立方轨道重建极小多项式，再按扩张次数重复计入共轭，最后把八个非零元的迹排成周期序列。每节有七分钟思考、首读与深入推导、四道原创进阶题和闭卷变式。详见[数学校审与勘误](../../content/notes/abstract-algebra/review.md)。
+- §6.3 核对 Lichao 印刷第 119—121、128 页，定理 6.6—6.9、定义 6.2—6.4、例 6.4—6.5、两条节末结论及习题六第 7—11 题。对照 Yao §4.8 习题 2、9。区分互素条件下的本原单位根与特征整除指标时的整系数分圆多项式约化。
+- §6.4 核对第 122、128 页，定义 6.5、例 6.6、定理 6.10 六项与 6.11 三项、第 12 题两问和第 13 题。对照 Yao §4.8 定理 8-2、习题 5。逐次相乘检验九行表，校正例 6.6 中的迹为一，范数为二。
+- §6.5 核对第 123—127 页，例 6.7 的三类序列、定义 6.6、定理 6.12 三项和图 6.2，补写证明和例题留算。用四位系数独立生成十五项幂表，检查一条 GMW 序列和两组各四条序列的全部 495 个周期相关值。习题六按节为 1、2、5、6 | 3、4 | 7—11 | 12、13。第 1—13 题恰好各一次，末节另列教材留题与索引。
+- 定向类型检查、19 项课程测试、公式预编译及 33 个课程页面的静态检查通过。三节依次 393、352、359 组公式与 MathML。四幅矢量图由同一脚本生成网页和印刷版本。三份同源 A4 PDF 合计 27 页，核对字体、分页、页码、24 个书签、48 个目录链接和 5 个跨节链接。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -315,9 +326,10 @@ python3 scripts/build-abstract-algebra-a08-figures.py
 python3 scripts/build-abstract-algebra-a09-figures.py
 python3 scripts/build-abstract-algebra-a10-figures.py
 python3 scripts/build-abstract-algebra-a11-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7 ch05-s1 ch05-s2 ch05-s3 ch05-s4 ch05-s5 ch06-s1 ch06-s2
+python3 scripts/build-abstract-algebra-a12-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7 ch05-s1 ch05-s2 ch05-s3 ch05-s4 ch05-s5 ch06-s1 ch06-s2 ch06-s3 ch06-s4 ch06-s5
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十八份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与三十一份正式 PDF。模拟视口与真实设备分开记录。
