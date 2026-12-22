@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {execFileSync} from 'node:child_process';
+import {loadEntries} from '../src/content';
+import {entryUrl} from '../src/model';
+import {NumericalAnalysisDirectory} from '../src/NumericalAnalysisDirectory';
+import catalog from '../src/numericalAnalysisCatalog.json';
+
+test('numerical analysis follows the 14 printed chapters, with 5.7.1 and 5.7.2 nested',()=>{
+  assert.deepEqual(catalog.chapters.map(c=>c.sections.length),[8,10,5,5,11,6,8,6,6,7,7,13,8,6]);
+  assert.deepEqual(catalog.chapters.map(c=>c.exercises),[35,82,102,126,175,195,220,248,273,288,307,355,381,414]);
+  const all=catalog.chapters.flatMap(c=>c.sections);
+  assert.equal(all.length,catalog.total);
+  assert.equal(new Set(all.map(s=>s.sourcePath)).size,106);
+  for(const chapter of catalog.chapters)chapter.sections.forEach((s,i)=>{
+    assert.equal(s.number,chapter.number+'.'+(i+1));
+    assert.ok(s.page<chapter.exercises || s.page===chapter.exercises);
+    if(i)assert.ok(chapter.sections[i-1].page<=s.page);
+  });
+  assert.deepEqual(all.flatMap(s=>s.subsections??[]).map(s=>s.number),['5.7.1','5.7.2']);
+  assert.deepEqual(catalog.appendices.map(s=>s.page),[419,423]);
+});
+test('numerical analysis only links real notes and attachments, with a connected reading sequence',async()=>{
+  const empty=renderToStaticMarkup(createElement(NumericalAnalysisDirectory,{items:[]}));
+  assert.doesNotMatch(empty,/href="\/(notes|files)\//);
+  const items=await loadEntries('content');
+  const html=renderToStaticMarkup(createElement(NumericalAnalysisDirectory,{items}));
+  const notes=items.filter(e=>e.sourcePath.startsWith('notes/numerical-analysis/'));
+  const sections=catalog.chapters.flatMap(c=>c.sections).filter(s=>notes.some(n=>n.sourcePath===s.sourcePath));
+  const sequence=['notes/numerical-analysis/introduction.md',...sections.map(s=>s.sourcePath)];
+  assert.ok(html.includes('已发布 '+sections.length+' / 106 节'));
+  assert.ok(sections.length>=4);
+  const get=(path:string)=>{const e=notes.find(n=>n.sourcePath===path);assert.ok(e,path);return e};
+  const firstBatch=sequence.slice(0,5).map(get);
+  firstBatch.forEach((e,i)=>{
+    assert.equal(e.mathFont,'cm-ams');
+    assert.match(e.body,/七分钟独立思考/);
+    assert.ok(e.attachmentPath && html.includes('/files/'+e.attachmentPath));
+    assert.ok(html.includes(entryUrl(e)+'/'));
+    if(i){
+      assert.equal((e.body.match(/^### 问题 [A-D]/gm)||[]).length,4);
+      assert.ok(e.body.includes(entryUrl(firstBatch[i-1])+'/'));
+      assert.ok(firstBatch[i-1].body.includes(entryUrl(e)+'/'));
+    }
+  });
+  assert.deepEqual(firstBatch.flatMap(e=>[...e.body.matchAll(/^### 习题 (1\.\d+)/gm)].map(m=>m[1])),
+    ['1.1','1.2','1.3','1.4','1.5','1.6','1.7','1.8']);
+  assert.ok(html.includes(entryUrl(get('notes/numerical-analysis/review.md'))+'/'));
+  assert.doesNotMatch(html,/等待参考教材/);
+});
+test('chapter 1 tables agree with rational and 96-digit decimal calculations',()=>{
+  execFileSync('python3',['scripts/check-numerical-analysis.py'],{stdio:'pipe'});
+});

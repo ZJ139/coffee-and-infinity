@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第1章　用迭代法求方程的根}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={1.3 如何构造迭代函数},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 1.3 如何构造迭代函数\par}\vspace{6pt}
+{\large 第1章　用迭代法求方程的根\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　将方程 \(e^x=x+2\) 改成 \(x=\ln(x+2)\) 或 \(x=e^x-2\)。如果其中一种写法吸引某个根，另一种在同一根附近会怎样？先不要算出根。
+
+\textbf{教材范围}　第 17---19 页，例 1.7。补充三种迭代在不同初值下的行为，并校验两根的近似值。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{1.3.1 从一个初值出发，得到三个不同的答案}\label{ux4eceux4e00ux4e2aux521dux503cux51faux53d1ux5f97ux5230ux4e09ux4e2aux4e0dux540cux7684ux7b54ux6848}
+
+\textbf{例 1.7（同一方程的三种改写）}　求方程 \(e^x=x+2\) 的实根。先把初值固定为 \(x_0=1\)，试着用下面三个函数分别生成 \(x_{k+1}\)。
+
+\[
+\begin{aligned}
+g(x)&=\ln(x+2),\\
+h(x)&=e^x-2,\\
+p(x)&=\frac{x}{2}(e^x-x).
+\end{aligned}
+\]
+
+前两式分别来自取对数和移项。第三式来自把 \(e^x-x=2\) 两边同时乘以 \(\frac{x}{2}\)。每个真根都能通过这三种代换。先看几步计算，表中各列独立迭代，只在显示时取舍小数。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+\(k\) & 用 \(g\) & 用 \(h\) & 用 \(p\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(0\) & \(1\) & \(1\) & \(1\) \\
+\(1\) & \(1.098612\) & \(0.718282\) & \(0.859141\) \\
+\(3\) & \(1.141338\) & \(-0.947776\) & \(0.406863\) \\
+\(6\) & \(1.146037\) & \(-1.834799\) & \(0.057581\) \\
+\(12\) & \(1.146193\) & \(-1.841406\) & \(0.000902\) \\
+\end{longtable}
+
+用 \(h\) 时迭代值从正数跑到了负数，用 \(p\) 时却越来越接近零。哪几个极限满足原方程？又能否事先决定算出哪一个根？
+
+\Needspace{6\baselineskip}\section{1.3.2 先给根划定区间}\label{ux5148ux7ed9ux6839ux5212ux5b9aux533aux95f4}
+
+记 \(f(x)=e^x-x-2\)。由 \(f'(x)=e^x-1\)，函数在负半轴严格递减，在正半轴严格递增。再算出
+
+\[
+\begin{aligned}
+f(-2)&=e^{-2}>0,& f(-1)&=e^{-1}-1<0,\\
+f(1)&=e-3<0,& f(2)&=e^2-4>0.
+\end{aligned}
+\]
+
+由介值定理和严格单调性，负根 \(\xi_2\in(-2,-1)\) 与正根 \(\xi_1\in(1,2)\) 各有且仅有一个。又因 \(f(0)=-1\)，这就找全了实根。下文只凭这些区间作判断，不预先借用根的小数值。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/roots.pdf}
+\par\smallskip\small 图 1.2　指数曲线与直线的两个交点，横坐标分别为负根 \(\xi_2\) 与正根 \(\xi_1\)。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{1.3.3 两种等价改写为何各选一个根}\label{ux4e24ux79cdux7b49ux4ef7ux6539ux5199ux4e3aux4f55ux5404ux9009ux4e00ux4e2aux6839}
+
+在任一根 \(\xi\) 处，等式 \(e^\xi=\xi+2\) 能把两个导数写成互为倒数的形式。
+
+\[
+g'(\xi)=\frac{1}{\xi+2},\qquad
+h'(\xi)=\xi+2.
+\]
+
+在正根处，\(0<g'(\xi_1)<\frac13\)，而 \(h'(\xi_1)>3\)。在负根处，\(0<h'(\xi_2)=e^{\xi_2}<e^{-1}\)，而 \(g'(\xi_2)>e\)。因此 \(g\) 局部吸引正根、排斥负根，\(h\) 的行为正好相反。几何上，\(g\) 与 \(h\) 互为反函数，两条图像关于直线 \(y=x\) 对称，交点处的斜率恰好互换为倒数。
+
+如果只需要可靠地算出两根，可以马上指定算法。求正根就在 \([1,2]\) 上用 \(g\)，因为
+
+\[
+g([1,2])=[\ln 3,\ln 4]\subset[1,2],
+\qquad 0<g'(x)\le\frac13.
+\]
+
+求负根就在 \([-2,-1]\) 上用 \(h\)，因为
+
+\[
+h([-2,-1])=[e^{-2}-2,e^{-1}-2]\subset[-2,-1],
+\]
+
+且 \(0<h'(x)\le e^{-1}\)。两次都满足压缩映射定理的条件。若迭代未提前命中根，则两种方法各自的渐近误差比分别约为 \(0.317844\) 和 \(0.158594\)，平均每步各增加约 \(0.498\) 和 \(0.800\) 位十进制精度。
+
+\Needspace{6\baselineskip}\section{1.3.4 不在指定区间内出发会怎样}\label{ux4e0dux5728ux6307ux5b9aux533aux95f4ux5185ux51faux53d1ux4f1aux600eux6837}
+
+局部导数只描述根附近的变化。要追踪一条远处出发的轨道，还要知道每步向哪边走，以及会不会越过目标。
+
+\Needspace{6\baselineskip}\subsection{对数迭代的全部初值}\label{ux5bf9ux6570ux8fedux4ee3ux7684ux5168ux90e8ux521dux503c}
+
+对 \(x>-2\)，指数函数的严格单调性给出
+
+\[
+g(x)>x\iff x+2>e^x\iff f(x)<0.
+\]
+
+当 \(\xi_2<x<\xi_1\) 时，\(g(x)>x\)。又因 \(g\) 递增，\(g(x)<g(\xi_1)=\xi_1\)。从这里出发，迭代值递增且有上界，极限由连续性必为不动点，只能是 \(\xi_1\)。当 \(x>\xi_1\) 时，同理有 \(\xi_1<g(x)<x\)，故迭代值递减到 \(\xi_1\)。
+
+当 \(-2<x_0<\xi_2\) 时，只要有定义，每步都严格减小。若始终大于 \(-2\)，则必有极限 \(\ell\ge-2\)。若 \(\ell>-2\)，便会得到一个小于 \(\xi_2\) 的不动点。若 \(\ell=-2\)，则 \(\ln(x_k+2)\to-\infty\)，也与 \(x_{k+1}\to-2\) 矛盾。故有限步内必有 \(x_k\le-2\)，下一步对数无定义。初值若已不大于 \(-2\)，第一步就无法进行。
+
+\Needspace{6\baselineskip}\subsection{指数迭代的全部初值}\label{ux6307ux6570ux8fedux4ee3ux7684ux5168ux90e8ux521dux503c}
+
+此时 \(h(x)-x=f(x)\)。若 \(x<\xi_2\)，由 \(f(x)>0\) 与 \(h\) 递增可得 \(x<h(x)<\xi_2\)。若 \(\xi_2<x<\xi_1\)，则 \(\xi_2<h(x)<x\)。两种轨道均单调趋于 \(\xi_2\)。这解释了表中从 \(1\) 出发也能求到负根的现象。
+
+若 \(x_0>\xi_1\)，则每步严格增大。若有上界，极限将是一个更大的根，故只能趋于 \(+\infty\)。对两种迭代，恰从任一根出发都会始终停在该根，排斥性并不会改变这条常值轨道。
+
+\Needspace{6\baselineskip}\section{1.3.5 一个会吸引初值的伪解}\label{ux4e00ux4e2aux4f1aux5438ux5f15ux521dux503cux7684ux4f2aux89e3}
+
+第三种改写最值得警惕。反过来检查不动点方程，得到
+
+\[
+p(x)-x=\frac{x}{2}f(x).
+\]
+
+所以 \(p(x)=x\) 还容许 \(x=0\)。这一步乘法在零点丢失了原来的约束。更糟的是 \(p'(0)=\frac12\)，这个多出来的不动点会吸引附近的初值。对任一真根，反而有
+
+\[
+p'(\xi)=1+\frac{\xi}{2}f'(\xi)
+       =1+\frac{\xi(\xi+1)}{2}>1.
+\]
+
+实际上，由 \(e^x\ge 1+x\) 可知，对 \(x\ne0\)，
+
+\[
+\frac{p(x)}{x}=\frac{e^x-x}{2}\ge\frac12.
+\]
+
+符号因此永远保留。两根之间有 \(f(x)<0\)，上式的比值小于 \(1\)，故绝对值严格递减直到趋于零。理由是同号的单调序列必有极限，而从初值到零之间唯一的不动点就是零。两根之外比值大于 \(1\)，绝对值严格增加，沿原方向再无不动点，于是分别趋于 \(-\infty\) 或 \(+\infty\)。两个根本身仍给出常值轨道。
+
+表中第三种算法虽有 \(|x_{k+1}-x_k|\to0\)，原方程的残差却满足 \(|f(x_k)|\to1\)。一个实用的检查顺序是先反解全部不动点，再判断区间与导数，最后把数值代回\textbf{原方程}。当 \(x\) 与目标根 \(\xi\) 所在的区间上有 \(|f'|\ge m>0\) 时，中值定理还给出
+
+\[
+|x-\xi|\le\frac{|f(x)|}{m}.
+\]
+
+本例的正根区间可取 \(m=e-1\)，负根区间可取 \(m=1-e^{-1}\)。两个区间之间隔着 \(f'(0)=0\)，不能把同一论证直接套在跨越原点的大区间上。
+
+回头检验表中最后一行。把显示的六位小数直接代入原方程，取 \(a=1.146193\)，\(b=-1.841406\)，得到
+
+\[
+\begin{aligned}
+|f(a)|&<4.74\times10^{-7},\\
+|f(b)|&<2.86\times10^{-7}.
+\end{aligned}
+\]
+
+代入相应导数下界，便有 \(|a-\xi_1|<2.76\times10^{-7}\)、\(|b-\xi_2|<4.53\times10^{-7}\)。这两个结果都符合绝对误差小于 \(5\times10^{-7}\) 的要求。上面的小数界也可用有理数运算核实。对 \(|x|\le2\)，把指数函数的麦克劳林展开截至 \(20\) 次，拉格朗日余项的绝对值最多为 \(\frac{8\cdot2^{21}}{21!}<4\times10^{-13}\)，远小于这里给残差留下的余量。
+
+\Needspace{6\baselineskip}\section{1.3.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对证明。
+
+\Needspace{6\baselineskip}\subsection{问题 A　同一方程的两种分工}\label{ux95eeux9898-a-ux540cux4e00ux65b9ux7a0bux7684ux4e24ux79cdux5206ux5de5}
+
+对方程 \(x^3+x=1\)，在 \([0,1]\) 上比较 \(u(x)=1-x^3\) 与 \(v(x)=\frac{1}{1+x^2}\)。证明其中一种从任意初值都收敛，另一种存在二周期，并判定该根对后一种迭代的稳定性。
+
+\textbf{解}　两函数均把区间映入自身，且不动点均为唯一实根 \(\alpha\)，唯一性来自 \(x^3+x\) 严格递增。对 \(v\) 有
+
+\[
+|v'(x)|=\frac{2x}{(1+x^2)^2}.
+\]
+
+右端的导数为 \(\frac{2(1-3x^2)}{(1+x^2)^3}\)，故最大值在 \(x=\frac{1}{\sqrt3}\) 处取得，为 \(\frac{3\sqrt3}{8}<1\)。于是 \(v\) 为压缩映射。对 \(u\) 有 \(u(0)=1\)，\(u(1)=0\)。又 \(\left(\frac23\right)^3+\frac23=\frac{26}{27}<1\)，从而 \(\alpha>\frac23\)，\(|u'(\alpha)|=3\alpha^2>1\)。根局部排斥，且由 \(u\) 的严格单调性，其他点不可能在有限步命中它。
+
+\Needspace{6\baselineskip}\subsection{问题 B　让远处的正初值先进入小区间}\label{ux95eeux9898-b-ux8ba9ux8fdcux5904ux7684ux6b63ux521dux503cux5148ux8fdbux5165ux5c0fux533aux95f4}
+
+设 \(x_{k+1}=x_ke^{1-x_k}\)。证明任意 \(x_0>0\) 都收敛到 \(1\)，并求 \(\lim_{k\to\infty}\frac{1-x_{k+1}}{(1-x_k)^2}\)，其中 \(x_0\ne1\)。
+
+\textbf{解}　记 \(T(x)=xe^{1-x}\)。由 \(T'(x)=(1-x)e^{1-x}\)，正半轴上唯一最大值为 \(T(1)=1\)。故只要 \(x_0>0\) 且 \(x_0\ne1\)，就有 \(0<x_1<1\)。在 \((0,1)\) 内 \(x<T(x)<1\)，故此后递增到某个正不动点，只能是 \(1\)。取 \(t=1-x_k\)，由泰勒公式，
+
+\[
+(1-t)e^t=1-\frac{t^2}{2}+O(t^3).
+\]
+
+所求极限为 \(\frac12\)。这里先借助一个全局极大值把轨道送入可控区间，才用局部展开判断速度。
+
+\Needspace{6\baselineskip}\subsection{问题 C　换坐标能改变速度吗}\label{ux95eeux9898-c-ux6362ux5750ux6807ux80fdux6539ux53d8ux901fux5ea6ux5417}
+
+设 \(T(\xi)=\xi\)，\(T\) 在 \(\xi\) 附近连续可微。用新坐标 \(y=\phi(x)\)，其中 \(\phi\) 在该处连续可微且 \(\phi'(\xi)\ne0\)。证明新迭代在不动点的导数不变。如果去掉最后一个条件会怎样？
+
+\textbf{证明}　由反函数定理，\(\phi\) 在 \(\xi\) 附近有可微的局部反函数。新迭代为 \(S=\phi\circ T\circ\phi^{-1}\)，在 \(\eta=\phi(\xi)\) 处由链式法则得
+
+\[
+S'(\eta)=\phi'(\xi)T'(\xi)\frac{1}{\phi'(\xi)}
+=T'(\xi).
+\]
+
+取 \(\xi=0\)，\(T(x)=\frac{x}{2}\)，\(\phi(x)=x^3\)，则 \(S(y)=\frac{y}{8}\)。此时逆变换在零点不可微。新坐标中的误差比虽降到 \(\frac18\)，开立方还原后原变量的误差比仍是 \(\frac12\)。
+
+\Needspace{6\baselineskip}\subsection{问题 D　让两个真根都吸引附近的初值}\label{ux95eeux9898-d-ux8ba9ux4e24ux4e2aux771fux6839ux90fdux5438ux5f15ux9644ux8fd1ux7684ux521dux503c}
+
+要解 \(x^2=1\)，试用 \(T(x)=x-cx(x^2-1)\)。选取 \(c\) 使两根处的导数同时为零。对所得迭代，确定 \([-\sqrt3,\sqrt3]\) 内哪些初值会得到伪解，并说明其余初值的极限。
+
+\textbf{解}　由 \(T'(x)=1-c(3x^2-1)\) 得 \(c=\frac12\)，即
+
+\[
+T(x)=\frac{x(3-x^2)}{2}.
+\]
+
+除原来的两个根外，\(0\) 也是不动点。因为 \(T'(0)=\frac32\)，它局部排斥，然而从 \(\pm\sqrt3\) 出发都能一步到达它。这正是局部排斥判据中要单独处理有限步命中的原因。
+
+对 \(0<x<\sqrt3\)，由 \(T'(x)=\frac32(1-x^2)\) 可知 \(T\) 在 \(1\) 处取得最大值 \(1\)，且 \(T(x)>0\)。故第一步后轨道落在 \((0,1]\) 内。若 \(0<x<1\)，则 \(T(x)-x=\frac{x}{2}(1-x^2)>0\)。从而此后单调趋于唯一的正不动点 \(1\)。由奇性，\(-\sqrt3<x<0\) 的轨道趋于 \(-1\)。故区间内仅有 \(0,\pm\sqrt3\) 这三个初值会产生伪解。
+
+\end{document}

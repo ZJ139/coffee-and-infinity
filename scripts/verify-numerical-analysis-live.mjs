@@ -1,0 +1,129 @@
+// Run against the actual Pages deployment, never a local mirror.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {mkdir,readFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
+import config from '../site.config.json' with {type:'json'};
+import catalog from '../src/numericalAnalysisCatalog.json' with {type:'json'};
+
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const url=path=>new URL(path,config.siteUrl).href;
+const directory=url('math/numerical-analysis/');
+const dir='notes/numerical-analysis/';
+const reports='artifacts/daily-live/numerical-analysis';
+const widths=[320,390,820,1440];
+const note=path=>url('notes/'+hash(path).slice(0,24)+'/');
+const paths=[dir+'introduction.md',...catalog.chapters.flatMap(c=>c.sections.map(s=>s.sourcePath)),dir+'review.md'];
+const entries=[];
+for(const path of paths){
+  const text=await readFile('content/'+path,'utf8').catch(e=>{if(e.code!=='ENOENT')throw e});
+  if(!text)continue;
+  const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
+  entries.push({path,text,pdf,href:note(path)});
+}
+assert.ok(entries.length>=6);
+await mkdir(reports,{recursive:true});
+async function retry(action) {
+  for(let i=0;;i++){
+    try{return await action()}catch(error){
+      if(i===5)throw error;
+      console.warn('Retry',error.message);
+      await delay(3000+2000*i);
+    }
+  }
+}
+const browser=await chromium.launch({headless:true});
+try{
+  const page=await browser.newPage({reducedMotion:'reduce',extraHTTPHeaders:{'Cache-Control':'no-cache'}});
+  const link=href=>page.locator('a').evaluateAll((as,href)=>as.some(a=>a.href===href),href);
+  const visit=async(href,check)=>retry(async()=>{
+    const response=await page.goto(href,{waitUntil:'domcontentloaded'});
+    assert.equal(response?.status(),200,href);
+    await check();
+  });
+  async function layout(id){
+    for(const width of widths){
+      await page.setViewportSize({width,height:960});
+      await page.evaluate(()=>document.fonts.ready);
+      const w=await page.evaluate(()=>document.documentElement.scrollWidth);
+      assert.ok(w<=width+1,id+' document width '+w+' at '+width);
+      await page.screenshot({path:reports+'/'+id+'-'+width+'.png'});
+    }
+    console.log(id,'widths',widths.join(','));
+  }
+  await visit(url('math/'),async()=>assert.ok(await link(directory)));
+  await visit(directory,async()=>{
+    assert.equal(await page.locator('.na-line[id^="section-"]').count(),catalog.total);
+    for(const e of entries){
+      assert.ok(await link(e.href),e.path);
+      if(e.pdf)assert.ok(await link(url('files/'+e.pdf)),e.pdf);
+    }
+  });
+  await layout('directory');
+  const lab=page.locator('#experiment');
+  const next=lab.locator('[data-next]'),back=lab.locator('[data-back]');
+  const values=['2','1.5','1.416666666666…','1.414215686274…','1.414213562374…','1.414213562373…'];
+  for(let k=0;k<=5;k++){
+    if(k)await next.click();
+    assert.equal(await lab.locator('[data-a]').textContent(),k%2?'1':'2');
+    assert.equal(await lab.locator('[data-b]').textContent(),values[k]);
+  }
+  assert.ok(await next.isDisabled());
+  for(let k=0;k<5;k++)await back.click();
+  assert.ok(await back.isDisabled());
+  console.log('Opening experiment passed all six states and reset.');
+  for(const {path,text,pdf,href} of entries){
+    const id=path.slice(dir.length,-3);
+    const prose=page.locator('article .prose[data-math-font="cm-ams"]');
+    await visit(href,async()=>{
+      assert.ok(await link(directory),path);
+      assert.equal(await prose.count(),1);
+      assert.equal((await page.locator('article h1').innerText()).trim(),text.match(/^title: "(.+)"$/m)[1]);
+    });
+    const result=await retry(async()=>{
+      const state=await prose.evaluate(async node=>{
+        const images=[...node.querySelectorAll('img')];
+        for(const img of images)img.loading='eager';
+        const loaded=await Promise.allSettled(images.map(img=>img.decode()));
+        const links=[...node.closest('article').querySelectorAll('a[href^="#"]')];
+        return {
+          missing:images.filter((img,i)=>loaded[i].status==='rejected'||!img.naturalWidth).map(i=>i.src),
+          svg:node.querySelectorAll('img.latex-svg').length,
+          mathml:node.querySelectorAll('math').length,
+          figures:node.querySelectorAll('img.article-figure').length,
+          errors:node.querySelectorAll('.katex-error').length,
+          anchors:new Set(links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(a=>a?.tagName==='H2')).size,
+          exercises:[...node.querySelectorAll('h3')].filter(h=>h.textContent.startsWith('习题 ')).length,
+          advanced:[...node.querySelectorAll('h3')].filter(h=>/^问题 [A-D]/.test(h.textContent)).length
+        };
+      });
+      if(state.missing.length){
+        console.warn('Failed images',state.missing.slice(0,3));
+        await page.reload({waitUntil:'domcontentloaded'});
+        throw new Error('Image decode failed on '+path);
+      }
+      return state;
+    });
+    assert.equal(result.svg,(text.match(/\$\$?/g)||[]).length/2);
+    assert.equal(result.svg,result.mathml);
+    assert.equal(result.errors,0);
+    assert.equal(result.figures,(text.match(/^!\[/gm)||[]).length);
+    assert.equal(result.exercises,(text.match(/^### 习题 /gm)||[]).length);
+    if(id.startsWith('ch'))assert.equal(result.advanced,4);
+    if(pdf){
+      assert.equal(result.anchors,(text.match(/^## /gm)||[]).length);
+      const download=await page.locator('article a[download]').evaluate(a=>a.href);
+      assert.equal(download,url('files/'+pdf));
+      const expected=hash(await readFile('content/'+pdf));
+      await retry(async()=>{
+        const response=await page.request.get(download);
+        assert.equal(response.status(),200);
+        assert.equal(hash(await response.body()),expected);
+      });
+      console.log('PDF OK',pdf,expected);
+    }
+    console.log('NA',id,JSON.stringify(result),href);
+    await layout(id);
+  }
+}finally{await browser.close()}
