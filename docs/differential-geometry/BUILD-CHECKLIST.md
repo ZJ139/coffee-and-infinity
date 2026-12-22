@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §4.4，正文 20/42。G07（§4.5—4.6）稿件完成，待正式网页及 PDF 验收。
+- 已正式验收至 §4.6，正文 22/42。下一批为 G08（§5.1—5.4），从印刷第 151 页（PDF 第 154 页）起。
 
 ## 本次记录
 
@@ -108,8 +108,8 @@
 | 4.2 | 法曲率 | 116 | 正式网页与PDF已验收，PR #239 |
 | 4.3 | Weingarten 映射和主曲率 | 124 | 正式网页与PDF已验收，PR #243 |
 | 4.4 | 主方向和主曲率的计算 | 131 | 正式网页与PDF已验收，PR #243 |
-| 4.5 | Dupin 标形和曲面参数方程在一点的标准展开 | 139 | 稿件完成，待正式网页及 PDF 验收 |
-| 4.6 | 某些特殊曲面 | 144 | 稿件完成，待正式网页及 PDF 验收 |
+| 4.5 | Dupin 标形和曲面参数方程在一点的标准展开 | 139 | 正式网页与PDF已验收，PR #247 |
+| 4.6 | 某些特殊曲面 | 144 | 正式网页与PDF已验收，PR #247 |
 | 5.1 | 自然标架的运动公式 | 151 | 未发布 |
 | 5.2 | 曲面的唯一性定理 | 159 | 未发布 |
 | 5.3 | 曲面论基本方程 | 161 | 未发布 |
@@ -606,4 +606,16 @@
 | §4.5 | 11 | 8 / 16 | 374759 | `401660fe582995119960359752f99bb3c2006345b8412a135e9c12ffabdc7770` |
 | §4.6 | 12 | 8 / 16 | 384925 | `09d264ea4edef5e4d75f9b11b8a1be08959f46dc6b81145c2805ef0922509a35` |
 
-正式站按节运行 `node scripts/verify-differential-geometry-live.mjs 4.5` 和 `node scripts/verify-differential-geometry-live.mjs 4.6`，检查目录、相邻页、公式及 MathML、图形、习题、三档视口下的锚点与页面宽度，并比对正式 PDF 的散列值。通过后再登记正文进度。
+正式站按节运行 `node scripts/verify-differential-geometry-live.mjs 4.5` 和 `node scripts/verify-differential-geometry-live.mjs 4.6`，检查目录、相邻页、公式及 MathML、图形、习题、三档视口下的锚点与页面宽度，并比对正式 PDF 的散列值。验收结果如下。
+
+### G07 正式发布与验收
+
+[PR #247](https://github.com/ZJ139/coffee-and-infinity/pull/247) 已合并至 [c232a82](https://github.com/ZJ139/coffee-and-infinity/commit/c232a82fbd64cebe3c373015f0a9518b85f28e8f)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50974679545)通过 217 项测试，预编译 45038 个去重公式，生成 1252 个页面，核查 1269 份 HTML 和 251626 个站内链接与资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50974679545/job/157379399265)通过。两节的目录入口、相邻页导航、公式图像、辅助 MathML、插图和 PDF 已核对。Chromium 在 390、820 和 1440 像素视口下均可由目录定位到正文，整页无横向溢出。此次为浏览器模拟，未使用实体手机或平板。
+
+- [§4.5 Dupin 标形和曲面参数方程在一点的标准展开](https://zj139.github.io/coffee-and-infinity/notes/81028221107821f6dc6ca9c2/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-5)。核查 337 处公式、286 个去重公式 SVG、2 幅图、8 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-5.pdf) 共 11 页，374759 字节，与逐页校对稿一致，SHA-256 为 `401660fe582995119960359752f99bb3c2006345b8412a135e9c12ffabdc7770`。
+
+- [§4.6 某些特殊曲面](https://zj139.github.io/coffee-and-infinity/notes/56a326fc300bb5abc5677736/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-6)。核查 414 处公式、337 个去重公式 SVG、2 幅图、8 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-6.pdf) 共 12 页，384925 字节，与逐页校对稿一致，SHA-256 为 `09d264ea4edef5e4d75f9b11b8a1be08959f46dc6b81145c2805ef0922509a35`。
+
+第四章六节全部通过。正文累计验收 **22/42**，绪论与附录单列。下一批为 **G08，§5.1—5.4 曲面怎样由两种基本形式重建**，从印刷第 151 页（PDF 第 154 页）起。建议先读自然标架的运动公式与唯一性，再读曲面论基本方程与存在性。

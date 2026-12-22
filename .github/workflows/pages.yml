@@ -154,14 +154,6 @@ jobs:
           EXAM_BASE_URL: https://zj139.github.io/coffee-and-infinity/english/full-exams/
           EXAM_ARTIFACT_DIR: artifacts/daily-live/english-exams
         run: node scripts/verify-english-exams.mjs
-      - name: Check differential geometry §4.5 and its PDF on Pages
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
-        run: node scripts/verify-differential-geometry-live.mjs 4.5
-      - name: Check differential geometry §4.6 and its PDF on Pages
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
-        run: node scripts/verify-differential-geometry-live.mjs 4.6
       - name: Check abstract algebra A07 and all twenty course PDFs on Pages
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
