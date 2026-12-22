@@ -182,6 +182,17 @@ def convert(text):
                          (r'\subsection{问题 D　每个既约元都素就够了吗}', 25),
                          (r'\section{\S{}4.7.8 第四章回顾与闭卷迁移}', 23)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep A09 proofs, inverse computations and the closing recap with their leads.
+    for token, lines in [(r'若 \(ad=bc\)，则 \(j(a)j(d)', 11),
+                         (r'\textbf{补题　高斯整数的分式域}', 10),
+                         (r'\section{\S{}5.1.8 闭卷迁移与回顾}', 19),
+                         (r'\section{\S{}5.2.6 教材习题全解}', 17),
+                         (r'\textbf{一次分母}　用 \(x+1\)', 10),
+                         (r'\subsection{问题 D　乘法变换何时会多出一重因子}', 19),
+                         (r'\textbf{深入推导　闭包的唯一性}', 17),
+                         (r'\section{\S{}5.4.7 原创进阶问题}', 17),
+                         (r'\section{\S{}5.4.8 闭卷迁移与回顾}', 30)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

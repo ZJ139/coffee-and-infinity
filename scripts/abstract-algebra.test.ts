@@ -344,3 +344,35 @@ test('A08 closes chapter four with all 26 exercises and links the Gaussian integ
   for(const [label,first,last] of [['定义',12,17],['例',27,30],['定理',11,14]] as const)
     for(let n=first;n<=last;n++)assert.match(note.body,new RegExp(label+' 4\\.'+n+'(?!\\d)'));
 });
+
+test('A09 connects fractions to towers and covers chapter five exercises 1–11 exactly once',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const notes=catalog.chapters[4].sections.slice(0,4).map((section,i)=>{
+    const entry=byPath.get(section.sourcePath);
+    assert.ok(entry,section.sourcePath);
+    assert.equal(entry.title,section.number+' '+section.title);
+    assert.equal(entry.mathFont,'cm-ams');
+    assert.equal(entry.pageStyle,'s');
+    assert.equal(entry.attachmentPath,'notes/abstract-algebra/abstract-algebra-5-'+(i+1)+'.pdf');
+    assert.deepEqual([...entry.body.matchAll(/^## 5\.(\d)\.(\d+) /gm)].map(m=>[+m[1],+m[2]]),
+      Array.from({length:8},(_,j)=>[i+1,j+1]));
+    assert.deepEqual([...entry.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+    assert.equal((entry.body.match(/^!\[/gm)||[]).length,1);
+    for(const phrase of ['七分钟独立思考','首读主线','深入推导','Yao','闭卷迁移与回顾'])
+      assert.ok(entry.body.includes(phrase),section.number+' '+phrase);
+    return entry;
+  });
+  const numbers=notes.map(e=>[...e.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>+m[1]));
+  assert.deepEqual(numbers,[[1,2],[3],[7,11],[4,5,6,8,9,10]]);
+  assert.deepEqual(numbers.flat().sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i+1));
+  const body=notes.map(e=>e.body).join('\n');
+  for(const [label,last] of [['定义',6],['例',10],['定理',10]] as const)
+    for(let n=1;n<=last;n++)assert.match(body,new RegExp(label+' 5\\.'+n+'(?!\\d)'));
+  let previous=byPath.get(catalog.chapters[3].sections[6].sourcePath);
+  assert.ok(previous);
+  for(const note of notes){
+    assert.ok(previous.body.includes(']('+entryUrl(note)+'/)'));
+    assert.ok(note.body.includes(']('+entryUrl(previous)+'/)'));
+    previous=note;
+  }
+});

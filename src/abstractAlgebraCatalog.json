@@ -252,28 +252,40 @@
           "title": "分式域",
           "page": 99,
           "sourcePath": "notes/abstract-algebra/ch05-s1.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "1–2",
+          "exerciseAnchor": "516-教材习题全解",
+          "challengeAnchor": "517-原创进阶问题"
         },
         {
           "number": "5.2",
           "title": "域的特征",
           "page": 101,
           "sourcePath": "notes/abstract-algebra/ch05-s2.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "3",
+          "exerciseAnchor": "526-教材习题全解",
+          "challengeAnchor": "527-原创进阶问题"
         },
         {
           "number": "5.3",
           "title": "单纯扩张",
           "page": 102,
           "sourcePath": "notes/abstract-algebra/ch05-s3.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "7、11",
+          "exerciseAnchor": "536-教材习题全解",
+          "challengeAnchor": "537-原创进阶问题"
         },
         {
           "number": "5.4",
           "title": "有限扩张与代数扩张",
           "page": 105,
           "sourcePath": "notes/abstract-algebra/ch05-s4.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "4–6、8–10",
+          "exerciseAnchor": "546-教材习题全解",
+          "challengeAnchor": "547-原创进阶问题"
         },
         {
           "number": "5.5",

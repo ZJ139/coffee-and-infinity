@@ -29,8 +29,12 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§4.5 环的同态](../../content/notes/abstract-algebra/ch04-s5.md) | 已校审，10 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 18/30 |
 | [§4.6 同态基本定理](../../content/notes/abstract-algebra/ch04-s6.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 19/30 |
 | [§4.7 唯一分解整环](../../content/notes/abstract-algebra/ch04-s7.md) | 已校审，11 页 PDF | [PR #253](https://github.com/ZJ139/coffee-and-infinity/pull/253) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454391231)通过，正文 20/30 |
+| [§5.1 分式域](../../content/notes/abstract-algebra/ch05-s1.md) | 已校审，8 页 PDF | A09 发布批次 | 待正式验收 |
+| [§5.2 域的特征](../../content/notes/abstract-algebra/ch05-s2.md) | 已校审，6 页 PDF | A09 发布批次 | 待正式验收 |
+| [§5.3 单纯扩张](../../content/notes/abstract-algebra/ch05-s3.md) | 已校审，10 页 PDF | A09 发布批次 | 待正式验收 |
+| [§5.4 有限扩张与代数扩张](../../content/notes/abstract-algebra/ch05-s4.md) | 已校审，10 页 PDF | A09 发布批次 | 待正式验收 |
 
-**下一批 A09 为 §5.1—5.4。** 从分式域、域的特征读到单纯扩张、有限扩张与代数扩张，以一组基解释扩张次数和塔式公式。核对习题五第 1—11 题。正文已验收 20/30，绪论单列，个人学习记录另计。
+**A09 §5.1—5.4 待正式验收。** 已核齐习题五第 1—11 题。正文已验收 20/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -231,6 +235,16 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 
 第四章七节均已通过。保留课程回归测试和正式站点复核脚本，撤下 A08 临时检查步骤。下一批为 A09。
 
+## A09　分式域、特征与扩张次数
+
+从偶整数的分式域出发，先确定从单位元能得到哪些系数，再通过代入同态判断添根后是否还要另添分母。最后求出两个平方根生成的域的一组基，用改变第二个根的闭卷题检验第二层次数。建议读完 §5.2 再单独研读 §5.3、§5.4。详见[校审与勘误](../../content/notes/abstract-algebra/review.md)。
+
+- §5.1 对照 Lichao 印刷第 99—101 页。核对例 5.1、定理 5.1—5.2、习题五第 1、2 题，补全不预设原环含幺的标准嵌入和延拓唯一性。Yao §3.4.2 定理 4-2、§3.4 习题 3。
+- §5.2 对照第 101—102 页。核对定理 5.3、定义 5.1—5.3、例 5.2 和习题五第 3 题的加减两式，补证素域与整数像的关系。Yao §3.4.1 定理 4-1、例 1 和 §4.5 习题 9。
+- §5.3 对照第 102—105 页。核对定理 5.4—5.6、定义 5.4、例 5.3—5.5，补证全部一次因子的存在性。习题五第 7、11 题复算两个极小多项式、一次降幂和两次求逆。Yao §4.1 习题 1、3、6。
+- §5.4 对照第 105—107 页。核对例 5.6—5.10、定理 5.7—5.10 及推论、定义 5.5—5.6。习题五第 4—6、8—10 题，补证代数闭包的同构唯一性。对照 Yao §4.1、§4.2。印刷第 112 页第 1—11 题各收一次，余下第 12—17 题随 §5.5 研读。
+- 四节各有 8 个目录目标、1 幅矢量图、4 道原创进阶题和闭卷变式。课程定向类型检查、13 项测试和公式预编译通过。27 个课程页面含总目录，逐讲核对公式、目录、插图和站内链接。四节依次为 346、283、406、503 处公式，合计 1538 组 SVG 与 MathML。四份同源 A4 PDF 合计 34 页，核对字体、页码、32 个一级书签与 64 个目次链接。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -246,9 +260,10 @@ python3 scripts/build-abstract-algebra-a05-figures.py
 python3 scripts/build-abstract-algebra-a06-figures.py
 python3 scripts/build-abstract-algebra-a07-figures.py
 python3 scripts/build-abstract-algebra-a08-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7
+python3 scripts/build-abstract-algebra-a09-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7 ch05-s1 ch05-s2 ch05-s3 ch05-s4
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十一份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十五份正式 PDF。模拟视口与真实设备分开记录。

@@ -1,0 +1,280 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={5.2 域的特征},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 5.2 域的特征}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 5.2 域的特征\par}\end{center}
+在 \(\mathbb Q(\sqrt2,\sqrt3)\) 中，只把 \(0\) 和 \(1\) 交给你，允许有限次四则运算，除数必须非零。能得到 \(\sqrt2\) 吗？如果把所在的域改成模五剩余类域，做同样的事，为什么连除法都可以省去？
+
+\textbf{七分钟独立思考}　设在某个域里 \(15\cdot 1=0\)。先说明 \(3\cdot 1\) 与 \(5\cdot 1\) 至少有一个为零，再判断能否断言其中某一个必定为零。在两种可能下，方程 \(3x=1\) 分别有多少个解？
+
+\textbf{首读主线}　读到图 1 时，用手盖住最后一行，自己决定哪一边还要添分母。再看例 5.2 和习题 3，体会一次整数整除如何在域中消掉一整排二项式系数。
+
+\textbf{深入推导}　§5.2.4 讨论取幂映射的像与不动点。§5.2.5 改问一个同构能否保留指定的系数。问题 D 将两件事合在一起，考察哪些换元可以固定一个较小的有理函数域。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 101---102 页，习题五第 3 题见第 112 页。补充 Yao《抽象代数学》§3.4.1 定理 4-1、例 1（第 75---76 页）及 §4.5 习题 9（第 117 页）。问题 A---D 和闭卷题另拟。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}5.2.1 从单位元出发}\label{ux4eceux5355ux4f4dux5143ux51faux53d1}
+
+域 \(F\) 包含在域 \(E\) 中且运算相同时，称 \(F\) 为 \(E\) 的子域，\(E\) 为 \(F\) 的扩域。写 \(E/F\) 表示这一包含关系。先问所有子域有什么共同的元素。
+
+子域的乘法单位元 \(u\) 满足 \(u^2=u\) 且 \(u\ne0\)。在大域内消去 \(u\)，得到 \(u=1_E\)。所以所有子域的交至少含有不同的 \(0,1\)。交中任意两个元素的差、积和非零元的逆仍在每一个子域内，因此交仍为子域。称它为 \(E\) 的\textbf{素域}或\textbf{质域}。
+
+对任意域 \(F\)，从 \(1_F\) 出发，反复加减得到所有 \(n\cdot 1_F\)，其中 \(n\in\mathbb Z\)。这里 \(n\) 表示重复加法的次数，负数另取加法逆元。乘法还能产生新的数吗？分配律给出
+
+\[
+(m\cdot1_F)(n\cdot1_F)=(mn)\cdot1_F.
+\]
+
+因而这些元素已构成子环 \(R_0\)。还缺的运算至多只有除法。为判断是否真缺，先要知道有多少个整数给出同一元素。
+
+\Needspace{9\baselineskip}\section{\S{}5.2.2 素域只有两种来源}\label{ux7d20ux57dfux53eaux6709ux4e24ux79cdux6765ux6e90}
+
+\Needspace{4\baselineskip}
+\textbf{定理 5.3}　任一域的素域同构于 \(\mathbb Q\) 或某个素数 \(p\) 所对应的剩余类域 \(\mathbb F_p=\mathbb Z/(p)\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　作映射
+
+\[
+\varphi:\mathbb Z\longrightarrow F,\qquad n\longmapsto n\cdot1_F.
+\]
+
+按加法的定义它保加，由上节计算它保乘，像恰为 \(R_0\)。整数环的每个理想都由唯一非负整数生成，写 \(\ker\varphi=(m)\)。因 \(\varphi(1)=1_F\ne0\)，排除 \(m=1\)。若 \(m>1\) 是合数，写 \(m=uv\)，其中 \(1<u,v<m\)。这时
+
+\[
+0=\varphi(m)=\varphi(u)\varphi(v).
+\]
+
+域中没有零因子，故至少一个因子为零，与 \(m\) 是核中最小正整数矛盾。于是 \(m=0\) 或 \(m\) 为素数。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/prime-subfield.pdf}\end{center}
+\textbf{图 1}　斜线旁标出核，第二行是像，末行是素域。右边对一个已经是域的环取分式域，按 §5.1 习题 2 可原样认回。
+\end{minipage}\par
+
+当 \(m=0\) 时，同态基本定理给出 \(R_0\cong\mathbb Z\)。在 \(F\) 内取
+
+\[
+P=\{ab^{-1}:a,b\in R_0,\ b\ne0\}.
+\]
+
+按 §5.1 的分式运算，\(P\) 是一个子域。任何子域都包含 \(1_F\)，从而包含 \(R_0\)，又必包含其中非零元的逆，故都包含 \(P\)。一方面 \(P\) 本身参加了求交，另一方面没有任何一个参加求交的子域能缺少 \(P\) 中的元素。这就回答了教材第 102 页的留问。由定理 5.2，\(P\cong\mathbb Q\)。
+
+当 \(m=p\) 为素数时，\(R_0\cong\mathbb Z/(p)\)。每个非零剩余类都可由裴蜀等式求逆，所以 \(R_0\) 已是子域。所有子域都包含它，故它就是素域。证毕。
+
+\Needspace{4\baselineskip}
+\textbf{定义 5.1}　上述两种情形分别称 \(F\) 的特征为零、为 \(p\)，记作 \(\operatorname{char}F=0\) 或 \(\operatorname{char}F=p\)。统一写法为
+
+\[
+\ker\varphi=(\operatorname{char}F).
+\]
+
+零特征表示不存在使 \(n\cdot1_F=0\) 的正整数 \(n\)。此时 \(1_F\) 的加法阶是无穷。正特征时这个阶恰等于 \(p\)。
+
+回到开头，\(\mathbb Q(\sqrt2,\sqrt3)\) 是实数域的子域，特征为零。从 \(0,1\) 只能得到 \(\mathbb Q\)。若 \(\sqrt2=a/b\) 为最简分数，则 \(a^2=2b^2\) 先迫使 \(a\) 为偶数，代回又迫使 \(b\) 为偶数，矛盾。模五时，\(0,1,2,3,4\) 已经给出全部元素。
+
+\textbf{思考题解}　\(15\cdot1=0\) 意味着特征整除 \(15\)，故只能为 \(3\) 或 \(5\)。\(\mathbb F_3\) 与 \(\mathbb F_5\) 说明两种都可能，且不可能同时发生。在前者中 \(3x=1\) 无解，在后者中 \(3\cdot 2=1\)，故唯一解为 \(2\)。
+
+\Needspace{9\baselineskip}\section{\S{}5.2.3 二项式的中间项去了哪里}\label{ux4e8cux9879ux5f0fux7684ux4e2dux95f4ux9879ux53bbux4e86ux54eaux91cc}
+
+\Needspace{4\baselineskip}
+\textbf{例 5.2}　若 \(\operatorname{char}F=p>0\)，则每个 \(x\in F\) 满足 \(px=0\)，并且
+
+\[
+(a+b)^p=a^p+b^p,\qquad (a-b)^p=a^p-b^p.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　先把 \(p\) 次加法集中到单位元上，得 \(px=(p\cdot1_F)x=0\)。由于乘法交换，可以展开二项式。对 \(1\le k<p\)，在整数环中有
+
+\[
+k\binom pk=p\binom{p-1}{k-1}.
+\]
+
+素数 \(p\) 不整除 \(k\)，故整除 \(\binom pk\)。把这个整数系数映入 \(F\)，它就等于零，展开式只留下首尾两项。再对 \(a=(a-b)+b\) 使用已证的加法等式，移项即得减法等式。这个推法自动包含 \(p=2\)。
+
+若先进入域中再写阶乘公式，就要逐一核查哪些整数还能作分母。上面的等式把整除问题留在 \(\mathbb Z\) 中，最后才取像。
+
+\textbf{补证　从一个非零元读出特征}　参照 Yao §3.4.1 定理 4-1。设整环 \(R\) 中有 \(a\ne0\)，且 \(na=0\)。对任意 \(b\)，由 \(a(nb)=(na)b=0\) 得 \(nb=0\)。互换任意两个非零元便知它们有相同的加法周期。设最小正周期 \(m=uv\)，\(1<u,v<m\)。于是
+
+\[
+(ua)(va)=(ma)a=0,
+\]
+
+而两个因子都非零，矛盾。这个论证甚至无需整环含幺。若允许零因子，在 \(\mathbb F_2\times\mathbb F_3\) 中，\((1,0),(0,1),(1,1)\) 的加法阶分别是 \(2,3,6\)。这也解释了为何域的证明不能照搬到任意环。
+
+\Needspace{9\baselineskip}\section{\S{}5.2.4 取幂可以撤销吗}\label{ux53d6ux5e42ux53efux4ee5ux64a4ux9500ux5417}
+
+当 \(\operatorname{char}F=p\) 时，记 \(\Phi(x)=x^p\)。例 5.2 证明它保加，交换律给出 \((xy)^p=x^py^p\)，而 \(\Phi(1)=1\)。这个从域到自身的同态叫作 \textbf{Frobenius 映射}。
+
+如果 \(\Phi(x)=\Phi(y)\)，则 \((x-y)^p=0\)。域没有非零幂零元，故 \(x=y\)。有限域上的单射自动是满射，所以此时每个元素有唯一的 \(p\) 次根。去掉有限性，这个结论可能失效。
+
+\textbf{反例}　取有理函数域 \(F=\mathbb F_p(t)\)。若某个分式 \(f/g\) 的 \(p\) 次方等于 \(t\)，则 \(f,g\) 均非零，且 \(f^p=tg^p\)。比较次数得到
+
+\[
+p\deg f=1+p\deg g,
+\]
+
+两边模 \(p\) 不同。因此 \(\Phi\) 是单射却不是满射。进一步，系数在 \(\mathbb F_p\) 中，\(\Phi\) 保加且固定 \(1\)，故逐个固定这些系数。所以 \(\Phi(f(t)/g(t))=f(t^p)/g(t^p)\)，其像恰为 \(\mathbb F_p(t^p)\)。
+
+\textbf{补题　哪些元素完全不动}　Yao §4.5 习题 9。证明任意正特征域中 \(\Phi\) 的不动点全体恰为素域。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　素域的 \(p\) 个元素都是 \(1\) 的整数倍，因而全部不动。反过来，不动点都是 \(X^p-X\) 的根。用因式定理，每找到一个不同的根就能除掉一个一次因子，所以非零的 \(p\) 次多项式至多有 \(p\) 个不同的根。没有位置再容纳别的根。
+
+\Needspace{9\baselineskip}\section{\S{}5.2.5 同构要固定哪些元素}\label{ux540cux6784ux8981ux56faux5b9aux54eaux4e9bux5143ux7d20}
+
+若 \(\sigma:E_1\to E_2\) 是域同构，任取 \(y=\sigma(x)\)，有 \(\sigma(1)y=y\)，故 \(\sigma(1)=1\)。由保加性，
+
+\[
+\sigma(n\cdot1_{E_1})=n\cdot1_{E_2}.
+\]
+
+因此两边从整数环出发的映射有同一个核，特征必相等。再用保逆性，素域中每个分式的去向也被确定了。同特征却未必同构，例如 \(\mathbb Q\) 与 \(\mathbb Q(\sqrt2)\) 都有特征零，后者有平方为 \(2\) 的元素，前者没有。
+
+\Needspace{4\baselineskip}
+\textbf{定义 5.2}　若 \(E_1,E_2\) 是 \(F\) 的扩域，域同构 \(\sigma:E_1\to E_2\) 满足对每个 \(c\in F\) 均有 \(\sigma(c)=c\)，就称它为 \(F\)-同构。若 \(E_1=E_2\)，称为 \(F\)-自同构。要求逐个固定 \(F\) 中的元素，比只要求 \(\sigma(F)=F\) 更强。
+
+\Needspace{4\baselineskip}
+\textbf{定义 5.3}　设 \(T\subseteq\overline T\)，\(F\subseteq\overline F\)，已给定同构 \(\sigma:T\to F\)。如果同构 \(\overline\sigma:\overline T\to\overline F\) 满足
+
+\[
+\left.\overline\sigma\right|_T=\sigma,
+\]
+
+就称 \(\overline\sigma\) 为 \(\sigma\) 的同构延拓。这里的上横线只用来标记较大的域和映射。
+
+\textbf{怎样寻找延拓}　若 \(\alpha\) 满足 \(\sum_{i=0}^n a_i\alpha^i=0\)，其中 \(a_i\in T\)，对等式两边施行延拓得到
+
+\[
+\sum_{i=0}^n \sigma(a_i)\,\overline\sigma(\alpha)^i=0.
+\]
+
+因此应先变换系数，再找根。只要 \(\sigma\) 固定这条方程的每个系数，就可以沿用原方程。即使它移动某些别的元素，这一点仍然成立。一个候选根满足一条关系，仍须验证其余关系以及映射的满射性。
+
+取 \(E=\mathbb Q(\sqrt2)\)。由 §5.1，每个元素唯一写成 \(a+b\sqrt2\)，其中 \(a,b\in\mathbb Q\)。有理数域上恒等映射向 \(E\) 的延拓只能把 \(\sqrt2\) 送往 \(\pm\sqrt2\)，因而至多两个。给定 \(\varepsilon=\pm1\)，令
+
+\[
+s_\varepsilon(a+b\sqrt2)=a+\varepsilon b\sqrt2.
+\]
+
+它保加。两元素相乘时常数项为 \(ac+2bd\)，根号项系数为 \(ad+bc\)。换号后前者不变，后者乘上 \(\varepsilon\)，所以保乘。又 \(s_\varepsilon^2\) 为恒等映射，两种选择都可行。特别地，\(s_{-1}\) 使 \(E\) 整体不变，却没有逐个固定 \(E\)。若把底域从 \(\mathbb Q\) 换成 \(E\)，便只剩一个选择。
+
+\Needspace{9\baselineskip}\Needspace{17\baselineskip}
+\section{\S{}5.2.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 3　把素数次幂换成素数幂次}\label{ux4e60ux9898-3-ux628aux7d20ux6570ux6b21ux5e42ux6362ux6210ux7d20ux6570ux5e42ux6b21}
+
+设域 \(F\) 的特征为 \(p\)，\(q=p^n\)，\(n\) 为正整数。证明对任意 \(a,b\in F\)，均有
+
+\[
+(a+b)^q=a^q+b^q,\qquad (a-b)^q=a^q-b^q.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{解}　试图照例 5.2 直接处理 \(\binom qk\) 会遇到 \(p\mid k\) 的情形。注意指数相乘恰好对应取幂映射的复合。由归纳法，
+
+\begin{align*}
+\Phi^{\circ 1}(x)&=x^p,\\
+\Phi^{\circ(n+1)}(x)&=\Phi\bigl(x^{p^n}\bigr)\\
+&=x^{p^{n+1}}.
+\end{align*}
+
+每次复合都保持加法和减法，所以 \(\Phi^{\circ n}(a\pm b)=\Phi^{\circ n}(a)\pm\Phi^{\circ n}(b)\)，两式同时成立。若允许 \(n=0\)，复合零次是恒等映射，结论仍成立。
+
+这里既没有假设 \(F\) 有限，也没有推出 \(x^q=x\)。例如在 \(\mathbb F_p(t)\) 中，\(t^{p^n}\) 和 \(t\) 是两个不同的多项式，尽管取 \(p^n\) 次幂仍然保加。
+
+\Needspace{9\baselineskip}\section{\S{}5.2.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　能把哪些有理数送到模五的世界}\label{ux95eeux9898-a-ux80fdux628aux54eaux4e9bux6709ux7406ux6570ux9001ux5230ux6a21ux4e94ux7684ux4e16ux754c}
+
+§5.1 问题 A 只允许分母含有指定的素因子。现在反过来，令 \(S\) 为所有最简分母不被 \(5\) 整除的有理数构成的集合。证明 \(S\) 是 \(\mathbb Q\) 的子环，且存在唯一保幺同态 \(S\to\mathbb F_5\)。能否把定义域再扩大？
+
+\Needspace{4\baselineskip}
+\textbf{解}　通分或相乘后，分母仍可选成两个原分母之积，约分也不会产生因子 \(5\)。故 \(S\) 对减法和乘法封闭且含 \(1\)。对合法分母令
+
+\[
+h\left(\frac ab\right)=\overline a\,\overline b^{\,-1}.
+\]
+
+交叉相乘可证与表示无关，分式加法和乘法公式给出保运算性。任一保幺同态都必须把 \(b\) 送到非零的 \(\overline b\)，由 \(b(a/b)=a\) 唯一确定像。若定义域再含有一个最简分数 \(c/d\)，\(5\mid d\)，则 \(d(c/d)=c\) 的像迫使 \(\overline c=0\)，与互素矛盾。
+
+\Needspace{7\baselineskip}\subsection{问题 B　从一个多项式恒等式认出特征}\label{ux95eeux9898-b-ux4eceux4e00ux4e2aux591aux9879ux5f0fux6052ux7b49ux5f0fux8ba4ux51faux7279ux5f81}
+
+给定整数 \(m>1\)。证明 \(F[X]\) 中 \((1+X)^m=1+X^m\) 成立，当且仅当 \(F\) 有正特征 \(p\) 且 \(m\) 为 \(p\) 的幂。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　充分性由习题 3 在多项式环中同样的二项式展开和迭代得到。必要性先看 \(X\) 的系数，得 \(m\cdot1_F=0\)。故特征为某个素数 \(p\) 且 \(p\mid m\)。写 \(m=p^r u\)，\(p\nmid u\)，则
+
+\[
+(1+X)^m=(1+X^{p^r})^u.
+\]
+
+若 \(u>1\)，则 \(X^{p^r}\) 是中间项，系数 \(u\cdot1_F\ne0\)，与假设矛盾。故 \(u=1\)。此处需要多项式本身相等，仅在有限域的每个点取值相等不够。例如在 \(\mathbb F_2\) 的两个点上，\(m=3\) 也给出相同的值。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　同构能否沿着指定方向延拓}\label{ux95eeux9898-c-ux540cux6784ux80fdux5426ux6cbfux7740ux6307ux5b9aux65b9ux5411ux5ef6ux62d3}
+
+设 \(\sigma\) 是 \(\mathbb Q(\sqrt2)\) 上改变 \(\sqrt2\) 符号的同构。它能否延拓为实数域内 \(E=\mathbb Q(\sqrt[4]2)\) 的自同构？
+
+\Needspace{4\baselineskip}
+\textbf{解}　记 \(u=\sqrt[4]2>0\)。若有延拓 \(\tau\)，从 \(u^2=\sqrt2\) 得
+
+\[
+\tau(u)^2=\tau(\sqrt2)=-\sqrt2.
+\]
+
+但 \(E\subseteq\mathbb R\)，其中任何平方均非负，矛盾。虽然 \(u^4=2\) 在目标域里有根，较小的域上已经指定的同构还要求这个根满足变换系数后的二次关系。
+
+\Needspace{7\baselineskip}\subsection{问题 D　固定一个有理函数以后还能怎样换元}\label{ux95eeux9898-d-ux56faux5b9aux4e00ux4e2aux6709ux7406ux51fdux6570ux4ee5ux540eux8fd8ux80fdux600eux6837ux6362ux5143}
+
+在 \(E=\mathbb F_p(t)\) 中，令 \(u=t^p-t\)。找出所有逐点固定 \(\mathbb F_p(u)\) 的 \(E\) 的自同构。
+
+\Needspace{4\baselineskip}
+\textbf{解}　设 \(s\) 是 \(t\) 的像。因 \(s^p-s=t^p-t\)，有 \((s-t)^p=s-t\)。由不动点结论，\(s=t+c\)，其中 \(c\in\mathbb F_p\)。这些选择已经决定了每个分式的像。
+
+反过来，代入 \(t+c\) 保持非零多项式的次数和首项系数，所以不会使非零分母变零。这给出域自同态，逆变换是代入 \(t-c\)。又
+
+\[
+(t+c)^p-(t+c)=t^p-t+c^p-c=u,
+\]
+
+故它固定 \(u\) 和全部系数，也就固定了整个 \(\mathbb F_p(u)\)。恰有 \(p\) 个这样的自同构。
+
+\Needspace{9\baselineskip}\section{\S{}5.2.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{合书自测}　仍取 \(E=\mathbb F_p(t)\)，把问题 D 的 \(t^p-t\) 改成 \(t^p\)。找出所有固定 \(\mathbb F_p(t^p)\) 的自同构。再问 \(t\) 是否属于 \(\mathbb F_p(t^p)\)。这两个答案是否冲突？
+
+\Needspace{4\baselineskip}
+\textbf{解}　若 \(s\) 是 \(t\) 的像，则 \(s^p=t^p\)。由取幂的单射性，\(s=t\)。一切分式都被固定，故只有恒等映射。另一方面，§5.2.4 已证明 \(t\) 不在取幂映射的像中，而像恰是 \(\mathbb F_p(t^p)\)。因此底域严格较小。
+
+两个答案可以同时成立。只要 \(t\) 的像满足 \(X^p-t^p=0\)，在 \(E[X]\) 中便要满足 \((X-t)^p=0\)。这个多项式虽有 \(p\) 次，却只给出一个可选的根。与问题 D 相比，删去一次项便消除了全部非平凡的平移。
+
+\textbf{回顾}　域中哪些数可以作为无需另加的系数，由 \(1\) 的加法周期决定。指定底域以后，新添的元素能去哪里，取决于它在底域上满足的全部多项式关系。下一节把这些关系收进一个取值同态的核。
+
+\end{document}
