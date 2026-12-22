@@ -1,3 +1,17 @@
+// MathML tokens are HTML integration points. A structure inside <mi> or
+// <mo> (e.g. the mover in \varlimsup) would be parsed as ordinary HTML.
+// Keep the real MathML children and the untouched TeX annotation. The
+// operator spacing and accents still require TeX for visual rendering.
+function normalizeMathTokens(node:any) {
+  if (node.type !== 'element' || node.tagName === 'annotation') return;
+  if (/^(mi|mo|mn|ms|mtext)$/.test(node.tagName) &&
+      node.children.some((child:any) => child.type === 'element')) {
+    node.tagName = 'mrow';
+    node.properties = {'data-tex-layout':''};
+  }
+  node.children.forEach(normalizeMathTokens);
+}
+
 // Keep punctuation attached to inline math. An SVG scroll box is atomic to
 // browser line breaking, which otherwise permits a comma at the next line's
 // start or an opening parenthesis alone at the previous line's end.
@@ -5,10 +19,12 @@ export default function rehypeMathTypography(){
   return(tree:any)=>{
     function walk(node:any){
       const children=node.children;
-      if(!children||node.properties?.className?.includes('katex'))return;
+      if(!children)return;
       for(let i=0;i<children.length;i++){
         const child=children[i];
-        if(child.properties?.className?.includes('katex')&&!node.properties?.className?.includes('katex-display')){
+        if(child.properties?.className?.includes('katex')){
+          normalizeMathTokens(child);
+          if(node.properties?.className?.includes('katex-display'))continue;
           const before=children[i-1],after=children[i+1];
           const opening=before?.type==='text'?before.value.match(/[（(［\[【《「『]+$/)?.[0]||'':'';
           const closing=after?.type==='text'?after.value.match(/^[，。；：！？、）)］\]】》」』,.;:!?]+/)?.[0]||'':'';

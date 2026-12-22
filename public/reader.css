@@ -597,10 +597,9 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
   }
 }
 .prose .reader-typeset .reader-tex :is(.cjk_fallback,.cjk-fallback) {font-family:var(--song)}
-.prose .reader-typeset.reader-sans .reader-tex :is(.mathnormal,.mathrm,.mathit,.mathbf,.mord:not([class*=" "]),.mop:not(.op-symbol)) {
-  font-family:KaTeX_SansSerif,KaTeX_Main,var(--song)
+.prose .reader-typeset.reader-sans .reader-tex [data-sans-glyph] {
+  font-family:KaTeX_SansSerif,KaTeX_Main
 }
-.prose .reader-typeset.reader-sans .reader-tex .mathnormal {font-style:italic}
 @media(max-width:540px){
   .article-shell:not([data-section=english]) .article-header h1 {font-size:1.35em}
   .article-shell:not([data-section=english]) .prose h2 {font-size:1.2em}

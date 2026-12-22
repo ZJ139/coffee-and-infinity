@@ -6,7 +6,7 @@ import {readableFractions} from './fractionSize';
 type Kind = 'atom' | 'function' | 'prefix' | 'boundary' | 'space' | 'slash';
 type Atom = {value:string;kind:Kind};
 const functions = /^(?:sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|coth|arcsin|arccos|arctan|log|ln|exp|arg|det|dim|ker|gcd|operatorname)$/;
-const prefixes = /^(?:sum|prod|coprod|int|iint|iiint|oint|lim|limsup|liminf|sup|inf|max|min|bigcup|bigcap|bigsqcup|bigoplus|bigotimes)$/;
+const prefixes = /^(?:sum|prod|coprod|int|iint|iiint|oint|lim|limsup|liminf|varlimsup|varliminf|sup|inf|max|min|bigcup|bigcap|bigsqcup|bigoplus|bigotimes)$/;
 const boundaries = /^(?:quad|qquad|enspace|hspace|vspace|text|textrm|textsf|textbf|begin|end|tag|label|color|displaystyle|textstyle|scriptstyle|scriptscriptstyle|in|notin|ni|to|rightarrow|longrightarrow|longmapsto|mapsto|longleftrightarrow|leftrightarrow|Rightarrow|Longrightarrow|Leftrightarrow|Longleftrightarrow|le|leq|ge|geq|ne|neq|equiv|sim|simeq|approx|asymp|propto|subset|subseteq|supset|supseteq|perp|parallel|mid|pm|mp|times|cdot|cup|cap|setminus|backslash|land|lor)$/;
 const opaque = /^(?:text|textrm|textsf|textbf|operatorname|begin|end|tag|label|color|hspace|vspace)$/;
 const unary = /^(?:mathbb|mathcal|mathfrak|mathrm|mathbf|mathsf|mathit|boldsymbol|overline|underline|bar|hat|widehat|tilde|widetilde|vec|dot|ddot|boxed|phantom|vphantom|hphantom|overbrace|underbrace|not)$/;

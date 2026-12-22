@@ -4,6 +4,7 @@ import config from '../site.config.json' with {type:'json'};
 const root=path.resolve('dist');
 const base=new URL(config.siteUrl);
 let pages=0,links=0;
+let mathPages=0,formulas=0;
 const fragmentTargets=new Map();
 async function verifyReference(ref,from){
   if(!ref || /^mailto:/.test(ref))return;
@@ -33,6 +34,18 @@ async function walk(dir){
     if(item.name.endsWith('.html')){
       pages++;
       const html=await fs.readFile(file,'utf8');
+      const count=(html.match(/class="katex"/g)||[]).length;
+      if(count || html.includes('class="katex-error"')){
+        if(html.includes('class="katex-error"') ||
+          (html.match(/class="latex-svg"/g)||[]).length!==count ||
+          (html.match(/class="katex-mathml"/g)||[]).length!==count ||
+          (html.match(/<annotation encoding="application\/x-tex">/g)||[]).length!==count)
+          throw new Error('公式、原稿图和数学标记数量不符：'+relative);
+        if(/<(?:mi|mo|mn|ms|mtext)\b[^>]*>\s*<[a-z]/i.test(html))
+          throw new Error('MathML 符号节点中仍嵌套了排版结构：'+relative);
+        mathPages++;
+        formulas+=count;
+      }
       if(/\bid="coffee-time(?:-[^"]+)?"|\bdata-coffee-[\w-]+(?:=|\s|>)|\b(?:src|href)="(?:[^"]*\/)?coffee-time(?:\.[a-f0-9]+)?\.(?:js|css)(?:[?#][^"]*)?"/i.test(html))
         throw new Error(`页面仍包含已停用的咖啡计时器入口：${relative}`);
       if(/^english\/full-exams\/(?:index|20\d{2})\.html$/.test(relative)){
@@ -55,6 +68,7 @@ async function walk(dir){
   }
 }
 await walk(root);
+console.log('Verified paired TeX, MathML and SVG on',mathPages,'pages with',formulas,'formulas.');
 // Keep the new batch's complete formula rendering and cross-section navigation verifiable.
 if ((await fs.stat('content/problems/lou-analysis-b-23.md').catch(()=>null))?.isFile()) {
   const source=await fs.readFile('content/problems/lou-analysis-b-23.md','utf8');
