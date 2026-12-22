@@ -154,6 +154,10 @@ jobs:
           EXAM_BASE_URL: https://zj139.github.io/coffee-and-infinity/english/full-exams/
           EXAM_ARTIFACT_DIR: artifacts/daily-live/english-exams
         run: node scripts/verify-english-exams.mjs
+      - name: Check lecture sidebar and type sizes on the production website
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-reader-layout.mjs
       - name: Check the four G08 differential geometry lectures and PDFs on Pages
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
