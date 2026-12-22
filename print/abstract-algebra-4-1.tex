@@ -1,0 +1,473 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={4.1 环的定义与例子},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 4.1 环的定义与例子}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 4.1 环的定义与例子\par}\end{center}
+上节用方程 \(nx=0\) 的解数辨认有限交换群。现在固定同一个加群，把右端改成 \(6\)。在模十二的意义下，为什么 \(3x=6\) 有三个解，\(5x=6\) 却只有一个解？如果在整数里做，第二个方程甚至没有解。
+
+一旦把 \(3\) 或 \(5\) 看成环里的元素，便能把问题带到矩阵、余式和函数中去。贯穿这些例子的想法是，\textbf{固定一个乘数，看另一个乘数变化时，哪些不同的输入会给出相同的积}。
+
+\textbf{七分钟独立思考}　在模十二的加群里，已知 \(3\cdot 2=6\)。不把十二个余数逐个代入，找出其余解。再找一个数，使它与 \(5\) 的积模十二余 \(1\)。这两个办法中，哪一个只用了加群上乘三映射的核？哪一个用到了乘法的单位元？
+
+\textbf{首读主线}　从 §4.1.1 的矩阵乘法读到 §4.1.3 的四元环。先分清固定的是左因子还是右因子，再用图 1 说明，为什么一个环有两个右单位元，却没有双侧单位元。读完 §4.1.5，做习题 1、3。
+
+\textbf{深入推导}　把 §4.1.2 的整数取余与 §4.1.4 的多项式取余对照起来。做问题 C 时先尝试在两个根处求值，再看两个根重合会丢掉什么信息。最后合书做 §4.1.8，检验可消去和可逆的区别。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 73---77 页，定义 4.1、例 4.1---4.8。习题四第 1、3 题见第 96 页。第 2 题涉及非交换的乘方展开，随 §4.2 的二项式公式讲解。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}4.1.1 固定一个乘数}\label{ux56faux5b9aux4e00ux4e2aux4e58ux6570}
+
+\Needspace{4\baselineskip}
+\textbf{定义 4.1　环}　设非空集合 \(R\) 上有加法和乘法两种二元运算，乘积 \(x\cdot y\) 简记为 \(xy\)。若 \((R,+)\) 是交换群，\((R,\cdot)\) 是半群，且对任意 \(x,y,z\in R\) 都有
+
+\begin{align*}
+x(y+z)&=xy+xz,\\
+(y+z)x&=yx+zx,
+\end{align*}
+
+便称 \((R,+,\cdot)\) 为环。半群的要求是乘法满足结合律。上面两式依次叫作左分配律、右分配律。加法的单位元记为 \(0\)，元素 \(x\) 的加法逆元记为 \(-x\)。
+
+\Needspace{6\baselineskip}
+固定 \(a\in R\)，得到同一个加群上的两个映射
+
+\[
+L_a(x)=ax,\qquad R_a(x)=xa.
+\]
+
+左分配律恰好说 \(L_a\) 是加群同态，右分配律恰好说 \(R_a\) 是加群同态。由上一章，每一个同态都把零送到零，故 \(a0=0a=0\)。对任意 \(x,y\)，
+
+\begin{align*}
+ax=ay
+&\iff L_a(x)-L_a(y)=0\\
+&\iff x-y\in\ker L_a.
+\end{align*}
+
+这已经解释了为什么要把 \(ax=b\) 的一个解和 \(ax=0\) 的全部解放在一起看。只要有了一个解 \(x_0\)，所有解恰为 \(x_0+\ker L_a\)。若把未知量放到左边，就要改用 \(R_a\)。
+
+\textbf{另外两项条件}　若任意 \(x,y\) 都满足 \(xy=yx\)，称 \(R\) 为交换环。若存在 \(e\) 使所有 \(x\) 都满足 \(ex=xe=x\)，称 \(R\) 为含幺环，称 \(e\) 为单位元或幺元，记为 \(1\)。主教材对一般的环既不预设乘法交换，也不预设存在幺元。例如偶整数 \(2\mathbb Z\) 对通常的加法和乘法封闭，包含零和每个元素的相反数，其余恒等式由整数继承。它是交换环，但 \(2e=2\) 在整数中只可能有解 \(e=1\)，而 \(1\) 不在这个环里。
+
+若 \(\ell\) 是左单位元，\(r\) 是右单位元，计算同一个积就得到
+
+\[
+r=\ell r=\ell.
+\]
+
+左边的等号用 \(\ell x=x\)，右边的等号用 \(xr=x\)。因此只要两侧各有一个单位元，它们就重合，双侧单位元也必唯一。含幺环中能找到 \(v\) 使 \(uv=vu=1\) 的 \(u\) 叫可逆元，也称单位。整数环的幺元只有 \(1\)，可逆元有 \(1,-1\) 两个。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.1　有理数环}　有理数作通常的加法构成交换群，乘法封闭且结合，两条分配律都成立，故 \(\mathbb Q\) 为含幺交换环。在 \(\mathbb Q\) 中，\(5x=6\) 的解是 \(\frac65\)。在 \(\mathbb Z\) 中，\(5x=5y\) 仍推出 \(x=y\)，但 \(6\) 不在乘五映射的像中。像决定有没有解。已有解时，核决定解是否唯一。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.2　高斯整数环}　取 \(i^2=-1\)，令 \(\mathbb Z[i]=\{a+bi\mid a,b\in\mathbb Z\}\)。要从复数环继承恒等式，先要保证运算不会跑出这个集合。它含零，对取相反数和相加封闭。又有
+
+\[
+(a+bi)(c+di)=(ac-bd)+(ad+bc)i.
+\]
+
+两个系数仍是整数，故乘法也封闭。于是 \(\mathbb Z[i]\) 是含幺交换环。这些由数按通常加法、乘法组成的环称为数环，实数环和复数环也是例子。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.3　方阵环}　取数环 \(S\) 和正整数 \(n\)，在所有 \(n\) 阶方阵构成的集合 \(M_n(S)\) 上使用通常的矩阵加法和乘法。加法逐项进行，零矩阵和逐项取负给出零元和加法逆元。乘积的每个分量都是 \(S\) 中有限个乘积之和，故仍在 \(S\) 中。结合律可直接看同一项，
+
+\begin{align*}
+((AB)C)_{ij}
+&=\sum_{k=1}^n\sum_{\ell=1}^n a_{i\ell}b_{\ell k}c_{kj}\\
+&=\sum_{\ell=1}^n a_{i\ell}\sum_{k=1}^n b_{\ell k}c_{kj}\\
+&=(A(BC))_{ij}.
+\end{align*}
+
+同样，把 \(\sum_k a_{ik}(b_{kj}+c_{kj})\) 按左分配律拆开即得 \(A(B+C)=AB+AC\)，把 \(\sum_k(b_{ik}+c_{ik})a_{kj}\) 按右分配律拆开即得 \((B+C)A=BA+CA\)。因此得到一个环。若 \(S\) 含幺，对角线上全为 \(1\) 的单位矩阵就是方阵环的幺元。
+
+\Needspace{9\baselineskip}
+在 \(M_2(\mathbb Z)\) 中，令 \(E_{ij}\) 为仅在第 \(i\) 行第 \(j\) 列有一个 \(1\)、其余位置都是零的矩阵。取 \(P=E_{11}\)，则
+
+\[
+PX=\begin{pmatrix}u&v\\0&0\end{pmatrix},
+\qquad
+XP=\begin{pmatrix}u&0\\w&0\end{pmatrix},
+\quad X=\begin{pmatrix}u&v\\w&z\end{pmatrix}.
+\]
+
+左乘 \(P\) 保留第一行，右乘 \(P\) 保留第一列。取 \(X=E_{12}\) 就得到 \(PX=X\) 而 \(XP=0\)。这既说明乘法可能不交换，也告诉我们为什么解 \(PX=B\) 和 \(XP=B\) 要分别看两张映射的像。
+
+\Needspace{9\baselineskip}\section{\S{}4.1.2 余数怎样相乘}\label{ux4f59ux6570ux600eux6837ux76f8ux4e58}
+
+\Needspace{4\baselineskip}
+\textbf{例 4.4　模 \(m\) 的剩余类环}　设 \(m>1\) 为整数，记 \([a]_m\) 为整数 \(a\) 的模 \(m\) 剩余类。每一类在 \(0,1,\ldots,m-1\) 中恰有一个代表。规定
+
+\[
+[a]_m+[b]_m=[a+b]_m,\qquad
+[a]_m[b]_m=[ab]_m.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　要用代表元计算，先问换代表元会不会改变结果。若 \(a-a'\) 和 \(b-b'\) 都是 \(m\) 的倍数，则和之差也是 \(m\) 的倍数。对于积，先换掉其中一个因子，得到
+
+\[
+ab-a'b'=(a-a')b+a'(b-b').
+\]
+
+右端两项都被 \(m\) 整除，故两个运算都良定义。任意一串加法与乘法中，每次都能把中间结果换成同余的代表。于是可以先在整数中计算，最后统一取余。例如
+
+\begin{align*}
+([a]_m[b]_m)[c]_m
+&=[(ab)c]_m\\
+&=[a(bc)]_m\\
+&=[a]_m([b]_m[c]_m).
+\end{align*}
+
+加法的结合律、交换律、乘法的交换律和两条分配律也分别由对应的整数恒等式取余得到。零元、负元和幺元依次是 \([0]_m,[-a]_m,[1]_m\)。所得含幺交换环记作 \(\mathbb Z_m\)。
+
+\textbf{回到七分钟题}　在 \(\mathbb Z_{12}\) 中简写代表元。已知 \(3\cdot2=6\)，因而
+
+\begin{align*}
+3x=6
+&\iff 12\mid 3(x-2)\\
+&\iff 4\mid x-2.
+\end{align*}
+
+这里整除式在整数里计算，约去的是整数公因子 \(3\)，模数也随之变成了 \(4\)。回到模十二，得到 \(2,6,10\)，恰为 \(2\) 加上核 \(\{0,4,8\}\)。若径直把原方程中的 \(3\) 消掉而保持模数不动，就会错过两个解。
+
+另一方面，\(5\cdot5=25\equiv1\pmod{12}\)。在 \(5x=6\) 两边同乘 \(5\) 得到 \(x=30=6\)，代回确实成立。乘五映射同自己复合得到恒等映射，因此对每一个右端都恰有一个解。
+
+这两个乘法映射在整数环里都是单射。取余以后，\(3\cdot4\) 和 \(3\cdot0\) 成为同一个剩余类，乘三便失去了单射性。乘五则获得了一个在整数环里原本没有的逆。
+
+\Needspace{9\baselineskip}\section{\S{}4.1.3 四元环的两个右单位元}\label{ux56dbux5143ux73afux7684ux4e24ux4e2aux53f3ux5355ux4f4dux5143}
+
+\Needspace{4\baselineskip}
+\textbf{例 4.5　把乘法表读成映射}　Klein 四元群 \(A=\{0,a,b,c\}\) 采用加法记号。取
+
+\[
+a=(1,0),\quad b=(0,1),\quad c=a+b=(1,1),
+\]
+
+两个坐标都按模二加法计算。教材的乘法表按列读特别简单。列标是右因子 \(y\)，第 \(y\) 列列出 \(x\) 取遍全群时的 \(xy\)。标为 \(0,b\) 的列全为零，标为 \(a,c\) 的列原样写回 \(x\)。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/klein-product.pdf}\end{center}
+\textbf{图 1}　箭头表示 \(R_y\colon x\mapsto xy\)。左图中 \(y\in\{0,b\}\)，所有元素都送到零。右图中 \(y\in\{a,c\}\)，每个元素都留在原位。
+\end{minipage}\par
+
+令 \(\lambda(y)\) 为 \(y\) 的第一坐标。图中的十六个乘积可以写成一式
+
+\[
+xy=\lambda(y)x.
+\]
+
+右端的 \(0,1\) 按模二的标量作用在两个坐标上。这样写的用处是，\(\lambda\) 保持加法，并且 \(\lambda(ty)=t\lambda(y)\) 对 \(t\in\mathbb Z_2\) 成立。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　加群已经给定。为检验乘法结合律，注意到右乘 \(y\) 再右乘 \(z\)，相当于把两个标量相乘。具体地，
+
+\begin{align*}
+(xy)z&=\lambda(z)\lambda(y)x,\\
+x(yz)&=\lambda(\lambda(z)y)x\\
+&=\lambda(z)\lambda(y)x.
+\end{align*}
+
+再分别把和放在乘号的右边和左边，
+
+\begin{align*}
+x(y+z)&=(\lambda(y)+\lambda(z))x=xy+xz,\\
+(y+z)x&=\lambda(x)(y+z)=yx+zx.
+\end{align*}
+
+这就验证了全部环公理。由 \(R_a=R_c=\operatorname{id}_A\) 可知 \(a,c\) 都是右单位元。又因每个 \(x\) 都满足 \(xb=0\)，若有左单位元 \(\ell\)，就会得到 \(b=\ell b=0\)，与 \(b\ne0\) 矛盾。故此环没有左单位元，也没有双侧单位元。
+
+\textbf{消去要分方向}　同一个 \(a\) 放在右边时，\(xa=ya\) 立即给出 \(x=y\)。放在左边时，\(a0=ab\) 却有 \(0\ne b\)。前面单位元唯一性的证明同时用了左、右两种等式。现在可以指出，只知道有两个右单位元 \(a,c\)，计算 \(ac\) 只能得到 \(a\)，没有理由再把它写成 \(c\)。
+
+\Needspace{9\baselineskip}\section{\S{}4.1.4 多项式与余式}\label{ux591aux9879ux5f0fux4e0eux4f59ux5f0f}
+
+\Needspace{4\baselineskip}
+\textbf{例 4.6　多元多项式环}　设 \(S\) 为数环。把单项式 \(x_1^{\alpha_1}\cdots x_m^{\alpha_m}\) 写作 \(x^\alpha\)，其中 \(\alpha\) 是非负整数向量。一个多项式只需记录有限多个非零系数。若 \(f,g\) 的系数分别为 \(a_\alpha,b_\alpha\)，则和与积中 \(x^\gamma\) 的系数分别是
+
+\[
+a_\gamma+b_\gamma,\qquad
+\sum_{\alpha+\beta=\gamma}a_\alpha b_\beta.
+\]
+
+这些值仍属于 \(S\)。乘积中可能出现的指数只来自两个有限集合中各取一个向量相加，因此也只有有限多项。加法逐项进行，零多项式和逐项取负给出加法单位元和逆元。对于系数为 \(c_\delta\) 的第三个多项式 \(h\)，无论先算 \(fg\) 还是先算 \(gh\)，三者相乘所得 \(x^\gamma\) 的系数都是
+
+\[
+\sum_{\alpha+\beta+\delta=\gamma}a_\alpha b_\beta c_\delta.
+\]
+
+这证明乘法结合律。交换两组求和指标并利用系数乘法交换，得到 \(fg=gf\)。把系数 \(b_\beta+c_\beta\) 代入上面的乘法公式并拆开有限和，得到 \(f(g+h)=fg+fh\)，由交换性也得到右分配律。所得的环记作 \(S[x_1,\ldots,x_m]\)。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.7　模多项式的余式环}　固定 \(f\in\mathbb R[t]\)，设 \(\deg f=m\geqslant1\)。只保留零多项式和次数小于 \(m\) 的多项式。它们的通常乘积可能次数过高，因而要把乘积除以 \(f\)，只留下余式。记取余运算为 \(\rho\)，规定
+
+\[
+u\oplus v=\rho(u+v),\qquad
+u\otimes v=\rho(uv).
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　带余除法保证余式存在且唯一。若两个多项式的差被 \(f\) 整除，就称它们模 \(f\) 同余。这个条件等价于它们的余式相同，因为两个余式之差若非零，次数小于 \(m\)，不能被 \(f\) 整除。
+
+若 \(u\equiv u'\) 且 \(v\equiv v'\pmod f\)，则 \(f\) 整除 \((u-u')+(v-v')\) 和 \((u-u')v+u'(v-v')\)。于是加法、乘法都保持同余。特别地，
+
+\[
+\rho(\rho(p)q)=\rho(pq),\qquad
+\rho(\rho(p)+q)=\rho(p+q).
+\]
+
+所以两种次序的三重乘积最终都得到 \(\rho(uvw)\)。分配律两边也分别归结到 \(\rho(u(v+w))\) 和 \(\rho(uv+uw)\)，二者相等。乘法交换，故右分配律也成立。加法本来就保持在余式范围内，逐系数构成交换群，乘法幺元是常数 \(1\)。故得到含幺交换环。
+
+\Needspace{13\baselineskip}
+\textbf{同一组余式，两种乘法}　取 \(m=2\)，每个余式都写成 \(a+bt\)。模 \(t^2-1\) 时，\(t^2=1\)，所以
+
+\[
+(t-1)(t+1)=0.
+\]
+
+两个因子次数都小于二，都是非零余式。模 \(t^2+1\) 时，\(t^2=-1\)，同一个乘积却是 \(-2\)。此时对任意 \((a,b)\ne(0,0)\)，
+
+\[
+(a+bt)(a-bt)=a^2+b^2>0.
+\]
+
+于是 \(\frac{a-bt}{a^2+b^2}\) 是 \(a+bt\) 的乘法逆元。两种环的加法完全一样，能否消去每个非零乘数却取决于取余时采用的关系。
+
+\Needspace{9\baselineskip}\section{\S{}4.1.5 函数的两种乘法}\label{ux51fdux6570ux7684ux4e24ux79cdux4e58ux6cd5}
+
+\Needspace{4\baselineskip}
+\textbf{例 4.8　逐点乘法}　在实数集上的全体实函数 \(\mathbb R^{\mathbb R}\) 中，令
+
+\[
+(f+g)(t)=f(t)+g(t),\qquad
+(fg)(t)=f(t)g(t).
+\]
+
+这里的检验方法是，两个函数相等当且仅当它们在每一点的取值都相等。固定任意 \(t\)，加法的结合律、交换律和乘法的结合律、交换律就分别化成实数的对应恒等式。例如
+
+\begin{align*}
+((fg)h)(t)&=(f(t)g(t))h(t)\\
+&=f(t)(g(t)h(t))\\
+&=(f(gh))(t).
+\end{align*}
+
+零函数是加法单位元，函数 \(t\mapsto-f(t)\) 是 \(f\) 的加法逆元，常值函数 \(1\) 是乘法单位元。又有
+
+\begin{align*}
+(f(g+h))(t)&=f(t)(g(t)+h(t))\\
+&=f(t)g(t)+f(t)h(t)\\
+&=(fg+fh)(t).
+\end{align*}
+
+另一侧用乘法交换性即可得到。由于 \(t\) 任意，这些等式都是函数恒等式，故得到一个含幺交换环。
+
+乘一个固定的 \(f\)，会把 \(f\) 的零点处的输入值全部抹去。若 \(f(s)=0\)，取函数 \(h\) 在 \(s\) 取值 \(1\)，其余各点取值 \(0\)，则 \(h\ne0\) 而 \(fh=0\)。若 \(f\) 处处非零，逐点取倒数就能恢复输入。这段推理用到了允许取\textbf{一切}实函数，闭卷题会改变这个条件。
+
+\textbf{改用合成}　保留逐点加法，令乘法变为 \(f\circ g\)。合成仍然结合，但分配律需要重新判断。先补上教材第 77 页的留证。对任意 \(f,g,h\) 和 \(t\)，
+
+\begin{align*}
+((g+h)\circ f)(t)
+&=(g+h)(f(t))\\
+&=g(f(t))+h(f(t))\\
+&=(g\circ f+h\circ f)(t).
+\end{align*}
+
+这说明右分配律总成立。若要求左分配律，就要把加号从外层函数 \(f\) 的自变量中移出来。令 \(f(t)=t^2\)，\(g(t)=h(t)=t\)，则
+
+\begin{align*}
+(f\circ(g+h))(t)&=4t^2,\\
+(f\circ g+f\circ h)(t)&=2t^2.
+\end{align*}
+
+取 \(t=1\) 即得矛盾。因此逐点加法与合成不能使全体实函数构成环。
+
+还能准确指出哪些外层函数容许这一步。固定 \(f\)，若左分配等式对一切 \(g,h\) 都成立，取它们为常值函数 \(u,v\)，就得到 \(f(u+v)=f(u)+f(v)\)。反过来，若 \(f\) 保持加法，代入 \(u=g(t),v=h(t)\) 即可逐点证明该等式。
+
+\Needspace{9\baselineskip}\section{\S{}4.1.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 1　绝对值破坏了哪条分配律}\label{ux4e60ux9898-1-ux7eddux5bf9ux503cux7834ux574fux4e86ux54eaux6761ux5206ux914dux5f8b}
+
+在 \(\mathbb R\) 上保留普通加法，规定 \(a\star b=|a|b\)。证明这两种运算不能构成环。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　固定左因子 \(a\) 时，乘法只是把右因子放大 \(|a|\) 倍，故 \(a\star(b+c)=a\star b+a\star c\)。要找反例，应让加号出现在绝对值内部。取两个相反数，便有
+
+\begin{align*}
+(1+(-1))\star1&=0,\\
+1\star1+(-1)\star1&=2.
+\end{align*}
+
+所以右分配律不成立。这里乘法本身仍满足结合律，因为 \((a\star b)\star c\) 与 \(a\star(b\star c)\) 都等于 \(|a||b|c\)。它与例 4.8 中的合成正好各保留一侧分配律。
+
+\Needspace{7\baselineskip}\subsection{习题 3　取值于任意环的函数}\label{ux4e60ux9898-3-ux53d6ux503cux4e8eux4efbux610fux73afux7684ux51fdux6570}
+
+设 \(A\) 是环。将 \(A\) 到自身的一切映射组成的集合记作 \(A^A\)，加法和乘法均按函数值逐点规定。证明 \(A^A\) 是环。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　任取 \(f,g,h\in A^A\)。由 \(A\) 对两种运算封闭，\(f+g\) 和 \(fg\) 仍从 \(A\) 映到 \(A\)。对每个 \(x\in A\)，有
+
+\begin{align*}
+((f+g)+h)(x)&=(f(x)+g(x))+h(x)\\
+&=f(x)+(g(x)+h(x))\\
+&=(f+(g+h))(x),\\
+(f+g)(x)&=g(x)+f(x)=(g+f)(x).
+\end{align*}
+
+\Needspace{9\baselineskip}
+常值零函数和逐点取负的函数分别给出加法单位元与逆元，因此加法构成交换群。又由 \(A\) 中乘法的结合律，
+
+\begin{align*}
+((fg)h)(x)&=(f(x)g(x))h(x)\\
+&=f(x)(g(x)h(x))\\
+&=(f(gh))(x).
+\end{align*}
+
+\Needspace{12\baselineskip}
+此处不能照搬实函数例子中用交换性推出右分配律的做法。分别计算两边，
+
+\begin{align*}
+(f(g+h))(x)
+&=f(x)(g(x)+h(x))\\
+&=f(x)g(x)+f(x)h(x)\\
+&=(fg+fh)(x),\\
+((g+h)f)(x)
+&=(g(x)+h(x))f(x)\\
+&=g(x)f(x)+h(x)f(x)\\
+&=(gf+hf)(x).
+\end{align*}
+
+这些等式对每个 \(x\) 都成立，故 \(A^A\) 满足定义 4.1 的全部条件。证明既没有调用乘法交换律，也没有用到乘法幺元。
+
+\Needspace{9\baselineskip}\section{\S{}4.1.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　只知道一个乘积能否恢复整个环}\label{ux95eeux9898-a-ux53eaux77e5ux9053ux4e00ux4e2aux4e58ux79efux80fdux5426ux6062ux590dux6574ux4e2aux73af}
+
+设一个环的加群由 \(u\) 生成，\(u\) 的加法阶为 \(12\)。若 \(u^2=ku\)，证明这一个等式就决定了全部乘法。哪些模十二的 \(k\) 能给出环？哪些能给出含幺环？
+
+\Needspace{4\baselineskip}
+\textbf{解}　每个元素都可写成 \(ru\)，其中 \(r\) 取模十二的非负代表。把两边分别写成重复相加，再用两条分配律，得到
+
+\[
+(ru)(su)=rsu^2=(rsk)u.
+\]
+
+若有一个因子为零，等式也由零的吸收性成立。反过来，给定任意整数 \(k\)，用上式规定乘法。改变 \(r,s,k\) 中任一个数的模十二代表，右端系数的变化量是 \(12\) 的倍数，故乘法良定义。分配律由整数的分配律给出。无论怎样加括号，\(ru,su,tu\) 的乘积都是 \((rstk^2)u\)。所以十二种 \(k\) 都给出环，且乘法都交换。
+
+若 \(eu\) 是幺元，则 \((eu)u=u\)，即 \(ek\equiv1\pmod{12}\)。反过来，这个同余式保证 \((eu)(ru)=ru\) 对每个 \(r\) 成立，故 \(eu\) 为幺元。由裴蜀等式，条件等价于 \(\gcd(k,12)=1\)，即 \(k\) 的余数为 \(1,5,7,11\)。特别地，\(u\) 虽然总是加群的生成元，却只有在 \(k\equiv1\pmod{12}\) 时才是幺元。
+
+\Needspace{7\baselineskip}\Needspace{14\baselineskip}
+\subsection{问题 B　找出全部右单位元}\label{ux95eeux9898-b-ux627eux51faux5168ux90e8ux53f3ux5355ux4f4dux5143}
+
+设环 \(R\) 已有一个右单位元 \(r\)。只用加法和乘法，写出全部右单位元。再把你的结论用于例 4.5，解释两个右单位元为什么恰好相差 \(b\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　另一个右单位元 \(s\) 满足 \(xs=xr\) 对一切 \(x\in R\) 成立。取差后，未知量 \(s-r\) 同时落入所有左乘映射的核。令
+
+\[
+N=\bigcap_{x\in R}\ker L_x
+=\{z\in R\mid \forall x\in R,\ xz=0\}.
+\]
+
+每个核都是加法子群，故 \(N\) 也是。上面的推导给出 \(s\in r+N\)。反过来，若 \(z\in N\)，则 \(x(r+z)=xr+xz=x\)，故全部右单位元恰是陪集 \(r+N\)。
+
+在例 4.5 中，\(R_0,R_b\) 都是零映射，而 \(R_a,R_c\) 都是恒等映射，故 \(N=\{0,b\}\)。取 \(r=a\)，便得到 \(a+N=\{a,c\}\)。若另有左单位元 \(\ell\)，则每个 \(z\in N\) 都满足 \(z=\ell z=0\)，这个陪集就只剩一个元素。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　两个求值点重合以后}\label{ux95eeux9898-c-ux4e24ux4e2aux6c42ux503cux70b9ux91cdux5408ux4ee5ux540e}
+
+实系数多项式模 \(t^2-1\) 取余时，能否只记录 \(p(1),p(-1)\)，把加法和乘法都化为逐坐标运算？把模多项式改成 \((t-1)^2\) 后，怎样再记录一个数才能恢复余式？两种环可能同构吗？
+
+\Needspace{4\baselineskip}
+\textbf{解}　模 \(t^2-1\) 同余的多项式在 \(1,-1\) 处取值相同。记余式为 \(p(t)=a+bt\)。若 \(p(1)=u,p(-1)=v\)，则
+
+\[
+a=\frac{u+v}{2},\qquad b=\frac{u-v}{2}.
+\]
+
+每对实数都唯一对应一个余式。求值保持和与积，取余又不改变这两个值，所以两种运算确实都逐坐标进行。
+
+若改成 \((t-1)^2\)，将余式写作 \(a+b(t-1)\)，只记录 \(p(1)\) 就看不到 \(b\)。注意到 \((t-1)^2q(t)\) 在 \(1\) 处的值和一阶导数都为零，故可以记录
+
+\[
+(p(1),p'(1))=(a,b).
+\]
+
+每对实数仍唯一确定余式。加法依旧逐坐标进行，乘法由 \((t-1)^2=0\) 给出
+
+\[
+(a,b)(c,d)=(ac,ad+bc).
+\]
+
+第二个环里 \(t-1\) 非零而平方为零。第一个环里若 \((u^2,v^2)=(0,0)\)，则 \(u=v=0\)。保持加法和乘法的双射必把非零元送到非零元，也保持平方，因此两环不同构。
+
+\Needspace{7\baselineskip}\subsection{问题 D　能否只从运算认出函数的各个坐标}\label{ux95eeux9898-d-ux80fdux5426ux53eaux4eceux8fd0ux7b97ux8ba4ux51faux51fdux6570ux7684ux5404ux4e2aux5750ux6807}
+
+设 \(X\) 为非空有限集，\(F\) 为 \(X\) 上一切实函数组成的逐点运算环。设双射 \(T\colon F\to F\) 保持加法、乘法，并且把每个常值函数送到自身。证明存在唯一的置换 \(\sigma\)，使得
+
+\[
+(Tf)(\sigma(s))=f(s)\qquad(s\in X).
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　要从运算认出单个点，先找只能取 \(0,1\) 两个值的函数。等式 \(h^2=h\) 恰好刻画这类函数，因为实数方程 \(v^2=v\) 只有 \(0,1\) 两个根。
+
+对每个 \(s\in X\)，记 \(e_s\) 为仅在 \(s\) 取 \(1\)、其余地方取 \(0\) 的函数。由于 \(T\) 保持乘法和零且为单射，\(T(e_s)\) 仍满足平方等于自身，并且不为零。因此它是某个非空子集 \(B_s\) 的示性函数。若 \(s\ne t\)，则
+
+\[
+T(e_s)T(e_t)=T(e_se_t)=T(0)=0,
+\]
+
+故 \(B_s\) 与 \(B_t\) 不相交。现在有 \(|X|\) 个两两不交的非空子集，都在 \(X\) 内，每个只好恰有一个元素，且合起来占满 \(X\)。把 \(B_s\) 中唯一的点记作 \(\sigma(s)\)，就得到一个置换。
+
+\Needspace{11\baselineskip}
+最后将 \(f(s)\) 视为常值函数，利用 \(T\) 保持常值函数，
+
+\begin{align*}
+T(f)&=T\left(\sum_{s\in X}f(s)e_s\right)\\
+&=\sum_{s\in X}f(s)e_{\sigma(s)}.
+\end{align*}
+
+在 \(\sigma(s)\) 处求值就得到所需等式。若另一个置换也满足要求，对 \(f=e_s\) 使用该等式，它也必须把 \(s\) 送到 \(T(e_s)\) 唯一取 \(1\) 的点，故置换唯一。
+
+\Needspace{9\baselineskip}\Needspace{24\baselineskip}
+\section{\S{}4.1.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{合书自测}　不写乘法表，说明例 4.5 为什么有两个右单位元却没有左单位元。再说明习题 1 和例 4.8 的合成运算各破坏了哪条分配律。
+
+\textbf{换一个条件}　令 \(p(t)=t\)。先在全体实函数环中，再在全体连续实函数环中，判断 \(pf=pg\) 能否推出 \(f=g\)。在这两个环中，\(p\) 是否可逆？
+
+\Needspace{4\baselineskip}
+\textbf{解}　在全体实函数中，取 \(f\) 为仅在原点取 \(1\)、其余各点取 \(0\) 的函数，取 \(g=0\)。则 \(pf=pg\)，但 \(f\ne g\)。
+
+若要求函数连续，刚才的 \(f\) 不再允许。连续函数的和、积及相反数仍连续，故逐点运算确实构成环。由 \(pf=pg\)，在每个 \(t\ne0\) 处都可在实数中约去 \(t\)，得到 \(f(t)=g(t)\)。剩下的一点由连续性确定，
+
+\[
+f(0)=\lim_{t\to0}f(t)=\lim_{t\to0}g(t)=g(0).
+\]
+
+于是 \(p\) 在连续函数环里可以消去。可是无论在哪个环里，若 \(ph=1\)，在原点求值都会给出 \(0=1\)。因此 \(p\) 在两个环里都不可逆。
+
+\textbf{回顾}　定义一个新乘法，要检查它能否结合，以及固定左右任一因子时是否保持加法。要消去一个给定乘数，只需检查相应的乘法映射是否为单射。整数中的 \(5\) 和连续函数中的 \(t\) 都能消去，却都没有乘法逆元。下一节从乘法映射的核出发，研究零因子，再看有限性怎样弥补单射与满射之间的差距。
+
+\end{document}
