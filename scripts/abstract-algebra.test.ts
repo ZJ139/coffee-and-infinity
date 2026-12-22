@@ -224,3 +224,30 @@ test('A04 links group actions to the starred Sylow section and assigns chapter t
   }
   assert.deepEqual(numbers,Array.from({length:31},(_,i)=>i+1));
 });
+
+test('A05 closes chapter three with all 46 exercises in order and two ways to classify finite abelian groups',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const entries=catalog.chapters[2].sections.map(section=>{
+    const note=byPath.get(section.sourcePath);
+    assert.ok(note,section.sourcePath);
+    return note;
+  });
+  const numbers=entries.flatMap(e=>[...e.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1])));
+  assert.deepEqual(numbers,Array.from({length:46},(_,i)=>i+1));
+  const [sylow,product]=entries.slice(-2);
+  assert.ok(sylow.body.includes(']('+entryUrl(product)+'/)'));
+  assert.ok(product.body.includes(']('+entryUrl(sylow)+'/)'));
+  assert.equal(product.mathFont,'cm-ams');
+  assert.equal(product.pageStyle,'s');
+  assert.equal(product.attachmentPath,'notes/abstract-algebra/abstract-algebra-3-5.pdf');
+  assert.deepEqual([...product.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1])),
+    Array.from({length:15},(_,i)=>i+32));
+  assert.deepEqual([...product.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+  assert.equal((product.body.match(/^!\[/gm)||[]).length,2);
+  // Pandoc needs a blank line before each heading for PDF bookmarks.
+  assert.deepEqual([...product.body.matchAll(/\n\n## 3\.5\.(\d+) /g)].map(m=>Number(m[1])),[1,2,3,4,5,6,7,8,9]);
+  for(const phrase of ['七分钟独立思考','首读主线','深入推导','闭卷','Yao','初等因子定理','不变因子定理'])
+    assert.ok(product.body.includes(phrase),phrase);
+  for(const [label,first,last] of [['定义',12,13],['定理',20,25],['例',21,27]] as const)
+    for(let i=first;i<=last;i++)assert.ok(product.body.includes(label+' 3.'+i),label+' 3.'+i);
+});
