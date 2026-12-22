@@ -34,10 +34,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§5.3 单纯扩张](../../content/notes/abstract-algebra/ch05-s3.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 23/30 |
 | [§5.4 有限扩张与代数扩张](../../content/notes/abstract-algebra/ch05-s4.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 24/30 |
 | [§5.5 分裂域](../../content/notes/abstract-algebra/ch05-s5.md) | 已校审，11 页 PDF | [PR #261](https://github.com/ZJ139/coffee-and-infinity/pull/261) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)通过，正文 25/30 |
-| [§6.1 有限域的结构特点](../../content/notes/abstract-algebra/ch06-s1.md) | 已校审，8 页 PDF | A11 | 待正式验收 |
-| [§6.2 有限域中元素的表示与运算](../../content/notes/abstract-algebra/ch06-s2.md) | 已校审，9 页 PDF | A11 | 待正式验收 |
+| [§6.1 有限域的结构特点](../../content/notes/abstract-algebra/ch06-s1.md) | 已校审，8 页 PDF | [PR #268](https://github.com/ZJ139/coffee-and-infinity/pull/268) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)通过，正文 26/30 |
+| [§6.2 有限域中元素的表示与运算](../../content/notes/abstract-algebra/ch06-s2.md) | 已校审，9 页 PDF | [PR #268](https://github.com/ZJ139/coffee-and-infinity/pull/268) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)通过，正文 27/30 |
 
-**A11 已完成编写，等待 §6.1—6.2 正式验收。** 正文已验收 25/30，绪论单列，个人学习记录另计。
+**下一批 A12 研读 §6.3—6.5。** 用九元域中元素的 Frobenius 轨道联系极小多项式、迹与范数，接着研读教材应用。核对习题六第 7—13 题和全章 13 题。正文已验收 27/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -285,6 +285,17 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 - §6.1 证明有限域存在时先验证根集封闭，再用分裂域最小性。定理 6.3 以同一母域中的根集证明子域相等。补全定理 5.13 在正特征下的论证。习题六第 1、2、5、6 题及四道原创题。子域图核对八点十二边。
 - §6.2 给出九元域两个模型之间的具体同构，区分生成域和生成乘法群。习题六第 3、4 题及四道原创题。用多项式余式生成八元域和九元域的加法、乘法表，测试以独立的幂次递推核对乘积，合计复核 290 格。习题六第 1—6 题各收一次。
 - 同源 TeX 与 PDF 共 17 页，核对字体、分页、页码、16 个书签与 32 个目录链接。课程定向构建 30 页，核对新讲 435、265 组公式与 MathML、各 8 个目次目标、各一幅图。课程回归测试新增题号、相邻页、图文结构与运算表检查。
+
+### 2026 年 12 月 22 日　A11 正式验收
+
+[PR #268](https://github.com/ZJ139/coffee-and-infinity/pull/268) 已合并至 [b8106f6](https://github.com/ZJ139/coffee-and-infinity/commit/b8106f66e6eff35c2c5877b2838bd0bac1dd2776)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157701638422)通过类型检查、公式预编译、225 项测试及 1290 个 HTML 页面的验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157713843142)后，[正式站浏览器验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)在 Chromium 的 320、390、768、1440 像素视口核对课程目录、绪论、27 节正文和校审页。检查公式与 MathML 配对、图片、目次、相邻页和习题入口。含绪论的 28 份 PDF 均与提交版本逐字节一致。未使用 iOS Safari 真机。
+
+| 正文 | 公式 | 目次 | PDF 字节 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§6.1 有限域的结构特点](https://zj139.github.io/coffee-and-infinity/notes/0c5d63c0fc5c06a114e0745e/) | 435 | 8 | [274775](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-6-1.pdf) | `7a2c5b95acdb92d43cca1fa4cadaa087e05a772c3a2565545142950ec748af6d` |
+| [§6.2 有限域中元素的表示与运算](https://zj139.github.io/coffee-and-infinity/notes/030dfdf3faac0f3ffed8e30b/) | 265 | 8 | [263151](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-6-2.pdf) | `840e749046ec317ee5177604b0e6ec812785fef74a393038d78d5a8b5ca62b84` |
+
+§6.1、§6.2 依次计入第 26、27 节。保留课程测试和线上复核脚本，撤下本批的临时工作流步骤。
 
 ## 生成与检查
 
