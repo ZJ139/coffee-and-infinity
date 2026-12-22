@@ -156,6 +156,25 @@ def convert(text):
                          (r'\section{\S{}4.1.8 闭卷迁移与回顾}', 24),
                          (r'\section{\S{}4.2.9 闭卷迁移与回顾}', 22)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep the A07 proof leads, worked calculations and final problems together.
+    for token, lines in [(r'既已排除代表元的影响', 10),
+                         (r'单射的同态叫作单同态', 10),
+                         (r'\textbf{证明}　先不限制子环', 14),
+                         (r'\subsection{问题 D　把数域换成整数环}', 20),
+                         (r'\textbf{补题　子环里另有一个单位元}', 10),
+                         (r'\textbf{回到整系数多项式}', 9),
+                         (r'\section{\S{}4.3.8 闭卷迁移与回顾}', 18),
+                         (r'\section{\S{}4.4.8 闭卷迁移与回顾}', 21),
+                         (r'\textbf{引理}　加群', 8),
+                         (r'因此 \(R\) 是实数环的子环', 9),
+                         (r'\subsection{习题 20　改变根号项的符号}', 21),
+                         (r'\section{\S{}4.5.8 闭卷迁移与回顾}', 24),
+                         (r'反过来，若 \(I\subseteq\ker h\)', 9),
+                         (r'\section{\S{}4.6.6 教材习题全解}', 18),
+                         (r'零次项的记号表示常数项', 9),
+                         (r'\subsection{习题 24　对每个系数取像}', 19),
+                         (r'\section{\S{}4.6.8 闭卷迁移与回顾}', 30)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

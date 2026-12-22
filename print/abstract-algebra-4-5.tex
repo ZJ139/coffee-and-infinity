@@ -1,0 +1,444 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={4.5 环的同态},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 4.5 环的同态}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 4.5 环的同态\par}\end{center}
+把一个二阶整数矩阵左上角以外的三个元素都换成零。这样处理会把单位矩阵变成 \(\begin{pmatrix}1&0\\0&0\end{pmatrix}\)。把这个新矩阵乘在任一处理结果的左边或右边，结果都保持不变。它究竟是不是单位元？
+
+\textbf{七分钟独立思考}　记上述操作为 \(F\)。先把输入限制为上三角矩阵，比较 \(F(AB)\) 与 \(F(A)F(B)\)。若允许左下角非零，找一对矩阵使两边不等。再回到上三角矩阵，试着只改 \(F\) 的陪域，让它从满射变为非满射。最后把保留的坐标从左上角移到右上角，乘法还保得住吗？
+
+\textbf{首读主线}　先从 §4.5.1 的上三角矩阵看为什么有的坐标能单独保留。读 §4.5.2 的两次取值和 §4.5.3 的格点图，亲手从零所在的一类写出其余各类。再用 §4.5.4 判断所求的单位元究竟属于哪个环。
+
+\textbf{深入推导}　§4.5.5 把``每对元素可以各选一种乘法次序''化为加群能否被两个真子群覆盖的问题。习题 18 解释如何给任意环添一个单位元。问题 D 研究两个分别满射的取值映射能否同时指定结果。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 86---88 页，习题四第 17---20、23 题见第 97 页。补题取自 Yao《抽象代数学》§3.3 习题 1、6、7（印刷第 74---75 页）。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}4.5.1 哪些坐标能单独保留}\label{ux54eaux4e9bux5750ux6807ux80fdux5355ux72ecux4fddux7559}
+
+\Needspace{4\baselineskip}
+\textbf{定义 4.11}　给定环 \(R,S\)，若映射 \(f:R\to S\) 对一切 \(a,b\in R\) 满足
+
+\[
+f(a+b)=f(a)+f(b),\qquad f(ab)=f(a)f(b),
+\]
+
+就称 \(f\) 为环同态。这里不要求环含幺，也不把保持单位元列入定义。两环含幺且另有 \(f(1_R)=1_S\) 时，称 \(f\) 保幺。
+
+\Needspace{10\baselineskip}
+单射的同态叫作单同态，满射的同态叫作满同态。教材用 \(R\overset{f}{\sim}S\) 表示从 \(R\) 到 \(S\) 有满同态 \(f\)，方向不可忽略。双射的同态叫作同构，记 \(R\cong S\)。事实上，若 \(f\) 双射，写 \(u=f(a)\)、\(v=f(b)\)，则
+
+\begin{align*}
+f^{-1}(u+v)&=f^{-1}(f(a+b))=a+b,\\
+f^{-1}(uv)&=f^{-1}(f(ab))=ab.
+\end{align*}
+
+右端恰是 \(f^{-1}(u)\) 与 \(f^{-1}(v)\) 的和、积，故逆映射也保持两种运算。从环到自身的同态称为自同态，可逆的自同态称为自同构。
+
+\Needspace{7\baselineskip}\subsection{例 4.20　上三角矩阵的左上角}\label{ux4f8b-4.20-ux4e0aux4e09ux89d2ux77e9ux9635ux7684ux5de6ux4e0aux89d2}
+
+写 \(T(a,b,c)=\begin{pmatrix}a&b\\0&c\end{pmatrix}\)，其中 \(a,b,c\in\mathbb Z\)。记这些矩阵的全体为 \(R\)，形如 \(T(a,0,0)\) 的矩阵全体为 \(S\)。加减逐项进行，乘法给出
+
+\[
+T(a,b,c)T(d,e,h)=T(ad,ae+bh,ch).
+\]
+
+两集合都含零且对减法和乘法封闭，故都是矩阵环的子环。要只保留一个坐标，先看右端。左上角只需两个左上角，右上角却还用到了其他位置。例如 \(E_{11}E_{12}=E_{12}\)，若只留右上角，第一个因子变成零，积却保留下来。这里 \(E_{ij}\) 表示第 \((i,j)\) 位是 \(1\)、其余位置是零的矩阵。于是取
+
+\[
+f:R\longrightarrow S,\qquad T(a,b,c)\longmapsto T(a,0,0).
+\]
+
+它保持加法。乘积的像是 \(T(ad,0,0)\)，也正是两个像的积。每个 \(T(a,0,0)\) 都是它自己的像，故 \(f\) 满射。改变 \(b,c\) 不改变输出，所以 \(f\) 不单射。
+
+\textbf{去掉三角条件会怎样}　在全矩阵环中 \(E_{12}E_{21}=E_{11}\)。若仍只留左上角，两个因子都变成零，积却没有变成零。三角条件恰好让这条额外的乘积项消失。
+
+\Needspace{7\baselineskip}\subsection{例 4.21　包含和取商}\label{ux4f8b-4.21-ux5305ux542bux548cux53d6ux5546}
+
+对子环 \(S\subseteq R\)，包含映射 \(j:S\to R\) 把每个元素送到自身。两种运算从 \(R\) 继承，故 \(j\) 是单同态，满射恰好发生在 \(S=R\) 时。对双侧理想 \(I\)，自然映射
+
+\[
+\pi:R\longrightarrow R/I,\qquad r\longmapsto r+I
+\]
+
+把每个代表元送到它所在的类。由商环运算的定义，\(\pi(a+b)=\pi(a)+\pi(b)\) 且 \(\pi(ab)=\pi(a)\pi(b)\)。每个类都有代表元，所以 \(\pi\) 是满同态。这里理想条件已经用在 §4.3 的乘法良定义性中。
+
+\Needspace{9\baselineskip}\section{\S{}4.5.2 先取常数项再取余}\label{ux5148ux53d6ux5e38ux6570ux9879ux518dux53d6ux4f59}
+
+\textbf{核与像}　同态 \(f:R\to S\) 首先是加群同态。由 \(f(0)=f(0)+f(0)\) 消去得 \(f(0)=0\)，再由 \(f(a)+f(-a)=0\) 得 \(f(-a)=-f(a)\)。定义
+
+\[
+\ker f=\{a\in R\mid f(a)=0\},\qquad
+\operatorname{Im}f=\{f(a)\mid a\in R\}.
+\]
+
+记 \(K=\ker f\)。它含零且对减法封闭。若 \(k\in K\)，\(r\in R\)，则 \(f(rk)=f(r)0=0\)，\(f(kr)=0f(r)=0\)，故 \(K\) 是双侧理想。像含零，且 \(f(a)-f(b)=f(a-b)\)、\(f(a)f(b)=f(ab)\) 都在像中，故像是子环。像未必是陪域的理想。例如 \(\mathbb Z\) 包含到 \(\mathbb Q\) 时，像含 \(1\)，却不含 \(\frac12\cdot1\)。
+
+核为什么值得先算？把两个输出相等改写为一个输出等于零，便得到
+
+\[
+f(a)=f(b)\iff f(a-b)=0\iff a-b\in K.
+\]
+
+所以只要找到一个 \(b\) 使 \(f(b)=s\)，就找到了整条纤维 \(f^{-1}(\{s\})=b+K\)。核为 \(\{0\}\) 恰好意味着不同输入不会重合，像为 \(S\) 恰好意味着没有遗漏的输出。两者同时成立就得到同构。例 4.20 中 \(K\) 是全部 \(T(0,b,c)\)，例 4.21 中包含映射的核为 \(\{0\}\)，自然映射的核恰为 \(I\)。
+
+\Needspace{7\baselineskip}\subsection{补题　复合的核从哪里来}\label{ux8865ux9898-ux590dux5408ux7684ux6838ux4eceux54eaux91ccux6765}
+
+取自 Yao §3.3 习题 1。若 \(f:R\to S\)、\(g:S\to T\) 是环同态，证明 \(g\circ f\) 是环同态。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　对 \(a,b\in R\) 依次使用两次保运算性，
+
+\begin{align*}
+g(f(a+b))&=g(f(a)+f(b))=g(f(a))+g(f(b)),\\
+g(f(ab))&=g(f(a)f(b))=g(f(a))g(f(b)).
+\end{align*}
+
+要找复合的核，只需问 \(f(a)\) 在何处才会被 \(g\) 送到零。由此得到
+
+\[
+\ker(g\circ f)=f^{-1}(\ker g)\supseteq\ker f.
+\]
+
+包含可以是等号。恰当条件是 \(\operatorname{Im}f\cap\ker g=\{0\}\)，因为新增的核元素正是被 \(f\) 送到这个交集中非零元的那些输入。
+
+\Needspace{7\baselineskip}\subsection{贯穿例　两次分类}\label{ux8d2fux7a7fux4f8b-ux4e24ux6b21ux5206ux7c7b}
+
+在 \(\mathbb Z[x]\) 上令 \(e_0(P)=P(0)\)。多项式的和与积的常数项分别是常数项的和与积，故 \(e_0\) 是环同态。常值多项式保证它满射到 \(\mathbb Z\)。把 \(P\) 写成 \(a_0+xB(x)\)，得 \(\ker e_0=(x)\)。
+
+再取素数 \(p\)，令 \(\rho_p:\mathbb Z\to\mathbb Z_p\) 为自然同态。复合 \(\Phi_p=\rho_p\circ e_0\) 仍是满同态，且
+
+\begin{align*}
+P\in\ker\Phi_p
+&\iff P(0)\in p\mathbb Z\\
+&\iff P=xB(x)+pk\quad(k\in\mathbb Z)\\
+&\iff P\in(x,p).
+\end{align*}
+
+最后一行逆推时，若 \(P=xB+pC\)，令 \(x=0\) 便得到 \(P(0)=pC(0)\)。这也解释了为什么第二行只需整数 \(k\)。常数多项式 \(p\) 在第二个核中而不在第一个核中，核确实变大了。
+
+例如取 \(P=5+2x\)，\(Q=2-x\)，\(H=5+x^2\)。在零点，\(P,H\) 取值都为 \(5\)，而 \(Q\) 取值为 \(2\)。取模 \(3\) 后三者落在同一类 \(2+(x,3)\) 中。把 \(p\) 换成合数 \(6\)，核的计算照旧成立。差别在于 \(2,3\) 都不在 \((x,6)\) 中，乘积却在其中，故此时的核连素理想也不是。
+
+\Needspace{9\baselineskip}\section{\S{}4.5.3 从余式到高斯整数格点}\label{ux4eceux4f59ux5f0fux5230ux9ad8ux65afux6574ux6570ux683cux70b9}
+
+\Needspace{7\baselineskip}\subsection{例 4.22　实系数多项式模去变量}\label{ux4f8b-4.22-ux5b9eux7cfbux6570ux591aux9879ux5f0fux6a21ux53bbux53d8ux91cf}
+
+在 \(\mathbb R[x]\) 中，\(P=xB+a\) 与常数 \(a=P(0)\) 同余。若两个常数 \(a,b\) 同余，则 \(a-b\) 是 \(x\) 的倍式，代入零得到 \(a=b\)。因此每一类恰有一个常数代表。定义
+
+\[
+\theta:\mathbb R[x]/(x)\longrightarrow\mathbb R,\qquad
+P+(x)\longmapsto P(0).
+\]
+
+代表元的存在与唯一性保证 \(\theta\) 良定义且双射。取常数代表计算，\(\bar a+\bar b=\overline{a+b}\)、\(\bar a\bar b=\overline{ab}\)，故 \(\theta\) 保持两种运算。若把系数换成整数，同一证明给出 \(\mathbb Z[x]/(x)\cong\mathbb Z\)。
+
+\Needspace{7\baselineskip}\subsection{例 4.23　模去一个斜方向的高斯整数}\label{ux4f8b-4.23-ux6a21ux53bbux4e00ux4e2aux659cux65b9ux5411ux7684ux9ad8ux65afux6574ux6570}
+
+取 \(R=\mathbb Z[i]\)，\(I=(1+i)\)。要画出 \(I\)，先写
+
+\[
+(1+i)(u+vi)=(u-v)+(u+v)i.
+\]
+
+因此格点 \((a,b)\) 属于 \(I\) 当且仅当 \(u-v=a\)、\(u+v=b\) 有整数解。解得 \(u=\frac{a+b}{2}\)、\(v=\frac{b-a}{2}\)。两者同时为整数恰好要求 \(a,b\) 同奇偶。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/gaussian-cosets.pdf}\end{center}
+\textbf{图 1}　两个向量 \(1+i\)、\(-1+i\) 的整数线性组合恰好给出全部实心点。整组点向右平移一个单位，得到空心点。这个平移对应加上 \(1\)。
+\end{minipage}\par
+
+若 \(a+b\) 为偶数，则 \(a+bi\in I\)。若为奇数，则 \((a-1)+bi\in I\)。又 \(1\notin I\)，所以商环恰有 \(\bar0,\bar1\) 两个元素。由 \(2=(1+i)(1-i)\) 得 \(\bar1+\bar1=\bar0\)，而 \(\bar1\) 是乘法单位元，故 \(R/I\cong\mathbb Z_2\)。
+
+\textbf{反过来找映射}　在商环中 \(i\) 和 \(-1\) 同类，模二时 \(-1\) 又和 \(1\) 同类。因此试取 \(\psi(a+bi)=[a+b]_2\)。它保持加法。乘积的实部与虚部之和满足
+
+\[
+(ac-bd)+(ad+bc)=(a+b)(c+d)-2bd,
+\]
+
+所以它也保持乘法。它的核就是图中的实心点，像是 \(\mathbb Z_2\)。这一次无须先解方程组就能判断两个格点是否同类。
+
+\Needspace{9\baselineskip}\section{\S{}4.5.4 单位元被送到哪里}\label{ux5355ux4f4dux5143ux88abux9001ux5230ux54eaux91cc}
+
+\Needspace{4\baselineskip}
+\textbf{定理 4.7}　设 \(f:R\to S\) 为满同态，\(R\) 有单位元 \(1_R\)。则 \(S\) 有单位元，且 \(f(1_R)=1_S\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　令 \(e=f(1_R)\)。对任意 \(r\in R\)，
+
+\[
+ef(r)=f(1_Rr)=f(r),\qquad f(r)e=f(r1_R)=f(r).
+\]
+
+至此 \(e\) 是像的双侧单位元。满射使每个 \(s\in S\) 都能写成 \(f(r)\)，因此 \(e\) 也是 \(S\) 的单位元。若 \(e'\) 也是单位元，则 \(e=ee'=e'\)，故单位元唯一。
+
+\textbf{缩小陪域再看}　例 4.20 的 \(R\) 有幺元 \(I_2\)，\(S\) 有幺元 \(E_{11}\)。满同态 \(f:R\to S\) 把 \(I_2\) 送到 \(E_{11}\)。若接着将 \(S\) 包含回 \(R\)，所得自同态仍把 \(I_2\) 送到 \(E_{11}\)，却不保 \(R\) 的幺元，因为 \(E_{11}E_{22}=0\ne E_{22}\)。反过来，包含 \(\mathbb Z\to\mathbb Q\) 保幺却不满射。
+
+\textbf{构造同态时的约束}　无论是否满射，\(e^2=f(1_R^2)=e\)。满足 \(e^2=e\) 的元素称为幂等元。由 \(ef(r)=f(r)e=f(r)\) 还可知，若 \(e=0\) 则 \(f\) 为零映射。若 \(S\) 是域，\(e(e-1)=0\) 强迫 \(e\) 等于 \(0\) 或 \(1\)，故每个从含幺环到域的非零同态都保幺，无须满射。
+
+\Needspace{7\baselineskip}\subsection{补题　两个剩余类环之间的满同态}\label{ux8865ux9898-ux4e24ux4e2aux5269ux4f59ux7c7bux73afux4e4bux95f4ux7684ux6ee1ux540cux6001}
+
+取自 Yao §3.3 习题 6、7。设 \(m,n\) 为正整数。证明从 \(\mathbb Z_n\) 到 \(\mathbb Z_m\) 存在满同态的充要条件为 \(m\mid n\)。若 \(m,n\) 互素，证明两环间只有零同态。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(f\) 满射，由定理 4.7 得 \(f([1]_n)=[1]_m\)。因而 \(0=f(n[1]_n)=n[1]_m\)，即 \(m\mid n\)。反之，若 \(m\mid n\)，两个整数模 \(n\) 同余必模 \(m\) 同余，故 \([a]_n\mapsto[a]_m\) 良定义。它保持加法和乘法，每个 \([a]_m\) 都能取到。
+
+不再要求满射。令 \(e=f([1]_n)\)，则 \(ne=0\)，而陪域中恒有 \(me=0\)。若 \(um+vn=1\)，便有 \(e=u(me)+v(ne)=0\)，从而 \(f=0\)。当 \(m=1\) 时，陪域只有一个元素，零同态同时是满同态，两条结论仍然相容。
+
+\Needspace{9\baselineskip}\section{\S{}4.5.5 乘法次序能否逐对选择}\label{ux4e58ux6cd5ux6b21ux5e8fux80fdux5426ux9010ux5bf9ux9009ux62e9}
+
+\Needspace{4\baselineskip}
+\textbf{命题 4.4（华罗庚）}　设 \(f:R\to R\) 保持加法。对每一对 \(x,y\)，已知 \(f(xy)\) 至少等于 \(f(x)f(y)\)、\(f(y)f(x)\) 中的一个。那么有一种次序适用于所有元素对。也就是说，\(f\) 是同态或反同态，后者指对一切 \(x,y\) 都有 \(f(xy)=f(y)f(x)\)。
+
+\textbf{思路}　矩阵转置给出了反同态的例子。困难在于假设允许对 \(f(xy)\) 取正序，对 \(f(xt)\) 却取反序。怎样迫使这两个选择一致？依照教材式（4.1）、（4.2），把两对的第二个分量加起来，\(f(x(y+t))\) 只能取下列两个值之一，
+
+\begin{align*}
+&f(x)f(y)+f(x)f(t),\\
+&f(y)f(x)+f(t)f(x).
+\end{align*}
+
+另一方面，左边又等于 \(f(xy)+f(xt)\)。若第一对只能取正序、第二对只能取反序，消去相同的加数就会发现两个值都不合适。把这次消去整理成一个关于群的引理，就可以让两个变量依次变化。
+
+\Needspace{8\baselineskip}
+\textbf{引理}　加群 \(G\) 若是两个子群 \(A,B\) 的并，则至少一个子群等于 \(G\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若二者都是真子群，因 \(G=A\cup B\)，可以取 \(a\in A\setminus B\)、\(b\in B\setminus A\)。若 \(a+b\in A\)，减去 \(a\) 得 \(b\in A\)。若 \(a+b\in B\)，减去 \(b\) 得 \(a\in B\)。两种归属都矛盾。
+
+\Needspace{4\baselineskip}
+\textbf{命题的证明}　用两个差记录两种等式各自失效的程度，
+
+\begin{align*}
+D(x,y)&=f(xy)-f(x)f(y),\\
+E(x,y)&=f(xy)-f(y)f(x).
+\end{align*}
+
+因为 \(f\) 可加，环满足两侧分配律，所以固定任一变量，\(D,E\) 都是另一变量的加群同态。例如
+
+\begin{align*}
+D(x,y+t)
+&=f(xy)+f(xt)-f(x)(f(y)+f(t))\\
+&=D(x,y)+D(x,t).
+\end{align*}
+
+先固定 \(x\)。使 \(D(x,y)=0\) 的 \(y\) 全体与使 \(E(x,y)=0\) 的 \(y\) 全体都是加群的核，且由假设覆盖 \(R\)。引理说明，对于这个 \(x\)，至少有一种次序对所有 \(y\) 都成立。
+
+现在要消除对 \(x\) 的依赖。令
+
+\begin{align*}
+A&=\{x\mid \text{对所有 } y,\ D(x,y)=0\},\\
+B&=\{x\mid \text{对所有 } y,\ E(x,y)=0\}.
+\end{align*}
+
+对每个固定的 \(y\)，\(D(\,\cdot\,,y)\) 的核为加法子群，\(A\) 就是这些核的交，故仍为子群。\(B\) 同理。刚才已证 \(A\cup B=R\)。再次应用引理，\(A=R\) 或 \(B=R\)，这正是结论。
+
+\textbf{辨析}　两种次序可以同时成立，恰好发生在像中任意两个元素都交换时。证明只用到加法和分配律，没有消去任何乘数，也不要求 \(f\) 满射。
+
+\Needspace{9\baselineskip}\section{\S{}4.5.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+以下题号沿用习题四。第 21、22、24 题在下一节。这里先把用核判断单射的第 23 题与第 19、20 题放在一起比较。
+
+\Needspace{7\baselineskip}\subsection{习题 17　整数环的自同态}\label{ux4e60ux9898-17-ux6574ux6570ux73afux7684ux81eaux540cux6001}
+
+求 \(\mathbb Z\) 到 \(\mathbb Z\) 的全部环同态。
+
+\Needspace{4\baselineskip}
+\textbf{解}　整数加群由 \(1\) 生成，所以 \(f(n)=ne\)，其中 \(e=f(1)\)。乘法再要求 \(e^2=e\)，即 \(e(e-1)=0\)。整数环无非零零因子，故 \(e=0\) 或 \(1\)。零映射、恒等映射都满足定义，解恰有两个。若题目要求保幺，便只剩恒等映射。
+
+\Needspace{7\baselineskip}\subsection{习题 18　给任意环添一个单位元}\label{ux4e60ux9898-18-ux7ed9ux4efbux610fux73afux6dfbux4e00ux4e2aux5355ux4f4dux5143}
+
+给定未必含幺的环 \(R\)，构造含幺环 \(S\) 及单同态 \(R\to S\)。
+
+\textbf{构造的来由}　想给 \(R\) 添一个符号 \(e\)，使 \(ea=ae=a\)、\(e^2=e\)。用加法和减法，所有 \(a+me\) 都应包括在内。为避免不同的 \(a\) 被误认为相等，先把两个分量当作独立数据。展开 \((a+me)(b+ne)\) 就确定了乘法。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　取加群 \(S=R\times\mathbb Z\)，按分量相加，规定
+
+\[
+(a,m)(b,n)=(ab+na+mb,mn).
+\]
+
+这里 \(na\) 表示整数倍加法。固定任一因子，另一因子各分量的加法都能分配到右端，故两侧分配律成立。验结合律时，两种括号的第二分量都是 \(mnk\)。用下标 \(1\) 指第一分量，则
+
+\begin{align*}
+\bigl(((a,m)(b,n))(c,k)\bigr)_1
+&=(ab)c+n(ac)+m(bc)\\
+&\quad +k(ab)+kn a+km b+mn c,\\
+\bigl((a,m)((b,n)(c,k))\bigr)_1
+&=a(bc)+k(ab)+n(ac)\\
+&\quad +nk a+m(bc)+mk b+mn c.
+\end{align*}
+
+由 \(R\) 的结合律与加法交换律，两式相等。直接代入得 \((0,1)(a,m)=(a,m)=(a,m)(0,1)\)。映射 \(a\mapsto(a,0)\) 保持加法与乘法，且从第一分量能读回 \(a\)，故为单同态。即便 \(R\) 本来就有幺元，这个嵌入也不必保幺。
+
+\Needspace{7\baselineskip}\subsection{习题 19　整数上的取值决定有理数上的取值}\label{ux4e60ux9898-19-ux6574ux6570ux4e0aux7684ux53d6ux503cux51b3ux5b9aux6709ux7406ux6570ux4e0aux7684ux53d6ux503c}
+
+设 \(f,g:\mathbb Q\to\mathbb R\) 是环同态，且对任意整数 \(n\) 有 \(f(n)=g(n)\)。证明 \(f=g\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　取 \(x=\frac mn\)，其中 \(m,n\in\mathbb Z\) 且 \(n\ne0\)。由加法性和 \(nx=m\)，
+
+\[
+n(f(x)-g(x))=f(m)-g(m)=0.
+\]
+
+实数加群中非零整数倍为零的元素只有零，因此 \(f(x)=g(x)\)。这里用的是整数倍加法，未假设 \(f(n)=n\)。
+
+\textbf{再想一步}　若把陪域换成任意环，整数倍未必能消去，但结论仍成立。令 \(e=f(1)=g(1)\)。已知 \(e\) 对两个像都起单位元的作用，于是
+
+\begin{align*}
+f(x)&=f(x)e=f(x)g(n)g(\tfrac1n)\\
+&=f(x)f(n)g(\tfrac1n)=f(m)g(\tfrac1n)\\
+&=g(m)g(\tfrac1n)=g(x).
+\end{align*}
+
+没有把 \(g(n)\) 当作整个陪域的可逆元，因子的次序也始终没有交换。
+
+\Needspace{7\baselineskip}\Needspace{21\baselineskip}
+\subsection{习题 20　改变根号项的符号}\label{ux4e60ux9898-20-ux6539ux53d8ux6839ux53f7ux9879ux7684ux7b26ux53f7}
+
+取 \(R=\{a+b\sqrt5\mid a,b\in\mathbb Z\}\)。证明 \(f(a+b\sqrt5)=a-b\sqrt5\) 是 \(R\) 的自同态，求核与像。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(\sqrt5=\frac rs\) 为最简分数，则 \(r^2=5s^2\) 推出 \(5\mid r\)，代回又有 \(5\mid s\)，矛盾。故 \(a+b\sqrt5\) 的表示唯一，否则两种表示相减便能把 \(\sqrt5\) 写成有理数。因此 \(f\) 良定义。
+
+\(R\) 含零，对减法封闭。令 \(u=a+b\sqrt5\)、\(v=c+d\sqrt5\)，则
+
+\[
+uv=(ac+5bd)+(ad+bc)\sqrt5\in R.
+\]
+
+\Needspace{9\baselineskip}
+因此 \(R\) 是实数环的子环。逐坐标相加即得 \(f(u+v)=f(u)+f(v)\)。乘法方面，
+
+\begin{align*}
+f(uv)&=(ac+5bd)-(ad+bc)\sqrt5\\
+&=(a-b\sqrt5)(c-d\sqrt5)=f(u)f(v).
+\end{align*}
+
+再改变一次符号就得到 \(f(f(u))=u\)，所以 \(f\) 自身是逆映射。因而 \(\ker f=\{0\}\)、\(\operatorname{Im}f=R\)，它还是自同构。
+
+\Needspace{7\baselineskip}\subsection{习题 23　域的非零同态}\label{ux4e60ux9898-23-ux57dfux7684ux975eux96f6ux540cux6001}
+
+设 \(f:F\to F'\) 为域之间的环同态，\(f(F)\ne\{0\}\)。证明 \(f\) 单射。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　假如存在 \(a\ne0\) 且 \(f(a)=0\)，取 \(a^{-1}\in F\) 就有 \(f(1)=f(a^{-1})f(a)=0\)。于是对每个 \(x\in F\)，\(f(x)=f(1)f(x)=0\)，与假设矛盾。故 \(\ker f=\{0\}\)，从而 \(f\) 单射。
+
+证明中只对定义域内的元素取逆。即使陪域是一般环，结论也成立。但把定义域换成整环便不同了，例如 \(\mathbb Z\to\mathbb Z_3\) 非零而核为 \(3\mathbb Z\)。
+
+\Needspace{9\baselineskip}\section{\S{}4.5.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　常数一和变量能否任意指定}\label{ux95eeux9898-a-ux5e38ux6570ux4e00ux548cux53d8ux91cfux80fdux5426ux4efbux610fux6307ux5b9a}
+
+求从 \(\mathbb Z[x]\) 到 \(\mathbb Z_6\) 的全部环同态的个数。其中多少个满射？不事先要求保幺。
+
+\Needspace{4\baselineskip}
+\textbf{解}　记 \(e=f(1)\)、\(t=f(x)\)。必有 \(e^2=e\)、\(et=t\)。对 \(P=a_0+a_1x+\cdots+a_dx^d\)，加法性和乘法性给出
+
+\[
+f(P)=a_0e+a_1t+\cdots+a_dt^d.
+\]
+
+反过来，只要前述两个条件成立，就有 \(et^j=t^j\) 对每个 \(j\ge1\) 成立。于是常数项相乘用 \(e^2=e\)，常数与正次项相乘用 \(et^j=t^j\)，其余用幂的乘法。这证明所写公式确实保持乘法，加法性由逐项相加得到。
+
+逐个求平方，模六的幂等元为 \(0,1,3,4\)。对这四种 \(e\)，满足 \(et=t\) 的 \(t\) 依次为
+
+\[
+\{0\},\quad\mathbb Z_6,\quad\{0,3\},\quad\{0,2,4\}.
+\]
+
+不同的 \((e,t)\) 在 \(1\) 或 \(x\) 处就能分辨。故共有 \(1+6+2+3=12\) 个同态。满射要求 \(e=1\)，而 \(e=1\) 时常数就能取遍陪域，所以恰有六个满同态。
+
+\Needspace{7\baselineskip}\subsection{问题 B　上三角矩阵还有别的整数读法吗}\label{ux95eeux9898-b-ux4e0aux4e09ux89d2ux77e9ux9635ux8fd8ux6709ux522bux7684ux6574ux6570ux8bfbux6cd5ux5417}
+
+在例 4.20 的整数上三角矩阵环 \(R\) 中，求全部环同态 \(h:R\to\mathbb Z\)。其中哪些能延拓为整个 \(M_2(\mathbb Z)\) 到 \(\mathbb Z\) 的环同态？
+
+\Needspace{4\baselineskip}
+\textbf{解}　由 \(E_{12}^2=0\)，整数 \(h(E_{12})\) 的平方为零，只能为零。\(E_{11},E_{22}\) 都幂等，像只能在 \(0,1\) 中取值。又 \(E_{11}E_{22}=0\)，故两者不能同时取 \(1\)。由加法性，
+
+\[
+h(T(a,b,c))=a h(E_{11})+c h(E_{22}).
+\]
+
+候选恰为零映射、取 \(a\) 和取 \(c\)，例 4.20 的乘法公式表明三者确实都可行。
+
+若 \(h\) 有延拓 \(\widetilde h\)，则 \(\widetilde h(E_{12})=0\)。由 \(E_{12}E_{21}=E_{11}\) 及 \(E_{21}E_{12}=E_{22}\)，两个对角矩阵单位都要被送到零。因此只有零映射可延拓，其延拓可取零映射。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　高斯整数模五有几种取值}\label{ux95eeux9898-c-ux9ad8ux65afux6574ux6570ux6a21ux4e94ux6709ux51e0ux79cdux53d6ux503c}
+
+求 \(\mathbb Z[i]\to\mathbb Z_5\) 的一切非零环同态，并分别用一个生成元写出其核。
+
+\Needspace{4\baselineskip}
+\textbf{解}　陪域是域，故非零同态保幺。\(i^2=-1\) 迫使 \(t=f(i)\) 满足 \(t^2=-1\)。在模五下 \((t-2)(t+2)=0\)，故 \(t=2\) 或 \(-2\)。反之，对这两个整数代表 \(t\)，映射 \(f_t(a+bi)=[a+bt]_5\) 保持加法，展开乘积再用 \(t^2\equiv-1\pmod5\) 即得乘法性。二者都满射。
+
+因为 \(i-t\) 在核中，\((i-t)\subseteq\ker f_t\)。为证反向包含，写
+
+\[
+a+bi=(a+bt)+b(i-t).
+\]
+
+若左端在核中，整数 \(a+bt\) 是 \(5\) 的倍数。又 \(5=(i-t)(-i-t)\)，故右端两项都是 \(i-t\) 的倍数。于是两个核分别为 \((i-2)\)、\((i+2)\)。二者不同，因为 \(f_{-2}(i-2)=[-4]_5\ne0\)。
+
+\Needspace{7\baselineskip}\subsection{问题 D　单独都能取遍的两个值}\label{ux95eeux9898-d-ux5355ux72ecux90fdux80fdux53d6ux904dux7684ux4e24ux4e2aux503c}
+
+对非零整数 \(m\)，定义 \(F_m:\mathbb Z[x]\to\mathbb Z\times\mathbb Z\)，\(P\mapsto(P(0),P(m))\)。求核与像，判断何时满射。
+
+\Needspace{4\baselineskip}
+\textbf{解}　两坐标都是取值同态，故逐坐标运算使 \(F_m\) 成为同态。设 \(P(0)=a\)、\(P(m)=b\)。写 \(P=a+xB\)，便有 \(b-a=mB(m)\)。反之若 \(b-a=mk\)，取 \(P=a+kx\) 即可。因此
+
+\[
+\operatorname{Im}F_m=\{(a,b)\in\mathbb Z^2\mid m\mid b-a\}.
+\]
+
+当且仅当 \(m=\pm1\) 时能取遍全部整数对，只要检验 \((0,1)\) 就得到必要性。
+
+若 \(P\) 在核中，则 \(P=xB\)，且 \(mB(m)=0\)。由 \(m\ne0\) 及整数环的消去律，\(B(m)=0\)。用首一式 \(x-m\) 作带余除法，所得常数余式只能是 \(B(m)=0\)，故 \(P\) 是 \(x(x-m)\) 的倍式。反过来这类倍式在两点都为零。所以 \(\ker F_m=(x(x-m))\)。若取 \(m=0\)，像退化成对角线，核变成 \((x)\)，不能把上式直接代入。
+
+\Needspace{9\baselineskip}\Needspace{24\baselineskip}
+\section{\S{}4.5.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{合书自测}　在 \(\mathbb Z[x]\) 中先取常数项，再模素数 \(p\)。分别写出两个阶段的核，举出一对只在第二阶段才重合的多项式。只取一次项系数能否保持乘法？对照 §4.5.1 上三角矩阵的右上角找出原因。
+
+例如 \(x\) 与 \(x\) 的一次项系数都是 \(1\)，而 \(x^2\) 的一次项系数为零。乘积的一次项还要用到两个因子的常数项，正如矩阵乘积的右上角还要用到对角元。
+
+\textbf{换一个条件}　这次希望同时记录常数项和一次项，并对二者模 \(p\)。把 \(P=a_0+a_1x+\cdots\) 送到 \(\mathbb Z_p\) 上的矩阵
+
+\[
+J(P)=\begin{pmatrix}\bar a_0&\bar a_1\\0&\bar a_0\end{pmatrix}.
+\]
+
+证明它是环同态，求核与像，并判断核是否为素理想。
+
+\Needspace{4\baselineskip}
+\textbf{解}　加法逐项进行。若 \(Q\) 前两项的系数为 \(b_0,b_1\)，则 \(PQ\) 的前两项系数依次为 \(a_0b_0\) 和 \(a_0b_1+a_1b_0\)。这正是两个矩阵相乘后第一行的两个数取模前的表达式。第二行左端仍是零，右端等于左上角，故 \(J(PQ)=J(P)J(Q)\)。
+
+任给两个剩余类都能用一次或常值多项式取到。因而像是所有对角元相等的上三角矩阵组成的子环。核中恰有满足 \(p\mid a_0\) 且 \(p\mid a_1\) 的多项式。写成 \(P=p(u+vx)+x^2B\) 就得到 \(\ker J=(p,x^2)\)。反向包含也成立，因为 \(p\) 与 \(x^2\) 都被送到零。此核不是素理想，因为 \(x\) 不在其中而 \(x^2\) 在其中。
+
+\textbf{回顾}　取常数项时可以完全抹掉 \(x\)。保留到一次项时，\(x\) 的像必须能留下来，而它的平方要消失。矩阵 \(E_{12}\) 恰好具备这两个性质。下一节把这样的构造写成一个统一的结论，说明如何由核和像直接认出商环。
+
+\end{document}

@@ -1,0 +1,362 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={4.6 同态基本定理},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 4.6 同态基本定理}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 4.6 同态基本定理\par}\end{center}
+一张纸上原来写着 \(f(x)\in\mathbb Z[x]\)。第一次擦去所有含 \(x\) 的项，只留下整数 \(f(0)\)。第二次只留下这个整数模 \(5\) 的余数。如果只能擦一次，怎样准确描述所有会被擦成零的多项式？
+
+\textbf{七分钟独立思考}　把要保留的记录记为 \(u(f)=\overline{f(0)}\in\mathbb Z_5\)。若先把相差 \(x\) 的倍式的多项式看成相同，还能从记录中算出 \(u\) 吗？先把相差 \(x-1\) 的倍式的多项式看成相同呢？再问一个不同的问题，哪一种分类恰好能从 \(u\) 反推出原来的类？
+
+\textbf{首读主线}　读 §4.6.1 的图 1 和 §4.6.2。把``还算得出''和``还能反推''各写成一道关于核的条件。接着读例 4.25，自己写出习题 21 的映射，再看闭卷题。
+
+\textbf{深入推导}　§4.6.3 解释两个同构定理怎样从限制映射与复合映射中产生。§4.6.4 补证子环对应，§4.6.5 用同一方法研究多个余式。问题 C、D 分别追问商映射能否逆向选代表元，以及知道一个自同态是满射究竟够不够。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 89---91 页。习题四第 21、22、24 题见第 97 页，第 23 题在 §4.5。对照 Yao《抽象代数学》§3.3 定理 3-2 至 3-4，选补习题 2、4、9、10（印刷第 73---75 页）。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}4.6.1 从复合映射找核}\label{ux4eceux590dux5408ux6620ux5c04ux627eux6838}
+
+令 \(p\) 为素数，\(R=\mathbb Z[x]\)。取常数项的映射记作 \(e\)，整数模 \(p\) 的映射记作 \(\pi_p\)。常数项在加法下相加，在乘法下相乘。取余也保持这两种运算。任意两个可复合的环同态，依次使用两次保加、两次保乘，就知复合仍是环同态。这里两次映射都满，因为常数多项式可以给出任意整数，而每个剩余类都有整数代表。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/evaluation-quotient.pdf}\end{center}
+\textbf{图 1}　沿上边再沿右边，得到斜边的映射。右边的核在整数环里，要把它拉回多项式环，才能说哪些多项式沿斜边到达零。
+\end{minipage}\par
+
+把 \(f\) 唯一写成 \(a+xq(x)\)。于是
+
+\begin{align*}
+f\in\ker(\pi_p\circ e)
+&\iff e(f)\in p\mathbb Z\\
+&\iff a=pk\quad(k\in\mathbb Z)\\
+&\iff f\in(x,p).
+\end{align*}
+
+最后一个等价的逆向要检查。若 \(f=xg+ph\)，代入零得到 \(f(0)=ph(0)\)。这也说明两个条件各自做了什么。模掉 \((x)\) 使 \(x\) 变成零，再模掉 \(p\) 的倍数使 \(p\) 变成零。不能直接把两个不同环里的核相加。
+
+取 \(p=5\)，以 \(f=7+3x\) 为例。沿第一条边与它同值的全体元素是 \(7+(x)\)，沿斜边与它同值的全体元素是 \(2+(x,5)\)。第二类包含第一类，还包含常数多项式 \(2\)。在任意同态 \(h\) 下，这种现象都来自
+
+\[
+h(r)=h(s)\iff h(r-s)=0\iff r-s\in\ker h.
+\]
+
+\Needspace{9\baselineskip}\section{\S{}4.6.2 何时能在商环上定义映射}\label{ux4f55ux65f6ux80fdux5728ux5546ux73afux4e0aux5b9aux4e49ux6620ux5c04}
+
+\Needspace{7\baselineskip}\subsection{定理 4.8　环同态的分解定理}\label{ux5b9aux7406-4.8-ux73afux540cux6001ux7684ux5206ux89e3ux5b9aux7406}
+
+设 \(h:R\to S\) 为环同态，\(I\) 为 \(R\) 的双侧理想，\(q_I(r)=r+I\)。存在环同态 \(\bar h:R/I\to S\) 使 \(h=\bar h\circ q_I\) 的充要条件是 \(I\subseteq\ker h\)。存在时它唯一，并有
+
+\[
+\operatorname{Im}\bar h=\operatorname{Im}h,\qquad
+\ker\bar h=(\ker h)/I.
+\]
+
+教材取 \(h\) 为满同态，此时 \(\bar h\) 也满。这里把用到满射的地方单独指出。环可不含幺，乘法可不交换。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若分解存在，\(i\in I\) 与零有同一像 \(q_I(i)=q_I(0)\)，故 \(h(i)=h(0)=0\)。而且每个类都等于某个 \(q_I(r)\)，因而唯一可能的定义是
+
+\[
+\bar h(r+I)=h(r).
+\]
+
+\Needspace{9\baselineskip}
+反过来，若 \(I\subseteq\ker h\)，则 \(r+I=s+I\) 蕴含 \(r-s\in I\)，继而 \(h(r)=h(s)\)。这就保证上述定义不依赖代表元。接着计算
+
+\begin{align*}
+\bar h((r+I)+(s+I))&=h(r+s)=h(r)+h(s),\\
+\bar h((r+I)(s+I))&=h(rs)=h(r)h(s).
+\end{align*}
+
+两行右端都是对应的像作相应运算，故 \(\bar h\) 是同态。它能取到的值恰好是所有 \(h(r)\)。使它取到零的类恰好是 \(r\in\ker h\) 所给的类。两项断言同时得证。
+
+\Needspace{7\baselineskip}\subsection{推论　第一同构定理}\label{ux63a8ux8bba-ux7b2cux4e00ux540cux6784ux5b9aux7406}
+
+取 \(I=\ker h\)，新映射的核只含零类。由两元同像的判据，新映射为单射。把陪域缩到实际的像，得到
+
+\[
+R/\ker h\ \cong\ \operatorname{Im}h,\qquad r+\ker h\longmapsto h(r).
+\]
+
+双射同态的逆保持加、乘，因为把两个像的和或积写成原像的和或积的像，再取逆即可。若 \(h\) 满，右端就是 \(S\)。例如包含映射 \(\mathbb Z\to\mathbb Q\) 的核为零，所得的是整数环。不能用整个有理数域替代像，整数环里 \(2\) 没有乘法逆元。
+
+\textbf{回到那张纸}　\(u\) 的核是 \((x,5)\)。取 \(I=(x)\)，能定义 \(\bar u\)，却不能由余数恢复原来的常数项。取 \(I=(x-1)\)，零与 \(x-1\) 同类，\(u\) 的值分别为 \(\bar 0\) 与 \(-\bar 1\)，连定义都不成立。只有取 \(I=\ker u\)，才既能从类得到值，又能从值找回类。
+
+一般地，图 1 直接给出
+
+\[
+\mathbb Z[x]/(x)\cong\mathbb Z,\qquad
+\mathbb Z[x]/(x,p)\cong\mathbb Z_p.
+\]
+
+由 §4.4，前者是整环而非域，后者是域。因此 \((x)\) 是素理想却非极大，\((x,p)\) 是极大理想。若将 \(p\) 换成 \(6\)，两个同构依然成立。变的是域的判别，因为 \(\bar 2\bar 3=\bar 0\) 而两因子均非零。
+
+\Needspace{9\baselineskip}\section{\S{}4.6.3 限制映射与再次取商}\label{ux9650ux5236ux6620ux5c04ux4e0eux518dux6b21ux53d6ux5546}
+
+\Needspace{7\baselineskip}\subsection{定理 4.9（1）　第二同构定理}\label{ux5b9aux7406-4.91-ux7b2cux4e8cux540cux6784ux5b9aux7406}
+
+设 \(I,J\) 都是环 \(R\) 的双侧理想。把 \(I\) 中元素放进 \(R/J\)，哪些元素会消失？正是那些也在 \(J\) 中的元素。因此考虑自然映射在 \(I\) 上的限制
+
+\[
+I\longrightarrow (I+J)/J,\qquad a\longmapsto a+J.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(I+J\) 对减法封闭，左右乘 \(r\in R\) 后两项仍各在原理想中。交集也如此。因此两个商都有定义。限制映射保持两种运算。每个目标类写作 \((a+b)+J=a+J\)，其中 \(a\in I\)、\(b\in J\)，故它是满射。核为 \(I\cap J\)，由第一同构定理，
+
+\[
+I/(I\cap J)\cong (I+J)/J.
+\]
+
+教材从反向构造映射，把 \(a+b\) 送到 \(a+(I\cap J)\)。若换成同一模 \(J\) 的另一代表 \(a'+b'\)，则 \(a-a'\in J\)，同时它也在 \(I\)，故两次结果一致。乘开 \((a+b)(a'+b')\)，交叉项 \(ab',ba'\) 都在 \(I\cap J\)，\(bb'\) 在 \(J\)。留下的正是 \(aa'\) 的类。这里没有把两个因子交换次序。
+
+\textbf{补充}　Yao §3.3 定理 3-3 还允许把 \(I\) 换成子环 \(B\)。此时 \(B+J\) 对减法封闭，对 \(b,b'\in B\) 与 \(j,j'\in J\)，乘积 \((b+j)(b'+j')\) 中除 \(bb'\) 外的三项都在 \(J\)，故仍为子环。\(J\) 是它的理想，\(B\cap J\) 是 \(B\) 的理想。限制映射的证明逐字适用。取 \(B=\mathbb Z\) 为常数子环，\(J=(x,p)\)，就有 \(B\cap J=p\mathbb Z\)、\(B+J=R=\mathbb Z[x]\)，从另一条路得到图 1 的结果。
+
+\Needspace{7\baselineskip}\subsection{定理 4.9（2）　第三同构定理}\label{ux5b9aux7406-4.92-ux7b2cux4e09ux540cux6784ux5b9aux7406}
+
+设 \(I\subseteq J\) 为 \(R\) 的双侧理想。先按 \(I\) 分类，再把 \(J\) 的元素所在的类送到零。要确定最终结果，直接比较两个分类。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　考虑 \(R/I\to R/J\)，令 \(r+I\mapsto r+J\)。若 \(r-s\in I\)，便有 \(r-s\in J\)，故可定义。它是自然满同态 \(q_J\) 经 \(q_I\) 分解出的满同态，核为 \(J/I\)，故 \(J/I\) 是 \(R/I\) 的双侧理想，且
+
+\[
+(R/I)/(J/I)\cong R/J.
+\]
+
+取 \(I=J\) 时再模零理想，取 \(J=R\) 时两边都只有一个元素。若缺少包含关系，取 \(i\in I\setminus J\)，同一个零类将产生两个不同的像。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.24}　任给理想 \(I_1,I_2\)，即使两者互不包含，仍有 \(I_1\subseteq I_1+I_2\)，故
+
+\[
+(R/I_1)\big/\big((I_1+I_2)/I_1\big)\cong R/(I_1+I_2).
+\]
+
+第一次取商后，\(I_2\) 的像是 \((I_1+I_2)/I_1\)。一般不能写 \(I_2/I_1\)。例如在整数环中先模 \(12\)，再让 \(\bar 8\) 为零。因为 \(12\mathbb Z+8\mathbb Z=4\mathbb Z\)，最后只剩模 \(4\) 的信息。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.25}　设 \(h:R\to S\) 满，\(T\) 是 \(S\) 的理想。复合满同态 \(q_T\circ h\) 的核是
+
+\[
+\{r:h(r)+T=T\}=h^{-1}(T).
+\]
+
+所以原像为双侧理想，并且 \(R/h^{-1}(T)\cong S/T\)。若 \(h\) 不满，原像仍是理想，但右端应先取实际的像 \((h(R)+T)/T\)。在图 1 中取 \(h=e\)、\(T=p\mathbb Z\) 即得 \((x,p)\)。
+
+\Needspace{9\baselineskip}\section{\S{}4.6.4 哪些子环可以原样找回}\label{ux54eaux4e9bux5b50ux73afux53efux4ee5ux539fux6837ux627eux56de}
+
+\Needspace{7\baselineskip}\subsection{定理 4.10　子环与理想的对应}\label{ux5b9aux7406-4.10-ux5b50ux73afux4e0eux7406ux60f3ux7684ux5bf9ux5e94}
+
+设 \(h:R\to S\) 为满同态，\(K=\ker h\)。含 \(K\) 的子环与 \(S\) 的全部子环一一对应，对应由取像给出，逆对应为取原像。这两个操作保持包含关系，且对含 \(K\) 的子环 \(B\)，\(B\) 是 \(R\) 的理想当且仅当 \(h(B)\) 是 \(S\) 的理想。
+
+\Needspace{4\baselineskip}
+\Needspace{14\baselineskip}
+\textbf{证明}　先不限制子环 \(B\subseteq R\)。像 \(h(B)\) 对减法和乘法封闭，含零，是子环。对 \(S\) 的子环 \(C\)，同样验出 \(h^{-1}(C)\) 是子环，且含 \(K\)。两个操作都保持包含关系。满射性给出 \(h(h^{-1}(C))=C\)。另一个方向则要多算一行，
+
+\begin{align*}
+r\in h^{-1}(h(B))
+&\iff \text{存在 } b\in B,\quad h(r)=h(b)\\
+&\iff \text{存在 } b\in B,\quad r-b\in K\\
+&\iff r\in B+K.
+\end{align*}
+
+因此取像再取原像恰好回到 \(B\) 的充要条件是 \(K\subseteq B\)。例如 \(\mathbb Z\to\mathbb Z_6\) 把 \(4\mathbb Z\) 的像取回，得到 \(4\mathbb Z+6\mathbb Z=2\mathbb Z\)，原来的子环被扩大了。
+
+若 \(B\) 是理想，任取 \(s\in S\)，由满射性写 \(s=h(r)\)。对 \(b\in B\)，
+
+\[
+s h(b)=h(rb)\in h(B),\qquad h(b)s=h(br)\in h(B).
+\]
+
+反过来，对理想 \(C\)，若 \(h(b)\in C\)，则任意 \(r\in R\) 都使 \(h(rb),h(br)\) 落入 \(C\)，所以 \(h^{-1}(C)\) 是理想。用已证的互逆性便得结论。这个方向不需满射。正向若去掉满射，\(\mathbb Z\) 在自身中是理想，在 \(\mathbb Q\) 中却不吸收乘以 \(1/2\) 的运算。
+
+\Needspace{4\baselineskip}
+\textbf{推论}　取 \(h=q_I\)。商环 \(R/I\) 的每个子环唯一写成 \(B/I\)，其中 \(B\) 是含 \(I\) 的子环。不同的 \(B\) 取回后仍然不同。\(B/I\) 为理想当且仅当 \(B\) 为 \(R\) 的理想。若 \(B\) 为这样的理想，将例 4.25 用于 \(T=h(B)\)，还得到 \(R/B\cong S/h(B)\)，这也是 Yao §3.3 定理 3-2 的商环部分。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.26}　环 \(A\) 的子环只有有限多个。证明每个满自同态 \(h:A\to A\) 都是自同构。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　设共有 \(m\) 个子环。由对应定理，包含 \(\ker h\) 的子环恰好也有 \(m\) 个。有限集合的等势子集只能是全集，故零子环也包含 \(\ker h\)。于是核为零。满同态又为单射，结论成立。这里用的是子环的个数有限，未把环的元素逐个计数。
+
+\Needspace{9\baselineskip}\section{\S{}4.6.5 同时指定几个余式}\label{ux540cux65f6ux6307ux5b9aux51e0ux4e2aux4f59ux5f0f}
+
+\textbf{补题　Yao §3.3 习题 9、10}　设 \(R\) 是含幺交换环，\(I_1,\ldots,I_n\) 两两互素，即 \(i\ne j\) 时 \(I_i+I_j=R\)。给定任意 \(a_1,\ldots,a_n\in R\)，求一个 \(a\) 使 \(a-a_i\in I_i\) 对所有 \(i\) 成立，并确定全部解。
+
+\textbf{构造的来由}　只要能让一个系数在指定位置等于 \(1\)，在其余位置等于 \(0\)，就能逐个装入给定的余式。对固定的 \(i\) 及每个 \(j\ne i\)，取 \(b_{ij}\in I_j\)、\(c_{ij}\in I_i\) 使 \(b_{ij}+c_{ij}=1\)。令
+
+\[
+e_i=\prod_{j\ne i} b_{ij},\qquad a=\sum_{i=1}^n a_i e_i.
+\]
+
+每个因子模 \(I_i\) 都为 \(1\)，而对 \(k\ne i\)，积中有因子 \(b_{ik}\in I_k\)。故 \(a\) 满足全部要求。只有一个理想时空积取 \(1\)。于是逐坐标取余的同态是满射，核为 \(\bigcap_i I_i\)。
+
+\textbf{为什么核可写成乘积}　若 \(I+J=R\)，取 \(u\in I,v\in J\) 使 \(u+v=1\)。任取 \(z\in I\cap J\)，则 \(z=uz+zv\in IJ\)，反向包含由吸收性得出。又 \(e_n\in I_1\cdots I_{n-1}\)，而 \(1-e_n\in I_n\)，故前 \(n-1\) 项的乘积与 \(I_n\) 互素。归纳得交等于积。全部解正是 \(a+I_1\cdots I_n\)，从而
+
+\[
+R/(I_1\cdots I_n)\cong\prod_{i=1}^n R/I_i.
+\]
+
+\textbf{两项不互素时}　指定 \(a+I,b+J\)，若有公共代表 \(t\)，则 \(a-b=(a-t)+(t-b)\in I+J\)。反之，写 \(a-b=i+j\)，则 \(t=a-i=b+j\) 就是公共代表。可见失去互素条件后，核仍是交，像要加上相容条件。
+
+\Needspace{9\baselineskip}\Needspace{18\baselineskip}
+\section{\S{}4.6.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 21　为何恰好只需一条关系}\label{ux4e60ux9898-21-ux4e3aux4f55ux6070ux597dux53eaux9700ux4e00ux6761ux5173ux7cfb}
+
+证明 \(\mathbb Z[i]\cong\mathbb Z[x]/(x^2+1)\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　希望 \(x\) 的类扮演 \(i\)。既然整数保持不动，多项式的像便只能是把 \(x\) 换成 \(i\) 的结果。令 \(v(f)=f(i)\)。代入与加、乘相容，每个 \(a+bi\) 都来自 \(a+bx\)，故 \(v\) 是到高斯整数环的满同态。
+
+由 \(i^2+1=0\) 得 \((x^2+1)\subseteq\ker v\)。反向包含才说明没有漏掉别的关系。因为除式首一，整系数多项式每次减去首项系数乘适当次幂再乘除式，次数就会下降，无需除以非单位。故可写
+
+\[
+f(x)=(x^2+1)q(x)+a+bx,\qquad q\in\mathbb Z[x],\quad a,b\in\mathbb Z.
+\]
+
+若 \(f(i)=0\)，比较实部虚部得 \(a=b=0\)。核恰为 \((x^2+1)\)。第一同构定理给出所求同构，它把 \(a+bx\) 的类送到 \(a+bi\)。
+
+\textbf{检验}　在商环中将 \(x^2\) 换成 \(-1\)，两余式的积化为 \((ac-bd)+(ad+bc)x\)，与复数乘法吻合。若把关系换成 \(x^2-1=0\)，则 \(x-1\) 与 \(x+1\) 的类都非零，乘积却为零。每一类仍有唯一的一次以下余式，但乘法结构已经改变。
+
+\Needspace{7\baselineskip}\subsection{习题 22　每个元素各有自己的指数}\label{ux4e60ux9898-22-ux6bcfux4e2aux5143ux7d20ux5404ux6709ux81eaux5df1ux7684ux6307ux6570}
+
+设 \(I,J\) 是交换环的两个诣零理想，即其中每个元素都能被某个正整数次幂化为零。证明 \(I+J\) 也是诣零理想。
+
+\Needspace{4\baselineskip}
+\textbf{解}　习题 13 已证和为理想。取 \(z=a+b\)，其中 \(a\in I,b\in J\)。按此时选定的两个元素，取 \(m,n\ge1\) 使 \(a^m=b^n=0\)。希望二项展开中，若 \(a\) 的指数不足 \(m\)，则 \(b\) 的指数至少为 \(n\)。两个指数同时不足时，总和最多是 \(m+n-2\)。所以取 \(N=m+n-1\)。
+
+展开 \((a+b)^N\)，两端纯幂 \(a^N,b^N\) 都为零。中间每项为整数倍的 \(a^k b^{N-k}\)。若 \(k\ge m\)，前一因子为零。否则 \(N-k\ge n\)，后一因子为零。故 \(z^N=0\)。交换性用来把各项中的同一因子归在一起，单列两端又避免了假定有幺元。
+
+\textbf{校注}　原题写非负整数次幂。无幺环中零次幂没有统一定义，这里均用正整数。即使在含幺环中，零次幂为零也只能发生在单元素环，此时取一次幂即可。逐元有指数不自动给出整个理想的统一指数。
+
+\textbf{补题　Yao §3.3 习题 4}　交换环中全部幂零元构成理想 \(N\)。上面的展开对两个幂零元本身就成立，再用 \((-a)^m=(-1)^m a^m\) 与 \((ra)^m=r^ma^m\)，即得对减法封闭和吸收性。这里的符号 \((-1)^m\) 表示整数倍。若 \((a+N)^k=0\)，则 \(a^k\in N\)，有某个 \(l\ge1\) 使 \(a^{kl}=0\)。故 \(a+N\) 已为零，商环没有非零幂零元。任意到这种环的同态都把幂零元送到零，因为同态保持正整数次幂。此处甚至可略去补题中的满射要求。非交换时，二阶有理矩阵 \(E_{12},E_{21}\) 的平方均为零，和的平方却是单位矩阵，幂零元全体对加法都不封闭。
+
+\Needspace{7\baselineskip}\Needspace{19\baselineskip}
+\subsection{习题 24　对每个系数取像}\label{ux4e60ux9898-24-ux5bf9ux6bcfux4e2aux7cfbux6570ux53d6ux50cf}
+
+设 \(h:R\to S\) 是满同态，\(K=\ker h\)。证明 \(R[x]/K[x]\cong S[x]\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　这里 \(K[x]\) 表示系数全在 \(K\) 中的多项式，自变量与系数交换。把多项式看成只有有限个非零项的系数列，这样即使环没有幺元也能定义
+
+\[
+H\left(\sum_j a_jx^j\right)=\sum_j h(a_j)x^j.
+\]
+
+\Needspace{9\baselineskip}
+零次项的记号表示常数项。加法逐项保持。两多项式相乘后再施行 \(H\)，所得第 \(k\) 个系数为
+
+\[
+h\left(\sum_{i+j=k}a_i b_j\right)
+=\sum_{i+j=k}h(a_i)h(b_j).
+\]
+
+这正是先取像再相乘的相应系数，整个计算保留了乘法次序。对任意目标多项式逐项选择原像，只有有限项要选，故 \(H\) 满。多项式为零当且仅当所有系数为零，因此 \(\ker H=K[x]\)。由第一同构定理得证，且 \(K[x]\) 为理想也随之得到。
+
+\textbf{补题　Yao §3.3 习题 2}　若 \(I\) 是含幺环 \(R\) 的理想，把 \(M_n(R)\) 的每个矩阵元分别模 \(I\)。逐项选代表元知此映射满。矩阵积的第 \((i,j)\) 项是 \(\sum_k a_{ik}b_{kj}\)，取余可以移到求和与乘法内，故映射保乘，保加由逐项相加可知。核恰为 \(M_n(I)\)，于是
+
+\[
+M_n(R)/M_n(I)\cong M_n(R/I).
+\]
+
+第 24 题与这道补题可以用同一句话记住。先看输出的一个位置由哪些有限和与积构成，再把同态逐项移进去。
+
+\Needspace{9\baselineskip}\section{\S{}4.6.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　由两条关系反求一个整数}\label{ux95eeux9898-a-ux7531ux4e24ux6761ux5173ux7cfbux53cdux6c42ux4e00ux4e2aux6574ux6570}
+
+求 \(\mathbb Z[x]/(x^2+1,x-3)\)，并找出所有包含 \((x^2+1,x-3)\) 的极大理想。
+
+\Needspace{4\baselineskip}
+\textbf{解}　先令 \(x=3\)。由于 \(x^2+1=(x-3)(x+3)+10\)，原理想等于 \((x-3,10)\)。取值后模十给出满同态。由 \(f(x)-f(3)\) 能被 \(x-3\) 整除，核就是该理想。所以商环为 \(\mathbb Z_{10}\)。
+
+由对应定理，所求理想与整数环中包含 \(10\mathbb Z\) 的极大理想一一对应。整数环的非零理想取最小正元 \(d\)，带余除法说明理想即 \(d\mathbb Z\)。这里 \(d\mid10\)，商环为域要求 \(d\) 为素数，故 \(d=2,5\)。拉回即 \((x-3,2)\) 与 \((x-3,5)\)。
+
+\Needspace{7\baselineskip}\subsection{问题 B　只从核的增长判断单射}\label{ux95eeux9898-b-ux53eaux4eceux6838ux7684ux589eux957fux5224ux65adux5355ux5c04}
+
+设 \(u:R\to R\) 是满自同态，\(K_m=\ker u^m\)，\(u^0\) 表示恒等映射。证明每个 \(K_{m+1}/K_m\) 都同构于 \(K_1\)。据此给出 \(u\) 单射的充要条件，只涉及这串理想中相邻两项的相等性。
+
+\Needspace{4\baselineskip}
+\textbf{解}　\(u^m\) 把 \(K_{m+1}\) 送入 \(K_1\)。任取 \(y\in K_1\)，由 \(u^m\) 满可取 \(x\) 使 \(u^m(x)=y\)，于是 \(u^{m+1}(x)=0\)，故这一限制仍满。其核是 \(K_m\)，因为 \(K_m\subseteq K_{m+1}\)。由第一同构定理得
+
+\[
+K_{m+1}/K_m\cong K_1.
+\]
+
+若有某个 \(m\) 使 \(K_m=K_{m+1}\)，左边只有零元，故 \(K_1=0\)，\(u\) 单射。反过来若 \(u\) 单射，各次幂均单射，所有核都是零理想。例 4.26 也可由此得到，因为有限多个子环容不下一条无限严格递增的核链。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　能否选出同时保持加法和乘法的代表元}\label{ux95eeux9898-c-ux80fdux5426ux9009ux51faux540cux65f6ux4fddux6301ux52a0ux6cd5ux548cux4e58ux6cd5ux7684ux4ee3ux8868ux5143}
+
+设 \(p\) 是素数，\(R=\mathbb Z[x]\)。对自然满同态 \(q:R\to R/I\)，能否找到环同态 \(s:R/I\to R\) 满足 \(q\circ s\) 为恒等映射？分别考察 \(I=(x)\)、\((x,p)\) 和 \((x^2)\)。不要求 \(s\) 保幺。
+
+\Needspace{4\baselineskip}
+\textbf{解}　恒等式先迫使 \(s\) 单射。对 \((x)\)，取常数代表 \(s(f+(x))=f(0)\) 即可。对 \((x,p)\)，商环中 \(\bar 1\ne0\) 而 \(p\bar 1=0\)，故 \(p\,s(\bar 1)=0\)。整系数多项式逐项乘 \(p\) 后为零，只能原来就为零，矛盾。
+
+对 \((x^2)\)，\(\bar x\ne0\) 而 \(\bar x^2=0\)，故 \(s(\bar x)^2=0\)。非零整系数多项式的平方首项系数非零，又与单射矛盾。此时选次数小于二的余式确实保持加法，两个 \(x\) 的余式相乘却给出 \(x^2\)，与零类选出的代表不同。
+
+\Needspace{7\baselineskip}\subsection{问题 D　一个永远能向前移动的核}\label{ux95eeux9898-d-ux4e00ux4e2aux6c38ux8fdcux80fdux5411ux524dux79fbux52a8ux7684ux6838}
+
+在域 \(F\) 上取所有从 \(0\) 开始编号的无穷序列，逐项加、乘得环 \(A\)。去掉首项的映射 \(L:A\to A\) 是否为自同构？明确写出问题 B 中每一级的核。若只保留最终为零的序列，结论如何改变？
+
+\Needspace{4\baselineskip}
+\textbf{解}　每一个输出坐标都直接读取下一个输入坐标，故保持两种运算。给任一序列在前面补零便得到一个原像，故满。第 \(m\) 次左移后为零，等价于从第 \(m\) 个坐标起全为零。因此
+
+\[
+K_m=\{a\in A:a_j=0\text{ 对一切 } j\ge m\}.
+\]
+
+恰在第 \(m\) 位取 \(1\)、其余位取 \(0\) 的序列属于 \(K_{m+1}\setminus K_m\)。核链处处严格递增，\(L\) 不是单射，故不是自同构。读第 \(m\) 位就得到 \(K_{m+1}/K_m\cong F\)。
+
+改为最终为零的序列，仍可在前面补零，各级的核完全相同。变化在于现在这些核的并就是整个环，而原环的常数一序列不在其中。新环也没有单位元，因为任一候选序列在足够远的位置为零，无法保持该位置的单点序列。
+
+\Needspace{9\baselineskip}\Needspace{30\baselineskip}
+\section{\S{}4.6.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{合书自测}　在 \(\mathbb Z[x]\) 中，先证明 \((x)\) 是素理想而非极大理想，\((x,p)\) 对每个素数 \(p\) 都是极大理想。然后将 \(x\) 换成 \(2x-1\)。所得的两个结论还成立吗？特别留意 \(p=2\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　前两问用图 1 的两个商环回答。对 \(2x-1\)，代入 \(1/2\)，像恰好是
+
+\[
+D=\{a/2^k:a\in\mathbb Z,\ k\ge0\}.
+\]
+
+每个取值通分后都在这里，反过来 \(ax^k\) 取到每个指定值。要证核是 \((2x-1)\)，不能直接在整系数环中对非首一式作带余除法。设 \(f(1/2)=0\)，\(f\) 的次数为 \(n\ge1\)。将等式乘以 \(2^n\)，得
+
+\[
+0=2^n a_0+2^{n-1}a_1+\cdots+2a_{n-1}+a_n.
+\]
+
+故首项系数 \(a_n\) 为偶数。减去 \((a_n/2)x^{n-1}(2x-1)\)，所得整系数多项式次数降低或已为零，在 \(1/2\) 处仍取零。重复此操作，最后的常数只能是零，于是 \(f\in(2x-1)\)。反向包含由代入即得。\(D\) 是有理数域的子环，且 \(1/3\notin D\)，故是整环但不是域。第一个结论仍成立。
+
+若 \(p\) 为奇素数，取整数 \(c=(p+1)/2\)，则 \(2c-1=p\)。由 \(2x-1=2(x-c)+p\) 和 \(x-c=c(2x-1)-px\)，得 \((2x-1,p)=(x-c,p)\)。代入 \(c\) 再模 \(p\)，商环为 \(\mathbb Z_p\)，所以极大。若 \(p=2\)，则 \(1=2x-(2x-1)\) 已在理想里，所得理想是全环。
+
+\textbf{回顾}　识别商环时，先问关系迫使变量取什么值，再问这些取值究竟遍历哪个环。最后证明核的反向包含。首一除式可以逐项降次，非首一除式却要先查整除性。下一节将把整除性本身作为研究对象，区分不可约元与素元。
+
+\end{document}
