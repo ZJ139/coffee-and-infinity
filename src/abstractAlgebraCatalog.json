@@ -234,7 +234,10 @@
           "title": "唯一分解整环",
           "page": 91,
           "sourcePath": "notes/abstract-algebra/ch04-s7.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "25–26",
+          "exerciseAnchor": "476-教材习题全解",
+          "challengeAnchor": "477-原创进阶问题"
         }
       ]
     },

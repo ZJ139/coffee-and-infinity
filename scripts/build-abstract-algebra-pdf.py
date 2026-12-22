@@ -175,6 +175,13 @@ def convert(text):
                          (r'\subsection{习题 24　对每个系数取像}', 19),
                          (r'\section{\S{}4.6.8 闭卷迁移与回顾}', 30)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep the Gaussian division estimate, ideal chain and final problems together.
+    for token, lines in [(r'\textbf{例 4.29　怎样在高斯整数里作除法}', 16),
+                         (r'\textbf{定理 4.13}　主理想整环', 14),
+                         (r'\subsection{习题 26　找出高斯整数环中的所有既约元}', 18),
+                         (r'\subsection{问题 D　每个既约元都素就够了吗}', 25),
+                         (r'\section{\S{}4.7.8 第四章回顾与闭卷迁移}', 23)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

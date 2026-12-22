@@ -311,3 +311,36 @@ test('A07 links the four quotient lectures, covers chapter four through exercise
   for(const [label,first,last] of [['定义',6,11],['命题',3,4],['例',12,26],['定理',3,10]] as const)
     for(let n=first;n<=last;n++)assert.match(body,new RegExp(label+' 4\\.'+n+'(?!\\d)'));
 });
+
+test('A08 closes chapter four with all 26 exercises and links the Gaussian integer classification',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const chapter=catalog.chapters[3];
+  const notes=chapter.sections.map(s=>{
+    const entry=byPath.get(s.sourcePath);
+    assert.ok(entry,s.sourcePath);
+    return entry;
+  });
+  const numbers=notes.map(e=>[...e.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1])));
+  assert.deepEqual(numbers[6],[25,26]);
+  assert.deepEqual(numbers.flat().sort((a,b)=>a-b),Array.from({length:26},(_,i)=>i+1));
+  const [previous,note]=notes.slice(-2);
+  assert.ok(previous.body.includes(']('+entryUrl(note)+'/)'));
+  assert.ok(note.body.includes(']('+entryUrl(previous)+'/)'));
+  assert.equal(note.title,'4.7 唯一分解整环');
+  assert.equal(note.mathFont,'cm-ams');
+  assert.equal(note.pageStyle,'s');
+  assert.equal(note.attachmentPath,'notes/abstract-algebra/abstract-algebra-4-7.pdf');
+  const section=chapter.sections[6];
+  assert.ok(['pending','accepted'].includes(section.acceptance));
+  assert.ok('exercises' in section && 'exerciseAnchor' in section && 'challengeAnchor' in section);
+  assert.equal(section.exercises,'25–26');
+  assert.deepEqual([section.exerciseAnchor,section.challengeAnchor],['476-教材习题全解','477-原创进阶问题']);
+  assert.deepEqual([...note.body.matchAll(/\n\n## 4\.7\.(\d+) /g)].map(m=>Number(m[1])),[1,2,3,4,5,6,7,8]);
+  assert.deepEqual([...note.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+  const figures=[...note.body.matchAll(/^!\[[^\]]+\]\(\/figures\/abstract-algebra\/([^)]+)\)/gm)];
+  assert.deepEqual(figures.map(m=>m[1]).sort(),['gaussian-division.svg','gaussian-five.svg']);
+  for(const phrase of ['七分钟独立思考','首读主线','深入推导','Yao','第四章回顾与闭卷迁移'])
+    assert.ok(note.body.includes(phrase),phrase);
+  for(const [label,first,last] of [['定义',12,17],['例',27,30],['定理',11,14]] as const)
+    for(let n=first;n<=last;n++)assert.match(note.body,new RegExp(label+' 4\\.'+n+'(?!\\d)'));
+});

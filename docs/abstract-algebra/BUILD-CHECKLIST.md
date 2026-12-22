@@ -28,8 +28,9 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§4.4 素理想与极大理想](../../content/notes/abstract-algebra/ch04-s4.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 17/30 |
 | [§4.5 环的同态](../../content/notes/abstract-algebra/ch04-s5.md) | 已校审，10 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 18/30 |
 | [§4.6 同态基本定理](../../content/notes/abstract-algebra/ch04-s6.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 19/30 |
+| [§4.7 唯一分解整环](../../content/notes/abstract-algebra/ch04-s7.md) | 已校审，11 页 PDF | A08 | 待线上验收 |
 
-**下一批 A08 为 §4.7《唯一分解整环》。** 区分分解的存在性与唯一性，从欧氏整环和主理想整环读到唯一分解整环。核对习题四第 25、26 题，完成第四章。正文已验收 19/30，绪论单列，个人学习记录另计。
+**A08 已备好 §4.7《唯一分解整环》，待正式验收。** 第四章第 1—26 题已核齐。正文已验收 19/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -214,6 +215,13 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 
 §4.3—4.6 依次计入第 16—19 节。下一批 A08 单独精读 §4.7《唯一分解整环》，用习题四第 25、26 题核齐全章 26 题。保留课程测试及正式验收脚本，撤下 A07 临时工作流步骤。
 
+## A08　唯一分解整环
+
+- 对照 Lichao 印刷第 91—95、97 页的原页。定义 4.12—4.17、例 4.27—4.30、定理 4.11—4.14，习题四第 25、26 题。保留第 92 页的无最大公约元反例，补全定理 4.11 中最大公约元的运算与例 4.30 中的非主理想证明。另核 Yao §3.5 例 3、定理 5-1、习题 7 和 §3.6 例 1、定理 6-2。
+- 由两个共轭乘积引出相伴与分解唯一性。图 1 检查取商时的并列最近格点，图 2 检查八个范数为五的格点与两个相伴类。习题 25 分开处理主理想性与零因子，习题 26 给出全部高斯既约元的充要判据。全章七节的教材题号按节为 1、3 | 2、4—9 | 10—13 | 14—16 | 17—20、23 | 21、22、24 | 25、26。
+- 以真因子试除独立检验范数从 2 到 10000 的 31412 个高斯整数，4928 个既约元，分类与试除结果相同。核实 65 的有序带符号平方和表示共 16 个。四道原创题和换环迁移题单列。
+- 同源 PDF 共 11 页，含 8 个一级书签与两幅矢量图。逐项检查排版、目录、题号、邻节导航与 532 处数学公式。正式站点部署后复核全部二十一份附件及四档屏宽。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -228,9 +236,10 @@ python3 scripts/build-abstract-algebra-a04-figures.py
 python3 scripts/build-abstract-algebra-a05-figures.py
 python3 scripts/build-abstract-algebra-a06-figures.py
 python3 scripts/build-abstract-algebra-a07-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6
+python3 scripts/build-abstract-algebra-a08-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十一份正式 PDF。模拟视口与真实设备分开记录。
