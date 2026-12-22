@@ -118,6 +118,23 @@ def convert(text):
                          (r'\subsection{习题 13　互素的阶与指数}', 14),
                          (r'\section{\S{}3.2.9 闭卷迁移与回顾}', 40)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Protect A04 explanations and the equations that complete them.
+    for token, lines in [(r'为什么没有要求每个动作可逆', 6),
+                         (r'这里 \(Gx\) 表示共轭轨道', 9),
+                         (r'一幅填法若保持不变', 7),
+                         (r'（2）每个坐标是否为零都保持不变', 11),
+                         (r'非正方形的长方形有四种对称', 8),
+                         (r'例 2.21（3）的平行四边形既非矩形', 7),
+                         (r'\section{\S{}3.3.8 闭卷迁移与回顾}', 28),
+                         (r'回到上节的左陪集集合', 6),
+                         (r'右边推出左边，因为子群被自己的每个元素正规化', 7),
+                         (r'对任意 \(p\) 子群 \(P\) 和任意 \(K\in T\)', 11),
+                         (r'\section{\S{}3.4.7 教材习题全解}', 20),
+                         (r'\subsection{习题 25　两个不同素数的乘积}', 11),
+                         (r'\subsection{习题 28　列出两个对称群的全部 Sylow 子群}', 18),
+                         (r'\subsection{习题 31　二十阶群的真正规子群}', 10),
+                         (r'\section{\S{}3.4.9 闭卷迁移与回顾}', 37)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

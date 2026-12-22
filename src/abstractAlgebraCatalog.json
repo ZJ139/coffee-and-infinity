@@ -135,15 +135,21 @@
           "title": "群作用于集合",
           "page": 54,
           "sourcePath": "notes/abstract-algebra/ch03-s3.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "14–22",
+          "exerciseAnchor": "336-教材习题全解",
+          "challengeAnchor": "337-原创进阶问题"
         },
         {
           "number": "3.4",
           "title": "Sylow 定理",
           "page": 59,
           "sourcePath": "notes/abstract-algebra/ch03-s4.md",
-          "acceptance": "unpublished",
-          "starred": true
+          "acceptance": "pending",
+          "starred": true,
+          "exercises": "23–31",
+          "exerciseAnchor": "347-教材习题全解",
+          "challengeAnchor": "348-原创进阶问题"
         },
         {
           "number": "3.5",

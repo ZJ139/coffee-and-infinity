@@ -189,3 +189,38 @@ test('A03 completes all 57 chapter two exercises and links the first 13 chapter 
   for(const [chapter,count] of [57,13].entries())
     assert.deepEqual(seen[chapter].sort((a,b)=>a-b),Array.from({length:count},(_,i)=>i+1));
 });
+
+test('A04 links group actions to the starred Sylow section and assigns chapter three exercises 1–31 once',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const chapter=catalog.chapters[2];
+  const numbers:number[]=[];
+  let previous:PublicEntry|undefined;
+  for(const section of chapter.sections.slice(0,4)){
+    const entry=byPath.get(section.sourcePath);
+    assert.ok(entry,section.sourcePath);
+    if(previous){
+      assert.ok(previous.body.includes(']('+entryUrl(entry)+'/)'));
+      assert.ok(entry.body.includes(']('+entryUrl(previous)+'/)'));
+    }
+    previous=entry;
+    const exercises=[...entry.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1]));
+    numbers.push(...exercises);
+    if(section.number!=='3.3' && section.number!=='3.4')continue;
+    const sylow=section.number==='3.4';
+    if(sylow){
+      assert.ok('starred' in section && section.starred);
+      assert.match(entry.title,/3\.4\*.*Sylow/);
+    }
+    assert.equal(entry.mathFont,'cm-ams');
+    assert.equal(entry.pageStyle,'s');
+    assert.equal(entry.attachmentPath,'notes/abstract-algebra/abstract-algebra-'+section.number.replace('.','-')+'.pdf');
+    assert.deepEqual(exercises,Array.from({length:9},(_,i)=>i+(sylow?23:14)));
+    assert.deepEqual([...entry.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+    assert.equal((entry.body.match(/^!\[/gm)||[]).length,sylow?1:2);
+    for(const phrase of ['七分钟独立思考','首读主线','深入推导','闭卷','Yao'])
+      assert.ok(entry.body.includes(phrase),phrase);
+    for(let i=sylow?15:12;i<=(sylow?19:14);i++)
+      assert.ok(entry.body.includes('定理 3.'+i),'定理 3.'+i);
+  }
+  assert.deepEqual(numbers,Array.from({length:31},(_,i)=>i+1));
+});

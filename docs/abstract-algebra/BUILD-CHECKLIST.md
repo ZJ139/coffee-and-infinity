@@ -19,8 +19,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§2.5 不变子群与商群](../../content/notes/abstract-algebra/ch02-s5.md) | 已校审，16 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 8/30 |
 | [§3.1 群的同态](../../content/notes/abstract-algebra/ch03-s1.md) | 已校审，10 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 9/30 |
 | [§3.2 同态基本定理](../../content/notes/abstract-algebra/ch03-s2.md) | 已校审，13 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 10/30 |
+| [§3.3 群作用于集合](../../content/notes/abstract-algebra/ch03-s3.md) | 已校审，13 页 PDF | A04 | 待正式验收 |
+| [§3.4* Sylow 定理](../../content/notes/abstract-algebra/ch03-s4.md) | 已校审，13 页 PDF | A04 | 待正式验收 |
 
-**下一批 A04 为 §3.3、§3.4（星号节）。** 从正方形的对称着色出发，区分轨道长度公式与 Burnside 计数，再用共轭作用证明 Sylow 定理。核对习题三第 14—22、23—31 题。正文已验收 10/30，绪论与个人学习记录另计。
+**当前批次 A04 为 §3.3、§3.4*。** 正文已验收 10/30。待两节网页与附件逐项验收通过后再记为 12/30。绪论与个人学习记录另计。
 
 ## 逐节维护
 
@@ -122,6 +124,14 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 
 三节分别计入第 8、9、10 节。保留正式验收脚本与测试用例，撤下本批临时工作流步骤。
 
+## A04　群作用、轨道计数与 Sylow 定理
+
+从四个顶点的双色着色出发，先数一幅图的去处，再数全部轨道。接着让群移动陪集、子集和子群，比较不同作用下的稳定子与公共不动点。两节各有独立思考、首读主线、深入推导、四道原创进阶题和闭卷迁移题。正文与下载版共用 Markdown，图由同一脚本生成矢量 SVG 和 PDF。
+
+- §3.3 对照印刷第 54—59 页，核对定义 3.5—3.9、式（3.5）—（3.9）、定理 3.12—3.14、无编号引理、例 3.13—3.19 及图 3.3。习题三第 14 题在第 70 页，第 15—22 题在第 71 页。另对照 Yao §2.7。穷举正方形、长方形、普通平行四边形、正五边形、正六边形的着色。立方体三色各两面的 90 幅图在 24 种旋转下分为六类。
+- §3.4 保留星号。印刷第 59—62 页，定义 3.10—3.11、式（3.10）—（3.13）、定理 3.15—3.19、例 3.20 和第 71 页习题三第 23—31 题。另对照 Yao §2.8。用 384 组数据核对二项式同余式，穷举三次及四次对称群的子群，核对四次对称群中四个六阶子群与原书第 60 页的误例。原书勘误及补充证明见[校审页](../../content/notes/abstract-algebra/review.md)。
+- 习题三第 1—31 题连续且无重复。§3.3 有 453 处公式、8 个目次目标和两幅图。§3.4 有 710 处公式、9 个目次目标和一幅图。两份 PDF 共 26 页，已核对书签、页码、目录跳转、宋体与 Computer Modern 字体嵌入。发布后再核对正式页面、视口和下载字节。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -132,9 +142,10 @@ python3 scripts/build-abstract-algebra-map-figures.py
 python3 scripts/build-abstract-algebra-a01-figures.py
 python3 scripts/build-abstract-algebra-a02-figures.py
 python3 scripts/build-abstract-algebra-a03-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2
+python3 scripts/build-abstract-algebra-a04-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十一份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十三份正式 PDF。模拟视口与真实设备分开记录。
