@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6']
 chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
@@ -65,12 +65,26 @@ for name in which:
    'ch03-s3':[(r'反过来，\(\Delta>0\)',9),(r'\textbf{在同一块圆柱上核对}',8),
               ('换用参数',9),('比较系数，得',9),
               ('检验正则性时可避开',8)],
+   'ch03-s5':[(r'\textbf{沿曲线送出一个速度}',10),('在 §3.4 习题 2 中',11),
+              (r'\textbf{最后核对三阶可微性}',11)],
+   'ch03-s6':[(r'反过来，将 \(\mathbf R\) 代入',8),('为准确说明正则部分',9),
+              (r'对第一个等式关于 \(t\) 求导',8)],
    'ch03-s4':[(r'其中 \(\xi,\eta\) 连续且处处非零',7),(r'由 \(\mathbf b\cdot\mathbf e_1=0\)',10),
               (r'这里 \(v\) 由 \(y=ve^',10)],
    'ch03-s2':[(r'若 \(n_\rho\ne0\)，由隐函数定理',10),(r'在任一满足 \(u^2',9)]
   }
   for token,lines in leads.get(name,[]):
    latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+  if name in ('ch03-s5','ch03-s6'):
+   # Pandoc separates display math into a new paragraph. Keep the preceding
+   # sentence with the display while preserving the course's paragraph skips.
+   latex=re.sub(r'(?<!\})\n\n(?=\\begin\{(?:equation|align)\*\})',
+                lambda m:r'\nopagebreak[4]'+'\n\n',latex)
+  if name=='ch03-s5':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 D　',r'\Needspace{20\baselineskip}\subsection{问题 D　')
+  if name=='ch03-s6':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{习题 5　',r'\Needspace{14\baselineskip}\subsection{习题 5　')
+   latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}3.6.8',r'\Needspace{23\baselineskip}\section[\S{}3.6.8')
   if name=='ch03-s3':
    latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 C　',r'\Needspace{19\baselineskip}\subsection{问题 C　')
    latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}3.3.9',r'\Needspace{24\baselineskip}\section[\S{}3.3.9')

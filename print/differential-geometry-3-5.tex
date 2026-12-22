@@ -1,0 +1,633 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={3.5 保长对应和保角对应},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第三章：曲面的第一基本形式}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 3.5 保长对应和保角对应\par}\vspace{6pt}
+{第三章\quad 曲面的第一基本形式\par}\end{center}
+一张方格纸可以卷成圆柱。纸上两点的空间直线距离变短了，沿纸面画出的线却一寸也没有缩短。再拿一张世界地图来看，经线、纬线仍交成直角，高纬地区却显得格外大。怎样用一次计算区分这两种情形？
+
+\textbf{七分钟独立思考}　把纸上横坐标 \(x\) 当作单位圆柱上的转角，高度取 \(y\)。先追踪直线 \(y=x/3\) 上走过的长度，再比较 \((-\pi,0)\) 和 \((\pi,0)\) 的像。若改把球面的经度、纬度直接当作平面直角坐标，除了经纬线以外，另找一对方向检验夹角。
+
+\textbf{首读主线}　先读 §3.5.1，再到 §3.5.3 看怎样把螺旋面配成旋转面的度量。读完 §3.5.4 的两对直角，就可以直接到 §3.5.6 推导地图上的纬线间距。用习题 2、5 在同一张曲面上分别构造保长和保角对应。
+
+\textbf{深入推导}　§3.5.2 区分切向量的推送与度量的拉回。§3.5.5 先按教材用复积分因子证明解析情形，再单列需要椭圆方程知识的补证。问题 C 检查剪缝的必要性，问题 D 将纸卷成圆锥。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 87---99 页，式 (5.1)---(5.34)、定义 5.1---5.2、定理 5.1---5.5、例 1---2、习题 1---5。对读附录第 333---334 页和书末第 355---356 页。两幅图及四道进阶题为补充。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}3.5.1 纸上的直线卷成了什么]{3.5.1 纸上的直线卷成了什么}\label{ux7eb8ux4e0aux7684ux76f4ux7ebfux5377ux6210ux4e86ux4ec0ux4e48}
+
+把一条宽为 \(2\pi\) 的开纸带卷在单位圆柱上。取\nopagebreak[4]
+
+\begin{equation*}
+\sigma(x,y)=(\cos x,\sin x,y),\qquad -\pi<x<\pi .
+\end{equation*}
+
+沿纸面以速度 \((a,b)\) 运动，卷起后速度变成 \((-a\sin x,a\cos x,b)\)。它的长度平方是 \(a^2+b^2\)，对每一点和每一个方向都成立。特别地，纸上的斜线 \(y=x/3\) 绕成螺旋线。以 \(x\) 为参数，两边的速度模都是 \(\sqrt{10}/3\)，所以任一段的弧长都是横坐标增量绝对值的 \(\sqrt{10}/3\) 倍。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/isometry-cylinder.pdf}\end{center}
+
+\textbf{图 3.5.1}　橙线的两个端点高度不同。蓝点用来做另一项检查。若把两侧边界也算进去，同高的两点 \((-\pi,0)\) 与 \((\pi,0)\) 都落在 \((-1,0,0)\)。展开时须剪开一条母线，才能连续选取一支角度。
+
+这里可以把 \(x\) 放宽到整个实轴，保持速度模的计算依然成立。只要两个横坐标相差 \(2\pi\) 的整数倍，同一高度上的点便有相同的像。甚至在开纸带内，取 \(0<\varepsilon<\pi/2\)，横坐标为 \(\pm(\pi-\varepsilon)\)、同高的两点在纸面相距 \(2\pi-2\varepsilon\)，在完整圆柱上却可以沿接缝附近的短弧只走 \(2\varepsilon\)。这条短弧离开了开纸带的像。
+
+由此要分清三个量。一条指定曲线的弧长由它自己的速度决定。两点间沿曲面的距离还依赖允许选择哪些路径。两点在空间中的弦长则直接看它们的位置。卷纸的计算只用到了速度。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.2 切映射与二次微分式的拉回]{3.5.2 切映射与二次微分式的拉回}\label{ux5207ux6620ux5c04ux4e0eux4e8cux6b21ux5faeux5206ux5f0fux7684ux62c9ux56de}
+
+设两张正则曲面片分别用 \(\mathbf r(u,v)\) 和 \(\mathbf R(s,t)\) 表示。缩小到参数与点一一对应的区域，映射 \(\sigma\) 可写成\nopagebreak[4]
+
+\begin{equation*}
+\sigma(\mathbf r(u,v))=\mathbf R(f(u,v),g(u,v)).
+\end{equation*}
+
+两边另换容许参数，只会在坐标映射 \(\Phi=(f,g)\) 前后复合坐标变换及其逆。链式法则说明可微性与所取坐标无关。沿用教材，对应取 \(C^3\)，涉及一次微分的计算只需 \(C^1\)。
+
+\Needspace{10\baselineskip}
+\textbf{沿曲线送出一个速度}　取过 \(p\) 的曲线 \(\gamma(\tau)=\mathbf r(u(\tau),v(\tau))\)，在 \(\tau=0\) 时令 \((u',v')=(a,b)\)。记 \(X=\gamma'(0)\)，则\nopagebreak[4]
+
+\begin{align*}
+X&=a\mathbf r_u+b\mathbf r_v,\\
+\sigma_{*p}X
+&=(\sigma\circ\gamma)'(0)\\
+&=(af_u+bf_v)\mathbf R_s+(ag_u+bg_v)\mathbf R_t .
+\tag{3.5.1}
+\end{align*}
+
+正则性保证 \(a,b\) 由 \(X\) 唯一确定。反过来取参数平面内速度为 \((a,b)\) 的直线，便能实现任何 \(X\)。故右端与实现该速度的曲线无关，确实定义了从 \(T_pS_1\) 到 \(T_{\sigma(p)}S_2\) 的线性映射，称为\textbf{切映射}。在两组自然基下，切向量的分量列左乘\nopagebreak[4]
+
+\begin{equation*}
+D=D\Phi=\begin{pmatrix} f_u&f_v\\g_u&g_v\end{pmatrix}.
+\end{equation*}
+
+教材式 (5.7)、(5.15) 将两根基向量上下排列，故用的是 \(J=D^{\mathsf T}\)。这解释了后面两个矩阵公式中转置的位置。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.5.1（教材定理 5.1，适用参数系）}\par
+若 \(\sigma_{*p}\) 是同构，则在 \(p\) 和 \(\sigma(p)\) 附近可以选取参数，使对应点具有完全相同的参数值。这样的两组参数称为关于 \(\sigma\) 的适用参数系。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　由式 (3.5.1)，同构等价于 \(\det D(p)\ne0\)，这里行列式取在 \(p\) 的坐标处。由反函数定理，\(\Phi\) 在足够小的邻域有同阶光滑逆。把第一张曲面改写为 \(\mathbf r\circ\Phi^{-1}(s,t)\)，它的像恰为 \(\mathbf R(s,t)\)。反过来，在适用参数中切映射的矩阵为单位阵，故必为同构。
+
+\textbf{把测量规则带回来}　第二张曲面上给定二次微分式 \(Q=A\,ds^2+2B\,ds\,dt+C\,dt^2\)。对第一张曲面上的 \(X\)，要测它的像，就定义\nopagebreak[4]
+
+\begin{equation*}
+(\sigma^*Q)_p(X)=Q_{\sigma(p)}(\sigma_{*p}X).
+\end{equation*}
+
+这叫作 \(Q\) 的\textbf{拉回}。系数 \(A,B,C\) 都在 \((f,g)\) 取值。把 \(ds=f_u\,du+f_v\,dv\) 和 \(dt=g_u\,du+g_v\,dv\) 代入，收集 \(du^2,2\,du\,dv,dv^2\) 的系数，依次得到\nopagebreak[4]
+
+\begin{align*}
+\widetilde A&=Af_u^2+2Bf_ug_u+Cg_u^2,\\
+\widetilde B&=Af_uf_v+B(f_ug_v+f_vg_u)+Cg_ug_v,\\
+\widetilde C&=Af_v^2+2Bf_vg_v+Cg_v^2 .
+\tag{3.5.2}
+\end{align*}
+
+若 \(M\) 为 \(Q\) 的对称矩阵，\(h=(a,b)^{\mathsf T}\)，那么 \((Dh)^{\mathsf T}M(Dh)=h^{\mathsf T}(D^{\mathsf T}MD)h\)。故式 (3.5.2) 的矩阵形式为\nopagebreak[4]
+
+\begin{equation*}
+\widetilde M=D^{\mathsf T}(M\circ\Phi)D
+=J(M\circ\Phi)J^{\mathsf T}.
+\tag{3.5.3}
+\end{equation*}
+
+这里 \(M\) 看作目标坐标的函数。切向量向前送，二次微分式向回取，这样才能在\textbf{同一点的同一个切空间}比较两种测量结果。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.3 怎样找出保长对应]{3.5.3 怎样找出保长对应}\label{ux600eux6837ux627eux51faux4fddux957fux5bf9ux5e94}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 3.5.1（教材定义 5.1）}\par
+若每一点、每个切向量均满足 \(|\sigma_{*p}X|=|X|\)，称 \(\sigma\) 为保长对应。按此定义无需预设全局单射。
+
+\end{minipage}\par
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.5.2（教材定理 5.2）}\par
+设两张曲面的第一基本形式为 \(I_1,I_2\)，矩阵为 \(M_1,M_2\)。则保长的充要条件是\nopagebreak[4]
+
+\begin{equation*}
+\sigma^*I_2=I_1,\qquad
+D^{\mathsf T}(M_2\circ\Phi)D=M_1 .
+\end{equation*}
+
+两个等式分别是同一条件的几何表达和坐标表达。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　任取 \(X\)，拉回的值正是 \(|\sigma_{*p}X|^2\)。因此保长等价于这两个二次型在每个 \(X\) 上相等。由极化恒等式\nopagebreak[4]
+
+\begin{equation*}
+2\langle X,Y\rangle=|X+Y|^2-|X|^2-|Y|^2
+\end{equation*}
+
+可知内积也相等，从而两对称矩阵逐项相同。反向按式 (3.5.3) 代回即得保长。再沿任意分段光滑曲线积分速度模，就得到弧长相等。若反过来每条曲线的每个小段都等长，对积分上限求导便得速度模相等，再用式 (3.5.1) 前后的曲线构造即可。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.5.3（教材定理 5.3，局部形式）}\par
+两片曲面局部有保长对应，当且仅当能在同一参数区域上分别取参数，使 \(E_1=E_2,\ F_1=F_2,\ G_1=G_2\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　保长使切映射的核为零。两个切空间同为二维，所以它是同构。由定理 3.5.1 取适用参数，\(D\) 为单位阵，定理 3.5.2 化为三个系数相等。反之，若三项逐一相等，把同参数值的点配对就满足定理 3.5.2。
+
+若 \(f,g\) 未知，将式 (3.5.2) 的 \(A,B,C\) 换成 \(E_2,F_2,G_2\)，左端换成 \(E_1,F_1,G_1\)，便是教材式 (5.20) 的三个一阶非线性方程。遇到旋转面时，可以先从它的圆周方向猜出一组适用参数。
+
+\Needspace{8\baselineskip}\subsection{例 1　螺旋面怎样配出旋转双曲面}\label{ux4f8b-1-ux87baux65cbux9762ux600eux6837ux914dux51faux65cbux8f6cux53ccux66f2ux9762}
+
+教材给出两张曲面\nopagebreak[4]
+
+\begin{align*}
+\mathbf r&=(u\cos v,u\sin v,u+v),\\
+\mathbf R&=(\rho\cos\theta,\rho\sin\theta,\sqrt{\rho^2-1}).
+\end{align*}
+
+\textbf{解}　第一张曲面上 \(\mathbf r_u=(\cos v,\sin v,1)\)，\(\mathbf r_v=(-u\sin v,u\cos v,1)\)。第二张曲面在 \(\rho>1\) 时，径向的高度导数为 \(\rho/\sqrt{\rho^2-1}\)，角向速度模为 \(\rho\)，两方向正交。因此\nopagebreak[4]
+
+\begin{align*}
+I_1&=2\,du^2+2\,du\,dv+(1+u^2)\,dv^2,\\
+I_2&=\frac{2\rho^2-1}{\rho^2-1}\,d\rho^2+\rho^2\,d\theta^2 .
+\end{align*}
+
+\Needspace{11\baselineskip}
+在 §3.4 习题 2 中，配含 \(du\) 的平方就得到了正交网。这里有一个更具体的目标。旋转面上的角向系数等于半径平方，而 \(1+u^2\) 恰能充当这个系数。因此保留 \(dv^2\) 的系数，把交叉项吸收到角度里，得到\nopagebreak[4]
+
+\begin{equation*}
+I_1=\frac{1+2u^2}{1+u^2}\,du^2
++(1+u^2)\left(dv+\frac{du}{1+u^2}\right)^2.
+\end{equation*}
+
+括号是 \(d(v+\arctan u)\)。取\nopagebreak[4]
+
+\begin{equation*}
+\rho=\sqrt{1+u^2},\qquad \theta=v+\arctan u.
+\tag{3.5.4}
+\end{equation*}
+
+在 \(u\ne0\) 时，\(d\rho=(u/\rho)\,du\)，故径向项拉回为\nopagebreak[4]
+
+\begin{equation*}
+\frac{2\rho^2-1}{\rho^2-1}\frac{u^2}{\rho^2}\,du^2
+=\frac{1+2u^2}{1+u^2}\,du^2.
+\end{equation*}
+
+这与配方后的径向项一致。在每个符号固定的分支上，雅可比行列式 \(u/\rho\) 非零。角度取局部单值分支，这就给出所求对应。
+
+\textbf{腰圆处另查}　上式中约去了 \(u^2\)。直接把式 (3.5.4) 代入教材的正平方根，高度为 \(|u|\)，不能在零点两侧光滑拼接。若目标取完整单叶双曲面，改用有符号的高度 \(z\)，半径为 \(\sqrt{1+z^2}\)，度量为\nopagebreak[4]
+
+\begin{equation*}
+I_2=\frac{1+2z^2}{1+z^2}\,dz^2+(1+z^2)\,d\theta^2 .
+\end{equation*}
+
+此时 \(z=u,\ \theta=v+\arctan u\) 的雅可比行列式恒为 \(1\)，连同腰圆一起保长。这个延拓用了双曲面的下半部。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.4 两对直角决定同一个伸缩比]{3.5.4 两对直角决定同一个伸缩比}\label{ux4e24ux5bf9ux76f4ux89d2ux51b3ux5b9aux540cux4e00ux4e2aux4f38ux7f29ux6bd4}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 3.5.2（教材定义 5.2）}\par
+若 \(\sigma\) 为双射，它和逆映射均为 \(C^3\)，且每一点上任意两个非零切向量及其像的夹角相等，则称它为保角对应。这里取 \([0,\pi]\) 内的无向角，允许反转定向。
+
+\end{minipage}\par
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.5.4（教材定理 5.4）}\par
+在上述双向光滑的一一对应中，保角当且仅当存在连续函数 \(\lambda>0\)，使\nopagebreak[4]
+
+\begin{equation*}
+\sigma^*I_2=\lambda^2 I_1 .
+\end{equation*}
+
+在适用参数中，这就是 \(E_2=\lambda^2E_1,\ F_2=\lambda^2F_1,\ G_2=\lambda^2G_1\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　若有上述等式，极化后内积乘以 \(\lambda^2\)，两个向量的长度各乘以 \(\lambda\)。代入夹角余弦，分子、分母的因子恰好相消。
+
+反之，在一点取单位正交基 \(e_1,e_2\)，记其像为 \(A,B\)。由逆映射的链式法则，切映射可逆，故 \(A,B\) 非零。第一对直角告诉我们 \(A\perp B\)。只知道这件事，两根轴还可以各自伸缩。再看正方形的两条对角线。因为 \(e_1+e_2\) 与 \(e_1-e_2\) 垂直，保角给出\nopagebreak[4]
+
+\begin{equation*}
+0=\langle A+B,A-B\rangle=|A|^2-|B|^2 .
+\end{equation*}
+
+令 \(\lambda=|A|=|B|\)，则对任意 \(X=ae_1+be_2\) 有\nopagebreak[4]
+
+\begin{equation*}
+|\sigma_{*p}X|^2=a^2|A|^2+b^2|B|^2=\lambda^2|X|^2.
+\end{equation*}
+
+这个比例与方向无关，在每张坐标图中取 \(\lambda=|\sigma_*\mathbf r_u|/|\mathbf r_u|\) 可知它连续，且不同图上的取值一致。由定理 3.5.1 即得适用参数中的结论。
+
+\textbf{回到教材的三角形}　式 (5.27)---(5.29) 比较两条参数边 \(U,V\) 及对角线 \(U+V\) 之间的角。作顶点为 \(0,U,U+V\) 的三角形，其三个内角分别是 \(U\) 与 \(U+V\) 的夹角、\(-U\) 与 \(V\) 的夹角、\(U+V\) 与 \(V\) 的夹角。正则性保证三角形非退化。像三角形与它相似，故 \(|U|,|V|,|U+V|\) 同比伸缩。再用极化公式就得到混合项也按长度比的平方变化。这条证明保留了教材的出发点，避开了两次可能的零除。
+
+例如 \(U=(1,1), V=(0,-1)\) 时 \(E=2,F=-1,G=1\)，仍有 \(EG-F^2=1\)，但 \(F+G=0\)，式 (5.29) 两边都可能为零。若参数本身正交，又有 \(F_1=F_2=0\)，此时应写 \(F_2=\lambda^2F_1\)。
+
+\textbf{长度、面积与定向}　曲线像的弧长为 \(\int\lambda\,ds\)。对定理中的矩阵等式取行列式、再开正平方根，得\nopagebreak[4]
+
+\begin{equation*}
+|\det D|\sqrt{\det(M_2\circ\Phi)}
+=\lambda^2\sqrt{\det M_1}.
+\end{equation*}
+
+所以局部面积比为 \(\lambda^2\)。若还逐点保面积，就必有 \(\lambda=1\)。取绝对值是因为映射可以反转定向。若要求保有向角，则还须在两组正向坐标中检查 \(\det D>0\)。仅有度量成比例时，切映射可逆，足以得到局部保角。要使用定义 3.5.2 的全局说法，还须核对单射与满射。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.5 等温参数为什么存在]{3.5.5 等温参数为什么存在}\label{ux7b49ux6e29ux53c2ux6570ux4e3aux4ec0ux4e48ux5b58ux5728}
+
+在正交网中，两根坐标基向量互相垂直，长度未必相同。若再使它们在每一点等长，就有\nopagebreak[4]
+
+\begin{equation*}
+I=h^2(dx^2+dy^2),\qquad h>0 .
+\tag{3.5.5}
+\end{equation*}
+
+这样的 \((x,y)\) 称为\textbf{等温参数}。从平面到曲面的长度比为 \(h\)，反向为 \(1/h\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.5.5（教材定理 5.5）}\par
+每张 \(C^3\) 正则参数曲面在每一点附近都有等温参数，因而局部与平面保角。任意两张这样的曲面在各自给定的点附近也可建立保角对应。
+
+\end{minipage}\par
+
+\textbf{解析情形的证明}　正交时，教材式 (5.30) 把 \(I\) 写成 \(\omega\overline\omega\)，其中 \(\omega=\sqrt E\,du+i\sqrt G\,dv\)。为免另行证明正交化保持解析性，直接在原解析坐标中配方。令 \(\delta=EG-F^2>0\)，取\nopagebreak[4]
+
+\begin{equation*}
+\omega=\sqrt E\,du+\frac{F+i\sqrt\delta}{\sqrt E}\,dv.
+\end{equation*}
+
+对实切向量求模平方，交叉项是 \(2F\,du\,dv\)，末项系数是 \((F^2+\delta)/E=G\)，故 \(I=\omega\overline\omega\)。因为 \(E,\delta\) 为正且实解析，\(\omega\) 的两个系数为复值实解析函数，首项不为零。附录定理 1.7 给出局部非零复积分因子 \(\mu\)，使\nopagebreak[4]
+
+\begin{equation*}
+d(x+iy)=\mu\omega.
+\tag{3.5.6}
+\end{equation*}
+
+这里也能看清积分因子的来由。写 \(\omega=P\,du+Q\,dv\)，本例 \(Q\ne0\)。把系数的收敛幂级数延拓到复邻域，解复常微分方程 \(T_u=-P(u,T)/Q(u,T)\)，初值 \(T(u_0,c)=c\)。由解析常微分方程的局部存在与初值解析依赖性，\(T\) 对 \((u,c)\) 全纯。因 \(T_c(u_0,c)=1\)，局部可由 \(v=T(u,c)\) 反解 \(c=k(u,v)\)。对 \(k(u,T)=c\) 求导得\nopagebreak[4]
+
+\begin{equation*}
+k_u=\frac{P}{Q}k_v,\qquad k_v=\frac{1}{T_c},\qquad
+dk=\frac{k_v}{Q}\,\omega .
+\end{equation*}
+
+限制回实变量，取 \(k=x+iy\)，这正是式 (3.5.6)。它与 §3.4 中沿一条解曲线记住初值的做法相同。
+
+现在要证明 \(x,y\) 真能给点编号。将复数看成一对实数，乘以 \(\mu\) 的实矩阵行列式为 \(|\mu|^2\)。\(\omega\) 两系数的实部、虚部组成的矩阵行列式为 \(\sqrt\delta\)。所以\nopagebreak[4]
+
+\begin{equation*}
+\frac{\partial(x,y)}{\partial(u,v)}
+=|\mu|^2\sqrt\delta>0,\qquad
+I=\frac{dx^2+dy^2}{|\mu|^2}.
+\end{equation*}
+
+由反函数定理得等温坐标。若已有两张等温图，把两基点的平面坐标平移至原点，取两个像域共同包含的小圆盘，再复合一张图与另一张图的逆。每次变换只在一点对所有方向作等比伸缩和正交变换，复合仍保角。
+
+\Needspace{8\baselineskip}\subsection{深入推导　从解析曲面到三次连续可微曲面}\label{ux6df1ux5165ux63a8ux5bfc-ux4eceux89e3ux6790ux66f2ux9762ux5230ux4e09ux6b21ux8fdeux7eedux53efux5faeux66f2ux9762}
+
+教材在此只证明解析情形。以下补证需要分析学中的三个结果。取 \(0<\alpha<1\)，\(C^{k,\alpha}\) 表示 \(k\) 阶导数满足 \(\alpha\) 次 Hölder 条件。用到单位圆盘上零边值 Poisson 方程的 Schauder 解算子 \(P:C^{0,\alpha}\to C^{2,\alpha}\)，满足 \(\Delta P f=f\) 且有界。还用到压缩映射原理，以及 Poisson 方程的内部正则性，即分布解的右端局部属于 \(C^{0,\alpha}\) 时，解局部属于 \(C^{2,\alpha}\)。首读可直接转到例 2。
+
+\textbf{先做一个梯度非零的调和函数}　将基点移到参数原点，线性换参使度量矩阵 \(M(0)\) 为单位阵。令 \(H=\sqrt{\det M}\,M^{-1}\)，它为 \(C^2\) 正定对称矩阵，\(\det H=1\)。在单位圆盘的坐标 \(\xi=(\xi_1,\xi_2)\) 中令\nopagebreak[4]
+
+\begin{equation*}
+H_r(\xi)=H(r\xi),\qquad
+L_r x=\operatorname{div}(H_r\nabla x).
+\end{equation*}
+
+这是把原坐标缩为 \(r\xi\) 后的方程，度量中额外的常数 \(r^2\) 在 \(H\) 中抵消。因原系数在小闭圆盘上有界到二阶，\(H_r-H(0)\) 的函数值、一阶导数、二阶导数分别为 \(O(r),O(r),O(r^2)\)。故 \(H_r\) 在 \(C^{1,\alpha}\) 中趋于单位阵。按乘积法则展开散度，\(L_r-\Delta\) 从 \(C^{2,\alpha}\) 到 \(C^{0,\alpha}\) 的算子范数趋于零。
+
+要求 \(x=\xi_1+q\) 满足 \(L_r x=0\)，让 \(q\) 在边界为零。等价地求\nopagebreak[4]
+
+\begin{equation*}
+q=P\big((\Delta-L_r)(\xi_1+q)\big).
+\end{equation*}
+
+取 \(r\) 充分小，右边关于 \(q\) 的 Lipschitz 常数至多为 \(1/2\)。零边值的 \(C^{2,\alpha}\) 空间完备，故唯一不动点存在。其范数至多为 \(2\|P((\Delta-L_r)\xi_1)\|_{2,\alpha}\)，趋于零。因此 \(\nabla x\) 在圆盘内处处非零。
+
+\textbf{再构造与它正交等长的坐标}　设 \((p_1,p_2)^{\mathsf T}=H_r\nabla x\)。由于 \(\partial_1p_1+\partial_2p_2=0\)，微分式 \(-p_2\,d\xi_1+p_1\,d\xi_2\) 闭。圆盘单连通，故有 \(C^{2,\alpha}\) 函数 \(y\) 以它为微分。于是\nopagebreak[4]
+
+\begin{equation*}
+\det\frac{\partial(x,y)}{\partial(\xi_1,\xi_2)}
+=\nabla x^{\mathsf T}H_r\nabla x>0 .
+\end{equation*}
+
+记 \(J_0\) 为逆时针直角旋转矩阵，则 \(\nabla y=J_0H_r\nabla x\)。对称二阶矩阵满足 \(H_rJ_0H_r=(\det H_r)J_0=J_0\)，故\nopagebreak[4]
+
+\begin{align*}
+\nabla x^{\mathsf T}H_r\nabla y&=\nabla x^{\mathsf T}J_0\nabla x=0,\\
+\nabla y^{\mathsf T}H_r\nabla y
+&=(J_0H_r\nabla x)^{\mathsf T}J_0\nabla x
+=\nabla x^{\mathsf T}H_r\nabla x.
+\end{align*}
+
+新坐标的逆度量矩阵等于坐标变换的导数矩阵、旧逆度量及导数矩阵转置三者之积。因旧逆度量与 \(H_r\) 成正比，上面两式说明新逆度量是单位阵的正倍数，取逆便得到式 (3.5.5)。
+
+\Needspace{11\baselineskip}
+\textbf{最后核对三阶可微性}　目前新参数化 \(\mathbf X(x,y)\) 只知为 \(C^{2,\alpha}\)。令 \(w=\log h\)，\(A=e^{-w}\mathbf X_x,\ B=e^{-w}\mathbf X_y\)，则 \(w,A,B\) 为 \(C^{1,\alpha}\)，且 \(A,B\) 单位正交。将 \((e^wA)_y=(e^wB)_x\) 分别与 \(A,B\) 作内积，利用单位正交关系的导数，得\nopagebreak[4]
+
+\begin{equation*}
+A_x\cdot B=-w_y,\qquad A_y\cdot B=w_x .
+\end{equation*}
+
+故在分布意义下\nopagebreak[4]
+
+\begin{align*}
+\Delta w
+&=\partial_x(A_y\cdot B)-\partial_y(A_x\cdot B)\\
+&=A_y\cdot B_x-A_x\cdot B_y.
+\end{align*}
+
+第二行可先对光滑逼近的 \(A,B\) 展开，消去混合偏导，再在紧子集上按 \(C^1\) 收敛取极限。右端局部为 \(C^{0,\alpha}\)，由内部正则性，\(w\) 局部为 \(C^{2,\alpha}\)。
+
+原参数化为 \(C^3\)，由其两根切向量叉积归一得到的单位法向 \(N\) 是 \(C^2\)，复合新旧坐标变换后仍为 \(C^2\)。对 \(j=x,y\)，由正交关系\nopagebreak[4]
+
+\begin{align*}
+A_j&=(A_j\cdot B)B-(A\cdot N_j)N,\\
+B_j&=-(A_j\cdot B)A-(B\cdot N_j)N .
+\end{align*}
+
+右端均为 \(C^1\)，故 \(A,B\) 为 \(C^2\)。于是 \(\mathbf X_x=e^wA,\ \mathbf X_y=e^wB\) 为 \(C^2\)，得到 \(\mathbf X\) 为 \(C^3\)。原参数化的两个空间分量可选成局部可逆的投影，因为它的导数秩为二。将此投影的 \(C^3\) 参数逆与 \(\mathbf X\) 的同一投影复合，得到 \(C^3\) 的换参映射，其逆也为 \(C^3\)。这就补齐了一般情形。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.6 球面地图上的纬线间距]{3.5.6 球面地图上的纬线间距}\label{ux7403ux9762ux5730ux56feux4e0aux7684ux7eacux7ebfux95f4ux8ddd}
+
+\Needspace{8\baselineskip}\subsection{例 2　从球面到圆柱面的墨卡托投影}\label{ux4f8b-2-ux4eceux7403ux9762ux5230ux5706ux67f1ux9762ux7684ux58a8ux5361ux6258ux6295ux5f71}
+
+设球和圆柱的半径都是 \(a>0\)。本例依教材例 2，\(u\) 表示经度，\(v\) 表示纬度，与 §3.3 习题 6 中的字母次序互换。先去掉两极，取 \(|v|<\pi/2\)。写成\nopagebreak[4]
+
+\begin{align*}
+\mathbf r(u,v)&=a(\cos v\cos u,\cos v\sin u,\sin v),\\
+\mathbf R(U,V)&=a(\cos U,\sin U,V).
+\end{align*}
+
+\textbf{解}　沿纬线的转动半径为 \(a\cos v\)，沿经线的半径为 \(a\)。两速度内积为零，故\nopagebreak[4]
+
+\begin{equation*}
+I_1=a^2(\cos^2 v\,du^2+dv^2),\qquad
+I_2=a^2(dU^2+dV^2).
+\end{equation*}
+
+若直接取 \(U=u,V=v\)，经线和纬线仍然正交。但取两组增量 \((1,\cos v)\) 与 \((1,-\cos v)\)，它们在球面上内积为零，在圆柱上内积为 \(a^2\sin^2v\)。这给出了开头所求的那对方向。
+
+保留经度 \(U=u\)，只让纬线高度 \(V=V(v)\) 改变。比较 \(du^2\) 得长度比 \(\lambda=\sec v\)，再比较 \(dv^2\) 得 \(V'^2=\sec^2v\)。要求向北高度增加，赤道在零高度，便唯一确定\nopagebreak[4]
+
+\begin{equation*}
+V(v)=\int_0^v\frac{dt}{\cos t}
+=\log(\sec v+\tan v)
+=\log\tan\left(\frac\pi4+\frac v2\right).
+\tag{3.5.7}
+\end{equation*}
+
+中间等式可把被积式的分子分母同乘 \(\sec t+\tan t\) 后识别对数导数。最后一个等式用半角公式，纬度范围保证对数的真数为正。于是 \(\sigma^*I_2=\sec^2v\,I_1\)。高度严格递增且两端趋于无穷，逆式为 \(v=2\arctan(e^V)-\pi/2\)。经度按整圈识别时，这是去掉两极的球面到整个圆柱的一一保角对应。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/conformal-mercator.pdf}\end{center}
+
+\textbf{图 3.5.2}　蓝、橙两格的经度范围相同。单位球上从赤道到北纬 \(30^\circ\)、再到北纬 \(60^\circ\)，两段经线等长。图上相应高度为 \(0,\log\sqrt3,\log(2+\sqrt3)\)，后一段更长。在北纬 \(60^\circ\) 处，长度比为 \(2\)，面积比为 \(4\)。
+
+把圆柱剪开，取平面坐标 \((aU,aV)\)，由 §3.5.1 仍保角。§3.3 习题 2 的球极投影则能把一个极点放在图内。两种画法都允许比例随位置变化。这里只证明了墨卡托投影不能处处保长。排除球面与平面之间所有可能的局部保长对应，要等到 §5.5 的 Gauss 绝妙定理。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.7 教材习题全解]{3.5.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　悬链面与正螺旋面}\label{ux4e60ux9898-1-ux60acux94feux9762ux4e0eux6b63ux87baux65cbux9762}
+
+在悬链面和正螺旋面之间建立保长对应。设 \(a\ne0\)，教材给出的两张曲面为\nopagebreak[4]
+
+\begin{align*}
+\mathbf C(t,\theta)&=(a\cosh t\cos\theta,a\cosh t\sin\theta,at),\\
+\mathbf H(u,v)&=(v\cos u,v\sin u,au).
+\end{align*}
+
+其中 \(t,v\) 取任意实数，\(\theta,u\) 从 \(0\) 到 \(2\pi\)。
+
+\textbf{解}　悬链面的两根参数切向量分别为 \(a(\sinh t\cos\theta,\sinh t\sin\theta,1)\) 和 \(a\cosh t(-\sin\theta,\cos\theta,0)\)。正螺旋面的两根为 \((-v\sin u,v\cos u,a)\) 和 \((\cos u,\sin u,0)\)。由内积得\nopagebreak[4]
+
+\begin{equation*}
+I_C=a^2\cosh^2 t\,(dt^2+d\theta^2),\qquad
+I_H=(v^2+a^2)\,du^2+dv^2 .
+\end{equation*}
+
+令 \(u=\theta\)。角向系数要求 \(v^2=a^2\sinh^2 t\)，取 \(v=a\sinh t\)，使它过零时仍光滑且导数不为零。于是 \(dv=a\cosh t\,dt\)，两种度量完全相合。反解为 \(t=\operatorname{arsinh}(v/a),\ \theta=u\)。在 \(v=0\) 处，\(v^2+a^2\) 仍为正。
+
+角度取开区间 \((0,2\pi)\) 时，这给出了剪开的悬链面与相应螺旋面片的双向保长对应。若把悬链面的两端粘合，\(\theta=0,2\pi\) 是同一点，像的高度却相差 \(2\pi a\)。反向从螺旋面到悬链面的公式可以保留并允许多对一。关于正向有无别的整体做法，见问题 C。
+
+\Needspace{8\baselineskip}\subsection{习题 2　由两点的和构造旋转面}\label{ux4e60ux9898-2-ux7531ux4e24ux70b9ux7684ux548cux6784ux9020ux65cbux8f6cux9762}
+
+给定下列曲面，求一张能与它在正则处局部保长对应的旋转面。\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=(a(\cos u+\cos v),a(\sin u+\sin v),b(u+v)).
+\end{equation*}
+
+\textbf{解}　按书末第 355 页提示，令 \(\theta=(u+v)/2,\ w=(u-v)/2\)，换参行列式为 \(-1/2\)。和差化积给出\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=(q\cos\theta,q\sin\theta,2b\theta),\qquad
+q=2a\cos w.
+\end{equation*}
+
+保留 \(q\) 的符号，才能沿一条母线连续地穿过轴。写 \(c=2|b|\)，则 \(\mathbf r_w\) 沿半径，\(\mathbf r_\theta\) 是圆周速度与竖直速度之和，两者垂直。于是\nopagebreak[4]
+
+\begin{equation*}
+I=q_w^2\,dw^2+(q^2+c^2)\,d\theta^2 .
+\end{equation*}
+
+正则条件为 \(q_w=-2a\sin w\ne0\) 且 \(q^2+c^2>0\)。在这一区域可用 \(q\) 作坐标。设待求旋转面为\nopagebreak[4]
+
+\begin{equation*}
+\mathbf R(q,\theta)=(R(q)\cos\theta,R(q)\sin\theta,Z(q)).
+\end{equation*}
+
+它的度量为 \((R'^2+Z'^2)\,dq^2+R^2\,d\theta^2\)。先由角向系数定出半径，再由母线速度定高度。若 \(c>0\)，有\nopagebreak[4]
+
+\begin{align*}
+R&=\sqrt{q^2+c^2},\\
+Z'^2&=1-R'^2=1-\frac{q^2}{q^2+c^2}=\frac{c^2}{q^2+c^2},\\
+Z&=c\operatorname{arsinh}(q/c).
+\end{align*}
+
+最后一行选取正导数，并使 \(Z(0)=0\)。代回即得相同的度量。消去 \(q\) 得 \(R=c\cosh(Z/c)\)，这张旋转面正是习题 1 中的悬链面。即使 \(q=0\)，仍有 \(R=c>0\)，对应照常成立。若 \(b=0\)，正则性已保证 \(q\ne0\)，取 \(R=|q|,\ Z=0\)，目标就是平面的一部分。
+
+\Needspace{8\baselineskip}\subsection{习题 3　平面上的保长对应为何只能作刚体运动或再加一次反射}\label{ux4e60ux9898-3-ux5e73ux9762ux4e0aux7684ux4fddux957fux5bf9ux5e94ux4e3aux4f55ux53eaux80fdux4f5cux521aux4f53ux8fd0ux52a8ux6216ux518dux52a0ux4e00ux6b21ux53cdux5c04}
+
+证明平面到自身的保长对应是保定向刚体运动，或这样的运动与一次直线反射的合成。
+
+\textbf{证明}　写映射为 \(P(x,y)=(u(x,y),v(x,y))\)。由定理 3.5.2，\nopagebreak[4]
+
+\begin{equation*}
+P_x\cdot P_x=P_y\cdot P_y=1,\qquad P_x\cdot P_y=0 .
+\end{equation*}
+
+由 \(P_x\cdot P_x=1\) 对 \(y\) 求导、\(P_y\cdot P_y=1\) 对 \(x\) 求导，得 \(P_{xy}\) 同时垂直于 \(P_x,P_y\)。这两根向量张成整个目标平面，故 \(P_{xy}=0\)。对 \(P_x\cdot P_x=1\) 按 \(x\) 求导，对 \(P_x\cdot P_y=0\) 按 \(x\) 求导，又有\nopagebreak[4]
+
+\begin{equation*}
+P_{xx}\cdot P_x=0,\qquad P_{xx}\cdot P_y=-P_x\cdot P_{xy}=0.
+\end{equation*}
+
+故 \(P_{xx}=0\)。同理 \(P_{yy}=0\)。由于平面连通，导数矩阵是常正交矩阵 \(Q\)，积分得 \(P(X)=QX+d\)。
+
+若 \(\det Q=1\)，\(Q\) 是旋转。若 \(\det Q=-1\)，取 \(S=\operatorname{diag}(1,-1)\)，则 \(QS\) 是旋转，且 \(P(X)=(QS)(SX)+d\)。书末第 356 页提示把正交矩阵写成旋转矩阵整体乘 \(\pm1\)，在二维这两种写法的行列式都是 \(1\)。引入 \(S\) 才涵盖反射。
+
+\Needspace{8\baselineskip}\subsection{习题 4　把旋转面画到平面上}\label{ux4e60ux9898-4-ux628aux65cbux8f6cux9762ux753bux5230ux5e73ux9762ux4e0a}
+
+给旋转面 \(\mathbf r=(f(u)\cos v,f(u)\sin v,g(u))\) 构造到平面的保角对应。
+
+\textbf{解}　记 \(m=\sqrt{f'^2+g'^2}\)。两参数方向垂直，速度模为 \(m,|f|\)。正则处两者均非零。将角向系数提到外面，得到\nopagebreak[4]
+
+\begin{equation*}
+I=f^2\left(\frac{m^2}{f^2}\,du^2+dv^2\right).
+\end{equation*}
+
+因此在一支角度上取\nopagebreak[4]
+
+\begin{equation*}
+x=\int_{u_0}^{u}\frac{m(s)}{|f(s)|}\,ds,\qquad y=v .
+\end{equation*}
+
+雅可比行列式为 \(m/|f|>0\)，且 \(dx^2+dy^2=I/f^2\)。这就是所求对应。若要兼顾整圈，可再映到 \((e^x\cos y,e^x\sin y)\)，平面度量变为 \(e^{2x}(dx^2+dy^2)\)，仍然保角，且消除了角度的周期歧义。要得到整体单射还应检查原曲面参数是否另有重叠。在轴点须换正则坐标另论。
+
+\Needspace{8\baselineskip}\subsection{习题 5　同一张曲面怎样直接得到等温参数}\label{ux4e60ux9898-5-ux540cux4e00ux5f20ux66f2ux9762ux600eux6837ux76f4ux63a5ux5f97ux5230ux7b49ux6e29ux53c2ux6570}
+
+求习题 2 的曲面到平面的保角对应。
+
+\textbf{解}　沿用 \(q,\theta,c\)。在正则处有\nopagebreak[4]
+
+\begin{equation*}
+I=(q^2+c^2)\left(\frac{dq^2}{q^2+c^2}+d\theta^2\right).
+\end{equation*}
+
+若 \(c>0\)，取 \(x=\operatorname{arsinh}(q/c),\ y=\theta\)。由于 \(dx=dq/\sqrt{q^2+c^2}\)，得到 \(I=c^2\cosh^2x\,(dx^2+dy^2)\)。对原参数的雅可比行列式为 \(q_w/(2\sqrt{q^2+c^2})\)，在正则片上非零。习题 2 中的高度恰为 \(cx\)，所以先保长到悬链面再用习题 4 也得到这组坐标。
+
+若 \(c=0\)，在 \(q\) 符号固定的正则片上取 \(x=\log|q|,\ y=\theta\)，则 \(dx=dq/q\)，故 \(I=q^2(dx^2+dy^2)\)。两种情形都只需局部选定角度。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.8 原创进阶问题]{3.5.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　只测三个方向能否认出保角性}\label{ux95eeux9898-a-ux53eaux6d4bux4e09ux4e2aux65b9ux5411ux80fdux5426ux8ba4ux51faux4fddux89d2ux6027}
+
+设切映射在一点把三条互异的无向直线上的单位向量都伸到长度 \(k>0\)。证明这一点的所有方向都按 \(k\) 伸缩。两条直线够吗？
+
+\textbf{证明}　取头两条直线上的单位向量 \(U,V\) 为基。记 \(B=\sigma^*I_2-k^2I_1\) 为对称双线性型。前两项测量给出 \(B(U,U)=B(V,V)=0\)。第三条直线的方向为 \(aU+bV\)，其中 \(ab\ne0\)。按齐次性，\nopagebreak[4]
+
+\begin{equation*}
+0=B(aU+bV,aU+bV)=2abB(U,V).
+\end{equation*}
+
+于是 \(B(U,V)=0\)，三个系数都为零。两条直线不够。例如 \((x,y)\mapsto(x+y/2,\sqrt3\,y/2)\) 保持两条坐标轴上向量的长度，却把它们的直角变成 \(60^\circ\)。
+
+\Needspace{8\baselineskip}\subsection{问题 B　等面积地图与保角地图能否在同一条纬线上相切}\label{ux95eeux9898-b-ux7b49ux9762ux79efux5730ux56feux4e0eux4fddux89d2ux5730ux56feux80fdux5426ux5728ux540cux4e00ux6761ux7eacux7ebfux4e0aux76f8ux5207}
+
+取单位球面，保留经度 \(x=u\)，设 \(y=h(v)\)，\(h'>0\)。要求地图等面积，且在指定纬度 \(v_0\) 处与例 2 的地图具有相同的微分。哪些 \(v_0\) 可能？若再允许 \(x=ku\)，其中 \(k>0\) 呢？
+
+\textbf{解}　球面面积元为 \(\cos v\,du\,dv\)，故 \(kh'=\cos v\)。要与例 2 的微分完全相同，先比较经度方向便得 \(k=1\)，再比较纬度方向得 \(\cos v_0=\sec v_0\)，所以只能是赤道。取 \(h=\sin v\) 即可实现。放开 \(k\) 仍给出同一答案。
+
+若把条件减弱为只须在指定纬线上保角，则沿两条正交方向的长度比分别为 \(k/\cos v\) 和 \(\cos v/k\)。它们相等当且仅当 \(k=\cos v\)。取 \(k=\cos v_0,\ h=\sin v/k\)，就能在南北两条对称纬线上同时保角和保长。此时地图的微分未必与例 2 相同。
+
+\Needspace{8\baselineskip}\subsection{问题 C　悬链面换一种配对能否免去剪缝}\label{ux95eeux9898-c-ux60acux94feux9762ux6362ux4e00ux79cdux914dux5bf9ux80fdux5426ux514dux53bbux526aux7f1d}
+
+在习题 1 中，允许目标为完整正螺旋面，\(u,v\) 都可取任意实数。证明从整张悬链面到该螺旋面不存在处处保长的单值光滑映射，即使不要求单射。
+
+\textbf{证明}　看悬链面的腰圆 \(t=0,\ \theta=s\)，其中 \(0\le s\le2\pi\)。对一条参数曲线定义能量为速度平方积分的一半。腰圆对任意光滑周期变分都是能量的驻点。事实上，写 \(t=\varepsilon f(s),\ \theta=s+\varepsilon g(s)\)，其中 \(f,g\) 周期，能量为\nopagebreak[4]
+
+\begin{equation*}
+\frac{a^2}{2}\int_0^{2\pi}
+\cosh^2(\varepsilon f)
+\left(\varepsilon^2 f'^2+(1+\varepsilon g')^2\right)\,ds .
+\end{equation*}
+
+在 \(\varepsilon=0\) 求导得 \(a^2\int_0^{2\pi}g'\,ds=0\)。任意周期变分的一阶变化只依赖 \(f,g\) 这两个变分速度分量，故结论成立。
+
+若有所求映射，腰圆像也是能量驻曲线。理由是像曲线上的任意周期变分向量都可用可逆切映射逐点拉回为腰圆上的周期向量，再用上述变分实现。保长使每条变分曲线与像曲线能量相同。即使像有自交，拉回也是沿参数 \(s\) 进行，仍然单值。
+
+在正螺旋面上，\(u\) 能由高度除以 \(a\) 恢复，\(v\) 由前两个分量与 \((\cos u,\sin u)\) 作内积恢复，故像的 \(u(s),v(s)\) 都是实值周期函数。其能量为\nopagebreak[4]
+
+\begin{equation*}
+\frac12\int_0^{2\pi}\big((v^2+a^2)u'^2+v'^2\big)\,ds .
+\end{equation*}
+
+先把 \(u\) 换成 \((1+\varepsilon)u\)，其余保持不变。驻点条件给出 \(\int_0^{2\pi}(v^2+a^2)u'^2\,ds=0\)，故 \(u'=0\)。再同样伸缩 \(v\)，得到 \(\int_0^{2\pi}v'^2\,ds=0\)。像曲线是常值，与腰圆速度模 \(|a|>0\) 矛盾。
+
+\Needspace{20\baselineskip}\subsection{问题 D　把圆柱换成圆锥后怎样画平面图}\label{ux95eeux9898-d-ux628aux5706ux67f1ux6362ux6210ux5706ux9525ux540eux600eux6837ux753bux5e73ux9762ux56fe}
+
+取 \(0<k<1\)，以母线长 \(s>0\) 和转角 \(\theta\) 表示圆锥\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=(ks\cos\theta,ks\sin\theta,\sqrt{1-k^2}\,s).
+\end{equation*}
+
+求剪开一条母线后的保长展开。若要求不剪开，保留原来的极角，把半径改为严格递增的 \(\rho(s)\)，怎样才能保角？此时能否同时保长？
+
+\textbf{解}　母线方向速度模为一，转动方向速度模为 \(ks\)，两者正交。因此\nopagebreak[4]
+
+\begin{equation*}
+I=ds^2+k^2s^2\,d\theta^2.
+\end{equation*}
+
+在平面取极径 \(s\)、极角 \(k\theta\)，便与它完全一致。剪开一条母线后铺成张角 \(2\pi k\) 的扇形。两边沿原锥面相接，平面上却落在不同射线上。
+
+若极角仍为 \(\theta\)，平面度量拉回为 \(\rho'^2\,ds^2+\rho^2\,d\theta^2\)。比较两个方向的长度比，保角且递增迫使\nopagebreak[4]
+
+\begin{equation*}
+\rho'=\frac{\rho}{ks},\qquad
+\rho=C s^{1/k},\quad C>0 .
+\end{equation*}
+
+代回得长度比 \((C/k)s^{1/k-1}\)，随 \(s\) 改变，不可能在开片上恒为一。这个映射把去顶点的整张圆锥一一保角地映到去原点的平面。前一个展开则保长，却需要选取角度分支。若让 \(k=1\)，取 \(C=1\)，两种构造重新一致。
+
+\Needspace{12\baselineskip}\section[\S{}3.5.9 方法回顾与教材校审]{3.5.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　给定对应时，把目标度量拉回，先查交叉项，再查两个纯平方项是否按同一因子变化。寻找对应时，先选想保留的曲线。要找旋转面的保长模型，角向系数定半径，剩余系数定母线速度。要保角，则允许提出一个正因子，再把剩余的一元微分式积分成新坐标。结束前复核雅可比行列式、角度周期和逆映射。
+
+\textbf{教材校审}　式 (5.1)---(5.15) 见 §3.5.2，式 (5.16)---(5.21) 和例 1 见 §3.5.3。第 94 页须区分双曲面上半支与有符号高度的延拓。式 (5.22)---(5.29) 见 §3.5.4，用两对直角避开零分母。式 (5.30)---(5.34) 见 §3.5.5，补足坐标行列式。第 356 页的反射分支见习题 3。问题 C 解释了为什么习题 1 的局部结论不能直接沿整圈粘合。
+
+\textbf{通向下一节}　纸卷成圆柱或圆锥时，沿同一根母线走，切平面始终不动。习题 1 中正螺旋面也有直母线，它的切平面还会保持不动吗？下一节从这一差别寻找可展曲面的判据。
+
+\textbf{合书自测}　半径改为 \(R>0\)，把纸带 \(-\pi R<x<\pi R\) 局部卷成圆柱，写出映射及逆映射，说明放宽到整张平面时哪一项失效。再将同半径球面按例 2 画到圆柱上，在北纬 \(60^\circ\) 处取一段沿任意方向的单位切向量，求像的长度。最后把圆柱换成圆锥，分别在保长和保角的要求下重做问题 D。
+
+\textbf{自测核对}　映射为 \((R\cos(x/R),R\sin(x/R),y)\)。逆式为 \(x=R\arg(X+iY),\ y=Z\)，其中辐角取 \((-\pi,\pi)\)。放宽后仍逐点保长，但横坐标相差 \(2\pi R\) 的点可有相同的像，逆映射不再单值。地图上该切向量长度为 \(\sec(\pi/3)=2\)，与半径及方向无关。
+
+\end{document}

@@ -1,0 +1,759 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={3.6 可展曲面},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第三章：曲面的第一基本形式}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\Large\bfseries 3.6 可展曲面\par}\vspace{6pt}
+{第三章\quad 曲面的第一基本形式\par}\end{center}
+把纸卷成圆柱，再把一把直尺竖直贴在纸上。沿尺边上下移动，纸面始终贴着同一个平面。若把直尺贴在马鞍形的曲面上，尺边也可能整条都落在曲面上，沿它移动时，曲面的切平面却会转动。这一点差别，能否只用两点处的切向量看出来？
+
+\textbf{七分钟独立思考}　分别在单位圆柱和曲面 \(z=xy\) 上找一条直母线。在母线上取相距一单位的两点，求两处的切平面。再设母线写成 \(\mathbf a(u)+v\boldsymbol\ell(u)\)，固定 \(u\)，两点处各有一个相同的切向量。把另外两个切向量相减，能消去什么？
+
+\textbf{首读主线}　沿 §3.6.1---2 的两幅图找到判据，读 §3.6.3 中移动准线的构造，再看 §3.6.4 的圆锥如何展开。最后用 §3.6.5 的例题反过来从平面族找柱面。
+
+\textbf{深入推导}　试着在母线方向的导数为零时仍然展平曲面。§3.6.4 末尾的统一构造处理这个困难。习题 6、8、12 用活动标架研究不同的直纹面，问题 C、D 检查包络和展开各自的适用范围。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 100---108 页，图 3.8、定义 6.1---6.2、定理 6.1---6.3、式 (6.1)---(6.24)、包络例题及习题 1---12。书末第 356---357 页的提示随题讨论。两图按参数方程绘制，统一展开法和进阶问题为补充。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}3.6.1 沿着直尺移动切平面]{3.6.1 沿着直尺移动切平面}\label{ux6cbfux7740ux76f4ux5c3aux79fbux52a8ux5207ux5e73ux9762}
+
+先算开头的两个例子。令 \(u=0\)，沿母线改变 \(v\)。对单位圆柱 \(\mathbf r=(\cos u,\sin u,v)\)，有 \(\mathbf r_u\times\mathbf r_v=(\cos u,\sin u,0)\)。所取母线上每一点的切平面都为 \(x=1\)。
+
+对双曲抛物面 \(\mathbf r=(u,v,uv)\)，有 \(\mathbf r_u\times\mathbf r_v=(-v,-u,1)\)。母线上的点是 \((0,v,0)\)，切平面是 \(z=vx\)。取 \(v=\pm\frac12\)，两切平面都过 \(y\) 轴，却向相反方向倾斜。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/developable-rulings.pdf}\end{center}
+
+\textbf{图 3.6.1}　橙线为 \(u=0\) 的母线。两点处的切平面在左图重合，在右图沿母线相交。判断重合时只需再比较法向，因为两个平面已经有一条公共直线。
+
+回到 §3.1 的直纹面，写成\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r(u,v)=\mathbf a(u)+v\boldsymbol\ell(u),
+\qquad \boldsymbol\ell(u)\ne\mathbf0.
+\end{equation*}
+
+\(\mathbf a\) 选定每条直线上的一个起点，称为准线，\(\boldsymbol\ell\) 给出直母线的方向。下文取光滑数据，只在 \(\mathbf r_u\times\mathbf r_v\ne\mathbf0\) 的开片上讨论。若直线延长后遇到奇点，切平面的说法均限于正则部分。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 3.6.1（可展曲面，教材定义 6.1）}\par
+若直纹面沿每一条直母线的切平面保持不变，称它为可展曲面。
+
+\end{minipage}\par
+
+先把教材图 3.8 的三个模型都算一遍。对空间中的动点 \(\mathbf X\)，切平面方程为 \((\mathbf X-\mathbf r)\cdot(\mathbf r_u\times\mathbf r_v)=0\)。只要法向量垂直于 \(\boldsymbol\ell\)，就可将其中的 \(\mathbf r\) 换成 \(\mathbf a\)。
+
+\textbf{柱面}　取非零常向量 \(\boldsymbol\ell_0\)。法向量为 \(\mathbf a'\times\boldsymbol\ell_0\)，正则条件为二者不平行。切平面为\nopagebreak[4]
+
+\begin{equation*}
+(\mathbf X-\mathbf a)\cdot(\mathbf a'\times\boldsymbol\ell_0)=0.
+\end{equation*}
+
+\textbf{锥面}　取固定顶点 \(\mathbf a_0\)。法向量为 \(v\boldsymbol\ell'\times\boldsymbol\ell\)。去掉 \(v=0\) 及 \(\boldsymbol\ell'\times\boldsymbol\ell=\mathbf0\) 处，切平面为\nopagebreak[4]
+
+\begin{equation*}
+(\mathbf X-\mathbf a_0)\cdot(\boldsymbol\ell'\times\boldsymbol\ell)=0.
+\end{equation*}
+
+这两式补全教材第 100 页的留算。母线上所有点都在同一平面内，且方程中没有 \(v\)。
+
+\textbf{切线面}　让直线始终与一条曲线相切，令 \(\mathbf r=\mathbf a+v\mathbf a'\)。于是\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_u&=\mathbf a'+v\mathbf a'',\qquad \mathbf r_v=\mathbf a',\\
+\mathbf r_u\times\mathbf r_v&=-v\mathbf a'\times\mathbf a''.
+\end{align*}
+
+当 \(v\ne0\) 且 \(\mathbf a'\times\mathbf a''\ne\mathbf0\) 时，切平面为 \((\mathbf X-\mathbf a)\cdot(\mathbf a'\times\mathbf a'')=0\)，正是准线在 \(\mathbf a(u)\) 处的密切平面。跨过 \(v=0\)，按叉积取的法向反向，平面方程却没有改变。\(v=0\) 对应的曲线称为这张切线面的回归边，这组参数在该处失去正则性。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/developable-tangent.pdf}\end{center}
+
+\textbf{图 3.6.2}　从左到右，直母线分别平行、经过定点、与一条曲线相切。中图取 \((v\cos u,v\sin u,v)\)，右图取 \(\mathbf a(u)=(\cos u,\sin u,u)\) 及 \(\mathbf a+v\mathbf a'\)。锥顶与回归边标出参数退化的位置。
+
+\Needspace{12\baselineskip}\section[\S{}3.6.2 两点处的切平面与混合积]{3.6.2 两点处的切平面与混合积}\label{ux4e24ux70b9ux5904ux7684ux5207ux5e73ux9762ux4e0eux6df7ux5408ux79ef}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.6.1（教材定理 6.1）}\par
+在正则直纹面上，可展的充要条件是混合积 \((\mathbf a',\boldsymbol\ell,\boldsymbol\ell')=\mathbf a'\cdot(\boldsymbol\ell\times\boldsymbol\ell')\) 恒为零。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　固定 \(u\)，记 \(\mathbf w(v)=\mathbf a'+v\boldsymbol\ell'\)。切平面经过同一条直线，方向由 \(\boldsymbol\ell,\mathbf w(v)\) 张成。取 \(v_1\ne v_2\)，两平面重合等价于 \(\boldsymbol\ell,\mathbf w(v_1),\mathbf w(v_2)\) 共面。把后两个向量相减，得到\nopagebreak[4]
+
+\begin{align*}
+(\mathbf w(v_1),\mathbf w(v_2),\boldsymbol\ell)
+&=(v_2-v_1)(\mathbf w(v_1),\boldsymbol\ell',\boldsymbol\ell)\\
+&=(v_1-v_2)(\mathbf a',\boldsymbol\ell,\boldsymbol\ell').
+\tag{3.6.1}
+\end{align*}
+
+两点处都正则，故共面确实意味着两个二维方向空间相等。右端除去非零因子后与两点的选择无关，因而一条母线上任取两个不同正则点即可检验整条母线。证毕。
+
+\textbf{再核对叉积的符号}　记 \(\mathbf m_i=\mathbf w(v_i)\times\boldsymbol\ell\)。将 \((\mathbf A\times\mathbf B)\times\mathbf C=(\mathbf A\cdot\mathbf C)\mathbf B-(\mathbf B\cdot\mathbf C)\mathbf A\) 用于 \(\mathbf m_1\times\mathbf m_2\)，由于 \(\boldsymbol\ell\cdot\mathbf m_2=0\)，所得正是式 (3.6.1) 的右端乘以 \(\boldsymbol\ell\)。这与教材的判法一致。
+
+\textbf{移动准线与伸缩方向}　若 \(\widetilde{\mathbf a}=\mathbf a+f\boldsymbol\ell\)，\(\widetilde{\boldsymbol\ell}=g\boldsymbol\ell\)，其中 \(g\ne0\)，求导后含有两个相同向量的混合积全部消失，故\nopagebreak[4]
+
+\begin{equation*}
+(\widetilde{\mathbf a}',\widetilde{\boldsymbol\ell},\widetilde{\boldsymbol\ell}')
+=g^2(\mathbf a',\boldsymbol\ell,\boldsymbol\ell').
+\end{equation*}
+
+再把 \(u\) 改为 \(u(t)\)，混合积还要乘上 \(\bigl(\frac{du}{dt}\bigr)^2\)。只要换参正则，判据的零与非零就保持不变。
+
+\textbf{若有两族母线}　教材借助双直纹面的分类说明两族判别结果一致。这里直接证明。设 \(\mathbf n\) 是局部单位法向，令 \(B(\mathbf X,\mathbf Y)=-d\mathbf n(\mathbf X)\cdot\mathbf Y\)，其中 \(\mathbf X,\mathbf Y\) 为切向量。由 \(\mathbf n\cdot\mathbf r_j=0\) 求导，有\nopagebreak[4]
+
+\begin{equation*}
+-\mathbf n_i\cdot\mathbf r_j
+=\mathbf n\cdot\mathbf r_{ij}
+=-\mathbf n_j\cdot\mathbf r_i,
+\qquad i,j\in\{u,v\}.
+\end{equation*}
+
+所以 \(B\) 对称。若沿第一族的方向 \(\mathbf L\) 切平面不变，则连续选取的法向也不变，故 \(B(\mathbf L,\cdot)=0\)。沿第二族直线取常速度 \(\mathbf M\)，对 \(\mathbf n\cdot\mathbf M=0\) 求导得 \(B(\mathbf M,\mathbf M)=0\)。当两方向独立时，由对称性，\(B\) 在这组基上的四个值全为零。因 \(d\mathbf n(\mathbf M)\) 垂直于单位法向，又垂直于整个切平面，它只能为零。若某点两方向平行，则该点的结论由微分的线性性直接得到。沿第二族积分即得切平面也不变。两族处处横截时，法向在连通小片上恒定，该片就在一个平面内。
+
+可直接检验书中举出的两类非平面例子。双曲抛物面 \(z=xy\) 的两族由交换 \(u,v\) 得到，取 \(\mathbf a=(u,0,0)\)，\(\boldsymbol\ell=(0,1,u)\)，混合积为 \(1\)。单叶双曲面 \(x^2+y^2-z^2=1\) 取\nopagebreak[4]
+
+\begin{equation*}
+\mathbf a=(\cos u,\sin u,0),\qquad
+\boldsymbol\ell=(-\sin u,\cos u,\pm1).
+\end{equation*}
+
+代回方程得恒等式，混合积分别为 \(\mp1\)。对坐标轴作非零伸缩，混合积只乘以该线性变换的行列式，故一般标准形也一样。
+
+\Needspace{12\baselineskip}\section[\S{}3.6.3 移动准线寻找三类曲面]{3.6.3 移动准线寻找三类曲面}\label{ux79fbux52a8ux51c6ux7ebfux5bfbux627eux4e09ux7c7bux66f2ux9762}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.6.2（教材定理 6.2 的局部分段表述）}\par
+对于光滑可展直纹面，在母线方向固定的区间得到柱面。在母线方向的变化率非零的区间，可以唯一选出一条速度平行于母线的准线。它在一个区间上恒定时得到锥面，速度处处非零时得到切线面。类型可能沿例外母线过渡。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　若 \(\boldsymbol\ell\times\boldsymbol\ell'\) 在区间上恒为零，\(\boldsymbol\ell'\) 平行于 \(\boldsymbol\ell\)，故单位向量 \(\frac{\boldsymbol\ell}{|\boldsymbol\ell|}\) 的导数为零。把长度吸收到 \(v\) 中，就得到柱面。
+
+若 \(\boldsymbol\ell\times\boldsymbol\ell'\ne\mathbf0\)，在其保持非零的小区间内，由定理 3.6.1 有唯一分解\nopagebreak[4]
+
+\begin{equation*}
+\mathbf a'=\lambda\boldsymbol\ell+\mu\boldsymbol\ell',
+\qquad
+\mu=\frac{(\boldsymbol\ell\times\mathbf a')\cdot
+(\boldsymbol\ell\times\boldsymbol\ell')}{|\boldsymbol\ell\times\boldsymbol\ell'|^2}.
+\end{equation*}
+
+怎样看出下一步该移动准线？暂将母线延长到所有 \(v\)。此时\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u\times\mathbf r_v
+=(v+\mu)\boldsymbol\ell'\times\boldsymbol\ell.
+\end{equation*}
+
+沿每根直线有唯一一个参数值 \(v=-\mu\) 使两个偏导相关。把这些点连起来，正好得到最有用的准线。事实上，令 \(\mathbf b=\mathbf a+f\boldsymbol\ell\)，则\nopagebreak[4]
+
+\begin{align*}
+\mathbf b'&=(\lambda+f')\boldsymbol\ell+(\mu+f)\boldsymbol\ell',\\
+f&=-\mu,\qquad \mathbf b'=(\lambda-\mu')\boldsymbol\ell.
+\tag{3.6.2}
+\end{align*}
+
+这也证明了选取的唯一性。这里的 \(\lambda,\mu,f\) 依次对应教材式 (6.2)---(6.4) 的 \(\alpha,\beta,\lambda\)。记 \(h=\lambda-\mu'\)。若 \(h\equiv0\)，则 \(\mathbf b=\mathbf b_0\) 为定点，\(\mathbf r=\mathbf b_0+(v+\mu)\boldsymbol\ell\) 为锥面。若 \(h\) 处处非零，则 \(\mathbf b\) 正则，且\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=\mathbf b+\frac{v+\mu}{h}\,\mathbf b'.
+\end{equation*}
+
+新母线参数对 \(v\) 的偏导为 \(\frac1h\ne0\)，故这是合法的切线面参数化。证毕。
+
+\textbf{例外母线}　在一个点上 \(h=0\) 只能说明那一点的准线速度为零，不能断言邻近母线都过同一个顶点。同样，\(\boldsymbol\ell\times\boldsymbol\ell'\) 在一点为零也不能推出局部为柱面。教材式 (6.2)---(6.6) 的分类应在相应区间上使用。光滑函数的零点可以聚集，下面的展开证明将避开对拼接次数的任何假设。
+
+\Needspace{12\baselineskip}\section[\S{}3.6.4 怎样把曲面保长地展开]{3.6.4 怎样把曲面保长地展开}\label{ux600eux6837ux628aux66f2ux9762ux4fddux957fux5730ux5c55ux5f00}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 3.6.3（教材定理 6.3）}\par
+每一张正则可展曲面都能在各点附近与平面区域建立保长对应。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　依 §3.5，只要给出一个正则平面参数式，使两边的第一基本形式相同，再缩小参数域使两张参数图均为单射。先按教材式 (6.7)---(6.19) 分别找出三类模型的展开，再证明过渡处也成立。
+
+\textbf{柱面取横截线的弧长}　把 \(\boldsymbol\ell_0\) 化成单位向量。沿直线移动准线，使它落在垂直于母线且经过原点的平面内。令\nopagebreak[4]
+
+\begin{equation*}
+f=-\mathbf a\cdot\boldsymbol\ell_0,\qquad
+\mathbf b=\mathbf a+f\boldsymbol\ell_0,\qquad
+x=\int_{u_0}^u|\mathbf b'(t)|\,dt,\qquad y=v-f.
+\end{equation*}
+
+于是 \(\mathbf b'\cdot\boldsymbol\ell_0=0\)，且 \(\mathbf b'\times\boldsymbol\ell_0=\mathbf a'\times\boldsymbol\ell_0\ne\mathbf0\)。换参的雅可比行列式为 \(|\mathbf b'|>0\)。将曲面写成 \(\mathbf b(u(x))+y\boldsymbol\ell_0\)，两个偏导是 \(\frac{\mathbf b'}{|\mathbf b'|}\) 与 \(\boldsymbol\ell_0\)，所以 \(I=dx^2+dy^2\)。半径为 \(R\) 的圆柱取 \(x=Ru,\ y=v\)，所得正是上一节的展开。多绕一圈，\(x\) 相差 \(2\pi R\)，这解释了为什么整圈展开要选一条接缝。
+
+\textbf{锥面取方向曲线的弧长}　将 \(\mathbf r=\mathbf a_0+v\boldsymbol\ell(u)\) 的 \(\boldsymbol\ell\) 单位化，令 \(v\) 为有向母线距离。因为 \(|\boldsymbol\ell|=1\)，有 \(\boldsymbol\ell\cdot\boldsymbol\ell'=0\)。在正则片上 \(v\ne0,\ |\boldsymbol\ell'|>0\)。令\nopagebreak[4]
+
+\begin{equation*}
+\theta=\int_{u_0}^u|\boldsymbol\ell'(t)|\,dt,
+\qquad x=v\cos\theta,\qquad y=v\sin\theta .
+\end{equation*}
+
+\(\theta\) 是母线方向在单位球面上走过的有向弧长参数。于是\nopagebreak[4]
+
+\begin{align*}
+I&=v^2|\boldsymbol\ell'|^2du^2+dv^2\\
+&=v^2d\theta^2+dv^2=dx^2+dy^2.
+\end{align*}
+
+最后一步将 \(dx=\cos\theta\,dv-v\sin\theta\,d\theta\) 和 \(dy=\sin\theta\,dv+v\cos\theta\,d\theta\) 平方相加，交叉项相消。平面映射的雅可比行列式为 \(-v|\boldsymbol\ell'|\)，故这个展开局部可逆。图 3.6.2 的圆锥中，原参数 \(v\) 表示高度，母线距离为 \(\sqrt2\,v\)，方向曲线的速度为 \(\frac1{\sqrt2}\)。绕一周得到的扇形角为 \(\sqrt2\,\pi\)。
+
+\textbf{切线面保留曲率，去掉挠率}　设准线 \(\mathbf c(s)\) 以弧长为参数，\(\mathbf T,\mathbf N\) 是单位切向量和主法向量，\(\kappa>0\)。沿切线量取有向距离 \(t\)。由 Frenet 公式，\nopagebreak[4]
+
+\begin{align*}
+\mathbf r&=\mathbf c+t\mathbf T,\qquad
+\mathbf r_s=\mathbf T+t\kappa\mathbf N,\qquad \mathbf r_t=\mathbf T,\\
+I&=(1+t^2\kappa^2)\,ds^2+2\,ds\,dt+dt^2\\
+&=(ds+dt)^2+t^2\kappa^2\,ds^2.
+\tag{3.6.3}
+\end{align*}
+
+这里 \(\Delta=EG-F^2=t^2\kappa^2\)，故须 \(t\ne0\)。为什么挠率没有出现？求 \(\mathbf r_s\) 时只用到 \(\mathbf T'\)，还未对 \(\mathbf N\) 求导。只要在平面上让切向量也以角速度 \(\kappa\) 转动，两个切线面的度量就相同。
+
+具体地，取 \(\varphi(s)=\int_{s_0}^s\kappa(\sigma)\,d\sigma\)，令 \(\mathbf U=(\cos\varphi,\sin\varphi)\)，作\nopagebreak[4]
+
+\begin{equation*}
+\mathbf p(s)=\int_{s_0}^s\mathbf U(\sigma)\,d\sigma,\qquad
+\mathbf P(s,t)=\mathbf p(s)+t\mathbf U(s).
+\end{equation*}
+
+由 \(\mathbf U'=\kappa(-\sin\varphi,\cos\varphi)\)，\(\mathbf p\) 的速度为一，曲率为 \(\kappa\)。\(\mathbf P_s,\mathbf P_t\) 的行列式为 \(-t\kappa\)，内积给出式 (3.6.3)。这就把教材借助曲线论基本定理取得的平面曲线直接写了出来。更一般地，两条空间曲线在相同弧长参数下曲率相同，其切线面在对应正则点附近也保长。
+
+\textbf{过渡母线处的统一证明}　回到任意正则点。先将母线方向单位化，再把沿母线的坐标平移，使所取点的 \(v=0\)。缩小参数矩形，使 \(\mathbf a'\) 与 \(\boldsymbol\ell\) 处处独立。把准线速度沿母线和垂直于母线分解，令\nopagebreak[4]
+
+\begin{equation*}
+p=\mathbf a'\cdot\boldsymbol\ell,\qquad
+q=|\mathbf a'-p\boldsymbol\ell|>0,\qquad
+\mathbf e=\frac{\mathbf a'-p\boldsymbol\ell}{q}.
+\end{equation*}
+
+由定理 3.6.1，\(\boldsymbol\ell'\) 落在 \(\boldsymbol\ell,\mathbf e\) 张成的平面内，又垂直于 \(\boldsymbol\ell\)，所以 \(\boldsymbol\ell'=k\mathbf e\)，其中 \(k=\boldsymbol\ell'\cdot\mathbf e\) 可以为零，也可以变号。于是\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u=p\boldsymbol\ell+(q+vk)\mathbf e,\qquad
+\mathbf r_v=\boldsymbol\ell,\qquad
+I=(p\,du+dv)^2+(q+vk)^2du^2.
+\end{equation*}
+
+要在平面复制这两个偏导，只需让一根单位向量以有符号的角速度 \(k\) 转动。令 \(\psi(u)=\int_{u_0}^u k(w)\,dw\)，取\nopagebreak[4]
+
+\begin{align*}
+\mathbf L&=(\cos\psi,\sin\psi),\qquad
+\mathbf H=(-\sin\psi,\cos\psi),\\
+\mathbf P(u,v)&=\int_{u_0}^u(p\mathbf L+q\mathbf H)(w)\,dw+v\mathbf L(u).
+\tag{3.6.4}
+\end{align*}
+
+因为 \(\mathbf L'=k\mathbf H\)，平面上有 \(\mathbf P_u=p\mathbf L+(q+vk)\mathbf H,\ \mathbf P_v=\mathbf L\)。第一基本形式完全相同，且雅可比行列式 \(-(q+vk)\) 在所取点非零。由反函数定理可取局部平面坐标。整个构造没有除以 \(k\) 或式 (3.6.2) 中的 \(h\)，因而也适用于类型变化的母线。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}3.6.5 从切平面族反求包络]{3.6.5 从切平面族反求包络}\label{ux4eceux5207ux5e73ux9762ux65cfux53cdux6c42ux5305ux7edc}
+
+沿母线走，切平面不动。横过母线走，便得到一族只依赖一个参数的平面。如果只知道这些平面的方程，能找回它们所贴着的曲面吗？
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 3.6.2（包络，教材定义 6.2）}\par
+一族正则曲面 \(S_\alpha\) 的包络是这样的正则曲面 \(S\)，其每一点都与某个 \(S_\alpha\) 在该点相切，且每个成员 \(S_\alpha\) 都在某点与 \(S\) 相切。
+
+\end{minipage}\par
+
+这里相切要求经过同一点并有相同的切平面。按照这个定义，可展面的每一点都与相应母线的切平面相切，反过来每个这样的平面也都接触原曲面，故原曲面是该平面族的包络。
+
+设成员方程为 \(F(\mathbf X,\alpha)=0\)，其中 \(\mathbf X=(x,y,z)\)，\(\nabla_{\mathbf X}F\ne\mathbf0\)。下标 \(\alpha\) 表示\textbf{固定空间点}对族参数求偏导。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 3.6.1（包络的求法与复核）}\par
+若包络上可以光滑选取接触参数 \(\alpha\)，且其沿包络的微分非零，则接触点满足 \(F=F_\alpha=0\)。反过来，若这一方程组给出光滑的解 \(\mathbf X=\mathbf R(\alpha,t)\)，且 \(\mathbf R_\alpha,\mathbf R_t\) 线性无关，则该正则片与相应成员逐点相切。要得到整族的包络还须覆盖所有成员。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　沿包络上的曲线 \(\mathbf X(s)\)，有 \(F(\mathbf X(s),\alpha(s))=0\)，求导得\nopagebreak[4]
+
+\begin{equation*}
+\nabla_{\mathbf X} F\cdot\mathbf X'+F_\alpha\alpha'=0.
+\end{equation*}
+
+相切说明第一项为零。若 \(d(\alpha|_S)\ne0\)，可取切向量使 \(\alpha'\ne0\)，故 \(F_\alpha=0\)。若某些点是这类点的极限，且接触参数连续，结论也由连续性延伸过去。这里只知道空间延拓的梯度非零还不够，例如函数 \(z\) 的空间梯度处处非零，在平面 \(z=0\) 上却恒定。
+
+\Needspace{8\baselineskip}
+反过来，将 \(\mathbf R\) 代入 \(F=0\)，分别对 \(\alpha,t\) 求导得\nopagebreak[4]
+
+\begin{align*}
+\nabla_{\mathbf X}F\cdot\mathbf R_\alpha&=-F_\alpha=0,\\
+\nabla_{\mathbf X}F\cdot\mathbf R_t&=0.
+\end{align*}
+
+两个切向量独立，故成员的非零法向量也是所得曲面的法向量。正则性与相切性都已核实，若每个参数都有接触点，就满足定义的两个方向。证毕。
+
+固定 \(\alpha\) 时，方程组 \(F=F_\alpha=0\) 在两空间梯度独立处给出一条\textbf{特征线}。让 \(\alpha\) 变化并消元，得到教材式 (6.24) 的判别曲面 \(\Phi(x,y,z)=0\)。消元会丢失参数范围，也可能包含退化解。找出实参数、验秩、检查每个成员有无接触点，才完成包络的判定。
+
+\Needspace{8\baselineskip}\subsection{例　教材中的斜柱面}\label{ux4f8b-ux6559ux6750ux4e2dux7684ux659cux67f1ux9762}
+
+求平面族 \(x\cos\alpha+y\sin\alpha-z\sin\alpha=1\) 的包络。
+
+\textbf{解}　把 \(y-z\) 看成一个未知量，联立原方程与对 \(\alpha\) 的偏导方程，得到\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}
+\cos\alpha&\sin\alpha\\
+-\sin\alpha&\cos\alpha
+\end{pmatrix}
+\begin{pmatrix}x\\y-z\end{pmatrix}
+=\begin{pmatrix}1\\0\end{pmatrix}.
+\end{equation*}
+
+矩阵是旋转矩阵，乘以其转置即得 \(x=\cos\alpha,\ y-z=\sin\alpha\)。取 \(z=t\)，便得到特征直线，所有直线组成柱面\nopagebreak[4]
+
+\begin{equation*}
+\mathbf R=(\cos\alpha,\sin\alpha+t,t),
+\qquad x^2+(y-z)^2=1.
+\end{equation*}
+
+单位圆上的每一点都可选取极角，所以没有遗漏实点。再求两个偏导的叉积，得到\nopagebreak[4]
+
+\begin{equation*}
+\mathbf R_\alpha\times\mathbf R_t=(\cos\alpha,\sin\alpha,-\sin\alpha).
+\end{equation*}
+
+它处处非零，正是原平面的法向量。每个平面沿一条直线接触柱面。由此既核实包络，也直接看到了可展性。
+
+\Needspace{12\baselineskip}\section[\S{}3.6.6 教材习题全解]{3.6.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　从四个参数式辨认可展性}\label{ux4e60ux9898-1-ux4eceux56dbux4e2aux53c2ux6570ux5f0fux8fa8ux8ba4ux53efux5c55ux6027}
+
+判断以下四个曲面是否可展，并说明理由。只在参数正则的开片上讨论。
+
+\textbf{（1）}　\(\mathbf r=\left(u^2+\frac v3,2u^3+uv,u^4+\frac{2u^2v}3\right)\)。
+
+\textbf{解}　把含 \(v\) 的项收在一起，得 \(\mathbf r=\mathbf a+v\boldsymbol\ell\)，其中\nopagebreak[4]
+
+\begin{equation*}
+\mathbf a=(u^2,2u^3,u^4),\qquad
+\boldsymbol\ell=\left(\frac13,u,\frac{2u^2}3\right).
+\end{equation*}
+
+由于 \(\mathbf a'=6u\boldsymbol\ell\)，混合积为零，故可展。又 \(\boldsymbol\ell'=(0,1,\frac{4u}3)\) 与 \(\boldsymbol\ell\) 线性无关，\(\mathbf r_u\times\mathbf r_v=v\boldsymbol\ell'\times\boldsymbol\ell\)。所以恰在 \(v=0\) 时参数失去正则性。即使 \(u=0\) 使 \(\mathbf a'=0\)，只要 \(v\ne0\) 仍是正则点。
+
+\textbf{（2）}　\(\mathbf r=(\cos v-(u+v)\sin v,\sin v+(u+v)\cos v,u+2v)\)。
+
+\textbf{解}　看到三角函数旁都乘着 \(u+v\)，令 \(t=u+v\)。由 \(u=t-v\)，这是可逆换参。取 \(\mathbf c(v)=(\cos v,\sin v,v)\)，便有\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=\mathbf c(v)+t\mathbf c'(v),\qquad
+\mathbf r_v\times\mathbf r_t=t\mathbf c''(v)\times\mathbf c'(v).
+\end{equation*}
+
+这里 \(\mathbf r_v\) 在 \(t\) 固定时计算。\(\mathbf c''\) 非零且垂直于 \(\mathbf c'\)，故在 \(u+v\ne0\) 的部分得到圆螺旋线的正则切线面，可展。
+
+\textbf{（3）}　\(\mathbf r=(a(u+v),b(u-v),2uv)\)。
+
+\textbf{解}　以 \(v\) 为母线参数，取 \(\mathbf a=(au,bu,0)\)，\(\boldsymbol\ell=(a,-b,2u)\)，则\nopagebreak[4]
+
+\begin{equation*}
+(\mathbf a',\boldsymbol\ell,\boldsymbol\ell')
+=\begin{vmatrix}a&b&0\\a&-b&2u\\0&0&2\end{vmatrix}
+=-4ab.
+\end{equation*}
+
+若 \(ab\ne0\)，曲面处处正则且不可展。若只有 \(a=0\)，曲面在 \(u+v\ne0\) 时是 \(x=0\) 中的平面片。若只有 \(b=0\)，曲面在 \(u-v\ne0\) 时是 \(y=0\) 中的平面片。这两个结论也可由\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u\times\mathbf r_v=(2b(u+v),2a(v-u),-2ab)
+\end{equation*}
+
+直接看出。平面片可展。若 \(a=b=0\)，像落在一条直线上，没有正则曲面片。
+
+\textbf{（4）}　\(\mathbf r=(u\cos v,u\sin v,\sin 2v)\)。
+
+\textbf{解}　这次让 \(u\) 沿母线变化。取 \(\mathbf a=(0,0,\sin 2v)\)，\(\boldsymbol\ell=(\cos v,\sin v,0)\)。对 \(v\) 求导后，\nopagebreak[4]
+
+\begin{align*}
+(\mathbf a',\boldsymbol\ell,\boldsymbol\ell')&=2\cos 2v,\\
+|\mathbf r_u\times\mathbf r_v|^2&=u^2+4\cos^2 2v .
+\end{align*}
+
+即使在 \(\cos 2v=0\) 的母线上除去 \(u=0\)，混合积也只在这些孤立的参数值上为零，不能在任何参数开集上恒为零。因此不可展。
+
+\Needspace{8\baselineskip}\subsection{习题 2　从双参数直线族中挑出可展曲面}\label{ux4e60ux9898-2-ux4eceux53ccux53c2ux6570ux76f4ux7ebfux65cfux4e2dux6311ux51faux53efux5c55ux66f2ux9762}
+
+给定直线族 \(x=uz+v,\ y=vz+\frac{u^3}3\)。求 \(u,v\) 之间应满足的关系，使选出的单参数直线族生成可展曲面，并确定这些曲面的类型。
+
+\textbf{解（1）}　先让 \((u,v)\) 沿一条正则参数曲线 \((u(t),v(t))\) 运动，以免假定 \(v=v(u)\) 时漏掉竖直方向。每条直线都与 \(z=0\) 相交，故取\nopagebreak[4]
+
+\begin{equation*}
+\mathbf a=\left(v,\frac{u^3}3,0\right),\qquad
+\boldsymbol\ell=(u,v,1),\qquad
+\mathbf r=\mathbf a+z\boldsymbol\ell .
+\end{equation*}
+
+用点表示对 \(t\) 求导。可展条件是\nopagebreak[4]
+
+\begin{equation*}
+0=\begin{vmatrix}
+\dot v&u^2\dot u&0\\
+u&v&1\\
+\dot u&\dot v&0
+\end{vmatrix}
+=u^2\dot u^2-\dot v^2.
+\end{equation*}
+
+若 \(\dot u=0\)，则 \(\dot v=0\)，与参数曲线正则矛盾。故可用 \(u\) 作参数，书末提示所选的坐标确实够用。在 \(u\ne0\) 的每个连通区间内，连续函数 \(\frac{v'(u)}u\) 只能恒取 \(1\) 或 \(-1\)，于是\nopagebreak[4]
+
+\begin{equation*}
+v=C+\frac{\varepsilon u^2}{2},\qquad \varepsilon\in\{1,-1\}.
+\end{equation*}
+
+若经过 \(u=0\)，连续性要求两侧常数 \(C\) 相同。要求二阶可微时，两侧符号也必须相同。只要求 \(C^1\) 时允许在零点换号，所得是两片的拼接。
+
+\textbf{（2）}　由 \(v'=\varepsilon u\) 得 \(\mathbf a'=\varepsilon u\boldsymbol\ell'\)。于是 \(\mathbf r_u=(z+\varepsilon u)\boldsymbol\ell'\)。由于 \(\boldsymbol\ell'\) 与 \(\boldsymbol\ell\) 线性无关，参数恰在 \(z=-\varepsilon u\) 处降秩。沿每条母线移到该点，得到曲线\nopagebreak[4]
+
+\begin{align*}
+\mathbf b(u)&=\mathbf a-\varepsilon u\boldsymbol\ell\\
+&=\left(C-\frac{\varepsilon u^2}{2},
+-\frac{u^3}{6}-\varepsilon Cu,-\varepsilon u\right),\\
+\mathbf b'(u)&=-\varepsilon\boldsymbol\ell .
+\end{align*}
+
+它处处正则，且 \(\mathbf r=\mathbf b+(z+\varepsilon u)\boldsymbol\ell\)。所以两种符号均给出空间曲线的切线面。再验算 \((\boldsymbol\ell,\boldsymbol\ell',\boldsymbol\ell'')=\varepsilon\)，可知 \(\mathbf b',\mathbf b'',\mathbf b'''\) 线性无关，曲线也没有退化为平面曲线。
+
+\Needspace{8\baselineskip}\subsection{习题 3　隐式方程中的直母线}\label{ux4e60ux9898-3-ux9690ux5f0fux65b9ux7a0bux4e2dux7684ux76f4ux6bcdux7ebf}
+
+判断 \(xyz=k^3\) 和 \(xy=(z-k)^2\) 是否可展。
+
+\textbf{解（1）}　若 \(k\ne0\)，假设曲面含一段直线，则沿线段 \(x,y,z\) 都是参数的一次或常数多项式，且三者之积在一个区间上等于非零常数。由多项式恒等原理，乘积的次数为零。各因子均非零，次数之和为零，因而三个坐标全是常数，矛盾。曲面不含直线段，不能是可展曲面。若 \(k=0\)，得到三个坐标平面的并。避开交线的正则部分都是可展的平面片。
+
+\textbf{（2）}　把原点平移到 \(P=(0,0,k)\)，方程化为齐次二次方程 \(xy=(z-k)^2\)。对于曲面上任一点 \(Q\ne P\)，直线 \(P+t(Q-P)\) 仍在面上。沿此直线，方程左边减右边的梯度满足\nopagebreak[4]
+
+\begin{equation*}
+\nabla F(P+t(Q-P))=t\nabla F(Q),\qquad
+\nabla F=(y,x,-2(z-k)).
+\end{equation*}
+
+所以除顶点外法向始终平行，切平面又通过同一直线，故这是可展锥面。顶点处有三个线性无关的母线方向 \((1,0,0),(0,1,0),(1,1,1)\)，不能有一个共同的切平面。
+
+\Needspace{8\baselineskip}\subsection{习题 4　由两个线性约束写出母线}\label{ux4e60ux9898-4-ux7531ux4e24ux4e2aux7ebfux6027ux7ea6ux675fux5199ux51faux6bcdux7ebf}
+
+证明直线族 \(y=ux-u^3,\ z=u^3y-u^6\) 生成可展曲面。
+
+\textbf{证明}　将 \(y\) 代入第二式得到 \(z=u^4x-2u^6\)。取 \(x\) 为沿母线的参数，则\nopagebreak[4]
+
+\begin{align*}
+\mathbf r&=(0,-u^3,-2u^6)+x(1,u,u^4),\\
+\mathbf a'&=(0,-3u^2,-12u^5)=-3u^2\boldsymbol\ell',\\
+\mathbf r_u&=(x-3u^2)\boldsymbol\ell'.
+\end{align*}
+
+\(\boldsymbol\ell=(1,u,u^4)\) 与 \(\boldsymbol\ell'=(0,1,4u^3)\) 线性无关。故在 \(x\ne3u^2\) 上，切平面的方向由 \(\boldsymbol\ell,\boldsymbol\ell'\) 张成，只依赖于 \(u\)。切平面又包含整条母线，故可展。证毕。
+
+\Needspace{14\baselineskip}\subsection{习题 5　主法线与次法线各自扫出的曲面}\label{ux4e60ux9898-5-ux4e3bux6cd5ux7ebfux4e0eux6b21ux6cd5ux7ebfux5404ux81eaux626bux51faux7684ux66f2ux9762}
+
+证明挠率处处非零的正则曲线的主法线族和次法线族生成的两个直纹面都不可展。
+
+\textbf{证明}　以下在 Frenet 标架存在的弧长区间上记切向、主法向、次法向为 \(\mathbf T,\mathbf N,\mathbf B\)，即教材的 \(\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma\)。由于准线速度是 \(\mathbf T\)，分别取 \(\mathbf N,\mathbf B\) 作母线方向。由 Frenet 公式，\nopagebreak[4]
+
+\begin{align*}
+(\mathbf T,\mathbf N,\mathbf N')
+&=(\mathbf T,\mathbf N,-\kappa\mathbf T+\tau\mathbf B)=\tau,\\
+(\mathbf T,\mathbf B,\mathbf B')
+&=(\mathbf T,\mathbf B,-\tau\mathbf N)=\tau .
+\end{align*}
+
+两式均非零，故都不可展。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 6　怎样选一族法线才能可展}\label{ux4e60ux9898-6-ux600eux6837ux9009ux4e00ux65cfux6cd5ux7ebfux624dux80fdux53efux5c55}
+
+证明挠率非零的正则曲线可以选出一族法线，生成一个可展曲面。
+
+\textbf{证明}　上题中妨碍可展的量为 \(\tau\)。现在允许所选的方向再在法平面内旋转，设\nopagebreak[4]
+
+\begin{align*}
+\boldsymbol\ell&=\cos\theta\,\mathbf N+\sin\theta\,\mathbf B,\\
+\mathbf m&=-\sin\theta\,\mathbf N+\cos\theta\,\mathbf B.
+\end{align*}
+
+由 Frenet 公式和乘积法则，有\nopagebreak[4]
+
+\begin{align*}
+\boldsymbol\ell'&=-\kappa\cos\theta\,\mathbf T+(\theta'+\tau)\mathbf m,\\
+(\mathbf T,\boldsymbol\ell,\boldsymbol\ell')&=\theta'+\tau .
+\end{align*}
+
+为抵消法平面内的转动，只要取\nopagebreak[4]
+
+\begin{equation*}
+\theta(s)=\theta_0-\int_{s_0}^{s}\tau(\sigma)\,d\sigma.
+\end{equation*}
+
+此时曲面 \(\mathbf X(s,t)=\mathbf r(s)+t\boldsymbol\ell(s)\) 的两个偏导数是 \((1-t\kappa\cos\theta)\mathbf T\) 和 \(\boldsymbol\ell\)。故在 \(t=0\) 附近确有正则可展曲面，且每个初始法线方向都可选。证毕。
+
+书末提示取 \(\mathbf N+\lambda\mathbf B\)，在 \(\cos\theta\ne0\) 处正好对应 \(\lambda=\tan\theta\)，方程为 \(\lambda'=-(1+\lambda^2)\tau\)。当 \(\cos\theta=0\) 时，直接使用单位向量仍然有效。以上构造在弧长区间上成立。若还要求沿闭曲线绕行一周后同一条无向法线接回自身，需另有 \(\int_C\tau\,ds\in\pi\mathbb Z\)。
+
+\Needspace{8\baselineskip}\subsection{习题 7　母线方向限制在密切平面内}\label{ux4e60ux9898-7-ux6bcdux7ebfux65b9ux5411ux9650ux5236ux5728ux5bc6ux5207ux5e73ux9762ux5185}
+
+设 \(\mathbf r(s)\) 是以弧长为参数的曲线，具有 Frenet 标架。求所有向量场 \(\boldsymbol\ell=\lambda\mathbf T+\mu\mathbf N\)，使 \(\mathbf r(s)+t\boldsymbol\ell(s)\) 为可展曲面。
+
+\textbf{解}　先要求 \(\lambda^2+\mu^2>0\)。由于方向限在密切平面内，只需追踪导数指向该平面外的分量。具体地，\nopagebreak[4]
+
+\begin{align*}
+\boldsymbol\ell'
+&=(\lambda'-\kappa\mu)\mathbf T
++(\mu'+\kappa\lambda)\mathbf N+\mu\tau\mathbf B,\\
+(\mathbf T,\boldsymbol\ell,\boldsymbol\ell')
+&=\mu^2\tau .
+\end{align*}
+
+所以全部解是满足 \(\mu^2\tau=0\) 的光滑非零方向场，曲面取其正则部分。挠率非零处只允许切线方向。若挠率在整段上恒为零，则 \(\mathbf B'=0\)，曲线在固定平面内，任意这样的方向都留在该平面中。孤立的挠率零点不能任意改变方向，因为 \(\mu\) 还要连续。
+
+\Needspace{9\baselineskip}
+为准确说明正则部分，记曲面为 \(\mathbf X\)。上面的条件给出 \(\mu\tau=0\)，于是\nopagebreak[4]
+
+\begin{align*}
+\mathbf X_s\times\mathbf X_t
+&=(\mathbf T+t\boldsymbol\ell')\times\boldsymbol\ell\\
+&=\bigl\{\mu+t[\mu\lambda'-\lambda\mu'
+-\kappa(\lambda^2+\mu^2)]\bigr\}\mathbf B .
+\end{align*}
+
+取大括号内非零的部分即可。在 \(\tau\ne0\) 的区间，系数化为 \(-t\kappa\lambda^2\)，所以切线面要去掉 \(t=0\)。若额外要求曲面沿整条准线都正则，则必须处处 \(\mu\ne0\)，这时只能有 \(\tau\equiv0\)。
+
+\Needspace{8\baselineskip}\subsection{习题 8　沿正交截线作曲面法线}\label{ux4e60ux9898-8-ux6cbfux6b63ux4ea4ux622aux7ebfux4f5cux66f2ux9762ux6cd5ux7ebf}
+
+曲线 \(C\) 在直纹面 \(S\) 上，处处与直母线正交。沿 \(C\) 作 \(S\) 的法线，得到直纹面 \(\widetilde S\)。证明两面可展性等价。
+
+\textbf{证明}　沿 \(C\) 取弧长参数 \(s\)，记单位切向为 \(\mathbf T\)，原母线单位方向为 \(\boldsymbol\ell\)。由于 \(C\) 横截母线，可在所经过的面片内用 \(C\) 作准线。取 \(\mathbf n=\mathbf T\times\boldsymbol\ell\)，那么 \(\mathbf T,\boldsymbol\ell,\mathbf n\) 是右手正交单位标架。新旧两面的可展条件分别由下式给出，\nopagebreak[4]
+
+\begin{align*}
+(\mathbf T,\mathbf n,\mathbf n')
+&=-\boldsymbol\ell\cdot\mathbf n'\\
+&=\mathbf n\cdot\boldsymbol\ell'\\
+&=(\mathbf T,\boldsymbol\ell,\boldsymbol\ell').
+\end{align*}
+
+中间等号来自对 \(\boldsymbol\ell\cdot\mathbf n=0\) 求导。两个混合积同时为零，且两面沿 \(C\) 都正则，故结论成立。若要据此判断整个 \(S\)，应当让 \(C\) 截到所讨论的全部母线。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 9　消去参数后多出哪条母线}\label{ux4e60ux9898-9-ux6d88ux53bbux53c2ux6570ux540eux591aux51faux54eaux6761ux6bcdux7ebf}
+
+求平面族 \(a^2x+2ay+2z=2a\) 的包络。
+
+\textbf{解}　记 \(F=a^2x+2ay+2z-2a\)。先由 \(F_a=0\) 得 \(y=1-ax\)，再代回 \(F=0\) 得 \(z=\frac12a^2x\)。保留参数 \(a\)，令 \(x=t\)，得到\nopagebreak[4]
+
+\begin{align*}
+\mathbf X(a,t)&=\left(t,1-at,\frac{a^2t}{2}\right),\\
+\mathbf X_a\times\mathbf X_t
+&=\frac{t}{2}(a^2,2a,2).
+\end{align*}
+
+故当 \(t\ne0\) 时，曲面正则，法向平行于原平面的法向，且每个 \(a\) 都有对应的相切点。这里 \(t=0\) 对应锥顶 \((0,1,0)\)，应当去掉。正则包络可写为\nopagebreak[4]
+
+\begin{equation*}
+(y-1)^2=2xz,\qquad x\ne0 .
+\end{equation*}
+
+保留 \(x\ne0\) 是为了能由 \(a=\frac{1-y}{x}\) 还原有限参数。若只写二次方程，会把整条 \(x=0,\ y=1\) 也包含进来。在这条直线上 \(F=2z\)，除锥顶外没有一点属于任何给定平面。完整的二次锥面是上述包络的闭包。
+
+\Needspace{8\baselineskip}\subsection{习题 10　球心沿直线平移}\label{ux4e60ux9898-10-ux7403ux5fc3ux6cbfux76f4ux7ebfux5e73ux79fb}
+
+求球面族 \(x^2+(y-\lambda)^2+(z-2\lambda)^2=1\) 的包络。
+
+\textbf{解}　球心沿 \(\mathbf d=(0,1,2)\) 移动。对参数求偏导，特征方程为\nopagebreak[4]
+
+\begin{equation*}
+-2(y-\lambda)-4(z-2\lambda)=0,\qquad
+\lambda=\frac{y+2z}{5}.
+\end{equation*}
+
+这说明半径向量与 \(\mathbf d\) 正交。代回球面方程，得到圆柱面\nopagebreak[4]
+
+\begin{equation*}
+x^2+\frac{(2y-z)^2}{5}=1.
+\end{equation*}
+
+为检验相切，取 \(\mathbf e=(1,0,0)\)，\(\mathbf f=\frac1{\sqrt5}(0,2,-1)\)。它们构成 \(\mathbf d^\perp\) 内的单位正交基。令\nopagebreak[4]
+
+\begin{equation*}
+\mathbf X(\lambda,\theta)=\lambda\mathbf d
++\cos\theta\,\mathbf e+\sin\theta\,\mathbf f .
+\end{equation*}
+
+两偏导数互相垂直且非零，又都垂直于半径向量 \(\mathbf X-\lambda\mathbf d\)。因此圆柱面与每个球面沿一条大圆相切。反过来，所得圆柱上的每一点都由正交投影确定唯一的球心。
+
+\Needspace{8\baselineskip}\subsection{习题 11　平面族的包络为何一定可展}\label{ux4e60ux9898-11-ux5e73ux9762ux65cfux7684ux5305ux7edcux4e3aux4f55ux4e00ux5b9aux53efux5c55}
+
+证明单参数平面族的正则包络面是可展曲面。
+
+\textbf{证明}　取平面上一点 \(\mathbf r(t)\) 与单位法向量 \(\mathbf n(t)\)，令 \(h(t)=\mathbf r(t)\cdot\mathbf n(t)\)。在以族参数 \(t\) 和特征线参数 \(v\) 表出的正则包络片 \(\mathbf X(t,v)\) 上，由相切性有\nopagebreak[4]
+
+\begin{equation*}
+\mathbf X\cdot\mathbf n=h,\qquad
+\mathbf X_t\cdot\mathbf n=\mathbf X_v\cdot\mathbf n=0.
+\end{equation*}
+
+\Needspace{8\baselineskip}
+对第一个等式关于 \(t\) 求导，消掉 \(\mathbf X_t\cdot\mathbf n\)，得到特征线方程组\nopagebreak[4]
+
+\begin{equation*}
+\mathbf X\cdot\mathbf n=h,\qquad
+\mathbf X\cdot\mathbf n'=h'.
+\end{equation*}
+
+当 \(\mathbf n'\ne0\) 时，由 \(|\mathbf n|=1\) 知 \(\mathbf n'\perp\mathbf n\)，两个平面的交线是一条方向为 \(\mathbf n\times\mathbf n'\) 的直线。固定 \(t\) 时，正则特征线是它的一段，沿这段直线的切平面正是族中同一平面，故可展。
+
+若 \(\mathbf n'\) 在一段上恒为零，则该段上 \(h'=0\)，相应面片落在同一平面上。若 \(t_0\) 是 \(\mathbf n'\ne0\) 的参数值的极限点，在正则参数矩形内取定 \(v_0\)。由于相邻直线段上\nopagebreak[4]
+
+\begin{equation*}
+\bigl(\mathbf X(t,v)-\mathbf X(t,v_0)\bigr)
+\times\mathbf X_v(t,v_0)=0,
+\end{equation*}
+
+取极限可知 \(t_0\) 对应的特征线仍落在直线上。这里用到了包络的正则参数表示，单凭消元所得方程不能保证正则性。证毕。
+
+\textbf{核对书末提示}　第 356 页的第二条特征方程应为\nopagebreak[4]
+
+\begin{equation*}
+(\mathbf X-\mathbf r)\cdot\mathbf n'-\mathbf r'\cdot\mathbf n=0.
+\end{equation*}
+
+这是把 \(\mathbf X\) 固定后对 \((\mathbf X-\mathbf r)\cdot\mathbf n\) 求偏导的结果。写成 \((\mathbf X-\mathbf r')\cdot\mathbf n'=0\) 会漏掉乘积法则中的项。
+
+\Needspace{8\baselineskip}\subsection{习题 12　两张可展曲面沿交线的夹角}\label{ux4e60ux9898-12-ux4e24ux5f20ux53efux5c55ux66f2ux9762ux6cbfux4ea4ux7ebfux7684ux5939ux89d2}
+
+两张可展曲面相交成曲线 \(C\)，且 \(C\) 与两面的直母线都正交。证明它们沿 \(C\) 的夹角恒定。
+
+\textbf{证明}　以弧长参数化公共准线 \(C\)，记单位切向为 \(\mathbf T\)。在一段上连续选取两族单位母线方向 \(\boldsymbol\ell_1,\boldsymbol\ell_2\)。由正交条件和可展性，对 \(i=1,2\) 都有\nopagebreak[4]
+
+\begin{equation*}
+\mathbf T\cdot\boldsymbol\ell_i=0,\qquad
+(\mathbf T,\boldsymbol\ell_i,\boldsymbol\ell_i')=0 .
+\end{equation*}
+
+后式说明 \(\boldsymbol\ell_i'\) 在 \(\mathbf T,\boldsymbol\ell_i\) 张成的平面内。由于单位向量的导数垂直于自身，只能有 \(\boldsymbol\ell_i'=c_i\mathbf T\)。于是\nopagebreak[4]
+
+\begin{equation*}
+\frac{d}{ds}(\boldsymbol\ell_1\cdot\boldsymbol\ell_2)
+=c_1\mathbf T\cdot\boldsymbol\ell_2
++c_2\boldsymbol\ell_1\cdot\mathbf T=0 .
+\end{equation*}
+
+最后把母线夹角转回曲面夹角。两面单位法向可取 \(\mathbf n_i=\mathbf T\times\boldsymbol\ell_i\)，所以\nopagebreak[4]
+
+\begin{equation*}
+\mathbf n_1\cdot\mathbf n_2
+=(\mathbf T\times\boldsymbol\ell_1)\cdot
+(\mathbf T\times\boldsymbol\ell_2)
+=\boldsymbol\ell_1\cdot\boldsymbol\ell_2 .
+\end{equation*}
+
+故无向夹角的余弦 \(|\mathbf n_1\cdot\mathbf n_2|\) 局部恒定，与法向的选取无关，从而在交线的每个连通分支上恒定。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}3.6.7 原创进阶问题]{3.6.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　螺旋线的切线面展开后是什么}\label{ux95eeux9898-a-ux87baux65cbux7ebfux7684ux5207ux7ebfux9762ux5c55ux5f00ux540eux662fux4ec0ux4e48}
+
+将图 3.6.2 中的 \(\mathbf a(u)=(\cos u,\sin u,u)\) 改写为从 \(u=0\) 起的弧长参数。求其切线面的一组平面展开坐标。固定到回归边的有向母线距离 \(t>0\)，展开后的曲线在哪里？
+
+\textbf{解}　由 \(s=\sqrt2\,u\)，有 \(|\mathbf a_s|=1\) 及 \(|\mathbf a_{ss}|=\frac12\)。同曲率的平面曲线可取半径为 \(2\) 的圆。写 \(w=\frac s2\)，依式 (3.6.3) 取\nopagebreak[4]
+
+\begin{equation*}
+\mathbf P(s,t)=(2\cos w-t\sin w,\,2\sin w+t\cos w).
+\end{equation*}
+
+它的度量为 \((ds+dt)^2+\frac{t^2}{4}ds^2\)，正则条件为 \(t\ne0\)。两坐标平方相加得 \(|\mathbf P|^2=4+t^2\)。故固定 \(t\) 的曲线落在同心圆上，半径为 \(\sqrt{4+t^2}\)。当 \(s\) 增加 \(4\pi\)，平面点回到原处，原曲面的高度却增加 \(2\sqrt2\,\pi\)。因此这个展开在足够小的片上保长，在整个参数域上会重叠。
+
+\Needspace{8\baselineskip}\subsection{问题 B　准线速度为零，曲面也会失去正则性吗}\label{ux95eeux9898-b-ux51c6ux7ebfux901fux5ea6ux4e3aux96f6ux66f2ux9762ux4e5fux4f1aux5931ux53bbux6b63ux5219ux6027ux5417}
+
+取 \(\boldsymbol\ell=(1,u,u^2)\)，\(\mathbf b=(\frac{u^2}{2},\frac{u^3}{3},\frac{u^4}{4})\)，考察 \(\mathbf r=\mathbf b+v\boldsymbol\ell\) 在 \(1<v<2\) 的部分。判定可展性，说明 \(u=0\) 处发生了什么。
+
+\textbf{解}　\(\mathbf b'=u\boldsymbol\ell\)，故混合积恒为零。又 \(\boldsymbol\ell\times\boldsymbol\ell'=(u^2,-2u,1)\)，所以 \(\mathbf r_u\times\mathbf r_v=-v(u^2,-2u,1)\)，在所给带上处处非零。\(u\ne0\) 时有 \(\mathbf r=\mathbf b+\frac vu\mathbf b'\)，为切线面。\(u=0\) 时，退化的是从延长的母线上选出的准线的速度，带内的曲面依然正则。
+
+这些母线在包含零的任何开区间上都不共点。否则取该定点为新准线，其速度恒为零，与式 (3.6.2) 中平行速度准线的唯一性及 \(\mathbf b\) 非常值矛盾。由此可见，遇到一个零点并不能把附近归为锥面。
+
+\Needspace{8\baselineskip}\subsection{问题 C　消元后得到一个光滑平面，为什么仍需回代}\label{ux95eeux9898-c-ux6d88ux5143ux540eux5f97ux5230ux4e00ux4e2aux5149ux6ed1ux5e73ux9762ux4e3aux4ec0ux4e48ux4ecdux9700ux56deux4ee3}
+
+考察平面族 \(F(x,y,z,\alpha)=z-\alpha^3=0\)，其中 \(\alpha\in\mathbb R\)。由 \(F=F_\alpha=0\) 得到的集合是不是这族平面的包络？若把族参数改写成高度，结果又怎样？
+
+\textbf{解}　\(F_\alpha=-3\alpha^2\)，所以候选集合为 \(z=0\)，正则性没有问题。但它只与 \(\alpha=0\) 的成员接触，任何 \(\alpha\ne0\) 的成员都与它不相交，故不满足定义 3.6.2。事实上，任何连通包络片的切平面都应水平，故高度沿片内任意曲线不变，只能接触一个高度。
+
+若用高度 \(h\) 标记同一族平面，则方程为 \(z-h=0\)，偏导恒为 \(-1\)，方程组无解。两次计算的差别在于 \(h=\alpha^3\) 在零处的导数消失，不能在该点用反函数定理作正则换参。
+
+\Needspace{8\baselineskip}\subsection{问题 D　纸卷的两端改成不同大小的圆}\label{ux95eeux9898-d-ux7eb8ux5377ux7684ux4e24ux7aefux6539ux6210ux4e0dux540cux5927ux5c0fux7684ux5706}
+
+把开头的半径 \(R>0\) 改为 \(R+av>0\)，令 \(\mathbf r=((R+av)\cos u,(R+av)\sin u,v)\)。给出一组在 \(a\to0\) 时也有有限极限的展开坐标。检验整圈展开的两条边能否在平面中重合。
+
+\textbf{解}　固定 \(u\) 就得到母线。令 \(b=\sqrt{1+a^2}\)。由 \(\mathbf r_u\cdot\mathbf r_v=0\)，有\nopagebreak[4]
+
+\begin{equation*}
+I=(R+av)^2du^2+b^2dv^2.
+\end{equation*}
+
+当 \(a\ne0\) 时，延长各母线到 \(v=-\frac Ra\)，可见它们共顶点。要在平面上复制长度，先令有向半径 \(\rho=b(v+\frac Ra)\)，再取极角 \(\theta=\frac ab u\)，便有 \(d\rho=b\,dv\) 和 \(\rho\,d\theta=(R+av)\,du\)。当 \(a\to0\) 时，锥顶退到无穷远。把平面原点选在 \((u,v)=(0,0)\) 的像上，取\nopagebreak[4]
+
+\begin{equation*}
+x=\rho\sin\theta,\qquad
+y=\rho\cos\theta-\frac{bR}{a}.
+\end{equation*}
+
+于是 \(dx^2+dy^2=I\)。固定 \(u,v\)，由 \(\lim_{\theta\to0}\frac{\sin\theta}{\theta}=1\) 及 \(1-\cos\theta=O(\theta^2)\)，可得 \(x\to Ru\)，\(y=bv+\rho(\cos\theta-1)\to v\)。极限正好是圆柱展开。
+
+当 \(a\ne0\) 时，整圈两边的转角绝对值为 \(\frac{2\pi|a|}{b}\)，严格介于 \(0\) 与 \(2\pi\) 之间，两边不重合。\(a=0\) 时，两边成为相距 \(2\pi R\) 的平行线段。改变锥度能改变接缝的形状，局部保长始终不能保证跨缝后平面坐标单值。
+
+\Needspace{23\baselineskip}\section[\S{}3.6.8 方法回顾与教材校审]{3.6.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　从母线出发，先验正则，再用混合积判断切平面是否转动。需要分类时沿每根母线寻找式 (3.6.2) 的特殊点。需要展开时复制第一基本形式。若给出的数据是一族平面，就从 \(F=F_\alpha=0\) 恢复接触线，并回到相切定义核对。
+
+\textbf{教材校审}　第 102 页分类中的恒等于零与在一点为零须分开处理。第 103---105 页的三种展开在过渡母线处由式 (3.6.4) 补足。第 106 页要选到使接触参数变化的曲线，应检查参数沿曲面的微分。仅有空间梯度非零或消元曲面正则，都不足以代替这项检查和对整族的核验。
+
+\textbf{通向下一章}　圆柱可以由纸卷出，球面上却连一小段直线也找不到。这只能排除本节的直母线构造。要证明平面与球面之间根本不存在局部保长对应，还需要说明怎样从第一基本形式本身辨认弯曲。下一章从第二基本形式入手，第五章再解决这个问题。
+
+\textbf{合书自测}　写出半径为 \(R\) 的圆柱的展开，解释为何绕过接缝要另选角度分支。把高度方向的长度变为原来的两倍，检验新对应是否保角。若改为把平面中两坐标方向的长度都变为原来的两倍，保角性和保长性各怎样变化？最后把圆柱换成半径随高度线性变化的纸卷，独立推出扇形角并让斜率趋于零。最后一问可对照问题 D。
+
+\textbf{核对}　若把平面展开记为 \((x,y)=(Ru,v)\)，则 \(u\) 与 \(u+2\pi\) 给出同一圆柱点的不同平面像。将 \(y\) 加倍后度量变为 \(dx^2+4dy^2\)，原先正交的 \((1,1),(1,-1)\) 的像内积为 \(-3\)。若 \(x,y\) 同时加倍，度量变为 \(4(dx^2+dy^2)\)，夹角保持，所有非零弧长加倍。
+
+\end{document}
