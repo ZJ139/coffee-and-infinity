@@ -144,7 +144,7 @@ updated_at: "2026-12-22"
 
 ## 发布验收记录
 
-绪论和正文至 §4.2 已完成正式网页与 PDF 验收。正文进度为 **18/42**，绪论单独记录。G06（§4.3、§4.4）待正式站逐节验收。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论和正文至 §4.4 已完成正式网页与 PDF 验收。正文进度为 **20/42**，绪论单独记录。下一批为 G07（§4.5、§4.6）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -393,3 +393,15 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 [§4.4 主方向和主曲率的计算](/notes/8e082d7a92b5ff8f309f89f1/) 对应印刷第 131—139 页，止于 §4.5。核对式 (4.1)—(4.30)、定理 4.1—4.5、习题 1—9 共 16 问及第 358 页第 6—8 题提示。DG-101—105 说明零分母、矩阵次序、局部主方向场、像面积计重和脐点判据。
 
 两节各附四道原创进阶题和两幅矢量图。先观察圆柱法向在单位球上的轨迹，再在斜参数的单位椭圆上寻找极值，最后对照广义特征方程。独立验算 121 项标量恒等式。局部正则性、脐点枚举的完备性和面积极限另由证明核查。
+
+### G06 正式发布与验收
+
+[PR #243](https://github.com/ZJ139/coffee-and-infinity/pull/243) 合并至 [3d62ae1](https://github.com/ZJ139/coffee-and-infinity/commit/3d62ae1d331e95abb727bbf7857f55fa39c06639)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964262369)通过 216 项测试，预编译 44129 个去重公式，生成 1248 个页面，核查 1265 份 HTML 和 248292 个站内链接与资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964262369/job/157340278248)确认目录、相邻页、公式与辅助 MathML、图形和 PDF 均可访问。Chromium 在 390、820、1440 像素模拟视口下均能从目录定位到正文，整页无横向溢出。未使用实体手机或平板。
+
+- [§4.3 Weingarten 映射和主曲率](https://zj139.github.io/coffee-and-infinity/notes/5998150fc8b92f923f38bf73/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-3)。核查 337 处公式和对应 MathML、269 个去重公式 SVG、2 幅图、6 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-3.pdf) 共 11 页，331579 字节，与逐页校对稿一致，SHA-256 为 `76eedbb875446b8787c8e4f45e1e4db9b4e2c9aff59b7cce637c325c032476de`。
+
+- [§4.4 主方向和主曲率的计算](https://zj139.github.io/coffee-and-infinity/notes/8e082d7a92b5ff8f309f89f1/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-4)。核查 394 处公式和对应 MathML、333 个去重公式 SVG、2 幅图、9 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-4.pdf) 共 13 页，377123 字节，与逐页校对稿一致，SHA-256 为 `1be4ad6dba356899c52d7735e49bcd0173ca85ef6f98f0bda59e9eb1482a6c12`。
+
+正文累计验收 **20/42**，绪论与附录单列。下一批为 **G07，§4.5 Dupin 标形和曲面参数方程在一点的标准展开、§4.6 某些特殊曲面**，从印刷第 139 页（PDF 第 142 页）起。
