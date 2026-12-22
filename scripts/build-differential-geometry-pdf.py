@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6']
 chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式','04':'第四章：曲面的第二基本形式'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
@@ -77,11 +77,16 @@ for name in which:
   }
   for token,lines in leads.get(name,[]):
    latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
-  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4'):
+  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6'):
    # Pandoc separates display math into a new paragraph. Keep the preceding
    # sentence with the display while preserving the course's paragraph skips.
    latex=re.sub(r'(?<!\})\n\n(?=\\begin\{(?:equation|align)\*\})',
                 lambda m:r'\nopagebreak[4]'+'\n\n',latex)
+  if name=='ch04-s6':
+   latex=latex.replace('圆柱的经线半径恒定',r'\Needspace{6\baselineskip}'+'\n'+'圆柱的经线半径恒定')
+  if name=='ch04-s5':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{习题 3　',r'\Needspace{13\baselineskip}\subsection{习题 3　')
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 D　',r'\Needspace{32\baselineskip}\subsection{问题 D　')
   if name=='ch04-s4':
    pos=latex.index('定理 4.4.3（')
    start=latex.rindex(r'\noindent\begin{minipage}',0,pos)
