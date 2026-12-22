@@ -824,3 +824,21 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 
 /* Screen-only alternatives are never printed alongside the original SVG. */
 .prose .katex>.reader-tex {display:none}
+
+/* Numerical analysis course directory */
+.na-course .lecture-toc-chapter>summary{cursor:pointer;min-height:44px;line-height:1.55;padding:7px 0;font-weight:700}
+.na-course .na-line,.na-controls:not([hidden]){display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.na-course .na-line{margin:.22em 0;font-size:.95em}
+.na-line>:last-child{white-space:nowrap;margin-left:auto}
+.na-line a,.na-course .lecture-toc-shortcuts a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.24em}
+.na-line a[aria-label]{margin-right:1em}
+.na-demo{padding:1em 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+.na-course .na-demo h2{margin:0 0 .7em;text-align:left}
+.na-controls:not([hidden]){max-width:22em;align-items:center;margin:1em 0}
+.na-controls button{color:var(--ink);background:var(--paper);font:inherit;border:1px solid var(--rule-ink);border-radius:var(--corner-radius);min-height:44px;padding:.24em .7em;cursor:pointer}
+.na-controls button:enabled:is(:hover,:focus-visible){outline:2px solid var(--selected);outline-offset:2px}
+.na-controls button:disabled{border-color:var(--line);cursor:default}
+.na-demo [data-results]{line-height:1.7;overflow-wrap:anywhere}
+.na-demo [data-b],.na-demo [data-a]{color:#10136B;white-space:nowrap;display:inline-block}
+.na-demo [data-error]{margin-top:.4em}
+@media print{.na-course .na-controls{display:none}}

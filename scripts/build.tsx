@@ -1,3 +1,4 @@
+import {NumericalAnalysisDirectory,numericalAnalysisUrl} from '../src/NumericalAnalysisDirectory';
 import {AbstractAlgebraDirectory,abstractAlgebraUrl} from '../src/AbstractAlgebraDirectory';
 import {DifferentialGeometryDirectory,differentialGeometryUrl} from '../src/DifferentialGeometryDirectory';
 import {ComplexFunctionsDirectory,complexFunctionsUrl,complexFunctionsTitle} from '../src/ComplexFunctionsDirectory';
@@ -20,7 +21,7 @@ import config from '../site.config.json';
 import {RealFunctionsDirectory,realFunctionsUrl,realFunctionsTitle} from '../src/RealFunctionsDirectory';
 import {RealFunctionsV1Directory,realFunctionsV1Url,realFunctionsV1Title} from '../src/RealFunctionsV1Directory';
 import {UstcAnalysisDirectory,ustcAnalysisUrl,ustcAnalysisTitle} from '../src/UstcAnalysisDirectory';
-import {PendingMathCourse,pendingMathCourses,pendingMathCourseDescription} from '../src/PendingMathCourses';
+import {pendingMathCourses} from '../src/PendingMathCourses';
 import {louChapters,louChapterUrl,LouChapterPage} from '../src/LouAnalysisDirectory';
 import {loadStorage} from '../src/storage';
 import {releaseEntries} from '../src/releases';
@@ -133,8 +134,10 @@ for(const course of pendingMathCourses) {
     await page(route,course.title,<AbstractAlgebraDirectory items={items}/>,false,'抽象代数六章30节目录，按 Lichao 讲义逐节讲解，附证明、习题解答与 PDF。');
   else if(course.url===differentialGeometryUrl)
     await page(route,course.title,<DifferentialGeometryDirectory items={items}/>,false,'七章42节微分几何课程讲义、完整证明与逐节PDF。');
+  else if(course.url===numericalAnalysisUrl)
+    await page(route,course.title,<NumericalAnalysisDirectory items={items}/>,false,'依 Süli 与 Mayers 教材编写的十四章中文数值分析课程，含证明、误差分析、计算实验、习题详解与 PDF。');
   else
-    await page(route,course.title,<PendingMathCourse title={course.title}/>,false,pendingMathCourseDescription);
+    throw new Error("课程目录尚未接入："+route);
 }
 for(const [section,title]of Object.entries(sections))await page(section+'/',title,<Collection section={section as Section} items={items.filter(e=>e.section===section)}/>);
 for(const collection of populatedCollections(items)){

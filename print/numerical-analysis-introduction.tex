@@ -1,0 +1,130 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 课程导读与知识框架}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={数值分析导读},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 数值分析导读\par}\vspace{6pt}
+{\large 课程导读与知识框架\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把一段区间分成两半，分别用两个中点上的函数值代替各段的平均值。对二次函数，误差会缩小到原来的几分之一？试从对称性解释。
+
+\textbf{教材范围}　依据 Endre Süli 与 David F. Mayers 合著的《数值分析引论》（剑桥大学出版社，2003 年）序言及全书结构编写。开场算例取材于第 7 章的复化求积思想。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{1 先做一次有误差保证的计算}\label{ux5148ux505aux4e00ux6b21ux6709ux8befux5deeux4fddux8bc1ux7684ux8ba1ux7b97}
+
+把一根长为 \(1\) 的细杆放在横轴上，位置 \(x\) 处的线密度是 \(w(x)=1+x^2\)。若只能在一个点测量，选哪里才能估出总质量？把测量地点选在正中，得到 \(w(\frac12)=\frac54\)。这一次我们恰好能算出真实质量，
+
+\[
+I=\int_0^1(1+x^2)\,\mathrm dx=\frac43.
+\]
+
+误差是 \(\frac1{12}\)。若换一根密度函数更复杂的杆子，无法直接积分，还能预先安排测量次数吗？
+
+把杆等分成 \(n\) 段，每段长 \(h=\frac1n\)，以 \(m_j=(j-\frac12)h\) 为第 \(j\) 段的中点。近似质量为
+
+\[
+Q_n=h\sum_{j=1}^n w(m_j).
+\]
+
+我们先问选中点的好处。在局部坐标 \(x=m_j+t\) 下，
+
+\[
+w(m_j+t)=w(m_j)+2m_jt+t^2.
+\]
+
+以零为中心积分，线性项左右抵消。每段所丢掉的质量恰好是
+
+\[
+\int_{-h/2}^{h/2}t^2\,\mathrm dt=\frac{h^3}{12}.
+\]
+
+加起来得到 \(I-Q_n=\frac{1}{12n^2}\)。分段数加倍，误差变成原来的四分之一。如果允许绝对误差 \(10^{-4}\)，则 \(n^2\ge\frac{10000}{12}\)，最少只需 \(29\) 段。将不等式再代回 \(28\) 和 \(29\) 检查，能避免最后取整时多算或少算一段。
+
+\textbf{推广}　若只知 \(w\in C^2[0,1]\)，且 \(|w''|\le M\)，泰勒公式给出
+
+\[
+|w(m_j+t)-w(m_j)-w'(m_j)t|\le\frac{M}{2}t^2.
+\]
+
+仍把一次项精确积掉，对余项取绝对值。每段误差不超过 \(\frac{Mh^3}{24}\)，因此
+
+\[
+|I-Q_n|\le\frac{M}{24n^2}.
+\]
+
+这个结论已经不需要知道真积分。第 7 章会系统研究同一个问题。回到本例，\(M=2\) 时恰好取等号，说明仅凭二阶导数的界还不能统一改小常数。
+
+\Needspace{6\baselineskip}\section{2 测得更密就一定更准吗}\label{ux6d4bux5f97ux66f4ux5bc6ux5c31ux4e00ux5b9aux66f4ux51c6ux5417}
+
+若每个测量值都含有偏差 \(\delta_j\)，且 \(|\delta_j|\le\eta\)，实际算到的是 \(\widetilde Q_n\)。暂时忽略算术舍入，则
+
+\[
+\begin{aligned}
+|\widetilde Q_n-Q_n|
+&=\left|h\sum_{j=1}^n\delta_j\right|\\
+&\le hn\eta=\eta,\\
+|I-\widetilde Q_n|
+&\le\frac{M}{24n^2}+\eta.
+\end{aligned}
+\]
+
+若所有读数同时偏高 \(\eta\)，第一行的上界就会取到。再细的划分也消不掉仪器的共同偏差。若目标误差为 \(\varepsilon>\eta\)，可把 \(\varepsilon-\eta\) 分给离散误差。若 \(\varepsilon<\eta\)，即使被测函数为常数，上述方案也无法作出最坏情形下的保证。
+
+从这个例子可以读出三件不同的事。用有限个值代替积分会引入逼近误差。输入本身可能不准确，要分析它如何影响输出。连加、乘法等操作还会引入舍入误差。读后面各章时，遇见一条误差界，先问清它究竟控制了哪一部分。
+
+\Needspace{6\baselineskip}\section{3 三条贯穿全书的问题}\label{ux4e09ux6761ux8d2fux7a7fux5168ux4e66ux7684ux95eeux9898}
+
+\textbf{怎样把解构造出来？}　第 1 章把方程的根变成迭代的不动点。第 2、3 章处理线性方程组，研究消元、选主元、矩阵分解与特殊结构。第 4 章每次解一个线性方程组来逼近非线性方程组的解。第 5 章再把迭代和正交变换用于特征值问题。
+
+\textbf{怎样选择近似的标准？}　第 6 章要求插值多项式在指定节点上吻合，第 7 章关心它的积分。第 8 章控制最大偏差，第 9 章用内积和正交性控制均方误差。第 10 章反过来利用正交多项式选求积节点。第 11 章将一个高次多项式换成多段低次多项式，在接头处要求适当的光滑性。
+
+\textbf{局部近似如何影响整体？}　第 12 章研究初值问题里一步误差沿时间的传播。第 13 章的边界条件把两端联系起来，各个未知值往往需要一起求解。第 14 章先把微分方程改写成积分关系，再选有限维空间，得到可计算的有限元方程。第 2、3、9、11 章的工具在这里重新出现。
+
+\Needspace{6\baselineskip}\section{4 读第一章的顺序}\label{ux8bfbux7b2cux4e00ux7ae0ux7684ux987aux5e8f}
+
+先读 §1.1。只给你一个近似根，尝试证明它的最后一位是否可信。读 §1.2 时，推导一个只含已算出的数的停止条件。到 §1.3，把同一个方程改写三次，观察两条轨道趋向不同的真根，第三条却趋向伪解。最后读 §1.4，追问怎样消去误差的一次项，并用重根检查这套思路什么时候失效。
+
+做题时，在纸上留下四行记录。写出原问题与容许误差，写出递推和容许的初值，证明迭代不会离开有定义的区域，最后写出实际可检查的停止条件。每次报告数值时，注明是绝对误差、相对误差还是按指定位数舍入。
+
+\Needspace{6\baselineskip}\section{5 七分钟自测}\label{ux4e03ux5206ux949fux81eaux6d4b}
+
+有两台仪器可供选择。甲的每次测量误差不超过 \(8\times10^{-5}\)，乙不超过 \(2\times10^{-5}\)，但乙每测一次花费相当于甲的两次。假定 \(|w''|\le2\)，目标是以复化中点法使总误差不超过 \(10^{-4}\)。只考虑上述两种误差，哪台仪器更省？
+
+\textbf{解}　给离散误差留下的份额分别为 \(2\times10^{-5}\) 与 \(8\times10^{-5}\)。按上面得到的保证，所需段数分别至少为
+
+\[
+\begin{aligned}
+n_A&=\left\lceil\sqrt{\frac{1}{12\cdot2\times10^{-5}}}\right\rceil=65,\\
+n_B&=\left\lceil\sqrt{\frac{1}{12\cdot8\times10^{-5}}}\right\rceil=33.
+\end{aligned}
+\]
+
+按甲的单次成本折算，甲花 \(65\)，乙花 \(66\)。连续估计时二者恰好打平，取整后甲略省。若只比较仪器精度，或只比较测量次数，都会漏掉这个结果。
+
+\end{document}

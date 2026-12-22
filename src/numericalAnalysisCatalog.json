@@ -1,0 +1,764 @@
+{
+  "source": "Endre Süli & David F. Mayers, An Introduction to Numerical Analysis (Cambridge University Press, 2003)",
+  "total": 106,
+  "chapters": [
+    {
+      "number": 1,
+      "title": "用迭代法求方程的根",
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "引言",
+          "page": 1,
+          "sourcePath": "notes/numerical-analysis/ch01-s1.md"
+        },
+        {
+          "number": "1.2",
+          "title": "简单迭代",
+          "page": 2,
+          "sourcePath": "notes/numerical-analysis/ch01-s2.md"
+        },
+        {
+          "number": "1.3",
+          "title": "如何构造迭代函数",
+          "page": 17,
+          "sourcePath": "notes/numerical-analysis/ch01-s3.md"
+        },
+        {
+          "number": "1.4",
+          "title": "松弛法与牛顿法",
+          "page": 19,
+          "sourcePath": "notes/numerical-analysis/ch01-s4.md"
+        },
+        {
+          "number": "1.5",
+          "title": "割线法",
+          "page": 25,
+          "sourcePath": "notes/numerical-analysis/ch01-s5.md"
+        },
+        {
+          "number": "1.6",
+          "title": "二分法",
+          "page": 28,
+          "sourcePath": "notes/numerical-analysis/ch01-s6.md"
+        },
+        {
+          "number": "1.7",
+          "title": "迭代的全局行为",
+          "page": 29,
+          "sourcePath": "notes/numerical-analysis/ch01-s7.md"
+        },
+        {
+          "number": "1.8",
+          "title": "注记",
+          "page": 32,
+          "sourcePath": "notes/numerical-analysis/ch01-s8.md"
+        }
+      ],
+      "exercises": 35
+    },
+    {
+      "number": 2,
+      "title": "线性方程组的求解",
+      "sections": [
+        {
+          "number": "2.1",
+          "title": "引言",
+          "page": 39,
+          "sourcePath": "notes/numerical-analysis/ch02-s1.md"
+        },
+        {
+          "number": "2.2",
+          "title": "高斯消元法",
+          "page": 44,
+          "sourcePath": "notes/numerical-analysis/ch02-s2.md"
+        },
+        {
+          "number": "2.3",
+          "title": "LU 分解",
+          "page": 48,
+          "sourcePath": "notes/numerical-analysis/ch02-s3.md"
+        },
+        {
+          "number": "2.4",
+          "title": "选主元",
+          "page": 52,
+          "sourcePath": "notes/numerical-analysis/ch02-s4.md"
+        },
+        {
+          "number": "2.5",
+          "title": "利用分解求解方程组",
+          "page": 55,
+          "sourcePath": "notes/numerical-analysis/ch02-s5.md"
+        },
+        {
+          "number": "2.6",
+          "title": "计算量",
+          "page": 56,
+          "sourcePath": "notes/numerical-analysis/ch02-s6.md"
+        },
+        {
+          "number": "2.7",
+          "title": "范数与条件数",
+          "page": 58,
+          "sourcePath": "notes/numerical-analysis/ch02-s7.md"
+        },
+        {
+          "number": "2.8",
+          "title": "希尔伯特矩阵",
+          "page": 72,
+          "sourcePath": "notes/numerical-analysis/ch02-s8.md"
+        },
+        {
+          "number": "2.9",
+          "title": "最小二乘法",
+          "page": 74,
+          "sourcePath": "notes/numerical-analysis/ch02-s9.md"
+        },
+        {
+          "number": "2.10",
+          "title": "注记",
+          "page": 79,
+          "sourcePath": "notes/numerical-analysis/ch02-s10.md"
+        }
+      ],
+      "exercises": 82
+    },
+    {
+      "number": 3,
+      "title": "特殊矩阵",
+      "sections": [
+        {
+          "number": "3.1",
+          "title": "引言",
+          "page": 87,
+          "sourcePath": "notes/numerical-analysis/ch03-s1.md"
+        },
+        {
+          "number": "3.2",
+          "title": "对称正定矩阵",
+          "page": 87,
+          "sourcePath": "notes/numerical-analysis/ch03-s2.md"
+        },
+        {
+          "number": "3.3",
+          "title": "三对角矩阵与带状矩阵",
+          "page": 93,
+          "sourcePath": "notes/numerical-analysis/ch03-s3.md"
+        },
+        {
+          "number": "3.4",
+          "title": "单调矩阵",
+          "page": 98,
+          "sourcePath": "notes/numerical-analysis/ch03-s4.md"
+        },
+        {
+          "number": "3.5",
+          "title": "注记",
+          "page": 101,
+          "sourcePath": "notes/numerical-analysis/ch03-s5.md"
+        }
+      ],
+      "exercises": 102
+    },
+    {
+      "number": 4,
+      "title": "非线性方程组",
+      "sections": [
+        {
+          "number": "4.1",
+          "title": "引言",
+          "page": 104,
+          "sourcePath": "notes/numerical-analysis/ch04-s1.md"
+        },
+        {
+          "number": "4.2",
+          "title": "联立迭代",
+          "page": 106,
+          "sourcePath": "notes/numerical-analysis/ch04-s2.md"
+        },
+        {
+          "number": "4.3",
+          "title": "松弛法与牛顿法",
+          "page": 116,
+          "sourcePath": "notes/numerical-analysis/ch04-s3.md"
+        },
+        {
+          "number": "4.4",
+          "title": "全局收敛性",
+          "page": 123,
+          "sourcePath": "notes/numerical-analysis/ch04-s4.md"
+        },
+        {
+          "number": "4.5",
+          "title": "注记",
+          "page": 124,
+          "sourcePath": "notes/numerical-analysis/ch04-s5.md"
+        }
+      ],
+      "exercises": 126
+    },
+    {
+      "number": 5,
+      "title": "对称矩阵的特征值与特征向量",
+      "sections": [
+        {
+          "number": "5.1",
+          "title": "引言",
+          "page": 133,
+          "sourcePath": "notes/numerical-analysis/ch05-s1.md"
+        },
+        {
+          "number": "5.2",
+          "title": "特征多项式",
+          "page": 137,
+          "sourcePath": "notes/numerical-analysis/ch05-s2.md"
+        },
+        {
+          "number": "5.3",
+          "title": "雅可比方法",
+          "page": 137,
+          "sourcePath": "notes/numerical-analysis/ch05-s3.md"
+        },
+        {
+          "number": "5.4",
+          "title": "盖尔施戈林圆盘定理",
+          "page": 145,
+          "sourcePath": "notes/numerical-analysis/ch05-s4.md"
+        },
+        {
+          "number": "5.5",
+          "title": "豪斯霍尔德方法",
+          "page": 150,
+          "sourcePath": "notes/numerical-analysis/ch05-s5.md"
+        },
+        {
+          "number": "5.6",
+          "title": "三对角矩阵的特征值",
+          "page": 156,
+          "sourcePath": "notes/numerical-analysis/ch05-s6.md"
+        },
+        {
+          "number": "5.7",
+          "title": "QR 算法",
+          "page": 162,
+          "sourcePath": "notes/numerical-analysis/ch05-s7.md",
+          "subsections": [
+            {
+              "number": "5.7.1",
+              "title": "再看 QR 分解",
+              "page": 162
+            },
+            {
+              "number": "5.7.2",
+              "title": "QR 算法的定义",
+              "page": 164
+            }
+          ]
+        },
+        {
+          "number": "5.8",
+          "title": "用反迭代法求特征向量",
+          "page": 166,
+          "sourcePath": "notes/numerical-analysis/ch05-s8.md"
+        },
+        {
+          "number": "5.9",
+          "title": "瑞利商",
+          "page": 170,
+          "sourcePath": "notes/numerical-analysis/ch05-s9.md"
+        },
+        {
+          "number": "5.10",
+          "title": "扰动分析",
+          "page": 172,
+          "sourcePath": "notes/numerical-analysis/ch05-s10.md"
+        },
+        {
+          "number": "5.11",
+          "title": "注记",
+          "page": 174,
+          "sourcePath": "notes/numerical-analysis/ch05-s11.md"
+        }
+      ],
+      "exercises": 175
+    },
+    {
+      "number": 6,
+      "title": "多项式插值",
+      "sections": [
+        {
+          "number": "6.1",
+          "title": "引言",
+          "page": 179,
+          "sourcePath": "notes/numerical-analysis/ch06-s1.md"
+        },
+        {
+          "number": "6.2",
+          "title": "拉格朗日插值",
+          "page": 180,
+          "sourcePath": "notes/numerical-analysis/ch06-s2.md"
+        },
+        {
+          "number": "6.3",
+          "title": "收敛性",
+          "page": 185,
+          "sourcePath": "notes/numerical-analysis/ch06-s3.md"
+        },
+        {
+          "number": "6.4",
+          "title": "埃尔米特插值",
+          "page": 187,
+          "sourcePath": "notes/numerical-analysis/ch06-s4.md"
+        },
+        {
+          "number": "6.5",
+          "title": "数值微分",
+          "page": 191,
+          "sourcePath": "notes/numerical-analysis/ch06-s5.md"
+        },
+        {
+          "number": "6.6",
+          "title": "注记",
+          "page": 194,
+          "sourcePath": "notes/numerical-analysis/ch06-s6.md"
+        }
+      ],
+      "exercises": 195
+    },
+    {
+      "number": 7,
+      "title": "数值积分（一）",
+      "sections": [
+        {
+          "number": "7.1",
+          "title": "引言",
+          "page": 200,
+          "sourcePath": "notes/numerical-analysis/ch07-s1.md"
+        },
+        {
+          "number": "7.2",
+          "title": "牛顿–柯特斯公式",
+          "page": 201,
+          "sourcePath": "notes/numerical-analysis/ch07-s2.md"
+        },
+        {
+          "number": "7.3",
+          "title": "误差估计",
+          "page": 204,
+          "sourcePath": "notes/numerical-analysis/ch07-s3.md"
+        },
+        {
+          "number": "7.4",
+          "title": "再看龙格现象",
+          "page": 208,
+          "sourcePath": "notes/numerical-analysis/ch07-s4.md"
+        },
+        {
+          "number": "7.5",
+          "title": "复化求积公式",
+          "page": 209,
+          "sourcePath": "notes/numerical-analysis/ch07-s5.md"
+        },
+        {
+          "number": "7.6",
+          "title": "欧拉–麦克劳林展开",
+          "page": 211,
+          "sourcePath": "notes/numerical-analysis/ch07-s6.md"
+        },
+        {
+          "number": "7.7",
+          "title": "外推法",
+          "page": 215,
+          "sourcePath": "notes/numerical-analysis/ch07-s7.md"
+        },
+        {
+          "number": "7.8",
+          "title": "注记",
+          "page": 219,
+          "sourcePath": "notes/numerical-analysis/ch07-s8.md"
+        }
+      ],
+      "exercises": 220
+    },
+    {
+      "number": 8,
+      "title": "无穷范数下的多项式逼近",
+      "sections": [
+        {
+          "number": "8.1",
+          "title": "引言",
+          "page": 224,
+          "sourcePath": "notes/numerical-analysis/ch08-s1.md"
+        },
+        {
+          "number": "8.2",
+          "title": "赋范线性空间",
+          "page": 224,
+          "sourcePath": "notes/numerical-analysis/ch08-s2.md"
+        },
+        {
+          "number": "8.3",
+          "title": "无穷范数下的最佳逼近",
+          "page": 228,
+          "sourcePath": "notes/numerical-analysis/ch08-s3.md"
+        },
+        {
+          "number": "8.4",
+          "title": "切比雪夫多项式",
+          "page": 241,
+          "sourcePath": "notes/numerical-analysis/ch08-s4.md"
+        },
+        {
+          "number": "8.5",
+          "title": "插值",
+          "page": 244,
+          "sourcePath": "notes/numerical-analysis/ch08-s5.md"
+        },
+        {
+          "number": "8.6",
+          "title": "注记",
+          "page": 247,
+          "sourcePath": "notes/numerical-analysis/ch08-s6.md"
+        }
+      ],
+      "exercises": 248
+    },
+    {
+      "number": 9,
+      "title": "二范数下的逼近",
+      "sections": [
+        {
+          "number": "9.1",
+          "title": "引言",
+          "page": 252,
+          "sourcePath": "notes/numerical-analysis/ch09-s1.md"
+        },
+        {
+          "number": "9.2",
+          "title": "内积空间",
+          "page": 253,
+          "sourcePath": "notes/numerical-analysis/ch09-s2.md"
+        },
+        {
+          "number": "9.3",
+          "title": "二范数下的最佳逼近",
+          "page": 256,
+          "sourcePath": "notes/numerical-analysis/ch09-s3.md"
+        },
+        {
+          "number": "9.4",
+          "title": "正交多项式",
+          "page": 259,
+          "sourcePath": "notes/numerical-analysis/ch09-s4.md"
+        },
+        {
+          "number": "9.5",
+          "title": "两种逼近的比较",
+          "page": 270,
+          "sourcePath": "notes/numerical-analysis/ch09-s5.md"
+        },
+        {
+          "number": "9.6",
+          "title": "注记",
+          "page": 272,
+          "sourcePath": "notes/numerical-analysis/ch09-s6.md"
+        }
+      ],
+      "exercises": 273
+    },
+    {
+      "number": 10,
+      "title": "数值积分（二）",
+      "sections": [
+        {
+          "number": "10.1",
+          "title": "引言",
+          "page": 277,
+          "sourcePath": "notes/numerical-analysis/ch10-s1.md"
+        },
+        {
+          "number": "10.2",
+          "title": "高斯求积公式的构造",
+          "page": 277,
+          "sourcePath": "notes/numerical-analysis/ch10-s2.md"
+        },
+        {
+          "number": "10.3",
+          "title": "直接构造法",
+          "page": 280,
+          "sourcePath": "notes/numerical-analysis/ch10-s3.md"
+        },
+        {
+          "number": "10.4",
+          "title": "高斯求积的误差估计",
+          "page": 282,
+          "sourcePath": "notes/numerical-analysis/ch10-s4.md"
+        },
+        {
+          "number": "10.5",
+          "title": "复化高斯求积公式",
+          "page": 285,
+          "sourcePath": "notes/numerical-analysis/ch10-s5.md"
+        },
+        {
+          "number": "10.6",
+          "title": "拉道求积与洛巴托求积",
+          "page": 287,
+          "sourcePath": "notes/numerical-analysis/ch10-s6.md"
+        },
+        {
+          "number": "10.7",
+          "title": "注记",
+          "page": 288,
+          "sourcePath": "notes/numerical-analysis/ch10-s7.md"
+        }
+      ],
+      "exercises": 288
+    },
+    {
+      "number": 11,
+      "title": "分片多项式逼近",
+      "sections": [
+        {
+          "number": "11.1",
+          "title": "引言",
+          "page": 292,
+          "sourcePath": "notes/numerical-analysis/ch11-s1.md"
+        },
+        {
+          "number": "11.2",
+          "title": "线性插值样条",
+          "page": 293,
+          "sourcePath": "notes/numerical-analysis/ch11-s2.md"
+        },
+        {
+          "number": "11.3",
+          "title": "线性样条的基函数",
+          "page": 297,
+          "sourcePath": "notes/numerical-analysis/ch11-s3.md"
+        },
+        {
+          "number": "11.4",
+          "title": "三次样条",
+          "page": 298,
+          "sourcePath": "notes/numerical-analysis/ch11-s4.md"
+        },
+        {
+          "number": "11.5",
+          "title": "埃尔米特三次样条",
+          "page": 300,
+          "sourcePath": "notes/numerical-analysis/ch11-s5.md"
+        },
+        {
+          "number": "11.6",
+          "title": "三次样条的基函数",
+          "page": 302,
+          "sourcePath": "notes/numerical-analysis/ch11-s6.md"
+        },
+        {
+          "number": "11.7",
+          "title": "注记",
+          "page": 306,
+          "sourcePath": "notes/numerical-analysis/ch11-s7.md"
+        }
+      ],
+      "exercises": 307
+    },
+    {
+      "number": 12,
+      "title": "常微分方程初值问题",
+      "sections": [
+        {
+          "number": "12.1",
+          "title": "引言",
+          "page": 310,
+          "sourcePath": "notes/numerical-analysis/ch12-s1.md"
+        },
+        {
+          "number": "12.2",
+          "title": "单步法",
+          "page": 317,
+          "sourcePath": "notes/numerical-analysis/ch12-s2.md"
+        },
+        {
+          "number": "12.3",
+          "title": "相容性与收敛性",
+          "page": 321,
+          "sourcePath": "notes/numerical-analysis/ch12-s3.md"
+        },
+        {
+          "number": "12.4",
+          "title": "一种隐式单步法",
+          "page": 324,
+          "sourcePath": "notes/numerical-analysis/ch12-s4.md"
+        },
+        {
+          "number": "12.5",
+          "title": "龙格–库塔法",
+          "page": 325,
+          "sourcePath": "notes/numerical-analysis/ch12-s5.md"
+        },
+        {
+          "number": "12.6",
+          "title": "线性多步法",
+          "page": 329,
+          "sourcePath": "notes/numerical-analysis/ch12-s6.md"
+        },
+        {
+          "number": "12.7",
+          "title": "零稳定性",
+          "page": 331,
+          "sourcePath": "notes/numerical-analysis/ch12-s7.md"
+        },
+        {
+          "number": "12.8",
+          "title": "相容性",
+          "page": 337,
+          "sourcePath": "notes/numerical-analysis/ch12-s8.md"
+        },
+        {
+          "number": "12.9",
+          "title": "达尔奎斯特定理",
+          "page": 340,
+          "sourcePath": "notes/numerical-analysis/ch12-s9.md"
+        },
+        {
+          "number": "12.10",
+          "title": "方程组",
+          "page": 341,
+          "sourcePath": "notes/numerical-analysis/ch12-s10.md"
+        },
+        {
+          "number": "12.11",
+          "title": "刚性方程组",
+          "page": 343,
+          "sourcePath": "notes/numerical-analysis/ch12-s11.md"
+        },
+        {
+          "number": "12.12",
+          "title": "隐式龙格–库塔法",
+          "page": 349,
+          "sourcePath": "notes/numerical-analysis/ch12-s12.md"
+        },
+        {
+          "number": "12.13",
+          "title": "注记",
+          "page": 353,
+          "sourcePath": "notes/numerical-analysis/ch12-s13.md"
+        }
+      ],
+      "exercises": 355
+    },
+    {
+      "number": 13,
+      "title": "常微分方程边值问题",
+      "sections": [
+        {
+          "number": "13.1",
+          "title": "引言",
+          "page": 361,
+          "sourcePath": "notes/numerical-analysis/ch13-s1.md"
+        },
+        {
+          "number": "13.2",
+          "title": "模型问题",
+          "page": 361,
+          "sourcePath": "notes/numerical-analysis/ch13-s2.md"
+        },
+        {
+          "number": "13.3",
+          "title": "误差分析",
+          "page": 364,
+          "sourcePath": "notes/numerical-analysis/ch13-s3.md"
+        },
+        {
+          "number": "13.4",
+          "title": "含导数的边界条件",
+          "page": 367,
+          "sourcePath": "notes/numerical-analysis/ch13-s4.md"
+        },
+        {
+          "number": "13.5",
+          "title": "一般自伴问题",
+          "page": 370,
+          "sourcePath": "notes/numerical-analysis/ch13-s5.md"
+        },
+        {
+          "number": "13.6",
+          "title": "施图姆–刘维尔特征值问题",
+          "page": 373,
+          "sourcePath": "notes/numerical-analysis/ch13-s6.md"
+        },
+        {
+          "number": "13.7",
+          "title": "打靶法",
+          "page": 375,
+          "sourcePath": "notes/numerical-analysis/ch13-s7.md"
+        },
+        {
+          "number": "13.8",
+          "title": "注记",
+          "page": 380,
+          "sourcePath": "notes/numerical-analysis/ch13-s8.md"
+        }
+      ],
+      "exercises": 381
+    },
+    {
+      "number": 14,
+      "title": "有限元法",
+      "sections": [
+        {
+          "number": "14.1",
+          "title": "引言与模型问题",
+          "page": 385,
+          "sourcePath": "notes/numerical-analysis/ch14-s1.md"
+        },
+        {
+          "number": "14.2",
+          "title": "瑞利–里茨原理与伽辽金原理",
+          "page": 388,
+          "sourcePath": "notes/numerical-analysis/ch14-s2.md"
+        },
+        {
+          "number": "14.3",
+          "title": "有限元法的构造",
+          "page": 391,
+          "sourcePath": "notes/numerical-analysis/ch14-s3.md"
+        },
+        {
+          "number": "14.4",
+          "title": "有限元法的误差分析",
+          "page": 397,
+          "sourcePath": "notes/numerical-analysis/ch14-s4.md"
+        },
+        {
+          "number": "14.5",
+          "title": "利用对偶性作后验误差分析",
+          "page": 403,
+          "sourcePath": "notes/numerical-analysis/ch14-s5.md"
+        },
+        {
+          "number": "14.6",
+          "title": "注记",
+          "page": 412,
+          "sourcePath": "notes/numerical-analysis/ch14-s6.md"
+        }
+      ],
+      "exercises": 414
+    }
+  ],
+  "appendices": [
+    {
+      "number": "A",
+      "title": "实分析结论回顾",
+      "page": 419
+    },
+    {
+      "number": "B",
+      "title": "网络资源",
+      "page": 423
+    }
+  ]
+}

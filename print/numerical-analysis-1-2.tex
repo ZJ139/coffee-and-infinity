@@ -1,0 +1,432 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第1章　用迭代法求方程的根}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={1.2 简单迭代},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 1.2 简单迭代\par}\vspace{6pt}
+{\large 第1章　用迭代法求方程的根\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　设一个连续函数把闭区间映入自身，且只有一个不动点。从任意一点反复代入，必然到达或趋向这个不动点吗？试在一条直线上画出反例。
+
+\textbf{教材范围}　第 2---17 页，定义 1.1---1.4、定理 1.1---1.6、例 1.1---1.6。章末习题 1.1、1.2 见第 35 页。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{1.2.1 同一个根，两条迭代轨道}\label{ux540cux4e00ux4e2aux6839ux4e24ux6761ux8fedux4ee3ux8f68ux9053}
+
+要求 \(e^x=2x+1\) 在 \([1,2]\) 内的根。把未知量单独留在等号左边，有两种自然的写法。
+
+\[
+g(x)=\ln(2x+1),\qquad h(x)=\frac{e^x-1}{2}.
+\]
+
+从 \(x_0=1\) 出发，代入 \(g\) 得到 \(1.098612\)，代入 \(h\) 却得到 \(0.859141\)，第一步就离开了指定区间。两次变形都可逆，为什么计算结果相差这么大？把一个数代入两边检验等式，与反复把右边的结果送回去计算，是两个不同的问题。
+
+\textbf{定理 1.1（零点存在）}　设 \(a<b\)，实函数 \(f\) 在 \(I=[a,b]\) 上连续。若 \(f(a)f(b)\le 0\)，则 \(I\) 内至少有一个零点。
+
+\textbf{证明}　乘积为零时取对应端点。乘积为负时，零严格介于两个端点值之间，介值定理给出内点处的零点。
+
+反过来，采样值全为正能排除零点吗？考虑教材式（1.2）中的函数
+
+\[
+f_M(x)=\frac12-\frac{1}{1+M|x-1.05|},\qquad M>0.
+\]
+
+直接解得两根 \(1.05\pm\frac1M\)。取 \(M=200\)，函数只在 \((1.045,1.055)\) 内为负。从 \(0.8\) 起每隔 \(0.1\) 取样，离谷底最近的两个点是 \(1.0\) 和 \(1.1\)，都给出正值。增大 \(M\) 会继续压缩负值区间。以采样点之间的连线判断根的个数，恰好可能丢掉最需要观察的部分。
+
+\textbf{定理 1.2（一维 Brouwer 不动点定理）}　若 \(g\) 在 \(I\) 上连续且 \(g(I)\subseteq I\)，则存在 \(\xi\in I\) 使 \(g(\xi)=\xi\)。称这样的 \(\xi\) 为不动点。
+
+\textbf{证明}　观察竖直距离的符号。令 \(F(x)=x-g(x)\)，由 \(g(a)\ge a\) 和 \(g(b)\le b\) 得 \(F(a)\le0\le F(b)\)。对连续函数 \(F\) 用定理 1.1 即得。
+
+\textbf{例 1.1（选取不变区间）}　回到开头的方程，令 \(f(x)=e^x-2x-1\)。有 \(f(1)<0<f(2)\)，故存在根。由于 \(2x+1>0\)，取对数可逆，且 \(g\) 递增，故
+
+\[
+g([1,2])=[\ln 3,\ln 5]\subset[1,2].
+\]
+
+这样又能由定理 1.2 得到根。更有用的是，今后只要从这个区间出发，就可以一直在这里估计 \(g\) 的导数。
+
+\textbf{定义 1.1（简单迭代）}　在定理 1.2 的条件下任选 \(x_0\in I\)，递推 \(x_{k+1}=g(x_k)\)。画图时从 \((x_k,x_k)\) 竖直到曲线 \(y=g(x)\)，再水平到直线 \(y=x\)，所得点正是 \((x_{k+1},x_{k+1})\)。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/staircase.pdf}
+\par\smallskip\small 图 1.1　从 1 出发的五步对数迭代。橙色阶梯交替接触曲线和对角线，逐渐靠近不动点。\end{minipage}\end{center}
+
+假如 \(x_k\to\xi\)，闭性保证 \(\xi\in I\)，连续性给出 \(\xi=\lim x_{k+1}=g(\xi)\)。这里的``假如''不能删掉。取 \(g(x)=1-x\)，它把 \([0,1]\) 映入自身，且只有一个不动点 \(\frac12\)。从 \(0\) 出发却得到 \(0,1,0,1,\ldots\)。还缺一个能让轨道靠近不动点的条件。
+
+\Needspace{6\baselineskip}\section{1.2.2 把两点间的距离压缩同一个比例}\label{ux628aux4e24ux70b9ux95f4ux7684ux8dddux79bbux538bux7f29ux540cux4e00ux4e2aux6bd4ux4f8b}
+
+\textbf{定义 1.2（压缩映射）}　若存在与 \(x,y\) 都无关的 \(0<L<1\)，使任意 \(x,y\in I\) 满足
+
+\[
+|g(x)-g(y)|\le L|x-y|,
+\]
+
+就称 \(g\) 在 \(I\) 上为压缩映射。放宽到一般的 \(L>0\)，上式称为 Lipschitz 条件。
+
+若 \(g\) 在闭区间连续、开区间可导，且处处 \(|g'|\le L<1\)，拉格朗日中值定理就给出了所需的不等式。导数法只是检验手段。比如 \(g(x)=\frac12|x|\) 在原点不可导，反三角不等式仍给出 \(L=\frac12\)。
+
+\textbf{定理 1.3（压缩映射定理）}　若 \(g(I)\subseteq I\) 且 \(g\) 在 \(I\) 上压缩，则它在 \(I\) 上恰有一个不动点 \(\xi\)。任取 \(x_0\in I\)，简单迭代都收敛到 \(\xi\)，并且
+
+\[
+|x_k-\xi|\le L^k|x_0-\xi|.
+\]
+
+\textbf{证明}　压缩不等式蕴含连续性，由定理 1.2 先得存在性。若还有不动点 \(\eta\)，则
+
+\[
+|\xi-\eta|=|g(\xi)-g(\eta)|\le L|\xi-\eta|.
+\]
+
+由于 \(1-L>0\)，只能有 \(\xi=\eta\)。现在比较两条轨道，一条从 \(x_0\) 出发，另一条始终停在 \(\xi\)。两条轨道均留在 \(I\) 内，因而每一步都有
+
+\[
+|x_{k+1}-\xi|=|g(x_k)-g(\xi)|\le L|x_k-\xi|.
+\]
+
+逐次代入便得所述估计，再由 \(L^k\to0\) 得收敛。
+
+\textbf{例 1.2（对数迭代）}　例 1.1 已经验证了区间不变性。在 \([1,2]\) 上，
+
+\[
+\frac25\le g'(x)=\frac{2}{2x+1}\le\frac23.
+\]
+
+于是任意初值都收敛到区间内的唯一根。若 \(x_0=1\)，由 \(1<x_1\) 和 \(g\) 严格递增，归纳得 \(x_k<x_{k+1}<\xi\)。算到 \(x_{11}\approx1.255800\) 时，已经可以确定真根在它右边。还差多少才到根？
+
+\textbf{另一条轨道去了哪里}　开头的 \(h\) 迭代离开 \([1,2]\) 后，还能收敛吗？由于 \(f(0)=0\)、\(f(1)<0\) 且 \(f''(x)>0\)，在 \(0<x<1\) 时，严格凸性给出
+
+\[
+f(x)<(1-x)f(0)+xf(1)<0.
+\]
+
+于是 \(0<x\le1\) 时有 \(0<h(x)<x\)。从 \(1\) 出发的迭代值严格递减并以零为下界，故收敛。由于 \((0,1]\) 内没有不动点，它只能趋向零。这个根也满足原方程，却在题目规定的区间之外。这说明选好不变区间还有一个作用，就是把算法限制在我们要找的那一个根附近。
+
+\Needspace{6\baselineskip}\section{1.2.3 不知道真根，怎样决定何时停算}\label{ux4e0dux77e5ux9053ux771fux6839ux600eux6837ux51b3ux5b9aux4f55ux65f6ux505cux7b97}
+
+\textbf{定理 1.4（步数估计）}　在定理 1.3 的条件下，记 \(d_k=|x_k-x_{k-1}|\)，其中 \(k\ge1\)。只用第一次改变量就能得出先验界，利用最近一次改变量还能得到后验界。
+
+\[
+\begin{aligned}
+|x_k-\xi|&\le\frac{L^k}{1-L}d_1,\\
+|x_k-\xi|&\le\frac{L}{1-L}d_k.
+\end{aligned}
+\]
+
+\textbf{证明}　从当前点再走一步，在三角不等式中把未知误差移回左边。
+
+\[
+\begin{aligned}
+|x_k-\xi|
+&\le d_{k+1}+|x_{k+1}-\xi|\\
+&\le d_{k+1}+L|x_k-\xi|.
+\end{aligned}
+\]
+
+所以 \(|x_k-\xi|\le \frac{d_{k+1}}{1-L}\)。又因 \(d_{k+1}\le Ld_k\le L^kd_1\)，分别代入即得。注意，若只算到 \(x_k\)，手里的是 \(d_k\)，因此估计当前点误差时分子有一个 \(L\)。
+
+若 \(d_1=0\)，初值已经是解。若 \(d_1>0\)，要求误差不超过 \(\varepsilon>0\)，将先验界取对数，记
+
+\[
+t=\frac{\ln d_1-\ln\bigl(\varepsilon(1-L)\bigr)}
+{-\ln L}.
+\]
+
+因分母为正，凡 \(k\ge t\) 都满足要求。若步数从正整数计，取 \(\max\{1,\lceil t\rceil\}\) 即可。当 \(t\ge0\) 时，教材用 \(\lfloor t\rfloor+1\) 向上留出余量，遇到正整数阈值时还可以省一步。若 \(t<0\)，初始误差就已小于容差。这里算出的是一个充分步数。
+
+\textbf{只看相邻两项相差多小，会有什么危险？}　取 \(g(x)=0.9999x+0.0001\)，它在 \([0,1]\) 上压缩，不动点为 \(1\)。从 \(0\) 出发，第一步只改动了 \(0.0001\)，实际误差却还有 \(0.9999\)。想象同样大小的改变量接下来还要重复很多次，便能理解后验界中为什么要有 \(\frac{L}{1-L}\)。这里代入 \(L=0.9999\)，所得上界恰好等于真实误差。
+
+更一般地，若用当前的近似值 \(y\in I\) 代回不动点方程，记残量为 \(r=y-g(y)\)。用三角不等式和反三角不等式分别估计 \(r=(y-\xi)-(g(y)-g(\xi))\)，就得到
+
+\[
+\frac{|r|}{1+L}\le |y-\xi|\le\frac{|r|}{1-L}.
+\]
+
+上界不超过容许误差时可以停算，下界已超过容许误差时就必须继续。若恰好落在二者之间，除了再算一步，也可以尝试在更小的不变区间上重新估计 \(L\)。
+
+\textbf{例 1.3（为什么会出现三个步数）}　仍取 \(x_0=1\)，指定绝对误差 \(\varepsilon=5\times10^{-7}\)。代入 \(L=\frac23\) 和 \(d_1=\ln3-1\)，得 \(t\approx32.779\)，故预先安排 \textbf{33 步} 足够。实际计算时，后验界为 \(2d_k\)。下表仅在展示时舍入。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\(k\) & \(x_k\) & \(2d_k\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+23 & 1.2564304764 & \(1.108\times10^{-6}\) \\
+24 & 1.2564307918 & \(6.307\times10^{-7}\) \\
+25 & 1.2564309713 & \(3.591\times10^{-7}\) \\
+26 & 1.2564310735 & \(2.044\times10^{-7}\) \\
+\end{longtable}
+
+统一后验界到 \textbf{第 25 步} 才达标。仔细看，沿途的斜率越来越小，没必要始终用起点的最大斜率。算到 \(x_7>1.25\) 后，后续各项和根都在 \([1.25,2]\) 内。这里 \(g'\) 的上界可改成 \(\frac47\)，因而
+
+\[
+0<\xi-x_{24}\le\frac43 d_{24}<4.21\times10^{-7}.
+\]
+
+再由 \(\xi-x_{23}>x_{26}-x_{23}>5.9\times10^{-7}\) 及单调性，知实际首次达标在 \textbf{第 24 步}。这三种答案分别反映预先安排、沿途判停和实际误差。
+
+还要区分绝对误差与四舍五入。上式给出 \(1.25643079<\xi<1.25643122\)，整个区间都落在同一个舍入区间内，故保留六位小数为 \(1.256431\)。只知道两数相差不到末位单位的一半，若它们跨过舍入分界，也可能得到不同的末位。
+
+\textbf{复算提示}　若要控制表中数值的舍入误差，可令 \(u=2x+1\)、\(z=\frac{u-1}{u+1}\)，由几何级数逐项积分得
+
+\[
+\begin{aligned}
+\ln u&=2\sum_{j=0}^{N-1}\frac{z^{2j+1}}{2j+1}+R_N,\\
+0\le R_N&\le\frac{2z^{2N+1}}{(2N+1)(1-z^2)}.
+\end{aligned}
+\]
+
+因为 \(0\le z\le\frac23\)，取 \(N=40\) 时每次截断误差小于 \(3\times10^{-16}\)。若其余运算精确，压缩性使累积误差小于此数的三倍。普通浮点计算还需另计舍入误差。
+
+\Needspace{6\baselineskip}\section{1.2.4 只知道根附近的斜率时}\label{ux53eaux77e5ux9053ux6839ux9644ux8fd1ux7684ux659cux7387ux65f6}
+
+\textbf{定义 1.3（稳定与不稳定）}　沿用教材的说法，若所有充分靠近 \(\xi\) 的初值都收敛到它，就称此不动点稳定。若某个邻域内除 \(\xi\) 自身外没有初值能收敛到它，就称其不稳定。这两个条件之间还有别的可能。
+
+\textbf{定理 1.5（局部吸引）}　设 \(g(\xi)=\xi\)，\(g\) 在 \(\xi\) 附近有连续导数。若 \(|g'(\xi)|<1\)，则初值充分靠近 \(\xi\) 时，简单迭代收敛到 \(\xi\)。
+
+\textbf{证明}　取 \(|g'(\xi)|<L<1\)。由导数连续性，可取 \(\delta>0\) 使 \(J=[\xi-\delta,\xi+\delta]\) 上成立 \(|g'|\le L\)。对任意 \(x\in J\)，中值定理给出
+
+\[
+|g(x)-\xi|\le L|x-\xi|\le L\delta<\delta.
+\]
+
+这一行同时验证了区间不变性。再对 \(J\) 中任意两点使用中值定理便得压缩性，可以应用定理 1.3。若 \(\xi\) 是定义区间端点，则在相应单侧邻域内还要保证映射不越过端点。
+
+\textbf{定理 1.6（局部排斥，补明有限步命中的例外）}　设 \(g\) 在不动点 \(\xi\) 附近有连续导数，\(|g'(\xi)|>1\)。一条始终有定义的轨道若收敛于 \(\xi\)，必有某个有限的 \(m\) 使 \(x_m=\xi\)。
+
+\textbf{证明}　取 \(1<q<|g'(\xi)|\)。在足够小的邻域内，导数的绝对值至少为 \(q\)，故 \(|g(x)-\xi|\ge q|x-\xi|\)。若轨道收敛，从某项 \(x_N\) 起便始终留在此邻域。倘若 \(x_N\ne\xi\)，再走 \(j\) 步后误差至少为 \(q^j|x_N-\xi|\)，这与收敛矛盾。
+
+教材定理 1.6 的原叙述只排除了 \(x_0=\xi\)。轨道可能先离开小邻域，再从远处一步跳到 \(\xi\)，故需补上这个例外。当 \(g\) 在整个迭代区间上单射时，由 \(g(x_{m-1})=g(\xi)\) 可逐项倒推至 \(x_0=\xi\)，此时原结论成立。
+
+\textbf{例 1.5（二次映射的两个不动点）}　对 \(g(x)=\frac12(x^2+c)\)，不动点方程化成 \((x-1)^2=1-c\)。当 \(c>1\) 时没有实不动点。当 \(c<1\) 时有两个，
+
+\[
+\xi_1=1-\sqrt{1-c},\qquad \xi_2=1+\sqrt{1-c}.
+\]
+
+因 \(g'(x)=x\)，较大的 \(\xi_2\) 局部排斥，却有 \(g(-\xi_2)=\xi_2\)，恰好说明前述例外。对于较小的根，\(|\xi_1|<1\) 等价于 \(-3<c<1\)，此时局部吸引。取 \(c=0\)，误差满足 \(|x_{k+1}|=\frac12|x_k|^2\)，已经出现二次收敛。若 \(c<-3\)，较小的根也局部排斥。
+
+两个临界参数值得单独考虑。\(c=1\) 时只有重根 \(1\)，令 \(e_k=x_k-1\)，则 \(e_{k+1}=e_k+\frac12e_k^2\)。在 \(-1<e_0<0\) 时，误差保持为负且递增，极限代入递推式得零。若 \(e_0>0\)，误差却严格增大。\(c=-3\) 时较小根处斜率等于 \(-1\)，可用连续两步消去振荡，见问题 D。
+
+\Needspace{6\baselineskip}\section{1.2.5 渐近速度与实际工作量}\label{ux6e10ux8fd1ux901fux5ea6ux4e0eux5b9eux9645ux5de5ux4f5cux91cf}
+
+对一条收敛却从未恰好命中 \(\xi\) 的轨道，可直接使用导数定义。
+
+\[
+\lim_{k\to\infty}\frac{x_{k+1}-\xi}{x_k-\xi}
+=\lim_{k\to\infty}\frac{g(x_k)-g(\xi)}{x_k-\xi}
+=g'(\xi).
+\]
+
+符号说明轨道最终是留在同侧还是左右交替，绝对值刻画误差缩减的比例。若导数等于零，单凭这个极限还无法断言误差的符号。
+
+\textbf{定义 1.4（收敛速度）}　若正数列 \(b_k\to0\) 控制误差 \(|x_k-\xi|\le b_k\)，且 \(\frac{b_{k+1}}{b_k}\to\mu\in(0,1)\)，称至少线性收敛。若 \(\mu=0\)，按教材称超线性收敛。若直接用非零的真实误差作为 \(b_k\)，比值极限在 \((0,1)\) 内称线性收敛，等于 \(1\) 称次线性收敛。
+
+线性收敛时，令 \(\rho=-\log_{10}\mu\)。对相邻误差取负的常用对数再相减，极限就是 \(\rho\)，即每步渐近增加的十进制有效位数。例 1.2 中 \(\mu=\frac{2}{2\xi+1}\approx0.56934\)，所以 \(\rho\approx0.24463\)，后期平均每增加一位约需 \(4.09\) 步。
+
+还可以只利用计算过程中能看到的量去估计后期速度。若轨道从未命中根，且收敛到它，\(g\) 在根附近有连续导数，则充分靠后的两步有
+
+\[
+\frac{d_{k+1}}{d_k}=\left|\frac{g(x_k)-g(x_{k-1})}{x_k-x_{k-1}}\right|=|g'(\eta_k)|,
+\]
+
+其中 \(\eta_k\) 位于这两个迭代值之间。由导数的连续性，该比值也趋于 \(|g'(\xi)|\)。观察到的比值可以帮助预估还要算几步。若缺少区间上的统一上界，直接把一次观测所得的比值代替 \(L\)，后验误差估计就失去了保证。
+
+定理 1.3 与定理 1.5 提供的信息有互补性。要为整个区间内任意初值估计最多算多少步，应当用一个统一的 \(L\)。若轨道已经收敛，研究它在最后阶段的速度就只需看根处的斜率。事实上，把 \(g\) 换成反函数 \(h\) 后，根处有
+
+\[
+h'(\xi)=\frac{e^\xi}{2}=\frac{2\xi+1}{2}=\frac{1}{g'(\xi)}>1.
+\]
+
+同一个交点对 \(g\) 有吸引力，对 \(h\) 有排斥力。已知两条曲线关于 \(y=x\) 对称，就可以先从几何上猜出这种差别。
+
+\textbf{例 1.4（让三种速度出现在同一个算式里）}　给定 \(\alpha>0\)，在 \(0<x\le1\) 上作换元 \(s(x)=\bigl(\log_2\frac1x\bigr)^{\frac1\alpha}\)。令 \(s(g(x))=s(x)+1\)，即
+
+\[
+g(x)=2^{-(1+s(x))^\alpha},\qquad g(0)=0.
+\]
+
+当 \(x\to0^+\) 时 \(s(x)\to\infty\)，故此函数在原点连续，像集为 \([0,\frac12]\)。从 \(x_0=1\) 出发，每一步都让 \(s\) 加一，故 \(x_k=2^{-k^\alpha}\)。诀窍是先看指数的差。
+
+\[
+\frac{x_{k+1}}{x_k}=2^{-((k+1)^\alpha-k^\alpha)}.
+\]
+
+由中值定理，指数中的差等于某个 \(\theta_k\in(k,k+1)\) 对应的 \(\alpha\theta_k^{\alpha-1}\)。当 \(0<\alpha<1\)、\(\alpha=1\)、\(\alpha>1\) 时，比值极限依次为 \(1,\frac12,0\)，恰好给出次线性、线性和超线性三种速度。
+
+\textbf{例 1.6（哪一种先算到六位小数）}　取 \(u_0=v_0=1\)，分别迭代
+
+\[
+u_{k+1}=0.99u_k,\qquad
+v_{k+1}=\frac{v_k}{(1+\sqrt[10]{v_k})^{10}}.
+\]
+
+将后一式两边取 \(-\frac1{10}\) 次幂，便有 \(\frac{1}{\sqrt[10]{v_{k+1}}}=\frac{1}{\sqrt[10]{v_k}}+1\)。因此
+
+\[
+u_k=0.99^k,\qquad v_k=(k+1)^{-10}.
+\]
+
+前者线性收敛，后者的误差比趋于 \(1\)。但 \(v_4=1.024\times10^{-7}\) 时，\(u_4\) 仍超过 \(0.96\)。要使 \(u_k<v_k\)，必须有 \(-k\ln0.99>10\ln(k+1)\)。两边作差得到严格凸函数，在零点处起初下降，随后增大。代入 \(9066\) 与 \(9067\)，差值由负变正，此时两个误差都在 \(10^{-40}\) 量级。实际选算法，应先给定容许误差，再比较达到它所需的步数和每步代价。
+
+\Needspace{6\baselineskip}\section{1.2.6 怎样独立检验一个迭代式}\label{ux600eux6837ux72ecux7acbux68c0ux9a8cux4e00ux4e2aux8fedux4ee3ux5f0f}
+
+给出一个陌生的 \(g\)，先解 \(x=g(x)\)，逐一核对这些解是否满足原方程。在指定的区间上检查像集时，单调函数只要算端点，非单调函数还得查极值。接着估计导数绝对值的上界。若超过一，先问轨道能否在有限步内进入更小的不变区间，或者连续做两步能否压缩。两种办法都不行时，再回到不动点附近分析。若斜率的绝对值恰等于一，保留高阶项往往比反复套用中值定理更有用。
+
+\Needspace{6\baselineskip}\section{1.2.7 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 1.1　两个不动点各自吸引哪些初值}\label{ux4e60ux9898-1.1-ux4e24ux4e2aux4e0dux52a8ux70b9ux5404ux81eaux5438ux5f15ux54eaux4e9bux521dux503c}
+
+设 \(0<c<1\)，取 \(g(x)=\frac12(x^2+c)\)，按 \(x_{k+1}=g(x_k)\) 迭代。记两个不动点为 \(0<\xi_1<1<\xi_2\)。证明
+
+\[
+x_{k+1}-\xi_1=\frac{x_k+\xi_1}{2}(x_k-\xi_1),
+\]
+
+由此说明 \(0\le x_0<\xi_2\) 时 \(x_k\to\xi_1\)，并讨论其余实初值。
+
+\textbf{解}　解方程 \(x^2-2x+c=0\)，得到 \(\xi_1=1-\sqrt{1-c}\) 和 \(\xi_2=1+\sqrt{1-c}\)。将 \(g(x_k)\) 与 \(g(\xi_1)\) 相减，作平方差分解就得到题设等式。困难在于，当 \(x_k\) 接近 \(\xi_2\) 时，误差因子可以任意接近 \(1\)。要得到一致小于 \(1\) 的界，可以让区间随初值缩小。
+
+取 \(b=\max\{x_0,\xi_1\}\)。由 \(\xi_1\le b<\xi_2\) 及
+
+\[
+g(b)-b=\frac12(b-\xi_1)(b-\xi_2)\le 0,
+\]
+
+结合 \(g\) 在非负半轴上递增可知，\(g([0,b])\subset[0,b]\)。因此每一步的误差因子都不超过
+
+\[
+q=\frac{b+\xi_1}{2}<\frac{\xi_2+\xi_1}{2}=1.
+\]
+
+于是 \(|x_k-\xi_1|\le q^k|x_0-\xi_1|\to0\)。
+
+若 \(x_0>\xi_2\)，同一个因式分解给出 \(g(x_0)>x_0\)，以后各项严格递增。若有有限极限，它必须是大于 \(\xi_2\) 的不动点，矛盾。故 \(x_k\to+\infty\)。又因 \(g\) 是偶函数，初值 \(x_0\) 与 \(-x_0\) 从第一步起给出相同的序列。综上，
+
+\[
+\lim_{k\to\infty}x_k=
+\begin{cases}
+\xi_1,& |x_0|<\xi_2,\\
+\xi_2,& |x_0|=\xi_2,\\
++\infty,& |x_0|>\xi_2.
+\end{cases}
+\]
+
+特别地，\(g'(\xi_2)>1\)，但从 \(-\xi_2\) 出发会一步命中 \(\xi_2\)。用局部排斥性判断一条轨道时，要先排除有限步恰好命中的情况。
+
+\Needspace{6\baselineskip}\subsection{习题 1.2　任意小的邻域中都有两种轨道}\label{ux4e60ux9898-1.2-ux4efbux610fux5c0fux7684ux90bbux57dfux4e2dux90fdux6709ux4e24ux79cdux8f68ux9053}
+
+设 \(g(0)=0\)，在 \(0<x\le1\) 时令 \(g(x)=-x\sin^2\!\left(\frac1x\right)\)。证明 \(g\) 连续且在 \([0,1]\) 内仅有不动点 \(0\)。分别取初值
+
+\[
+a_k=\frac{1}{k\pi},\qquad b_k=\frac{2}{(2k+1)\pi}
+\quad(k=1,2,\ldots),
+\]
+
+考察 \(x_{n+1}=g(x_n)\)，按教材定义 1.3 判断原点的稳定性。
+
+\textbf{解}　函数在 \((0,1]\) 连续，且 \(|g(x)|\le |x|\)，故在 \(0\) 也连续。正数 \(x\) 满足 \(g(x)\le0<x\)，所以原点是唯一不动点。
+
+\textbf{定义域校注}　教材第 35 页只给出了 \([0,1]\) 上的定义，而 \(g(b_k)=-b_k<0\)，按原题无法计算下一步。为使定义 1.3 中的区间自映射条件成立，以下将同一公式延拓至 \(-1\le x<0\)。此时 \(|g(x)|\le|x|\) 对整个 \([-1,1]\) 成立。
+
+从 \(a_k\) 出发，因 \(\sin(k\pi)=0\)，一步便到达 \(0\)，此后保持不变。从 \(b_k\) 出发，因 \(\sin^2\!\left(\frac1{b_k}\right)=1\)，又因延拓后的 \(g\) 是奇函数，有
+
+\[
+g(b_k)=-b_k,\qquad g(-b_k)=b_k.
+\]
+
+这条轨道在两个不同的点之间交替，不能收敛。由于 \(a_k,b_k\) 都趋于 \(0\)，任意小的邻域内既有收敛到 \(0\) 的非零初值，又有不收敛的初值。按教材定义 1.3，原点既不属于稳定不动点，也不属于不稳定不动点。这里的``稳定''要求所有充分近的初值都收敛到该点，仅仅始终留在附近还不够。
+
+\Needspace{6\baselineskip}\section{1.2.8 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题建议先独立思考 7 分钟，再核对证明。
+
+\Needspace{6\baselineskip}\subsection{问题 A　一步不压缩，两步能否奏效}\label{ux95eeux9898-a-ux4e00ux6b65ux4e0dux538bux7f29ux4e24ux6b65ux80fdux5426ux594fux6548}
+
+设 \(g(x)=\frac{1}{1+x}\)，\(x_0\in[0,1]\)。证明 \(g\) 在此区间上没有小于 \(1\) 的统一压缩常数，但迭代从任意初值都收敛，并给出偶数步的误差上界。
+
+\textbf{解}　\(g([0,1])=[\frac12,1]\)。令 \(x\to0^+\)，割线斜率的绝对值 \(\frac{|g(x)-g(0)|}{x}\) 趋于 \(1\)。再做一次迭代却有
+
+\[
+G(x)=g(g(x))=\frac{1+x}{2+x},\qquad
+G'(x)=\frac{1}{(2+x)^2}\le\frac14.
+\]
+
+解 \(g(\xi)=\xi\) 得 \(\xi=\frac{\sqrt5-1}{2}\)，它也是 \(G\) 的不动点。定理 1.3 保证 \(|x_{2n}-\xi|\le4^{-n}|x_0-\xi|\le4^{-n}\)。由 \(g\) 的连续性，奇数项也趋于 \(g(\xi)=\xi\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　只看相邻两项，能把根夹得多紧}\label{ux95eeux9898-b-ux53eaux770bux76f8ux90bbux4e24ux9879ux80fdux628aux6839ux5939ux5f97ux591aux7d27}
+
+设 \(g\) 是实直线上的压缩映射，常数为 \(L\)，不动点为 \(\xi\)。已知 \(g(a)=b>a\)。求仅凭 \(a,b,L\) 能确定的最小闭区间，使其必含 \(\xi\)。
+
+\textbf{解}　若 \(\xi\le a\)，则 \(b-\xi>a-\xi\)，与 \(|b-\xi|\le L|a-\xi|\) 矛盾。故 \(\xi>a\)，令 \(d=b-a\)，\(s=\xi-a\)，得到 \(|d-s|\le Ls\)。解出
+
+\[
+a+\frac{d}{1+L}\le\xi\le a+\frac{d}{1-L}.
+\]
+
+为判断还能否缩短区间，考虑 \(g_t(x)=b+t(x-a)\)。取 \(t=-L\) 或 \(t=L\)，对应的不动点恰好是左右端点。因此只凭这些数据，任一端都无法再向内移动。
+
+\Needspace{6\baselineskip}\subsection{问题 C　舍入误差会不会无限累积}\label{ux95eeux9898-c-ux820dux5165ux8befux5deeux4f1aux4e0dux4f1aux65e0ux9650ux7d2fux79ef}
+
+在压缩映射定理的条件下，设实际计算为 \(y_{k+1}=g(y_k)+r_k\)，其中 \(|r_k|\le\delta\)，且各项均在原区间内。求第 \(k\) 步误差上界，并说明其中扰动项的系数不能普遍缩小。
+
+\textbf{解}　设 \(E_k=|y_k-\xi|\)。把 \(g(y_k)\) 插入差中，得 \(E_{k+1}\le LE_k+\delta\)。连续代入后，最近的误差权重为一，早一步的误差多乘一个 \(L\)，因而
+
+\[
+E_k\le L^k E_0+\frac{1-L^k}{1-L}\delta.
+\]
+
+取 \(\delta>0\)，在 \([0,\frac{\delta}{1-L}]\) 上令 \(g(x)=Lx\)、\(y_0=0\)、\(r_k=\delta\)，每一步都取到等号。若要求很小的最终误差，就必须连同 \(\frac{1}{1-L}\) 的放大作用一起选择计算精度。
+
+\Needspace{6\baselineskip}\subsection{问题 D　斜率等于负一时的精确速度}\label{ux95eeux9898-d-ux659cux7387ux7b49ux4e8eux8d1fux4e00ux65f6ux7684ux7cbeux786eux901fux5ea6}
+
+例 1.5 中取 \(c=-3\)。设 \(0<|x_0+1|\le\frac12\)，证明 \(x_k\to-1\)，并求 \(\lim_{k\to\infty}\sqrt{k}\,|x_k+1|\)。
+
+\textbf{解}　令 \(e_k=x_k+1\)，则 \(e_{k+1}=T(e_k)\)，其中 \(T(t)=-t+\frac12t^2\)。连续代入两次得到
+
+\[
+T(T(t))=t\left(1-\frac{t^2}{2}+\frac{t^3}{8}\right).
+\]
+
+当 \(0<|t|\le\frac12\) 时，括号内的数严格介于 \(0\) 与 \(1\) 之间。故 \(a_n=e_{2n}\) 保持符号且绝对值严格递减，代入两步递推式知其极限只能为零。奇数项误差也由连续性趋于零。
+
+写 \(b_n=\frac12-\frac18a_n\)，于是 \(a_{n+1}=a_n(1-b_na_n^2)\)。由于误差的主改变量为三次项，取平方倒数可以得到趋于常数的增量。
+
+\[
+\frac{1}{a_{n+1}^2}-\frac{1}{a_n^2}
+=\frac{2b_n-b_n^2a_n^2}{(1-b_na_n^2)^2}\longrightarrow1.
+\]
+
+把这些增量相加再取算术平均，得 \(\frac{1}{na_n^2}\to1\)。又 \(\frac{e_{2n+1}}{a_n}\to-1\)，故奇、偶两条子列给出同一结论，
+
+\[
+\lim_{k\to\infty}\sqrt{k}\,|x_k+1|=\sqrt2.
+\]
+
+\end{document}

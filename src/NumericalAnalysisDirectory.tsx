@@ -1,0 +1,74 @@
+import type {PublicEntry} from './content';
+import {entryUrl} from './model';
+import catalog from './numericalAnalysisCatalog.json';
+
+export const numericalAnalysisUrl='/math/numerical-analysis/';
+export const numericalAnalysisTitle='数值分析';
+
+export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
+  const notes=new Map(items.filter(e=>e.sourcePath.startsWith('notes/numerical-analysis/')).map(e=>[e.sourcePath,e]));
+  const intro=notes.get('notes/numerical-analysis/introduction.md');
+  const review=notes.get('notes/numerical-analysis/review.md');
+  const sections=catalog.chapters.flatMap(c=>c.sections);
+  const published=sections.filter(s=>notes.has(s.sourcePath));
+  const next=sections.find(s=>!notes.has(s.sourcePath));
+  const first=published.length ? notes.get(published[0].sourcePath) : undefined;
+  return <article className="wrap article-shell" data-page-style="s">
+    <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
+    <div className="reading-page">
+      <header className="article-header">
+        <h1>数值分析</h1>
+        <p>Endre Süli 与 David F. Mayers 著，<em lang="en">An Introduction to Numerical Analysis</em>，剑桥大学出版社，2003 年。</p>
+      </header>
+      <div className="prose na-course">
+        <p>一台计算器给出十位小数，你能证明其中几位可靠吗？从一个方程的根出发，学习构造近似、估计误差，再比较算法的稳定性和计算量。</p>
+        <nav className="lecture-toc-shortcuts" aria-label="数值分析学习入口">
+          {intro&&<a href={entryUrl(intro)+'/'}>课程导读</a>}
+          {first&&<a href={entryUrl(first)+'/'}>从 §{published[0].number} 开始</a>}
+          {intro?.attachmentPath&&<a href={'/files/'+intro.attachmentPath}>导读 PDF</a>}
+          {review&&<a href={entryUrl(review)+'/'}>习题索引与教材校注</a>}
+        </nav>
+        <p><strong>全书 {catalog.chapters.length} 章，已发布 {published.length} / {catalog.total} 节。</strong>{next&&<>下一节为 §{next.number}《{next.title}》。</>}页码均为教材印刷页码。</p>
+        <section className="na-demo" id="experiment" aria-label="开方实验">
+          <h2>同一个初值，两种开方法</h2>
+          <p>从 2 出发求 2 的正平方根。甲用 2 除以当前值，乙取当前值与这个商的平均数。试着往后算几步。</p>
+          <div className="na-controls" hidden>
+            <button type="button" data-back="">上一步</button>
+            <span data-step="">第 0 步</span>
+            <button type="button" data-next="">下一步</button>
+          </div>
+          <div aria-live="polite" aria-atomic="true" data-results="">
+            <div>甲　直接取商　<span data-a="">2</span></div>
+            <div>乙　取平均数　<span data-b="">2</span></div>
+            <div data-error="">乙的绝对误差小于 1。</div>
+          </div>
+          <noscript>甲在 1 和 2 之间来回跳动，乙经过三步得到 1.414215686…。推导见 §1.1。</noscript>
+        </section>
+        <script defer src="/numerical-analysis.js"/>
+        <h2>章节目次</h2>
+        {catalog.chapters.map(c=><details className="lecture-toc-chapter" id={'chapter-'+c.number}
+          key={c.number} open={c.sections.some(s=>notes.has(s.sourcePath))}>
+          <summary>第{c.number}章　{c.title}</summary>
+          {c.sections.map(s=>{
+            const note=notes.get(s.sourcePath);
+            const title='§'+s.number+' '+s.title;
+            return <div key={s.number} id={'section-'+s.number.replace('.','-')} className="na-line">
+              <div>{note?<a href={entryUrl(note)+'/'}>{title}</a>:title}
+                {s.subsections?.map(sub=><div key={sub.number}>§{sub.number} {sub.title}（第 {sub.page} 页）</div>)}
+              </div>
+              <div>{note?.attachmentPath&&<a aria-label={'§'+s.number+' PDF'} href={'/files/'+note.attachmentPath}>PDF</a>}第 {s.page} 页</div>
+            </div>;
+          })}
+          <div className="na-line"><span>本章习题</span><span>第 {c.exercises} 页</span></div>
+        </details>)}
+        <details className="lecture-toc-chapter" id="appendices"><summary>附录与索引</summary>
+          {catalog.appendices.map(a=><div className="na-line" key={a.number}><span>附录 {a.number}　{a.title}</span><span>第 {a.page} 页</span></div>)}
+          <div className="na-line"><span>参考文献</span><span>第 424 页</span></div>
+          <div className="na-line"><span>索引</span><span>第 429 页</span></div>
+        </details>
+        <p>节数按两级编号统计，含各章注记。§5.7 下的两个小节随该节学习。导读、章末习题和附录另列。带链接的节次可直接阅读。</p>
+      </div>
+      <div className="article-end"><a href="/math/">返回数学总览</a></div>
+    </div>
+  </article>;
+}
