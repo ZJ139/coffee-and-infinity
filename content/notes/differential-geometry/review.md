@@ -487,4 +487,14 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 
 [§5.5 Gauss 定理](/notes/ffed75badd3df5791eba2381/) 从平面、圆柱与球面三条等长的中线出发。先问沿纸面量长度能否得到曲率，再问已知曲率能否确定长度。习题 3 和 4 适合对读，一题构造局部等距，一题排除所有换参。
 
-印刷第 170—178 页及书末第 361 页已核对。覆盖定理 5.1—5.4、式 (5.1)—(5.30)、抛物面例、教材 7 题和原创 4 题。补图用同一视角、同一尺度绘制，标注空间弧长。校审见 DG-130—DG-136，符号复核见 `scripts/review-differential-geometry-intrinsic.py`。本节待正式网页与 PDF 验收。
+印刷第 170—178 页及书末第 361 页已核对。覆盖定理 5.1—5.4、式 (5.1)—(5.30)、抛物面例、教材 7 题和原创 4 题。补图用同一视角、同一尺度绘制，标注空间弧长。校审见 DG-130—DG-136，符号复核见 `scripts/review-differential-geometry-intrinsic.py`。本节正式网页与 PDF 均已通过验收。
+
+### G09 正式发布与验收
+
+[PR #258](https://github.com/ZJ139/coffee-and-infinity/pull/258) 合并至 [3c6f5bb](https://github.com/ZJ139/coffee-and-infinity/commit/3c6f5bbe3ab887b4cdbb7fb042521d96e375ea6d)。[构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51021180716)通过 220 项测试，预编译 47732 个去重公式，生成 1266 个页面，核对 1283 份 HTML 和 261834 个站内链接及资源。
+
+[§5.5 Gauss 定理](https://zj139.github.io/coffee-and-infinity/notes/ffed75badd3df5791eba2381/) 与[课程目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-5-5)已通过[正式站验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51021180716/job/157534979338)。§5.4 与 §5.5 双向链接、9 个目录目标、395 处公式及对应 MathML、345 个去重公式 SVG、1 幅补图、7 道教材题和 4 道原创题均已核对。Chromium 模拟 320、390、820、1440 像素视口，均能由目录定位至正文，整页无横向溢出。未使用实体手机或平板。
+
+[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-5-5.pdf) 共 14 页，362160 字节，与校对稿一致。SHA-256 为 `1ac8b5a355efa40b35a44406bfac74e469253d9fae1dfbd611a1151fcbb5a884`。
+
+第五章五节全部通过，正文累计验收 **27/42**。绪论和附录单列。下一批为 **G10，§6.1 测地曲率和测地挠率、§6.2 测地线**，从印刷第 179 页（PDF 第 182 页）起。沿圆柱螺旋线分解曲率向量，再用展开图检验局部与整体最短性。

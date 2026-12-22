@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §5.4，正文 26/42。G09（§5.5 Gauss 定理）已编写，正式网页与 PDF 验收前不计入进度。
+- 已正式验收至 §5.5，第五章完成，正文 27/42。下一批为 G10（§6.1—6.2），从印刷第 179 页（PDF 第 182 页）起。
 
 ## 本次记录
 
@@ -677,4 +677,12 @@
 - `python3 scripts/build-differential-geometry-pdf.py ch05-s5` 三遍 XeLaTeX，无缺字或越界警告。核对 9 个书签和 18 个目录链接，逐页检查。PDF 为 362160 字节，SHA-256 为 `1ac8b5a355efa40b35a44406bfac74e469253d9fae1dfbd611a1151fcbb5a884`。
 - 本地对照正文 395 处公式与辅助 MathML，检查 9 个二级标题、目录和前后节链接。§5.4 只增加下一节入口。正式域名运行 `node scripts/verify-differential-geometry-live.mjs 5.5` 核对目录、正文、公式图、习题、四档屏宽和 PDF。
 
-本节待正式验收，正文已验收 **26/42**。续接时先查本节的正式部署及浏览器验收。
+### G09 正式发布与验收
+
+[PR #258](https://github.com/ZJ139/coffee-and-infinity/pull/258) 合并至 [3c6f5bb](https://github.com/ZJ139/coffee-and-infinity/commit/3c6f5bbe3ab887b4cdbb7fb042521d96e375ea6d)。[构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51021180716)通过 220 项测试，预编译 47732 个去重公式，生成 1266 个页面，核对 1283 份 HTML 和 261834 个站内链接及资源。
+
+[§5.5 Gauss 定理](https://zj139.github.io/coffee-and-infinity/notes/ffed75badd3df5791eba2381/) 与[课程目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-5-5)已通过[正式站验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51021180716/job/157534979338)。§5.4 与 §5.5 双向链接、9 个目录目标、395 处公式及对应 MathML、345 个去重公式 SVG、1 幅补图、7 道教材题和 4 道原创题均已核对。Chromium 模拟 320、390、820、1440 像素视口，均能由目录定位至正文，整页无横向溢出。未使用实体手机或平板。
+
+[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-5-5.pdf) 共 14 页，362160 字节，与校对稿一致。SHA-256 为 `1ac8b5a355efa40b35a44406bfac74e469253d9fae1dfbd611a1151fcbb5a884`。
+
+第五章五节全部通过，正文累计验收 **27/42**。绪论和附录单列。下一批为 **G10，§6.1 测地曲率和测地挠率、§6.2 测地线**，从印刷第 179 页（PDF 第 182 页）起。沿圆柱螺旋线分解曲率向量，再用展开图检验局部与整体最短性。
