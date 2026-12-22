@@ -125,7 +125,7 @@ updated_at: "2026-12-22"
 
 ## 发布验收记录
 
-绪论、第一章、第二章和第三章的 §3.1—3.4 已完成正式网页与 PDF 验收。正文进度为 **14/42**，绪论单独记录。下一批为 G04（§3.5、§3.6）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论与第一至第三章已完成正式网页与 PDF 验收。正文进度为 **16/42**，绪论单独记录。下一批为 G05（§4.1、§4.2）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -334,3 +334,15 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 [§3.6 可展曲面](/notes/4ca7e2e8aba193ae686d857d/) 覆盖印刷第 100—108 页，含图 3.8、定义 6.1、6.2，定理 6.1—6.3，式 (6.1)—(6.24)、包络例题和习题 1—12。第 1 题四问、第 2、3 题各两问。复核第 356—357 页提示。DG-082—086 记录分类中的例外母线、过渡处展开、包络判据和习题校订。
 
 两节各有 4 道原创进阶题及解答、2 幅矢量图。用独立脚本核对 104 项标量恒等式。另行核对角度分支、正则性、参数覆盖及一般等温坐标证明中所用分析定理的条件。
+
+### G04 正式发布与验收
+
+[PR #235](https://github.com/ZJ139/coffee-and-infinity/pull/235) 合并至 [538a3bd](https://github.com/ZJ139/coffee-and-infinity/commit/538a3bd12299cd29814fbdd55c55bd33ca2ac835)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936029989)通过 214 项测试，预编译 42324 个去重公式，生成 1241 个页面，核查 1258 份 HTML 和 241765 个站内链接与资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936029989/job/157246640207)检查相邻页、总目次和附件链接、公式与辅助 MathML、图像解码和 PDF 下载内容。Chromium 在 390、820、1440 像素模拟视口下均能正确定位到正文，页面无整体横向溢出。未作手机和平板实机测试。
+
+- [§3.5 保长对应和保角对应](https://zj139.github.io/coffee-and-infinity/notes/08801b3c706bb13faecddbab/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-3-5)。核对 460 处公式及对应 MathML、369 个去重公式 SVG、2 幅图、5 道教材题、4 道进阶题和 9 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-3-5.pdf) 共 13 页、391378 字节，SHA-256 与本地终稿一致，为 `f754d00de491b5cb83dc85947d0c39e35de8a8c584b5523e7a7da92bbc78a946`。
+
+- [§3.6 可展曲面](https://zj139.github.io/coffee-and-infinity/notes/4ca7e2e8aba193ae686d857d/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-3-6)。核对 510 处公式及对应 MathML、397 个去重公式 SVG、2 幅图、12 道教材题、4 道进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-3-6.pdf) 共 15 页、410570 字节，SHA-256 与本地终稿一致，为 `e0da8aedff45631e1230fa55c1a4c624ae48f9389839dd54e854864ae36f9250`。
+
+第三章六节已全部验收。正文累计 **16/42**，绪论、附录单列。下一批为 **G05，§4.1 第二基本形式、§4.2 法曲率**，从印刷第 109 页（PDF 第 112 页）起。

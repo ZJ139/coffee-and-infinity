@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §3.4，正文 14/42。下一批为 G04（§3.5—3.6），从印刷第 87 页（PDF 第 90 页）起。
+- 已正式验收至 §3.6，正文 16/42。下一批为 G05（§4.1—4.2），从印刷第 109 页（PDF 第 112 页）起。
 
 ## 本次记录
 
@@ -102,8 +102,8 @@
 | 3.2 | 切平面和法线 | 70 | 正式网页与PDF已验收，PR #226 |
 | 3.3 | 第一基本形式 | 75 | 正式网页与PDF已验收，PR #232 |
 | 3.4 | 曲面上正交参数曲线网的存在性 | 83 | 正式网页与PDF已验收，PR #232 |
-| 3.5 | 保长对应和保角对应 | 87 | 未发布 |
-| 3.6 | 可展曲面 | 100 | 未发布 |
+| 3.5 | 保长对应和保角对应 | 87 | 正式网页与PDF已验收，PR #235 |
+| 3.6 | 可展曲面 | 100 | 正式网页与PDF已验收，PR #235 |
 | 4.1 | 第二基本形式 | 109 | 未发布 |
 | 4.2 | 法曲率 | 116 | 未发布 |
 | 4.3 | Weingarten 映射和主曲率 | 124 | 未发布 |
@@ -506,3 +506,15 @@
 | §3.6 | 15 | 8 / 16 | 410570 | `e0da8aedff45631e1230fa55c1a4c624ae48f9389839dd54e854864ae36f9250` |
 
 部署后分别执行 `node scripts/verify-differential-geometry-live.mjs 3.5` 和 `node scripts/verify-differential-geometry-live.mjs 3.6`。逐节核对正式域名下的课程与相邻页链接、公式与 MathML、图像解码、目录定位、三档模拟视口和 PDF 字节后登记验收。
+
+### G04 正式发布与验收
+
+[PR #235](https://github.com/ZJ139/coffee-and-infinity/pull/235) 合并至 [538a3bd](https://github.com/ZJ139/coffee-and-infinity/commit/538a3bd12299cd29814fbdd55c55bd33ca2ac835)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936029989)通过 214 项测试，预编译 42324 个去重公式，生成 1241 个页面，核查 1258 份 HTML 和 241765 个站内链接与资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936029989/job/157246640207)检查相邻页、总目次和附件链接、公式与辅助 MathML、图像解码和 PDF 下载内容。Chromium 在 390、820、1440 像素模拟视口下均能正确定位到正文，页面无整体横向溢出。未作手机和平板实机测试。
+
+- [§3.5 保长对应和保角对应](https://zj139.github.io/coffee-and-infinity/notes/08801b3c706bb13faecddbab/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-3-5)。核对 460 处公式及对应 MathML、369 个去重公式 SVG、2 幅图、5 道教材题、4 道进阶题和 9 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-3-5.pdf) 共 13 页、391378 字节，SHA-256 与本地终稿一致，为 `f754d00de491b5cb83dc85947d0c39e35de8a8c584b5523e7a7da92bbc78a946`。
+
+- [§3.6 可展曲面](https://zj139.github.io/coffee-and-infinity/notes/4ca7e2e8aba193ae686d857d/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-3-6)。核对 510 处公式及对应 MathML、397 个去重公式 SVG、2 幅图、12 道教材题、4 道进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-3-6.pdf) 共 15 页、410570 字节，SHA-256 与本地终稿一致，为 `e0da8aedff45631e1230fa55c1a4c624ae48f9389839dd54e854864ae36f9250`。
+
+第三章六节已全部验收。正文累计 **16/42**，绪论、附录单列。下一批为 **G05，§4.1 第二基本形式、§4.2 法曲率**，从印刷第 109 页（PDF 第 112 页）起。
