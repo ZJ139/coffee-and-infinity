@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §4.6，正文 22/42。下一批为 G08（§5.1—5.4），从印刷第 151 页（PDF 第 154 页）起。
+- 已正式验收至 §5.4，正文 26/42。下一批为 G09（§5.5 Gauss 定理），从印刷第 170 页（PDF 第 173 页）起。
 
 ## 本次记录
 
@@ -645,3 +645,19 @@
 | §5.4 | 10 | 8 / 16 | 321842 | `4ba8c7213fc9281c90501e09c4e097cc4d3d32c77293c0d5193cb30f80552570` |
 
 逐节运行 `node scripts/verify-differential-geometry-live.mjs 5.1` 至 `5.4`，以正式域名、三档视口、目录与相邻讲义链接、公式图像、辅助 MathML、插图、习题和 PDF 散列值为验收依据。
+
+### G08 正式发布与验收
+
+[PR #252](https://github.com/ZJ139/coffee-and-infinity/pull/252) 合并至 [dadbdd6](https://github.com/ZJ139/coffee-and-infinity/commit/dadbdd6ab48a01972914b7736e46a5823308b70f)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50998866273)通过 219 项测试，预编译 46784 个去重公式，生成 1261 个页面，核对 1278 份 HTML 和 258181 个站内链接与资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50998866273/job/157468130391)已通过。四节均已核查总目次、上一节与下一节之间的跳转、公式和插图加载、题数与目录锚点。Chromium 模拟 390、820 和 1440 像素视口，12 次目录定位均正确，整页无横向溢出。未使用实体手机或平板。四份线上 PDF 的校验值均与逐页校对稿一致。
+
+- [§5.1 自然标架的运动公式](https://zj139.github.io/coffee-and-infinity/notes/5a9578626589a1c15aa6b599/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-5-1)。5 道教材题，4 道原创题，8 个目录目标，222 处公式及对应的 MathML，186 个去重公式 SVG，1 幅插图。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-5-1.pdf) 共 10 页，292756 字节，SHA-256 为 `66f07869020a3627644bdcd04543dbd0285ae99005639f1c4c590fbc9f60e786`。
+
+- [§5.2 曲面的唯一性定理](https://zj139.github.io/coffee-and-infinity/notes/272ad226b441c3f53d618b71/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-5-2)。3 道教材题，4 道原创题，7 个目录目标，211 处公式及对应的 MathML，173 个去重公式 SVG，1 幅插图。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-5-2.pdf) 共 8 页，268493 字节，SHA-256 为 `838e863f26e63bed56c9825d9aa259166683b7847386fe9f85e10f30f01cdbe8`。
+
+- [§5.3 曲面论基本方程](https://zj139.github.io/coffee-and-infinity/notes/3c75a25b5fc90e522f9756b3/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-5-3)。5 道教材题，4 道原创题，8 个目录目标，290 处公式及对应的 MathML，233 个去重公式 SVG，1 幅插图。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-5-3.pdf) 共 10 页，292702 字节，SHA-256 为 `bf1fe0b0c4d86ec7dff4688a1afe3a521f0b5bdbe6f687a2fc5f57e161d65ba2`。
+
+- [§5.4 曲面的存在性定理](https://zj139.github.io/coffee-and-infinity/notes/ad6252c9a02e5d6280a1a9c1/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-5-4)。4 道教材题，4 道原创题，8 个目录目标，250 处公式及对应的 MathML，211 个去重公式 SVG，1 幅插图。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-5-4.pdf) 共 10 页，321842 字节，SHA-256 为 `4ba8c7213fc9281c90501e09c4e097cc4d3d32c77293c0d5193cb30f80552570`。
+
+正文累计验收 **26/42**，绪论与附录单列。下一批为 **G09，§5.5 Gauss 定理**，从印刷第 170 页（PDF 第 173 页）起。先把相容方程除以度量行列式，再比较平面、圆柱和球面的局部保长问题。
