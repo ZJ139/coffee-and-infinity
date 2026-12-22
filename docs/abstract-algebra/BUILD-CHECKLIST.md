@@ -33,8 +33,9 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§5.2 域的特征](../../content/notes/abstract-algebra/ch05-s2.md) | 已校审，6 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 22/30 |
 | [§5.3 单纯扩张](../../content/notes/abstract-algebra/ch05-s3.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 23/30 |
 | [§5.4 有限扩张与代数扩张](../../content/notes/abstract-algebra/ch05-s4.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 24/30 |
+| [§5.5 分裂域](../../content/notes/abstract-algebra/ch05-s5.md) | 已校审，11 页 PDF | A10 | 待正式验收 |
 
-**下一批 A10 单独研读 §5.5 分裂域。** 对照二次与三次多项式，讨论分裂域、可分性、正规性与本原元。完成习题五第 12—17 题并核齐全章 17 题。正文已验收 24/30，绪论单列，个人学习记录另计。
+**A10 已编写 §5.5，待正式验收。** 第五章习题 1—17 已核齐。正文验收进度仍为 24/30，绪论单列，个人学习记录另计。验收后进入 A11，§6.1—6.2。
 
 ## 逐节维护
 
@@ -260,6 +261,13 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 
 §5.1—5.4 依次计入第 21—24 节。保留课程回归测试与线上复核脚本，撤下 A09 临时工作流步骤。
 
+## A10　分裂域、可分性与正规性
+
+- 核对 Lichao 印刷第 108—113 页的定义 5.7—5.9、例 5.11、定理 5.11—5.14、同构唯一性和习题五第 12—17 题。参照 Yao §4.4 引理 4-4、定理 4-2，§4.5 定义 5-1、引理 5-1、例 1，§4.6 引理 6-1、定理 6-1。详见[校审页](../../content/notes/abstract-algebra/review.md)。
+- 从两个根的比值认出三次单位根，比较添入实根得到的三次扩张与六次分裂域。补证逐根延拓、首一最大公因式在扩域下的不变性、由同构和包含得到相等的有限维数依据。第 13 题覆盖任意复根，第 16 题保留四个等价条件，第 17 题用真因子的根之和。各节题号为 1、2 | 3 | 7、11 | 4—6、8—10 | 12—17，合计 17 题，无遗漏或重复。
+- 四道原创题另列。独立复算三次方程另两根的和与积，以及本原元六次式的结式和不可约性。闭卷题把底域改为有理数域添入三次单位根所得的域。
+- 通过课程类型检查、14 项测试、公式预编译及 28 个页面的定向构建。新讲含 540 处公式及对应 MathML、9 个目次目标、1 幅矢量图。11 页同源 PDF 核对字体、页码、9 个书签、18 个目录链接和分页。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -276,9 +284,10 @@ python3 scripts/build-abstract-algebra-a06-figures.py
 python3 scripts/build-abstract-algebra-a07-figures.py
 python3 scripts/build-abstract-algebra-a08-figures.py
 python3 scripts/build-abstract-algebra-a09-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7 ch05-s1 ch05-s2 ch05-s3 ch05-s4
+python3 scripts/build-abstract-algebra-a10-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7 ch05-s1 ch05-s2 ch05-s3 ch05-s4 ch05-s5
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十五份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十六份正式 PDF。模拟视口与真实设备分开记录。

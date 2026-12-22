@@ -193,6 +193,11 @@ def convert(text):
                          (r'\section{\S{}5.4.7 原创进阶问题}', 17),
                          (r'\section{\S{}5.4.8 闭卷迁移与回顾}', 30)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep the two splitting fields together and the first cubic example intact.
+    for token, lines in [('由 §5.5.3 的引理有固定', 10),
+                         (r'\section{\S{}5.5.8 原创进阶问题}', 21),
+                         (r'\section{\S{}5.5.9 第五章回顾与闭卷迁移}', 24)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):
