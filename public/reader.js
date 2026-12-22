@@ -130,7 +130,10 @@
     // Also recognize nested tokens in pages built before normalization.
     function supportsNative(el) {
       const math = el.querySelector('math');
+      // MathML Core ignores rowlines/columnlines. A missing rule can turn
+      // a Cayley table or an augmented matrix into a different array.
       if (!math || math.querySelector(
+        'mtable[rowlines],mtable[columnlines],' +
         '[data-tex-layout],mi>*,mo>*,mn>*,ms>*,mtext>*,menclose,mglyph,merror,' +
         '[mathvariant]:not([mathvariant=normal]),[accent=true],[accentunder=true]'
       )) return false;
