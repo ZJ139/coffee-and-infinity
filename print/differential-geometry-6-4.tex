@@ -1,0 +1,561 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={6.4 常曲率曲面},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第六章：测地曲率和测地线}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.4 常曲率曲面\par}\vspace{6pt}
+{第六章\quad 测地曲率和测地线\par}\end{center}
+在 §6.3 的球面例子里，从赤道出发得到余弦，从北极出发得到正弦。换成另一张曲面，只知道它的 Gauss 曲率处处都是 \(1/R^2\)，还能在小范围内得到这两个答案吗？把两次测量放在一起看，会发现它们满足同一个方程，只有初值不同。
+
+\textbf{七分钟独立思考}　在半径 \(R\) 的球上，取两条经线所夹的一段短纬弧。将弧长分别除以两经线所夹的短赤道弧长和经度差，所得两个量各以从赤道、北极走来的路程为自变量。它们满足什么微分方程？只知道曲率为常数，能否在曲面内部算出这两个量？
+
+\textbf{首读主线}　读 §6.4.1---2，认清横向长度的两个初值，再做习题 1、2。若不知道长度单位，能否由圆周长和圆盘面积判断曲率的正负？看问题 A。
+
+\textbf{深入推导}　§6.4.3---5 解释为什么同一条测地线在不同坐标中看起来可以是直线或圆弧。把习题 3---5 连起来读，再用习题 6、7 检验保长对应的比例因子。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 209---215 页，定理 4.1、式 (4.1)---(4.18)、习题 1---7，书末第 362---363 页提示 3、6、7。两幅图为补绘。以下假设度量足够光滑，所用坐标限制在正则且单值的区域内。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}6.4.1 从赤道垂直出发]{6.4.1 从赤道垂直出发}\label{ux4eceux8d64ux9053ux5782ux76f4ux51faux53d1}
+
+在半径为 \(R\) 的球面上，走过经线弧长 \(s\)，纬度恰好增加 \(s/R\)。纬圆的空间半径为 \(R\cos(s/R)\)。取 \(0<\delta<\pi\)，在两人抵达北极之前，他们在同一纬圆上相隔的短弧长为\nopagebreak[4]
+
+\begin{equation*}
+\ell(s)=R\delta\cos\frac{s}{R}.
+\end{equation*}
+
+用出发时的间距 \(R\delta\) 去除，得到一个纯粹的长度比。它在起点等于一，导数为零。有没有办法只用曲面上的测量得到这个比值？
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 6.4.1（常曲率曲面）}\par
+若曲面上每一点的 Gauss 曲率都等于同一个常数 \(K\)，就称它为常曲率曲面。对于欧氏三维空间中的曲面，这也就是说两个主曲率的乘积恒定。
+
+\end{minipage}\par
+
+在这样的曲面上，过指定点选一条单位速测地线作基线，以基线弧长为 \(v\)。从每一点沿切平面内垂直于基线的方向发出测地线，以有向弧长为 \(u\)。由 §6.3 的测地平行坐标构造，教材式 (4.1)---(4.2) 写为\nopagebreak[4]
+
+\begin{equation*}
+I=du^2+h(u,v)^2\,dv^2,\qquad h=\sqrt G>0.
+\end{equation*}
+
+基线上的 \(v\) 是弧长，故 \(h(0,v)=1\)。沿 \(u\) 不变的坐标线，单位切向为 \(h^{-1}\partial_v\)，加速度的切向部分为 \(-(h_u/h)\partial_u\)，因为 \(\Gamma^u_{vv}=-hh_u\)，沿自身的分量为零。基线是测地线，才有 \(h_u(0,v)=0\)。若基线弯曲，这个条件一般会改变。
+
+由 §5.5 的正交坐标曲率公式，把 \(E=1\) 和 \(\sqrt G=h\) 代入，得\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac{1}{h}\frac{\partial^2h}{\partial u^2}.
+\end{equation*}
+
+固定 \(v\)，把横向尺度当作沿单条测地线的函数，便得到教材式 (4.3)---(4.4)，\nopagebreak[4]
+
+\begin{equation*}
+h_{uu}+Kh=0,\qquad h(0,v)=1,\quad h_u(0,v)=0.
+\tag{6.4.1}
+\end{equation*}
+
+不同的 \(v\) 看似会给出不同的函数，但方程和两个初值都与 \(v\) 无关。由线性常微分方程初值唯一性，所有解都相同。为同时处理另一种出发方式，记\nopagebreak[4]
+
+\begin{equation*}
+S_K(t)=
+\begin{cases}
+\dfrac{\sin(\sqrt K\,t)}{\sqrt K},&K>0,\\
+t,&K=0,\\
+\dfrac{\sinh(\sqrt{-K}\,t)}{\sqrt{-K}},&K<0,
+\end{cases}
+\qquad C_K(t)=S_K'(t).
+\end{equation*}
+
+特征方程为 \(\lambda^2+K=0\)。一对纯虚根给出正弦和余弦，二重零根给出一次函数，一对实根的指数解可改写成双曲正弦和双曲余弦。逐项求导得\nopagebreak[4]
+
+\begin{equation*}
+C_K'=-KS_K,\qquad C_K^2+KS_K^2=1.
+\end{equation*}
+
+后一式的左边导数为零，在零点取一。由于 \(C_K(0)=1,\ C_K'(0)=0\)，平行坐标的度量便是\nopagebreak[4]
+
+\begin{equation*}
+I=du^2+C_K(u)^2\,dv^2.
+\end{equation*}
+
+当 \(K>0\) 时，在含零的区间内须有 \(|u|<\pi/(2\sqrt K)\)，还要避免坐标线重叠。球面赤道的例子中 \(K=1/R^2\)，纬圆到两极恰好收缩成点。坐标失效时球面本身仍然光滑。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.4.1（教材定理 4.1）}\par
+两张曲面具有相同的常数 Gauss 曲率。任取两面上各一点，这两点有可建立保长对应的邻域。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　在两点各选一条单位速基准测地线，以指定点为原点，分别建立上述坐标图 \(X\) 和 \(Y\)。缩小到同一个参数矩形，两张图均为微分同胚。取映射 \(Y\circ X^{-1}\)。切向量 \(a\partial_u+b\partial_v\) 在两边的长度平方都为 \(a^2+C_K(u)^2b^2\)，沿曲线积分就得到保长性。两边最初的正交单位标架可自由指定，故还可以预先规定一点处切向如何对应。
+
+结论的范围是局部。平面和圆柱的曲率同为零，圆柱却有闭合测地线，平面没有非平凡的闭合测地线。整体等距会保持测地线和闭合性，所以两者不可能整体等距。
+
+\Needspace{12\baselineskip}\section[\S{}6.4.2 从北极向四面出发]{6.4.2 从北极向四面出发}\label{ux4eceux5317ux6781ux5411ux56dbux9762ux51faux53d1}
+
+从北极出发，两人各走过 \(s\)，纬圆的空间半径为 \(R\sin(s/R)\)。现在横向弧长是 \(R\delta\sin(s/R)\)。把它除以初始夹角 \(\delta\)，得到的是长度。这个长度在零点为零，导数为一。
+
+在一般常曲率曲面上，以一点为极点，记径向距离为 \(s\)，起步角为 \(\theta\)。在正则极坐标区域内，§6.3 给出\nopagebreak[4]
+
+\begin{equation*}
+I=ds^2+J(s,\theta)^2\,d\theta^2,\qquad
+J(0,\theta)=0,\quad J_s(0,\theta)=1.
+\end{equation*}
+
+初值取自正半轴的极限。与 (6.4.1) 完全相同的曲率计算给出 \(J_{ss}+KJ=0\)，故 \(J=S_K(s)\)。这解释了平行坐标与极坐标的差别。沿基线起步时，两人已有间距；从一点起步时，初始夹角决定间距增长率。
+
+在小测地圆上从 \(\theta=0\) 一直走到 \(2\pi\)，得到\nopagebreak[4]
+
+\begin{equation*}
+L(s)=2\pi S_K(s),\qquad A(s)=2\pi\int_0^s S_K(t)\,dt.
+\tag{6.4.2}
+\end{equation*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/curvature-circles.pdf}\end{center}
+
+\textbf{图 6.4.1}　纵坐标为 \(L(s)/(2\pi)\)。在 \(0\le s\le2\) 内，三条曲线依次为 \(\sin s\)、\(s\) 和 \(\sinh s\)。单位球面上的周长在 \(s=\pi/2\) 达到最大，越过赤道后开始缩短。三条曲线在原点有同一条切线。
+
+这两种出发方式还能相互校验。球面上从北极走到赤道的距离为 \(\pi R/2\)，于是\nopagebreak[4]
+
+\begin{equation*}
+S_K\left(\frac{\pi R}{2}-u\right)=R\cos\frac{u}{R}=R C_K(u).
+\end{equation*}
+
+右端多出的 \(R\) 正是把经度差换成赤道弧长所需的倍数。
+
+\Needspace{12\baselineskip}\section[\S{}6.4.3 在平面上规定长度]{6.4.3 在平面上规定长度}\label{ux5728ux5e73ux9762ux4e0aux89c4ux5b9aux957fux5ea6}
+
+只要在区域上指定一个光滑正定的二次型，就能说清一条路有多长。写\nopagebreak[4]
+
+\begin{equation*}
+g=\begin{pmatrix}E&F\\F&G\end{pmatrix},
+\qquad E>0,\quad EG-F^2>0.
+\end{equation*}
+
+在同一点给出非零列向量 \(X,Y\)，再给出曲线 \(\gamma(t)=(u(t),v(t))\)。由二次型极化和弧长积分，教材式 (4.5)---(4.7) 成为\nopagebreak[4]
+
+\begin{align*}
+ds^2&=E\,du^2+2F\,du\,dv+G\,dv^2,\\
+\cos\theta&=\frac{X^{\mathsf T}gY}
+{\sqrt{X^{\mathsf T}gX}\sqrt{Y^{\mathsf T}gY}},\\
+L(\gamma)&=\int_a^b\sqrt{E\dot u^2+2F\dot u\dot v+G\dot v^2}\,dt.
+\end{align*}
+
+仍可由度量系数求 Christoffel 符号、测地线和曲率。§6.6---6.7 将说明怎样在多张坐标图之间衔接这些计算。这里先在一张图内寻找三种常曲率共用的表达式。
+
+\textbf{怎样猜到教材式 (4.8)}　极坐标的径向尺度是一，横向尺度是 \(S_K(s)\)。想让图上的角度保持不变，可以改用平面半径 \(\rho\)，要求径向和周向按同一比例放大。即\nopagebreak[4]
+
+\begin{equation*}
+ds^2+S_K(s)^2\,d\theta^2
+=\lambda^2(d\rho^2+\rho^2\,d\theta^2).
+\end{equation*}
+
+令 \(\rho\) 随 \(s\) 增加，比较系数得 \(d\rho/\rho=ds/S_K(s)\)。由 \(C_K'=-KS_K\) 和平方恒等式可直接验证\nopagebreak[4]
+
+\begin{equation*}
+\rho=\frac{2S_K(s)}{1+C_K(s)},\qquad
+\frac{\rho'}{\rho}=\frac{1}{S_K(s)},\qquad
+\lim_{s\to0}\frac{\rho}{s}=1.
+\end{equation*}
+
+故 \(\lambda=S_K/\rho=(1+C_K)/2\)。消去 \(C_K\)，取 \(u=\rho\cos\theta,\ v=\rho\sin\theta\)，得到\nopagebreak[4]
+
+\begin{equation*}
+I=\frac{du^2+dv^2}{D^2},\qquad
+D=1+\frac K4(u^2+v^2).
+\tag{6.4.3}
+\end{equation*}
+
+取 \(D>0\) 的分支。\(K\ge0\) 时用全平面，\(K<0\) 时用 \(u^2+v^2<-4/K\)。它们是各自的标准模型坐标域。原曲面的局部坐标不必覆盖整个模型。
+
+\textbf{反算曲率}　对等温度量 \(e^{2\varphi}(du^2+dv^2)\)，§5.5 给出曲率 \(-e^{-2\varphi}\Delta\varphi\)。此处 \(\varphi=-\log D\)，故\nopagebreak[4]
+
+\begin{equation*}
+\Delta\varphi=-\frac K D+\frac{K^2(u^2+v^2)}{4D^2}
+=-\frac K{D^2}.
+\end{equation*}
+
+乘上 \(-D^2\) 恰得 \(K\)。这一检验也涵盖刚才使用极坐标时暂时避开的原点。\(K=0\) 时度量就是通常的欧氏度量，测地线就是直线。
+
+\Needspace{12\baselineskip}\section[\S{}6.4.4 球面与双曲面的统一投影]{6.4.4 球面与双曲面的统一投影}\label{ux7403ux9762ux4e0eux53ccux66f2ux9762ux7684ux7edfux4e00ux6295ux5f71}
+
+设 \(K\ne0\)，令 \(R=1/\sqrt{|K|}\)，\(\varepsilon=\operatorname{sgn}K\)。在三维坐标空间中用双线性型\nopagebreak[4]
+
+\begin{equation*}
+\langle X,Y\rangle_\varepsilon
+=x_1x_2+y_1y_2+\varepsilon z_1z_2.
+\end{equation*}
+
+正号给出欧氏内积，负号给出洛伦兹内积。考虑曲面\nopagebreak[4]
+
+\begin{equation*}
+\langle X,X\rangle_\varepsilon=\frac1K.
+\end{equation*}
+
+正曲率时取半径 \(R\) 的球面，负曲率时取 \(z>0\) 的双叶双曲面上叶 \(\Sigma\)。在负号情形，切向量 \((a,b,c)\) 满足 \(zc=xa+yb\)。由 Cauchy 不等式，\nopagebreak[4]
+
+\begin{equation*}
+a^2+b^2-c^2\ge\frac{R^2}{z^2}(a^2+b^2).
+\end{equation*}
+
+非零切向量不可能有 \(a=b=0\)，故切平面上诱导的长度平方严格为正。
+
+把 \((0,0,-R)\) 与曲面上的一点连接，令直线与平面 \(z=R\) 相交。看高度差之比，得到\nopagebreak[4]
+
+\begin{equation*}
+(u,v)=\frac{2R}{z+R}(x,y).
+\end{equation*}
+
+代回二次曲面方程，去掉投影中心这个交点，令 \(q=(u,v)\)，得到教材式 (4.9)---(4.14) 的统一逆式\nopagebreak[4]
+
+\begin{equation*}
+(x,y)=\frac qD,\qquad z=R\left(\frac2D-1\right).
+\end{equation*}
+
+球面遗漏南极。双曲面上 \(z\ge R\)，故 \(0<D\le1\)，反过来圆盘内每点都给出上叶唯一一点。
+
+为核验度量，记 \(m=u\,du+v\,dv\)，则 \(dD=Km/2\)。直接求微分，\nopagebreak[4]
+
+\begin{align*}
+d(x,y)&=\frac{dq}{D}-\frac{Kq\,m}{2D^2},\\
+dz&=-\frac{RK\,m}{D^2},\\
+dx^2+dy^2+\varepsilon dz^2
+&=\frac{|dq|^2}{D^2}
++\frac{m^2}{D^4}\left(-KD+\frac{K^2|q|^2}{4}+K\right).
+\end{align*}
+
+括号为零，正好恢复 (6.4.3)。这里用到了 \(\varepsilon R^2K^2=K\)。若按普通欧氏内积计算双曲面的长度，最后一项的符号就会出错。
+
+\Needspace{12\baselineskip}\section[\S{}6.4.5 哪些圆弧是测地线]{6.4.5 哪些圆弧是测地线}\label{ux54eaux4e9bux5706ux5f27ux662fux6d4bux5730ux7ebf}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 6.4.2（教材式 (4.15)---(4.18) 及逆命题）}\par
+球面与上述双曲面模型上的测地线，恰为过原点的二维线性平面截出的正则曲线的弧段。这里双曲面使用洛伦兹诱导度量。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　对单位速曲线 \(X(s)\)，以下内积取相应的符号。先对曲面方程和单位速条件求导，\nopagebreak[4]
+
+\begin{equation*}
+\langle X,X'\rangle=0,\quad
+\langle X,X''\rangle=-1,\quad
+\langle X',X''\rangle=0.
+\end{equation*}
+
+若曲线在过原点的平面内，\(X,X'\) 正交且平方长度均非零，张成这个平面。\(X''\) 也在其中，故以上等式给出 \(X''=-KX\)。它沿曲面法向，切向分量为零。这里仍可用切向加速度判据，因为将 \(\langle X_i,X_j\rangle=g_{ij}\) 求导得到的切向系数正是度量的 Christoffel 符号，所需的只是切面上 \(g\) 正定和环境双线性型恒定。
+
+反过来，测地线加速度只有法向分量，故 \(X''=\mu X\)，内积给出 \(\mu=-K\)。由初值唯一性，\nopagebreak[4]
+
+\begin{equation*}
+X(s)=C_K(s)X(0)+S_K(s)X'(0).
+\end{equation*}
+
+它始终留在起点和初速度张成的平面中。这也证明双曲面模型上的测地线能向两侧无限延伸。解保持二次曲面方程，且上叶不可能穿过 \(z=0\)。
+
+\textbf{投影后怎样识别}　把逆投影代入过原点的平面 \(Ax+By+Cz=0\)，清去分母，得\nopagebreak[4]
+
+\begin{equation*}
+Au+Bv+CR\left(1-\frac K4(u^2+v^2)\right)=0.
+\tag{6.4.4}
+\end{equation*}
+
+若 \(C=0\)，像在过原点的直线上。若 \(C\ne0\)，像在一个圆周上。正曲率时，令 \(u^2+v^2=4/K\)，剩下 \(Au+Bv=0\)，所以圆经过赤道像的一对对径点，或恰是赤道像。反过来，把对径点代入一般圆方程，相加便确定常数项为 \(-4/K\)，因而可还原成 (6.4.4)。两个不同的大圆交于一对对径点，投影至多删掉其中一个，故两条不同的极大测地线仍相交。
+
+负曲率时，圆弧与边界正交，详见习题 5。教材称此模型为``Klein 圆''。按现在常用的名称，式 (6.4.3) 给出 \textbf{Poincaré 圆盘模型}。通常的 Klein 圆盘用直弦表示测地线，见问题 C。两者的坐标图不同。
+
+在双曲平面上，过直线外一点能作无穷多条与它不交的测地线。可先把给定直线化成直径。具体地，在双曲面上取该直线的一点与单位切向，以 \(X/R\) 和 \(X'\) 为前两个向量，补上切平面中与 \(X'\) 正交的单位向量。这组基与标准的时间轴、两条空间轴有相同的内积矩阵，对应的线性变换保持内积及上叶。投影后再用习题 6 将实直径送到上半平面的虚轴。经过 \((x_0,y_0)\) 且 \(x_0>0\) 的边界正交半圆，若圆心 \((a,0)\) 满足\nopagebreak[4]
+
+\begin{equation*}
+a>\frac{x_0^2+y_0^2}{2x_0},
+\end{equation*}
+
+半径 \(\sqrt{(x_0-a)^2+y_0^2}\) 就小于 \(a\)，整条半圆留在右侧。左侧由反射得到。任意半径的圆盘可先缩成单位盘，度量只差常数因子，不改变测地线轨迹。
+
+\Needspace{12\baselineskip}\section[\S{}6.4.6 教材习题全解]{6.4.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　测地极坐标的第一基本形式}\label{ux4e60ux9898-1-ux6d4bux5730ux6781ux5750ux6807ux7684ux7b2cux4e00ux57faux672cux5f62ux5f0f}
+
+在测地极坐标下写出常曲率曲面的度量。
+
+\textbf{解}　径向弧长记作 \(u\)，角度记作 \(v\)。与平行坐标相比，应把横向尺度的初值从 \((1,0)\) 换成 \((0,1)\)。由 §6.4.2，\nopagebreak[4]
+
+\begin{equation*}
+I=
+\begin{cases}
+du^2+\dfrac{\sin^2(\sqrt K\,u)}{K}\,dv^2,&K>0,\\
+du^2+u^2\,dv^2,&K=0,\\
+du^2-\dfrac{\sinh^2(\sqrt{-K}\,u)}{K}\,dv^2,&K<0.
+\end{cases}
+\end{equation*}
+
+极点 \(u=0\) 处角度无定义，须另选坐标。球面模型还应避开 \(u=\pi/\sqrt K\) 的对跖点。局部等距只给出充分小的正则邻域。
+
+\Needspace{8\baselineskip}\subsection{习题 2　测地圆沿途怎样转弯}\label{ux4e60ux9898-2-ux6d4bux5730ux5706ux6cbfux9014ux600eux6837ux8f6cux5f2f}
+
+证明以任意点为中心的正则小测地圆具有常测地曲率。
+
+\textbf{证明}　取 \((\partial_u,S_K^{-1}\partial_v)\) 为正向单位标架，沿 \(v\) 增大的方向走，左法向为 \(-\partial_u\)。在 \(u=r\) 上，单位切向为 \(S_K(r)^{-1}\partial_v\)。由 §6.4.1 的坐标线计算，\nopagebreak[4]
+
+\begin{equation*}
+k_g=\frac{C_K(r)}{S_K(r)}=\frac{L'(r)}{L(r)}.
+\end{equation*}
+
+它与角度无关。固定曲面定向而反走时，符号相反。平面得 \(1/r\)，半径 \(R\) 的球面得 \(\cot(r/R)/R\)，在赤道为零。假如距离圆已出现折角或自交，就不能把光滑小圆的结论直接用于整个距离集合。
+
+\Needspace{8\baselineskip}\subsection{习题 3　测地线满足的线性关系及其意义}\label{ux4e60ux9898-3-ux6d4bux5730ux7ebfux6ee1ux8db3ux7684ux7ebfux6027ux5173ux7cfbux53caux5176ux610fux4e49}
+
+给定习题 1 中的度量，设 \(K\ne0\)，令 \(a=\sqrt{|K|}\)。证明沿任一测地线 \((u(s),v(s))\)，存在不全为零的常数 \(A,B,C\)，使得\nopagebreak[4]
+
+\begin{equation*}
+a S_K(u)(A\cos v+B\sin v)+C\,C_K(u)=0.
+\end{equation*}
+
+将它分别写成三角函数与双曲函数关系，解释常数的几何意义。
+
+\textbf{证明}　按书末第 362 页的提示，把坐标还原成空间点，\nopagebreak[4]
+
+\begin{equation*}
+X(u,v)=\left(S_K(u)\cos v,S_K(u)\sin v,\frac{C_K(u)}a\right).
+\end{equation*}
+
+由 \(C_K^2+KS_K^2=1\)，此点在相应的球面或双曲面上。两偏导内积为零，且平方长度依次为 \(C_K^2+KS_K^2=1\) 和 \(S_K^2\)。这就验证了模型度量。由命题 6.4.2，存在不全为零的常数 \(A,B,C\) 使 \(Ax+By+Cz=0\)。代入并乘以 \(a\)，省略参数 \(s\)，分别得到\nopagebreak[4]
+
+\begin{align*}
+A\sin(au)\cos v+B\sin(au)\sin v+C\cos(au)&=0,\\
+A\sinh(au)\cos v+B\sinh(au)\sin v+C\cosh(au)&=0.
+\end{align*}
+
+两式分别是大圆和双曲面中心截线的平面方程。常数给出平面的系数，只确定到一个非零公因子。负曲率时若按洛伦兹内积表示法向，须写成 \((A,B,-C)\)。
+
+\Needspace{8\baselineskip}\subsection{习题 4　洛伦兹空间中自然标架的运动方程}\label{ux4e60ux9898-4-ux6d1bux4f26ux5179ux7a7aux95f4ux4e2dux81eaux7136ux6807ux67b6ux7684ux8fd0ux52a8ux65b9ux7a0b}
+
+在式 (4.14) 的参数 \(u^1=u,\ u^2=v\) 下写出 \(\Sigma\) 的自然标架运动方程。证明过原点平面截线的弧长方程 \(X''=-KX\)，并把它改写成坐标方程组。
+
+\textbf{解}　设 \(K<0\)，取时间样单位法向 \(n=X/R\)，满足 \(\langle n,n\rangle=-1\)。记 \(X_1=X_u,\ X_2=X_v\)，\(g_{ij}=D^{-2}\delta_{ij}\)，\(\varphi=-\log D\)，并令\nopagebreak[4]
+
+\begin{equation*}
+p=\varphi_u=-\frac{Ku}{2D},\qquad
+q=\varphi_v=-\frac{Kv}{2D}.
+\end{equation*}
+
+由度量求得 \(\Gamma^k_{ij}=\delta^k_i\varphi_j+\delta^k_j\varphi_i-\delta_{ij}\varphi_k\)。法向系数尤其容易错号。由 \(n_i=X_i/R\)，有 \(\langle X_{ij},n\rangle=-g_{ij}/R\)。再除以 \(\langle n,n\rangle=-1\)，得到\nopagebreak[4]
+
+\begin{align*}
+X_{uu}&=pX_u-qX_v+\frac{n}{RD^2},\\
+X_{uv}&=qX_u+pX_v,\\
+X_{vv}&=-pX_u+qX_v+\frac{n}{RD^2},\\
+n_u&=\frac{X_u}{R},\qquad n_v=\frac{X_v}{R}.
+\end{align*}
+
+若 \(X(s)\) 为过原点平面截线，\(X''\) 落在 \(X,X'\) 张成的平面内且垂直于 \(X'\)。写成 \(X''=cX\)，由 \(\langle X'',X\rangle=-1\) 得 \(c=-K\)。沿曲线求两次导数，把上面的运动方程代入，切向分量分别为零给出\nopagebreak[4]
+
+\begin{align*}
+u''+p(u'^2-v'^2)+2qu'v'&=0,\\
+v''+q(v'^2-u'^2)+2pu'v'&=0.
+\end{align*}
+
+法向分量为 \((u'^2+v'^2)n/(RD^2)\)。它等于 \(-KX=n/R\) 当且仅当 \(u'^2+v'^2=D^2\)，这正是弧长条件。只写两个切向方程会把其他匀速参数也收进来。
+
+\Needspace{8\baselineskip}\subsection{习题 5　投影圆的圆心在哪里}\label{ux4e60ux9898-5-ux6295ux5f71ux5706ux7684ux5706ux5fc3ux5728ux54eaux91cc}
+
+求过原点平面与 \(\Sigma\) 的交线在式 (4.13) 下的像，证明圆心到原点的距离大于 \(2/\sqrt{-K}\)，并检查哪些截线不能写成题给的圆方程。
+
+\textbf{解}　若 (6.4.4) 中 \(C\ne0\)，令\nopagebreak[4]
+
+\begin{equation*}
+a=\frac{2A}{KCR},\qquad b=\frac{2B}{KCR},\qquad
+d=\frac2{\sqrt{-K}}.
+\end{equation*}
+
+把方程除以二次项系数，得\nopagebreak[4]
+
+\begin{align*}
+u^2+v^2-2au-2bv-\frac4K&=0,\\
+(u-a)^2+(v-b)^2&=a^2+b^2-d^2.
+\end{align*}
+
+截线在开盘内有点，右边必为正。否则无实点，或只剩边界上的圆心。故 \(\sqrt{a^2+b^2}>d\)。圆心距的平方恰好等于两半径平方之和，由勾股定理的逆定理，两圆正交。
+
+若 \(C=0\)，(6.4.4) 只剩 \(Au+Bv=0\)，像为开盘的一条直径。例如平面 \(x=0\) 的像含原点，题给圆方程代入原点却得到 \(-4/K\ne0\)。所以原题的圆方程须限于非直径情形。印刷第 213 页末边界圆应为 \(u^2+v^2=-4/K\)，与式 (4.8) 的分母相符。
+
+\Needspace{8\baselineskip}\subsection{习题 6　单位圆盘怎样铺到上半平面}\label{ux4e60ux9898-6-ux5355ux4f4dux5706ux76d8ux600eux6837ux94faux5230ux4e0aux534aux5e73ux9762}
+
+在 \(|w|<1\) 上取度量 \(|dw|^2/(1-|w|^2)^2\)，在 \(z=x+iy,\ y>0\) 上取 \(|dz|^2/(4y^2)\)，求保长对应。这里 \(w=u+iv\)。
+
+\textbf{解}　要把圆周送到直线，先选边界点 \(-1\) 送往无穷远，再要求圆心送到 \(i\)。按书末提示取\nopagebreak[4]
+
+\begin{equation*}
+z=i\,\frac{1-w}{1+w},\qquad w=\frac{i-z}{i+z}.
+\end{equation*}
+
+乘上分母的共轭，并对分式求导，得\nopagebreak[4]
+
+\begin{equation*}
+y=\frac{1-|w|^2}{|1+w|^2},\qquad
+|dz|=\frac{2|dw|}{|1+w|^2}.
+\end{equation*}
+
+正向有 \(y>0\)，反向有 \(|i+z|^2-|i-z|^2=4y>0\)，所以两式确实互逆且满射。取比值得 \(|dz|/(2y)=|dw|/(1-|w|^2)\)。两边曲率均为 \(-4\)，把两边的度量同时乘四才得到下一题的曲率归一化。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/hyperbolic-models.pdf}\end{center}
+
+\textbf{图 6.4.2}　实直径映成正虚轴。橙色圆弧由 \(|1-w|=|1+w|/2\) 给出，它映成 \(|z|=1/2\) 的上半圆。交点 \(w=1/3\) 对应 \(z=i/2\)。一般而言，把逆式代入圆或直线方程，乘以 \(|i+z|^2\) 后仍只含 \(|z|^2,x,y\) 和常数。分式变换在有限正则点的导数非零，保持交角，故圆盘内的测地线对应于上半平面的竖线或圆心在实轴上的半圆。
+
+\Needspace{8\baselineskip}\subsection{习题 7　三种负单位曲率度量}\label{ux4e60ux9898-7-ux4e09ux79cdux8d1fux5355ux4f4dux66f2ux7387ux5ea6ux91cf}
+
+证明下列度量曲率均为 \(-1\)，并求它们之间的保长对应，\nopagebreak[4]
+
+\begin{equation*}
+I_1=\frac{du^2+dv^2}{v^2},\qquad
+I_2=du^2+e^{2u}dv^2,\qquad
+I_3=du^2+\cosh^2u\,dv^2.
+\end{equation*}
+
+\textbf{（1）}　取 \(v>0\)，令 \((x,y)=(u,v)\)。等温因子指数为 \(-\log v\)，曲率为 \(-v^2(1/v^2)=-1\)。若取 \(v<0\) 的连通分支，以 \(y=-v\) 反射即可。
+
+\textbf{（2）}　由 \(K=-h''/h\)，取 \(h=e^u\) 得 \(K=-1\)。为使 \(dv^2\) 的系数等于 \(1/y^2\)，令 \(x=v,\ y=e^{-u}\)。此时 \(dy=-y\,du\)，所以 \((dx^2+dy^2)/y^2=I_2\)，逆为 \((u,v)=(-\log y,x)\)。
+
+\textbf{（3）}　取 \(h=\cosh u\) 同样得 \(K=-1\)。照书末第 363 页的提示，先把全平面变成带形区域。令\nopagebreak[4]
+
+\begin{equation*}
+t=2\arctan e^u,\quad 0<t<\pi,\qquad
+dt=\frac{du}{\cosh u},\quad \sin t=\frac1{\cosh u}.
+\end{equation*}
+
+于是 \(I_3=(dt^2+dv^2)/\sin^2t\)。把 \(t\) 当作极角，令 \((x,y)=f(v)(\cos t,\sin t)\)，其中 \(f>0\)。拉回上半平面度量得到\nopagebreak[4]
+
+\begin{equation*}
+\frac{dx^2+dy^2}{y^2}
+=\frac{(f'/f)^2\,dv^2+dt^2}{\sin^2t}.
+\end{equation*}
+
+故可取 \(f=e^v\)。写回原坐标即\nopagebreak[4]
+
+\begin{equation*}
+x=-e^v\tanh u,\qquad y=\frac{e^v}{\cosh u}.
+\end{equation*}
+
+这也满足书末另一解法中的偏导方程，取其中的角为 \(-t\) 即可。由 \(v=\log\sqrt{x^2+y^2}\)、\(t=\arg(x+iy)\in(0,\pi)\)、\(u=\log\tan(t/2)\) 得光滑逆映射。三种度量均已对应到同一个上半平面。若记上述三个映射为 \(F_j\)，从第 \(j\) 个到第 \(k\) 个即取 \(F_k^{-1}\circ F_j\)。
+
+\Needspace{12\baselineskip}\section[\S{}6.4.7 原创进阶问题]{6.4.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　忘记半径后还能恢复曲率吗}\label{ux95eeux9898-a-ux5fd8ux8bb0ux534aux5f84ux540eux8fd8ux80fdux6062ux590dux66f2ux7387ux5417}
+
+给出正则小测地圆的周长 \(L\) 和所围面积 \(A\)，消去半径，求常曲率 \(K\)。若不知道长度单位呢？
+
+\textbf{解}　当 \(K\ne0\) 时，由 (6.4.2) 和 \(C_K'=-KS_K\) 可得 \(KA=2\pi(1-C_K)\)。因此\nopagebreak[4]
+
+\begin{align*}
+KL^2&=4\pi^2(1-C_K^2)\\
+&=KA(4\pi-KA).
+\end{align*}
+
+约去 \(K\) 得 \(L^2=4\pi A-KA^2\)。平面上直接代 \(L=2\pi r,\ A=\pi r^2\) 也成立。故 \(K=(4\pi A-L^2)/A^2\)。只要能用同一条绳长及其平方测量，就可比较 \(L^2/A\) 与 \(4\pi\)，判断曲率符号。数值大小则随长度单位改变。
+
+\Needspace{8\baselineskip}\subsection{问题 B　基线换成一条弯曲的线}\label{ux95eeux9898-b-ux57faux7ebfux6362ux6210ux4e00ux6761ux5f2fux66f2ux7684ux7ebf}
+
+从一条单位速基线向左垂直发出测地线。设基线按 \(v\) 增大定向，向左的测地曲率为 \(k(v)\)。求横向尺度，并在平面圆周上验证符号。若 \(K=-1\) 且 \(k\) 为常数，向左走多远才会出现第一个零点？
+
+\textbf{解}　沿基线左法向为 \(\partial_u\)。由 §6.4.1 得 \(h_u(0,v)=-k(v)\)，故\nopagebreak[4]
+
+\begin{equation*}
+h(u,v)=C_K(u)-k(v)S_K(u).
+\end{equation*}
+
+在半径 \(a\) 的平面圆上逆时针走，左侧朝内，\(k=1/a\)。公式给 \(h=1-u/a\)，恰为半径 \(a-u\) 与 \(a\) 之比。在 \(u=a\) 时法线会聚。一般情形中 \(h>0\) 保证微分不退化，尚不能排除相隔很远的两条法线提早相交。
+
+当 \(K=-1\) 时，令 \(h=\cosh u-k\sinh u=0\)。对 \(u>0\) 这等价于 \(k=\coth u\)。函数 \(\coth u\) 严格递减，由正无穷趋于一。故只有 \(k>1\) 时才有正零点，解得 \(u=\tfrac12\log\frac{k+1}{k-1}\)。临界情形 \(k=1\) 给出 \(h=e^{-u}\)，横向长度趋于零，却在任何有限距离上都不为零。这里计算的是尺度方程的解，实际坐标还须能延伸到相应位置。
+
+\Needspace{8\baselineskip}\subsection{问题 C　让所有双曲测地线看起来笔直}\label{ux95eeux9898-c-ux8ba9ux6240ux6709ux53ccux66f2ux6d4bux5730ux7ebfux770bux8d77ux6765ux7b14ux76f4}
+
+在 \(K=-1\) 的双曲面上，改用从原点向平面 \(z=1\) 的中心投影。求它与单位共形圆盘的关系，说明为什么弦可以代表测地线，却不能直接用图上的角度量角。
+
+\textbf{解}　记 \(P=(x/z,y/z)\)，由 \(z^2=1+x^2+y^2\) 得 \(|P|<1\)。式 (6.4.3) 的圆盘半径为二，设 \(w=(u/2,v/2)\)。代入逆投影得\nopagebreak[4]
+
+\begin{equation*}
+P=\frac{2w}{1+|w|^2}.
+\end{equation*}
+
+过原点的平面与 \(z=1\) 相交成直线，故中心截线投成弦。再由 \(X=(P,1)/\sqrt{1-|P|^2}\) 求微分，按洛伦兹内积相乘得\nopagebreak[4]
+
+\begin{equation*}
+I=\frac{|dP|^2}{1-|P|^2}
++\frac{(P\cdot dP)^2}{(1-|P|^2)^2}.
+\end{equation*}
+
+在 \(P=(t,0)\) 处，横、纵单位向量的长度比为 \(1/\sqrt{1-t^2}\)。若 \(0<|t|<1\)，两条图上正交的对角方向 \((1,1),(1,-1)\) 的度量内积为 \(t^2/(1-t^2)^2>0\)，实际夹角为锐角。
+
+\Needspace{17\baselineskip}\subsection{问题 D　纸面上的边界有多远}\label{ux95eeux9898-d-ux7eb8ux9762ux4e0aux7684ux8fb9ux754cux6709ux591aux8fdc}
+
+在 (6.4.3) 中求原点到平面半径 \(\rho\) 处的距离。正曲率模型的无穷远和负曲率模型的有限边界，哪一个能在有限路程内趋近？
+
+\textbf{解}　在极坐标中删去角向非负项，任一路径的长度至少为沿路积分 \(|d\rho|/D\)，又至少为径向原函数的端值差。沿固定方向单调前进达到等号。令 \(a=\sqrt{|K|}\)，则\nopagebreak[4]
+
+\begin{equation*}
+s(\rho)=\int_0^\rho\frac{dt}{1+Kt^2/4}
+=\begin{cases}
+\dfrac2a\arctan\dfrac{a\rho}{2},&K>0,\\
+\rho,&K=0,\\
+\dfrac1a\log\dfrac{2+a\rho}{2-a\rho},&K<0.
+\end{cases}
+\end{equation*}
+
+正曲率时 \(\rho\to\infty\)，路程趋于 \(\pi/a\)，在球面上补回南极便能继续前进。负曲率时 \(\rho\to2/a\)，路程趋于无穷。靠图上边缘的位置判断能走多远，会把两种情形恰好猜反。
+
+\Needspace{23\baselineskip}\section[\S{}6.4.8 方法回顾与教材校审]{6.4.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　横向尺度是度量系数的平方根。先问测地线从一点还是从一条曲线出发，写下初值，再解二阶方程。遇到平面上的圆弧，先认清度量和投影中心，再判断它是否代表测地线。
+
+\textbf{教材校审}　定理 4.1 用测地线作基线，结论限于局部。习题 5 核对了第 213 页末的边界半径，并补上直径情形。教材负曲率圆盘与通常所称的 Klein 模型可由问题 C 的径向变换区分。习题 6 的两边须同时保留尺度因子。
+
+\textbf{通向下一节}　沿球面经线前进时，经线切向始终顺着测地线。若手中另持一个切向量，希望它在曲面内也不转动，该让它怎样变化？
+
+\textbf{合书自测}　用同一段长为 \(r\) 的绳子作测地半径，在平面和半径 \(R\) 的球面上各画一个小圆。两个周长相差多少？哪一阶最先显出曲率？若把球面换成任意光滑曲面呢？
+
+\textbf{核对}　球面上沿经线量弧长，得到的纬圆空间半径为 \(R\sin(r/R)\)，故\nopagebreak[4]
+
+\begin{equation*}
+2\pi r-2\pi R\sin\frac rR
+=\frac{\pi r^3}{3R^2}+O(r^5).
+\end{equation*}
+
+差异从三次项开始。起点的横向尺度为零，初导数为一，二阶导数为零。对 \(J_{rr}=-KJ\) 再求一次导数，得 \(J_{rrr}(0,\theta)=-K(p)\)。对角度积分，便有 \(2\pi r-L(r)=\pi K(p)r^3/3+o(r^3)\)。若 \(K(p)=0\)，三次项也消失，仅凭这一项不能断定邻域平坦。
+
+\end{document}

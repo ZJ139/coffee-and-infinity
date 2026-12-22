@@ -148,7 +148,8 @@ test('CM bea remains the default except explicit per-article choices',async()=>{
     assert.equal(e.mathFont,'cm-ams',e.sourcePath);
     assert.equal(e.pageStyle,'s',e.sourcePath);
   }
-  amsPaths.push('notes/differential-geometry/ch06-s1.md','notes/differential-geometry/ch06-s2.md');
+  amsPaths.push('notes/differential-geometry/ch06-s1.md','notes/differential-geometry/ch06-s2.md',
+    'notes/differential-geometry/ch06-s3.md','notes/differential-geometry/ch06-s4.md');
   amsPaths.push(...dailyEntries.map(e=>e.sourcePath));
   amsPaths.sort();
   assert.deepEqual(entries.filter(e=>e.mathFont==='cm-ams').map(e=>e.sourcePath).sort(),amsPaths);
