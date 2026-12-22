@@ -135,7 +135,7 @@ updated_at: "2026-12-22"
 
 ## 发布验收记录
 
-绪论与第一至第三章已完成正式网页与 PDF 验收。正文进度为 **16/42**，绪论单独记录。G05（§4.1、§4.2）待正式站逐节验收。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论和正文至 §4.2 已完成正式网页与 PDF 验收。正文进度为 **18/42**，绪论单独记录。下一批为 G06（§4.3、§4.4）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -364,3 +364,15 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 [§4.2 法曲率](/notes/3dd4ab5fc9d0d669cf0fc7b2/) 对应印刷第 116—124 页，止于 §4.3。核对图 4.2、式 (2.1)—(2.18)、定义 2.1—2.3、定理 2.1—2.4、平面与圆柱面及球面例题、习题 1—8 和第 357—358 页提示。第 5 题三问，第 6 题两问。DG-092—096 说明曲率中心圆的符号、渐近方向的退化情形和交线曲率的适用条件。
 
 两节各配两幅矢量图及四道原创进阶题全解。用圆柱上同点相切的两条曲线，对照有向高度、法向量变化和空间曲率向量三种算法。独立脚本核验 196 项标量恒等式，另行检查定向、光滑性与分母不为零的条件。
+
+### G05 正式发布与验收
+
+[PR #239](https://github.com/ZJ139/coffee-and-infinity/pull/239) 已合并至 [f38b6ea](https://github.com/ZJ139/coffee-and-infinity/commit/f38b6ea2251b62165c254ba0333c32832124d12e)。[全站构建和部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949187106)通过 215 项测试，预编译 43347 个去重公式，生成 1245 个页面，核查 1262 份 HTML 和 245520 个站内链接与资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949187106/job/157292367585)检查了课程目录、相邻页跳转、公式和辅助 MathML、插图解码、目录定位和 PDF 内容。Chromium 在 390、820、1440 像素模拟视口下均能定位至正文，整页没有横向溢出。未做手机或平板实机测试。
+
+- [§4.1 第二基本形式](https://zj139.github.io/coffee-and-infinity/notes/90756ee4cc82ef879b156b75/) 与[课程目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-1)均可访问。核对 407 处公式和对应 MathML、347 个去重公式 SVG、2 幅图、6 道教材题、4 道原创进阶题及 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-1.pdf) 共 12 页，387720 字节，SHA-256 与逐页检查稿一致，为 `b29589f4023b4e7752c472859e1d52cc92608aa2a797c0703f8873a9636ac352`。
+
+- [§4.2 法曲率](https://zj139.github.io/coffee-and-infinity/notes/3dd4ab5fc9d0d669cf0fc7b2/) 与[课程目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-2)均可访问。核对 460 处公式和对应 MathML、366 个去重公式 SVG、2 幅图、8 道教材题、4 道原创进阶题及 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-2.pdf) 共 13 页，343998 字节，SHA-256 与逐页检查稿一致，为 `e2eb3decdab7d5273b4d99558b8101264ee1b260425237bc2c7ea8745ca0a656`。
+
+正文已验收 **18/42**，绪论和附录单列。下一批为 **G06，§4.3 Weingarten 映射和主曲率、§4.4 主方向和主曲率的计算**，从印刷第 124 页（PDF 第 127 页）起。
