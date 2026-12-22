@@ -33,9 +33,9 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§5.2 域的特征](../../content/notes/abstract-algebra/ch05-s2.md) | 已校审，6 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 22/30 |
 | [§5.3 单纯扩张](../../content/notes/abstract-algebra/ch05-s3.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 23/30 |
 | [§5.4 有限扩张与代数扩张](../../content/notes/abstract-algebra/ch05-s4.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 24/30 |
-| [§5.5 分裂域](../../content/notes/abstract-algebra/ch05-s5.md) | 已校审，11 页 PDF | A10 | 待正式验收 |
+| [§5.5 分裂域](../../content/notes/abstract-algebra/ch05-s5.md) | 已校审，11 页 PDF | [PR #261](https://github.com/ZJ139/coffee-and-infinity/pull/261) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)通过，正文 25/30 |
 
-**A10 已编写 §5.5，待正式验收。** 第五章习题 1—17 已核齐。正文验收进度仍为 24/30，绪论单列，个人学习记录另计。验收后进入 A11，§6.1—6.2。
+**下一批 A11 研读 §6.1—6.2。** 构造四元域，比较它与模四剩余类环的运算，再用九元域检验。核对习题六第 1—6 题。正文已验收 25/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -267,6 +267,15 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 - 从两个根的比值认出三次单位根，比较添入实根得到的三次扩张与六次分裂域。补证逐根延拓、首一最大公因式在扩域下的不变性、由同构和包含得到相等的有限维数依据。第 13 题覆盖任意复根，第 16 题保留四个等价条件，第 17 题用真因子的根之和。各节题号为 1、2 | 3 | 7、11 | 4—6、8—10 | 12—17，合计 17 题，无遗漏或重复。
 - 四道原创题另列。独立复算三次方程另两根的和与积，以及本原元六次式的结式和不可约性。闭卷题把底域改为有理数域添入三次单位根所得的域。
 - 通过课程类型检查、14 项测试、公式预编译及 28 个页面的定向构建。新讲含 540 处公式及对应 MathML、9 个目次目标、1 幅矢量图。11 页同源 PDF 核对字体、页码、9 个书签、18 个目录链接和分页。
+
+### 2026 年 12 月 22 日　A10 正式验收
+
+[PR #261](https://github.com/ZJ139/coffee-and-infinity/pull/261) 已合并至 [9f153c5](https://github.com/ZJ139/coffee-and-infinity/commit/9f153c592f3816c7e0da7875f55bf009212fdc2f)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157591702634)通过类型检查、公式预编译、221 项自动测试及 1284 个 HTML 页面的验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157604964946)后，[正式站浏览器验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)在 Chromium 的 320、390、768、1440 像素视口核对目录、绪论、25 节正文及校审页。未使用 iOS Safari 真机。
+
+- [§5.5 分裂域](https://zj139.github.io/coffee-and-infinity/notes/53f7e95d37fc57162a857765/) 含 540 组公式与 MathML、9 个目录目标、1 幅矢量图。检查 §5.4 双向链接、教材与原创题入口、目次跳转和页面宽度。习题五第 1—17 题各出现一次。
+- 26 份正式 PDF 均与提交版本逐字节一致。[本节 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-5-5.pdf) 共 11 页，289221 字节，SHA-256 为 `8740d9f6dce06bd407d1d0b7dd06fe6cc1ab14c974d240bd01db1022ef3ae5f3`。
+
+§5.5 计入第 25 节。第五章全部通过，保留课程回归测试与线上复核脚本，撤下 A10 临时检查步骤。
 
 ## 生成与检查
 
