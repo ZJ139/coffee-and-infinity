@@ -135,6 +135,14 @@ def convert(text):
                          (r'\subsection{习题 31　二十阶群的真正规子群}', 10),
                          (r'\section{\S{}3.4.9 闭卷迁移与回顾}', 37)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep the new exercise statements with their proofs and preserve the closing recap.
+    for token, lines in [(r'障碍只在中间的', 8),
+                         (r'\subsection{习题 32　逐坐标相乘为何得到群}', 18),
+                         (r'\subsection{习题 33　由唯一分解得到直积同构}', 13),
+                         (r'\subsection{习题 46　从十七阶正规子群到整个群}', 19),
+                         (r'\section{\S{}3.5.8 原创进阶问题}', 22),
+                         (r'\section{\S{}3.5.9 第三章回顾与闭卷迁移}', 27)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

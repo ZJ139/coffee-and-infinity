@@ -21,8 +21,9 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§3.2 同态基本定理](../../content/notes/abstract-algebra/ch03-s2.md) | 已校审，13 页 PDF | [PR #230](https://github.com/ZJ139/coffee-and-infinity/pull/230) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50853938577/job/156966382594)通过，正文 10/30 |
 | [§3.3 群作用于集合](../../content/notes/abstract-algebra/ch03-s3.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 11/30 |
 | [§3.4* Sylow 定理](../../content/notes/abstract-algebra/ch03-s4.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 12/30 |
+| [§3.5 直积与有限交换群](../../content/notes/abstract-algebra/ch03-s5.md) | 已校审，16 页 PDF | A05 发布 | 待正式验收，暂不计入进度 |
 
-**下一批 A05 为 §3.5《直积与有限交换群》。** 比较同为 60 阶的交换群，练习在初等因子与不变因子之间转换，再改成 40 阶闭卷分类。完成习题三第 32—46 题，核齐第三章全部 46 题。正文已验收 12/30，绪论与个人学习记录另计。
+**A05 待正式验收。** 正文已验收 12/30，绪论与个人学习记录另计。先核对 §3.5 线上讲义、习题、插图和 PDF，通过后方可登记 13/30。下批 A06 为 §4.1—4.2。
 
 ## 逐节维护
 
@@ -145,6 +146,12 @@ Chromium 在 320、390、768、1440 像素视口下核验课程目录、前后�
 
 两节分别计入第 11、12 节。保留正式验收脚本与测试用例，撤下本批临时工作流步骤。
 
+## A05　直积与有限交换群
+
+- 核对 Lichao 印刷第 63—69、71—72 页，定义 3.12—3.13、定理 3.20—3.25、例 3.21—3.27、无编号引理及习题三第 32—46 题。对照 Yao §2.9 例 4、§2.10 式（2.24）。[校审记录](../../content/notes/abstract-algebra/review.md)说明第 64 页消去次序、内直积条件、非平凡子群和两种唯一性的区别。
+- 以六十阶交换群为主例，用四十阶分类和八十阶的核大小作迁移。两幅矢量图分别按初等因子的指数和按素数分行的幂生成。习题 45 的四阶子群另经枚举核对。第三章习题共 46 题，题号连续，无重复。
+- 本地课程测试 9 项通过。核对 16 个课程页面中的公式、MathML、插图及节内链接。§3.5 有 712 处公式、9 个目次目标、2 幅插图、15 道教材习题、4 道原创进阶题。同源 PDF 共 16 页，复核全部目次链接、书签、字体和分页。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -156,9 +163,10 @@ python3 scripts/build-abstract-algebra-a01-figures.py
 python3 scripts/build-abstract-algebra-a02-figures.py
 python3 scripts/build-abstract-algebra-a03-figures.py
 python3 scripts/build-abstract-algebra-a04-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4
+python3 scripts/build-abstract-algebra-a05-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十三份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十四份正式 PDF。模拟视口与真实设备分开记录。
