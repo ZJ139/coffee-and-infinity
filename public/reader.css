@@ -59,7 +59,7 @@ summary::marker {color:var(--selected)}
 .section-tabs {gap:4px 22px;font-size:16px}
 .section-tabs a {min-height:44px;align-content:center}
 .section-tabs a[aria-current=page] {color:var(--ink);font-weight:var(--title-weight);text-decoration-color:var(--selected)}
-.entry-row h2 {font-size:clamp(19px,2vw,23px);line-height:1.45}
+.entry-row h2 {font-size:clamp(21px,2vw,23px);line-height:1.45}
 .entry-row p,.entry-tags {line-height:1.65}
 .entry-row .entry-meta,.entry-tags {font-size:14px}
 .entry-row .entry-tags a:hover,.recent-list a:hover {color:var(--rust)}
@@ -310,24 +310,48 @@ summary::marker {color:var(--selected)}
 .article-shell .prose .katex-display:focus-visible {outline:2px solid var(--selected);outline-offset:3px}
 .article-shell:has(.daily-exercise),.article-shell:has(.daily-exercise) :is(h1,h2,h3,h4) {font-family:var(--serif)}
 .article-shell:has(.prose[data-math-font=nt]) {--serif:var(--book);--heading-serif:var(--book);font-family:var(--book)}
-.article-shell .prose[data-page-style=s] .toc-list {font-size:.88em;gap:0 1.3em}
+.article-shell .prose[data-page-style=s] :is(.toc-list,.lecture-toc-shortcuts) {font-size:clamp(15px,.88em,20px)}
+.article-shell .prose[data-page-style=s] .toc-list {gap:0 1.3em}
 .toc-list a[aria-current=location] {color:var(--s-navy);font-weight:500}
 @media(min-width:1100px) {
   .article-shell:has(>.chapter-sidebar) {
-    display:grid;grid-template-columns:minmax(220px,280px) minmax(0,39em);
-    justify-content:center;gap:0 clamp(36px,4vw,68px);max-width:1200px
+    display:grid;grid-template-columns:clamp(264px,23vw,296px) minmax(0,39em);
+    justify-content:center;gap:0 clamp(32px,3vw,52px);max-width:1200px
   }
   .article-shell:has(>.chapter-sidebar)>.breadcrumb {grid-column:1/-1}
   .chapter-sidebar {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);
     align-self:start;position:sticky;top:24px;max-height:calc(100dvh - 48px);
-    overflow:auto;scrollbar-width:thin;font-size:15px;padding:12px 12px 12px 0;
-    border-top:3px solid var(--line);overscroll-behavior:contain
+    font-size:clamp(15px,.825em,18px);border-top:3px solid var(--line);padding-top:6px
   }
-  .chapter-sidebar :is(h2,p) {margin:4px 12px 10px;font-size:16px;color:var(--s-navy)}
-  .chapter-sidebar .toc-list {list-style:none;margin:0;padding:0}
-  .chapter-sidebar a {display:flex;align-items:center;min-height:44px;padding:9px 12px;line-height:1.5;border-radius:var(--corner-radius)}
+  .chapter-sidebar>:is(h2,h3,p) {
+    grid-area:1/1;align-self:center;margin:0 10px;font-size:1.1em;line-height:1.4;color:var(--s-navy)
+  }
+  .chapter-toggle {
+    grid-area:1/2;display:flex;align-items:center;justify-content:center;gap:7px;
+    min-height:44px;padding:0 10px;font-size:15px;line-height:1.4;color:var(--s-navy);
+    background:var(--paper);border:1px solid transparent;border-radius:var(--corner-radius)
+  }
+  .chapter-toggle::before {
+    content:"";width:16px;height:13px;border:1.5px solid currentColor;border-radius:3px;
+    background:linear-gradient(currentColor,currentColor) 4px center / 1.5px 100% no-repeat
+  }
+  .chapter-toggle:hover {color:var(--rust);background:var(--selected-soft)}
+  .chapter-toggle:focus-visible {outline:2px solid var(--selected);outline-offset:2px}
+  .chapter-sidebar>.toc-list {
+    grid-column:1/-1;min-height:0;list-style:none;margin:6px 0 0;padding:0;overflow:auto;
+    scrollbar-width:thin;overscroll-behavior:contain
+  }
+  .chapter-sidebar a {display:flex;align-items:center;min-height:44px;padding:9px 10px;line-height:1.5;overflow-wrap:anywhere;border-radius:var(--corner-radius)}
   .chapter-sidebar a[aria-current=location] {color:var(--s-navy);background:#EBE9E2}
   .chapter-sidebar a:hover {color:var(--rust);background:var(--selected-soft)}
+  /* Mirror the button's gutter so the wider reading column stays centered. */
+  .article-shell:has(>.chapter-sidebar>.chapter-toggle[aria-expanded=false]) {
+    grid-template-columns:84px minmax(0,42em) 84px;column-gap:clamp(16px,1.5vw,24px)
+  }
+  .chapter-sidebar:has(>.chapter-toggle[aria-expanded=false]) {border:0;padding:0}
+  .chapter-toggle[aria-expanded=false] {grid-column:1/-1;border-color:var(--line)}
+  .chapter-toggle[aria-expanded=false]~* {display:none}
 }
 @media(max-width:600px) {
   .prose[data-page-style=s] :is(.s-box-title,.s-box-body) {padding-inline:.72em}
@@ -465,14 +489,13 @@ mark.writing-slot {border-radius:4px;padding:.04em .2em;color:var(--ink);backgro
   .reading-answers .reading-block>h3 {font-size:1.05em}
 }
 
-/* Article proportions follow 17.28 / 14.4 / 10.95 pt. The document measure
-   and spacing scale with the reader, while navigation stays touch-sized. */
-.article-shell:not([data-section=english]) .article-header h1 {font-size:1.578em;line-height:1.28}
+/* Keep a distinct title, section and subsection at each reading size. */
+.article-shell:not([data-section=english]) .article-header h1 {font-size:1.5em;line-height:1.32}
 .article-shell:not([data-section=english]) .prose :is(h2,h3,h4) {
   margin-block:calc(1.18em * var(--flow)) calc(.48em * var(--flow));overflow-wrap:anywhere
 }
-.article-shell:not([data-section=english]) .prose h2 {font-size:1.315em}
-.article-shell:not([data-section=english]) .prose h3 {font-size:1.13em}
+.article-shell:not([data-section=english]) .prose h2 {font-size:1.25em}
+.article-shell:not([data-section=english]) .prose h3 {font-size:1.1em}
 .article-shell:not([data-section=english]) .prose :is(h2,h3,h4):first-child {margin-top:0}
 .article-shell:not([data-section=english]) .prose p {margin-block:0 var(--paragraph-gap)}
 .article-shell:not([data-section=english]) .prose>p.reader-paragraph {
@@ -504,7 +527,7 @@ mark.writing-slot {border-radius:4px;padding:.04em .2em;color:var(--ink);backgro
 .reading-year-page .prose,.article-shell[data-section=english] .prose {font-family:var(--english-font)}
 body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line) var(--english-font)}
 :is(.study-directory,.home-recent,.math-page,.collection-page) :is(.directory-links>a,.recent-list li>a,.math-shelf li>a,.entry-row p,.page-heading p) {
-  font-size:calc(var(--reading-size) * .9);line-height:var(--english-line);overflow-wrap:anywhere
+  font-size:clamp(16px,calc(var(--reading-size) * .9),19px);line-height:var(--english-line);overflow-wrap:anywhere
 }
 .study-directory .directory-links>a,.math-page .math-shelf li>a {padding-block:calc(10px * var(--flow));min-height:44px}
 .collection-page .entry-row {padding-block:calc(21px * var(--flow))}
@@ -575,7 +598,7 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
 .prose .reader-typeset.reader-sans .reader-tex .mathnormal {font-style:italic}
 @media(max-width:540px){
   .article-shell:not([data-section=english]) .article-header h1 {font-size:1.35em}
-  .article-shell:not([data-section=english]) .prose h2 {font-size:1.18em}
+  .article-shell:not([data-section=english]) .prose h2 {font-size:1.2em}
 }
 .prose .katex.reader-typeset>.reader-tex {display:block}
 @supports not selector(:popover-open) {
