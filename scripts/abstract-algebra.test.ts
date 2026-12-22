@@ -376,3 +376,35 @@ test('A09 connects fractions to towers and covers chapter five exercises 1–11 
     previous=note;
   }
 });
+
+test('A10 closes chapter five with the splitting field lecture and all 17 exercises exactly once',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const chapter=catalog.chapters[4];
+  const notes=chapter.sections.map(section=>{
+    const note=byPath.get(section.sourcePath);
+    assert.ok(note,section.sourcePath);
+    return note;
+  });
+  const exercises=notes.map(note=>[...note.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1])));
+  assert.deepEqual(exercises[4],[12,13,14,15,16,17]);
+  assert.deepEqual(exercises.flat().sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i+1));
+  const section=chapter.sections[4];
+  const [prev,note]=notes.slice(3);
+  assert.ok(prev.body.includes(']('+entryUrl(note)+'/)'));
+  assert.ok(note.body.includes(']('+entryUrl(prev)+'/)'));
+  assert.equal(note.title,'5.5 分裂域');
+  assert.equal(note.mathFont,'cm-ams');
+  assert.equal(note.pageStyle,'s');
+  assert.equal(note.attachmentPath,'notes/abstract-algebra/abstract-algebra-5-5.pdf');
+  assert.ok(['pending','accepted'].includes(section.acceptance));
+  assert.ok('exercises' in section && 'exerciseAnchor' in section && 'challengeAnchor' in section);
+  assert.equal(section.exercises,'12–17');
+  assert.deepEqual([section.exerciseAnchor,section.challengeAnchor],['557-教材习题全解','558-原创进阶问题']);
+  assert.deepEqual([...note.body.matchAll(/^## 5\.5\.(\d+) /gm)].map(m=>+m[1]),[1,2,3,4,5,6,7,8,9]);
+  assert.deepEqual([...note.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+  assert.match(note.body,/^!\[[^\]]+\]\(\/figures\/abstract-algebra\/cubic-roots\.svg\)/m);
+  for(const phrase of ['七分钟独立思考','首读主线','深入推导','Yao','第五章回顾与闭卷迁移'])
+    assert.ok(note.body.includes(phrase),phrase);
+  for(const [label,first,last] of [['定义',7,9],['例',11,11],['定理',11,14]] as const)
+    for(let n=first;n<=last;n++)assert.match(note.body,new RegExp(label+' 5\\.'+n+'(?!\\d)'));
+});
