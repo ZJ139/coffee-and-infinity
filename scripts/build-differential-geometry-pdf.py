@@ -3,8 +3,8 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6']
-chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式'}
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2']
+chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式','04':'第四章：曲面的第二基本形式'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
  title=re.search(r'^title: "(.+)"$',raw,re.M)[1]
@@ -36,7 +36,7 @@ for name in which:
    figure=m[2]
    reserve=''
    size=figure_size
-   if parts and parts[1]=='03':
+   if parts and parts[1] in ('03','04'):
     small=figure=='pole-cone'
     reserve=r'\Needspace{14\baselineskip}' if small else r'\Needspace{17\baselineskip}'
     if small:size=size.replace('.27','.203')
@@ -55,9 +55,11 @@ for name in which:
  latex=re.sub(r'\\section\{(\d+(?:\.\d+)+ [^}]+)\}',lambda m:r'\section[\S{}'+m[1]+']{'+m[1]+'}',latex)
  if reference:
   latex=re.sub(r'(?m)^证明　',lambda m:r'\Needspace{8\baselineskip}'+ '\n' + m[0],latex)
- if parts and parts[1]=='03':
+ if parts and parts[1] in ('03','04'):
   # Keep each figure with its caption and a calculation with its lead-in.
   leads={
+   'ch04-s1':[(r'\textbf{（3）双曲抛物面}',9)],
+   'ch04-s2':[(r'\textbf{（2）Viviani 曲线',14)],
    'ch03-s1':[(r'令 \(\mathbf X=\mathbf r\circ\Phi\)',9),('比较一次项和二次项',8),
               ('还可验证这张开带',9),('这补足了教材式',9),('由线性插值先沿',9),
               (r'设 \(a\ne0\)。这是一条绕直线',12),(r'记 \(s=\sin\frac u2',9),
@@ -75,11 +77,21 @@ for name in which:
   }
   for token,lines in leads.get(name,[]):
    latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
-  if name in ('ch03-s5','ch03-s6'):
+  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2'):
    # Pandoc separates display math into a new paragraph. Keep the preceding
    # sentence with the display while preserving the course's paragraph skips.
    latex=re.sub(r'(?<!\})\n\n(?=\\begin\{(?:equation|align)\*\})',
                 lambda m:r'\nopagebreak[4]'+'\n\n',latex)
+  if name=='ch04-s1':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 D　',r'\Needspace{18\baselineskip}\subsection{问题 D　')
+  if name=='ch04-s2':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 B　',r'\Needspace{17\baselineskip}\subsection{问题 B　')
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{习题 3　',r'\Needspace{15\baselineskip}\subsection{习题 3　')
+   # Keep the last two short asymptotic-curve theorems with their proofs.
+   for j in ('3','4'):
+    pos=latex.index('定理 4.2.'+j+'（')
+    start=latex.rindex(r'\noindent\begin{minipage}',0,pos)
+    latex=latex[:start]+r'\Needspace{11\baselineskip}'+'\n'+latex[start:]
   if name=='ch03-s5':
    latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 D　',r'\Needspace{20\baselineskip}\subsection{问题 D　')
   if name=='ch03-s6':
@@ -183,6 +195,9 @@ for name in which:
 \begin{document}'''.replace('CHAPTER',chapter))
   pre=pre.replace(r'{\LARGE\bfseries 微分几何\par}\vspace{7pt}'+'\n', '')
   pre=pre.replace(r'\allowdisplaybreaks[1]',r'\allowdisplaybreaks[0]').replace(r'\predisplaypenalty=5000',r'\predisplaypenalty=10000')
+ if reference and parts and parts[1]=='04':
+  # The reference distinguishes its 17.28 pt article title from 14.4 pt sections.
+  pre=pre.replace(r'{\Large\bfseries ',r'{\LARGE\bfseries ')
  if nt:
   latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}1.2.6',r'\Needspace{16\baselineskip}\section[\S{}1.2.6')
   latex=latex.replace(r'\Needspace{6\baselineskip}'+ '\n' + r'\begin{sboxenv}{navy}{定理 1.2.8', r'\Needspace{11\baselineskip}'+ '\n' + r'\begin{sboxenv}{navy}{定理 1.2.8')

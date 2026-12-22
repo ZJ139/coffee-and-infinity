@@ -6,7 +6,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'};
 import config from '../site.config.json' with {type:'json'};
 
-const section = process.argv[2] ?? '3.6';
+const section = process.argv[2] ?? '4.2';
 const checks = new Map([
   ['2.4', {formulas:550, exercises:11, screenshot:'frenet'}],
   ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}],
@@ -18,10 +18,12 @@ const checks = new Map([
   ['3.3', {formulas:444, exercises:8, figures:2, screenshot:'metric'}],
   ['3.4', {formulas:361, exercises:3, figures:2, screenshot:'orthogonal'}],
   ['3.5', {formulas:460, exercises:5, figures:2, screenshot:'isometry'}],
-  ['3.6', {formulas:510, exercises:12, figures:2, screenshot:'developable'}]
+  ['3.6', {formulas:510, exercises:12, figures:2, screenshot:'developable'}],
+  ['4.1', {formulas:407, exercises:6, figures:2, screenshot:'second-form'}],
+  ['4.2', {formulas:460, exercises:8, figures:2, screenshot:'normal-curvature'}]
 ]);
 const check = checks.get(section);
-assert.ok(check, 'Expected a section from 2.4 through 3.6');
+assert.ok(check, 'Expected a section from 2.4 through 4.2');
 const sections = catalog.chapters.flatMap(c => c.sections);
 const index = sections.findIndex(s => s.number === section);
 assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
@@ -134,7 +136,7 @@ try {
   assert.equal(info.mathml,info.formulas);
   assert.equal(info.anchors,headings);
   assert.equal(info.exercises,check.exercises);
-  if (['2.7','2.8','3.1','3.2','3.3','3.4','3.5','3.6'].includes(section)) assert.equal(info.advanced,4);
+  if (['2.7','2.8','3.1','3.2','3.3','3.4','3.5','3.6','4.1','4.2'].includes(section)) assert.equal(info.advanced,4);
   const pdfURL = await page.locator('article a[download]').evaluate(a=>a.href);
   assert.equal(pdfURL, route('files/'+pdf));
   const served = await retry(pdfURL,async () => {
