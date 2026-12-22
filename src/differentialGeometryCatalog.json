@@ -280,14 +280,14 @@
           "title": "抽象曲面的曲率",
           "page": 235,
           "sourcePath": "notes/differential-geometry/ch06-s8.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending"
         },
         {
           "number": "6.9",
           "title": "Gauss-Bonnet 公式",
           "page": 243,
           "sourcePath": "notes/differential-geometry/ch06-s9.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending"
         }
       ]
     },

@@ -1,0 +1,449 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={6.9 Gauss-Bonnet 公式},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第六章：测地曲率和测地线}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.9 Gauss-Bonnet 公式\par}\vspace{6pt}
+{第六章\quad 测地曲率和测地线\par}\end{center}
+从赤道出发，向东走四分之一圈，左转向北走到北极，再左转沿另一条经线回到起点。最后左转一次，恢复出发方向。沿途每一段都在直走，三个弯又各是直角。方向已经恢复，为什么三个转角之和却只有四分之三圈？
+
+\textbf{七分钟独立思考}　让同行者举着一支沿路平行移动的箭头，起初箭头指向正前方。每次左转，同行者只转身，手中的箭头保持原来的切向量。走完三条边并转完三个弯，行进方向相对箭头转了多少？箭头相对出发时转了多少？若将球面半径扩大一倍，这两个答案会改变吗？
+
+\textbf{首读主线}　先看 §6.9.1 怎样分别记录边、角点和内部的贡献，再到 §6.9.4 算三角形角盈。读 §6.9.6 时对照 §6.7 末尾的平行移动，最后合书做两次球面计算。
+
+\textbf{深入推导}　§6.9.2 把平面旋转指标定理与 Green 公式接起来。§6.9.3 和 §6.9.5 追踪每一条内边和每一个顶点，说明怎样从一张坐标图走到整张闭曲面。问题 A 和 D 专门检验转角的取值与区域的拓扑条件。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 243---251 页，定理 9.1，式 (9.1)---(9.21)，图 6.7、6.8。原节无独立习题组，书末未列本节提示。问题 A---D 为原创，文中另补角点、剖分与换标架的论证。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}6.9.1 一圈里的三种转动]{6.9.1 一圈里的三种转动}\label{ux4e00ux5708ux91ccux7684ux4e09ux79cdux8f6cux52a8}
+
+设 \(S\) 为定向光滑曲面，\(D\) 为其上一个紧的圆盘形区域，允许边界有角点。沿 \(C=\partial D\) 行走，始终让区域在左手边。这就规定了边界的正向。记 \(J\) 为切平面内的正向直角旋转。取弧长参数 \(0\le s\le L\)，令 \(T\) 为单位切向。曲线闭合指 \(\gamma(0)=\gamma(L)\)，简单指它在 \([0,L)\) 上单射。
+
+在每一段正则的 \(C^2\) 弧上，向前走一小段时，切向相对平行方向的转动速率为 \(\kappa_g=g(D_sT,JT)\)。到了角点，切向突然从 \(T_-\) 跳到 \(T_+\)，弧长却没有增加。此处必须单独记一个角。
+
+\textbf{外角的约定}　各弧具有正则的单侧延拓。在每个角点，包括首尾相接处，要求 \(T_-\ne -T_+\)，这是教材式 (9.1) 中要用的条件。取从 \(T_-\) 到 \(T_+\) 的有向角 \(\alpha_i\in(-\pi,\pi)\)。若区域一侧的内角为 \(\beta_i\in(0,2\pi)\)，则\nopagebreak[4]
+
+\begin{equation*}
+\alpha_i=\pi-\beta_i.
+\end{equation*}
+
+例如向左拐直角记 \(+\frac{\pi}{2}\)，凹角 \(\beta_i=\frac{3\pi}{2}\) 则记 \(-\frac{\pi}{2}\)。平滑接点记零。简单性本身不能排除尖点。平面上两条弧 \(y=\pm x^2\) 从原点伸到 \(x=1\)，再用竖线段封口，所得曲线没有自交，经过原点时的两侧切向却正好相反。此时只看两支切向不能决定取 \(+\pi\) 还是 \(-\pi\)，以下避开这类退化角。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.9.1（Gauss--Bonnet 公式，教材定理 9.1）}\par
+在上述条件下，沿各光滑弧分别积分，有\nopagebreak[4]
+
+\begin{equation*}
+\iint_D K\,d\sigma+\oint_C\kappa_g\,ds+\sum_{i=1}^n\alpha_i=2\pi.
+\tag{6.9.1}
+\end{equation*}
+
+\end{minipage}\par
+
+这就是教材式 (9.2)。给面积、弧长、角点各分配一个量，便能把连续转弯和突然转弯同时算进去。平面上 \(K=0\)，半径为 \(R\) 的圆周以 \(\frac1R\) 的速率转过长度 \(2\pi R\)，矩形沿边完全不转，只在四个顶点各转直角。两者都得到 \(2\pi\)。若把矩形的一角换成相切的四分之一小圆弧，两个新接点的外角为零，小圆弧的积分正好接替了原先那个直角。这也说明了为什么外角的系数恰为一。
+
+在球面八分体中，边上的测地曲率为零，三个外角只给出 \(\frac{3\pi}{2}\)。定理预言，余下的 \(\frac{\pi}{2}\) 必定来自内部曲率的积分。现在要解释的是，一路只走边界，怎么会遇到内部的量？
+
+\Needspace{12\baselineskip}\section[\S{}6.9.2 在一张图内证明公式]{6.9.2 在一张图内证明公式}\label{ux5728ux4e00ux5f20ux56feux5185ux8bc1ux660eux516cux5f0f}
+
+\textbf{证明}　先设整个 \(D\) 落在一张正向正交坐标图中，坐标平面上的相应区域记作 \(\Omega\)。按教材式 (9.3)，写\nopagebreak[4]
+
+\begin{equation*}
+g=E\,du^2+G\,dv^2,\qquad a=\sqrt E,\quad b=\sqrt G.
+\end{equation*}
+
+用 \(E_1=\frac1a\partial_u,\ E_2=\frac1b\partial_v\) 作正向单位正交标架。沿光滑弧取连续角 \(\theta\)，使\nopagebreak[4]
+
+\begin{equation*}
+T=\cos\theta\,E_1+\sin\theta\,E_2,\qquad
+\cos\theta=a\frac{du}{ds},\quad
+\sin\theta=b\frac{dv}{ds}.
+\end{equation*}
+
+\textbf{先分清转动的参照。} 角 \(\theta\) 量的是切向相对坐标标架的转动，标架自身也在转。令 \(\omega(V)=g(D_VE_1,E_2)\)。对标架内积求导即得 \(D_VE_1=\omega(V)E_2\)，\(D_VE_2=-\omega(V)E_1\)。对 \(T\) 求导并取 \(JT\) 分量，便有\nopagebreak[4]
+
+\begin{equation*}
+D_sT=(\theta'+\omega(T))JT,\qquad
+\kappa_g\,ds=d\theta+\omega.
+\tag{6.9.2}
+\end{equation*}
+
+第二式表示沿弧代入速度后再积分。由 §6.7 的联络公式，\nopagebreak[4]
+
+\begin{equation*}
+\Gamma^v_{uu}=-\frac{a a_v}{b^2},\qquad
+\Gamma^v_{vu}=\frac{b_u}{b}.
+\end{equation*}
+
+由于 \(V(\frac1a)\) 引出的那一项平行于 \(E_1\)，对 \(E_2\) 分量没有贡献，故\nopagebreak[4]
+
+\begin{align*}
+\omega(\partial_u)&=\frac ba\,\Gamma^v_{uu}=-\frac{a_v}{b},\\
+\omega(\partial_v)&=\frac ba\,\Gamma^v_{vu}=\frac{b_u}{a}.
+\end{align*}
+
+代回便得到 §6.1 的 Liouville 公式。沿光滑各段相加，得教材式 (9.4)，\nopagebreak[4]
+
+\begin{equation*}
+\oint_C\kappa_g\,ds
+=\sum_j\Delta_j\theta+
+\oint_{\partial\Omega}\left(-\frac{a_v}{b}\,du+\frac{b_u}{a}\,dv\right).
+\end{equation*}
+
+这里 \(\Delta_j\theta\) 是第 \(j\) 段上一个连续实值角的末值减初值。在一段上先左转再右转，两次转动可以抵消。
+
+\textbf{从边界回到内部。} 上式后一个积分的系数在区域内部也有定义。令 \(P=-\frac{a_v}{b}\)，\(Q=\frac{b_u}{a}\)。由 §6.8.4，\(\partial_2\omega_1-\partial_1\omega_2=K\sqrt{\det(g_{ij})}\)。此处 \(\omega_1=P,\ \omega_2=Q\)，面积系数是 \(ab\)，故 \(P_v-Q_u=Kab\)。再用 Green 公式，\nopagebreak[4]
+
+\begin{align*}
+\oint_{\partial\Omega}(P\,du+Q\,dv)
+&=\iint_\Omega(Q_u-P_v)\,du\,dv\\
+&=\iint_\Omega\left[
+\left(\frac{b_u}{a}\right)_u+\left(\frac{a_v}{b}\right)_v
+\right]du\,dv\\
+&=-\iint_\Omega K ab\,du\,dv\\
+&=-\iint_D K\,d\sigma.
+\tag{6.9.3}
+\end{align*}
+
+这就是教材式 (9.5)。例如单位球的余纬和经度满足 \(a=1,\ b=\sin u\)，所以 \(Q_u-P_v=-\sin u\)，和 \(K=1\) 一致。负号在将面积项移到等号左边后才消失。
+
+\textbf{为什么还剩整整一圈。} 即使切向首尾相同，也只知道连续角的增量是 \(2\pi\) 的整数倍。要确定这个整数，固定坐标纸上的边界及其正向参数 \(t\)，只改变用来量角的度量。依教材第 245 页取 \(0\le h\le1\)，\nopagebreak[4]
+
+\begin{equation*}
+E_h=1+h(E-1),\qquad G_h=1+h(G-1).
+\end{equation*}
+
+两者恒正。此时切向在相应正交单位基下的方向由平面向量\nopagebreak[4]
+
+\begin{equation*}
+w_h(t)=\bigl(\sqrt{E_h}\,\dot u(t),\sqrt{G_h}\,\dot v(t)\bigr)
+\end{equation*}
+
+给出。它始终非零，除以模就得到单位圆上的方向。角点处用较短的有向圆弧把两个单侧方向接起来。同一角点的两个速度经过同一个可逆对角变换，不会突然变成反向共线，故这些短弧也随 \(h\) 连续变化。
+
+这样得到一族连续变化的闭合方向曲线。将一条方向曲线切成有限段，使每一小段落在一个可以连续取角的开半圆中。由一致连续性，在附近的 \(h\) 上仍可沿用这组分段和开半圆。因此各段角增量之和随 \(h\) 连续，而它只能是 \(2\pi\) 的整数倍，故在整个区间上恒定。取 \(h=0\)，由 §2.8 的平面旋转指标定理，正向简单闭曲线的总转角是 \(2\pi\)。回到 \(h=1\)，得\nopagebreak[4]
+
+\begin{equation*}
+\sum_j\Delta_j\theta+\sum_i\alpha_i=2\pi.
+\tag{6.9.4}
+\end{equation*}
+
+光滑闭曲线没有跳角，得到教材式 (9.6)，与 (6.9.3) 合用即为教材式 (9.7)。有角点时用 (6.9.4) 代替光滑情形的整圈转角，正是教材式 (9.8)---(9.9)，从而证得单张图内的 (6.9.1)。
+
+\Needspace{12\baselineskip}\section[\S{}6.9.3 怎样拼起两块区域]{6.9.3 怎样拼起两块区域}\label{ux600eux6837ux62fcux8d77ux4e24ux5757ux533aux57df}
+
+若北极落在区域里，经纬标架就不能覆盖全域。改用小块的正交坐标图时，切向的方向角要随标架改变。好在 (6.9.1) 中已经没有 \(\theta\) 了，拼接时只需计算几何量。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/gb-gluing.pdf}\end{center}
+
+\textbf{图 6.9.1}　对应教材图 6.7。公共边从 \(A_3=A_6\) 通向 \(A_4=A_5\)，两块区域分别在它的两侧。右图放大上端，合并后的外角为负。
+
+两块区域沿一条完整公共边相接。正向走第一块和第二块的边界，在公共边上方向相反。反向后 \(D_sT\) 不变，\(JT\) 变号，所以两次测地曲率积分相消。公共边面积为零，面积积分直接相加。最后看公共边的上端，合并后的内角是 \(\beta_4+\beta_5\)，因此\nopagebreak[4]
+
+\begin{align*}
+\widetilde\alpha_4
+&=\pi-(\beta_4+\beta_5)=\alpha_4+\alpha_5-\pi,\\
+\widetilde\alpha_3
+&=\alpha_3+\alpha_6-\pi.
+\end{align*}
+
+这就是教材式 (9.10)。两端共减去 \(2\pi\)，恰好把两个圆盘的 \(4\pi\) 改为一个圆盘的 \(2\pi\)。如果某端拼成光滑点，新外角自动为零。
+
+\textbf{许多小块在内点相会时。} 任意两块未必只共用一条边，逐块拼接也可能暂时产生洞。为避免对拼接次序作假设，可以一次数清所有角。这里沿用教材的曲面剖分事实，紧光滑曲面及其分段光滑的正则边界可以作有限的相容三角剖分，指定的角点可以取作顶点。由 §6.3 的局部测地平行坐标，每一点附近都有正交图。对紧区域取有限子覆盖，利用 Lebesgue 数，将剖分细分到每个闭三角形都落在一张图内。三角形的边允许弯曲。
+
+设顶点、边、面数依次为 \(v,e,f\)，其中内点数为 \(v_0\)，边界顶点数为 \(v_b\)。每个三角形有三个角，故全部外角和等于 \(3\pi f\) 减去全部内角和。内点周围的内角共 \(2\pi\)，边界顶点的内角共 \(\pi-\alpha_i\)，光滑的分点也按 \(\alpha_i=0\) 计。记第 \(j\) 片的第 \(k\) 个外角为 \(a_{jk}\)，则\nopagebreak[4]
+
+\begin{equation*}
+\sum_{j=1}^f\sum_{k=1}^3 a_{jk}
+=3\pi f-2\pi v_0-\pi v_b+\sum_{i=1}^{v_b}\alpha_i.
+\end{equation*}
+
+将各片公式相加，内边积分仍逐对抵消。又因每条内边计两次、边界边计一次，边界上边数等于顶点数，有 \(3f=2e-v_b\)。因此\nopagebreak[4]
+
+\begin{align*}
+\iint_D K\,d\sigma+\oint_{\partial D}\kappa_g\,ds+\sum_i\alpha_i
+&=2\pi v_0+\pi v_b-\pi f\\
+&=2\pi(v-e+f).
+\tag{6.9.5}
+\end{align*}
+
+对于圆盘，平面图的 Euler 公式给出 \(v-e+f=1\)。确实，将剖分画到平面上，连同外面一片共 \(f+1\) 个面。每删去一条位于回路上的边，边数和面数各减一，图保持连通。最后只剩一棵树，有 \(v-1\) 条边和一个外面，故 \(v-e+(f+1)=2\)。这就完成了定理 6.9.1 的证明。
+
+若区域有洞，式 (6.9.5) 仍然成立，右端应写成 \(2\pi\chi(D)\)，其中 \(\chi(D)=v-e+f\)。平面圆环的外圆逆时针、内圆顺时针，两项分别为 \(2\pi\) 和 \(-2\pi\)，总和为零。用一个圆盘替代圆环会漏掉整整一圈。
+
+\Needspace{12\baselineskip}\section[\S{}6.9.4 测地多边形与角盈]{6.9.4 测地多边形与角盈}\label{ux6d4bux5730ux591aux8fb9ux5f62ux4e0eux89d2ux76c8}
+
+设圆盘形区域 \(D\) 由 \(n\) 段测地线围成。沿每一段有 \(D_sT=0\)，故 (6.9.1) 化为\nopagebreak[4]
+
+\begin{equation*}
+\sum_{i=1}^n\alpha_i=2\pi-\iint_D K\,d\sigma.
+\end{equation*}
+
+再将外角改写成内角，得\nopagebreak[4]
+
+\begin{equation*}
+\sum_{i=1}^n\beta_i=(n-2)\pi+\iint_D K\,d\sigma.
+\end{equation*}
+
+特别地，对于测地三角形，\nopagebreak[4]
+
+\begin{equation*}
+\beta_1+\beta_2+\beta_3-\pi=\iint_D K\,d\sigma.
+\tag{6.9.6}
+\end{equation*}
+
+这依次对应教材式 (9.11)---(9.13)。左端叫作三角形的有符号角盈。若 \(K\) 处处为正，内角和超过 \(\pi\)，外角和小于 \(2\pi\)。负曲率时两个不等式同时反向。若曲率变号，正负部分可以抵消，单个三角形恰好具有平面内角和并不能证明整个区域平坦。
+
+\textbf{为什么 Klein 圆内的直线三角形也能有角亏。} 在 §6.4 的 Klein 模型里，测地线画成弦，内角却要由双曲度量计算。圆上边界不属于模型。三顶点均在圆内时，若 \(K=-1\)，三角形面积恰为 \(\pi-\sum_i\beta_i\)。用纸面量角器得到的三个角之和永远是 \(\pi\)，其中量角的尺已经换了。
+
+\textbf{由小三角形测曲率。} 若一族正面积的测地三角形 \(D_m\) 缩向 \(p\)，即 \(\sup_{q\in D_m}d(p,q)\to0\)，用 \(\varepsilon_m\) 表示角盈。由连续性，\nopagebreak[4]
+
+\begin{equation*}
+\left|\frac{\varepsilon_m}{A(D_m)}-K(p)\right|
+\le\sup_{q\in D_m}|K(q)-K(p)|\longrightarrow0.
+\end{equation*}
+
+这个结论不要求三角形保持相似，也不要求 \(p\) 恰在内部。它将 §6.8 从度量算出的同一个 \(K(p)\) 解释为单位面积上的极限角盈。测量时若边的测地曲率不为零，就要先把边上的转动分离出来。
+
+\Needspace{12\baselineskip}\section[\S{}6.9.5 闭曲面的总曲率]{6.9.5 闭曲面的总曲率}\label{ux95edux66f2ux9762ux7684ux603bux66f2ux7387}
+
+将球面分成南北两个半球。赤道在两侧的正向恰好相反，它在球面上又是测地线。每个半球都由 (6.9.1) 给出总曲率 \(2\pi\)，整张球面得到 \(4\pi\)。将球面压扁成椭球，赤道之外的曲率会重新分布。总积分还能保持吗？
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.9.2（闭曲面的 Gauss--Bonnet 定理）}\par
+若 \(S\) 是紧致、无边界的定向光滑曲面，则\nopagebreak[4]
+
+\begin{equation*}
+\iint_S K\,d\sigma=2\pi\chi(S),\qquad \chi(S)=v-e+f.
+\tag{6.9.7}
+\end{equation*}
+
+\end{minipage}\par
+
+\textbf{证明}　紧致性保证开覆盖有有限子覆盖，无边界保证剖分后每条边都邻接两侧。取有限三角剖分，按需细分到各片可用局部公式。每条边的两次诱导方向相反，边积分全部消失。按教材第 248 页记第 \(i\) 个顶点周围的三角形数为 \(f_i\)。在此点周围走满一圈，得\nopagebreak[4]
+
+\begin{equation*}
+\sum_{j=1}^{f_i}\beta_{ij}=2\pi,\qquad
+\sum_{j=1}^{f_i}\alpha_{ij}=(f_i-2)\pi.
+\end{equation*}
+
+按顶点数角得 \(\sum_i f_i=3f\)，按边数各片的边得 \(3f=2e\)。对所有三角形的 (6.9.1) 求和，\nopagebreak[4]
+
+\begin{align*}
+\iint_S K\,d\sigma
+&=2\pi f-\pi\sum_{i=1}^v(f_i-2)\\
+&=2\pi f-2\pi e+2\pi v\\
+&=2\pi\chi(S).
+\end{align*}
+
+这就证得教材式 (9.14)。其左端积分遍及全部面片，故积分域写作整个 \(S\)。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/gb-cells.pdf}\end{center}
+
+\textbf{图 6.9.2}　对应教材图 6.8。左图的六个顶点是三条坐标轴的正负端点。右图箭头标明粘合时的参数方向。若沿正向边界行走，同一对边上的走向恰好相反。
+
+\textbf{在图上逐个计数。} 左图 \(v=6,\ e=12,\ f=8\)，故 \(\chi=2\)。右图可由环面参数\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r(u,v)=\bigl((R+r\cos v)\cos u,\ (R+r\cos v)\sin u,\ r\sin v\bigr),
+\qquad R>r>0
+\end{equation*}
+
+理解。两个参数各以 \(2\pi\) 为周期，切开一条经线和一条纬线，得到一个参数方形。横纵各三等分，每个小方格加入一条对角线。粘回后每个方向只有三个不同的网格坐标，故 \(v=9\)，横边、纵边、对角线各九条，\(e=27\)，面数 \(f=18\)。于是 \(\chi=0\)，环面总曲率为零。直接用 \(a=R+r\cos v,\ b=r\) 检查，得 \(K\,d\sigma=\cos v\,du\,dv\)。外侧和内侧的积分恰好抵消。
+
+\textbf{从剖分回到曲面。} 固定度量时，(6.9.7) 左端不依赖剖分，所以右端也与剖分无关。固定剖分时，右端只计顶点、边和面，所以换任意光滑度量，左端都不变。这解释了球面变成椭球后为何仍有总曲率 \(4\pi\)。
+
+再看一个把手怎样改变答案。给两张闭曲面各去掉一个开三角形，保留三条边，各自的 Euler 示性数减少一。将两个边界按顶点和边配对粘合，合计少了三个顶点和三条边，二者抵消。因此所得连通和 \(S\) 满足 \(\chi(S)=\chi(S_1)+\chi(S_2)-2\)。从球面出发，每接一个环面就少二。对于这样得到的亏格为 \(g\) 的定向闭曲面，\nopagebreak[4]
+
+\begin{equation*}
+\chi(S)=2-2g,\qquad \iint_S K\,d\sigma=4\pi(1-g).
+\end{equation*}
+
+特别地，环面上不可能存在处处正曲率的度量。若 \(K\ge0\)，由连续性和积分为零，必有 \(K\equiv0\)。把欧氏方形平移粘合可给出这样的抽象平坦环面，它与上述旋转环面所带的度量不同。
+
+\Needspace{12\baselineskip}\section[\S{}6.9.6 平行移动一周的转角]{6.9.6 平行移动一周的转角}\label{ux5e73ux884cux79fbux52a8ux4e00ux5468ux7684ux8f6cux89d2}
+
+回到开头的箭头。先设 \(D\) 在一张正向正交图内，取 §6.9.2 的标架。这正是教材式 (9.15)---(9.16) 的选择。记平行移动的单位向量为\nopagebreak[4]
+
+\begin{equation*}
+X=\cos\varphi\,E_1+\sin\varphi\,E_2.
+\end{equation*}
+
+把标架求导公式代入，得\nopagebreak[4]
+
+\begin{equation*}
+D_sX=(\varphi'+\omega(T))JX.
+\end{equation*}
+
+因 \(JX\) 是单位向量，平行条件等价于 \(\varphi'=-\omega(T)\)。与 (6.9.2) 比较，得到教材式 (9.17)---(9.20) 的核心关系，\nopagebreak[4]
+
+\begin{equation*}
+\frac{d}{ds}(\theta-\varphi)=\kappa_g.
+\tag{6.9.8}
+\end{equation*}
+
+左端是切向相对手中箭头的角速度。经过顶点时，\(T\) 按外角跳转，\(X\) 连续传给下一条边。取起点在一条边的内部，逐段积分，得\nopagebreak[4]
+
+\begin{align*}
+\varphi(L)-\varphi(0)
+&=\sum_j\Delta_j\theta-\oint_C\kappa_g\,ds\\
+&=2\pi-\sum_i\alpha_i-\oint_C\kappa_g\,ds\\
+&=\iint_D K\,d\sigma.
+\tag{6.9.9}
+\end{align*}
+
+这补全了教材式 (9.21) 的分段情形。也可以直接对 \(\varphi'=-\omega(T)\) 积分并用 (6.9.3)。后一种推导不需要先观察切向如何在顶点跳转。
+
+\textbf{比较两个向量和记录整段转动。} 标架若光滑地定义在整个圆盘上，换另一组这样的正向单位正交标架，相差一个能在盘上连续取实值的角 \(\psi\)。这是因为圆盘单连通，从起点沿路连续取角时，任意闭路都能收缩到一点，绕数为零。于是 \(\varphi\) 改为 \(\varphi-\psi\)，首尾差不变。对任意覆盖圆盘的这种标架，在每一张足够小的正交图内，若相对该图标架的转角为 \(\psi\)，由乘积法则得 \(\widetilde\omega=\omega+d\psi\)，闭路上附加项积分为零。将小片的 (6.9.3) 相加，内边抵消，实值等式 (6.9.9) 仍成立。
+
+若只比较起点切平面中的初向量和终向量，能读出的转角 \(\delta\) 总是按模 \(2\pi\) 确定。即使跨越许多张图，也可直接追踪切向相对平行向量的角。它在光滑段增加 \(\int\kappa_g\,ds\)，在角点增加 \(\alpha_i\)。切向回到自身，故相对角的总增量模 \(2\pi\) 为 \(-\delta\)。由 (6.9.1)，\nopagebreak[4]
+
+\begin{equation*}
+\delta\equiv-\oint_C\kappa_g\,ds-\sum_i\alpha_i
+\equiv\iint_D K\,d\sigma\pmod{2\pi}.
+\end{equation*}
+
+\textbf{七分钟题核对}　沿三段大圆，切向相对手中箭头的角保持不变。三次左转使相对角增加 \(\frac{3\pi}{2}\)。既然切向已经复原，箭头就相对初向量转了 \(-\frac{3\pi}{2}\)，即正向 \(\frac{\pi}{2}\)。半径加倍，面积变成四倍，曲率变成四分之一，曲率积分不变，两个转角也都不变。起点若在顶点，应约好从出发侧开始、回到顶点后再作最后一次路线转弯，这样每个角恰计一次。
+
+\Needspace{12\baselineskip}\section[\S{}6.9.7 原创进阶问题]{6.9.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　同一条纬线为何算出两个角}\label{ux95eeux9898-a-ux540cux4e00ux6761ux7eacux7ebfux4e3aux4f55ux7b97ux51faux4e24ux4e2aux89d2}
+
+在单位球面上取北极帽 \(0\le r\le r_0\)，其中 \(r\) 是余纬，\(0<r_0<\pi\)。从经度零向东绕一周。分别计算边界测地曲率积分、极帽总曲率和相对经纬标架的平行向量角增量。最后两个量为何相差整整一圈？
+
+\textbf{解}　外法向定向下，正向坐标为 \((r,\lambda)\)。沿边界 \(T=E_2\)，\(JT=-E_1\) 指向北极，故向东正是正向。此处 \(\omega=\cos r\,d\lambda\)，切向相对标架的角恒为 \(\frac{\pi}{2}\)。由 (6.9.2)，\nopagebreak[4]
+
+\begin{align*}
+\kappa_g&=\frac{\cos r_0}{\sin r_0},\\
+\oint_C\kappa_g\,ds&=2\pi\cos r_0,\\
+\iint_D K\,d\sigma&=2\pi\int_0^{r_0}\sin r\,dr=2\pi(1-\cos r_0).
+\end{align*}
+
+两项合计 \(2\pi\)，超过半球时边界项为负。相对经纬标架的平行向量角增量为 \(-\oint_C\omega=-2\pi\cos r_0\)。经纬标架在北极没有定义，不能对它在整个极帽上直接套用 Green 公式。删去 \(r<\varepsilon\)，内圈向西走，贡献 \(-2\pi\cos\varepsilon\)。当 \(\varepsilon\to0\) 时这项趋于 \(-2\pi\)，正好解释了整圈差。若 \(r_0=\frac{\pi}{2}\)，平行向量返回自身，极帽总曲率仍为 \(2\pi\)。
+
+\Needspace{8\baselineskip}\subsection{问题 B　两条测地线能否围住小岛}\label{ux95eeux9898-b-ux4e24ux6761ux6d4bux5730ux7ebfux80fdux5426ux56f4ux4f4fux5c0fux5c9b}
+
+假设两段不同的测地弧只在两个端点相交，围成一个圆盘形区域，两个内角均在 \((0,2\pi)\) 中。若 \(K\le0\)，能有这样的图形吗？在半径 \(R\) 的球面上，取夹角 \(\eta\in(0,\pi)\) 的两条从北极通往南极的半大圆，求较小一片的面积。
+
+\textbf{解}　把两段弧也看成测地多边形，取 \(n=2\)，得\nopagebreak[4]
+
+\begin{equation*}
+\beta_1+\beta_2=\iint_D K\,d\sigma.
+\end{equation*}
+
+左端严格为正，故 \(K\le0\) 时不可能。这里同时使用了圆盘条件和两角非退化的假设。球面情形两个内角都是 \(\eta\)，而 \(K=\frac1{R^2}\)，所以 \(A=2\eta R^2\)。直接积分 \(R^2\sin r\)，余纬取 \([0,\pi]\)，经度取 \([0,\eta]\)，也得到同一面积。
+
+\Needspace{19\baselineskip}\subsection{问题 C　一个顶点移到双曲平面的无穷远处}\label{ux95eeux9898-c-ux4e00ux4e2aux9876ux70b9ux79fbux5230ux53ccux66f2ux5e73ux9762ux7684ux65e0ux7a77ux8fdcux5904}
+
+上半平面度量为 \(g=\frac{dx^2+dy^2}{y^2}\)。取 \(0<a<1\)，在半圆 \(x^2+y^2=1\) 上取横坐标为 \(\pm a\) 的两点，再沿两条竖直测地线向上无限延伸。求这三条边所围区域的面积，并解释为什么不能立刻使用紧圆盘公式。
+
+\textbf{解}　上端顶点不在上半平面中。先在 \(y=H>1\) 截断。记 \(\tau=\arcsin a\)，则右下角点为 \((\sin\tau,\cos\tau)\)。沿下边由左向右时，欧氏单位切向到达右端为 \((\cos\tau,-\sin\tau)\)，随后向上，外角为 \(\frac{\pi}{2}+\tau\)。度量保角，故两个下角的内角均为 \(\frac{\pi}{2}-\tau\)，两个上角均为直角。四个外角之和为 \(2\pi+2\tau\)。
+
+下边圆弧和两条竖边是测地线。上边向左走，由 §6.7 问题 B 的计算，\(\kappa_g=-1\)，长度为 \(\frac{2a}{H}\)。因 \(K=-1\)，截断区域的面积 \(A_H\) 满足\nopagebreak[4]
+
+\begin{equation*}
+-A_H-\frac{2a}{H}+2\pi+2\tau=2\pi.
+\end{equation*}
+
+令 \(H\to\infty\) 得 \(A=2\tau\)。直接积分也有\nopagebreak[4]
+
+\begin{equation*}
+A=\int_{-a}^a\int_{\sqrt{1-x^2}}^\infty\frac{dy\,dx}{y^2}
+=\int_{-a}^a\frac{dx}{\sqrt{1-x^2}}=2\arcsin a.
+\end{equation*}
+
+上边的长度在极限中趋于零，两个上角的外角之和却始终为 \(\pi\)。这就是把无穷远顶点的内角记作零的根据。
+
+\Needspace{8\baselineskip}\subsection{问题 D　处处平坦还能绕出转角吗}\label{ux95eeux9898-d-ux5904ux5904ux5e73ux5766ux8fd8ux80fdux7ed5ux51faux8f6cux89d2ux5417}
+
+在去掉顶点的圆锥面上取度量 \(g=dr^2+c^2r^2\,d\lambda^2\)，\(r>0\)，\(0<c<1\)，经度以 \(2\pi\) 为周期。求沿 \(r=r_0\) 按经度增加方向平行移动一周的转角，并验证任意两条这样的圆之间的 Gauss--Bonnet 公式。
+
+\textbf{解}　用 \(a=1,\ b=cr\) 得 \(K=-\frac{b_{rr}}b=0\)，而 \(\omega=c\,d\lambda\)。沿圆一周平行移动时，\nopagebreak[4]
+
+\begin{equation*}
+\Delta\varphi=-2\pi c\equiv2\pi(1-c)\pmod{2\pi}.
+\end{equation*}
+
+把圆锥沿一条母线剪开，换角坐标 \(\theta=c\lambda\) 得欧氏扇形，扇形角为 \(2\pi c\)。保持向量在展开图中的方向，再将两条母线识别，得到的转角正是缺少的扇形角。
+
+单个圆在去顶点曲面上没有围出一个圆盘。对环带 \(r_1\le r\le r_2\)，其中 \(0<r_1<r_2\)，外圈的测地曲率积分为 \(2\pi c\)，内圈为 \(-2\pi c\)，面积项为零，恰得 \(2\pi\chi(D)=0\)。若把顶点加回来，顶点处的度量已不满足本节光滑性条件。
+
+\Needspace{12\baselineskip}\section[\S{}6.9.8 方法回顾与教材校审]{6.9.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　先判断区域是否为圆盘，标出正向边界，再分别计算曲率积分、光滑边上的测地曲率积分和有向外角和。若问题只给测地边和内角，可直接用角盈。若要比较平行移动的初末方向，最后将曲率积分按模 \(2\pi\) 理解。
+
+\textbf{教材校审}　第 244 页式 (9.1) 的反向切向要在允许角点时另行排除。第 245---246 页所用的方向角增量是带符号的净变化量。第 246 页两片拼接时，每个公共端点都减去 \(\pi\)。第 249 页式 (9.14) 的积分范围是整个闭曲面。第 250---251 页式 (9.21) 比较实值角时，须核对所用标架能否延到整个区域，问题 A 给出了差一整圈的情形。
+
+\Needspace{30\baselineskip}
+\textbf{合书自测}　在外法向定向的单位球面上，取 \(A=e_x,\ B=e_y,\ N=e_z\)。沿短大圆弧依次走 \(A,B,N,A\)。不先用 Gauss--Bonnet 公式，分别求内角和、角盈、面积和曲率积分。再把两条经线的夹角改为 \(60^\circ\)，复算四个量。两次结果如何核对 §6.7 中手中箭头的转角？
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/gb-triangles.pdf}\end{center}
+
+\textbf{图 6.9.3}　左图为八分体，右图把 \(B\) 沿赤道移到 \(B_\alpha\)。正投影不保角。应在北极的切平面内读两条经线的夹角。
+
+\textbf{核对}　设 \(B_\alpha=(\cos\alpha,\sin\alpha,0)\)，\(0<\alpha<\pi\)。两条经线都垂直于赤道。在 \(N\) 处，向 \(A\) 和 \(B_\alpha\) 出发的两条单位切向分别是 \(e_x\) 和 \((\cos\alpha,\sin\alpha,0)\)，因此内角为 \(\alpha\)。加上赤道上的两个直角，内角和为 \(\pi+\alpha\)，角盈为 \(\alpha\)。独立地按余纬和经度积分，\nopagebreak[4]
+
+\begin{equation*}
+A(D)=\int_0^\alpha\int_0^{\frac{\pi}{2}}\sin r\,dr\,d\lambda=\alpha.
+\end{equation*}
+
+极点是面积为零的单点，也可先截到 \(r=\varepsilon\) 再取极限。单位球 \(K=1\)，所以曲率积分同样为 \(\alpha\)。按题目所列四项的次序，分别得到\nopagebreak[4]
+
+\begin{align*}
+\alpha=\frac{\pi}{2}&\quad\Longrightarrow\quad
+\left(\frac{3\pi}{2},\frac{\pi}{2},\frac{\pi}{2},\frac{\pi}{2}\right),\\
+\alpha=\frac{\pi}{3}&\quad\Longrightarrow\quad
+\left(\frac{4\pi}{3},\frac{\pi}{3},\frac{\pi}{3},\frac{\pi}{3}\right).
+\end{align*}
+
+两次正向转角分别为 \(\frac{\pi}{2}\) 和 \(\frac{\pi}{3}\)。在 \(A\) 处把 \(e_y\) 正向转过 \(\alpha\)，所得 \(\cos\alpha\,e_y+\sin\alpha\,e_z\) 正是 §6.7 逐段平行移动得到的终向量。现在，我们可以从三角形的面积读出平行向量的转角。 \textbf{换掉一条边}　把赤道弧换成余纬 \(s_0\) 的纬圆弧，其中 \(0<s_0<\frac\pi2\)。三处内角都不变，还能用角盈直接求面积吗？
+
+\textbf{核对}　两条经线仍是测地线。由问题 A，向东走过经差 \(\alpha\) 的纬圆弧时，\nopagebreak[4]
+
+\begin{equation*}
+\int_{\text{纬圆弧}}\kappa_g\,ds
+=\cot s_0\cdot\alpha\sin s_0
+=\alpha\cos s_0.
+\end{equation*}
+
+外角和仍是 \(2\pi-\alpha\)。从角盈中扣掉这一段的测地曲率积分，才得到 \(\alpha(1-\cos s_0)\)。这正是 §6.8 末尾用球极投影算出的转角。让 \(s_0\) 趋于零，区域缩向北极，几乎全部角盈都由短短的纬圆弧承担。
+
+\end{document}
