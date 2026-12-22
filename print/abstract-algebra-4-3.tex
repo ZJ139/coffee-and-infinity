@@ -1,0 +1,431 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={4.3 子环　理想与商环},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 4.3 子环　理想与商环}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 4.3 子环　理想与商环\par}\end{center}
+收到两个整系数多项式，纸上只许为每个多项式记一个数。若各记常数项，单凭记录就能算出它们的和与积的常数项。若各记一次项系数，和仍能算，积却算不出来。这两种记录究竟差在哪里？
+
+\textbf{七分钟独立思考}　取 \(f=x\)，把另一个因子从 \(0\) 换成 \(1\)。替换前后，两个因子的一次项系数都没变，乘积呢？把同样的检验用在常数项上。再把常数项只记到模 \(3\)，写出所有与零有相同记录的多项式，并试着用两个元素生成它们。
+
+\textbf{首读主线}　从 §4.3.2 的左右乘法读到 §4.3.4 的图 1。每遇到一种分类，先写出零所在的类，再检验这个类里的元素与环中任意元素相乘会落到哪里。合书后做问题 A。
+
+\textbf{深入推导}　§4.3.1 和 §4.3.3 比较同一个元素生成的子环与理想。§4.3.5 把双侧理想改成左理想，观察结论如何从单环加强到除环。习题 12 和问题 C 解释理想的乘积为何要允许有限和。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 81---84 页，习题四第 10---13 题见第 96 页。选补 Yao《抽象代数学》§3.2 的例 5 及习题 6、11（印刷第 71---72 页），并对照定理 2-2（第 70---71 页）。问题 A---D 为原创练习。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}4.3.1 子环与生成子环}\label{ux5b50ux73afux4e0eux751fux6210ux5b50ux73af}
+
+\Needspace{4\baselineskip}
+\textbf{定义 4.6}　环 \(R\) 的非空子集 \(S\) 若在原有的加法、乘法下构成环，就称 \(S\) 为 \(R\) 的子环，也称 \(R\) 为 \(S\) 的扩环。沿用主教材的约定，环可以没有乘法单位元，子环也不必包含大环的单位元。
+
+\textbf{子环判据}　对非空集 \(S\subseteq R\)，只须验证
+
+\[
+a,b\in S\ \Longrightarrow\ a-b\in S,\quad ab\in S.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　子环当然满足这两条。反过来，取 \(a\in S\) 得 \(0=a-a\in S\)，再取任意 \(b\in S\) 得 \(-b=0-b\in S\)，从而 \(a+b=a-(-b)\in S\)。因此 \(S\) 是加法子群，又对乘法封闭。两种结合律、加法交换律和两条分配律在 \(R\) 中成立，限制到 \(S\) 仍成立。特别地，\(\{0\}\) 与 \(R\) 都是子环，只在单元素环中二者重合。
+
+\Needspace{10\baselineskip}
+\textbf{补题　子环里另有一个单位元}　Yao §3.2 习题 11。在 \(\mathbb Z_{10}\) 中，子集 \(S=\{0,2,4,6,8\}\) 对减法、乘法都封闭。它不含 \(1\)，还能有自己的单位元吗？
+
+\Needspace{4\baselineskip}
+\textbf{解}　若 \(e\) 是这样的单位元，必有 \(2e\equiv2\pmod{10}\)，即 \(e\equiv1\pmod5\)。两个候选 \(1,6\) 中只有 \(6\) 属于 \(S\)。对所有偶数 \(2k\) 都有 \(6\cdot2k-2k=10k\)，故 \(6\) 确实在 \(S\) 中起单位元作用。换到整个环里，\(6\cdot1=6\) 就暴露了差别。
+
+\Needspace{4\baselineskip}
+\textbf{命题 4.3}　\(R\) 的任意一族子环的交仍为子环。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　各子环都含 \(0\)。若 \(a,b\) 同时属于每个子环，则 \(a-b,ab\) 也同时属于每个子环，应用子环判据即可。若指标集为空，在全集 \(R\) 内约定空交为 \(R\)，结论仍成立。
+
+\Needspace{7\baselineskip}\subsection{怎样写出生成子环的所有元素}\label{ux600eux6837ux5199ux51faux751fux6210ux5b50ux73afux7684ux6240ux6709ux5143ux7d20}
+
+给定非空集 \(T\subseteq R\)。所有包含 \(T\) 的子环中至少有 \(R\)，它们的交记作 \([T]\)。由命题 4.3，这个交是包含 \(T\) 的最小子环。
+
+给自己一张只写着 \(T\) 中各元素的纸，允许反复作减法和乘法。每写出一个乘积，乘积的长度可以不同，因子的先后次序也要保留。最终恰好能得到
+
+\[
+[T]=\left\{\sum_{j=1}^{m}\varepsilon_j
+t_{j1}\cdots t_{jn_j}\right\},
+\]
+
+其中 \(m,n_j\ge1\)，\(\varepsilon_j\in\{1,-1\}\) 表示加法正负号，\(t_{jk}\in T\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　右边含有所有长度为一的正项，因此含 \(T\)。两串和作差，只须把后一串的符号取反后接上。作乘积，用分配律逐项展开，每一项仍是两个有序乘积接在一起，符号按正负法则确定。由判据，右边是子环。反过来，任何包含 \(T\) 的子环都包含这些乘积和它们的有限带符号和。两个包含关系合在一起便得等式。
+
+当 \(T=\{a\}\) 时，合并相同的幂得到
+
+\[
+[\{a\}]=\left\{\sum_{i=1}^{m} n_i a^i
+\ \middle|\ m\ge1,\ n_i\in\mathbb Z\right\}.
+\]
+
+没有自由选取的常数项。在 \(\mathbb Z[x]\) 中，\(x\) 生成的子环正好由常数项为零的多项式组成。若换成 \(2\)，它生成的子环就只有偶整数，因为从 \(2\) 出发作多少次加、减、乘也写不出 \(2x\)。
+
+\Needspace{9\baselineskip}\section{\S{}4.3.2 左理想与右理想}\label{ux5de6ux7406ux60f3ux4e0eux53f3ux7406ux60f3}
+
+设 \(I\) 是准备归入零类的元素全体。在加法下，若 \(u,v\) 归零，\(u-v\) 也得归零。加法子群判据到这里就够了。现在要相乘，\(u\) 与 \(0\) 既然算同类，无论左边放什么 \(r\)，\(ru\) 都应与 \(r0\) 同类。若改在右边放 \(r\)，还得检验 \(ur\)。
+
+\Needspace{4\baselineskip}
+\textbf{定义 4.7}　设 \(I\) 为 \((R,+)\) 的子群。若对每个 \(r\in R\) 和 \(u\in I\) 都有 \(ru\in I\)，称 \(I\) 为左理想。若总有 \(ur\in I\)，称为右理想。两者都成立时称为双侧理想，简称理想。
+
+因而验证理想只需查非空、对减法封闭和两侧吸收。单侧理想已经是子环，因为检验内部两个元素的乘积时，一侧吸收就够了。零理想 \(0=\{0\}\) 和 \(R\) 本身称为平凡理想。主教材第 82 页把同时满足 \(I\ne0\)、\(I\ne R\) 的理想称为真理想。下文需要排除哪一种情形就直接写出条件。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.12　中心}　记 \(C=\{c\in R\mid cr=rc\text{ 对每个 }r\in R\}\)。它含零，对 \(c,d\in C\) 及任意 \(r\)，
+
+\begin{align*}
+(c-d)r&=rc-rd=r(c-d),\\
+(cd)r&=c(rd)=(rc)d=r(cd).
+\end{align*}
+
+故 \(C\) 是子环。在二阶有理矩阵环中，单位矩阵属于中心，若中心是理想，它就含每个矩阵 \(A=A\,I_2\)。但用矩阵单位 \(E_{ij}\) 计算，有 \(E_{11}E_{12}=E_{12}\) 而 \(E_{12}E_{11}=0\)，故 \(E_{11}\) 不在中心。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.13　整数的倍数}　对每个 \(n\in\mathbb Z\)，集合 \(n\mathbb Z\) 含零，\(kn-\ell n=(k-\ell)n\)，且任意整数乘 \(kn\) 仍为 \(n\) 的倍数，故它是理想。每个包含 \(n\) 的理想都含全部整数倍，因而这就是 \(n\) 生成的理想 \((n)\)。其中 \((0)=0\)，\((1)=(-1)=\mathbb Z\)。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.14　理想的交}　任意一族理想的交含零。交中两元之差仍在每个理想内，交中任一元被任意环元左乘或右乘后也仍在每个理想内。故交是理想，包括空交取 \(R\) 的情形。
+
+\Needspace{7\baselineskip}\subsection{补例　只保留第一列}\label{ux8865ux4f8b-ux53eaux4fddux7559ux7b2cux4e00ux5217}
+
+据 Yao §3.2 例 5。设 \(R=M_2(\mathbb Q)\)，令 \(L\) 是第二列为零的矩阵全体。它是加法子群。若 \(B\in L\)，则 \(AB\) 的第二列是 \(A\) 乘以零列，所以 \(AB\in L\)。但
+
+\[
+E_{11}\in L,\qquad E_{11}E_{12}=E_{12}\notin L.
+\]
+
+故 \(L\) 只是左理想。同理，第二行为零的矩阵全体是右理想，左乘 \(E_{21}\) 可以把 \(E_{11}\) 的第一行搬到第二行，所以它不是左理想。
+
+\Needspace{9\baselineskip}\section{\S{}4.3.3 一个元素生成的理想}\label{ux4e00ux4e2aux5143ux7d20ux751fux6210ux7684ux7406ux60f3}
+
+\Needspace{4\baselineskip}
+\textbf{定义 4.8}　所有包含非空集 \(T\) 的理想之交，称为 \(T\) 生成的理想，记为 \((T)\)。由例 4.14，它是包含 \(T\) 的最小理想。若只有一个生成元 \(a\)，所得的 \((a)\) 称为主理想。
+
+\textbf{一般公式}　从 \(a\) 出发，取整数倍给出 \(na\)，允许左乘得到 \(sa\)，允许右乘得到 \(at\)，两边都乘就出现 \(xay\)。所有这些项相加，得到
+
+\[
+(a)=\left\{\sum_{i=1}^m x_iay_i+sa+at+na\right\},
+\]
+
+其中 \(m\ge1\)，\(x_i,y_i,s,t\in R\)，\(n\in\mathbb Z\)。不需要的项让乘数为零即可。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　任何含 \(a\) 的理想都含右边。反过来，右边含 \(a\)，对作差封闭，因为每项负号都可以放进某个乘数或整数系数中。任取 \(r\in R\)，对上述一般元 \(z\) 有
+
+\begin{align*}
+rz&=\sum_i(rx_i)ay_i+(rs+nr)a+rat,\\
+zr&=\sum_i x_ia(y_ir)+sar+a(tr+nr).
+\end{align*}
+
+两式仍有规定的形状，所以右边是理想，由最小性得证。若环有幺元，可在缺乘数的位置放 \(1\)。若环交换，可以把右乘数移到左边。习题 10、11 分别说明这两个假设各能省去哪些项。
+
+\textbf{多个生成元}　将 \(t\) 遍历 \(T\)，从各主理想 \((t)\) 中任取有限多个元素相加，所得全体就是 \((T)\)。事实上，这些和包含 \(T\)，对作差封闭，任意左乘、右乘可按分配律逐项进行，每一项仍落在原来的主理想中。故它们构成理想。反向包含来自每个 \((t)\subseteq(T)\)。即使 \(T\) 无限，每个具体表达式也只用有限多个生成元。
+
+\Needspace{9\baselineskip}
+\textbf{回到整系数多项式}　在含幺交换环 \(\mathbb Z[x]\) 中，\((2)=2\mathbb Z[x]\) 含 \(2x\)，严格大于 §4.3.1 的 \([\{2\}]\)。再取正整数 \(m\)，有
+
+\[
+(x,m)=\{xu(x)+mv(x)\mid u,v\in\mathbb Z[x]\}.
+\]
+
+怎样判断一个给定的 \(f\) 能否这样写？代入 \(0\) 得到必要条件 \(m\mid f(0)\)。若这个条件成立，令 \(f(0)=mk\)，把其余各项提出 \(x\) 就有 \(f=xu+mk\)。因此
+
+\begin{align*}
+f\in(x)&\iff f(0)=0,\\
+f\in(x,m)&\iff m\mid f(0).
+\end{align*}
+
+这里完全没有用到 \(m\) 是素数。素数的作用要在下一节问商环里哪些元素能求逆时才显示出来。
+
+\Needspace{9\baselineskip}\section{\S{}4.3.4 商环的乘法为何与代表元无关}\label{ux5546ux73afux7684ux4e58ux6cd5ux4e3aux4f55ux4e0eux4ee3ux8868ux5143ux65e0ux5173}
+
+\Needspace{4\baselineskip}
+\textbf{定理 4.3　商环}　设 \(I\) 是环 \(R\) 的理想。记 \(\bar a=a+I\)。在加法商群 \(R/I\) 上规定
+
+\[
+\bar a+\bar b=\overline{a+b},\qquad
+\bar a\bar b=\overline{ab},
+\]
+
+得到一个环，称为 \(R\) 关于 \(I\) 的商环。反过来，若先只假定 \(I\) 为加法子群，则上述乘法良定义恰好要求 \(I\) 是双侧理想。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　加法群交换，故每个加法子群都正规。两陪集相等恰好表示代表元之差落在 \(I\) 中。若 \(a-a',b-b'\in I\)，则 \((a+b)-(a'+b')\in I\)，所以和的定义不依赖代表元。为了处理乘积，先换一个因子，在 \(ab\) 与 \(a'b'\) 之间插入 \(a'b\)，
+
+\begin{align*}
+ab-a'b'&=(ab-a'b)+(a'b-a'b')\\
+&=(a-a')b+a'(b-b').
+\end{align*}
+
+第一项用右吸收，第二项用左吸收。两项都在 \(I\) 中，和也在 \(I\) 中。反过来，若乘法良定义，任取 \(u\in I\)，由 \(\bar u=\bar0\) 得
+
+\[
+\overline{ur}=\bar0\,\bar r=\bar0,\qquad
+\overline{ru}=\bar r\,\bar0=\bar0.
+\]
+
+这正好给出 \(ur,ru\in I\)。此处 \(\bar0\,\bar r=\bar0\) 直接来自 \(0r=0\)，尚无需商环公理。
+
+\Needspace{10\baselineskip}
+既已排除代表元的影响，乘法结合律与两条分配律便可分别从原环传下来，
+
+\begin{align*}
+(\bar a\bar b)\bar c&=\overline{(ab)c}
+=\overline{a(bc)}=\bar a(\bar b\bar c),\\
+\bar a(\bar b+\bar c)&=\overline{a(b+c)}
+=\overline{ab+ac}=\bar a\bar b+\bar a\bar c,\\
+(\bar a+\bar b)\bar c&=\overline{(a+b)c}
+=\overline{ac+bc}=\bar a\bar c+\bar b\bar c.
+\end{align*}
+
+若 \(R\) 交换，商环也交换。若 \(R\) 有幺元，则 \(\bar1\) 是商环的幺元，因为 \(1a=a1=a\)。当 \(I=R\) 时它等于 \(\bar0\)，商环只有一个元素。
+
+\textbf{补题　一个换代表元失败的乘积}　Yao §3.2 习题 6。若 \(L\) 是左理想却不是右理想，取 \(u\in L\)、\(r\in R\) 使 \(ur\notin L\)。用 \(u\) 和 \(0\) 代表同一个加法陪集，分别在右边乘 \(r\)，会得到两个不同的类。§4.3.2 的矩阵例子里，取 \(u=E_{11}\)、\(r=E_{12}\) 即可。这个反例只否定指定的乘法公式。
+
+\Needspace{4\baselineskip}
+\textbf{例 4.15　模六的剩余类}　\(\mathbb Z/(6)\) 有六个元素 \(\bar0,\ldots,\bar5\)。每个整数都能唯一写成 \(6q+i\)，其中 \(0\le i<6\)，故每个类恰有一个这样的代表。算和与积只要先在整数中计算再取余。例如 \(\bar4+\bar5=\bar3\)，\(\bar4\bar5=\bar2\)。同样，对每个正整数 \(m\)，\(\mathbb Z/(m)\) 按此方式就是 \(\mathbb Z_m\)。
+
+一般地，写 \(a\equiv b\pmod I\) 表示 \(a-b\in I\)，这等价于 \(\bar a=\bar b\)。每个陪集又叫模 \(I\) 的剩余类，商环也称剩余类环。\(a\in I\) 就是 \(a\equiv0\pmod I\)，而 \(S\equiv0\pmod I\) 表示 \(S\) 中每个元素都与零同余，即 \(S\subseteq I\)。
+
+\Needspace{7\baselineskip}\subsection{多项式的两层分类}\label{ux591aux9879ux5f0fux7684ux4e24ux5c42ux5206ux7c7b}
+
+先模 \((x)\)。每个 \(f\) 都与常数 \(f(0)\) 同类，不同整数的差不可能是 \(x\) 的非零倍数。因此每个类恰有一个整数代表。两个类的和与积的代表恰好是这两个整数的和与积，因为
+
+\[
+(f+g)(0)=f(0)+g(0),\qquad (fg)(0)=f(0)g(0).
+\]
+
+再模 \((x,3)\)。由 §4.3.3，两多项式同类恰好要求常数项之差是 \(3\) 的倍数。于是每个类恰有一个代表属于 \(\{0,1,2\}\)，运算变成整数模三的运算。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/constant-classes.pdf}\end{center}
+\textbf{图 1}　图中只取常数项从 \(0\) 到 \(5\) 的六类。模 \((x)\) 时，\(1+x\) 与 \(4+x^2\) 分属两类。模 \((x,3)\) 时，差 \(3+x^2-x\) 属于理想，两类合并。理想扩大，能区分的元素反而减少。
+\end{minipage}\par
+
+现在看一次项系数。一次项系数为零的多项式全体含 \(1\)，也对减法和乘法封闭，因为两多项式乘积的一次项系数是 \(a_0b_1+a_1b_0\)。这个子环却不含 \(x=1\cdot x\)，所以不是理想。开头的计算 \(x\cdot0=0\) 与 \(x\cdot1=x\) 说明替换右侧因子会改变乘积所在的类。
+
+\Needspace{9\baselineskip}\section{\S{}4.3.5 单环与除环的区别}\label{ux5355ux73afux4e0eux9664ux73afux7684ux533aux522b}
+
+\Needspace{4\baselineskip}
+\textbf{例 4.16　从一个非零矩阵元得到任意矩阵}　若 \(F\) 是域，\(n\ge1\)，则 \(M_n(F)\) 的双侧理想只有零理想和整个环。主教材称没有非零且异于全环的双侧理想的环为单环。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　设 \(I\) 是非零理想，取 \(A=(a_{ij})\in I\)，选定一个非零元 \(a_{k\ell}\)。想把它移到任意位置 \((i,j)\) 并抹掉其他项，左乘 \(E_{ik}\) 把第 \(k\) 行搬到第 \(i\) 行，其余各行置零。再右乘 \(E_{\ell j}\) 只保留第 \(\ell\) 列并移到第 \(j\) 列。于是
+
+\[
+E_{ik}AE_{\ell j}=a_{k\ell}E_{ij}\in I.
+\]
+
+左乘只有第 \((i,i)\) 项为 \(a_{k\ell}^{-1}\) 的矩阵，得到 \(E_{ij}\in I\)。特别地，所有 \(E_{ii}\) 都在 \(I\) 中，相加得单位矩阵，故任意 \(B=B I_n\in I\)。这里没有预设加法子群对任意数乘封闭。
+
+\textbf{推广}　对照 Yao §3.2 定理 2-2。上面的消去用的是 \(a_{k\ell}^{-1}a_{k\ell}=1\)，没有把标量穿过矩阵。故把 \(F\) 换成任意除环，结论仍然成立。
+
+当 \(n\ge2\)，\(E_{11}E_{22}=0\)，所以这个单环并非除环。哪里还能检测出 \(E_{11}\) 不可逆？只准左乘时，\(AE_{11}\) 除第一列外全为零，再也造不出单位矩阵。
+
+\Needspace{4\baselineskip}
+\textbf{定理 4.4　除环判据}　设环 \(R\) 有单位元且 \(1\ne0\)。则 \(R\) 是除环，当且仅当它的左理想只有零理想和 \(R\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(R\) 为除环，任一非零左理想 \(L\) 中有 \(a\ne0\)。从左边乘 \(a^{-1}\) 得 \(1\in L\)，于是每个 \(r=r1\) 都在 \(L\) 中。
+
+反过来，取任意 \(a\ne0\)，考察 \(Ra=\{ra\mid r\in R\}\)。它非空，\((r-s)a\) 给出差，\(t(ra)=(tr)a\) 给出左吸收，且含 \(1a=a\)，所以 \(Ra=R\)。取 \(b\) 使 \(ba=1\)。只有左逆还不够，但 \(b\ne0\)，故可以对 \(b\) 再用一次假设，取 \(c\) 使 \(cb=1\)。现在
+
+\[
+c=c(ba)=(cb)a=a,
+\]
+
+所以 \(ab=cb=1\)。每个非零元都有双侧逆，两个非零元的积也不可能为零，故它们在乘法下构成群。
+
+\textbf{校注}　若允许 \(1=0\)，单元素环满足左理想条件，却不符合定义 4.5 对除环的要求。因此印刷第 84 页的定理 4.4 要按非平凡含幺环理解。若把判据里的左理想改成双侧理想，则例 4.16 在 \(n=2\) 时已经给出反例。
+
+\Needspace{9\baselineskip}\section{\S{}4.3.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 10　交换而未必含幺}\label{ux4e60ux9898-10-ux4ea4ux6362ux800cux672aux5fc5ux542bux5e7a}
+
+设 \(R\) 是交换环，\(a\in R\)。证明
+
+\[
+(a)=\{ra+na\mid r\in R,\ n\in\mathbb Z\}.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　任何含 \(a\) 的理想都含右边，记右边为 \(B\)。取 \(r=0,n=1\) 知 \(a\in B\)。两个此类表达式之差仍同形。对 \(s\in R\)，
+
+\[
+s(ra+na)=(sr+ns)a\in B.
+\]
+
+由交换性，右乘 \(s\) 也留在 \(B\) 中，所以 \(B\) 是含 \(a\) 的理想，必含 \((a)\)。这里 \(ns\) 是加法群中的整数倍，无需先在环内写出 \(n\cdot1\)。
+
+若删去 \(na\)，在 \(R=2\mathbb Z\) 中取 \(a=2\)，所得 \(Ra=4\mathbb Z\) 甚至不含生成元 \(2\)。实际的 \((2)\) 是整个 \(2\mathbb Z\)。
+
+\Needspace{7\baselineskip}\subsection{习题 11　含幺而未必交换}\label{ux4e60ux9898-11-ux542bux5e7aux800cux672aux5fc5ux4ea4ux6362}
+
+设 \(R\) 为含幺环。证明 \((a)\) 恰由所有有限和 \(\sum_i x_iay_i\) 组成，其中 \(x_i,y_i\in R\)。若再假设交换，证明 \((a)=\{ra\mid r\in R\}\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　定义中的两侧吸收和加法封闭保证每个这样的和都在 \((a)\) 中。反过来，这些和含 \(1a1=a\)。相减时把后一串中的 \(x_i\) 换为 \(-x_i\) 再相加。左乘 \(r\) 时把每个 \(x_i\) 换为 \(rx_i\)，右乘 \(r\) 时把每个 \(y_i\) 换为 \(y_ir\)。故它们构成含 \(a\) 的理想，第一问得证。
+
+若乘法交换，\(\sum_i x_iay_i=(\sum_i x_iy_i)a\)，反之每个 \(ra=ra1\) 都符合第一问的形式。没有交换性时，在 \(M_2(\mathbb Q)\) 里取 \(a=E_{11}\)，例 4.16 说明 \((a)\) 是全环，而 \(Ra\) 只有第二列为零的矩阵。
+
+\Needspace{7\baselineskip}\subsection{习题 12　一般子集的和与积}\label{ux4e60ux9898-12-ux4e00ux822cux5b50ux96c6ux7684ux548cux4e0eux79ef}
+
+设 \(S,T,U\) 是环 \(R\) 的非空子集。约定
+
+\begin{align*}
+S+T&=\{s+t\mid s\in S,\ t\in T\},\\
+ST&=\left\{\sum_{i=1}^k s_it_i\,\middle|\ k\ge1,\ s_i\in S,\ t_i\in T\right\}.
+\end{align*}
+
+\Needspace{4\baselineskip}
+\textbf{（1）证明两种结合律。}　\((S+T)+U\) 和 \(S+(T+U)\) 分别由 \((s+t)+u\) 和 \(s+(t+u)\) 组成，它们逐项相等。对乘法，先看 \((ST)U\) 中的典型元素，
+
+\[
+\sum_j\left(\sum_i s_{ji}t_{ji}\right)u_j
+=\sum_{j,i}s_{ji}(t_{ji}u_j).
+\]
+
+每个 \(t_{ji}u_j\) 是 \(TU\) 中的一项和，故右边属于 \(S(TU)\)。反过来，将 \(\sum_j s_j(\sum_i t_{ji}u_{ji})\) 展开成 \(\sum_{j,i}(s_jt_{ji})u_{ji}\)，得到 \((ST)U\) 中的元素。因此 \((ST)U=S(TU)\)。
+
+\Needspace{4\baselineskip}
+\textbf{（2）证明 \(S(T+U)\subseteq ST+SU\)。}　任一元素有展开式
+
+\[
+\sum_i s_i(t_i+u_i)=\sum_i s_it_i+\sum_i s_iu_i,
+\]
+
+右端两项分别在 \(ST,SU\) 中。反向时，两串和的长度甚至所用的 \(s_i\) 都可能不同，不能直接合并。例如在整数环中取 \(S=T=U=\{1\}\)，左边仅含偶数，右边却含 \(1+2=3\)。
+
+\Needspace{4\baselineskip}
+\textbf{（3）若 \(0\in T\cap U\)，证明等号成立。}　取右边任意元素，分别用另一集合的零元补齐，
+
+\[
+\sum_i s_it_i+\sum_j s'_ju_j
+=\sum_i s_i(t_i+0)+\sum_j s'_j(0+u_j).
+\]
+
+把两串接起来就得到 \(S(T+U)\) 的元素。结合（2）即得等号。这里不要求 \(0\in S\)。
+
+\Needspace{7\baselineskip}\subsection{习题 13　理想的和与积}\label{ux4e60ux9898-13-ux7406ux60f3ux7684ux548cux4e0eux79ef}
+
+沿用上题的定义，证明若 \(S,T\) 均为 \(R\) 的双侧理想，则 \(S+T\) 与 \(ST\) 也都是双侧理想。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　两集合都含零。对和，\((s+t)-(s'+t')=(s-s')+(t-t')\)，左乘 \(r\) 得 \(rs+rt\)，右乘得 \(sr+tr\)，均仍属于 \(S+T\)。对积，两串有限和相减时，只要把后一串的各个 \(s_i\) 换成 \(-s_i\in S\) 再接起来即可。又有
+
+\begin{align*}
+r\sum_i s_it_i&=\sum_i(rs_i)t_i\in ST,\\
+\left(\sum_i s_it_i\right)r&=\sum_i s_i(t_ir)\in ST.
+\end{align*}
+
+前者用 \(S\) 的左吸收，后者用 \(T\) 的右吸收，故 \(ST\) 是理想。另从 \(S\) 的右吸收与 \(T\) 的左吸收看出 \(ST\subseteq S\cap T\)。例如在整数环中，\((2)(2)=(4)\) 严格小于 \((2)\cap(2)=(2)\)。
+
+\Needspace{9\baselineskip}\section{\S{}4.3.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　能否在一个余数里保留一点一次项信息}\label{ux95eeux9898-a-ux80fdux5426ux5728ux4e00ux4e2aux4f59ux6570ux91ccux4fddux7559ux4e00ux70b9ux4e00ux6b21ux9879ux4fe1ux606f}
+
+给定 \(m\ge2\) 和整数 \(c\)。对 \(f=a_0+a_1x+\cdots\)，只记录 \(a_0+ca_1\) 模 \(m\) 的余数。何时仅凭两个记录就能确定乘积的记录？此时写出零类的生成元。若 \(m=12\)，哪些 \(c\) 能让一次项真的影响结果？
+
+\Needspace{4\baselineskip}
+\textbf{解}　先把最容易丢失的二次项造出来。\(x\) 与常数 \(c\) 的记录相同，故 \(x^2\) 与 \(c^2\) 的记录也必须相同。前者为零，后者为 \(c^2\) 模 \(m\)，所以必须有 \(m\mid c^2\)。
+
+若 \(m\mid c^2\)，则 \(f(c)\) 中所有次数至少为二的项都是 \(m\) 的倍数，原记录就是 \(f(c)\) 模 \(m\)。由 \((fg)(c)=f(c)g(c)\)，相乘两条记录再取余即得乘积的记录。记录为零等价于 \(m\mid f(c)\)。对每个 \(j\ge1\)，
+
+\[
+x^j-c^j=(x-c)\sum_{k=0}^{j-1}x^{j-1-k}c^k,
+\]
+
+故 \(f(x)-f(c)\) 总是 \(x-c\) 的倍数，零类恰为 \((x-c,m)\)。当 \(m=12\) 时，\(12\mid c^2\) 等价于 \(2\mid c\) 且 \(3\mid c\)，即 \(6\mid c\)。模十二只余 \(0,6\) 两种，唯有 \(c\equiv6\pmod{12}\) 能区分 \(x\) 与 \(0\)。
+
+\Needspace{7\baselineskip}\subsection{问题 B　上三角矩阵中能单独保留哪些位置}\label{ux95eeux9898-b-ux4e0aux4e09ux89d2ux77e9ux9635ux4e2dux80fdux5355ux72ecux4fddux7559ux54eaux4e9bux4f4dux7f6e}
+
+给定两个三阶有理上三角矩阵，每个仅记录同一组位置上的元素。若要求能从这些数算出乘积在这些位置上的全部元素，在六个上三角位置中共有多少种选法？计入空选。
+
+\Needspace{4\baselineskip}
+\textbf{解}　若要保留 \((i,j)\)，由
+
+\[
+(AB)_{ij}=\sum_{k=i}^{j}a_{ik}b_{kj}
+\]
+
+可知保留所有 \((i,k)\) 和 \((k,j)\) 就足够了。这些位置也都必需。因为 \(E_{ik}E_{kj}=E_{ij}\)，漏掉前一位置就无法辨认第一个因子是 \(E_{ik}\) 还是零。漏掉后一位置则可以把第二个因子换成零。两种替换都会改变要记录的结果。
+
+先只决定三个对角位置。一个都不选有一种，只选一个有三种，这两种情况下不许选非对角位置。若恰选两个，选相邻的一对时可以自由决定是否记录它们之间的上三角位置，选首尾时不能选 \((1,3)\)，因为它需要 \((1,2)\) 和 \((2,3)\)，进而需要 \((2,2)\)。故这一类有 \(2+2+1=5\) 种。若三个都选，不选 \((1,3)\) 时有四种，选它时其余位置全得保留，又得五种。总数为 \(1+3+5+5=14\)。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　一个乘积够不够}\label{ux95eeux9898-c-ux4e00ux4e2aux4e58ux79efux591fux4e0dux591f}
+
+在 \(\mathbb Z[x]\) 中令 \(I=(2,x)\)。证明 \(I^2=(4,2x,x^2)\)，并求商环 \(\mathbb Z[x]/I^2\) 的元素个数。多项式 \(4+2x+x^2\) 最少能写成几个形如 \(uv\) 的项之和，其中 \(u,v\in I\)？
+
+\Needspace{4\baselineskip}
+\textbf{解}　把 \((2f+xg)(2h+xk)\) 展开，每项都含 \(4,2x,x^2\) 中的一个因子。反过来，三个生成元本身都是 \(I\) 中两元的积，由习题 13，\(I^2\) 是理想，故等式成立。
+
+属于 \(I^2\) 的充要条件是常数项被 \(4\) 整除且一次项系数被 \(2\) 整除。必要性由生成元可见，充分性只要把其余项提出 \(x^2\)。因此每个类恰有一个 \(a+bx\) 形式的代表满足 \(0\le a<4\)、\(0\le b<2\)，共八类。
+
+题给多项式等于 \(2(2+x)+x\cdot x\)。若一个乘积就够，设
+
+\[
+u=2a+bx+x^2h,\qquad v=2c+dx+x^2k
+\]
+
+其中 \(a,b,c,d\in\mathbb Z\)，\(h,k\in\mathbb Z[x]\)。比较常数项得 \(ac=1\)，所以 \(a,c\) 都是奇数。比较二次项再模二，得 \(bd\equiv1\pmod2\)，所以 \(b,d\) 也都是奇数。此时一次项系数 \(2(ad+bc)\) 被 \(4\) 整除，不可能等于 \(2\)。故最少需要两项。
+
+\Needspace{7\baselineskip}\Needspace{20\baselineskip}
+\subsection{问题 D　把数域换成整数环}\label{ux95eeux9898-d-ux628aux6570ux57dfux6362ux6210ux6574ux6570ux73af}
+
+求 \(M_n(\mathbb Z)\) 的全部双侧理想。特别地，在二阶整数矩阵环里，把矩阵 \(A=\begin{pmatrix}6&10\\14&22\end{pmatrix}\) 归入零类，至少还要把哪些矩阵归零，才能在剩余类之间相乘？
+
+\Needspace{4\baselineskip}
+\textbf{解}　沿用例 4.16 的取元办法，唯一的困难是挪出一个非零整数后未必能除以它。应追踪所有能够挪到左上角的整数。对双侧理想 \(J\)，令
+
+\[
+D=\{d\in\mathbb Z\mid dE_{11}\in J\}.
+\]
+
+这是整数加法子群。若 \(D=0\)，记 \(m=0\)。否则取最小正元 \(m\)，对每个 \(d\in D\) 作带余除法，余数仍在 \(D\) 中，故只能为零。于是两种情形都有 \(D=m\mathbb Z\)。
+
+若 \(B\in J\)，则 \(E_{1i}BE_{j1}=b_{ij}E_{11}\in J\)，故每个 \(b_{ij}\) 属于 \(D\)。反过来，对每个 \(d\in D\)，\(E_{i1}(dE_{11})E_{1j}=dE_{ij}\in J\)，相加便得到所有矩阵元都属于 \(D\) 的矩阵。这些矩阵对作差和两侧乘任意整数矩阵都封闭，故全部答案为 \(M_n(m\mathbb Z)\)，其中 \(m\ge0\)。
+
+给定的 \(A\) 各项均为偶数，故全体偶矩阵已经构成一个可行的零类。另一方面 \(6,10\in D\) 迫使 \(2=2\cdot6-10\in D\)。所以每个矩阵元均为偶数的矩阵都必须归零，且到此为止就足够了。
+
+\Needspace{9\baselineskip}\Needspace{18\baselineskip}
+\section{\S{}4.3.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{合书自测}　不用同态基本定理，证明 \(\mathbb Z[x]\) 中模 \((x)\) 的每个类恰有一个整数代表，模 \((x,3)\) 的每个类恰有一个属于 \(\{0,1,2\}\) 的代表。解释保留一次项系数时，为什么零类已经构成子环仍然不够。
+
+\textbf{换一个条件}　把``代入零后模三''换成``代入二后模六''。在这个新商环中，求 \(x^2+1\) 与 \(x+1\) 的积所在的类。若只用 \((x-2)\) 作模，保留完整的整数值，答案有什么变化？
+
+\Needspace{4\baselineskip}
+\textbf{解}　由问题 A 中的幂差公式，\(f-f(2)\) 可被 \(x-2\) 整除，故新零类为 \((x-2,6)\)。两个因子分别与 \(5,3\) 同类，乘积与 \(15\) 同类，即与 \(3\) 同类。若改为模 \((x-2)\)，乘积所在的类仍有代表 \(15\)，却不再有代表 \(3\)，因为它们的差 \(12\) 在 \(x=2\) 处不为零。
+
+\textbf{回顾}　加法决定如何分成陪集，乘法要求零类左右吸收。要找出某条记录对应的商环，先写出记录为零的条件，再把条件翻译成生成元，最后给每一类选出唯一的代表。下一节仍用同一组代表，考察何时两个非零类会乘成零，何时每个非零类都能求逆。
+
+\end{document}

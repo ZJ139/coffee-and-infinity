@@ -281,3 +281,33 @@ test('A06 connects groups to the two ring lectures and assigns chapter four exer
   const boundary=pair[1].body.split('### 习题 7')[1].split('### 习题 8')[0];
   assert.ok(boundary.includes('校注') && boundary.includes('S\\ne\\{0\\}'));
 });
+
+test('A07 links the four quotient lectures, covers chapter four through exercise 24 and preserves the textbook numbers',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const notes=catalog.chapters[3].sections.slice(0,6).map(s=>{
+    const entry=byPath.get(s.sourcePath);
+    assert.ok(entry,s.sourcePath);
+    return entry;
+  });
+  const numbers=notes.map(e=>[...e.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>+m[1]));
+  assert.deepEqual(numbers.slice(2),[[10,11,12,13],[14,15,16],[17,18,19,20,23],[21,22,24]]);
+  assert.deepEqual(numbers.flat().sort((a,b)=>a-b),Array.from({length:24},(_,i)=>i+1));
+  for(const [i,note] of notes.entries()){
+    if(i<2)continue;
+    const prev=notes[i-1];
+    assert.ok(prev.body.includes(']('+entryUrl(note)+'/)'));
+    assert.ok(note.body.includes(']('+entryUrl(prev)+'/)'));
+    assert.equal(note.mathFont,'cm-ams');
+    assert.equal(note.pageStyle,'s');
+    assert.equal(note.attachmentPath,'notes/abstract-algebra/abstract-algebra-4-'+(i+1)+'.pdf');
+    assert.deepEqual([...note.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+    assert.deepEqual([...note.body.matchAll(/\n\n## 4\.(\d)\.(\d+) /g)].map(m=>[+m[1],+m[2]]),
+      Array.from({length:8},(_,j)=>[i+1,j+1]));
+    assert.equal((note.body.match(/^!\[/gm)||[]).length,1);
+    for(const phrase of ['七分钟独立思考','首读主线','深入推导','Yao','闭卷迁移与回顾'])
+      assert.ok(note.body.includes(phrase),phrase);
+  }
+  const body=notes.slice(2).map(e=>e.body).join('\n');
+  for(const [label,first,last] of [['定义',6,11],['命题',3,4],['例',12,26],['定理',3,10]] as const)
+    for(let n=first;n<=last;n++)assert.match(body,new RegExp(label+' 4\\.'+n+'(?!\\d)'));
+});

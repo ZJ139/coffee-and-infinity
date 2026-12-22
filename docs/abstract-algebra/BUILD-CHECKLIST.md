@@ -24,8 +24,12 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§3.5 直积与有限交换群](../../content/notes/abstract-algebra/ch03-s5.md) | 已校审，16 页 PDF | [PR #240](https://github.com/ZJ139/coffee-and-infinity/pull/240) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300819102)通过，正文 13/30 |
 | [§4.1 环的定义与例子](../../content/notes/abstract-algebra/ch04-s1.md) | 已校审，10 页 PDF | [PR #244](https://github.com/ZJ139/coffee-and-infinity/pull/244) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)通过，正文 14/30 |
 | [§4.2 环的基本性质](../../content/notes/abstract-algebra/ch04-s2.md) | 已校审，12 页 PDF | [PR #244](https://github.com/ZJ139/coffee-and-infinity/pull/244) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)通过，正文 15/30 |
+| [§4.3 子环　理想与商环](../../content/notes/abstract-algebra/ch04-s3.md) | 已校审，10 页 PDF | 待合并 | 待正式验收 |
+| [§4.4 素理想与极大理想](../../content/notes/abstract-algebra/ch04-s4.md) | 已校审，9 页 PDF | 待合并 | 待正式验收 |
+| [§4.5 环的同态](../../content/notes/abstract-algebra/ch04-s5.md) | 已校审，10 页 PDF | 待合并 | 待正式验收 |
+| [§4.6 同态基本定理](../../content/notes/abstract-algebra/ch04-s6.md) | 已校审，9 页 PDF | 待合并 | 待正式验收 |
 
-**下一批 A07 为 §4.3—4.6。** 从代入零和模素数的复合映射出发，研究子环、理想与商环、素理想与极大理想、环同态及同态基本定理，核对习题四第 10—24 题。正文已验收 15/30，绪论单列，个人学习记录另计。
+**本批 A07 为 §4.3—4.6。** 四节稿件已齐，逐节核验正式网页与 PDF 后登记。正文已验收 15/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -185,6 +189,16 @@ Chromium 在 320、390、768、1440 像素视口下检查课程目录、前后�
 
 §4.1、§4.2 依次计入第 14、15 节。保留课程测试和验收脚本，撤下 A06 临时工作流步骤。
 
+## A07　理想、商环与环同态
+
+从取常数项到再模素数，用零所在的类、商环的运算和复合映射的核解释同一个例子。每节保留七分钟思考、首读主线、深入推导、四道原创进阶题和闭卷变式。[数学校审与勘误](../../content/notes/abstract-algebra/review.md)记录原书编号、补充来源与条件。
+
+- §4.3 对照 Lichao 印刷第 81—84、96 页。定义 4.6—4.8、命题 4.3、定理 4.3—4.4、例 4.12—4.16，习题四第 10—13 题。核实双侧吸收的必要性和无幺情形的生成元公式。第 11 题两种假设、第 12 题三问逐项核对。另对照 Yao §3.2。穷举二元域上三阶上三角矩阵的 64 种选位方案，其中 14 种可由保留位置算出乘积。
+- §4.4 对照印刷第 84—85、96—97 页。定义 4.9—4.10、定理 4.5—4.6、例 4.17—4.19、四点说明，习题四第 14—16 题。补证无幺环反例和整数模数的边界。另对照 Yao §3.9。核算模平方理想的代表与可逆元数，检查二次多项式在模二、三、七下的分解。
+- §4.5 对照印刷第 86—88、97 页。定义 4.11、例 4.20—4.23、定理 4.7、命题 4.4 和式（4.1）、（4.2），习题四第 17—20、23 题。区分像与陪域的单位元，核对高斯整数格点及两种模五取值。补题取自 Yao §3.3 第 1、6、7 题。
+- §4.6 对照印刷第 89—91、97 页。定理 4.8—4.10、推论及例 4.24—4.26，习题四第 21、22、24 题。补证子环对应，分清逐元幂零和统一指数，闭卷题将变量换成非首一式。选补 Yao §3.3 第 2、4、9、10 题。第四章第 1—24 题各收一次，第 25、26 题留给 §4.7。
+- 本地类型检查、11 项课程测试、公式预编译及 22 个课程页面的静态检查通过。四节各有 8 个目次目标和 1 幅同源矢量图，公式与 MathML 分别为 494、486、459、428 对。四份 A4 PDF 合计 38 页，逐页复核页码、32 个一级书签、64 个目次链接、字体和公式边界。不同视口与线上 PDF 字节比对在正式验收中单列。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -198,9 +212,10 @@ python3 scripts/build-abstract-algebra-a03-figures.py
 python3 scripts/build-abstract-algebra-a04-figures.py
 python3 scripts/build-abstract-algebra-a05-figures.py
 python3 scripts/build-abstract-algebra-a06-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2
+python3 scripts/build-abstract-algebra-a07-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十六份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十份正式 PDF。模拟视口与真实设备分开记录。

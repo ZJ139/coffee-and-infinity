@@ -194,28 +194,40 @@
           "title": "子环　理想与商环",
           "page": 81,
           "sourcePath": "notes/abstract-algebra/ch04-s3.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "10–13",
+          "exerciseAnchor": "436-教材习题全解",
+          "challengeAnchor": "437-原创进阶问题"
         },
         {
           "number": "4.4",
           "title": "素理想与极大理想",
           "page": 84,
           "sourcePath": "notes/abstract-algebra/ch04-s4.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "14–16",
+          "exerciseAnchor": "446-教材习题全解",
+          "challengeAnchor": "447-原创进阶问题"
         },
         {
           "number": "4.5",
           "title": "环的同态",
           "page": 86,
           "sourcePath": "notes/abstract-algebra/ch04-s5.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "17–20、23",
+          "exerciseAnchor": "456-教材习题全解",
+          "challengeAnchor": "457-原创进阶问题"
         },
         {
           "number": "4.6",
           "title": "同态基本定理",
           "page": 89,
           "sourcePath": "notes/abstract-algebra/ch04-s6.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "21、22、24",
+          "exerciseAnchor": "466-教材习题全解",
+          "challengeAnchor": "467-原创进阶问题"
         },
         {
           "number": "4.7",
