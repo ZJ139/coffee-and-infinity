@@ -1,0 +1,575 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={6.2 测地线},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第六章：测地曲率和测地线}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.2 测地线\par}\vspace{6pt}
+{第六章\quad 测地曲率和测地线\par}\end{center}
+在圆柱上画一条母线，取相隔一米的两点。沿着母线走，一米就到了。要是先把纸展开，在相邻两张纸上分别标出起点和终点，再用直尺连起来，卷回去也会得到一条测地线。两条路都没有在纸面内转弯，长度为什么不同？
+
+\textbf{七分钟独立思考}　半径为 \(R\) 的圆柱上，两点的高度差为 \(h>0\)，周向位置相同。写出一条绕行一周的单位速螺旋线，直接分解它的加速度。若把这条线的中段向母线推一点，保持两端不动，能缩短吗？若允许重新选路呢？
+
+\textbf{首读主线}　先读 §6.2.1---2，在展开图上数清终点有多少个副本。接着读 §6.2.5---6，辨别固定端点时的驻定、短弧最短和整段最短。最后做习题 1 与问题 D。
+
+\textbf{深入推导}　§6.2.3 解释给定初速度为什么能确定一条测地线。§6.2.4 在旋转面上寻找守恒量，再用习题 3、9 检查消元时丢掉的区间与方向。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 188---198 页，定义 2.1、定理 2.1---2.3 及推论、例 1---3、式 (2.1)---(2.29)、图 6.3 和习题 1---12。书末第 362 页有第 3、7、10 题提示。以下曲面、曲线与变分均假定足够光滑，讨论正则曲面内部的弧段。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}6.2.1 在曲面上怎样才算直走]{6.2.1 在曲面上怎样才算直走}\label{ux5728ux66f2ux9762ux4e0aux600eux6837ux624dux7b97ux76f4ux8d70}
+
+沿单位速曲线 \(\gamma(s)\) 取 \(T=\gamma'\)、单位法向 \(n\) 和 \(Q=n\times T\)。设 \(P\) 为到当前位置切平面的正交投影。由 §6.1，\nopagebreak[4]
+
+\begin{equation*}
+T'=k_gQ+k_n n,\qquad PT'=k_gQ.
+\end{equation*}
+
+设想有一支笔沿曲面前进。即使笔尖在切平面内不偏向左或右，为了贴住弯曲的表面，它在空间中仍得改变方向。投影 \(P\) 恰好删去了贴住曲面所必需的法向加速度。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义与定理 6.2.1（教材定义 2.1、定理 2.1）}\par
+测地曲率 \(k_g\) 恒为零的正则曲线称为测地线。用弧长参数时，这等价于 \(\gamma''\) 处处垂直于曲面的切平面，允许 \(\gamma''=0\)。在空间曲率 \(\kappa>0\) 的点，等价条件为主法线与曲面法线重合。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　由上式，\(P\gamma''=0\) 当且仅当 \(k_g=0\)。若 \(\kappa>0\)，由 \(\gamma''=\kappa N\) 得 \(N=\pm n\)。若一个区间内 \(\gamma''=0\)，积分得到一段直线。一般还可能有孤立的零曲率点，投影判据在这些点仍有意义。换曲面定向时 \(Q,k_g\) 同时变号，判据不变。特别地，平面上的测地线恰为直线的一部分。
+
+\textbf{例 1　旋转面的经线}　把母线用弧长 \(u\) 参数化，取\nopagebreak[4]
+
+\begin{equation*}
+r(u,v)=(f(u)\cos v,f(u)\sin v,g(u)),\quad
+f>0,\quad f'^2+g'^2=1.
+\end{equation*}
+
+固定 \(v\)，经线加速度 \(r_{uu}\) 与 \(r_u\) 垂直，因为 \(|r_u|=1\)。它在经线平面内，也与垂直该平面的 \(r_v\) 正交，所以经线是测地线。即使母线出现拐点也无须另作讨论。若经线光滑通过正则极点，由连续性延续判据。球面上任一大圆都可以选作经线所在的圆，故大圆都是测地线。
+
+\textbf{例 2　光滑约束下的自由质点}　设质量 \(m>0\) 的质点只受法向约束力 \(F\)，时间参数记作 \(t\)。因为速度沿切面，故\nopagebreak[4]
+
+\begin{equation*}
+\frac{d}{dt}\frac{m|\dot\gamma|^2}{2}
+=m\ddot\gamma\cdot\dot\gamma=F\cdot\dot\gamma=0.
+\end{equation*}
+
+初速大小为 \(c>0\) 时，\(s=ct+s_0\)，从而 \(\gamma''(s)=F/(mc^2)\) 沿法向，轨迹是测地线。初速为零则质点静止。这里先证匀速有实质作用。若沿同一轨迹任意变速，则\nopagebreak[4]
+
+\begin{equation*}
+\ddot\gamma=\ddot s\,T+\dot s^{\,2}(k_gQ+k_n n).
+\end{equation*}
+
+前一项来自行进快慢的改变。即便沿直线走，它也可能不为零。
+
+\Needspace{12\baselineskip}\section[\S{}6.2.2 一个终点的无穷多个副本]{6.2.2 一个终点的无穷多个副本}\label{ux4e00ux4e2aux7ec8ux70b9ux7684ux65e0ux7a77ux591aux4e2aux526fux672c}
+
+在半径为 \(R>0\) 的圆柱上取周向弧长 \(x\) 和高度 \(z\)。令\nopagebreak[4]
+
+\begin{equation*}
+X(x,z)=(R\cos(x/R),R\sin(x/R),z).
+\end{equation*}
+
+\(X_x,X_z\) 为正交单位向量，\(X_x\times X_z=n\) 指向柱外，度量为 \(dx^2+dz^2\)。取展开平面上过原点的直线，记 \(a=\cos\alpha,\ b=\sin\alpha\)，卷回圆柱便有\nopagebreak[4]
+
+\begin{align*}
+\gamma(s)&=X(as,bs),\\
+\gamma'(s)&=(-a\sin(as/R),a\cos(as/R),b),\\
+\gamma''(s)&=-\frac{a^2}{R}\,n.
+\end{align*}
+
+这就用加速度验证了 §6.1 的结论。反过来，对任一单位速曲线，\(\gamma''\) 的切向部分恰为 \(x''X_x+z''X_z\)，所以圆柱上所有测地线展开后都是直线。现在把 \(A=X(0,0)\) 与 \(B=X(0,h)\) 固定。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/cylinder-lifts.pdf}\end{center}
+
+\textbf{图 6.2.1}　同一个空间点 \(B\) 在展开图上有无穷多个副本。图中只标出横坐标为 \(-2\pi R,0,2\pi R\) 的三个。取其中一个副本就选定了绕行圈数。
+
+沿任一连接两点的分段光滑曲线，从 \(x=0\) 开始连续记录转角乘以 \(R\)。之所以总能做到，是因为每个小弧段都能取连续的角度，相邻两段在接点处相差的整周可逐次补齐。终点只能是 \(B_j=(2\pi Rj,h)\)，其中 \(j\) 为整数。展开保持长度，所以在固定 \(j\) 的所有路中，唯一最短的轨迹是线段 \(AB_j\) 卷回所得的曲线，其长度为\nopagebreak[4]
+
+\begin{equation*}
+L_j=\sqrt{(2\pi Rj)^2+h^2}.
+\end{equation*}
+
+取 \(a=2\pi Rj/L_j,\ b=h/L_j\) 和 \(0\le s\le L_j\) 就得到所求单位速参数。固定两端连续变形时，展开终点的横坐标连续变化却只能取离散值，所以 \(j\) 不变。也可把相近两条路逐点相减，取两者周向角差在 \((-\pi,\pi)\) 中的连续分支，两端角差必为零。
+
+现在可以回答开篇的问题。把螺旋线的中段稍微推开，既然还得绕一周，就无法比原来的展开线段更短。若可以另选一条路，取 \(j=0\) 便只需走 \(h\)。\textbf{能否缩短一条路，先要说明允许怎样换路。}
+
+\Needspace{12\baselineskip}\section[\S{}6.2.3 从加速度到初值方程]{6.2.3 从加速度到初值方程}\label{ux4eceux52a0ux901fux5ea6ux5230ux521dux503cux65b9ux7a0b}
+
+换到一般坐标 \(r(u^1,u^2)\)。记 \(r_i=\partial_i r\)，以下重复的上下指标从 \(1\) 到 \(2\) 求和。将速度再求一次导数，代入 §5.1 的 Gauss 公式，\nopagebreak[4]
+
+\begin{align*}
+\gamma''&=r_k(u^k)''+r_{ij}(u^i)'(u^j)',\\
+P\gamma''&=A^k r_k,\qquad
+A^k=(u^k)''+\Gamma^k_{ij}(u^i)'(u^j)'.
+\end{align*}
+
+\(A^k\) 的第二项来自基向量在移动中的变化。即使给坐标分量写下 \((u^k)''=0\)，基向量转动也可能使曲线拐弯。利用 \(r_1,r_2\) 线性无关，单位速测地线方程就是\nopagebreak[4]
+
+\begin{equation*}
+(u^k)''+\Gamma^k_{ij}(u^i)'(u^j)'=0,\qquad k=1,2.
+\tag{6.2.1}
+\end{equation*}
+
+因为 \(\Gamma^k_{ij}=\tfrac12g^{k\ell}(\partial_i g_{j\ell}+\partial_j g_{i\ell}-\partial_\ell g_{ij})\)，方程仅用第一基本形式。在局部保长对应下取对应的参数网，两边的方程完全相同，测地线也彼此对应。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.2.2（教材定理 2.2）}\par
+给定曲面上一点 \(p\) 和该点的单位切向量 \(V\)，局部存在唯一的单位速测地线满足 \(\gamma(0)=p,\ \gamma'(0)=V\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　写 \(p=r(u_0)\)，\(V=v_0^k r_k(u_0)\)。暂不假设参数为弧长，把 (6.2.1) 化成一阶系统\nopagebreak[4]
+
+\begin{equation*}
+\dot u^k=v^k,\qquad
+\dot v^k=-\Gamma^k_{ij}(u)v^iv^j,\qquad
+(u(0),v(0))=(u_0,v_0).
+\end{equation*}
+
+在正则坐标片内度量行列式正，右端光滑，故对未知量局部 Lipschitz。常微分方程的局部存在唯一性定理给出唯一解。沿解有 \(P\ddot\gamma=0\)，从而\nopagebreak[4]
+
+\begin{equation*}
+\frac{d}{dt}\bigl(g_{ij}v^iv^j\bigr)
+=2\langle\dot\gamma,\ddot\gamma\rangle=0.
+\end{equation*}
+
+也可按教材式 (2.7)---(2.9) 直接核算。把左端展开为 \((\partial_k g_{ij})v^kv^iv^j+2g_{ij}\dot v^iv^j\)，代入 \(\partial_k g_{ij}=g_{\ell j}\Gamma^\ell_{ki}+g_{i\ell}\Gamma^\ell_{kj}\)，前两项交换哑指标后相等，恰与 \(\dot v^i\) 项抵消。因此速率恒等于初速大小。\(|V|=1\) 时参数确为弧长，所得正则曲线即为所求。
+
+若 \(|V|=c>0\)，则 \(s=ct+s_0\)。反向或平移、等比例伸缩参数依然满足 (6.2.1)，这类参数叫作仿射参数。若 \(V=0\)，唯一解为常值。定理只保证局部解，删掉原点的平面内朝向原点的直线就可能在有限时间后无法延续。给定两端点也不同于给定初速度，图 6.2.1 已给出无穷多解。
+
+\Needspace{12\baselineskip}\section[\S{}6.2.4 旋转面上何处回头]{6.2.4 旋转面上何处回头}\label{ux65cbux8f6cux9762ux4e0aux4f55ux5904ux56deux5934}
+
+在正交坐标中令 \(e_1=r_u/\sqrt E,\ e_2=r_v/\sqrt G\)，取 \(n=e_1\times e_2\)。以 \(\theta\) 表示从 \(e_1\) 转向 \(T\) 的有向角。由 \(T=\cos\theta\,e_1+\sin\theta\,e_2\) 得 \(k_g=\theta'+\langle e_1',e_2\rangle\)。对 \(r_u\cdot r_v=0\) 及两个长度平方求导，得 \(r_{uu}\cdot r_v=-E_v/2\) 与 \(r_{uv}\cdot r_v=G_u/2\)。代入便从 §6.1 的 Liouville 公式得到教材式 (2.10)，\nopagebreak[4]
+
+\begin{align*}
+u'&=\frac{\cos\theta}{\sqrt E},\qquad
+v'=\frac{\sin\theta}{\sqrt G},\\
+\theta'&=\frac{\partial_v\log E}{2\sqrt G}\cos\theta
+-\frac{\partial_u\log G}{2\sqrt E}\sin\theta .
+\end{align*}
+
+\textbf{例 3　以半径为参数的旋转面}　设 \(r=(u\cos v,u\sin v,f(u))\)，\(u>0\)，记 \(w(u)=\sqrt{1+f'(u)^2}\)。此处 \(E=w^2,\ G=u^2\)。沿测地线，\nopagebreak[4]
+
+\begin{equation*}
+u'=\frac{\cos\theta}{w},\qquad
+v'=\frac{\sin\theta}{u},\qquad
+\theta'=-\frac{\sin\theta}{uw}.
+\end{equation*}
+
+若用 \(u\) 代替 \(s\)，将得到 \(d\theta/du=-\tan\theta/u\)，但在回头处会除以零。更稳妥的办法是先看 \(\theta'\) 中的 \(1/u\)，试着对 \(u\sin\theta\) 求导，得到\nopagebreak[4]
+
+\begin{equation*}
+(u\sin\theta)'=\frac{\cos\theta\sin\theta}{w}
+-\frac{\cos\theta\sin\theta}{w}=0.
+\end{equation*}
+
+故 \(u\sin\theta=c\) 在整段成立。在 \(u>|c|\) 的每段上，记 \(\varepsilon=\operatorname{sgn}u'\)，便有\nopagebreak[4]
+
+\begin{equation*}
+u'=\varepsilon\frac{\sqrt{u^2-c^2}}{uw},\qquad
+v'=\frac{c}{u^2},\qquad
+v=v_0+\varepsilon\int_{u_0}^u
+\frac{c\,w(\rho)}{\rho\sqrt{\rho^2-c^2}}\,d\rho .
+\end{equation*}
+
+\(c=0\) 给出经线。\(c\ne0\) 时，若在坐标片内到达 \(u=|c|\)，此时 \(u'=0\)，对 \(u'=\cos\theta/w\) 再求导得 \(u''=1/(uw^2)>0\)。所以半径在此达到严格极小值，进入和离开用相反的根号分支。无需把积分的分母为零误解成测地线在此中断。半径本身不能作参数的情形见习题 2 与问题 B。
+
+\Needspace{12\baselineskip}\section[\S{}6.2.5 让曲线动起来]{6.2.5 让曲线动起来}\label{ux8ba9ux66f2ux7ebfux52a8ux8d77ux6765}
+
+要判断一条路能否缩短，可以先把它轻轻推开，看长度在起初怎样变化。设 \(\gamma:[a,b]\to S\) 为单位速曲线，取光滑映射 \(C(s,t)\) 满足 \(C(s,0)=\gamma(s)\)。固定 \(t\) 得到的曲线记为 \(C_t\)。若 \(C(a,t)=\gamma(a),\ C(b,t)=\gamma(b)\)，便称为固定端点变分。其变分向量场为\nopagebreak[4]
+
+\begin{equation*}
+V(s)=\partial_t C(s,0)=v^i(s)r_i(u(s)),\qquad
+v^i(s)=\left.\partial_tu^i(s,t)\right|_{t=0}.
+\end{equation*}
+
+它在每一点都切于曲面，固定端点时两端取零。反过来，在一个坐标片内，给出任一这样的光滑切向量场，令 \(u^i(s,t)=u^i(s)+t v^i(s)\) 就实现了它。原曲线参数区间紧，故可统一选取充分小的 \(|t|\)，使坐标仍在定义域内且速度不为零。跨越多个坐标片时，可先使用支集包含在一张图内的局部变分，图外保持原曲线。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/fixed-variation.pdf}\end{center}
+
+\textbf{图 6.2.2}　用 \(u=s,\ v=t\sin s,\ 0\le s\le\pi\) 重画教材图 6.3 的参数域示意。固定 \(s\) 改变 \(t\)，得到竖向速度 \((0,\sin s)\)。在实际曲面上它表示 \(\sin s\,r_v\)，长度还要乘上 \(|r_v|\)。
+
+计算长度时要保留根号。只有 \(t=0\) 时才已知 \(s\) 是弧长参数。由速度在紧区间上一致远离零，可以在积分号下求导。记 \(L(t)=L(C_t)\)，则\nopagebreak[4]
+
+\begin{align*}
+L(t)&=\int_a^b|\partial_s C|\,ds
+=\int_a^b\sqrt{g_{ij}(u)\,\partial_su^i\,\partial_su^j}\,ds,\\
+L'(0)&=\int_a^b\langle T,V'\rangle\,ds\\
+&=\left[\langle T,V\rangle\right]_a^b-\int_a^b\langle T',V\rangle\,ds\\
+&=\left[\langle T,V\rangle\right]_a^b-\int_a^b k_g\langle Q,V\rangle\,ds.
+\end{align*}
+
+第二行用到了 \(\partial_t\partial_s C=\partial_s\partial_t C\)。最后一步最能说明为什么会出现测地曲率。试着移动曲线时，允许的速度 \(V\) 只能留在切平面里，法向分量 \(k_n n\) 对长度的一阶变化没有贡献。
+
+\textbf{从度量独立核算}　直接对根号求导。在 \(t=0\) 有\nopagebreak[4]
+
+\begin{equation*}
+L'(0)=\int_a^b\left(
+\tfrac12\partial_k g_{ij}\,v^k (u^i)' (u^j)'
++g_{ij}(v^i)'(u^j)'\right)ds.
+\end{equation*}
+
+将第二项分部积分后，收集每个 \(v^k\) 前的系数。因 \((u^i)' (u^j)'\) 关于 \(i,j\) 对称，该系数等于\nopagebreak[4]
+
+\begin{align*}
+&-g_{k\ell}(u^\ell)''
+-\tfrac12(\partial_i g_{kj}+\partial_j g_{ki}-\partial_k g_{ij})(u^i)' (u^j)'\\
+&\qquad=-g_{k\ell}\bigl((u^\ell)''+\Gamma^\ell_{ij}(u^i)' (u^j)'\bigr)
+=-g_{k\ell}A^\ell .
+\end{align*}
+
+所以得到教材式 (2.26) 的弧长第一变分公式\nopagebreak[4]
+
+\begin{equation*}
+L'(0)=\left[g_{ij}v^i (u^j)'\right]_a^b
+-\int_a^b g_{k\ell}v^k A^\ell\,ds.
+\tag{6.2.2}
+\end{equation*}
+
+固定端点使方括号为零，这就得到式 (2.27)。若端点可以沿一条曲线滑动，方括号会给出额外的几何条件，见问题 A。
+
+\Needspace{12\baselineskip}\section[\S{}6.2.6 驻定与最短之间]{6.2.6 驻定与最短之间}\label{ux9a7bux5b9aux4e0eux6700ux77edux4e4bux95f4}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.2.3（教材定理 2.3 与推论）}\par
+正则弧段为测地线，当且仅当每个固定端点变分都满足 \(L'(0)=0\)。特别地，连接两点的光滑正则最短弧必为测地线。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　测地线满足 \(k_g=0\)，代入第一变分公式即可。反过来，若 \(k_g\) 在某点不为零，就应当沿着曲线向侧面弯去的方向推，让长度减小。为保住端点，取一个在两端为零、内部为正的权函数\nopagebreak[4]
+
+\begin{equation*}
+w(s)=\sin\frac{(s-a)\pi}{b-a},\qquad V=wP T'=wk_gQ.
+\end{equation*}
+
+在一张图内，它的分量恰为教材式 (2.29) 的 \(v^k=wA^k\)。代入 (6.2.2) 得\nopagebreak[4]
+
+\begin{equation*}
+L'(0)=-\int_a^b w(s)\,g_{k\ell}A^k A^\ell\,ds
+=-\int_a^b w(s)k_g^2\,ds.
+\end{equation*}
+
+若 \(L'(0)=0\)，连续的非负函数 \(wk_g^2\) 恒为零。先在内部得到 \(k_g=0\)，再由连续性推广到两端。若全弧不在一张图内，就在任意内点附近选支集位于该图、在该点为正的非负光滑权函数，结论相同。最短弧使每个这样的 \(L(t)\) 在 \(t=0\) 取极小，故导数为零。
+
+\textbf{符号核查}　印刷第 196 页把式 (2.29) 代入 (2.27) 后的两处积分等式漏了负号。取平面单位半圆 \(\gamma=(\cos s,\sin s)\)，\(0\le s\le\pi\)。令 \(C(s,t)=(1-t\sin s)\gamma(s)\)，直接微分其速度模得到 \(L^{\prime}(0)=-\int_0^\pi\sin s\,ds=-2\)。漏号不改变驻定判据，却会把缩短的方向判反。
+
+\textbf{为什么足够短的一段确实最短}　单靠一阶导数为零还推不出极小。下面提前借用下一节的构造思想，给出不依赖第二变分的证明。
+
+固定 \(p\)。记 \(\gamma_v\) 是初速度为 \(v\in T_pS\) 的测地线，允许 \(v=0\)，令 \(F(v)=\gamma_v(1)\)。常值解在 \([0,1]\) 存在，光滑常微分方程对初值的连续与光滑依赖保证小 \(v\) 时 \(F\) 有定义且光滑。由换参和唯一性，\(F(tv)=\gamma_v(t)\)，故 \(dF_0(v)=v\)。逆函数定理给出一张以 \(p\) 为中心的坐标图，取半径 \(\delta>0\) 使闭圆盘仍在图内。
+
+在切平面取正交单位基，令 \(e(\theta)=(\cos\theta,\sin\theta)\)，写 \(Y(\rho,\theta)=F(\rho e(\theta))\)。固定 \(\theta\) 是单位速测地线，故 \(|Y_\rho|=1\)，\(Y_{\rho\rho}\) 垂直切平面。因此\nopagebreak[4]
+
+\begin{equation*}
+\partial_\rho\langle Y_\rho,Y_\theta\rangle
+=\langle Y_{\rho\rho},Y_\theta\rangle
++\tfrac12\partial_\theta |Y_\rho|^2=0.
+\end{equation*}
+
+在 \(\rho=0\) 有 \(Y_\theta=0\)，所以两族坐标线正交。于是每条从 \(p\) 通到半径 \(\rho_0<\delta\) 处的路，只要留在盘内，就满足\nopagebreak[4]
+
+\begin{equation*}
+L=\int\sqrt{\dot\rho^{\,2}+|Y_\theta|^2\dot\theta^{\,2}}\,dt
+\ \ge\ \int|\dot\rho|\,dt\ \ge\ \rho_0.
+\end{equation*}
+
+若路经过中心多次，可从最后离开中心处起算，在正半径处积分再取极限。若路曾出盘，第一次到盘边就至少走了 \(\delta\)。所以最短长度为 \(\rho_0\)，等号要求角度恒定、半径单调，唯一最短轨迹就是径向弧。这个证明只保证从 \(p\) 出发的一小段。走远之后，图 6.2.1 的不同副本可能开始竞争，问题 D 还会说明长弧甚至可能被微小变形缩短。
+
+\Needspace{12\baselineskip}\section[\S{}6.2.7 教材习题全解]{6.2.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　一般柱面与圆柱面}\label{ux4e60ux9898-1-ux4e00ux822cux67f1ux9762ux4e0eux5706ux67f1ux9762}
+
+证明一般柱面上的测地线与直母线成常角，并分类圆柱面上的测地线。
+
+\textbf{证明}　取母线的固定单位方向 \(e\)，将柱面投影到 \(e^\perp\) 上，以投影曲线的弧长 \(u\) 和沿母线的距离 \(v\) 表示柱面 \(r=c(u)+ve\)。正则性保证投影准线局部正则。度量是 \(du^2+dv^2\)，所以单位速测地线满足 \(u'=a,\ v'=b,\ a^2+b^2=1\)。其切向量与 \(e\) 的内积为 \(b\)，因而夹角恒定。
+
+当 \(c\) 为圆时，\(a=0\) 给直母线，\(ab\ne0\) 给正螺旋线，\(b=0\) 给横截圆。若将零螺距算作螺旋线，最后一种正是退化情形。三类都应计入。
+
+\Needspace{14\baselineskip}\subsection{习题 2　旋转面的 Clairaut 关系}\label{ux4e60ux9898-2-ux65cbux8f6cux9762ux7684-clairaut-ux5173ux7cfb}
+
+对 \(r=(f(u)\cos v,f(u)\sin v,g(u))\)，证明沿测地线，半径乘以切向与经线夹角的正弦为常数。
+
+\textbf{证明}　设 \(f>0,\ E=f'^2+g'^2>0\)。参数 \(v\) 只改变方位，度量 \(E\,du^2+f^2dv^2\) 与 \(v\) 无关。于是 \(\Gamma^2_{12}=\Gamma^2_{21}=f'/f\)，另两个上指标为 \(2\) 的系数 \(\Gamma^2_{11},\Gamma^2_{22}\) 均为零。以点表示弧长导数，\nopagebreak[4]
+
+\begin{equation*}
+\ddot v+2\frac{f'}f\dot u\dot v=0
+\ \Longrightarrow\ \frac{d}{ds}(f^2\dot v)=0.
+\end{equation*}
+
+又 \(f\dot v=\sin\theta\)，故 \(f\sin\theta\) 恒定。若取无向夹角则取该常数的绝对值。若曲线趋向正则极点，由 \(|f\sin\theta|\le f\) 知常数只能为零。
+
+\Needspace{8\baselineskip}\subsection{习题 3　斜交经线能推出多大的圆柱}\label{ux4e60ux9898-3-ux659cux4ea4ux7ecfux7ebfux80fdux63a8ux51faux591aux5927ux7684ux5706ux67f1}
+
+旋转面上有一条与经线成常角的测地线，夹角既非零也非直角。能否断言整个曲面是圆柱？
+
+\textbf{解}　沿用习题 2 的记号。因 \(\sin\theta\) 为非零常数，\(f(u(s))\) 恒定。又 \(\sqrt E\,|\dot u|=|\cos\theta|>0\)，所以 \(u\) 扫过一个区间，\(f\) 在这个区间上恒定，而正则性给出 \(g'\ne0\)。因此它所经过的整条纬带都在同一圆柱上。若其覆盖了全部母线参数，才可直接作全域结论。书末提示取高度为参数，在该纬带上正当。
+
+若只知道存在这样一段测地线，全域说法有反例。取 \(g(u)=u\)，令 \(u\le0\) 时 \(f(u)=1\)，\(u>0\) 时 \(f(u)=1+e^{-1/u^2}\)。这是光滑正则的旋转面。位于 \(u<0\) 的任一斜螺旋线段都满足题设，上半部却已向外张开。
+
+\Needspace{8\baselineskip}\subsection{习题 4　双圆锥上的测地线}\label{ux4e60ux9898-4-ux53ccux5706ux9525ux4e0aux7684ux6d4bux5730ux7ebf}
+
+求 \(x^2+y^2-z^2=0\) 的正则部分上的全部测地线。
+
+\textbf{解}　每一叶写成 \((r\cos v,r\sin v,\pm r)\)，\(r>0\)。取 \(\rho=\sqrt2\,r,\ \phi=v/\sqrt2\)，就有\nopagebreak[4]
+
+\begin{equation*}
+I=2\,dr^2+r^2dv^2=d\rho^2+\rho^2d\phi^2.
+\end{equation*}
+
+故 \((\rho\cos\phi,\rho\sin\phi)\) 将曲面局部保长地展开。过展开原点的直线给母线，取不含顶点的一段。其余直线可写成 \(\rho\cos(\phi-\phi_0)=d\)，\(d>0\)。于是解为\nopagebreak[4]
+
+\begin{equation*}
+r(v)=\frac{d}{\sqrt2\cos(v/\sqrt2-\phi_0)}.
+\end{equation*}
+
+在余弦为正的连续角度区间内取值，再代回原参数式。这里 \(v\) 要连续跟踪，跨过切口时不能强行归到同一周内。顶点不属于正则部分。
+
+\Needspace{8\baselineskip}\subsection{习题 5　图形曲面的无参数方程}\label{ux4e60ux9898-5-ux56feux5f62ux66f2ux9762ux7684ux65e0ux53c2ux6570ux65b9ux7a0b}
+
+给定 \(z=f(x,y)\)。在 \(dx/ds\ne0\) 的弧段上先消去弧长，再写出只含 \(f\) 的偏导数的方程。
+
+\textbf{（1）}　令 \(m=dy/dx\)，以点记弧长导数。因 \(\dot y=m\dot x\)，有 \(\ddot y=m\ddot x+y_{xx}\dot x^2\)。将两条测地线方程按 \(\ddot y-m\ddot x\) 组合，除以 \(\dot x^2\) 得\nopagebreak[4]
+
+\begin{equation*}
+y_{xx}=\Gamma^1_{22}m^3+(2\Gamma^1_{12}-\Gamma^2_{22})m^2
++(\Gamma^1_{11}-2\Gamma^2_{12})m-\Gamma^2_{11}.
+\end{equation*}
+
+反过来，此式保证以 \(x\) 为参数计算的切向加速度平行于速度。换成弧长后，加速度又与速度正交，故切向加速度为零。竖直切向附近可改用 \(y\) 作自变量。
+
+\textbf{（2）}　记 \(p=f_x,\ q=f_y,\ r=f_{xx},\ s=f_{xy},\ t=f_{yy}\)，本问的 \(s\) 专指混合偏导数。图形曲面的二阶偏导向量均为 \(f_{ij}\,(0,0,1)\)。将竖直单位向量投影到切面，投影系数满足\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}1+p^2&pq\\pq&1+q^2\end{pmatrix}
+\binom{a}{b}=\binom{p}{q},
+\qquad
+\binom{a}{b}=\frac1{1+p^2+q^2}\binom{p}{q}.
+\end{equation*}
+
+因此 \((\Gamma^1_{ij},\Gamma^2_{ij})=f_{ij}\,(a,b)\)。代入并提取公因子，得\nopagebreak[4]
+
+\begin{equation*}
+(1+p^2+q^2)y_{xx}=(r+2sm+tm^2)(pm-q).
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{习题 6　隐式曲面的行列式}\label{ux4e60ux9898-6-ux9690ux5f0fux66f2ux9762ux7684ux884cux5217ux5f0f}
+
+在正则水平集 \(F(x,y,z)=0\) 上证明测地线满足\nopagebreak[4]
+
+\begin{equation*}
+\begin{vmatrix}
+F_x&dx&d^2x\\
+F_y&dy&d^2y\\
+F_z&dz&d^2z
+\end{vmatrix}=0.
+\end{equation*}
+
+\textbf{证明}　取任意正则参数，三列去掉公共微分因子后为 \(\nabla F,\dot\gamma,\ddot\gamma\)。由 §6.2.1 的换参式，测地线加速度落在前两列张成的平面内，故行列式为零。反之，\(\nabla F\ne0\) 且与非零速度垂直，因而两列独立。若行列式为零，则加速度沿 \(Q\) 的分量为零，这也足以推出测地线条件。
+
+\Needspace{8\baselineskip}\subsection{习题 7　测地线与两种特殊曲线}\label{ux4e60ux9898-7-ux6d4bux5730ux7ebfux4e0eux4e24ux79cdux7279ux6b8aux66f2ux7ebf}
+
+\textbf{（1）测地线又是渐近线。}　此时 \(k_g=k_n=0\)，故 \(T'=0\)，曲线为直线。
+
+\textbf{（2）测地线又是曲率线。}　由 §6.1，\(Q'=-k_gT+\tau_g n\)。因 \(k_g=\tau_g=0\)，\(Q\) 是固定向量，且 \(\langle\gamma,Q\rangle'=0\)，故曲线在一个平面内。这个证明也允许曲率消失。
+
+\textbf{（3）平面内的非直线测地线是否一定为曲率线？}　设所在平面的单位法向为 \(b\)。在 \(\kappa>0\) 处，\(T\) 与 \(n=\pm T'/\kappa\) 都在该平面内，故 \(Q=\pm b\)，局部符号固定，从而 \(\tau_g=0\)。若非零曲率点稠密，例如没有直线子弧，连续性给出全段结论。
+
+若只假设整条曲线不全是直线，还需要检查直线子弧。取光滑函数 \(\psi(s)\)，在 \(s\le0\) 时为零，\(s>0\) 时为 \(e^{-1/s^2}\)，令\nopagebreak[4]
+
+\begin{equation*}
+T=(\cos\psi,\sin\psi,0),\qquad
+\gamma(s)=\int_0^s T(w)\,dw,\qquad b=(0,0,1).
+\end{equation*}
+
+沿这条平面曲线铺一条窄带。令 \(\phi(s)=\psi(-s)\)，取\nopagebreak[4]
+
+\begin{equation*}
+D=\cos\phi\, b+\sin\phi\,(b\times T),\qquad
+X(s,t)=\gamma(s)+tD(s).
+\end{equation*}
+
+在 \(t=0\)，\(T,D\) 正交且均为单位向量，故局部正则，取 \(n=T\times D\) 就有 \(Q=D\)。在 \(s>0\) 时 \(D=b\)，\(T'\) 与 \(T,D\) 均正交。在 \(s\le0\) 时 \(T'=0\)。所以全程都是测地线。但 \(s<0\) 时 \(T\) 固定而 \(D\) 转动，\(Q'\ne0\)，故并非曲率线。这个例子说明了第（3）问所需的曲率条件。
+
+\Needspace{8\baselineskip}\subsection{习题 8　所有测地线都在平面内}\label{ux4e60ux9898-8-ux6240ux6709ux6d4bux5730ux7ebfux90fdux5728ux5e73ux9762ux5185}
+
+若每条测地线都是平面曲线，证明每点都是脐点。
+
+\textbf{证明}　固定一点 \(p\)。若第二基本形式在该点为零，则形算子为零，已满足结论。否则 \(k_n\) 是非零二次型在单位圆上的限制，其零方向至多有两条无向直线。任选余下的单位切向量，由定理 6.2.2 作出相应的测地线。起点处 \(\kappa=|k_n|>0\)，故可用习题 7（3）的局部结论，得该方向为主方向。若两个主曲率不同，自伴形算子只有两条特征直线，与此矛盾。故两主曲率相等。
+
+\Needspace{8\baselineskip}\subsection{习题 9　两张度量表的全部测地线}\label{ux4e60ux9898-9-ux4e24ux5f20ux5ea6ux91cfux8868ux7684ux5168ux90e8ux6d4bux5730ux7ebf}
+
+对 \(I=\lambda(v)(du^2+dv^2)\)，取弧长参数，以点记导数。由于度量与 \(u\) 无关，第一条方程为 \((\lambda\dot u)'=0\)。结合单位速条件得到\nopagebreak[4]
+
+\begin{equation*}
+\lambda\dot u=c,\qquad
+\dot v^2=\frac{\lambda-c^2}{\lambda^2},\qquad
+\ddot v+\frac{\lambda_v}{2\lambda}(\dot v^2-\dot u^2)=0.
+\end{equation*}
+
+最后一式是第二条测地线方程，来自 \(\Gamma^2_{11}=-\lambda_v/(2\lambda)\)、\(\Gamma^2_{22}=\lambda_v/(2\lambda)\)。在 \(\dot v\ne0\) 处对单位速条件求导并代入第一式也能得到它。以下两题都满足 \(\lambda_v\ne0\)，故不存在水平直线解，转折处可由连续性核对。
+
+\textbf{（1）\(\lambda=v\)。}　只取 \(v>0\)。\(c=0\) 给出竖线 \(u=u_0\)，其弧长满足 \(s-s_0=\pm\tfrac23(v^{3/2}-v_0^{3/2})\)。\(c\ne0\) 时\nopagebreak[4]
+
+\begin{equation*}
+\frac{du}{dv}=\pm\frac c{\sqrt{v-c^2}},
+\qquad v=c^2+\frac{(u-u_0)^2}{4c^2}.
+\end{equation*}
+
+积分所得的两支在顶点相接。取 \(u=u_0+2ct,\ v=c^2+t^2\)，令 \(s=s_0+2c^2t+2t^3/3\)，便有 \(ds/dt=2v>0\)，且 \(v\dot u=c\)。这给出了过顶点的正则弧长参数，也验证了整条抛物线。
+
+\textbf{（2）\(\lambda=a^2/v^2\)。}　取 \(a>0\)，分别考虑两个半平面。\(c=0\) 给出 \(u=u_0,\ v=v_0 e^{\pm(s-s_0)/a}\)。若 \(c\ne0\)，则 \(du/dv=\pm c|v|/\sqrt{a^2-c^2v^2}\)，在每个半平面内积分得到\nopagebreak[4]
+
+\begin{equation*}
+(u-u_0)^2+v^2=\frac{a^2}{c^2}.
+\end{equation*}
+
+写 \(\xi=(s-s_0)/a\)。取 \(\sigma=\pm1\) 固定上下半平面，单位速解为\nopagebreak[4]
+
+\begin{equation*}
+u=u_0+\frac ac\tanh\xi,\qquad
+v=\sigma\frac{a}{|c|\cosh\xi}.
+\end{equation*}
+
+代回可得 \(\lambda\dot u=c\) 与 \(\lambda(\dot u^2+\dot v^2)=1\)，在最高或最低点处用连续性即得第二条方程。于是全部轨迹为竖线和圆心在 \(v=0\) 上的半圆，均限于给定的坐标域。
+
+\Needspace{14\baselineskip}\subsection{习题 10　两族测地线以定角相交}\label{ux4e60ux9898-10-ux4e24ux65cfux6d4bux5730ux7ebfux4ee5ux5b9aux89d2ux76f8ux4ea4}
+
+证明若两族光滑测地线横截覆盖一个区域，交角恒定，则该区域局部可展。
+
+\textbf{证明}　依 §3.4，保留第一族为 \(u\) 曲线，取它的正交轨线为 \(v\) 曲线，得 \(I=E\,du^2+G\,dv^2\)。沿第一族取 \(\theta=0\)，代入 §6.2.4 的角度方程得 \(E_v=0\)。在小片上给第二族连续定向，它与第一族的有向角 \(\theta\) 可取常数，且 \(\sin\theta\ne0\)。再代入同一方程得 \(G_u=0\)。于是取\nopagebreak[4]
+
+\begin{equation*}
+x=\int^u\sqrt{E(\xi)}\,d\xi,\qquad
+y=\int^v\sqrt{G(\eta)}\,d\eta
+\end{equation*}
+
+即有 \(I=dx^2+dy^2\)，得到局部展开并知 \(K=0\)。若按直母线来描述可展面，在无脐点片上可接用 §5.5。若两族重合，第二次代入不能给出任何新信息。
+
+\Needspace{8\baselineskip}\subsection{习题 11　测地线的空间挠率}\label{ux4e60ux9898-11-ux6d4bux5730ux7ebfux7684ux7a7aux95f4ux6320ux7387}
+
+证明非直线测地线的空间挠率等于曲面沿此切向的测地挠率。
+
+\textbf{证明}　在 \(\kappa>0\) 的区间内，令 \(\varepsilon=\operatorname{sgn}k_n\)，则主法向 \(N=\varepsilon n\)，副法向 \(B=T\times N=-\varepsilon Q\)。由 \(Q'=\tau_g n\) 得\nopagebreak[4]
+
+\begin{equation*}
+B'=-\varepsilon\tau_g n=-\tau_g N.
+\end{equation*}
+
+与 Frenet 公式 \(B'=-\tau N\) 比较得 \(\tau=\tau_g\)。在 \(\kappa=0\) 的点，普通 Frenet 挠率没有定义，不能直接代入等式。圆柱螺旋线在 \(a\ne0\) 时给出 \(\tau=ab/R\)，与 §6.2.2 的参数约定一致。
+
+\Needspace{8\baselineskip}\subsection{习题 12　两张曲面沿同一条曲线相切}\label{ux4e60ux9898-12-ux4e24ux5f20ux66f2ux9762ux6cbfux540cux4e00ux6761ux66f2ux7ebfux76f8ux5207}
+
+已知两曲面沿 \(C\) 相切，若 \(C\) 在第一张曲面上依次为测地线、曲率线或渐近线，在第二张曲面上分别会怎样？
+
+\textbf{解}　沿共同弧段局部取相同单位法向 \(n\)，统一弧长和行走方向，于是 \(T,Q,n\) 作为弧长的函数完全相同。三个判据分别是\nopagebreak[4]
+
+\begin{equation*}
+k_g=\langle T',Q\rangle=0,\qquad
+\tau_g=\langle Q',n\rangle=0,\qquad
+k_n=\langle T',n\rangle=0.
+\end{equation*}
+
+每一个等式都在两面上同时成立或同时失效。换法向只会使 \(k_g,k_n\) 变号，\(\tau_g\) 保持，故三种曲线性质都传递。这里只用到沿共同曲线的导数，不能据此断定两个曲面在其他切向也有相同的法曲率。
+
+\Needspace{12\baselineskip}\section[\S{}6.2.8 原创进阶问题]{6.2.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　允许终点滑动}\label{ux95eeux9898-a-ux5141ux8bb8ux7ec8ux70b9ux6ed1ux52a8}
+
+从曲面上一固定点到一条光滑正则曲线 \(D\)，路径的终点允许在 \(D\) 内部滑动。证明驻定路径必须是测地线，且到达时与 \(D\) 正交。反过来是否成立？
+
+\textbf{解}　先选端点不动的变分，定理 6.2.3 给出测地线。此时 (6.2.2) 只剩下 \(\langle T(b),V(b)\rangle\)。给 \(D\) 取参数 \(q(t)\)，在终点附近的坐标图里，把坐标差 \(q(t)-q(0)\) 乘一个在终点为一、向前逐渐减到零的光滑函数，加到原曲线的坐标上。这样实现的终点速度正是 \(q'(0)\)。故驻定要求 \(T(b)\perp T_{q(0)}D\)。反之，若为测地线且正交相交，积分项和端点项同时消失，确为驻定路径。若 \(D\) 本身有端点且只许单向滑动，就不能把单侧极小直接换成导数为零。
+
+\Needspace{8\baselineskip}\subsection{问题 B　守恒量能否认出一条纬圆}\label{ux95eeux9898-b-ux5b88ux6052ux91cfux80fdux5426ux8ba4ux51faux4e00ux6761ux7eacux5706}
+
+在旋转面 \(r=(f(u)\cos v,f(u)\sin v,g(u))\) 上，一条纬圆恒与经线正交，自动满足 \(f\sin\theta\) 恒定。求它成为测地线的充要条件。
+
+\textbf{解}　固定 \(u=u_0\)，取 \(f(u_0)>0\)，用弧长使 \(\dot v=1/f(u_0)\)。角度方程在 \(\theta=\pi/2\) 时给出\nopagebreak[4]
+
+\begin{equation*}
+0=-\frac{f'(u_0)}{\sqrt{E(u_0)}\,f(u_0)}.
+\end{equation*}
+
+故恰在 \(f'(u_0)=0\) 时成立。也可直接算空间加速度，它沿水平半径向内，与 \(r_v\) 正交，与 \(r_u\) 的内积为 \(-f'/f\)。球面只有赤道符合，圆柱每条纬圆都符合。Clairaut 关系保存了一个方程的信息，不能单独替代整个系统。
+
+\Needspace{8\baselineskip}\subsection{问题 C　知道每个方向怎样起步}\label{ux95eeux9898-c-ux77e5ux9053ux6bcfux4e2aux65b9ux5411ux600eux6837ux8d77ux6b65}
+
+在同一坐标片上有两个度量 \(I\) 和 \(\widetilde I=e^{2\varphi}I\)。设每条 \(I\) 的测地线作为轨迹也是 \(\widetilde I\) 的测地线，证明连通片上 \(\varphi\) 必为常数。
+
+\textbf{解}　轨迹相同仍允许变速，因此只比较垂直于速度的部分。代入 Christoffel 符号的度量公式，用 \(\partial_i\widetilde g_{jk}=e^{2\varphi}(\partial_i g_{jk}+2\varphi_i g_{jk})\) 得\nopagebreak[4]
+
+\begin{equation*}
+\widetilde\Gamma^k_{ij}-\Gamma^k_{ij}
+=\delta_i^k\varphi_j+\delta_j^k\varphi_i-g_{ij}g^{k\ell}\varphi_\ell .
+\end{equation*}
+
+取任意 \(I\) 的单位初速度 \(T\)，相应测地线用原弧长参数。在新度量下，方程左端代表的切向量为 \(2d\varphi(T)T-\nabla_I\varphi\)。由于只差换参，它必须平行于 \(T\)。所以 \(\nabla_I\varphi\) 平行于每个单位方向，必为零。连通性给出常数。反之，常倍缩放确实保持方程。
+
+\Needspace{8\baselineskip}\subsection{问题 D　长弧能否被任意小的变形缩短}\label{ux95eeux9898-d-ux957fux5f27ux80fdux5426ux88abux4efbux610fux5c0fux7684ux53d8ux5f62ux7f29ux77ed}
+
+单位球面赤道上一段长度为 \(\ell>\pi\) 的弧也是测地线。构造固定端点的小变形，使长度严格减小，并与圆柱上绕行一周的情形比较。
+
+\textbf{解}　以连续展开的经度 \(s\) 和纬度 \(v\) 为坐标，度量为 \(\cos^2v\,ds^2+dv^2\)。沿纬度方向挪动会缩短横向距离，但起伏也会增加路程。为使两端固定且起伏缓慢，取 \(v=t\,w(s)\)，其中 \(w(s)=\sin(\pi s/\ell)\)。由一致 Taylor 展开，\nopagebreak[4]
+
+\begin{align*}
+L(t)&=\int_0^\ell\sqrt{\cos^2(tw)+t^2(w')^2}\,ds\\
+&=\ell+\frac{t^2}{2}\int_0^\ell\bigl((w')^2-w^2\bigr)\,ds+O(t^4)\\
+&=\ell+\frac{t^2}{4}\left(\frac{\pi^2}{\ell}-\ell\right)+O(t^4).
+\end{align*}
+
+两个端点保持不动，导数 \(L'(0)=0\)，但二次项为负，故充分小的非零 \(t\) 都能缩短弧长。圆柱上绕一周的螺旋线则已在自己的绕数中最短。两条路都没有达到全局最短。只有球面的长弧在原路附近就能找到更短的路。
+
+\Needspace{26\baselineskip}\section[\S{}6.2.9 方法回顾与教材校审]{6.2.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　给出空间参数式时，先看速率，再投影加速度。给出度量时，先找未显含的坐标，由守恒量和单位速条件降阶，最后把常值解与转折点放回原方程。给出两点求最短路时，列出测地线后还要比较不同候选，尤其留意展开后一个点的多个副本。
+
+\textbf{教材校审}　定理 2.1 在零曲率处用加速度表述。例 3 的式 (2.15) 补足半径递减的一支。第 196 页第一变分的符号见 §6.2.6。习题 3 明确结论适用的纬带，习题 7（3）检查直线子弧，习题 11 限定 Frenet 标架存在的区间。
+
+\textbf{通向下一节}　§6.2.6 从一点同时发出所有测地线，径向弧长自然成为一个坐标。若改从一条曲线垂直出发，还能得到那样简洁的长度公式吗？
+
+\textbf{合书自测}　把图 6.2.1 的终点沿圆周转过角 \(\beta\)，\(0\le\beta\le2\pi\)，高度仍为 \(h>0\)。用展开和空间加速度分别判断候选曲线，求两点距离，指出什么时候有两条最短路。
+
+\textbf{核对}　终点副本为 \((R(\beta+2\pi j),h)\)，其中 \(j\) 为整数。连接原点与每个副本的线段卷回后，单位速加速度都是 \(-a^2n/R\)，其中 \(a\) 是线段单位方向的横分量。比较横坐标绝对值，得\nopagebreak[4]
+
+\begin{equation*}
+d=\sqrt{h^2+R^2\min\{\beta,2\pi-\beta\}^2}.
+\end{equation*}
+
+仅在 \(\beta=\pi\) 时，\(j=0,-1\) 同时达到最小值。两条路初速度不同，这与初值唯一性完全相容。
+
+\end{document}

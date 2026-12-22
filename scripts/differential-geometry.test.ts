@@ -24,7 +24,7 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§6\.1《测地曲率和测地挠率》/);
+  assert.match(html,/下一节：§6\.3《测地坐标系和法坐标系》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
   assert.match(html,/differential-geometry-2-4\.pdf/);
@@ -71,5 +71,9 @@ test('course links require real entries and progress requires both entry and acc
   assert.ok(html.includes('href="/notes/ad6252c9a02e5d6280a1a9c1/"'));
   assert.ok(html.includes('differential-geometry-5-5.pdf'));
   assert.ok(html.includes('href="/notes/ffed75badd3df5791eba2381/"'));
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,29);
+  assert.ok(html.includes('differential-geometry-6-1.pdf'));
+  assert.ok(html.includes('href="/notes/bb4653b7eb280b64c969dec2/"'));
+  assert.ok(html.includes('differential-geometry-6-2.pdf'));
+  assert.ok(html.includes('href="/notes/494a04121db72231b431d759/"'));
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,31);
 });

@@ -6,7 +6,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'};
 import config from '../site.config.json' with {type:'json'};
 
-const section = process.argv[2] ?? '5.5';
+const section = process.argv[2] ?? '6.2';
 const checks = new Map([
   ['2.4', {formulas:550, exercises:11, screenshot:'frenet'}],
   ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}],
@@ -29,10 +29,12 @@ const checks = new Map([
   ['5.2', {formulas:211, exercises:3, figures:1, screenshot:'uniqueness'}],
   ['5.3', {formulas:290, exercises:5, figures:1, screenshot:'gauss-codazzi'}],
   ['5.4', {formulas:250, exercises:4, figures:1, screenshot:'existence'}],
-  ['5.5', {formulas:395, exercises:7, figures:1, screenshot:'intrinsic'}]
+  ['5.5', {formulas:395, exercises:7, figures:1, screenshot:'intrinsic'}],
+  ['6.1', {formulas:386, exercises:10, figures:2, screenshot:'darboux'}],
+  ['6.2', {formulas:409, exercises:12, figures:2, screenshot:'geodesics'}]
 ]);
 const check = checks.get(section);
-assert.ok(check, 'Expected a section from 2.4 through 5.5');
+assert.ok(check, 'Expected a section from 2.4 through 6.2');
 const sections = catalog.chapters.flatMap(c => c.sections);
 const index = sections.findIndex(s => s.number === section);
 assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
@@ -145,7 +147,7 @@ try {
   assert.equal(info.mathml,info.formulas);
   assert.equal(info.anchors,headings);
   assert.equal(info.exercises,check.exercises);
-  if (['2.7','2.8','3.1','3.2','3.3','3.4','3.5','3.6','4.1','4.2','4.3','4.4','4.5','4.6','5.1','5.2','5.3','5.4','5.5'].includes(section)) assert.equal(info.advanced,4);
+  if (['2.7','2.8','3.1','3.2','3.3','3.4','3.5','3.6','4.1','4.2','4.3','4.4','4.5','4.6','5.1','5.2','5.3','5.4','5.5','6.1','6.2'].includes(section)) assert.equal(info.advanced,4);
   const pdfURL = await page.locator('article a[download]').evaluate(a=>a.href);
   assert.equal(pdfURL, route('files/'+pdf));
   const served = await retry(pdfURL,async () => {
