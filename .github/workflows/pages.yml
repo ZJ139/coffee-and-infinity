@@ -158,6 +158,10 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-reader-layout.mjs
+      - name: Check abstract algebra A08 and all twenty-one course PDFs on Pages
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-abstract-algebra-live.mjs
       - name: Check the four G08 differential geometry lectures and PDFs on Pages
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
