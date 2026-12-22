@@ -24,7 +24,7 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§6\.8《抽象曲面的曲率》/);
+  assert.match(html,/下一节：§7\.1《外形式》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
   assert.match(html,/differential-geometry-2-4\.pdf/);
@@ -85,5 +85,9 @@ test('course links require real entries and progress requires both entry and acc
   assert.ok(html.includes('href="/notes/8faeb80963ee4c6b04f80bb3/"'));
   assert.ok(html.includes('differential-geometry-6-7.pdf'));
   assert.ok(html.includes('href="/notes/b4d447ae4fd3404d5f8c0312/"'));
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,36);
+  assert.ok(html.includes('differential-geometry-6-8.pdf'));
+  assert.ok(html.includes('href="/notes/a9ecc41420908635fb24a726/"'));
+  assert.ok(html.includes('differential-geometry-6-9.pdf'));
+  assert.ok(html.includes('href="/notes/8d3fc057e978f498b7af5c08/"'));
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,38);
 });

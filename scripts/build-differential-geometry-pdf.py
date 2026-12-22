@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7','ch06-s8','ch06-s9']
 chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式','04':'第四章：曲面的第二基本形式','05':'第五章：曲面论基本定理','06':'第六章：测地曲率和测地线'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
@@ -77,7 +77,7 @@ for name in which:
   }
   for token,lines in leads.get(name,[]):
    latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
-  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7'):
+  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7','ch06-s8','ch06-s9'):
    # Pandoc separates display math into a new paragraph. Keep the preceding
    # sentence with the display while preserving the course's paragraph skips.
    latex=re.sub(r'(?<!\})\n\n(?=\\begin\{(?:equation|align)\*\})',
@@ -86,6 +86,10 @@ for name in which:
    for key,lines in (('习题 1　',14),('问题 B　',15),('问题 D　',27)):
     latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{'+key,
                         r'\Needspace{'+str(lines)+r'\baselineskip}\subsection{'+key)
+  if name=='ch06-s9':
+   # Keep the truncated hyperbolic triangle and the last spherical comparison intact.
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 C　',r'\Needspace{19\baselineskip}\subsection{问题 C　')
+   latex=latex.replace(r'\textbf{合书自测}',r'\Needspace{30\baselineskip}'+'\n'+r'\textbf{合书自测}')
   if name=='ch06-s1':
    # Keep the short ellipsoid problem and the reconstruction exercise together.
    for key,lines in (('习题 2　',15),('问题 D　',16)):
