@@ -95,6 +95,12 @@ try {
         },id), 'Off-screen heading '+id+' at '+width);
       }
       const actual = await page.evaluate(()=>document.documentElement.scrollWidth);
+      if (actual>width+1) {
+        const spills=await page.evaluate(()=>[...document.querySelectorAll('article p, article :is(h1,h2,h3), .article-tools')]
+          .filter(el=>el.getBoundingClientRect().left+el.scrollWidth>innerWidth+1)
+          .map(el=>[el.textContent.slice(0,50),el.scrollWidth]));
+        console.error('Overflowing text at',width,name,spills);
+      }
       assert.ok(actual<=width+1, name+' spills to '+actual+' px at '+width+' px');
       await page.screenshot({path:output+'/'+name+'-'+width+'.png'});
       console.log('Abstract algebra', name, width, 'px OK');
