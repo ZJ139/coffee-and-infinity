@@ -1,0 +1,386 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={6.3 有限域上的多项式},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 6.3 有限域上的多项式}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.3 有限域上的多项式\par}\end{center}
+在例 6.2 的九元域中取 \(\alpha^2=-1\)，令 \(\zeta=1+\alpha\)。上一节算出 \(\zeta\) 的乘法阶为八。现在有人只告诉你，某个三元域系数的多项式以 \(\zeta\) 为根。即使不知道它的次数，你也能立刻写出另一个根。这个根是谁？为什么任何一个系数都不用问？
+
+\textbf{七分钟独立思考}　算出 \(\zeta^3,\zeta^9\)，把 \((X-\zeta)(X-\zeta^3)\) 展开。试着说明，若把系数范围从 \(\mathbb F_3\) 放宽到 \(\mathbb F_9\)，另一个根就未必出现。最后想一想，若把 \(\zeta\) 换成 \(2\)，同样的乘积还是极小多项式吗？
+
+\textbf{首读主线}　读 §6.3.1---6.3.2，找出反复取幂第一次回到起点的时刻。在图 1 上逐圈写出因子，再读例 6.5 的 \(Q_8\)，看四个八阶元怎样分成两对。
+
+\textbf{深入推导}　读 §6.3.3---6.3.5，区分根的重数、乘法阶与共轭根的个数。用习题 9 验证因子总数，再用习题 11 检查一个不可约式是否本原。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 119---121 页，定理 6.6---6.9、定义 6.2---6.4、例 6.4---6.5 及节末的两个结论。习题六第 7---11 题见第 128 页。选补 Yao《抽象代数学》§4.8 习题 2、9。问题 A---D 和闭卷变式另拟。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}6.3.1 哪些不可约因子会出现}\label{ux54eaux4e9bux4e0dux53efux7ea6ux56e0ux5b50ux4f1aux51faux73b0}
+
+设 \(q=p^s\)，\(p\) 为素数，\(s\ge1\)。把所讨论的有限扩域都放在 \(\mathbb F_q\) 的同一个代数闭包中。按 §6.1 的根集构造，对每个正整数 \(n\)，
+
+\[
+G_n(X)=X^{q^n}-X
+\]
+
+的全体根恰为 \(\mathbb F_{q^n}\)。它包含 \(\mathbb F_q\)，对底域的扩张次数为 \(n\)。取其乘法群的生成元 \(u\)，则 \(\mathbb F_q(u)\) 含有全部非零元，也含零。因此 \(u\) 的极小多项式次数恰好是 \(n\)。这就把定理 6.5 从素域推广到了任意有限域。
+
+反过来，已知一个不可约多项式，怎样知道该去哪一个域里找根？如果只比较次数的大小，就会漏掉域塔带来的整除条件。
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.6}　设 \(f\in\mathbb F_q[X]\) 不可约，\(\deg f=m\)。则
+
+\[
+f\mid X^{q^n}-X\quad\Longleftrightarrow\quad m\mid n.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　除以首项系数不影响整除性，可设 \(f\) 首一。取它的一个根 \(u\)，则 \(f\) 是 \(u\) 在底域上的极小多项式，\([\mathbb F_q(u):\mathbb F_q]=m\)。若 \(f\mid G_n\)，则 \(u\in\mathbb F_{q^n}\)，由扩张次数的乘法公式，
+
+\[
+n=[\mathbb F_{q^n}:\mathbb F_q(u)]\,m.
+\]
+
+反之，若 \(m\mid n\)，则 \(\mathbb F_q(u)\) 恰有 \(q^m\) 个元素，由定理 6.3 的子域判据，
+
+\[
+\mathbb F_q(u)=\mathbb F_{q^m}\subseteq\mathbb F_{q^n}.
+\]
+
+故 \(G_n(u)=0\)。用 \(f\) 除 \(G_n\)，余式仍以 \(u\) 为根，次数却小于 \(m\)，只能是零。于是 \(f\mid G_n\)。
+
+由于 \(G_n'=-1\)，上述因子每个都只出现一次。例如 \(X^{16}-X\) 在 \(\mathbb F_2\) 上恰好收齐一次、二次、四次的首一不可约式。三次虽小于四，却不整除四。
+
+\textbf{选补　Yao §4.8 习题 2}　若 \(f\) 是 \(m\) 次不可约式，何时能把 \(X^{q^m}-X\) 中的因子 \(X\) 去掉？当 \(f(0)\ne0\) 时，\(f\) 与 \(X\) 互素，从 \(f\mid X(X^{q^m-1}-1)\) 即得 \(f\mid X^{q^m-1}-1\)。原题需排除 \(f\) 为 \(X\) 的非零常数倍的情形，因为右边的常数项是 \(-1\)。
+
+\Needspace{9\baselineskip}\section{\S{}6.3.2 从一个根找回整个因子}\label{ux4eceux4e00ux4e2aux6839ux627eux56deux6574ux4e2aux56e0ux5b50}
+
+设 \(\sigma(u)=u^q\)。在特征 \(p\) 下，二项式展开的中间项系数被 \(p\) 整除，反复 \(s\) 次便有 \((u+v)^q=u^q+v^q\)。这个映射还保持乘法与单位元，是单射，在每个有限扩域上遂为双射。它称为相对于 \(\mathbb F_q\) 的 \textbf{Frobenius 自同构}。其不动点恰好是 \(X^q-X\) 的根，即底域元素。
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.7}　设 \(f\in\mathbb F_q[X]\) 为 \(m\) 次不可约式，\(u\) 为一个根。它在 \(\mathbb F_{q^m}\) 中完全分裂，全部根为
+
+\[
+u,\ u^q,\ \ldots,\ u^{q^{m-1}}.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由定理 6.6，\(f\mid G_m\)，故全部根均在 \(\mathbb F_{q^m}\) 中。因 \(\sigma\) 固定 \(f\) 的每个系数，\(f(u^q)=f(u)^q=0\)。如此反复，上列各项都是根。
+
+为什么在第 \(m\) 步以前不会重复？若 \(\sigma^i(u)=\sigma^j(u)\)，其中 \(0\le i<j<m\)，利用单射性消去共同的 \(i\) 次迭代，得到 \(u^{q^{j-i}}=u\)。由极小多项式的整除性与定理 6.6，有 \(m\mid(j-i)\)，这与 \(0<j-i<m\) 矛盾。于是已找到 \(m\) 个不同的根，而 \(\sigma^m(u)=u\)，恰好回到起点。
+
+\textbf{从轨道读出极小多项式}　设 \(d\) 是使 \(\sigma^d(u)=u\) 的最小正整数。对 \(u\) 的极小多项式应用定理 6.7 就得到
+
+\[
+m_u(X)=\prod_{j=0}^{d-1}(X-u^{q^j}).
+\]
+
+从轨道中的任一点出发，只会改变这些因子的顺序。于是每条轨道恰好对应一个首一不可约因子。
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/nine-orbits.pdf}\end{center}
+\textbf{图 1}　横向依次取 \(a=0,1,2\)，纵向从上到下取 \(b=1,0,-1\)。因 \((a+b\alpha)^3=a-b\alpha\)，每列的上下两点彼此交换，中点固定。九个元素分成三条长度一的轨道和三条长度二的轨道。
+\end{minipage}\par
+
+以 \(\zeta=1+\alpha\) 为例，\(\zeta^3=1-\alpha\)，\(\zeta^9=\zeta\)，故
+
+\begin{align*}
+m_\zeta(X)
+&=(X-1-\alpha)(X-1+\alpha)\\
+&=(X-1)^2+1\\
+&=X^2+X+2.
+\end{align*}
+
+换成底域元素 \(2\)，第一次立方就已返回，极小多项式只有 \(X-2\)。若仍取两项，所得 \((X-2)^2\) 记录了重复。下一节计算迹与范数时，我们会有意保留这种重复。
+
+\Needspace{4\baselineskip}
+\textbf{例 6.4}　在 \(\mathbb F_2\) 上取 \(f=X^4+X+1\)。它在 \(0,1\) 处取值均为 \(1\)。若可约，只能分成两个不可约二次式。唯一的首一不可约二次式为 \(X^2+X+1\)，因为常数项必须为 \(1\)，一次项系数为零时 \(1\) 就是根。模这个二次式有 \(X^3\equiv1\)，所以 \(f\equiv1\)。这证明了 \(f\) 不可约。取一个根 \(t\)，由 \(t^4=t+1\) 得全部四根为
+
+\[
+t,\quad t^2,\quad t^4=t+1,\quad t^8=t^2+1.
+\]
+
+\Needspace{9\baselineskip}\section{\S{}6.3.3 单位根的个数与重数}\label{ux5355ux4f4dux6839ux7684ux4e2aux6570ux4e0eux91cdux6570}
+
+\Needspace{4\baselineskip}
+\textbf{定义 6.2}　对正整数 \(n\)，称 \(X^n-1\) 在 \(\mathbb F_q\) 上的分裂域为 \textbf{\(n\) 次分圆域}，记作 \(\mathbb F_q^{(n)}\)。它的全部不同的 \(n\) 次单位根组成集合 \(E^{(n)}\)。
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.8}　若 \(\gcd(p,n)=1\)，则 \(E^{(n)}\) 是分圆域乘法群中的 \(n\) 阶循环子群。若 \(n=mp^e\)，其中 \(p\nmid m\) 且 \(e\ge1\)，则
+
+\[
+E^{(n)}=E^{(m)},\qquad
+\mathbb F_q^{(n)}=\mathbb F_q^{(m)}.
+\]
+
+此时共有 \(m\) 个不同的根，每根重数均为 \(p^e\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　当 \(p\nmid n\) 时，导数 \(nX^{n-1}\) 在每个单位根处都非零，故有 \(n\) 个不同的根。这里 \(n\) 作为导数的系数表示 \(n\) 个域单位元相加。若 \(a,b\) 是单位根，则 \((ab^{-1})^n=1\)，故这些根构成乘法子群。由 §6.1 习题 5，域的乘法群的有限子群必为循环群。
+
+\Needspace{6\baselineskip}
+若 \(p\mid n\)，只知道导数为零还没有确定重数。把 \(n\) 中的全部 \(p\) 因子提出，在特征 \(p\) 下得到
+
+\[
+X^n-1=(X^m-1)^{p^e}.
+\]
+
+括号里的每个根都是单根，取幂后各重复 \(p^e\) 次。添入的根集合未变，它们生成的分裂域也未变。
+
+\Needspace{4\baselineskip}
+\textbf{定义 6.3}　在 \(p\nmid n\) 时，称 \(E^{(n)}\) 的生成元为 \textbf{\(n\) 次本原单位根}，也就是乘法阶恰为 \(n\) 的元素。例如 \(\mathbb F_{q^m}^\times\) 的全体元素都满足 \(u^{q^m-1}=1\)，元素数又恰为 \(q^m-1\)，所以这个群正是 \(E^{(q^m-1)}\)。其中的本原元就是 \(q^m-1\) 次本原单位根。
+
+\Needspace{9\baselineskip}\section{\S{}6.3.4 按乘法阶拆分单位根}\label{ux6309ux4e58ux6cd5ux9636ux62c6ux5206ux5355ux4f4dux6839}
+
+\Needspace{4\baselineskip}
+\textbf{定义 6.4}　设 \(p\nmid n\)，取一个 \(n\) 次本原单位根 \(\xi\)，定义 \textbf{\(n\) 次分圆多项式}
+
+\[
+Q_n(X)=\prod_{\substack{1\le i\le n\\\gcd(i,n)=1}}(X-\xi^i).
+\]
+
+因为 \(\xi^i\) 的阶是 \(\frac{n}{\gcd(n,i)}\)，上式正好取遍所有阶为 \(n\) 的元素。换一个生成元不会改变乘积，且 \(\deg Q_n=\varphi(n)\)，这里 \(\varphi\) 为欧拉函数。
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.9}　当 \(p\nmid n\) 时，
+
+\[
+X^n-1=\prod_{d\mid n}Q_d(X),\qquad Q_n(X)\in\mathbb F_q[X].
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　每个 \(n\) 次单位根的阶都是 \(n\) 的某个正因子 \(d\)，每个 \(d\) 阶元又确实是 \(n\) 次单位根。按阶分组，所有根恰好出现一次，两端首一，故乘积等式成立。
+
+再看 \(\sigma\) 如何作用于 \(Q_n\) 的系数。把各根换成它们的 \(q\) 次方，因 \(\gcd(q,n)=1\)，全部 \(n\) 阶元被重新排列，乘积不变。所以每个系数都被 \(\sigma\) 固定，属于 \(\mathbb F_q\)。计算时也可从 \(Q_1=X-1\) 开始，依次从 \(X^n-1\) 除去所有真因子 \(d\) 对应的 \(Q_d\)。
+
+\Needspace{4\baselineskip}
+\textbf{例 6.5 的记号校注}　例题要求在 \(\mathbb F_3\) 上计算至 \(n=8\)，其中 \(3,6\) 超出定义 6.4 的互素条件。为统一计算，先在复数域按阶分组，得到整系数分圆多项式 \(\Phi_n\)。其系数为整数可由归纳法验证，\(\Phi_1=X-1\)，每次取 \(X^n-1\) 除以前面相应的首一整系数多项式之积，长除法只用整数运算，复数域中的分组又保证余式为零。
+
+将 \(\Phi_n\) 逐项模 \(p\) 约化，记为 \(\overline{\Phi}_n\)。乘积恒等式仍成立。当 \(p\nmid n\) 时，按真因子递推可知 \(\overline{\Phi}_n=Q_n\)。当 \(p\mid n\) 时，用约化记号保留重数，此时不存在阶为 \(n\) 的单位根。
+
+\Needspace{4\baselineskip}
+\Needspace{14\baselineskip}
+\textbf{例 6.5}　在 \(\mathbb F_3\) 上，奇素数 \(\ell\) 对应的商为 \(1+X+\cdots+X^{\ell-1}\)。对于 \(4,8\)，分别除去 \(X^2-1,X^4-1\)。对于 \(6\)，从 \(X^3+1\) 中除去 \(X+1\)。逐项得到
+
+\begin{align*}
+Q_1&=X+2,\\
+Q_2&=X+1,\\
+\overline{\Phi}_3&=X^2+X+1=(X-1)^2,\\
+Q_4&=X^2+1,\\
+Q_5&=X^4+X^3+X^2+X+1,\\
+\overline{\Phi}_6&=X^2+2X+1=(X+1)^2,\\
+Q_7&=X^6+X^5+X^4+X^3+X^2+X+1,\\
+Q_8&=X^4+1.
+\end{align*}
+
+回到图 1。四个八阶元形成两对，分别以 \(1+\alpha\) 和 \(2+\alpha\) 为代表。逐对相乘，即得
+
+\[
+Q_8=(X^2+X+2)(X^2+2X+2).
+\]
+
+因此，即使所有根的乘法阶完全相同，也可能分属不同的不可约因子。
+
+\Needspace{9\baselineskip}\section{\S{}6.3.5 分圆多项式还能怎样分解}\label{ux5206ux5706ux591aux9879ux5f0fux8fd8ux80fdux600eux6837ux5206ux89e3}
+
+\textbf{节末结论一　不可约因子同次}　设 \(p\nmid n\)。令 \(r\) 为满足 \(n\mid q^r-1\) 的最小正整数。对 \(n=1\) 取 \(r=1\)。则 \(Q_n\) 恰有 \(\frac{\varphi(n)}{r}\) 个首一不可约因子，每个都是 \(r\) 次。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　取任一根 \(v\)。因其乘法阶恰为 \(n\)，对正整数 \(k\)，
+
+\[
+v^{q^k}=v
+\quad\Longleftrightarrow\quad
+v^{q^k-1}=1
+\quad\Longleftrightarrow\quad
+n\mid q^k-1.
+\]
+
+左端必对某个 \(k\) 成立，因为 \(v\) 属于有限扩域。右端完全不依赖 \(v\) 的选择，故所有轨道长度都是 \(r\)。由定理 6.7，每个轨道给出一个 \(r\) 次因子。全部 \(\varphi(n)\) 个根互异，除以轨道长度就得到因子数。
+
+\textbf{节末结论二　本原多项式判据}　沿用定义 6.1，把底域推广为 \(\mathbb F_q\)。一个首一多项式是 \(m\) 次本原多项式，当且仅当它是 \(Q_{q^m-1}\) 的不可约因子。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(\mathbb F_{q^m}\) 的本原元恰是 \(Q_{q^m-1}\) 的根。每一个这样的根 \(v\) 都生成整个非零乘法群，因而 \(\mathbb F_q(v)=\mathbb F_{q^m}\)。故其极小多项式次数为 \(m\)，且整除 \(Q_{q^m-1}\)。反过来，任一首一不可约因子都是其任意一个根的极小多项式，而这根的阶为 \(q^m-1\)，故因子本原。
+
+\Needspace{5\baselineskip}
+这里要同时检查两个数。图 1 中 \(\alpha\) 与 \(1+\alpha\) 的轨道长度均为二，乘法阶却分别为四和八。前者的极小多项式 \(X^2+1\) 不可约，只有后者的极小多项式是本原多项式。
+
+\Needspace{9\baselineskip}\Needspace{16\baselineskip}
+\section{\S{}6.3.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\Needspace{10\baselineskip}
+\subsection{习题 7　多项式的两种乘方}\label{ux4e60ux9898-7-ux591aux9879ux5f0fux7684ux4e24ux79cdux4e58ux65b9}
+
+对任意 \(f\in\mathbb F_q[X]\)，证明 \(f(X^q)=f(X)^q\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　设 \(f(X)=\sum_i a_i X^i\)。在多项式环中同样可以使用特征 \(p\) 下的二项式展开。迭代 \(s\) 次，再用系数属于底域这一条件，
+
+\begin{align*}
+f(X)^q&=\sum_i a_i^q X^{iq}\\
+&=\sum_i a_i(X^q)^i\\
+&=f(X^q).
+\end{align*}
+
+这是多项式恒等式。仅在 \(\mathbb F_q\) 的每个点代入验算并不足够，例如 \(X^q-X\) 在每一点都取零值，却有非零首项。
+
+\Needspace{7\baselineskip}\subsection{习题 8　五元域上的前六个分圆多项式}\label{ux4e60ux9898-8-ux4e94ux5143ux57dfux4e0aux7684ux524dux516dux4e2aux5206ux5706ux591aux9879ux5f0f}
+
+在 \(\mathbb F_5\) 上计算 \(1\le n\le6\) 的分圆多项式。
+
+\Needspace{4\baselineskip}
+\textbf{解}　按例 6.5 的约化约定，\(n=2,3,5\) 时取 \(X^n-1\) 除以 \(X-1\) 的商。\(n=4\) 时除以 \(X^2-1\)。\(n=6\) 时用 \(X^3+1=(X+1)(X^2-X+1)\)。于是
+
+\begin{align*}
+Q_1&=X+4,\\
+Q_2&=X+1,\\
+Q_3&=X^2+X+1,\\
+Q_4&=X^2+1,\\
+\overline{\Phi}_5&=X^4+X^3+X^2+X+1,\\
+Q_6&=X^2+4X+1.
+\end{align*}
+
+特别地，\(X^5-1=(X-1)^5\)，所以第五项是 \((X-1)^4\)。按定义 6.4 的严格用法，\(Q_5\) 在这里没有定义。上面给出的是原题递推计算所取的约化值。
+
+\Needspace{7\baselineskip}\subsection{习题 9　低次不可约多项式的完整清单}\label{ux4e60ux9898-9-ux4f4eux6b21ux4e0dux53efux7ea6ux591aux9879ux5f0fux7684ux5b8cux6574ux6e05ux5355}
+
+列出 \(\mathbb F_2\) 上次数不超过四的全部不可约多项式，以及 \(\mathbb F_3\) 上的全部二次不可约多项式。
+
+\Needspace{4\baselineskip}
+\textbf{解}　在二元域上每个非零多项式都首一。一次式有 \(X,X+1\)。二次和三次式只须检查有无根。常数项必须是 \(1\)，各项系数之和必须为 \(1\)，于是得到
+
+\begin{align*}
+&X^2+X+1,\\
+&X^3+X+1,\quad X^3+X^2+1.
+\end{align*}
+
+对四次式 \(X^4+aX^3+bX^2+cX+1\)，无根等价于 \(a+b+c=1\)，有四种选法。无根但可约时，只能是唯一不可约二次式的平方 \(X^4+X^2+1\)。删去这一种后余下三式，
+
+\begin{align*}
+&X^4+X+1,\\
+&X^4+X^3+1,\\
+&X^4+X^3+X^2+X+1.
+\end{align*}
+
+再看图 1。三元域上的每个首一不可约二次式都在九元域中分裂，恰好来自图中一对上下端点。对 \(a=0,1,2\)，相应的乘积为
+
+\[
+(X-a-\alpha)(X-a+\alpha)=(X-a)^2+1.
+\]
+
+依次得到 \(X^2+1\)、\(X^2+X+2\)、\(X^2+2X+2\)。若不限制首一，还要加入各式乘以 \(2\) 的三个多项式，共六个。非零常数是单位，不列入不可约式。
+
+\textbf{选补　Yao §4.8 习题 9}　设 \(\mathbb F_q\) 的特征为 \(p\)，求底域上首一的 \(p\) 次不可约式个数。由定理 6.6，\(X^{q^p}-X\) 的不可约因子次数只能是一或 \(p\)。去掉 \(q\) 个一次因子，余下 \(q^p-q\) 个互异的根，每 \(p\) 个组成一条轨道，故共有 \(\frac{q^p-q}{p}\) 个所求因子。这里用到的是次数 \(p\) 为素数，所以改用任意素数次也有同样的计数方法。
+
+\Needspace{7\baselineskip}\subsection{习题 10　本原多项式的计数}\label{ux4e60ux9898-10-ux672cux539fux591aux9879ux5f0fux7684ux8ba1ux6570}
+
+证明 \(\mathbb F_p[X]\) 中 \(n\) 次本原多项式共有 \(\frac{\varphi(p^n-1)}{n}\) 个。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　在 \(\mathbb F_{p^n}\) 的乘法群中，共有 \(\varphi(p^n-1)\) 个生成元。每个生成元在素域上的极小多项式都为 \(n\) 次。若 \(v\) 是其中一个根，其他根是 \(v\) 的各次 Frobenius 像，因自同构保持乘法阶，它们也全是生成元。
+
+把每个生成元送到它的首一极小多项式，像恰好是全部 \(n\) 次本原多项式，每个原像集合恰有 \(n\) 个元素。因此生成元总数除以 \(n\) 即得答案。当 \(p=2,n=1\) 时，平凡乘法群由 \(1\) 生成，唯一所得的多项式为 \(X+1\)，与 \(\varphi(1)=1\) 相符。
+
+\Needspace{7\baselineskip}\subsection{习题 11　例 6.4 的四次式是否本原}\label{ux4e60ux9898-11-ux4f8b-6.4-ux7684ux56dbux6b21ux5f0fux662fux5426ux672cux539f}
+
+证明 \(X^4+X+1\) 是 \(\mathbb F_2\) 上的四次本原多项式。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由例 6.4 已知此式不可约，取根 \(t\)，则 \(t\in\mathbb F_{16}^\times\)，其阶整除 \(15\)。若阶为真因子，就整除 \(3\) 或 \(5\)。由 \(t^4=t+1\) 得
+
+\[
+t^3-1=t^3+1,\qquad t^5-1=t^2+t+1.
+\]
+
+两式都不为零，否则 \(t\) 就满足次数小于四的非零多项式。因此 \(t\) 的阶为 \(15\)，所给多项式本原。
+
+作为对照，习题 9 中最后一个四次式乘以 \(X-1\) 就得到 \(X^5-1\)。它的根均有阶五，虽同样生成十六元域，却不能生成整个乘法群。
+
+\Needspace{9\baselineskip}\section{\S{}6.3.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　两份根表的公共部分}\label{ux95eeux9898-a-ux4e24ux4efdux6839ux8868ux7684ux516cux5171ux90e8ux5206}
+
+设 \(a,b\) 是正整数。求 \(G_a\) 与 \(G_b\) 的首一最大公因式。再求 \(\mathbb F_{q^a}\cap\mathbb F_{q^b}\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　令 \(d=\gcd(a,b)\)。一个首一不可约式同时整除两式，当且仅当它的次数同时整除 \(a,b\)，也就等价于整除 \(d\)。由定理 6.6，这恰好选出了 \(G_d\) 的全部不可约因子。三式都无重因子，故
+
+\[
+\gcd(G_a,G_b)=G_d.
+\]
+
+两式的公共根恰是最大公因式的根，故所求交域为 \(\mathbb F_{q^d}\)。例如 \(a=4,b=6\) 时，两个域互不包含，交域仍有 \(q^2\) 个元素。
+
+\Needspace{7\baselineskip}\subsection{问题 B　扩大底域后一个因子分成几个}\label{ux95eeux9898-b-ux6269ux5927ux5e95ux57dfux540eux4e00ux4e2aux56e0ux5b50ux5206ux6210ux51e0ux4e2a}
+
+设 \(f\) 是 \(\mathbb F_q\) 上首一的 \(m\) 次不可约式。把系数域扩大为 \(\mathbb F_{q^h}\) 后，证明它分成 \(\gcd(m,h)\) 个同次的首一不可约因子。具体说明 \(m=6,h=4\) 时根的分组。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　把根按原来的 Frobenius 顺序编号为 \(u_i=u^{q^i}\)，下标按模 \(m\) 计算。新底域的 Frobenius 是 \(v\mapsto v^{q^h}\)，因此下标每次增加 \(h\)。第一次回到原下标的步数是使 \(m\mid kh\) 的最小正整数 \(k\)。约去最大公因子即得
+
+\[
+k=\frac{m}{\gcd(m,h)}.
+\]
+
+每条新轨道给出一个 \(k\) 次不可约因子，故因子数为 \(\gcd(m,h)\)。取 \(m=6,h=4\)，两条轨道依次经过 \(0,4,2\) 与 \(1,5,3\)。相应的两个三次式分别以这两组下标标出的根为全部根。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　重根与共轭根能否分开计算}\label{ux95eeux9898-c-ux91cdux6839ux4e0eux5171ux8f6dux6839ux80fdux5426ux5206ux5f00ux8ba1ux7b97}
+
+在 \(\mathbb F_3\) 上将 \(X^{24}-1\) 完全分解成首一不可约因子的乘积，指出不同根的个数、每根的重数及分裂域。
+
+\Needspace{4\baselineskip}
+\textbf{解}　先从指数中提出特征因子，得到 \(X^{24}-1=(X^8-1)^3\)。再按 \(8\) 的因子分组，利用例 6.5，
+
+\begin{align*}
+X^8-1
+&=(X-1)(X+1)(X^2+1)\\
+&\quad{}\cdot(X^2+X+2)(X^2+2X+2).
+\end{align*}
+
+故原式就是上面五个因子各取三次方再相乘。由习题 9，三个二次因子都不可约。共有八个不同的根，每根重数三。它们恰好遍历九元域的非零元素，故分裂域为 \(\mathbb F_9\)。
+
+\Needspace{7\baselineskip}\subsection{问题 D　如何从一对逆元认出同一个因子}\label{ux95eeux9898-d-ux5982ux4f55ux4eceux4e00ux5bf9ux9006ux5143ux8ba4ux51faux540cux4e00ux4e2aux56e0ux5b50}
+
+设 \(f\) 是 \(\mathbb F_q\) 上次数为 \(m>1\) 的首一不可约式，\(u\) 为一个根。证明 \(u^{-1}\) 也是根的充要条件为 \(m\) 是偶数且 \(u^{q^{m/2}+1}=1\)。用图 1 判断三个二次式中哪些具有此性质。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　因 \(m>1\)，\(u\) 不在底域，从而非零且 \(u\ne u^{-1}\)，否则由 \(u^2=1\) 可得 \(u=\pm1\)。若 \(u^{-1}\) 是根，则有 \(0<j<m\) 使 \(\sigma^j(u)=u^{-1}\)。再作用一次 \(\sigma^j\)，因自同构保持求逆，得到 \(\sigma^{2j}(u)=u\)。周期为 \(m\)，故 \(m\mid2j\)。结合 \(0<2j<2m\) 得 \(2j=m\)，原等式化成 \(u^{q^{m/2}+1}=1\)。
+
+反之，若条件成立，则 \(u^{-1}=\sigma^{m/2}(u)\)，由定理 6.7 它也是根。图 1 中须检验 \(u^4=1\)。仅 \(a=0\) 的一对满足，所求二次式只有 \(X^2+1\)。
+
+\Needspace{9\baselineskip}\section{\S{}6.3.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{先合书}　固定 \(\zeta=1+\alpha\)。把底域从 \(\mathbb F_3\) 改成 \(\mathbb F_9\)，分别写出 \(\zeta\) 的极小多项式。再把底域改成 \(\mathbb F_{27}\)，仍在同一个代数闭包中取这个根。新极小多项式次数是多少？此时 \(\zeta\) 还生成所在二次扩域的乘法群吗？
+
+\textbf{核对}　在 \(\mathbb F_3\) 上，立方交换 \(\zeta\) 与 \(1-\alpha\)，极小多项式是 \(X^2+X+2\)。在 \(\mathbb F_9\) 上，九次方固定 \(\zeta\)，极小多项式是 \(X-\zeta\)，它不以 \(1-\alpha\) 为根。这也回答了开头关于系数的提问。
+
+在 \(\mathbb F_{27}\) 上，一次 Frobenius 等于连续立方三次，在这对根上仍然交换两点。故极小多项式又是 \(X^2+X+2\)。添入 \(\zeta\) 得到 \(27^2\) 元域，乘法群有 \(728\) 个元素，而 \(\zeta\) 的乘法阶始终是八，不能生成它。
+
+\textbf{回顾}　根的乘法阶由乘方等式决定，根的次数由底域决定。要从根得到极小多项式，就沿底域的 Frobenius 走到第一次返回。若已指定一个更大的扩域，走满整个扩张次数会怎样？下一节从这个问题引出迹与范数。
+
+\end{document}
