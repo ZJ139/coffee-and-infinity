@@ -251,3 +251,33 @@ test('A05 closes chapter three with all 46 exercises in order and two ways to cl
   for(const [label,first,last] of [['定义',12,13],['定理',20,25],['例',21,27]] as const)
     for(let i=first;i<=last;i++)assert.ok(product.body.includes(label+' 3.'+i),label+' 3.'+i);
 });
+
+test('A06 connects groups to the two ring lectures and assigns chapter four exercises 1–9 exactly once',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  const previous=byPath.get(catalog.chapters[2].sections[4].sourcePath);
+  assert.ok(previous);
+  const pair=catalog.chapters[3].sections.slice(0,2).map((section,i)=>{
+    const note=byPath.get(section.sourcePath);
+    assert.ok(note,section.sourcePath);
+    assert.equal(note.mathFont,'cm-ams');
+    assert.equal(note.pageStyle,'s');
+    assert.equal(note.attachmentPath,'notes/abstract-algebra/abstract-algebra-4-'+(i+1)+'.pdf');
+    assert.deepEqual([...note.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>Number(m[1])),i?[2,4,5,6,7,8,9]:[1,3]);
+    assert.deepEqual([...note.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+    assert.deepEqual([...note.body.matchAll(/\n\n## 4\.(\d)\.(\d+) /g)].map(m=>[+m[1],+m[2]]),
+      Array.from({length:i?9:8},(_,j)=>[i+1,j+1]));
+    assert.equal((note.body.match(/^!\[/gm)||[]).length,1);
+    for(const phrase of ['七分钟独立思考','首读主线','深入推导','闭卷迁移与回顾'])
+      assert.ok(note.body.includes(phrase),phrase);
+    return note;
+  });
+  for(const [a,b] of [[previous,pair[0]],[pair[0],pair[1]]]){
+    assert.ok(a.body.includes(']('+entryUrl(b)+'/)'));
+    assert.ok(b.body.includes(']('+entryUrl(a)+'/)'));
+  }
+  for(const [label,last,firstPart] of [['定义',5,1],['例',11,8],['命题',2,0],['定理',2,0]] as const)
+    for(let n=1;n<=last;n++)
+      assert.ok(pair[n<=firstPart?0:1].body.includes(label+' 4.'+n),label+' 4.'+n);
+  const boundary=pair[1].body.split('### 习题 7')[1].split('### 习题 8')[0];
+  assert.ok(boundary.includes('校注') && boundary.includes('S\\ne\\{0\\}'));
+});

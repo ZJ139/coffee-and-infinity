@@ -22,8 +22,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§3.3 群作用于集合](../../content/notes/abstract-algebra/ch03-s3.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 11/30 |
 | [§3.4* Sylow 定理](../../content/notes/abstract-algebra/ch03-s4.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 12/30 |
 | [§3.5 直积与有限交换群](../../content/notes/abstract-algebra/ch03-s5.md) | 已校审，16 页 PDF | [PR #240](https://github.com/ZJ139/coffee-and-infinity/pull/240) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300819102)通过，正文 13/30 |
+| [§4.1 环的定义与例子](../../content/notes/abstract-algebra/ch04-s1.md) | 已校审，10 页 PDF | A06 发布 | 待正式验收 |
+| [§4.2 环的基本性质](../../content/notes/abstract-algebra/ch04-s2.md) | 已校审，12 页 PDF | A06 发布 | 待正式验收 |
 
-**下一批 A06 为 §4.1《环的定义与例子》、§4.2《环的基本性质》。** 从模十二的两道乘法方程出发，对照整数环、剩余类环与矩阵环，区分可逆、无零因子与单侧消去的条件。完成习题四第 1—9 题。第三章 46 题已核齐，正文已验收 13/30，绪论与个人学习记录另计。
+**A06 已完成 §4.1、§4.2 的编写与本地核对，待正式站逐节验收。** 正文已验收 13/30，绪论单列。通过后进入 A07，研读 §4.3—4.6 和习题四第 10—24 题。个人学习记录另计。
 
 ## 逐节维护
 
@@ -164,6 +166,12 @@ Chromium 在 320、390、768、1440 像素视口下检查课程目录、前后�
 
 §3.5 计入第 13 节，第三章验收完成。保留课程测试和正式验收脚本，撤下本批临时工作流步骤。
 
+## A06　环、零因子与消去律
+
+- 核对 Lichao 印刷第 73—81、96 页。§4.1 覆盖定义 4.1、例 4.1—4.8 及习题四第 1、3 题。§4.2 覆盖算律（1）—（10）、二项式留证、定义 4.2—4.5、例 4.9—4.11、命题与定理各两条、习题四第 2、4—9 题。Yao §3.1 习题第 9、6 题另列，两节各有四道原创进阶题。第 7 题补足非零子环条件，见[校审记录](../../content/notes/abstract-algebra/review.md)。
+- 图 1 分别按四元环的右乘映射和模十二乘三、乘五的原像生成。课程定向类型检查和 10 项测试通过。核验本地 18 个页面的链接、配图、公式及配对 MathML。§4.1 有 398 处公式和 8 个目次目标，§4.2 有 575 处公式和 9 个目次目标。
+- 同一份 Markdown 生成 TeX 与 A4 PDF。两册共 22 页，复核字体、分页、17 个一级书签、34 个目次链接，以及全部习题与进阶题在 PDF 中的编号。线上验收另记。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -176,9 +184,10 @@ python3 scripts/build-abstract-algebra-a02-figures.py
 python3 scripts/build-abstract-algebra-a03-figures.py
 python3 scripts/build-abstract-algebra-a04-figures.py
 python3 scripts/build-abstract-algebra-a05-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5
+python3 scripts/build-abstract-algebra-a06-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十四份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与十六份正式 PDF。模拟视口与真实设备分开记录。

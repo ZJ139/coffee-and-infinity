@@ -143,6 +143,19 @@ def convert(text):
                          (r'\section{\S{}3.5.8 原创进阶问题}', 22),
                          (r'\section{\S{}3.5.9 第三章回顾与闭卷迁移}', 27)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep A06 matrix calculations and their leads on the same page.
+    for token, lines in [(r'固定 \(a\in R\)，得到同一个加群上的两个映射', 6),
+                         (r'在 \(M_2(\mathbb Z)\) 中，令 \(E_{ij}\)', 9),
+                         (r'\textbf{同一组余式，两种乘法}', 13),
+                         (r'常值零函数和逐点取负的函数', 9),
+                         (r'此处不能照搬实函数例子', 12),
+                         (r'\subsection{问题 B　找出全部右单位元}', 14),
+                         (r'最后将 \(f(s)\) 视为常值函数', 11),
+                         (r'\textbf{如何求逆}　写 \(w=', 10),
+                         (r'\subsection{习题 4　每个元素都等于自己的平方}', 14),
+                         (r'\section{\S{}4.1.8 闭卷迁移与回顾}', 24),
+                         (r'\section{\S{}4.2.9 闭卷迁移与回顾}', 22)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):
