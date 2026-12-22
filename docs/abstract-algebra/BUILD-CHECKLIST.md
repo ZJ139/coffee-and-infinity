@@ -29,12 +29,12 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§4.5 环的同态](../../content/notes/abstract-algebra/ch04-s5.md) | 已校审，10 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 18/30 |
 | [§4.6 同态基本定理](../../content/notes/abstract-algebra/ch04-s6.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 19/30 |
 | [§4.7 唯一分解整环](../../content/notes/abstract-algebra/ch04-s7.md) | 已校审，11 页 PDF | [PR #253](https://github.com/ZJ139/coffee-and-infinity/pull/253) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454391231)通过，正文 20/30 |
-| [§5.1 分式域](../../content/notes/abstract-algebra/ch05-s1.md) | 已校审，8 页 PDF | A09 发布批次 | 待正式验收 |
-| [§5.2 域的特征](../../content/notes/abstract-algebra/ch05-s2.md) | 已校审，6 页 PDF | A09 发布批次 | 待正式验收 |
-| [§5.3 单纯扩张](../../content/notes/abstract-algebra/ch05-s3.md) | 已校审，10 页 PDF | A09 发布批次 | 待正式验收 |
-| [§5.4 有限扩张与代数扩张](../../content/notes/abstract-algebra/ch05-s4.md) | 已校审，10 页 PDF | A09 发布批次 | 待正式验收 |
+| [§5.1 分式域](../../content/notes/abstract-algebra/ch05-s1.md) | 已校审，8 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 21/30 |
+| [§5.2 域的特征](../../content/notes/abstract-algebra/ch05-s2.md) | 已校审，6 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 22/30 |
+| [§5.3 单纯扩张](../../content/notes/abstract-algebra/ch05-s3.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 23/30 |
+| [§5.4 有限扩张与代数扩张](../../content/notes/abstract-algebra/ch05-s4.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 24/30 |
 
-**A09 §5.1—5.4 待正式验收。** 已核齐习题五第 1—11 题。正文已验收 20/30，绪论单列，个人学习记录另计。
+**下一批 A10 单独研读 §5.5 分裂域。** 对照二次与三次多项式，讨论分裂域、可分性、正规性与本原元。完成习题五第 12—17 题并核齐全章 17 题。正文已验收 24/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -244,6 +244,21 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 - §5.3 对照第 102—105 页。核对定理 5.4—5.6、定义 5.4、例 5.3—5.5，补证全部一次因子的存在性。习题五第 7、11 题复算两个极小多项式、一次降幂和两次求逆。Yao §4.1 习题 1、3、6。
 - §5.4 对照第 105—107 页。核对例 5.6—5.10、定理 5.7—5.10 及推论、定义 5.5—5.6。习题五第 4—6、8—10 题，补证代数闭包的同构唯一性。对照 Yao §4.1、§4.2。印刷第 112 页第 1—11 题各收一次，余下第 12—17 题随 §5.5 研读。
 - 四节各有 8 个目录目标、1 幅矢量图、4 道原创进阶题和闭卷变式。课程定向类型检查、13 项测试和公式预编译通过。27 个课程页面含总目录，逐讲核对公式、目录、插图和站内链接。四节依次为 346、283、406、503 处公式，合计 1538 组 SVG 与 MathML。四份同源 A4 PDF 合计 34 页，核对字体、页码、32 个一级书签与 64 个目次链接。
+
+### 2026 年 12 月 22 日　A09 正式验收
+
+[PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并至 [ccf9516](https://github.com/ZJ139/coffee-and-infinity/commit/ccf951623b411f3a4b32c88d541a79ef240e691c)。[首次验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51012326624/job/157505670582)通过全部正文与附件检查，校审页在 320 像素视口宽出 2 像素。[PR #257](https://github.com/ZJ139/coffee-and-infinity/pull/257) 将第五章的长编号移入正文并调整校审页窄屏边距，合并至 [539ba57](https://github.com/ZJ139/coffee-and-infinity/commit/539ba5748c70fa6752960acedbe5f79730269230)。以下记录对应修正后的重新验收。
+
+[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157510504924)通过类型检查、公式预编译、220 项测试与 1282 个 HTML 页面的验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519350669)后，[正式站浏览器验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)在 Chromium 的 320、390、768、1440 像素视口核验目录、绪论、24 节正文与校审页。核对页面宽度、目次、相邻讲义、插图与公式配对。含绪论的 25 份正式 PDF 逐字节比对一致。未做 iOS Safari 真机测试。
+
+| 正文 | 公式 | 目次 | PDF 字节 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§5.1 分式域](https://zj139.github.io/coffee-and-infinity/notes/11864d26d4b20df7ab1b14e1/) | 346 | 8 | [270210](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-5-1.pdf) | `64c81fe4d5e88e73fafcca02320d55433c75930ccf5b3964461d4b2cde9473b2` |
+| [§5.2 域的特征](https://zj139.github.io/coffee-and-infinity/notes/6078f936b34dccb3882117c1/) | 283 | 8 | [254158](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-5-2.pdf) | `4ad255c5b15b33824154fbae9948c192f3036e777324c572e5246d7bf8a54732` |
+| [§5.3 单纯扩张](https://zj139.github.io/coffee-and-infinity/notes/e16af54b36db7276a415066e/) | 406 | 8 | [287201](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-5-3.pdf) | `41e38b167851af1dcea5faf4f8845db0525412c8232c1b21d7d26100499747d1` |
+| [§5.4 有限扩张与代数扩张](https://zj139.github.io/coffee-and-infinity/notes/55ea9758191eba7e2850e8e5/) | 503 | 8 | [280438](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-5-4.pdf) | `1c92aa1837f93ad369145233fb20435aea944e6bd8759bc19ee446c9ff7a5d41` |
+
+§5.1—5.4 依次计入第 21—24 节。保留课程回归测试与线上复核脚本，撤下 A09 临时工作流步骤。
 
 ## 生成与检查
 

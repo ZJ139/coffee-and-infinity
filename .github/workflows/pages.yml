@@ -158,10 +158,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-reader-layout.mjs
-      - name: Check abstract algebra A09 lectures, exercises and PDFs
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
-        run: node scripts/verify-abstract-algebra-live.mjs
       - name: Check differential geometry G09 lecture, exercises and PDF
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
