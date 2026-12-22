@@ -154,7 +154,7 @@ updated_at: "2026-12-22"
 
 ## 发布验收记录
 
-绪论和正文至 §4.4 已完成正式网页与 PDF 验收。正文进度为 **20/42**，绪论单独记录。G07（§4.5、§4.6）待正式站逐节验收。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论和正文至 §4.6 已完成正式网页与 PDF 验收。正文进度为 **22/42**，绪论单独记录。下一批为 G08（§5.1—§5.4）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -423,4 +423,16 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 - [§4.5 Dupin 标形和曲面参数方程在一点的标准展开](/notes/81028221107821f6dc6ca9c2/)。核对印刷第 139—144 页及第 358—359 页提示，含教材 8 题 11 问与原创 4 题。重点读问题 D，检验沿每条直线得到的结论能否推广到整个邻域。
 - [§4.6 某些特殊曲面](/notes/56a326fc300bb5abc5677736/)。核对印刷第 144—150 页及第 359 页提示，含教材 8 题 12 问与原创 4 题。问题 D 用混合偏导排除具有非零常 Gauss 曲率的极小曲面，引向第五章的相容条件。
 
-网页和 PDF 源自同一份分节稿。四幅图由方程绘制，独立复算见 DG-106—DG-116 和仓库中的 `scripts/review-differential-geometry-dupin.py`。本批尚待正式网页与 PDF 验收。
+网页和 PDF 源自同一份分节稿。四幅图由方程绘制，独立复算见 DG-106—DG-116 和仓库中的 `scripts/review-differential-geometry-dupin.py`。两节均已通过正式网页与 PDF 验收。
+
+### G07 正式发布与验收
+
+[PR #247](https://github.com/ZJ139/coffee-and-infinity/pull/247) 已合并至 [c232a82](https://github.com/ZJ139/coffee-and-infinity/commit/c232a82fbd64cebe3c373015f0a9518b85f28e8f)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50974679545)通过 217 项测试，预编译 45038 个去重公式，生成 1252 个页面，核查 1269 份 HTML 和 251626 个站内链接与资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50974679545/job/157379399265)通过。两节的目录入口、相邻页导航、公式图像、辅助 MathML、插图和 PDF 已核对。Chromium 在 390、820 和 1440 像素视口下均可由目录定位到正文，整页无横向溢出。此次为浏览器模拟，未使用实体手机或平板。
+
+- [§4.5 Dupin 标形和曲面参数方程在一点的标准展开](https://zj139.github.io/coffee-and-infinity/notes/81028221107821f6dc6ca9c2/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-5)。核查 337 处公式、286 个去重公式 SVG、2 幅图、8 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-5.pdf) 共 11 页，374759 字节，与逐页校对稿一致，SHA-256 为 `401660fe582995119960359752f99bb3c2006345b8412a135e9c12ffabdc7770`。
+
+- [§4.6 某些特殊曲面](https://zj139.github.io/coffee-and-infinity/notes/56a326fc300bb5abc5677736/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-4-6)。核查 414 处公式、337 个去重公式 SVG、2 幅图、8 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-4-6.pdf) 共 12 页，384925 字节，与逐页校对稿一致，SHA-256 为 `09d264ea4edef5e4d75f9b11b8a1be08959f46dc6b81145c2805ef0922509a35`。
+
+第四章六节全部通过。正文累计验收 **22/42**，绪论与附录单列。下一批为 **G08，§5.1—5.4 曲面怎样由两种基本形式重建**，从印刷第 151 页（PDF 第 154 页）起。建议先读自然标架的运动公式与唯一性，再读曲面论基本方程与存在性。
