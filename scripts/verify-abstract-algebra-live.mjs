@@ -37,7 +37,9 @@ const notes = [
   {name:'ch05-s2', pdf:'5-2', neighbors:['ch05-s1','ch05-s3'], exercises:[3]},
   {name:'ch05-s3', pdf:'5-3', neighbors:['ch05-s2','ch05-s4'], exercises:[7,11]},
   {name:'ch05-s4', pdf:'5-4', neighbors:['ch05-s3','ch05-s5'], exercises:[4,5,6,8,9,10]},
-  {name:'ch05-s5', pdf:'5-5', neighbors:['ch05-s4'], exercises:[12,13,14,15,16,17]},
+  {name:'ch05-s5', pdf:'5-5', neighbors:['ch05-s4','ch06-s1'], exercises:[12,13,14,15,16,17]},
+  {name:'ch06-s1', pdf:'6-1', neighbors:['ch05-s5','ch06-s2'], exercises:[1,2,5,6]},
+  {name:'ch06-s2', pdf:'6-2', neighbors:['ch06-s1'], exercises:[3,4]},
   {name:'review', neighbors:[]}
 ];
 const source = name => 'notes/abstract-algebra/'+name+'.md';
@@ -199,6 +201,11 @@ try {
         assert.equal(stats.figures,1);
         assert.equal(stats.headings.length,9);
         assert.deepEqual(stats.headings.slice(6),['557-教材习题全解','558-原创进阶问题','559-第五章回顾与闭卷迁移']);
+      }
+      if (/^ch06-s[12]$/.test(name)) {
+        assert.equal(stats.figures,1);
+        assert.equal(stats.headings.length,8);
+        assert.equal(stats.headings[7],'6'+name.at(-1)+'8-闭卷迁移与回顾');
       }
       return stats;
     });

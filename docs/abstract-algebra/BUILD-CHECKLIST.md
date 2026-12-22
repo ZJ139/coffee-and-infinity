@@ -34,8 +34,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§5.3 单纯扩张](../../content/notes/abstract-algebra/ch05-s3.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 23/30 |
 | [§5.4 有限扩张与代数扩张](../../content/notes/abstract-algebra/ch05-s4.md) | 已校审，10 页 PDF | [PR #256](https://github.com/ZJ139/coffee-and-infinity/pull/256) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)通过，正文 24/30 |
 | [§5.5 分裂域](../../content/notes/abstract-algebra/ch05-s5.md) | 已校审，11 页 PDF | [PR #261](https://github.com/ZJ139/coffee-and-infinity/pull/261) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51041845675/job/157605378686)通过，正文 25/30 |
+| [§6.1 有限域的结构特点](../../content/notes/abstract-algebra/ch06-s1.md) | 已校审，8 页 PDF | A11 | 待正式验收 |
+| [§6.2 有限域中元素的表示与运算](../../content/notes/abstract-algebra/ch06-s2.md) | 已校审，9 页 PDF | A11 | 待正式验收 |
 
-**下一批 A11 研读 §6.1—6.2。** 构造四元域，比较它与模四剩余类环的运算，再用九元域检验。核对习题六第 1—6 题。正文已验收 25/30，绪论单列，个人学习记录另计。
+**A11 已完成编写，等待 §6.1—6.2 正式验收。** 正文已验收 25/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -277,6 +279,13 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 
 §5.5 计入第 25 节。第五章全部通过，保留课程回归测试与线上复核脚本，撤下 A10 临时检查步骤。
 
+## A11　有限域的构造与运算
+
+- 对照 Lichao 印刷第 115—119、128 页，Yao §4.8 定理 8-1、推论 8-2 和习题 3、4。核对定理 6.1—6.5、定义 6.1、例 6.1—6.3、图 6.1、两种基下的幂表与加乘示例。详见[校审页](../../content/notes/abstract-algebra/review.md)。
+- §6.1 证明有限域存在时先验证根集封闭，再用分裂域最小性。定理 6.3 以同一母域中的根集证明子域相等。补全定理 5.13 在正特征下的论证。习题六第 1、2、5、6 题及四道原创题。子域图核对八点十二边。
+- §6.2 给出九元域两个模型之间的具体同构，区分生成域和生成乘法群。习题六第 3、4 题及四道原创题。用多项式余式生成八元域和九元域的加法、乘法表，测试以独立的幂次递推核对乘积，合计复核 290 格。习题六第 1—6 题各收一次。
+- 同源 TeX 与 PDF 共 17 页，核对字体、分页、页码、16 个书签与 32 个目录链接。课程定向构建 30 页，核对新讲 435、265 组公式与 MathML、各 8 个目次目标、各一幅图。课程回归测试新增题号、相邻页、图文结构与运算表检查。
+
 ## 生成与检查
 
 在仓库根目录使用 Python 3、Matplotlib、Pandoc、XeLaTeX 和项目字体。已发布部分按下列命令生成。
@@ -294,9 +303,10 @@ python3 scripts/build-abstract-algebra-a07-figures.py
 python3 scripts/build-abstract-algebra-a08-figures.py
 python3 scripts/build-abstract-algebra-a09-figures.py
 python3 scripts/build-abstract-algebra-a10-figures.py
-python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7 ch05-s1 ch05-s2 ch05-s3 ch05-s4 ch05-s5
+python3 scripts/build-abstract-algebra-a11-figures.py
+python3 scripts/build-abstract-algebra-pdf.py introduction ch01-s1 ch01-s2 ch01-s3 ch02-s1 ch02-s2 ch02-s3 ch02-s4 ch02-s5 ch03-s1 ch03-s2 ch03-s3 ch03-s4 ch03-s5 ch04-s1 ch04-s2 ch04-s3 ch04-s4 ch04-s5 ch04-s6 ch04-s7 ch05-s1 ch05-s2 ch05-s3 ch05-s4 ch05-s5 ch06-s1 ch06-s2
 npm run check
 node --import tsx --test scripts/abstract-algebra.test.ts
 ```
 
-线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十六份正式 PDF。模拟视口与真实设备分开记录。
+线上脚本使用站点已有的 Playwright 运行环境，执行 `node scripts/verify-abstract-algebra-live.mjs`。结合工作流结果核验 320、390、768、1440 像素视口与二十八份正式 PDF。模拟视口与真实设备分开记录。

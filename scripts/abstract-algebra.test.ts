@@ -408,3 +408,70 @@ test('A10 closes chapter five with the splitting field lecture and all 17 exerci
   for(const [label,first,last] of [['定义',7,9],['例',11,11],['定理',11,14]] as const)
     for(let n=first;n<=last;n++)assert.match(note.body,new RegExp(label+' 5\\.'+n+'(?!\\d)'));
 });
+
+test('A11 checks all 290 entries of the addition and multiplication tables in §6.2',async()=>{
+  const note=(await loadCourse()).find(e=>e.sourcePath==='notes/abstract-algebra/ch06-s2.md');
+  assert.ok(note);
+  const tables=[...note.body.matchAll(/\\begin\{array\}\{c\|(c{8,9})\}(\s*(?:\+|\\cdot)&[\s\S]*?)\\end\{array\}/g)];
+  assert.deepEqual(tables.map(m=>m[1].length),[9,9,8,8]);
+
+  // Coefficients start at the constant term. Generate successive powers by
+  // multiplying by 1+α (α² = -1) or t (t³ = t+1), independently of the tables.
+  for(const {p,labels,step} of [
+    {p:3,labels:'00 10 20 01 11 21 02 12 22',step:([a,b]:number[])=>[a-b,a+b]},
+    {p:2,labels:'000 100 010 110 001 101 011 111',step:([a,b,c]:number[])=>[c,a+c,b]}
+  ]){
+    const elements=labels.split(' ');
+    const [zero,one]=elements;
+    const powers:string[]=[];
+    let u=one;
+    for(let i=1;i<elements.length;i++){
+      powers.push(u);
+      u=step([...u].map(Number)).map(x=>(x+p)%p).join('');
+    }
+    assert.equal(u,one);
+    assert.deepEqual(new Set(powers),new Set(elements.slice(1)));
+    for(const op of ['+','\\cdot']){
+      const rows=tables.shift()![2].replace(/\s|\\hline/g,'').split('\\\\').map(row=>row.split('&'));
+      assert.deepEqual(rows[0],[op,...elements]);
+      assert.deepEqual(rows.slice(1).map(row=>row[0]),elements);
+      for(const [i,x] of elements.entries()){
+        assert.equal(rows[i+1].length,elements.length+1);
+        for(const [j,y] of elements.entries()){
+          const expected=op==='+'
+            ? [...x].map((a,k)=>(Number(a)+Number(y[k]))%p).join('')
+            : x===zero||y===zero ? zero : powers[(powers.indexOf(x)+powers.indexOf(y))%powers.length];
+          assert.equal(rows[i+1][j+1],expected,'F'+elements.length+' '+x+' '+op+' '+y);
+        }
+      }
+    }
+  }
+});
+
+test('A11 connects finite field structure and computation with exercises 1–6 exactly once',async()=>{
+  const byPath=new Map((await loadCourse()).map(e=>[e.sourcePath,e]));
+  let previous=byPath.get(catalog.chapters[4].sections[4].sourcePath);
+  const parts=catalog.chapters[5].sections.slice(0,2);
+  const texts=parts.map((section,i)=>{
+    const entry=byPath.get(section.sourcePath);
+    assert.ok(previous && entry);
+    assert.ok(previous.body.includes(']('+entryUrl(entry)+'/)'));
+    assert.ok(entry.body.includes(']('+entryUrl(previous)+'/)'));
+    previous=entry;
+    assert.equal(entry.title,section.number+' '+section.title);
+    assert.equal(entry.attachmentPath,'notes/abstract-algebra/abstract-algebra-6-'+(i+1)+'.pdf');
+    assert.equal(entry.mathFont,'cm-ams');
+    assert.equal(entry.pageStyle,'s');
+    assert.deepEqual([...entry.body.matchAll(/^## 6\.(\d)\.(\d+) /gm)].map(m=>[+m[1],+m[2]]),
+      Array.from({length:8},(_,j)=>[i+1,j+1]));
+    assert.deepEqual([...entry.body.matchAll(/^### 习题\s*(\d+)/gm)].map(m=>+m[1]),i===0?[1,2,5,6]:[3,4]);
+    assert.deepEqual([...entry.body.matchAll(/^### 问题\s*([A-Z])/gm)].map(m=>m[1]),['A','B','C','D']);
+    assert.equal((entry.body.match(/^!\[/gm)||[]).length,1);
+    for(const phrase of ['七分钟独立思考','首读主线','深入推导','Yao','闭卷迁移与回顾'])
+      assert.ok(entry.body.includes(phrase),section.number+' '+phrase);
+    return entry.body;
+  });
+  for(let n=1;n<=5;n++)assert.ok(texts[0].includes('定理 6.'+n));
+  assert.ok(texts[0].includes('定义 6.1') && texts[0].includes('例 6.1'));
+  assert.ok(texts[1].includes('例 6.2') && texts[1].includes('例 6.3'));
+});
