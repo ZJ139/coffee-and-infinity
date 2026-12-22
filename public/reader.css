@@ -581,6 +581,14 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
 }
 .reader-native math {font-family:var(--math-face),var(--song);font-size:1em;line-height:normal}
 .reader-native mtext {font-family:var(--math-face),var(--song)}
+/* MathML Core does not implement columnalign. TeX aligned environments
+   alternate right/left columns. Keep the space between separate pairs. */
+.reader-native mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd) {
+  text-align:right;text-align:-webkit-right;padding-inline-end:0
+}
+.reader-native mtable[columnalign^="right left"] > mtr > mtd:nth-child(even) {
+  text-align:left;text-align:-webkit-left;padding-inline-start:0
+}
 .prose .reader-typeset .reader-tex {font-size:1em;line-height:1.2;white-space:nowrap;flex:none}
 /* KaTeX regular letters carry about .015em more ink across a stem than
    CM 10. Work in the atom's own em, including in nested scripts. The
