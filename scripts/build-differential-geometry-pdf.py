@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5']
 chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式','04':'第四章：曲面的第二基本形式','05':'第五章：曲面论基本定理'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
@@ -77,7 +77,7 @@ for name in which:
   }
   for token,lines in leads.get(name,[]):
    latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
-  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4'):
+  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5'):
    # Pandoc separates display math into a new paragraph. Keep the preceding
    # sentence with the display while preserving the course's paragraph skips.
    latex=re.sub(r'(?<!\})\n\n(?=\\begin\{(?:equation|align)\*\})',
@@ -86,6 +86,12 @@ for name in which:
    for key,lines in (('习题 1　',14),('问题 B　',15),('问题 D　',27)):
     latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{'+key,
                         r'\Needspace{'+str(lines)+r'\baselineskip}\subsection{'+key)
+  if name=='ch05-s5':
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{习题 4　',r'\Needspace{20\baselineskip}\subsection{习题 4　')
+   # Keep each of the six short metric questions with its calculation.
+   for i in range(1,7):
+    tag=r'\textbf{（'+str(i)+'）}　'
+    latex=latex.replace(tag,r'\Needspace{5\baselineskip}'+tag)
   if name=='ch05-s4':
    latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}5.4.8',r'\Needspace{24\baselineskip}\section[\S{}5.4.8')
    latex=latex.replace('余下还要分清正则性和定向。',r'\Needspace{10\baselineskip}'+'\n'+'余下还要分清正则性和定向。')

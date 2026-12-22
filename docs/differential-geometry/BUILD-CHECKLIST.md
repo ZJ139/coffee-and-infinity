@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §5.4，正文 26/42。下一批为 G09（§5.5 Gauss 定理），从印刷第 170 页（PDF 第 173 页）起。
+- 已正式验收至 §5.4，正文 26/42。G09（§5.5 Gauss 定理）已编写，正式网页与 PDF 验收前不计入进度。
 
 ## 本次记录
 
@@ -661,3 +661,20 @@
 - [§5.4 曲面的存在性定理](https://zj139.github.io/coffee-and-infinity/notes/ad6252c9a02e5d6280a1a9c1/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-5-4)。4 道教材题，4 道原创题，8 个目录目标，250 处公式及对应的 MathML，211 个去重公式 SVG，1 幅插图。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-5-4.pdf) 共 10 页，321842 字节，SHA-256 为 `4ba8c7213fc9281c90501e09c4e097cc4d3d32c77293c0d5193cb30f80552570`。
 
 正文累计验收 **26/42**，绪论与附录单列。下一批为 **G09，§5.5 Gauss 定理**，从印刷第 170 页（PDF 第 173 页）起。先把相容方程除以度量行列式，再比较平面、圆柱和球面的局部保长问题。
+
+## G09　Gauss 定理与内蕴曲率
+
+| 印刷页（PDF 页） | 教材范围 | 讲义与复核 |
+| --- | --- | --- |
+| 170—172（173—175） | 定理 5.1，式 (5.1)—(5.5) | §5.5.1—3，主曲率乘积、正交与等温公式、同尺度网格。DG-130 |
+| 172—173（175—176） | 定理 5.2、5.3，式 (5.6)—(5.8) | §5.5.4，非脐点附近的直母线和局部展开。DG-131 |
+| 173—175（176—178） | 二次曲面例，式 (5.9)—(5.17) | §5.5.5，正交相似与避开顶点的开片。DG-132 |
+| 175—177（178—180） | 定理 5.4，式 (5.18)—(5.30) | §5.5.6，法曲率保持、正则性和定向。DG-133 |
+| 177—178、361（180—181、364） | 习题 1—7，第 1 题六问，第 2 题三种曲面，书末提示 2、4、6 | §5.5.7，局部换元、混合项、双行列式、圆柱伸缩。DG-134—136 |
+
+- 由同一 Markdown 生成网页、TeX 和 14 页 A4 PDF。除教材内容外，含七分钟题、首读与深入路线、原创问题 A—D 全解和变式自测。原节没有编号图，图 5.5.1 为补绘。
+- `python3 scripts/build-differential-geometry-intrinsic.py` 生成 SVG 与矢量 PDF，数值核查六条横线的空间弧长。`python3 scripts/review-differential-geometry-intrinsic.py` 通过 73 项标量恒等式复核。
+- `python3 scripts/build-differential-geometry-pdf.py ch05-s5` 三遍 XeLaTeX，无缺字或越界警告。核对 9 个书签和 18 个目录链接，逐页检查。PDF 为 362160 字节，SHA-256 为 `1ac8b5a355efa40b35a44406bfac74e469253d9fae1dfbd611a1151fcbb5a884`。
+- 本地对照正文 395 处公式与辅助 MathML，检查 9 个二级标题、目录和前后节链接。§5.4 只增加下一节入口。正式域名运行 `node scripts/verify-differential-geometry-live.mjs 5.5` 核对目录、正文、公式图、习题、四档屏宽和 PDF。
+
+本节待正式验收，正文已验收 **26/42**。续接时先查本节的正式部署及浏览器验收。
