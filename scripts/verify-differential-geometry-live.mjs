@@ -35,10 +35,13 @@ const checks = new Map([
   ['6.1', {formulas:386, exercises:10, figures:2, screenshot:'darboux'}],
   ['6.2', {formulas:409, exercises:12, figures:2, screenshot:'geodesics'}],
   ['6.3', {formulas:280, exercises:3, figures:2, screenshot:'normal-coordinates'}],
-  ['6.4', {formulas:326, exercises:7, figures:2, screenshot:'constant-curvature'}]
+  ['6.4', {formulas:326, exercises:7, figures:2, screenshot:'constant-curvature'}],
+  ['6.5', {formulas:261, exercises:3, figures:2, screenshot:'parallel-transport'}],
+  ['6.6', {formulas:244, exercises:0, figures:1, screenshot:'atlas'}],
+  ['6.7', {formulas:317, exercises:0, figures:1, screenshot:'connection'}]
 ]);
 const check = checks.get(section);
-assert.ok(check, 'Expected a section from 2.4 through 6.4');
+assert.ok(check, 'Expected a section from 2.4 through 6.7');
 const index = sections.findIndex(s => s.number === section);
 assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
 const item = sections[index];
@@ -158,7 +161,7 @@ try {
   assert.equal(info.mathml,info.formulas);
   assert.equal(info.anchors,headings);
   assert.equal(info.exercises,check.exercises);
-  if (['2.7','2.8','3.1','3.2','3.3','3.4','3.5','3.6','4.1','4.2','4.3','4.4','4.5','4.6','5.1','5.2','5.3','5.4','5.5','6.1','6.2','6.3','6.4'].includes(section)) assert.equal(info.advanced,4);
+  if (['2.7','2.8','3.1','3.2','3.3','3.4','3.5','3.6','4.1','4.2','4.3','4.4','4.5','4.6','5.1','5.2','5.3','5.4','5.5','6.1','6.2','6.3','6.4','6.5','6.6','6.7'].includes(section)) assert.equal(info.advanced,4);
   const pdfURL = await page.locator('article a[download]').evaluate(a=>a.href);
   assert.equal(pdfURL, route('files/'+pdf));
   const served = await retry(pdfURL,async () => {
