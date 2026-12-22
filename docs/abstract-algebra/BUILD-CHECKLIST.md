@@ -22,10 +22,10 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§3.3 群作用于集合](../../content/notes/abstract-algebra/ch03-s3.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 11/30 |
 | [§3.4* Sylow 定理](../../content/notes/abstract-algebra/ch03-s4.md) | 已校审，13 页 PDF | [PR #236](https://github.com/ZJ139/coffee-and-infinity/pull/236) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50936413541/job/157255345903)通过，正文 12/30 |
 | [§3.5 直积与有限交换群](../../content/notes/abstract-algebra/ch03-s5.md) | 已校审，16 页 PDF | [PR #240](https://github.com/ZJ139/coffee-and-infinity/pull/240) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300819102)通过，正文 13/30 |
-| [§4.1 环的定义与例子](../../content/notes/abstract-algebra/ch04-s1.md) | 已校审，10 页 PDF | A06 发布 | 待正式验收 |
-| [§4.2 环的基本性质](../../content/notes/abstract-algebra/ch04-s2.md) | 已校审，12 页 PDF | A06 发布 | 待正式验收 |
+| [§4.1 环的定义与例子](../../content/notes/abstract-algebra/ch04-s1.md) | 已校审，10 页 PDF | [PR #244](https://github.com/ZJ139/coffee-and-infinity/pull/244) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)通过，正文 14/30 |
+| [§4.2 环的基本性质](../../content/notes/abstract-algebra/ch04-s2.md) | 已校审，12 页 PDF | [PR #244](https://github.com/ZJ139/coffee-and-infinity/pull/244) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)通过，正文 15/30 |
 
-**A06 已完成 §4.1、§4.2 的编写与本地核对，待正式站逐节验收。** 正文已验收 13/30，绪论单列。通过后进入 A07，研读 §4.3—4.6 和习题四第 10—24 题。个人学习记录另计。
+**下一批 A07 为 §4.3—4.6。** 从代入零和模素数的复合映射出发，研究子环、理想与商环、素理想与极大理想、环同态及同态基本定理，核对习题四第 10—24 题。正文已验收 15/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -171,6 +171,19 @@ Chromium 在 320、390、768、1440 像素视口下检查课程目录、前后�
 - 核对 Lichao 印刷第 73—81、96 页。§4.1 覆盖定义 4.1、例 4.1—4.8 及习题四第 1、3 题。§4.2 覆盖算律（1）—（10）、二项式留证、定义 4.2—4.5、例 4.9—4.11、命题与定理各两条、习题四第 2、4—9 题。Yao §3.1 习题第 9、6 题另列，两节各有四道原创进阶题。第 7 题补足非零子环条件，见[校审记录](../../content/notes/abstract-algebra/review.md)。
 - 图 1 分别按四元环的右乘映射和模十二乘三、乘五的原像生成。课程定向类型检查和 10 项测试通过。核验本地 18 个页面的链接、配图、公式及配对 MathML。§4.1 有 398 处公式和 8 个目次目标，§4.2 有 575 处公式和 9 个目次目标。
 - 同一份 Markdown 生成 TeX 与 A4 PDF。两册共 22 页，复核字体、分页、17 个一级书签、34 个目次链接，以及全部习题与进阶题在 PDF 中的编号。线上验收另记。
+
+### 2026 年 12 月 22 日　A06 上线验收
+
+[PR #244](https://github.com/ZJ139/coffee-and-infinity/pull/244) 已合并至 [3e07dee](https://github.com/ZJ139/coffee-and-infinity/commit/3e07deed0b56e7ab9541acc8717ecbe84f31d01b)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157341633033)通过类型检查、公式预编译、217 项自动测试及 1267 个 HTML 页面的站内验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157349745635)与[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)均通过。
+
+在 Chromium 的 320、390、768、1440 像素视口检查目录、前后节、习题入口、页内跳转与页面宽度。两节的 973 处公式与 MathML 逐项配对，两幅插图均可加载。含绪论的 16 份线上 PDF 与合并版本逐字节一致。未使用 iOS Safari 真机。
+
+| 正文 | 公式 | 目次 | PDF 字节 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§4.1 环的定义与例子](https://zj139.github.io/coffee-and-infinity/notes/203af77322c51db43e6db22a/) | 398 | 8 | [280926](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-1.pdf) | `ee6e3bc31db3d1819294246fa76daa4596d560a780878fbe717f9391f107db50` |
+| [§4.2 环的基本性质](https://zj139.github.io/coffee-and-infinity/notes/0a96a797f16928e1ab44ee16/) | 575 | 9 | [333652](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-2.pdf) | `0cb20548fe780314810564ee178495d9fdf6a6e476686e31f09d13787de07d1e` |
+
+§4.1、§4.2 依次计入第 14、15 节。保留课程测试和验收脚本，撤下 A06 临时工作流步骤。
 
 ## 生成与检查
 
