@@ -1,0 +1,371 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={5.2 曲面的唯一性定理},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第五章：曲面论基本定理}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 5.2 曲面的唯一性定理\par}\vspace{6pt}
+{第五章\quad 曲面论基本定理\par}\end{center}
+把一张纸卷成圆柱，纸上的长度和角度都保留了。若连每一个方向的法曲率也指定，纸还能卷成另一种形状吗？这个问题有个容易漏掉的量词。对每一点各找一次旋转很容易，难处在于证明所有点可以共用同一次旋转。
+
+\textbf{七分钟独立思考}　给定同一连通参数域上的两张曲面，它们的自然标架都满足
+
+\begin{equation*}
+A_u=A U,\qquad A_v=A V.
+\end{equation*}
+
+其中 \(A\) 的三列依次是两个坐标切向量和单位法向，\(U,V\) 是两张曲面共有的系数矩阵。把第一副标架的每一列都送到第二副的对应列，该写 \(A_2 A_1^{-1}\) 还是 \(A_1^{-1}A_2\)？求导时，哪种次序能让两项抵消？还剩一个什么自由度？
+
+\textbf{首读主线}　先跟着圆柱截面上的两根箭头看旋转，读 §5.2.1---2。再看 §5.2.4 的换参问题，分清``逐点实现给定对应''和``两张曲面的像集重合''。
+
+\textbf{深入推导}　§5.2.3 回到教材的六个未知量。习题 2 从它们的方程直接找出一个守恒量，可以完全避开微分方程的唯一性定理。问题 D 把这一构造反过来用。
+
+\textbf{教材范围}　印刷第 159---161 页，定理 2.1、2.2，式 (2.1)---(2.8)，文中留证及习题 1---3。书末第 359---360 页由 §5.1 直接转入 §5.3，本节没有单列提示。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}5.2.1 对齐一点处的自然标架]{5.2.1 对齐一点处的自然标架}\label{ux5bf9ux9f50ux4e00ux70b9ux5904ux7684ux81eaux7136ux6807ux67b6}
+
+沿用 §5.1 的单位圆柱。把轴平移到过 \((3,0,0)\) 的竖直线上，同时把参数的起算角转过直角。得到\nopagebreak[4]
+
+\begin{align*}
+\mathbf r(u,v)&=(\cos u,\sin u,-v),\\
+\mathbf s(u,v)&=(3-\sin u,\cos u,-v).
+\end{align*}
+
+两者都取参数给出的内法向。对第一张曲面有\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u=(-\sin u,\cos u,0),\qquad
+\mathbf r_v=(0,0,-1),\qquad
+\mathbf n=(-\cos u,-\sin u,0).
+\end{equation*}
+
+由 \(\mathbf r_{uu}=\mathbf n\) 和 \(\mathbf r_{uv}=\mathbf r_{vv}=0\)，得 \(\mathrm I=du^2+dv^2,\ \mathrm{II}=du^2\)。第二张曲面只需将三角函数的自变量换成 \(u+\frac{\pi}{2}\)，系数完全相同。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/frame-alignment.pdf}\end{center}
+
+\textbf{图 5.2.1}　沿正 \(z\) 轴向下看。深蓝箭头为 \(\mathbf r_u\) 或 \(\mathbf s_u\)，橙色箭头为内法向。比较两边的 \(P\) 与 \(P'\)，再比较 \(B\) 与 \(B'\)。从左图到右图的运动记为 \(\sigma\)，每一对箭头都转过同一个直角。竖直切向量指向纸内。
+
+在 \((0,0)\) 处，第一副标架的三列为 \(\mathbf e_y,-\mathbf e_z,-\mathbf e_x\)，第二副为 \(-\mathbf e_x,-\mathbf e_z,-\mathbf e_y\)。故旋转应把 \(\mathbf e_x\) 送到 \(\mathbf e_y\)，把 \(\mathbf e_y\) 送到 \(-\mathbf e_x\)，固定 \(\mathbf e_z\)。再用对应点求出平移，得到\nopagebreak[4]
+
+\begin{equation*}
+Q=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix},\qquad
+\mathbf c=\mathbf s(0,0)-Q\mathbf r(0,0)=(3,0,0).
+\end{equation*}
+
+这里把向量写成坐标组，矩阵作用时按列理解。直接代入可知 \(\mathbf s=Q\mathbf r+\mathbf c\)。如果手上只有两种基本形式，怎样保证在原点求出的 \(Q,\mathbf c\) 对远处的点仍然有效？
+
+\Needspace{12\baselineskip}\section[\S{}5.2.2 为什么旋转与位置无关]{5.2.2 为什么旋转与位置无关}\label{ux4e3aux4ec0ux4e48ux65cbux8f6cux4e0eux4f4dux7f6eux65e0ux5173}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 5.2.1（曲面的唯一性，教材定理 2.1）}\par
+设 \(\mathbf r,\mathbf s:D\to\mathbb R^3\) 是连通开集 \(D\) 上的两个 \(C^2\) 正则参数曲面，均以有序坐标切向量的叉积确定单位法向。若两种基本形式在同一组参数下分别相等，则存在唯一的 \(Q\in SO(3)\) 及 \(\mathbf c\in\mathbb R^3\)，使得对每个 \(p\in D\) 都有 \(\mathbf s(p)=Q\mathbf r(p)+\mathbf c\)。
+
+\end{minipage}\par
+
+\textbf{证明}　记 \(A=(\mathbf r_1,\mathbf r_2,\mathbf n)\)，\(B=(\mathbf s_1,\mathbf s_2,\mathbf m)\)。希腊指标取 \(1,2\)，一上一下的重复指标求和。由第一基本形式相同及单位法向的定义，教材式 (2.1) 在每一点都成立，即\nopagebreak[4]
+
+\begin{equation*}
+A^{\mathsf T}A=B^{\mathsf T}B
+=J=\begin{pmatrix}g&0\\0&1\end{pmatrix},\qquad
+g=(g_{\alpha\beta}).
+\end{equation*}
+
+正则性给出 \(\det A=\det B=\sqrt{\det g}>0\)。要用空间里的线性映射逐列对齐，方程是 \(QA=B\)。于是 \(Q=BA^{-1}\)，并有\nopagebreak[4]
+
+\begin{equation*}
+Q^{\mathsf T}Q=(A^{-1})^{\mathsf T}JA^{-1}=I_3,\qquad
+\det Q=1.
+\end{equation*}
+
+到这里仅用到了度量。若允许 \(Q\) 随点而变，平面与圆柱也做得到。现在用第二基本形式。由 §5.1 的运动公式，存在公共的系数矩阵 \(C_\gamma\)，使\nopagebreak[4]
+
+\begin{align*}
+\partial_\gamma A&=A C_\gamma,\qquad
+\partial_\gamma B=B C_\gamma,\\
+C_\gamma&=
+\begin{pmatrix}
+\Gamma^1_{\gamma1}&\Gamma^1_{\gamma2}&-b_\gamma{}^1\\
+\Gamma^2_{\gamma1}&\Gamma^2_{\gamma2}&-b_\gamma{}^2\\
+b_{\gamma1}&b_{\gamma2}&0
+\end{pmatrix}.
+\end{align*}
+
+其中 \(\Gamma\) 由 \(g\) 及其一阶偏导确定，\(b_\gamma{}^\delta=b_{\gamma\eta}g^{\eta\delta}\)。把 \(B=QA\) 代入第二个微分方程，就能看见所需的抵消，甚至不必求逆矩阵的导数。\nopagebreak[4]
+
+\begin{align*}
+(\partial_\gamma Q)A
+&=\partial_\gamma B-Q\partial_\gamma A\\
+&=B C_\gamma-QA C_\gamma\\
+&=0.
+\end{align*}
+
+由 \(A\) 可逆，\(\partial_1Q=\partial_2Q=0\)。连通开集内任意两点可以用折线相连，沿每段 \(Q\) 恒定，故 \(Q\) 在全域恒定。比较前两列即得\nopagebreak[4]
+
+\begin{equation*}
+\partial_\gamma(\mathbf s-Q\mathbf r)
+=\mathbf s_\gamma-Q\mathbf r_\gamma=0.
+\end{equation*}
+
+再用一次连通性即得常向量 \(\mathbf c\)。若另一个保向刚体运动实现相同的对应，求导可知它在一个基点处送对了两根切向量。它又保持叉积，因而也送对了法向。基的像确定线性部分，一个点的像确定平移。证毕。
+
+\textbf{量词要保留}　唯一性针对给定的参数对应。若只要求把整根圆柱的像集送回自己，绕轴任意转动都行。上面的证明没有使用单连通性。两张已经存在的曲面在每一点都给出了单值标架，可以直接比较。
+
+\Needspace{12\baselineskip}\section[\S{}5.2.3 教材的差向量证明]{5.2.3 教材的差向量证明}\label{ux6559ux6750ux7684ux5deeux5411ux91cfux8bc1ux660e}
+
+教材先在一点移动曲面，再把``是否始终对齐''写成长度平方。固定 \(p_0\in D\)，用上节求得的 \(Q(p_0)\) 和平移将两者在 \(p_0\) 处的位置与标架配准。保向刚体运动保持两种基本形式，以下仍用原字母。令\nopagebreak[4]
+
+\begin{align*}
+\mathbf d_\alpha&=\mathbf r_\alpha-\mathbf s_\alpha,\qquad
+\mathbf w=\mathbf n-\mathbf m,\\
+f_{\alpha\beta}&=\mathbf d_\alpha\cdot\mathbf d_\beta,\qquad
+f_\alpha=\mathbf d_\alpha\cdot\mathbf w,\qquad f=\mathbf w\cdot\mathbf w.
+\end{align*}
+
+这就是式 (2.2)。对称矩阵 \(P=(A-B)^{\mathsf T}(A-B)\) 恰好把这六个量排在一起。由初值 (2.3) 和乘法求导法则，\nopagebreak[4]
+
+\begin{equation*}
+P(p_0)=0,\qquad
+\partial_\gamma P=C_\gamma^{\mathsf T}P+PC_\gamma.
+\end{equation*}
+
+后式即教材式 (2.4)，分量见习题 1。为什么只给一个点的值就能断言解为零？任取从 \(p_0\) 到 \(p\) 的分段光滑路径 \(x(t)\)，在每一段上令 \(Y(t)=P(x(t))\)，\(L(t)=\dot x^\gamma(t)C_\gamma(x(t))\)，于是\nopagebreak[4]
+
+\begin{equation*}
+Y'=L^{\mathsf T}Y+YL.
+\end{equation*}
+
+这是有限维线性齐次常微分方程。系数连续，零初值解唯一。沿第一段有 \(Y=0\)，端点的零值又是下一段的初值。于是 \(P(p)=0\)，得到式 (2.5)。取三个对角元便知 \(\mathbf d_1=\mathbf d_2=\mathbf w=0\)，即式 (2.6)。
+
+最后按式 (2.7) 设 \(h=|\mathbf r-\mathbf s|^2\)。因 \(\partial_\gamma h=2(\mathbf r-\mathbf s)\cdot\mathbf d_\gamma=0\) 且 \(h(p_0)=0\)，故两张曲面重合。
+
+\textbf{思路辨析}　沿一条路径作比较只用到了常微分方程解的唯一性。如果两张曲面尚未给出，从初值沿两条不同路径出发，终点会否相同？这是 §5.3 要检验的问题。
+
+\Needspace{12\baselineskip}\section[\S{}5.2.4 换参数时怎样比较]{5.2.4 换参数时怎样比较}\label{ux6362ux53c2ux6570ux65f6ux600eux6837ux6bd4ux8f83}
+
+同一根圆柱换成斜参数 \(\mathbf t(a,b)=\mathbf r(a+b,b)\)。原来两条坐标线正交，现在一条变成了螺旋线。直接比较系数表会误判，因为\nopagebreak[4]
+
+\begin{equation*}
+\mathrm I_{\mathbf t}=da^2+2\,da\,db+2\,db^2,\qquad
+\mathrm{II}_{\mathbf t}=(da+db)^2.
+\end{equation*}
+
+设 \(\phi(a,b)=(a+b,b)\)。两张系数表都应按 \(J_\phi^{\mathsf T}(\cdot)J_\phi\) 拉回，其中 \(J_\phi=D\phi\)。对第二形式，二次求导多出的一项是原切向量的线性组合，与法向点乘后为零。这里 \(\det J_\phi=1\)，与参数相容的法向也未翻转。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 5.2.2（教材定理 2.2 的定向条件）}\par
+设 \(S_1,S_2\) 为带选定单位法向的光滑正则曲面，\(S_1\) 连通。光滑映射 \(\sigma:S_1\to S_2\) 满足 \begin{equation*}
+\sigma^*\mathrm I_2=\mathrm I_1,\qquad
+\sigma^*\mathrm{II}_2=\mathrm{II}_1.
+\end{equation*} 则有一个空间欧氏等距映射在 \(S_1\) 上限制为 \(\sigma\)，并将指定法向送到指定法向。若 \(\sigma\) 保持由法向诱导的曲面定向，所得等距映射为保向刚体运动。要使它将 \(S_1\) 映到整个 \(S_2\)，还须 \(\sigma\) 为满射。
+
+\end{minipage}\par
+
+这里按式 (2.8) 把两边的第二形式都理解为对各自选定法向计算。若直接给 \(\sigma\circ\mathbf r\) 重新取叉积法向，反向换参会额外引入负号。习题 3 补全证明并检验这两个条件。
+
+\Needspace{12\baselineskip}\section[\S{}5.2.5 教材习题全解]{5.2.5 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　推导差向量内积的方程}\label{ux4e60ux9898-1-ux63a8ux5bfcux5deeux5411ux91cfux5185ux79efux7684ux65b9ux7a0b}
+
+在定理 2.1 的条件下，由式 (2.2) 推导式 (2.4)。
+
+\textbf{解}　两张曲面有相同的运动系数。先把运动方程相减，再取内积，省去了展开四项后重新归并的计算。\nopagebreak[4]
+
+\begin{align*}
+\partial_\gamma\mathbf d_\alpha
+ &=\Gamma^\delta_{\gamma\alpha}\mathbf d_\delta
+    +b_{\gamma\alpha}\mathbf w,\\
+\partial_\gamma\mathbf w
+ &=-b_\gamma{}^\delta\mathbf d_\delta.
+\end{align*}
+
+故第一组满足\nopagebreak[4]
+
+\begin{align*}
+\partial_\gamma f_{\alpha\beta}
+ &=\partial_\gamma\mathbf d_\alpha\cdot\mathbf d_\beta
+   +\mathbf d_\alpha\cdot\partial_\gamma\mathbf d_\beta\\
+ &=\Gamma^\delta_{\gamma\alpha}f_{\delta\beta}
+   +\Gamma^\delta_{\gamma\beta}f_{\delta\alpha}
+   +b_{\gamma\alpha}f_\beta+b_{\gamma\beta}f_\alpha.
+\end{align*}
+
+其中用到了 \(f_{\alpha\delta}=f_{\delta\alpha}\)。混合项和法向项分别给出\nopagebreak[4]
+
+\begin{align*}
+\partial_\gamma f_\alpha
+ &=(\partial_\gamma\mathbf d_\alpha)\cdot\mathbf w
+   +\mathbf d_\alpha\cdot\partial_\gamma\mathbf w\\
+ &=-b_\gamma{}^\delta f_{\delta\alpha}
+   +\Gamma^\delta_{\gamma\alpha}f_\delta+b_{\gamma\alpha}f,\\
+\partial_\gamma f
+ &=2\mathbf w\cdot\partial_\gamma\mathbf w
+ =-2b_\gamma{}^\delta f_\delta.
+\end{align*}
+
+这三组式子中，每一项都是六个未知量之一乘已知系数。因此初值全零时，齐次性保证零函数是解，沿路唯一性再保证只有这个解。
+
+\Needspace{8\baselineskip}\subsection{习题 2　由方程本身找出守恒量}\label{ux4e60ux9898-2-ux7531ux65b9ux7a0bux672cux8eabux627eux51faux5b88ux6052ux91cf}
+
+设对称的 \(f_{\alpha\beta}\) 及 \(f_\alpha,f\) 满足式 (2.4)。证明下式对两个参数的偏导都等于零。\nopagebreak[4]
+
+\begin{equation*}
+F=g^{\alpha\gamma}g^{\beta\delta}f_{\alpha\beta}f_{\gamma\delta}
+  +2g^{\alpha\beta}f_\alpha f_\beta+f^2.
+\end{equation*}
+
+\textbf{解}　这一次没有给出差向量，也没有规定零初值。逆度量出现两次，提示我们把一个下指标升上去，再做矩阵乘法。令\nopagebreak[4]
+
+\begin{equation*}
+P=\begin{pmatrix}(f_{\alpha\beta})&(f_\alpha)\\
+(f_\beta)^{\mathsf T}&f\end{pmatrix},\qquad X=J^{-1}P,
+\end{equation*}
+
+其中右上角为列，左下角为相应的行。将 \(X^2\) 的三个对角元相加，左上块贡献切向二次项和一份混合项，右下角再贡献一份混合项和 \(f^2\)。故 \(F=\operatorname{tr}(X^2)\)。
+
+由 §5.1 的度量相容式与 \(b_{\alpha\beta}=b_{\beta\alpha}\)，\(J\) 和 \(P\) 服从同一个方程。也可以从 \(J=A^{\mathsf T}A\) 直接求得前一式。固定 \(\gamma\)，把 \(\partial_\gamma\) 记为撇号，写 \(C=C_\gamma\)，则\nopagebreak[4]
+
+\begin{equation*}
+J'=C^{\mathsf T}J+JC,\qquad
+P'=C^{\mathsf T}P+PC.
+\end{equation*}
+
+把 \(P=JX\) 代入第二式，消去 \(J'X\)，得到\nopagebreak[4]
+
+\begin{align*}
+JX'&=C^{\mathsf T}JX+JXC-(C^{\mathsf T}J+JC)X\\
+   &=J(XC-CX).
+\end{align*}
+
+利用迹的循环不变性，两项恰好抵消。\nopagebreak[4]
+
+\begin{align*}
+F'&=2\operatorname{tr}(XX')\\
+  &=2\operatorname{tr}(X^2C-XCX)=0.
+\end{align*}
+
+再看为什么这个守恒量足以证明唯一性。\(J\) 正定，故 \(X\) 与实对称矩阵 \(Y=J^{-1/2}PJ^{-1/2}\) 相似。于是\nopagebreak[4]
+
+\begin{equation*}
+F=\operatorname{tr}(Y^2)=\sum_{i,j=1}^3 Y_{ij}^2.
+\end{equation*}
+
+因此 \(F=0\) 当且仅当 \(P=0\)。在教材证明的情形，\(F(p_0)=0\) 就迫使 \(P\) 处处为零。若跳过正定性与对称性，单凭一个矩阵的平方迹为零，不能断言它是零矩阵。
+
+\Needspace{8\baselineskip}\subsection{习题 3　证明教材定理 2.2}\label{ux4e60ux9898-3-ux8bc1ux660eux6559ux6750ux5b9aux7406-2.2}
+
+给定满足式 (2.8) 的光滑映射，证明它来自同一个空间运动。这也是第 161 页的文中留证。
+
+\textbf{证明}　对任意切向量 \(X\)，由第一形式的拉回等式有 \(|d\sigma_p X|^2=|X|^2\)。所以 \(d\sigma_p\) 单射。两切平面同为二维，由逆函数定理，\(\sigma\) 是局部微分同胚。
+
+在 \(S_1\) 上取一个连通坐标片 \(\mathbf r\)，使法向与定向相符。令 \(\mathbf s=\sigma\circ\mathbf r\)，在 \(\mathbf s\) 上始终使用 \(S_2\) 给定的法向 \(\mathbf m\)。对 \(\mathbf s\) 二次求导时，坐标变换的二阶项在切平面上，故取法分量正好得到第二形式的拉回。于是两副标架有相同的 \(g,b\)。§5.2.2 中 \(Q=BA^{-1}\) 的计算仍然成立，只是此时 \(\det Q\) 可能为 \(-1\)。
+
+各片求得的常矩阵能否拼起来？在公共点 \(p\)，它们对任意 \(X\in T_pS_1\) 都给出 \(d\sigma_pX\)，又都把 \(\mathbf n(p)\) 送到 \(\mathbf m(\sigma(p))\)。这三个独立方向确定同一个 \(Q\)，而 \(\mathbf c=\sigma(p)-Qp\) 也随之确定。因此这对常量在重叠处一致。由连通性，它们在整个 \(S_1\) 上一致。保向时两副标架同为右手系，故 \(Q\in SO(3)\)。若 \(\sigma\) 满射，则 \(QS_1+\mathbf c=S_2\)。证毕。
+
+\textbf{检验定向}　取单位圆柱面，固定内法向。令 \(\sigma(x,y,z)=(x,y,-z)\)，在参数中即 \((u,v)\mapsto(u,-v)\)。两种形式 \(du^2+dv^2\) 与 \(du^2\) 均保持。若另有保向刚体运动在圆柱上与 \(\sigma\) 一致，两仿射映射会在 \((1,0,0),(-1,0,0),(0,1,0),(1,0,1)\) 四个不共面点上一致，从而处处相同，与反射的行列式为 \(-1\) 矛盾。
+
+\textbf{检验覆盖范围}　把平面单位开圆盘按包含映射送入半径为 \(2\) 的同心开圆盘。两形式都保留，恒等运动实现这个对应，但任何刚体运动都保持直径，不能把小圆盘送成整个大圆盘。
+
+\Needspace{12\baselineskip}\section[\S{}5.2.6 原创进阶问题]{5.2.6 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　只知道一个方向族的法曲率}\label{ux95eeux9898-a-ux53eaux77e5ux9053ux4e00ux4e2aux65b9ux5411ux65cfux7684ux6cd5ux66f2ux7387}
+
+两张曲面在同一连通参数域上具有相同的第一形式，法向均由参数给出。若在每一点只知道三个互异的无向切线方向上法曲率分别相同，能否推出刚体重合？两个方向够吗？
+
+\textbf{解}　相同的第一形式保证法曲率的分母相同。故二元齐次二次式 \(q=\mathrm{II}_1-\mathrm{II}_2\) 在三条直线上为零。选前两条的方向向量为基，则 \(q(x,y)=2cxy\)。第三条上可取 \(xy\ne0\) 的向量，得 \(c=0\)。由此在全域应用定理 5.2.1 即得结论。
+
+两个方向不够。取圆柱 \(\mathbf r(u,v)=(\cos u,\sin u,-v)\) 及 \(\mathbf s(u,v)=(\cos v,\sin v,u)\)。两者都是内法向，第一形式相同，第二形式分别为 \(du^2,dv^2\)。在 \(du=\pm dv\) 上两者相等，但给定对应不保持 \(u\) 方向的法曲率，所以没有刚体运动实现这一对应。
+
+\Needspace{8\baselineskip}\subsection{问题 B　只保留平均曲率和第一形式}\label{ux95eeux9898-b-ux53eaux4fddux7559ux5e73ux5747ux66f2ux7387ux548cux7b2cux4e00ux5f62ux5f0f}
+
+取 \(a>0\)，比较下列曲面在同一开矩形上的给定对应。能否从度量与平均曲率相同推出定理 5.2.1 的结论？\nopagebreak[4]
+
+\begin{align*}
+\mathbf r(u,v)&=a(\cosh v\cos u,\cosh v\sin u,v),\\
+\mathbf s(u,v)&=a(\sinh v\sin u,-\sinh v\cos u,u).
+\end{align*}
+
+\textbf{解}　这是 §4.6 中悬链面与正螺旋面的一个参数选择。设 \(\mathbf e=(\cos u,\sin u,0)\)，\(\mathbf t=(-\sin u,\cos u,0)\)，\(\mathbf k=(0,0,1)\)。有\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_u&=a\cosh v\,\mathbf t,&
+\mathbf r_v&=a(\sinh v\,\mathbf e+\mathbf k),\\
+\mathbf s_u&=\mathbf r_v,&\mathbf s_v&=-\mathbf r_u.
+\end{align*}
+
+故两者有相同的参数法向 \((\mathbf e-\sinh v\,\mathbf k)/\cosh v\)，度量同为 \(a^2\cosh^2 v(du^2+dv^2)\)。对 \(\mathbf r\) 再求导，取法分量得 \((-a,0,a)\)。利用第二行对 \(\mathbf s\) 求导，得 \((0,a,0)\)。于是\nopagebreak[4]
+
+\begin{equation*}
+\mathrm{II}_{\mathbf r}=a(-du^2+dv^2),\qquad
+\mathrm{II}_{\mathbf s}=2a\,du\,dv.
+\end{equation*}
+
+二者的平均曲率都为零，主曲率也分别相同，但主方向在参数平面里转了 \(\frac{\pi}{4}\)。所以给定的对应不能由刚体运动实现。
+
+\Needspace{8\baselineskip}\subsection{问题 C　定义域不连通会怎样}\label{ux95eeux9898-c-ux5b9aux4e49ux57dfux4e0dux8fdeux901aux4f1aux600eux6837}
+
+设参数域是两个不相交开圆盘的并。在两个分支上都给定平面度量和零第二形式。构造两张无论怎样整体移动都不能重合的曲面。
+
+\textbf{解}　令 \(\mathbf r(u,v)=(u,v,0)\)。令 \(\mathbf s\) 在第一分支上等于 \(\mathbf r\)，第二分支上等于 \(\mathbf r+(0,0,1)\)。每一分支的两种基本形式都与原来相同。\(\mathbf r\) 的像包含在同一平面内，\(\mathbf s\) 的像却包含两个不同平面的开片。刚体运动将平面送成平面，故不存在所求的整体运动。证明中两次用到的常量，在这里只能逐分支确定。
+
+\Needspace{8\baselineskip}\subsection{问题 D　由守恒量反求全部解}\label{ux95eeux9898-d-ux7531ux5b88ux6052ux91cfux53cdux6c42ux5168ux90e8ux89e3}
+
+已知一张正则曲面的标架 \(A\)。在连通参数域上，求习题 2 中方程组的全部对称解，并解释为什么六个独立初值可以任意指定。
+
+\textbf{解}　由 \(P'=C^{\mathsf T}P+PC\) 和 \(A'=AC\)，猜想 \(P\) 是一个固定双线性型在变动基下的矩阵。设 \(P=A^{\mathsf T}TA\)，代入得\nopagebreak[4]
+
+\begin{equation*}
+P'=C^{\mathsf T}P+A^{\mathsf T}T'A+PC.
+\end{equation*}
+
+故 \(T'=0\)，这里的撇号可取任一偏导。反过来，任意常对称矩阵 \(T\) 都给出一组解。取\nopagebreak[4]
+
+\begin{equation*}
+T=(A(p_0)^{-1})^{\mathsf T}P(p_0)A(p_0)^{-1}
+\end{equation*}
+
+便能实现任意对称初值。又因 \(J=A^{\mathsf T}A\)，有 \(J^{-1}P=A^{-1}TA\)。所以习题 2 的守恒量就是固定矩阵的 \(\operatorname{tr}(T^2)\)。这里已知整个标架，才有了上述显式表达。
+
+\Needspace{12\baselineskip}\section[\S{}5.2.7 方法回顾与教材校审]{5.2.7 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　已知两组解时，先问哪个量负责把一个解送到另一个解。标架可逆，取 \(BA^{-1}\)。只想证明两者相同，取差的内积矩阵。若手上只剩内积方程，就把 \(P\) 和同样演化的 \(J\) 配对，取 \(J^{-1}P\) 的平方迹。
+
+\textbf{教材校审}　式 (2.4) 的零初值唯一性可逐段归结为线性常微分方程。习题 2 的 \(f_{\alpha\beta}\) 沿用式 (2.2) 的对称性。定理 2.2 按 §1.1 的保向刚体运动约定补明定向，并区分限制映射与满射。三处均在上文给出验证。
+
+\textbf{合书自测}　保持 \(\mathrm I=du^2+dv^2\)，把 \(\mathrm{II}=du^2\) 换成 \(\mathrm{II}=-du^2\)。原来的参数对应还能由保向刚体运动实现吗？若允许反射，给出一个实现。再换成 \(\mathrm{II}=du^2+dv^2\)，本节定理能判定它存在吗？
+
+\textbf{核对}　固定参数叉积法向，保向刚体运动保留第二形式，故第一问不能。反射 \((x,y,z)\mapsto(x,y,-z)\) 后，参数法向变成反射前法向的像的相反向量，第二形式随之变号。最后一问只能断言若有解则至多相差一次刚体运动。下一节将用两种求导次序检验它是否有解。
+
+\end{document}

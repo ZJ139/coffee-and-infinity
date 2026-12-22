@@ -1,0 +1,545 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={5.3 曲面论基本方程},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第五章：曲面论基本定理}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 5.3 曲面论基本方程\par}\vspace{6pt}
+{第五章\quad 曲面论基本定理\par}\end{center}
+§5.2 告诉我们，固定一个初始标架，沿指定路径走到终点，标架便唯一确定。现在把路径换一条，终点不变。第二次算出的切向量还能与第一次重合吗？
+
+\textbf{七分钟独立思考}　圆柱 \(\mathbf r=(\cos u,\sin u,-v)\) 的法向指向轴线，两种基本形式为 \(I=du^2+dv^2,\ II=du^2\)。想把直母线也弯成单位圆，保留全部长度和角度，并且仍以两族坐标线为曲率线。试给出
+
+\begin{equation*}
+I=du^2+dv^2,\qquad II=du^2+dv^2
+\end{equation*}
+
+的局部实现。若迟迟写不出参数方程，只写 \(\mathbf r_{uu},\mathbf r_{uv},\mathbf n_v\)。沿 \(v\) 方向对第一式求导，沿 \(u\) 方向对第二式求导，比较所得向量。
+
+\textbf{首读主线}　先读 §5.3.1 的两条路，再到 §5.3.2 看切向与法向分别给出什么限制。跳到 §5.3.4，对照两组各自只违反一类方程的数据。用 §5.3.5 的简式做习题 2、4，解释为什么两个不同的常主曲率只能出现在圆柱上。
+
+\textbf{深入推导}　§5.3.3 从度量本身证明曲率的对称性。习题 1 补上法向量方程的留证。习题 3 和问题 D 把常平均曲率曲面的两张系数表化成一个函数满足的方程。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 161---166 页，式 (3.1)---(3.23)、习题 1---5，核对第 360 页习题 3、4 的提示。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}5.3.1 沿矩形走两条路]{5.3.1 沿矩形走两条路}\label{ux6cbfux77e9ux5f62ux8d70ux4e24ux6761ux8def}
+
+在开篇的两组数据中，度量矩阵都是单位矩阵，故全部 Christoffel 记号为零。它们的第一切向量都满足\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_{uu}=\mathbf n,\qquad \mathbf r_{uv}=0.
+\end{equation*}
+
+设曲面三次连续可微。对上面两式分别关于 \(v,u\) 求导，必有 \(\mathbf n_v=0\)。这与圆柱相符。但若第二基本形式也取单位矩阵，Weingarten 公式要求 \(\mathbf n_v=-\mathbf r_v\)，而 \(\mathbf r_v\) 长为一。即使把参数域缩得再小，矛盾仍在。
+
+这个矛盾可以直接看见。记初始正交单位标架为 \(\mathbf e_1,\mathbf e_2,\mathbf n_0\)。尝试按第二组数据，沿矩形的边分别解常微分方程。沿 \(u\) 增大的边，第一切向量与法向量满足\nopagebreak[4]
+
+\begin{equation*}
+\partial_u\mathbf r_u=\mathbf n,\qquad
+\partial_u\mathbf n=-\mathbf r_u,\qquad
+\partial_u\mathbf r_v=0.
+\end{equation*}
+
+因此第一切向量与法向量在它们张成的平面里等速转动。沿 \(v\) 增大的边，改由第二切向量与法向量转动，第一切向量不动。
+
+从原点走到 \((h,k)\)。先走 \(u\) 再走 \(v\)，第一段走完，第一切向量已经定了。若先走 \(v\)，轮到第一切向量转动时，它面对的法向已经变为 \(-\sin k\,\mathbf e_2+\cos k\,\mathbf n_0\)。故两路算出的第一切向量分别是\nopagebreak[4]
+
+\begin{align*}
+\mathbf t_{uv}&=\cos h\,\mathbf e_1+\sin h\,\mathbf n_0,\\
+\mathbf t_{vu}&=\cos h\,\mathbf e_1-\sin h\sin k\,\mathbf e_2
+                    +\sin h\cos k\,\mathbf n_0.
+\end{align*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/frame-paths.pdf}\end{center}
+
+\textbf{图 5.3.1}　橙色表示先走 \(u\) 的路线和所得切向量，深蓝色表示先走 \(v\) 的情形。图中 \(h=k=\frac\pi3\)，两向量在 \(\mathbf e_2\) 上的分量分别为 \(0\) 和 \(-\frac34\)。让两边同时缩短，两分量之差除以矩形面积 \(hk\) 后趋于 \(1\)。这就是前面比较混合偏导所检出的差异。这里沿边求解的是整副自然标架的运动方程，要求同一点的坐标切向量有唯一的值。
+
+\Needspace{12\baselineskip}\section[\S{}5.3.2 混合偏导的切向与法向]{5.3.2 混合偏导的切向与法向}\label{ux6df7ux5408ux504fux5bfcux7684ux5207ux5411ux4e0eux6cd5ux5411}
+
+把开篇的常数表换成两张对称函数表。按教材式 (3.1)---(3.2) 记\nopagebreak[4]
+
+\begin{equation*}
+\varphi=g_{\alpha\beta}\,du^\alpha du^\beta,\qquad
+\psi=b_{\alpha\beta}\,du^\alpha du^\beta.
+\end{equation*}
+
+假设 \(g\) 正定且二阶连续可微，\(b\) 一阶连续可微。指标取 \(1,2\)，重复的上下指标求和。写 \(\partial_\alpha=\frac{\partial}{\partial u^\alpha}\)，\((g^{\alpha\beta})=g^{-1}\)。若存在正则曲面以 \(\varphi,\psi\) 为 \(I,II\)，由 §5.1 得式 (3.3)---(3.4)\nopagebreak[4]
+
+\begin{align*}
+\partial_\alpha\mathbf r&=\mathbf r_\alpha,\\
+\partial_\beta\mathbf r_\alpha
+ &=\Gamma^\delta_{\alpha\beta}\mathbf r_\delta+b_{\alpha\beta}\mathbf n,\\
+\partial_\beta\mathbf n&=-b_\beta^\delta\mathbf r_\delta,\\
+\Gamma^\delta_{\alpha\beta}
+ &=\tfrac12 g^{\delta\xi}
+ (\partial_\beta g_{\alpha\xi}+\partial_\alpha g_{\xi\beta}
+ -\partial_\xi g_{\alpha\beta}),\qquad
+ b_\beta^\delta=g^{\delta\xi}b_{\xi\beta}.
+\end{align*}
+
+先检查位置向量。因 \(\Gamma^\delta_{\alpha\beta}\) 与 \(b_{\alpha\beta}\) 都关于 \(\alpha,\beta\) 对称，\(\partial_\beta\mathbf r_\alpha=\partial_\alpha\mathbf r_\beta\) 自动成立。真正要检验的是教材式 (3.5)---(3.7) 中切向量与法向量的混合偏导。
+
+固定第一条待检验的向量 \(\mathbf r_\alpha\)。求导时，系数与标架都在变。只需把一种次序写全，另一种交换 \(\beta,\gamma\) 即得。\nopagebreak[4]
+
+\begin{align*}
+\partial_\gamma\partial_\beta\mathbf r_\alpha
+={}&(\partial_\gamma\Gamma^\delta_{\alpha\beta}
+ +\Gamma^\eta_{\alpha\beta}\Gamma^\delta_{\eta\gamma}
+ -b_{\alpha\beta}b_\gamma^\delta)\mathbf r_\delta\\
+ &+(\partial_\gamma b_{\alpha\beta}
+ +\Gamma^\delta_{\alpha\beta}b_{\delta\gamma})\mathbf n.
+\end{align*}
+
+切向系数里最后一个负号来自法向的转动。作差后，由 \(\mathbf r_1,\mathbf r_2,\mathbf n\) 线性无关，每个分量都须为零。
+
+\textbf{切向分量}　先把只涉及度量的部分收在一起。按式 (3.8)、(3.10) 定义 Riemann 记号并得到\nopagebreak[4]
+
+\begin{align*}
+R^\delta_{\alpha\beta\gamma}
+ &:=\partial_\gamma\Gamma^\delta_{\alpha\beta}
+ -\partial_\beta\Gamma^\delta_{\alpha\gamma}
+ +\Gamma^\eta_{\alpha\beta}\Gamma^\delta_{\eta\gamma}
+ -\Gamma^\eta_{\alpha\gamma}\Gamma^\delta_{\eta\beta}\\
+ &=b_{\alpha\beta}b_\gamma^\delta-b_{\alpha\gamma}b_\beta^\delta.
+\end{align*}
+
+上指标下降时插在第二位。按式 (3.11)---(3.13) 有 \(R_{\alpha\delta\beta\gamma}=g_{\delta\eta}R^\eta_{\alpha\beta\gamma}\)，反过来 \(R^\delta_{\alpha\beta\gamma}=g^{\delta\eta}R_{\alpha\eta\beta\gamma}\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{Gauss 方程}\par
+\begin{equation*}
+R_{\alpha\delta\beta\gamma}
+=b_{\alpha\beta}b_{\delta\gamma}-b_{\alpha\gamma}b_{\delta\beta}.
+\end{equation*}
+
+左边完全由度量及其一、二阶导数确定，右边只用第二基本形式在这一点的数值。
+
+\end{minipage}\par
+
+\textbf{法向分量}　法向的转动没有法向分量，留下的修正项全来自切向标架的变化。由式 (3.9) 得
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{Codazzi 方程}\par
+\begin{equation*}
+\partial_\gamma b_{\alpha\beta}-\partial_\beta b_{\alpha\gamma}
+=\Gamma^\delta_{\alpha\gamma}b_{\delta\beta}
+-\Gamma^\delta_{\alpha\beta}b_{\delta\gamma}.
+\end{equation*}
+
+这组方程限制相邻各点的第二基本形式怎样一起变化。
+
+\end{minipage}\par
+
+还有 \(\mathbf n\) 要检查。展开 \(\partial_\gamma\partial_\beta\mathbf n\)，法向系数为 \(-b^\eta_\beta b_{\eta\gamma}\)，它是对称矩阵 \(-bg^{-1}b\) 的一个元素，作差后消失。切向系数给出式 (3.14)\nopagebreak[4]
+
+\begin{equation*}
+\partial_\gamma b_\beta^\delta-\partial_\beta b_\gamma^\delta
+=-b_\beta^\eta\Gamma^\delta_{\eta\gamma}
+  +b_\gamma^\eta\Gamma^\delta_{\eta\beta}.
+\end{equation*}
+
+它与 Codazzi 方程等价。习题 1 给出证明，关键在于降指标所乘的矩阵也需要求导。
+
+\Needspace{12\baselineskip}\section[\S{}5.3.3 从度量证明曲率的对称性]{5.3.3 从度量证明曲率的对称性}\label{ux4eceux5ea6ux91cfux8bc1ux660eux66f2ux7387ux7684ux5bf9ux79f0ux6027}
+
+Gauss 方程的右边交换 \(\alpha,\delta\) 就变号。若曲面已经存在，左边当然随之变号。现在却要拿给定的 \(g\) 检验曲面能否存在，所以需要只从 \(g\) 出发证明这一点。
+
+写 \(\Gamma_{\delta\alpha\beta}=g_{\delta\eta}\Gamma^\eta_{\alpha\beta}\)。在 \(R\) 的定义中把 \(g_{\delta\eta}\) 移入偏导号。以含 \(\partial_\gamma\) 的一组为例，按 §5.1 的度量求导公式，\nopagebreak[4]
+
+\begin{align*}
+g_{\delta\eta}\partial_\gamma\Gamma^\eta_{\alpha\beta}
+ &=\partial_\gamma\Gamma_{\delta\alpha\beta}
+ -(\Gamma_{\delta\eta\gamma}+\Gamma_{\eta\delta\gamma})
+      \Gamma^\eta_{\alpha\beta}.
+\end{align*}
+
+其中第一项乘积恰与 \(R\) 定义中相应的正乘积抵消。另一组交换 \(\beta,\gamma\) 再取负，合起来得到式 (3.15)\nopagebreak[4]
+
+\begin{align*}
+R_{\alpha\delta\beta\gamma}
+={}&\partial_\gamma\Gamma_{\delta\alpha\beta}
+ -\partial_\beta\Gamma_{\delta\alpha\gamma}\\
+ &+\Gamma_{\eta\delta\beta}\Gamma^\eta_{\alpha\gamma}
+ -\Gamma_{\eta\delta\gamma}\Gamma^\eta_{\alpha\beta}.
+\end{align*}
+
+将第一类 Christoffel 记号代回，含 \(g_{\delta\alpha}\) 的两个混合偏导相消。令逗号后的指标表示偏导，并记 \(P_{ij,kl}=g^{pq}\Gamma_{pij}\Gamma_{qkl}\)。于是式 (3.16) 成为\nopagebreak[4]
+
+\begin{align*}
+R_{\alpha\delta\beta\gamma}
+={}&\tfrac12(g_{\delta\beta,\alpha\gamma}
+ +g_{\alpha\gamma,\delta\beta}
+ -g_{\delta\gamma,\alpha\beta}
+ -g_{\alpha\beta,\delta\gamma})\\
+ &+P_{\delta\beta,\alpha\gamma}-P_{\delta\gamma,\alpha\beta}.
+\end{align*}
+
+\(P\) 的逗号只分隔两对指标。因 \(g^{-1}\) 对称、\(\Gamma_{pij}=\Gamma_{pji}\)，每一对内交换或前后两对互换都不改变 \(P\)。故交换 \(\alpha,\delta\) 时，两项 \(P\) 互换，上行的两项正号与两项负号也互换。交换 \(\beta,\gamma\) 有同一效果。把整对 \((\alpha,\delta)\) 与 \((\beta,\gamma)\) 互换，两行都保持不变。这就证明了式 (3.17)\nopagebreak[4]
+
+\begin{equation*}
+R_{\alpha\delta\beta\gamma}
+=R_{\beta\gamma\alpha\delta}
+=-R_{\delta\alpha\beta\gamma}
+=-R_{\alpha\delta\gamma\beta}.
+\end{equation*}
+
+\Needspace{12\baselineskip}\section[\S{}5.3.4 三个标量方程与相容性]{5.3.4 三个标量方程与相容性}\label{ux4e09ux4e2aux6807ux91cfux65b9ux7a0bux4e0eux76f8ux5bb9ux6027}
+
+在二维，每对指标若相同，分量为零。若不同，可以排成 \((1,2)\)，只须记录交换次数的奇偶性。Gauss 方程右边也有上述对称性，所以只需核对 \(R_{1212}\)。Codazzi 方程中，\(\beta=\gamma\) 时两边恒为零，取 \((\beta,\gamma)=(1,2)\) 后只余 \(\alpha\) 的两种选择。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{相容性检验}\par
+令 \(u^1=u,\ u^2=v,\ b_{11}=L,\ b_{12}=b_{21}=M,\ b_{22}=N\)。教材式 (3.18)---(3.20) 给出\nopagebreak[4]
+
+\begin{align*}
+R_{1212}&=LN-M^2,\\
+L_v-M_u&=-b_{2\delta}\Gamma^\delta_{11}+b_{1\delta}\Gamma^\delta_{12},\\
+M_v-N_u&=-b_{2\delta}\Gamma^\delta_{21}+b_{1\delta}\Gamma^\delta_{22}.
+\end{align*}
+
+\end{minipage}\par
+
+反过来，若三式成立，上节的对称性使全部 Gauss 方程成立，交换最后两个指标就补齐全部 Codazzi 方程。再由习题 1 得到式 (3.14)。代回 §5.3.2 的展开，位置、两条切向量与法向量的两种混合求导结果分别相同。这就验证了式 (3.21) 所说的一阶方程组的相容性。验证过程中只比较右端的系数，无须预设已有解。
+
+现在回看 \(I=du^2+dv^2\)。三式简化为\nopagebreak[4]
+
+\begin{equation*}
+LN-M^2=0,\qquad L_v=M_u,\qquad M_v=N_u.
+\end{equation*}
+
+\textbf{只违反 Gauss 方程}　取 \(L=N=1,\ M=0\)。两条导数关系都成立，但行列式为 \(1\)。把 \(N\) 改成零，三式全成立，开篇的圆柱就实现了这组数据。
+
+\textbf{只违反 Codazzi 方程}　取 \(L=1+v,\ M=N=0\)。每一点的行列式都为零，可是 \(L_v=1\) 而 \(M_u=0\)。从几何上看，\(\mathbf r_{uv}=0\) 迫使 \(\mathbf r_u\) 与 \(v\) 无关，沿 \(u\) 的单位速曲线不可能在不同的 \(v\) 上具有不同的曲率大小。
+
+对曲线，只要给定正曲率与挠率，沿弧长解一个常微分方程组即可。对曲面，沿任意一条路都能解出标架，仍要使各条路给出的解相容。§5.4 将利用附录 A 的定理 1.3，在单连通区域内由相容性建立解，再检验恰当的初值怎样保证所得标架确实来自所求曲面。
+
+\Needspace{12\baselineskip}\section[\S{}5.3.5 正交参数与正交曲率线]{5.3.5 正交参数与正交曲率线}\label{ux6b63ux4ea4ux53c2ux6570ux4e0eux6b63ux4ea4ux66f2ux7387ux7ebf}
+
+先假设 \(I=E\,du^2+G\,dv^2\)，即 \(F=0\)。取 §5.3.3 中 \((\alpha,\delta,\beta,\gamma)=(1,2,1,2)\)，用 §5.1 式 (1.28) 得\nopagebreak[4]
+
+\begin{align*}
+R_{1212}
+ &=-\tfrac12(E_{vv}+G_{uu})+P_{12,12}-P_{11,22},\\
+P_{12,12}&=\frac{E_v^2}{4E}+\frac{G_u^2}{4G},\qquad
+P_{11,22}=-\frac{E_uG_u}{4E}-\frac{E_vG_v}{4G}.
+\end{align*}
+
+把所有含 \(E_v\) 或 \(E_{vv}\) 的项放在一起，它们恰好组成一个导数\nopagebreak[4]
+
+\begin{equation*}
+-\frac{E_{vv}}2+\frac{E_v^2}{4E}+\frac{E_vG_v}{4G}
+=-\sqrt{EG}\,\partial_v\left(\frac{E_v}{2\sqrt{EG}}\right).
+\end{equation*}
+
+交换 \(u,v\) 与 \(E,G\) 得到另一半。两者相加便是式 (3.22)\nopagebreak[4]
+
+\begin{equation*}
+R_{1212}=-\sqrt{EG}\left[
+\partial_v\left(\frac{\partial_v\sqrt E}{\sqrt G}\right)
++\partial_u\left(\frac{\partial_u\sqrt G}{\sqrt E}\right)
+\right].
+\end{equation*}
+
+例如单位球面取余纬 \(u\) 和经度 \(v\)，在 \(0<u<\pi\) 上，\(E=1,\ G=\sin^2u\)。公式给出 \(R_{1212}=-\sin u\,(\cos u)'=\sin^2u\)。外法向下 \(L=-1,\ M=0,\ N=-\sin^2u\)，故两侧相同。翻转法向后 \(b\) 变号，Gauss 方程不变，Codazzi 方程的两侧同时变号。
+
+若再有 \(M=0\)，两族坐标方向都是主方向。利用 \(M\) 恒为零及 §5.3.4 的后两式，得到\nopagebreak[4]
+
+\begin{align*}
+L_v&=-N\Gamma^2_{11}+L\Gamma^1_{12}
+    =\left(\frac{N}{2G}+\frac{L}{2E}\right)E_v,\\
+N_u&=N\Gamma^2_{21}-L\Gamma^1_{22}
+    =\left(\frac{N}{2G}+\frac{L}{2E}\right)G_u.
+\end{align*}
+
+括号内正是平均曲率 \(H\)，故式 (3.23) 为\nopagebreak[4]
+
+\begin{equation*}
+L_v=H E_v,\qquad N_u=H G_u.
+\end{equation*}
+
+式 (3.22) 只要求正交。最后这两式还用到坐标曲线是曲率线，不能仅凭一点处 \(M=0\) 就删去 \(M\) 的偏导。问题 A 会给出直接检验。
+
+\Needspace{12\baselineskip}\section[\S{}5.3.6 教材习题全解]{5.3.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　法向量能否再给出一个条件}\label{ux4e60ux9898-1-ux6cd5ux5411ux91cfux80fdux5426ux518dux7ed9ux51faux4e00ux4e2aux6761ux4ef6}
+
+验证教材式 (3.14) 与 (3.9) 等价。
+
+\textbf{证明}　把式 (3.14) 移到左边，记所得差为 \(D^\delta\)，固定 \(\beta,\gamma\)。关键是先看一半。由 \(b_{\alpha\beta}=g_{\alpha\delta}b^\delta_\beta\) 和度量求导公式，\nopagebreak[4]
+
+\begin{align*}
+g_{\alpha\delta}(\partial_\gamma b_\beta^\delta
+  +b_\beta^\eta\Gamma^\delta_{\eta\gamma})
+ &=\partial_\gamma b_{\alpha\beta}
+   -(\partial_\gamma g_{\alpha\delta})b_\beta^\delta
+   +\Gamma_{\alpha\eta\gamma}b_\beta^\eta\\
+ &=\partial_\gamma b_{\alpha\beta}-\Gamma_{\delta\alpha\gamma}b_\beta^\delta\\
+ &=\partial_\gamma b_{\alpha\beta}-\Gamma^\eta_{\alpha\gamma}b_{\eta\beta}.
+\end{align*}
+
+减去交换 \(\beta,\gamma\) 后的等式，得到\nopagebreak[4]
+
+\begin{equation*}
+g_{\alpha\delta}D^\delta
+=\partial_\gamma b_{\alpha\beta}-\partial_\beta b_{\alpha\gamma}
+ -\Gamma^\eta_{\alpha\gamma}b_{\eta\beta}
+ +\Gamma^\eta_{\alpha\beta}b_{\eta\gamma}.
+\end{equation*}
+
+右边为零正是式 (3.9)。因 \(g\) 正定可逆，两个 \(\alpha\) 分量同时为零当且仅当 \(D^1=D^2=0\)，即式 (3.14) 成立。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 2　沿另一条曲率线求主曲率的导数}\label{ux4e60ux9898-2-ux6cbfux53e6ux4e00ux6761ux66f2ux7387ux7ebfux6c42ux4e3bux66f2ux7387ux7684ux5bfcux6570}
+
+给定正交曲率线参数 \((u,v)\)，证明两个主曲率满足\nopagebreak[4]
+
+\begin{equation*}
+(\kappa_1)_v=\frac{E_v}{2E}(\kappa_2-\kappa_1),\qquad
+(\kappa_2)_u=\frac{G_u}{2G}(\kappa_1-\kappa_2).
+\end{equation*}
+
+\textbf{证明}　按方向编号，\(L=\kappa_1E,\ N=\kappa_2G\)。将乘积求导后用式 (3.23) 得\nopagebreak[4]
+
+\begin{align*}
+E(\kappa_1)_v&=L_v-\kappa_1E_v=(H-\kappa_1)E_v,\\
+G(\kappa_2)_u&=N_u-\kappa_2G_u=(H-\kappa_2)G_u.
+\end{align*}
+
+代入 \(2H=\kappa_1+\kappa_2\)，分别除以正数 \(E,G\) 即得。全程无须除以主曲率之差。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 3　常平均曲率怎样给出等温曲率线参数}\label{ux4e60ux9898-3-ux5e38ux5e73ux5747ux66f2ux7387ux600eux6837ux7ed9ux51faux7b49ux6e29ux66f2ux7387ux7ebfux53c2ux6570}
+
+设 \(H\) 为常数。证明全脐情形给出平面或球面的一部分，并在每个非脐点附近构造参数，使\nopagebreak[4]
+
+\begin{align*}
+I&=\lambda(du^2+dv^2),\\
+II&=(1+\lambda H)du^2-(1-\lambda H)dv^2.
+\end{align*}
+
+\textbf{证明}　若连通曲面处处是脐点，则 \(d\mathbf n=-H\,d\mathbf r\)。当 \(H=0\) 时法向恒定，\(\mathbf r\cdot\mathbf n\) 也恒定，曲面落在平面上。当 \(H\ne0\) 时 \(\mathbf r+\frac1H\mathbf n\) 恒定，得到半径 \(\frac1{|H|}\) 的球面。
+
+在非脐点附近，选正交曲率线参数，并将两个主曲率排成 \(\kappa_1>H>\kappa_2\)。令 \(q=\kappa_1-H=H-\kappa_2>0\)。目标形式中两条主曲率正好是 \(H\pm\frac1\lambda\)，所以应当设法把 \(E,G\) 同时变成 \(\frac1q\)。
+
+因 \(H\) 为常数，习题 2 化为 \(q_v=-q\frac{E_v}{E}\) 和 \(q_u=-q\frac{G_u}{G}\)。换言之，在参数小矩形上\nopagebreak[4]
+
+\begin{equation*}
+(Eq)_v=0,\qquad (Gq)_u=0,
+\qquad Eq=\mu(u)^2,\quad Gq=\nu(v)^2,
+\end{equation*}
+
+其中 \(\mu,\nu\) 取正根。多出的两个因子各自只依赖一个变量，恰可由两条坐标轴分别重新刻度消去。取\nopagebreak[4]
+
+\begin{equation*}
+s=\int_{u_0}^u\mu(x)\,dx,\qquad
+t=\int_{v_0}^v\nu(y)\,dy.
+\end{equation*}
+
+Jacobi 行列式 \(\mu\nu>0\)。新坐标下 \(I=\frac1q(ds^2+dt^2)\)，而\nopagebreak[4]
+
+\begin{equation*}
+II=\frac{H+q}{q}\,ds^2+\frac{H-q}{q}\,dt^2.
+\end{equation*}
+
+令 \(\lambda=\frac1q\)，再将 \(s,t\) 记作 \(u,v\) 即得。证毕。
+
+\textbf{适用范围}　书末提示从无脐点的情形出发。所得表示中两主曲率之差为 \(\frac2\lambda>0\)，所以同一张正则坐标图无法借此覆盖脐点。下面给出一张含脐点的非平面极小曲面，说明这一限制确实会遇到。
+
+设 \(z=x+iy\)，逐分量取实部，令\nopagebreak[4]
+
+\begin{equation*}
+\mathbf X=\operatorname{Re}\left(z-\frac{z^5}5,\,
+ i\left(z+\frac{z^5}5\right),\,\frac{2z^3}3\right).
+\end{equation*}
+
+逐项求导得到 \(\mathbf X_x-i\mathbf X_y=(1-z^4,i(1+z^4),2z^2)\)。该复向量从不为零，各分量平方之和为零。取实部、虚部分别得 \(E=G>0,\ F=0\)。每个分量调和，故 \(2EH=\mathbf n\cdot(\mathbf X_{xx}+\mathbf X_{yy})=0\)。原点全部二阶导数为零，是脐点。沿 \(y=0\)，\nopagebreak[4]
+
+\begin{equation*}
+\mathbf n=\frac{(2x^2,0,x^4-1)}{1+x^4},\qquad
+\mathbf n\cdot\mathbf X_{xx}=-4x.
+\end{equation*}
+
+因此任意小邻域内都有非脐点。原题中的第三种表示应在非脐点附近理解。
+
+\Needspace{8\baselineskip}\subsection{习题 4　两个不同的常主曲率}\label{ux4e60ux9898-4-ux4e24ux4e2aux4e0dux540cux7684ux5e38ux4e3bux66f2ux7387}
+
+设连通曲面片有两个互不相等的常主曲率。证明它是圆柱面的一部分。
+
+\textbf{证明}　处处非脐，可局部选正交曲率线参数。由习题 2，\(E_v=G_u=0\)。式 (3.22) 给出 \(R_{1212}=0\)，Gauss 方程于是给出\nopagebreak[4]
+
+\begin{equation*}
+0=LN=EG\,\kappa_1\kappa_2.
+\end{equation*}
+
+正则性与两主曲率不同保证恰有一个为零。记 \(\kappa_1=k\ne0,\ \kappa_2=0\)。分别沿两族曲线改用弧长 \(s,t\)，由于 \(E\) 只依赖 \(u\)，\(G\) 只依赖 \(v\)，可同时做到 \(I=ds^2+dt^2\)。此时 \(II=k\,ds^2\)，故\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_{st}=\mathbf r_{tt}=0,\qquad
+\mathbf n_s=-k\mathbf r_s,\qquad \mathbf n_t=0.
+\end{equation*}
+
+第一组说明 \(\mathbf r_t\) 是固定单位向量 \(\mathbf a\)。沿弯曲的方向寻找圆心，设 \(\mathbf c=\mathbf r+\frac1k\mathbf n\)，便有 \(\mathbf c_s=0,\ \mathbf c_t=\mathbf a\)。所以圆心落在一条直线上，同时 \(\mathbf r-\mathbf c\) 垂直于它且长为 \(\frac1{|k|}\)。
+
+重叠面片在公共点给出的圆心相同，轴向都是该点零主曲率的特征直线，故两个轴重合。由连通性，整片落在同一圆柱上。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 5　从带有两个变量的系数消去一个变量}\label{ux4e60ux9898-5-ux4eceux5e26ux6709ux4e24ux4e2aux53d8ux91cfux7684ux7cfbux6570ux6d88ux53bbux4e00ux4e2aux53d8ux91cf}
+
+已知 \(I=u^2(du^2+dv^2),\ II=A\,du^2+B\,dv^2\)。证明 \(AB=1\) 且 \(A,B\) 都只依赖 \(u\)。
+
+\textbf{证明}　正定性排除 \(u=0\)。由于 \(\sqrt E=\sqrt G=|u|\)，在两个半平面内都有 \(\frac{\partial_u|u|}{|u|}=\frac1u\)。故式 (3.22) 和 Gauss 方程给出\nopagebreak[4]
+
+\begin{equation*}
+AB=R_{1212}=-u^2\frac{d}{du}\left(\frac1u\right)=1.
+\end{equation*}
+
+式 (3.23) 给出 \(A_v=0\)，故 \(B_v=0\)。这已在每个小矩形上证明了结论。若同一条竖线截参数域得到几个互不相接的区间，还可以用另一条 Codazzi 方程将各支统一起来。
+
+由 \(B_u=2uH=\frac{A+B}{u}\) 及 \(AB=1\)，有\nopagebreak[4]
+
+\begin{equation*}
+\partial_u(B^2+1)=\frac{2(B^2+1)}{u},\qquad
+\partial_u\left(\frac{B^2+1}{u^2}\right)
+=\partial_v\left(\frac{B^2+1}{u^2}\right)=0.
+\end{equation*}
+
+故在连通参数域内 \(B^2+1=Cu^2\)，其中 \(C>0\) 为同一个常数。又 \(B\) 不为零，符号固定，故 \(B=\pm\sqrt{Cu^2-1}\)，\(A=\frac1B\)，均只依赖 \(u\)。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}5.3.7 原创进阶问题]{5.3.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　正交坐标下何时不能删去混合项}\label{ux95eeux9898-a-ux6b63ux4ea4ux5750ux6807ux4e0bux4f55ux65f6ux4e0dux80fdux5220ux53bbux6df7ux5408ux9879}
+
+构造一张曲面，使 \(E=G=1,\ F=0\)，并在原点满足 \(M=0\) 而 \(L_v\ne0\)。核对完整的 Codazzi 方程。
+
+\textbf{解}　先取平面单位速曲线，令切向角 \(\phi(s)=\frac12s^2\)。沿竖直方向平移它，得到\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r(s,t)=\left(\int_0^s\cos\phi(x)\,dx,\,
+                     \int_0^s\sin\phi(x)\,dx,\,-t\right).
+\end{equation*}
+
+由 \(\mathbf n=(-\sin\phi,\cos\phi,0)\) 得 \(I=ds^2+dt^2,\ II=s\,ds^2\)。将坐标转过一个固定角，取 \(s=\frac{u+v}{\sqrt2},\ t=\frac{-u+v}{\sqrt2}\)，则 \(I=du^2+dv^2\)，而\nopagebreak[4]
+
+\begin{equation*}
+L=M=N=\frac{u+v}{2\sqrt2}.
+\end{equation*}
+
+原点 \(M=0\)，但 \(L_v=M_u=\frac1{2\sqrt2}\)，同样 \(M_v=N_u=\frac1{2\sqrt2}\)。若在该点直接套用 \(L_v=HE_v\)，就会把两项相互抵消误作两项分别为零。
+
+\Needspace{8\baselineskip}\subsection{问题 B　把三个条件化成一个标量方程}\label{ux95eeux9898-b-ux628aux4e09ux4e2aux6761ux4ef6ux5316ux6210ux4e00ux4e2aux6807ux91cfux65b9ux7a0b}
+
+设 \(I=du^2+dv^2\)。在开矩形内证明，相容的第二基本形式系数矩阵恰好是某个三次连续可微函数 \(f\) 的 Hessian 矩阵，且 \(\det D^2f=0\)。同一个矩阵能对应多少个 \(f\)？
+
+\textbf{证明}　先把 \(L_v=M_u\) 看作求一个函数 \(p\) 的条件。固定 \((a,b)\)，定义\nopagebreak[4]
+
+\begin{equation*}
+p(u,v)=\int_a^u L(x,b)\,dx+\int_b^v M(u,y)\,dy.
+\end{equation*}
+
+有 \(p_v=M\)，而 \(p_u=L(u,b)+\int_b^v L_v(u,y)\,dy=L(u,v)\)。把 \(L,M\) 换成 \(M,N\)，由 \(M_v=N_u\) 同样得到 \(q_u=M,\ q_v=N\)。此时 \(p_v=q_u\)，再把同一构造用于 \(p,q\)，便得到 \(f_u=p,\ f_v=q\)。故 \(D^2f\) 恰为所给矩阵，Gauss 方程为 \(\det D^2f=0\)。
+
+反过来，三次连续可微保证混合偏导可以交换，两个 Codazzi 方程自动满足，行列式条件给出 Gauss 方程。两组解的差若 Hessian 为零，则梯度恒定，所以 \(f\) 恰可相差任意仿射函数。证毕。
+
+\Needspace{8\baselineskip}\subsection{问题 C　势函数是到原点的距离时}\label{ux95eeux9898-c-ux52bfux51fdux6570ux662fux5230ux539fux70b9ux7684ux8dddux79bbux65f6}
+
+在不含原点的小圆盘上取 \(f(u,v)=\sqrt{u^2+v^2}\)。用问题 B 检验相容性，写出实现这两种基本形式的曲面。它是否就是 \(f\) 的图形？
+
+\textbf{解}　记 \(\rho=f\)。直接求导得\nopagebreak[4]
+
+\begin{equation*}
+D^2f=\frac1{\rho^3}
+\begin{pmatrix}v^2&-uv\\-uv&u^2\end{pmatrix}.
+\end{equation*}
+
+行列式为零。改用极坐标，先在直角坐标写出二次型，再代入 \(u=\rho\cos\theta,\ v=\rho\sin\theta\)，得到\nopagebreak[4]
+
+\begin{equation*}
+I=d\rho^2+\rho^2d\theta^2,\qquad
+II=\frac{(v\,du-u\,dv)^2}{\rho^3}=\rho\,d\theta^2.
+\end{equation*}
+
+沿径向为单位速且没有法曲率，试取直母线 \(\mathbf X=\rho\,\mathbf a(\theta)\)。要求 \(\mathbf a\) 为单位球面上的单位速曲线。取其为纬圆，写成\nopagebreak[4]
+
+\begin{equation*}
+\mathbf a=(c\cos(\theta/c),c\sin(\theta/c),d),\qquad
+c^2+d^2=1,\quad c>0.
+\end{equation*}
+
+则 \(\mathbf a\times\mathbf a'=(-d\cos(\theta/c),-d\sin(\theta/c),c)\)，故 \(\mathbf n\cdot\mathbf X_{\theta\theta}=\rho\frac dc\)，其余两个系数均为零。取 \(c=d=\frac1{\sqrt2}\) 即合要求，得到圆锥面片。
+
+若直接取图形 \((u,v,f)\)，第一基本形式会多出 \(df^2\)，径向长度也随之改变。两者虽落在同一个圆锥面上，给定参数处的长度和曲率数据却不同。
+
+\Needspace{8\baselineskip}\subsection{问题 D　常平均曲率曲面还剩哪一个方程}\label{ux95eeux9898-d-ux5e38ux5e73ux5747ux66f2ux7387ux66f2ux9762ux8fd8ux5269ux54eaux4e00ux4e2aux65b9ux7a0b}
+
+在习题 3 的非脐点参数中，写出 \(\lambda\) 应满足的方程。用悬链面检验，再找出所有常数解。
+
+\textbf{解}　设 \(\Delta=\partial_u^2+\partial_v^2\)。由 \(E=G=\lambda\) 及式 (3.22)，\nopagebreak[4]
+
+\begin{equation*}
+R_{1212}=-\frac{\lambda}{2}\Delta\log\lambda,
+\qquad LN=\lambda^2H^2-1.
+\end{equation*}
+
+式 (3.23) 因 \(H\) 恒定已自动满足。故只剩\nopagebreak[4]
+
+\begin{equation*}
+\Delta\log\lambda=\frac2\lambda-2H^2\lambda.
+\end{equation*}
+
+§4.6 的单位腰圆悬链面以高度 \(u\) 与转角 \(v\) 为参数，有 \(\lambda=\cosh^2u\)。取使 \(L=1,\ N=-1\) 的法向，\(H=0\)，而 \((\log\cosh^2u)''=\frac2{\cosh^2u}\)。若 \(\lambda\) 为正常数，则必须 \(H\ne0,\ \lambda=\frac1{|H|}\)。两主曲率为 \(H\pm|H|\)，由习题 4 得半径 \(\frac1{2|H|}\) 的圆柱。
+
+\Needspace{12\baselineskip}\section[\S{}5.3.8 方法回顾与教材校审]{5.3.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　固定度量时，Gauss 方程先决定 \(LN-M^2\)，Codazzi 方程再检验 \(L,M,N\) 沿两个方向的变化。遇到常主曲率，优先沿另一族曲率线求导。遇到常平均曲率，先寻找能沿两条坐标轴分别吸收的因子。
+
+\textbf{教材校审}　式 (3.11) 的降指标位置决定 \(R_{1212}\) 的符号。式 (3.14) 的等价性已在习题 1 中补证。第 360 页习题 3 提示中的大小关系应读作 \(\kappa_1>H>\kappa_2\)，该构造只适用于非脐点附近。习题 5 还需排除 \(u=0\)。
+
+\textbf{合书自测}　保留 \(I=du^2+dv^2\)，将圆柱的第二基本形式改为\nopagebreak[4]
+
+\begin{equation*}
+II=(1+au+bv)(2\,du-dv)^2.
+\end{equation*}
+
+哪些常数 \(a,b\) 能使两种形式在原点附近同时实现？不借助下一节的存在性定理，给出曲面。
+
+\textbf{核对}　令 \(\rho=1+au+bv\)，则 \((L,M,N)=(4\rho,-2\rho,\rho)\)。Gauss 方程恒成立，两条 Codazzi 方程分别要求 \(4b=-2a\) 和 \(-2b=a\)，故条件为 \(a+2b=0\)。令 \(s=\frac{2u-v}{\sqrt5},\ t=\frac{u+2v}{\sqrt5}\)，得到\nopagebreak[4]
+
+\begin{equation*}
+I=ds^2+dt^2,\qquad II=5(1-\sqrt5\,bs)\,ds^2.
+\end{equation*}
+
+在问题 A 的曲面中换成 \(\phi(s)=5s-\frac{5\sqrt5}2bs^2\)，便有 \(\phi'(s)=5(1-\sqrt5\,bs)\)，直接实现所求数据。下一节将讨论在看不出直母线或旋转对称时，怎样仅凭相容性构造曲面。
+
+\end{document}
