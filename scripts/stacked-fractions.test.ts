@@ -27,6 +27,25 @@ test('division preserves functions, scripts, roots, factorials and derivatives',
   for(const [tex,expected] of cases)assert.equal(fractions(tex),expected,tex);
 });
 
+test('a varying denominator stays under the limit in both notations',()=>{
+  for(const op of ['limsup','liminf','varlimsup','varliminf']){
+    const limit = '\\' + op + '_{n\\to\\infty}';
+    assert.equal(fractions(limit+'|f_n(x)|/\\lambda_n\\le1'),
+      limit+'\\frac{|f_n(x)|}{\\lambda_n}\\le1');
+  }
+});
+
+test('barred limits keep MathML accents outside tokens and preserve TeX for switching',()=>{
+  const body = '$\\varlimsup A_n$\n\n$$\n\\varliminf_n A_n=\\bigcup_N\\bigcap_{n\\ge N}A_n\n$$';
+  const html = renderToStaticMarkup(createElement(Markdown,{body}));
+  assert.doesNotMatch(html,/<(?:mi|mo|mn|ms|mtext)\b[^>]*>\s*<[a-z]/i);
+  assert.match(html,/<mover accent="true">/);
+  assert.match(html,/<munder accentunder="true">/);
+  assert.match(html,/\\varlimsup A_n<\/annotation>/);
+  assert.match(html,/\\varliminf_n A_n=/);
+  assert.equal((html.match(/class="latex-svg"/g)||[]).length,2);
+});
+
 test('division stays inside absolute values, norms, sets and sized groups',()=>{
   for(const [tex,expected] of [
     [String.raw`|a/b|`,String.raw`|\frac{a}{b}|`],

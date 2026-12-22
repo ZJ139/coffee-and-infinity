@@ -125,6 +125,22 @@
       }
       return runtime;
     }
+    // Never let a browser collapse two distinct notations into one. In
+    // particular Latin Modern lacks the macron/overline in KaTeX MathML.
+    // Also recognize nested tokens in pages built before normalization.
+    function supportsNative(el) {
+      const math = el.querySelector('math');
+      if (!math || math.querySelector(
+        '[data-tex-layout],mi>*,mo>*,mn>*,ms>*,mtext>*,menclose,mglyph,merror,' +
+        '[mathvariant]:not([mathvariant=normal]),[accent=true],[accentunder=true]'
+      )) return false;
+      const body = math.querySelector('semantics')?.firstElementChild;
+      const tex = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+      // Combining negation strokes, private glyphs and AMS variants do
+      // not reliably survive a change of OpenType math font.
+      return !!body && !!tex && !/[\u0338\u02c9\u203e\ue000-\uf8ff\ufffd]/.test(body.textContent) &&
+        !/\\(?:varlimsup|varliminf|varnothing|emptyset|var(?:sub|sup)setneq{1,2}|[lg]vertneqq|nleqslant|ngeqslant|imath|jmath)(?![A-Za-z])/.test(tex);
+    }
     const regularClasses = new Set(['mord','mop','mopen','mclose','mpunct','mathnormal','mathrm','mainrm','mtight']);
     function renderGlyphs(render, tex, displayMode) {
       const box = document.createElement('span');
@@ -137,24 +153,64 @@
       for (const atom of glyphs.querySelectorAll('.mord,.mop,.mopen,.mclose,.mpunct')) {
         if (atom.firstElementChild || ![...atom.classList].every(c => regularClasses.has(c))) continue;
         const text = atom.textContent;
+        // KaTeX SansSerif has no lowercase Greek or dotless math glyphs.
+        // Only switch complete, ordinary ASCII leaves, never their parents.
+        if (/^[A-Za-z0-9]+$/.test(text)) atom.dataset.sansGlyph = '';
         if (/^[A-Za-z0-9\u0370-\u03ff.,]+$/.test(text)) atom.dataset.cmGlyph = 'regular';
         else if (text === '(' || text === ')') atom.dataset.cmGlyph = 'paren';
       }
       return glyphs;
     }
-    function typeset(el, render, mode) {
-      const display = el.parentNode.classList.contains('katex-display');
-      if (!el.querySelector('.reader-tex')) {
-        const tex = el.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
-        if (!tex) return;
-        try {
-          el.append(renderGlyphs(render,tex,display));
-        } catch { note.textContent = '部分公式保留原稿排版。'; return; }
+    // A missing size font can silently turn a large operator into a small
+    // glyph. Load the faces actually needed by each equation before hiding
+    // its SVG. Share in-flight loads and allow retry after a network error.
+    const fontLoads = new Map();
+    function loadFace(spec) {
+      if (!fontLoads.has(spec)) {
+        const request = document.fonts.load(spec).then(faces => {
+          if (!faces.length) throw Error('Missing ' + spec);
+        }).catch(error => { fontLoads.delete(spec); throw error; });
+        fontLoads.set(spec,request);
       }
-      el.classList.toggle('reader-sans',mode === 'sans');
-      // Reuse the existing scroll box for KaTeX display and tag rules.
-      el.classList.toggle('reader-display',mode === 'katex' && display);
-      el.classList.add('reader-typeset');
+      return fontLoads.get(spec);
+    }
+    const extraFaces = [
+      ['.amsrm,.mathbb,.textbb','20px KaTeX_AMS'],
+      ['.small-op,.delimsizing.size1,.delim-size1','20px KaTeX_Size1'],
+      ['.large-op,.delimsizing.size2','20px KaTeX_Size2'],
+      ['.delimsizing.size3','20px KaTeX_Size3'],
+      ['.delimsizing.size4,.delim-size4','20px KaTeX_Size4'],
+      ['.mathbf,.textbf','bold 20px KaTeX_Main'],
+      ['.mathit,.textit','italic 20px KaTeX_Main'],
+      ['.boldsymbol','bold italic 20px KaTeX_Math'],
+      ['.mathcal','20px KaTeX_Caligraphic'],
+      ['.mathscr','20px KaTeX_Script'],
+      ['.mathfrak,.textfrak','20px KaTeX_Fraktur'],
+      ['.mathsf,.textsf','20px KaTeX_SansSerif'],
+      ['.mathtt,.texttt','20px KaTeX_Typewriter']
+    ];
+    async function typeset(el, render, mode, id) {
+      const display = el.parentNode.classList.contains('katex-display');
+      try {
+        let glyphs = el.querySelector('.reader-tex');
+        if (!glyphs) {
+          const tex = el.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+          if (!tex) return;
+          glyphs = renderGlyphs(render,tex,display);
+          el.append(glyphs);
+        }
+        const loads = [];
+        for (const [selector,spec] of extraFaces) {
+          if (glyphs.querySelector(selector)) loads.push(loadFace(spec));
+        }
+        if (loads.length) await Promise.all(loads);
+        if (generation !== id) return;
+        el.classList.toggle('reader-sans',mode === 'sans');
+        el.classList.toggle('reader-display',display);
+        el.classList.add('reader-typeset');
+      } catch {
+        if (generation === id) note.textContent = '部分公式保留原稿排版。';
+      }
     }
     async function mathStyle(mode) {
       const id = ++generation;
@@ -172,12 +228,7 @@
           if (!window.MathMLElement || !(await document.fonts.load('20px "' + face + '"','x')).length) throw Error();
           if (id !== generation) return;
           root.style.setProperty('--math-face','"' + face + '"');
-          for (const el of formulas) {
-            // MathML Core does not implement every LaTeX construct or
-            // mathvariant. Preserve an exact TeX image for unsupported notation.
-            if (el.querySelector('math') && !el.querySelector('menclose,mglyph,[mathvariant]:not([mathvariant=normal]):not([mathvariant=italic])'))
-              el.classList.add('reader-native');
-          }
+          for (const el of formulas) if (supportsNative(el)) el.classList.add('reader-native');
         } else {
           const requested = mode === 'sans' ? 'cm-bea' : 'cm-ams';
           // The explicit KaTeX choice also replaces matching CM ams SVGs.
@@ -185,23 +236,21 @@
           if (!pending.length && !katex) return;
           const {render} = await loadTypesetter();
           if (id !== generation) return;
-          if (katex) {
-            const fonts = await Promise.all([document.fonts.load('20px KaTeX_Main','('),
-              document.fonts.load('italic 20px KaTeX_Math','x')]);
-            if (id !== generation) return;
-            if (fonts.some(faces => !faces.length)) throw Error();
-            sample.replaceChildren(renderGlyphs(render,'f(x)',false));
-          }
+          const faces = ['20px KaTeX_Main','italic 20px KaTeX_Math'];
+          if (mode === 'sans') faces.push('20px KaTeX_SansSerif','italic 20px KaTeX_SansSerif');
+          await Promise.all(faces.map(loadFace));
+          if (id !== generation) return;
+          if (katex) sample.replaceChildren(renderGlyphs(render,'f(x)',false));
           if (pending.length > 350 && 'IntersectionObserver' in window) {
             const current = observer = new IntersectionObserver(entries => {
               if (generation !== id) return;
               for (const entry of entries) if (entry.isIntersecting) {
-                typeset(entry.target,render,mode);
+                typeset(entry.target,render,mode,id);
                 current.unobserve(entry.target);
               }
             },{rootMargin:'900px'});
             pending.forEach(el => current.observe(el));
-          } else pending.forEach(el => typeset(el,render,mode));
+          } else pending.forEach(el => typeset(el,render,mode,id));
         }
       } catch {
         if (generation === id) note.textContent = '当前数学字体加载失败，已保留原稿公式。';
