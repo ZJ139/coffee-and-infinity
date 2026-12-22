@@ -24,7 +24,7 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§3\.5《保长对应和保角对应》/);
+  assert.match(html,/下一节：§4\.1《第二基本形式》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
   assert.match(html,/differential-geometry-2-4\.pdf/);
@@ -45,5 +45,9 @@ test('course links require real entries and progress requires both entry and acc
   assert.ok(html.includes('href="/notes/943b4a16d5eac34f282a56ea/"'));
   assert.match(html,/differential-geometry-3-4\.pdf/);
   assert.ok(html.includes('href="/notes/f7cf3a8d4e2b6f418604a581/"'));
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,16);
+  assert.match(html,/differential-geometry-3-5\.pdf/);
+  assert.ok(html.includes('href="/notes/08801b3c706bb13faecddbab/"'));
+  assert.match(html,/differential-geometry-3-6\.pdf/);
+  assert.ok(html.includes('href="/notes/4ca7e2e8aba193ae686d857d/"'));
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,18);
 });
