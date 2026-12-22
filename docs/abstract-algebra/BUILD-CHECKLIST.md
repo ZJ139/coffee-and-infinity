@@ -28,9 +28,9 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§4.4 素理想与极大理想](../../content/notes/abstract-algebra/ch04-s4.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 17/30 |
 | [§4.5 环的同态](../../content/notes/abstract-algebra/ch04-s5.md) | 已校审，10 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 18/30 |
 | [§4.6 同态基本定理](../../content/notes/abstract-algebra/ch04-s6.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 19/30 |
-| [§4.7 唯一分解整环](../../content/notes/abstract-algebra/ch04-s7.md) | 已校审，11 页 PDF | A08 | 待线上验收 |
+| [§4.7 唯一分解整环](../../content/notes/abstract-algebra/ch04-s7.md) | 已校审，11 页 PDF | [PR #253](https://github.com/ZJ139/coffee-and-infinity/pull/253) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454391231)通过，正文 20/30 |
 
-**A08 已备好 §4.7《唯一分解整环》，待正式验收。** 第四章第 1—26 题已核齐。正文已验收 19/30，绪论单列，个人学习记录另计。
+**下一批 A09 为 §5.1—5.4。** 从分式域、域的特征读到单纯扩张、有限扩张与代数扩张，以一组基解释扩张次数和塔式公式。核对习题五第 1—11 题。正文已验收 20/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -220,7 +220,16 @@ Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、�
 - 对照 Lichao 印刷第 91—95、97 页的原页。定义 4.12—4.17、例 4.27—4.30、定理 4.11—4.14，习题四第 25、26 题。保留第 92 页的无最大公约元反例，补全定理 4.11 中最大公约元的运算与例 4.30 中的非主理想证明。另核 Yao §3.5 例 3、定理 5-1、习题 7 和 §3.6 例 1、定理 6-2。
 - 由两个共轭乘积引出相伴与分解唯一性。图 1 检查取商时的并列最近格点，图 2 检查八个范数为五的格点与两个相伴类。习题 25 分开处理主理想性与零因子，习题 26 给出全部高斯既约元的充要判据。全章七节的教材题号按节为 1、3 | 2、4—9 | 10—13 | 14—16 | 17—20、23 | 21、22、24 | 25、26。
 - 以真因子试除独立检验范数从 2 到 10000 的 31412 个高斯整数，4928 个既约元，分类与试除结果相同。核实 65 的有序带符号平方和表示共 16 个。四道原创题和换环迁移题单列。
-- 同源 PDF 共 11 页，含 8 个一级书签与两幅矢量图。逐项检查排版、目录、题号、邻节导航与 532 处数学公式。正式站点部署后复核全部二十一份附件及四档屏宽。
+- 同源 PDF 共 11 页，含 8 个一级书签与两幅矢量图。逐项检查排版、目录、题号、邻节导航与 532 处数学公式。正式站点部署后已复核全部二十一份附件及四档屏宽。
+
+### 2026 年 12 月 22 日　A08 正式验收
+
+[PR #253](https://github.com/ZJ139/coffee-and-infinity/pull/253) 合并至 [8c58329](https://github.com/ZJ139/coffee-and-infinity/commit/8c5832989e96f66a38869dc82200efe80ba59412)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157446574587)通过类型检查、公式预编译、219 项自动测试、构建与验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454145804)后，[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454391231)在 Chromium 的 320、390、768、1440 像素视口复核目录、绪论、20 节正文及校审页，逐一核对 21 份正式 PDF。未做 iOS Safari 真机测试。
+
+- [§4.7 唯一分解整环](https://zj139.github.io/coffee-and-infinity/notes/e7b6f2c55043c29bb0989cad/)含 532 组 SVG 与 MathML、8 个目次目标、2 幅矢量图。核实与 §4.6 的双向导航、教材习题和四道进阶题入口。全章 26 题各一次。
+- [正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-7.pdf)共 11 页，320538 字节，与提交文件逐字节一致。SHA-256 为 `2c9d5b496cdee51fe6b7b2a466923bac004d7acae7185d859c0ca2afc2a5667a`。
+
+第四章七节均已通过。保留课程回归测试和正式站点复核脚本，撤下 A08 临时检查步骤。下一批为 A09。
 
 ## 生成与检查
 

@@ -222,6 +222,8 @@ updated_at: "2026-12-22"
 
 ## 发布与验收记录
 
+2026 年 12 月 22 日，A08 的 [§4.7 唯一分解整环](https://zj139.github.io/coffee-and-infinity/notes/e7b6f2c55043c29bb0989cad/)与[配套 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-7.pdf)已通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454391231)。第四章七节与习题四第 1—26 题全部核齐。正文 20 / 30 节，绪论单列。下一批 A09 从 §5.1 分式域到 §5.4 有限扩张与代数扩张。
+
 2026 年 12 月 22 日，A07 的 [§4.3 子环　理想与商环](https://zj139.github.io/coffee-and-infinity/notes/b135eaf120b20cca550068cd/)、[§4.4 素理想与极大理想](https://zj139.github.io/coffee-and-infinity/notes/b5ac9597fc1cba006db837f2/)、[§4.5 环的同态](https://zj139.github.io/coffee-and-infinity/notes/bbcb8ab2ee405183ec701145/)、[§4.6 同态基本定理](https://zj139.github.io/coffee-and-infinity/notes/b8d27faf6358cc08507e04f2/)逐节通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)。正文 19 / 30 节，绪论单列。习题四第 1—24 题各收一次。下一批 A08 单独精读 §4.7《唯一分解整环》，用习题四第 25、26 题核齐全章 26 题。
 
 2026 年 12 月 22 日，A06 的 [§4.1 环的定义与例子](/notes/203af77322c51db43e6db22a/)和[§4.2 环的基本性质](/notes/0a96a797f16928e1ab44ee16/)均已通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)。正文 15 / 30 节，绪论单列。习题四第 1—9 题已核齐。下一批 A07 从 §4.3 子环、理想与商环读到 §4.6 同态基本定理，继续第 10—24 题。
