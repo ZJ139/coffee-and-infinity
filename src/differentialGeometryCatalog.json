@@ -259,21 +259,21 @@
           "title": "曲面上切向量的平行移动",
           "page": 215,
           "sourcePath": "notes/differential-geometry/ch06-s5.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "6.6",
           "title": "抽象曲面",
           "page": 222,
           "sourcePath": "notes/differential-geometry/ch06-s6.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "6.7",
           "title": "抽象曲面上的几何学",
           "page": 226,
           "sourcePath": "notes/differential-geometry/ch06-s7.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "6.8",

@@ -158,13 +158,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-reader-layout.mjs
-      - name: Check differential geometry G12 lectures, exercises and PDFs
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
-        run: |
-          node scripts/verify-differential-geometry-live.mjs 6.5
-          node scripts/verify-differential-geometry-live.mjs 6.6
-          node scripts/verify-differential-geometry-live.mjs 6.7
       - name: Confirm the published differential geometry register
         if: contains(github.event.head_commit.message, '微分几何') && contains(github.event.head_commit.message, '登记')
         env:

@@ -204,7 +204,7 @@ updated_at: "2026-12-22"
 
 ## 发布验收记录
 
-绪论和正文至 §6.4 已完成正式网页与 PDF 验收。正文进度为 **31/42**，绪论单独记录。G12（§6.5—6.7）已编写，待逐节核验正式网页与 PDF。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论和正文至 §6.7 已完成正式网页与 PDF 验收。正文进度为 **34/42**，绪论单独记录。下一批为 G13（§6.8—6.9）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -585,3 +585,17 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 | 232—235（235—238） | 式 (7.15)—(7.19)，平行场、测地曲率与测地线 | §6.7.4—6，平行方程、定向与第一变分。DG-167 |
 
 §6.6 和 §6.7 均无独立教材习题、编号图或书末提示，补题均列为原创。印刷第 364 页仅给 §6.5 第 2 题提示。四幅图中一幅按教材图 6.6 的构造取特殊高度，另三幅为补绘。独立校验见 `scripts/review-differential-geometry-transport.py`。
+
+### G12 正式发布与验收
+
+[PR #272](https://github.com/ZJ139/coffee-and-infinity/pull/272) 已合并至 [e3c1217](https://github.com/ZJ139/coffee-and-infinity/commit/e3c121727ad6580643a811bd0198f0e91913d2cf)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103684110)通过 226 项测试，预编译 49623 个去重公式，生成 1276 个页面，核对 1293 份 HTML 和 268687 个站内链接及资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51103684110/job/157822428939)通过。课程入口、§6.4 至 §6.7 的双向导航、公式与辅助 MathML、插图和习题数均已核对。Chromium 模拟 320、390、820、1440 像素视口，目录均可定位到正文，整页无横向溢出。未使用实体手机或平板。三份线上 PDF 的 SHA-256 均与逐页校对稿一致。
+
+- [§6.5 曲面上切向量的平行移动](https://zj139.github.io/coffee-and-infinity/notes/d5543e91472a1fe44c728a8d/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-5)。261 处公式及对应 MathML、222 个去重公式图像、2 幅插图、8 个目录目标。教材 3 题（第 1 题两问），另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-5.pdf) 共 10 页，326885 字节，SHA-256 为 `9597644a51289f91cba9d3ce39f2e75ddc5521c0c773bfdecb9d2f6e0bbd717d`。
+
+- [§6.6 抽象曲面](https://zj139.github.io/coffee-and-infinity/notes/8faeb80963ee4c6b04f80bb3/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-6)。244 处公式及对应 MathML、191 个去重公式图像、1 幅插图、8 个目录目标。教材无独立习题组，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-6.pdf) 共 9 页，302188 字节，SHA-256 为 `17901f90deb5d3d20bad6610366bc491f4852f52ee6c3210cbede91e70cf74bd`。
+
+- [§6.7 抽象曲面上的几何学](https://zj139.github.io/coffee-and-infinity/notes/b4d447ae4fd3404d5f8c0312/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-7)。317 处公式及对应 MathML、263 个去重公式图像、1 幅插图、8 个目录目标。教材无独立习题组，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-7.pdf) 共 10 页，340535 字节，SHA-256 为 `c401852a2dab38723804a88c5f0f55ce11ec392c9bceefcd1c404f8123bb3537`。
+
+正文累计验收 **34/42**，绪论和附录单列。下一批为 **G13，§6.8 抽象曲面的曲率、§6.9 Gauss-Bonnet 公式**，从印刷第 235 页（PDF 第 238 页）起。用球面八分体的转角检验角盈与曲率积分，再把两条经线的夹角改为六十度。
