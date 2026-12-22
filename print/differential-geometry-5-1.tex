@@ -1,0 +1,495 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={5.1 自然标架的运动公式},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第五章：曲面论基本定理}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 5.1 自然标架的运动公式\par}\vspace{6pt}
+{第五章\quad 曲面论基本定理\par}\end{center}
+在一张方格纸上画两个互相垂直的单位箭头，再把纸卷成圆柱。沿同一行从一个格点走到下一个格点，两个箭头的长度和夹角都没变，其中一个箭头却转了方向。只给每个格点处的两种基本形式，能算出箭头怎样转吗？
+
+\textbf{七分钟独立思考}　设 \(I=du^2+dv^2\)。先对 \(\mathbf r_u\cdot\mathbf r_u=1\) 和 \(\mathbf r_u\cdot\mathbf r_v=0\) 求导，设法证明 \(\mathbf r_{uu}\) 同时垂直于两个坐标切向量。若 \(II=du^2\)，沿 \(u\) 方向走一个单位，法向转过多大角度？再将 \(II\) 换成 \(du^2+dv^2\)，两个方向各自的转动能否同时发生？
+
+\textbf{首读主线}　先读 §5.1.1---2，把切向量的变化分成切向和法向两部分。§5.1.3 只需掌握三个内积等式如何相消，就可以直读 §5.1.5 的圆柱。
+
+\textbf{深入推导}　对照 §5.1.3---4，用度量和参数方程分别计算同一组系数。习题 3 与问题 B 说明怎样把这些系数在一点全部消去，问题 C 说明为何仍不能把一片球面展平。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 151---158 页，式 (1.1)---(1.28)、图形曲面例题、习题 1---5，另核对第 359---360 页习题 1、2、5 的提示。图 5.1.1 为补图。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}5.1.1 曲面上带着哪三个向量走]{5.1.1 曲面上带着哪三个向量走}\label{ux66f2ux9762ux4e0aux5e26ux7740ux54eaux4e09ux4e2aux5411ux91cfux8d70}
+
+曲线论里，知道曲率、挠率和起始标架，就能沿弧长追踪 Frenet 标架。换到曲面，每一点有两个独立的前进方向。若先选主方向，在脐点便失去了唯一的选法。直接沿两族参数曲线取切向量，只要参数正则，就始终得到一组基。
+
+设 \(\mathbf r=\mathbf r(u^1,u^2)\) 是二阶连续可微的正则参数曲面。写 \(u^1=u,\ u^2=v\)，上标是参数的编号。按教材式 (1.1)---(1.4) 记\nopagebreak[4]
+
+\begin{equation*}
+\partial_\alpha=\frac{\partial}{\partial u^\alpha},\qquad
+\mathbf r_\alpha=\partial_\alpha\mathbf r,\qquad
+\mathbf r_{\alpha\beta}=\partial_\beta\mathbf r_\alpha,\qquad
+\mathbf n=\frac{\mathbf r_1\times\mathbf r_2}{|\mathbf r_1\times\mathbf r_2|}.
+\end{equation*}
+
+把 \(\mathbf r\) 看成原点，附上 \(\mathbf r_1,\mathbf r_2,\mathbf n\)，就是自然标架。前两个向量未必单位，也未必垂直。即使取了正交曲率线网，坐标切向量的长度仍取决于参数的走速。
+
+以下希腊指标取 \(1,2\)。同一项内成对出现的上下指标按 Einstein 约定求和。例如\nopagebreak[4]
+
+\begin{equation*}
+d\mathbf r=\mathbf r_\alpha\,du^\alpha
+=\mathbf r_1\,du^1+\mathbf r_2\,du^2.
+\end{equation*}
+
+这里 \(du^2\) 表示第二个参数的微分。回到 \(u,v\) 记号时，\(du^2\) 才按惯例表示 \((du)^2\)。哑指标可以成对改名，自由指标各项要一致，如 \(S_{\alpha\beta}T^{\alpha\beta\gamma}=S_{\mu\nu}T^{\mu\nu\gamma}\)。同一字母若要出现三次，应写明求和号。
+
+教材式 (1.5)---(1.10) 把两种基本形式记作\nopagebreak[4]
+
+\begin{align*}
+I&=g_{\alpha\beta}\,du^\alpha du^\beta,&
+g_{\alpha\beta}&=\mathbf r_\alpha\cdot\mathbf r_\beta,\\
+II&=b_{\alpha\beta}\,du^\alpha du^\beta,&
+b_{\alpha\beta}&=\mathbf r_{\alpha\beta}\cdot\mathbf n.
+\end{align*}
+
+由混合偏导可交换，这两组量都对称。对 \(\mathbf r_\alpha\cdot\mathbf n=0\) 求导又得 \(b_{\alpha\beta}=-\mathbf r_\alpha\cdot\mathbf n_\beta\)。与前两章对照，记\nopagebreak[4]
+
+\begin{equation*}
+\mathsf G=(g_{\alpha\beta})=\begin{pmatrix}E&F\\ F&G\end{pmatrix},\qquad
+\mathsf B=(b_{\alpha\beta})=\begin{pmatrix}L&M\\ M&N\end{pmatrix}.
+\end{equation*}
+
+用 \(g=EG-F^2,\ b=LN-M^2\) 表示行列式。正则性保证 \(g=|\mathbf r_1\times\mathbf r_2|^2>0\)，故\nopagebreak[4]
+
+\begin{equation*}
+(g^{\alpha\beta})=\mathsf G^{-1}
+=\frac1g\begin{pmatrix}G&-F\\-F&E\end{pmatrix},\qquad
+g^{\alpha\beta}g_{\beta\gamma}=\delta^\alpha_\gamma.
+\end{equation*}
+
+右端在 \(\alpha=\gamma\) 时为 \(1\)，否则为 \(0\)。下面只用度量矩阵求逆，即使 \(b=0\)，推导仍然有效。
+
+\Needspace{12\baselineskip}\section[\S{}5.1.2 在斜基中分解标架的导数]{5.1.2 在斜基中分解标架的导数}\label{ux5728ux659cux57faux4e2dux5206ux89e3ux6807ux67b6ux7684ux5bfcux6570}
+
+原点的速度已知，\(\partial_\beta\mathbf r=\mathbf r_\beta\)。其余三个向量的导数也都可以在这个标架中分解。仿照教材式 (1.11)---(1.12)，暂把系数全部空出来，\nopagebreak[4]
+
+\begin{align*}
+\partial_\beta\mathbf r_\alpha
+&=\Gamma^\gamma_{\alpha\beta}\mathbf r_\gamma+C_{\alpha\beta}\mathbf n,\\
+\partial_\beta\mathbf n
+&=D^\gamma_\beta\mathbf r_\gamma+D_\beta\mathbf n.
+\end{align*}
+
+先做最容易的两次内积。两式分别点乘 \(\mathbf n\)，得到 \(C_{\alpha\beta}=b_{\alpha\beta}\) 及 \(D_\beta=\frac12\partial_\beta(\mathbf n\cdot\mathbf n)=0\)。再把第二式点乘 \(\mathbf r_\lambda\)，得到\nopagebreak[4]
+
+\begin{equation*}
+D^\gamma_\beta g_{\gamma\lambda}
+=\mathbf n_\beta\cdot\mathbf r_\lambda=-b_{\beta\lambda}.
+\end{equation*}
+
+乘上逆矩阵就解出了系数。教材式 (1.13)---(1.17) 把这个运算叫作升指标。再降回来，可以检验求和的位置，\nopagebreak[4]
+
+\begin{equation*}
+b_\beta^{\ \gamma}=b_{\beta\lambda}g^{\lambda\gamma},\qquad
+D^\gamma_\beta=-b_\beta^{\ \gamma},\qquad
+b_\beta^{\ \gamma}g_{\gamma\mu}=b_{\beta\mu}.
+\end{equation*}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{自然标架的运动公式}\par
+连同 \(\partial_\beta\mathbf r=\mathbf r_\beta\)，教材式 (1.18) 给出\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_{\alpha\beta}
+&=\Gamma^\gamma_{\alpha\beta}\mathbf r_\gamma+b_{\alpha\beta}\mathbf n,\\
+\mathbf n_\beta&=-b_\beta^{\ \gamma}\mathbf r_\gamma.
+\end{align*}
+
+第一行称为 Gauss 公式，第二行称为 Weingarten 公式。采用 \(W=-d\mathbf n\)，按列写像向量的坐标，第 \(\beta\) 列第 \(\gamma\) 行是 \(b_\beta^{\ \gamma}\)，故 \([W]=\mathsf G^{-1}\mathsf B\)。
+
+\end{minipage}\par
+
+还差一个切向分量。将第一行点乘 \(\mathbf r_\lambda\)，按教材式 (1.19)---(1.22) 把降下来的指标放在最左端，\nopagebreak[4]
+
+\begin{equation*}
+\Gamma_{\lambda\alpha\beta}
+=\mathbf r_{\alpha\beta}\cdot\mathbf r_\lambda
+=g_{\lambda\gamma}\Gamma^\gamma_{\alpha\beta},\qquad
+\Gamma^\gamma_{\alpha\beta}=g^{\gamma\lambda}\Gamma_{\lambda\alpha\beta}.
+\end{equation*}
+
+\textbf{为什么点乘以后还要解方程}　取平面内的斜基 \(\mathbf e_1=(1,0),\ \mathbf e_2=(1,1)\)。向量 \(\mathbf w=(0,1)\) 与它们的内积依次为 \(0,1\)，展开却是 \(\mathbf w=-\mathbf e_1+\mathbf e_2\)。反解所用的矩阵正是这组基的 Gram 矩阵，\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}1&1\\1&2\end{pmatrix}
+\begin{pmatrix}-1\\1\end{pmatrix}
+=\begin{pmatrix}0\\1\end{pmatrix}.
+\end{equation*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/oblique-frame.pdf}\end{center}
+
+\textbf{图 5.1.1}　左图中 \(\mathbf w\) 垂直于 \(\mathbf e_1\)，沿 \(\mathbf e_1\) 的展开系数却是 \(-1\)。右图俯视单位圆柱，从 \(u=0\) 走到 \(u=\frac\pi2\) 时 \(\mathbf r_u\) 和内法向 \(\mathbf n\) 一起旋转，\(\mathbf r_v\) 恒指向纸内。两幅图分别提醒我们核对基底与定向。
+
+\Needspace{12\baselineskip}\section[\S{}5.1.3 用三个内积等式消去未知量]{5.1.3 用三个内积等式消去未知量}\label{ux7528ux4e09ux4e2aux5185ux79efux7b49ux5f0fux6d88ux53bbux672aux77e5ux91cf}
+
+如果手里只有 \(\mathsf G\) 和 \(\mathsf B\)，并没有已知的 \(\mathbf r\)，怎样计算 \(\mathbf r_{\alpha\beta}\cdot\mathbf r_\lambda\)？要得到二阶导数，最接近的已知量就是两个一阶导数的内积。对它用乘积法则会多出一项。把三个指标轮换，恰好能让多余的项各出现两次。
+
+由 \(\mathbf r_{\alpha\beta}=\mathbf r_{\beta\alpha}\)，知两种 \(\Gamma\) 都关于最后两个下标对称。将式 (1.23) 写三遍，\nopagebreak[4]
+
+\begin{align*}
+\partial_\beta g_{\alpha\lambda}
+&=\Gamma_{\lambda\alpha\beta}+\Gamma_{\alpha\lambda\beta},\\
+\partial_\alpha g_{\lambda\beta}
+&=\Gamma_{\beta\lambda\alpha}+\Gamma_{\lambda\beta\alpha},\\
+\partial_\lambda g_{\alpha\beta}
+&=\Gamma_{\beta\alpha\lambda}+\Gamma_{\alpha\beta\lambda}.
+\end{align*}
+
+想保留的 \(\Gamma_{\lambda\alpha\beta}\) 在头两行各出现一次。头两行相加再减第三行，另外两项恰好消去。由此得到教材式 (1.24)---(1.25)，\nopagebreak[4]
+
+\begin{align*}
+\Gamma_{\lambda\alpha\beta}
+&=\frac12\bigl(\partial_\beta g_{\alpha\lambda}+\partial_\alpha g_{\lambda\beta}
+-\partial_\lambda g_{\alpha\beta}\bigr),\\
+\Gamma^\gamma_{\alpha\beta}
+&=\frac12g^{\gamma\lambda}\bigl(\partial_\beta g_{\alpha\lambda}
++\partial_\alpha g_{\lambda\beta}-\partial_\lambda g_{\alpha\beta}\bigr).
+\end{align*}
+
+第二行就是度量决定的 Christoffel 记号。它只用到第一基本形式和它的一阶导数。曲面在空间中怎样弯曲，还要看 Gauss 公式中沿 \(\mathbf n\) 的那一项。
+
+\textbf{手算时怎样排成一张表}　按 \(11,12,22\) 排列末两个指标。由式 (1.26)---(1.27)，直接写出第一行、第二行分别以 \(1,2\) 为首指标的矩阵，再整体左乘逆度量，\nopagebreak[4]
+
+\begin{align*}
+C&=\begin{pmatrix}
+\Gamma_{111}&\Gamma_{112}&\Gamma_{122}\\
+\Gamma_{211}&\Gamma_{212}&\Gamma_{222}
+\end{pmatrix}
+=\frac12\begin{pmatrix}
+E_u&E_v&2F_v-G_u\\
+2F_u-E_v&G_u&G_v
+\end{pmatrix},\\
+\begin{pmatrix}
+\Gamma^1_{11}&\Gamma^1_{12}&\Gamma^1_{22}\\
+\Gamma^2_{11}&\Gamma^2_{12}&\Gamma^2_{22}
+\end{pmatrix}
+&=\frac1{EG-F^2}\begin{pmatrix}G&-F\\-F&E\end{pmatrix}C.
+\end{align*}
+
+例如第一列的第二个数是 \(\Gamma^2_{11}=\frac{-FE_u+E(2F_u-E_v)}{2(EG-F^2)}\)。若在整个坐标邻域 \(F=0\)，则 \(F_u=F_v=0\)，式 (1.28) 变为\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}
+\Gamma^1_{11}&\Gamma^1_{12}&\Gamma^1_{22}\\
+\Gamma^2_{11}&\Gamma^2_{12}&\Gamma^2_{22}
+\end{pmatrix}
+=\frac12
+\begin{pmatrix}
+\frac{E_u}E&\frac{E_v}E&-\frac{G_u}E\\
+-\frac{E_v}G&\frac{G_u}G&\frac{G_v}G
+\end{pmatrix}.
+\end{equation*}
+
+仅在一点有 \(F=0\) 时，不能划掉 \(F_u,F_v\)。问题 A 将给出一个平面上的反例。
+
+\Needspace{12\baselineskip}\section[\S{}5.1.4 图形曲面的两种算法]{5.1.4 图形曲面的两种算法}\label{ux56feux5f62ux66f2ux9762ux7684ux4e24ux79cdux7b97ux6cd5}
+
+\textbf{教材例题}　求 \(z=f(x,y)\) 的 Christoffel 记号。取 \(\mathbf r=(x,y,f(x,y))\)，记 \(p=f_x,\ q=f_y\)。由 \(\mathbf r_x=(1,0,p),\ \mathbf r_y=(0,1,q)\) 得\nopagebreak[4]
+
+\begin{equation*}
+\mathsf G=\begin{pmatrix}1+p^2&pq\\ pq&1+q^2\end{pmatrix},
+\qquad
+\mathsf G^{-1}=\frac1{1+p^2+q^2}
+\begin{pmatrix}1+q^2&-pq\\-pq&1+p^2\end{pmatrix}.
+\end{equation*}
+
+\textbf{直接分解}　三个二阶导数都沿竖直方向，只需把 \(\mathbf e_z\) 分解一次。取 \(\mathbf n=\frac{(-p,-q,1)}{\sqrt g}\)，其中 \(g=1+p^2+q^2\)。从 \(\mathbf e_z\) 中减去法向投影，余下\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e_z-\frac{\mathbf n}{\sqrt g}
+=\frac{(p,q,p^2+q^2)}g
+=\frac{p\mathbf r_x+q\mathbf r_y}g.
+\end{equation*}
+
+对 \(i,j\in\{x,y\}\)，乘上 \(f_{ij}\) 就得到 \(\mathbf r_{ij}\) 的分解。因此六个独立记号与三个第二类基本量可同时读出，\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}
+\Gamma^1_{11}&\Gamma^1_{12}&\Gamma^1_{22}\\
+\Gamma^2_{11}&\Gamma^2_{12}&\Gamma^2_{22}\\
+L&M&N
+\end{pmatrix}
+=\begin{pmatrix}\frac pg\\\frac qg\\\frac1{\sqrt g}\end{pmatrix}
+\begin{pmatrix}f_{xx}&f_{xy}&f_{yy}\end{pmatrix}.
+\end{equation*}
+
+\textbf{用度量核对}　图形的 \(g_{ij}=\delta_{ij}+f_i f_j\)。在式 (1.24) 中对两个因子分别求导，出现的 \(f_{ik} f_j\) 和 \(f_i f_{jk}\) 各消去一次，只剩 \(\Gamma_{kij}=f_k f_{ij}\)。左乘逆度量，注意 \(\mathsf G^{-1}(p,q)^{\mathsf T}=\frac1g(p,q)^{\mathsf T}\)，正好得到上面两行。
+
+取 \(f=\frac12(x^2+y^2)\)。在原点 \(p=q=0\)，全部 \(\Gamma\) 都为零，两个主曲率却都是 \(1\)。假如把原点处的两张单位矩阵原样铺满一小片参数域，究竟会在哪里出问题？
+
+\Needspace{12\baselineskip}\section[\S{}5.1.5 两个方向的转动能否同时发生]{5.1.5 两个方向的转动能否同时发生}\label{ux4e24ux4e2aux65b9ux5411ux7684ux8f6cux52a8ux80fdux5426ux540cux65f6ux53d1ux751f}
+
+\textbf{回到七分钟题}　若整片 \(I=du^2+dv^2\)，度量各项为常数，全部 \(\Gamma\) 恒为零。还可以直接算出\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_{uu}\cdot\mathbf r_u&=\tfrac12 E_u=0,\\
+\mathbf r_{uu}\cdot\mathbf r_v&=F_u-\mathbf r_u\cdot\mathbf r_{uv}
+=F_u-\tfrac12 E_v=0.
+\end{align*}
+
+这说明 \(\mathbf r_{uu}\) 可以有非零法向分量。若 \(II=du^2\)，Gauss 与 Weingarten 公式给出\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_{uu}&=\mathbf n,&\mathbf r_{uv}&=\mathbf 0,&\mathbf r_{vv}&=\mathbf 0,\\
+\mathbf n_u&=-\mathbf r_u,&\mathbf n_v&=\mathbf 0.
+\end{align*}
+
+沿 \(u\) 方向，\(\mathbf r_u,\mathbf n\) 构成一对单位正交向量，前者的导数为后者，后者的导数为前者的负向量。因此它们每走一个单位就旋转 \(1\) 弧度。在图 5.1.1 中可直接拿圆柱 \(\mathbf r=(\cos u,\sin u,-v)\) 检验。求导并取叉积，得到\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u=(-\sin u,\cos u,0),\quad
+\mathbf n=(-\cos u,-\sin u,0).
+\end{equation*}
+
+这两个向量的变化满足上式，\(\mathbf r_v=(0,0,-1)\) 确实恒定。反过来，若不知道圆柱的方程，怎样只凭一组初始数据重建它？§5.4 再来做这个逆问题。
+
+\textbf{把第二行第二列从零改成一}　若 \(II=du^2+dv^2\)，沿 \(u\) 的公式完全不变，沿 \(v\) 却要求 \(\mathbf n_v=-\mathbf r_v\)。由 \(\mathbf r_{uv}=\mathbf 0\)，在任一小矩形内 \(\mathbf r_u\) 只依赖 \(u\)，所以 \(\mathbf n=\mathbf r_{uu}\) 也只依赖 \(u\)。这与 \(|\mathbf n_v|=1\) 矛盾。这个论证只用二阶导数。
+
+至此可以分开两个问题。两种基本形式确实给出了所有标架导数的系数。给定这些系数以后，能否在两个方向上同时积分，却还要检验。§5.2 先讨论已经有解时解的唯一性，§5.3---4 再解决相容性与存在性。
+
+\Needspace{12\baselineskip}\section[\S{}5.1.6 教材习题全解]{5.1.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+习题 1---4 共用保向的二阶连续可微参数变换 \(u^\alpha=u^\alpha(v^1,v^2)\)，记\nopagebreak[4]
+
+\begin{equation*}
+a^\alpha_\beta=\frac{\partial u^\alpha}{\partial v^\beta},\qquad
+A^\alpha_\beta=\frac{\partial v^\alpha}{\partial u^\beta},\qquad
+J=(a^\alpha_\beta),\qquad \det J>0.
+\end{equation*}
+
+于是 \(J^{-1}=(A^\alpha_\beta)\)。波浪号表示新参数下的量，右边旧参数下的系数一律在 \(u(v)\) 处取值。
+
+\Needspace{14\baselineskip}\subsection{习题 1　两种基本形式的变换律}\label{ux4e60ux9898-1-ux4e24ux79cdux57faux672cux5f62ux5f0fux7684ux53d8ux6362ux5f8b}
+
+证明 \(\widetilde g_{\alpha\beta}=g_{\gamma\delta}a^\gamma_\alpha a^\delta_\beta\) 及 \(\widetilde b_{\alpha\beta}=b_{\gamma\delta}a^\gamma_\alpha a^\delta_\beta\)。
+
+\textbf{证明}　设 \(\widetilde{\mathbf r}(v)=\mathbf r(u(v))\)。链式法则给出 \(\widetilde{\mathbf r}_\alpha=\mathbf r_\gamma a^\gamma_\alpha\)，两两点乘即得第一式。再用叉积的双线性和交替性，\nopagebreak[4]
+
+\begin{equation*}
+\widetilde{\mathbf r}_1\times\widetilde{\mathbf r}_2
+=(\det J)(\mathbf r_1\times\mathbf r_2).
+\end{equation*}
+
+由 \(\det J>0\)，新旧单位法向相同。再对切向量求一次导数，\nopagebreak[4]
+
+\begin{equation*}
+\widetilde{\mathbf r}_{\alpha\beta}
+=\mathbf r_{\gamma\delta}a^\gamma_\alpha a^\delta_\beta
++\mathbf r_\gamma\frac{\partial a^\gamma_\alpha}{\partial v^\beta}.
+\end{equation*}
+
+点乘 \(\mathbf n\)，末项为零，即得第二式。若 \(\det J<0\) 且仍按参数次序取法向，第二式右端要添负号。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 2　逆度量的变换方向}\label{ux4e60ux9898-2-ux9006ux5ea6ux91cfux7684ux53d8ux6362ux65b9ux5411}
+
+证明 \(g^{\alpha\beta}=\widetilde g^{\gamma\delta}a^\alpha_\gamma a^\beta_\delta\)。
+
+\textbf{证明}　由习题 1，\(\widetilde{\mathsf G}=J^{\mathsf T}\mathsf GJ\)。三矩阵都可逆，反序求逆后再移项，\nopagebreak[4]
+
+\begin{equation*}
+\widetilde{\mathsf G}^{-1}=J^{-1}\mathsf G^{-1}(J^{\mathsf T})^{-1},
+\qquad
+\mathsf G^{-1}=J\widetilde{\mathsf G}^{-1}J^{\mathsf T}.
+\end{equation*}
+
+取第 \(\alpha\) 行第 \(\beta\) 列便得结论。两端都是逆度量，这里左端是旧坐标，方向恰与上一题相反。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 3　换参时多出来的二阶导数}\label{ux4e60ux9898-3-ux6362ux53c2ux65f6ux591aux51faux6765ux7684ux4e8cux9636ux5bfcux6570}
+
+求 \(\widetilde\Gamma^\gamma_{\alpha\beta}\) 关于 \(\Gamma^\nu_{\lambda\mu}\) 的变换公式，说明它与习题 1 的差别。
+
+\textbf{解}　在习题 1 的二阶链式法则中，把 \(\mathbf r_{\lambda\mu}\) 按 Gauss 公式分解。习题 1 中点乘法向后消失的那一项，此时恰好要保留。旧基向量满足 \(\mathbf r_\nu=\widetilde{\mathbf r}_\gamma A^\gamma_\nu\)，故比较新基下的切向系数得\nopagebreak[4]
+
+\begin{equation*}
+\widetilde\Gamma^\gamma_{\alpha\beta}
+=\Gamma^\nu_{\lambda\mu}a^\lambda_\alpha a^\mu_\beta A^\gamma_\nu
++\frac{\partial a^\nu_\alpha}{\partial v^\beta}A^\gamma_\nu.
+\end{equation*}
+
+第一项按三个指标分别变换，第二项含坐标变换的二阶导数。正因为有这一项，Christoffel 记号不按张量规律变换。仿射换参时第二项才在整个区域恒为零。
+
+\Needspace{8\baselineskip}\subsection{习题 4　平均曲率的缩并式与保向不变性}\label{ux4e60ux9898-4-ux5e73ux5747ux66f2ux7387ux7684ux7f29ux5e76ux5f0fux4e0eux4fddux5411ux4e0dux53d8ux6027}
+
+验证 \(H=\frac12 b_{\alpha\beta}g^{\alpha\beta}\)，并证明保向换参不改变 \(H\)。
+
+\textbf{证明}　由主曲率的定义，\(2H\) 是 Weingarten 映射两个特征值之和。因此\nopagebreak[4]
+
+\begin{equation*}
+2H=\operatorname{tr}(\mathsf G^{-1}\mathsf B)
+=g^{\alpha\beta}b_{\beta\alpha}
+=\frac{GL-2FM+EN}{EG-F^2}.
+\end{equation*}
+
+利用 \(b_{\beta\alpha}=b_{\alpha\beta}\) 得所求缩并式。由习题 1、2，\nopagebreak[4]
+
+\begin{equation*}
+\widetilde{\mathsf G}^{-1}\widetilde{\mathsf B}
+=J^{-1}\mathsf G^{-1}(J^{\mathsf T})^{-1}J^{\mathsf T}\mathsf B J
+=J^{-1}(\mathsf G^{-1}\mathsf B)J.
+\end{equation*}
+
+相似矩阵的迹相等，故 \(\widetilde H=H\)。若只翻转法向，\(\mathsf B\) 变号，\(H\) 也变号。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 5　度量、逆度量和面积元的三个恒等式}\label{ux4e60ux9898-5-ux5ea6ux91cfux9006ux5ea6ux91cfux548cux9762ux79efux5143ux7684ux4e09ux4e2aux6052ux7b49ux5f0f}
+
+\textbf{（1）逆度量的导数}　对 \(g^{\alpha\mu}g_{\mu\nu}=\delta^\alpha_\nu\) 求 \(\partial_\gamma\)，再乘 \(g^{\nu\beta}\) 并对 \(\nu\) 求和。由式 (1.23) 得\nopagebreak[4]
+
+\begin{align*}
+-\partial_\gamma g^{\alpha\beta}
+&=g^{\alpha\mu}g^{\nu\beta}\partial_\gamma g_{\mu\nu}\\
+&=g^{\alpha\mu}g^{\nu\beta}
+\bigl(g_{\nu\delta}\Gamma^\delta_{\mu\gamma}
++g_{\mu\delta}\Gamma^\delta_{\nu\gamma}\bigr)\\
+&=g^{\alpha\delta}\Gamma^\beta_{\delta\gamma}
++g^{\beta\delta}\Gamma^\alpha_{\delta\gamma}.
+\end{align*}
+
+\textbf{（2）两个度量导数之差}　把式 (1.23) 写两次相减，利用 \(\Gamma_{\gamma\beta\alpha}=\Gamma_{\gamma\alpha\beta}\)，得\nopagebreak[4]
+
+\begin{align*}
+\partial_\alpha g_{\gamma\beta}-\partial_\beta g_{\alpha\gamma}
+&=\Gamma_{\beta\gamma\alpha}+\Gamma_{\gamma\beta\alpha}
+-\Gamma_{\gamma\alpha\beta}-\Gamma_{\alpha\gamma\beta}\\
+&=g_{\beta\lambda}\Gamma^\lambda_{\gamma\alpha}
+-g_{\alpha\lambda}\Gamma^\lambda_{\gamma\beta}.
+\end{align*}
+
+\textbf{（3）面积元的对数导数}　直接微分 \(g=EG-F^2\)，再用式 (1.23)，\nopagebreak[4]
+
+\begin{align*}
+\partial_\alpha\log g
+&=\frac{G\partial_\alpha E-2F\partial_\alpha F+E\partial_\alpha G}{EG-F^2}\\
+&=g^{\mu\nu}\partial_\alpha g_{\mu\nu}\\
+&=g^{\mu\nu}\bigl(g_{\nu\lambda}\Gamma^\lambda_{\mu\alpha}
++g_{\mu\lambda}\Gamma^\lambda_{\nu\alpha}\bigr)\\
+&=2\Gamma^\beta_{\alpha\beta}.
+\end{align*}
+
+因此 \(\Gamma^\beta_{\alpha\beta}=\frac12\partial_\alpha\log g=\partial_\alpha\log\sqrt g\)。这正是坐标小矩形的面积密度 \(\sqrt g\) 沿第 \(\alpha\) 个参数方向的相对变化率。
+
+\Needspace{12\baselineskip}\section[\S{}5.1.7 原创进阶问题]{5.1.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　正交了一次的平面坐标网}\label{ux95eeux9898-a-ux6b63ux4ea4ux4e86ux4e00ux6b21ux7684ux5e73ux9762ux5750ux6807ux7f51}
+
+在平面上取 \(\mathbf r(u,v)=(u,v+\frac12u^2,0)\)。证明度量矩阵在原点为单位矩阵，面积密度处处为一。求全部 Christoffel 记号，说明能否在原点使用式 (1.28)。
+
+\textbf{解}　由 \(\mathbf r_u=(1,u,0),\ \mathbf r_v=(0,1,0)\)，得 \(E=1+u^2,\ F=u,\ G=1\)，所以 \(g=1\)。在原点 \(F=0\)，但 \(F_u=1\)。因 \(\mathbf r_{uu}=\mathbf r_v\)，其余二阶导数为零，只有 \(\Gamma^2_{11}=1\) 非零。若误用式 (1.28)，就会错算成 \(-\frac{E_v}{2G}=0\)。
+
+习题 5（3）只要求两个和 \(\Gamma^1_{11}+\Gamma^2_{12}\) 与 \(\Gamma^1_{21}+\Gamma^2_{22}\) 为零。本例还有一个非零的记号，正好避开这两个和。
+
+\Needspace{15\baselineskip}\subsection{问题 B　能否同时消去六个系数}\label{ux95eeux9898-b-ux80fdux5426ux540cux65f6ux6d88ux53bbux516dux4e2aux7cfbux6570}
+
+给定一个正则点 \(P\)，将旧参数的原点移到 \(P\)。能否找到一个保向换参，使它在原点的一阶导数矩阵是单位矩阵，又使全部 \(\widetilde\Gamma^\gamma_{\alpha\beta}(0)=0\)？此时两种基本形式在原点怎样变化？
+
+\textbf{解}　习题 3 中，原点处 \(J\) 和 \(J^{-1}\) 都要取单位矩阵。因此只需让坐标变换的二阶导数等于原记号的负值。由于末两个下标对称，可取\nopagebreak[4]
+
+\begin{equation*}
+u^\gamma(v)=v^\gamma-\frac12\Gamma^\gamma_{\alpha\beta}(0)v^\alpha v^\beta.
+\end{equation*}
+
+这个二次映射在原点的导数为恒等，由逆函数定理，缩小邻域后它给出保向参数变换。代入习题 3，两项恰好相消。由习题 1，两种基本形式的系数在原点都不变。式 (1.23) 还给出新度量在该点的一阶导数全为零，而第二基本形式的系数可以保留下来。
+
+\Needspace{8\baselineskip}\subsection{问题 C　为什么不能在整片球面上这样做}\label{ux95eeux9898-c-ux4e3aux4ec0ux4e48ux4e0dux80fdux5728ux6574ux7247ux7403ux9762ux4e0aux8fd9ux6837ux505a}
+
+若一块球面上存在参数使所有 Christoffel 记号恒为零，能否仅用运动公式推出矛盾？
+
+\textbf{证明}　式 (1.23) 迫使度量矩阵在小矩形内为常矩阵。选两个按该内积正交归一且定向为正的常向量作为线性换参的两列，由习题 1 得新度量为单位矩阵。习题 3 保证新记号仍为零。
+
+设球心为 \(\mathbf c\)，半径为 \(R\)。因 \(\mathbf n=\pm\frac{\mathbf r-\mathbf c}R\)，有 \(II=kI\)，其中 \(k=\mp\frac1R\) 为非零常数。运动公式给出\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_{uv}=\mathbf 0,\qquad
+\mathbf r_{uu}=k\mathbf n,\qquad
+\mathbf n_v=-k\mathbf r_v.
+\end{equation*}
+
+第一式使 \(\mathbf r_{uu}\) 与 \(v\) 无关，第二式使 \(\mathbf n\) 也与 \(v\) 无关，与第三式矛盾。若球面可以局部等距展开到平面，拉回平面的直角坐标就会得到单位度量，从而全部记号恒为零。矛盾也排除了这种展开。证毕。
+
+\Needspace{27\baselineskip}\subsection{问题 D　从面积密度直接读出平均曲率向量}\label{ux95eeux9898-d-ux4eceux9762ux79efux5bc6ux5ea6ux76f4ux63a5ux8bfbux51faux5e73ux5747ux66f2ux7387ux5411ux91cf}
+
+设 \(\mathbf r\) 为正则参数曲面。证明\nopagebreak[4]
+
+\begin{equation*}
+\frac1{\sqrt g}\partial_\alpha
+\bigl(\sqrt g\,g^{\alpha\beta}\mathbf r_\beta\bigr)=2H\mathbf n.
+\end{equation*}
+
+当 \(I=\lambda^2(du^2+dv^2),\ \lambda>0\) 时，如何直接判断极小性？
+
+\textbf{证明}　展开左端。导数落在 \(\mathbf r_\beta\) 上的一项由 Gauss 公式变成\nopagebreak[4]
+
+\begin{equation*}
+g^{\alpha\beta}\mathbf r_{\beta\alpha}
+=g^{\alpha\beta}\Gamma^\gamma_{\alpha\beta}\mathbf r_\gamma
++2H\mathbf n.
+\end{equation*}
+
+只需证明余项抵消切向部分。用习题 5（1）、（3），先合并同一个基向量 \(\mathbf r_\gamma\) 前的系数，\nopagebreak[4]
+
+\begin{align*}
+\frac{\partial_\alpha(\sqrt g\,g^{\alpha\gamma})}{\sqrt g}
+&=g^{\alpha\gamma}\Gamma^\delta_{\alpha\delta}
++\partial_\alpha g^{\alpha\gamma}\\
+&=g^{\alpha\gamma}\Gamma^\delta_{\alpha\delta}
+-g^{\alpha\delta}\Gamma^\gamma_{\delta\alpha}
+-g^{\gamma\delta}\Gamma^\alpha_{\delta\alpha}\\
+&=-g^{\alpha\beta}\Gamma^\gamma_{\alpha\beta}.
+\end{align*}
+
+最后一行将第一项的哑指标互换，恰好消去第三项。这就证明了等式。保角参数下 \(\sqrt g=\lambda^2\)，它与逆度量的因子抵消，因此\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_{uu}+\mathbf r_{vv}=2\lambda^2 H\mathbf n.
+\end{equation*}
+
+故曲面极小当且仅当三个坐标函数都是调和函数。回到 §4.6 的悬链面，取 \(\mathbf r=(\cosh u\cos v,\cosh u\sin v,u)\)。此时 \(E=G=\cosh^2u,\ F=0\)，两次求导相加，三个分量恰好都为零。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}5.1.8 方法回顾与教材校审]{5.1.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　已知参数方程时，先看二阶导数能否直接分解。只有度量时，把三个内积等式相加减，得到降指标的记号，再左乘逆度量。要判断给定的运动能否在一片曲面上发生，先找沿某方向恒定的向量，再查另一个方向的导数是否相容。
+
+\textbf{教材校审}　第 156 页所说的投影要核对长度。式 (1.22) 是内积，若取沿 \(\mathbf r_\lambda\) 的有向投影长度，还应除以 \(|\mathbf r_\lambda|\)，这里固定 \(\lambda\) 不求和。第 359 页习题 1 提示中，第二个旧切向量应与 \(a^\delta_\beta\) 的上指标配对。第 360 页习题 2 提示乘 \(\widetilde g^{\alpha\gamma}g^{\beta\eta}\) 后应对 \(\alpha,\beta\) 求和。习题 5 提示中的行列式求导用于第（3）问，第（2）问用式 (1.23) 相减即可。
+
+\textbf{合书自测}　把圆柱的参数改成 \(u=s,\ v=t+\frac12s^2\)。在原点求 \(\widetilde{\mathbf r}_{ss}\) 的切向、法向部分，再求 \(\widetilde H\)。若只看两种基本形式在原点的数值，哪一项会被漏掉？
+
+\textbf{核对}　\(\widetilde{\mathbf r}_s=\mathbf r_u+s\mathbf r_v\)，故原点处 \(\widetilde{\mathbf r}_{ss}=\mathbf r_v+\mathbf n\)。前一项来自 \(\frac{\partial^2v}{\partial s^2}=1\)，后一项来自圆周弯曲。换参保向，\(\widetilde H=\frac12\)。原点处 \(J\) 为单位矩阵，两张基本量表的数值都没有改变。要发现多出的切向量，必须看度量在近旁怎样变化。
+
+\end{document}

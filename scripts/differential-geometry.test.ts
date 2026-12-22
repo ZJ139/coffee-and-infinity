@@ -24,7 +24,7 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§5\.1《自然标架的运动公式》/);
+  assert.match(html,/下一节：§5\.5《Gauss 定理》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
   assert.match(html,/differential-geometry-2-4\.pdf/);
@@ -61,5 +61,13 @@ test('course links require real entries and progress requires both entry and acc
   assert.ok(html.includes('href="/notes/81028221107821f6dc6ca9c2/"'));
   assert.ok(html.includes('differential-geometry-4-6.pdf'));
   assert.ok(html.includes('href="/notes/56a326fc300bb5abc5677736/"'));
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,24);
+  assert.ok(html.includes('differential-geometry-5-1.pdf'));
+  assert.ok(html.includes('href="/notes/5a9578626589a1c15aa6b599/"'));
+  assert.ok(html.includes('differential-geometry-5-2.pdf'));
+  assert.ok(html.includes('href="/notes/272ad226b441c3f53d618b71/"'));
+  assert.ok(html.includes('differential-geometry-5-3.pdf'));
+  assert.ok(html.includes('href="/notes/3c75a25b5fc90e522f9756b3/"'));
+  assert.ok(html.includes('differential-geometry-5-4.pdf'));
+  assert.ok(html.includes('href="/notes/ad6252c9a02e5d6280a1a9c1/"'));
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,28);
 });
