@@ -212,6 +212,8 @@ updated_at: "2026-12-22"
 
 ## 发布与验收记录
 
+2026 年 12 月 22 日，A07 的 [§4.3 子环　理想与商环](https://zj139.github.io/coffee-and-infinity/notes/b135eaf120b20cca550068cd/)、[§4.4 素理想与极大理想](https://zj139.github.io/coffee-and-infinity/notes/b5ac9597fc1cba006db837f2/)、[§4.5 环的同态](https://zj139.github.io/coffee-and-infinity/notes/bbcb8ab2ee405183ec701145/)、[§4.6 同态基本定理](https://zj139.github.io/coffee-and-infinity/notes/b8d27faf6358cc08507e04f2/)逐节通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)。正文 19 / 30 节，绪论单列。习题四第 1—24 题各收一次。下一批 A08 单独精读 §4.7《唯一分解整环》，用习题四第 25、26 题核齐全章 26 题。
+
 2026 年 12 月 22 日，A06 的 [§4.1 环的定义与例子](/notes/203af77322c51db43e6db22a/)和[§4.2 环的基本性质](/notes/0a96a797f16928e1ab44ee16/)均已通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)。正文 15 / 30 节，绪论单列。习题四第 1—9 题已核齐。下一批 A07 从 §4.3 子环、理想与商环读到 §4.6 同态基本定理，继续第 10—24 题。
 
 2026 年 12 月 22 日，A05 的 [§3.5《直积与有限交换群》](/notes/49322a465b8f7524d96b3d7f/)已通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300819102)。正文 13 / 30 节，绪论单列。第三章五节与习题三全部 46 题已核齐。下批 A06 进入 §4.1《环的定义与例子》和 §4.2《环的基本性质》，研读零因子与消去律。
