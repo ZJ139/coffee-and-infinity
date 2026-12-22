@@ -56,7 +56,7 @@ jobs:
           cat "$mirror_list"
           apt_network=(-o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
           sudo timeout --kill-after=15s 180s apt-get "${apt_network[@]}" -o APT::Update::Error-Mode=any update
-          sudo --preserve-env=DEBIAN_FRONTEND timeout --kill-after=15s 450s apt-get "${apt_network[@]}" install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended poppler-utils poppler-data
+          sudo --preserve-env=DEBIAN_FRONTEND timeout --kill-after=15s 450s apt-get "${apt_network[@]}" install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils poppler-data
       - uses: actions/cache@v4
         with:
           path: .latex-cache
