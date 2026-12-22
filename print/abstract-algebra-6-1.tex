@@ -1,0 +1,390 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={6.1 有限域的结构特点},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 6.1 有限域的结构特点}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.1 有限域的结构特点\par}\end{center}
+模四运算里，\(2\) 乘以自己就变成零。若一定要用四个元素做成一个域，能不能只换乘法，把原来的加法留下？
+
+\textbf{七分钟独立思考}　假定这样的域已经存在，先求 \(1+1\)。再取一个异于 \(0,1\) 的元素 \(\omega\)，写出第四个元素。试着排除 \(\omega^2\) 的三个可能取值。最后倒过来想，怎样保证这张推出来的乘法表真的满足结合律和分配律？
+
+\textbf{首读主线}　在 §6.1.1 用一个二次式造出四元域。读 §6.1.2 时先遮住证明，从一个假想的 \(q\) 元域出发，找出一个次数恰好为 \(q\)、所有元素都满足的方程。再看 §6.1.5，用九元域检查``生成整个域''和``用幂列出全部非零元''有何区别。
+
+\textbf{深入推导}　在 §6.1.3 区分同构与相等，沿图读出两个子域的交。§6.1.4 的证明只用到域上多项式的根数上界和元素的阶，试将它移到习题 5 的更一般情形。问题 D 进一步把乘法变成线性变换。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 115---117 页，习题六第 1、2、5、6 题见第 128 页。对照 Yao《抽象代数学》§4.8 定理 8-1、推论 8-2 与习题 3。习题六第 3、4 题随下一节的运算表讲解。问题 A---D 与闭卷变式另拟。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}6.1.1 四个元素怎样组成域}\label{ux56dbux4e2aux5143ux7d20ux600eux6837ux7ec4ux6210ux57df}
+
+元素个数有限的域叫作\textbf{有限域}，也称 Galois 域。记素数 \(p\) 对应的剩余类域为 \(\mathbb F_p=\mathbb Z/(p)\)，其中的 \(0,1,\ldots,p-1\) 表示剩余类。有限域 \(K\) 的阶指 \(|K|\)，乘法群 \(K^\times=K\setminus\{0\}\) 的阶则少一。
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.1}　若 \(K\) 是有限域，则存在素数 \(p\) 和正整数 \(n\)，使得
+
+\[
+|K|=p^n,\qquad p=\operatorname{char}K,\qquad n=[K:\mathbb F_p].
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　有限加群中 \(1\) 的阶有限，故特征为正。若它为合数 \(ab\)，其中 \(a,b>1\)，则 \(a\cdot1\) 与 \(b\cdot1\) 非零而乘积为零，矛盾。故特征为素数 \(p\)，整数到 \(K\) 的自然映射的像就是素域 \(\mathbb F_p\)。
+
+\Needspace{7\baselineskip}
+把 \(K\) 看作 \(\mathbb F_p\) 上的向量空间。全体元素本身便是一个有限生成集，从中选出一组基 \(u_1,\ldots,u_n\)。于是
+
+\[
+(a_1,\ldots,a_n)\longmapsto a_1u_1+\cdots+a_nu_n
+\]
+
+是 \(\mathbb F_p^n\) 到 \(K\) 的双射。每个坐标有 \(p\) 种独立选择，故 \(|K|=p^n\)。这同时确定了加群的结构，每个非零元的加法阶都是 \(p\)。
+
+\textbf{回到四个元素}　由 \(4=2^2\)，特征只能是二，每个元素加自己都为零。模四加群里却有四阶元，所以连加法也必须改变。取 \(\omega\notin\mathbb F_2\)，则 \(1,\omega\) 线性无关，恰为一组基。四个元素只能写成
+
+\[
+0,\quad 1,\quad \omega,\quad 1+\omega.
+\]
+
+现在 \(\omega^2\) 不能是零。若 \(\omega^2=1\)，则 \((\omega+1)^2=0\)，迫使 \(\omega=1\)。若 \(\omega^2=\omega\)，由乘法消去律也得 \(\omega=1\)。只剩下 \(\omega^2=1+\omega\)。这个等式决定了一切乘法，但仍需证明确有这样的域。
+
+在 \(\mathbb F_2\) 上，\(t^2+t+1\) 代入 \(0,1\) 都得到 \(1\)，二次式无根故不可约。取
+
+\[
+K=\mathbb F_2[t]/(t^2+t+1),\qquad \omega=\overline t.
+\]
+
+不可约性保证商环为域。带余除法保证每个元素恰有一个形如 \(a+b\omega\) 的表示。结合律和分配律从多项式环继承下来。又
+
+\[
+\omega(1+\omega)=\omega+\omega^2=1,
+\]
+
+故 \(1\) 自逆，另两个非零元互逆。我们从四这一特定的阶猜出了二次式。若给定任意的 \(p,n\)，一开始却还不知道 \(\mathbb F_p\) 上是否一定有 \(n\) 次不可约多项式。
+
+\Needspace{9\baselineskip}\section{\S{}6.1.2 从所有元素满足的方程反推一个域}\label{ux4eceux6240ux6709ux5143ux7d20ux6ee1ux8db3ux7684ux65b9ux7a0bux53cdux63a8ux4e00ux4e2aux57df}
+
+先假想手里已有一个 \(q=p^n\) 元域。若想一次取到所有元素，可以找一个以它们为根的多项式。对非零元 \(a\)，由拉格朗日定理，\(a^{q-1}=1\)。乘上 \(a\)，零也符合新方程。于是
+
+\[
+a^q=a,\qquad x^q-x=\prod_{a\in K}(x-a).
+\]
+
+第二个等式来自两边首一、同次，且有同样的 \(q\) 个不同根。\textbf{右边要先有域才能写出，左边却只用到了素域和整数 \(q\)。} 因此可以把推理倒过来，从左边出发。
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.2}　给定素数 \(p\) 和正整数 \(n\)，恰有一种同构类型的 \(q=p^n\) 元域，即 \(x^q-x\) 在 \(\mathbb F_p\) 上的分裂域。以后记作 \(\mathbb F_q\)。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由定理 5.11 取 \(f(x)=x^q-x\) 在 \(\mathbb F_p\) 上的分裂域 \(L\)。因 \(q\cdot1_L=0\)，有 \(f'=-1\)，由定理 5.12 知 \(f\) 无重根。它在 \(L\) 中分裂，故根集
+
+\[
+S=\{a\in L:a^q=a\}
+\]
+
+恰有 \(q\) 个元素。尚不能据此断定 \(L\) 也只有 \(q\) 个元素，几个根相加或相除，可能产生新的元素。
+
+\Needspace{12\baselineskip}
+为什么指数要选素数幂？特征为 \(p\) 时，二项式展开的中间系数 \(\binom pi\) 对 \(1\le i<p\) 都被 \(p\) 整除。故 \(a\mapsto a^p\) 保持加法，再迭代 \(n\) 次得到 \(a\mapsto a^q\)。这个映射也保持乘法和单位元。因此 \(0,1\in S\)，且对 \(a,b\in S\)，
+
+\begin{align*}
+(a-b)^q&=a^q-b^q=a-b,\\
+(ab)^q&=a^qb^q=ab,\\
+(b^{-1})^q&=(b^q)^{-1}=b^{-1}\qquad(b\ne0).
+\end{align*}
+
+于是 \(S\) 已是子域，包含素域和全部根。由分裂域的最小性，\(L\subseteq S\)，结合定义得 \(L=S\)。这就完成了存在性证明。
+
+任取一个 \(q\) 元域 \(K\)，定理 6.1 与整数唯一分解保证它的特征就是 \(p\)。由开头的推导，\(K\) 的全部元素恰为 \(f\) 的全部根。因此 \(K\) 本身也是 \(f\) 在素域上的分裂域。由 §5.5.3 的同构延拓定理，\(K\) 与 \(L\) 在 \(\mathbb F_p\) 上同构。
+
+\textbf{换一个角度}　参照 Yao §4.8 定理 8-1。记 \(\sigma(a)=a^p\)，称为 Frobenius 映射。上面的 \(S\) 正是 \(\sigma^n\) 的不动点集。域同态保持四则运算，所以其不动点自然组成子域。在有限域上，\(\sigma\) 还是自同构，因为域到自身的保幺同态单射，而有限集上的单射必满射。
+
+四元域给出一个看得见的例子。在 \(\mathbb F_2[x]\) 中，
+
+\[
+x^4-x=x(x+1)(x^2+x+1).
+\]
+
+平方映射固定 \(0,1\)，交换 \(\omega\) 和 \(1+\omega\)。再平方一次就固定所有元素。因而四元域在同构意义下唯一，但它到自身的同构至少有两个。
+
+\Needspace{9\baselineskip}\section{\S{}6.1.3 在一个大域中认出全部子域}\label{ux5728ux4e00ux4e2aux5927ux57dfux4e2dux8ba4ux51faux5168ux90e8ux5b50ux57df}
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.3}　固定 \(K=\mathbb F_{p^n}\)。它有 \(p^m\) 元子域当且仅当正整数 \(m\) 整除 \(n\)。在该条件下，这个子域恰有一个，且为
+
+\[
+K_m=\{a\in K:a^{p^m}=a\}.
+\]
+
+\Needspace{4\baselineskip}
+\textbf{证明}　若 \(E\) 是子域，则它包含素域。设 \(m=[E:\mathbb F_p]\)，由定理 6.1 和塔式公式，
+
+\[
+|E|=p^m,\qquad n=[K:E]m.
+\]
+
+反过来，若 \(n=mr\)，则 \(p^n-1=(p^m)^r-1\) 被 \(p^m-1\) 整除。由等比求和公式，若正整数 \(u,v\) 满足 \(u\mid v\)，就有 \(x^u-1\mid x^v-1\)。取 \(u=p^m-1,v=p^n-1\)，再给两式都乘上 \(x\)，得
+
+\[
+x^{p^m}-x\ \mid\ x^{p^n}-x.
+\]
+
+右边已在 \(K\) 中分裂且无重根，故左边在 \(K\) 中恰有 \(p^m\) 个不同根。由定理 6.2 证明中的封闭性，这些根组成子域 \(K_m\)。
+
+若 \(E\) 是任一 \(p^m\) 元子域，则每个 \(a\in E\) 都满足 \(a^{p^m}=a\)，故 \(E\subseteq K_m\)。两边元素个数相同，得到 \(E=K_m\)。
+
+\textbf{校注}　主教材第 116 页证明末尾提到分裂域在同构意义下唯一。此处所要证明的是固定的 \(K\) 中只有一个这样的子集。最后的包含关系补足了这一步。对照 Yao §4.8 推论 8-2，同一结论在这里仅凭根集就能得到。
+
+\Needspace{4\baselineskip}
+\textbf{例 6.1}　求 \(\mathbb F_{2^{30}}\) 的所有子域及包含关系。因 \(30=2\cdot3\cdot5\)，它有八个正因子，故共有八个子域。一次应用定理 6.3 找出它们，再把同一定理用于 \(K_b\) 内部，即知对 \(a,b\mid30\)，
+
+\[
+K_a\subseteq K_b\quad\Longleftrightarrow\quad a\mid b.
+\]
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/subfields-thirty.pdf}\end{center}
+\textbf{图 1}　对应教材图 6.1。自下而上读包含关系，只连接其间没有别的子域的两点。由 \(K_a\) 到 \(K_b\) 的扩张次数是 \(\frac{b}{a}\)，橙色线对应次数五。线的交叉处不增加子域。
+\end{minipage}\par
+
+例如 \(K_6\) 与 \(K_{10}\) 的交是 \(K_2\)。因为交也是子域，它的次数同时整除 \(6,10\)，又因两者都含 \(K_2\)，故次数恰为二。反向找同时容纳两者的最小子域，次数必须是 \(6,10\) 的公倍数，只能为三十。一般地，在同一个 \(K\) 内，
+
+\begin{align*}
+K_a\cap K_b&=K_{\gcd(a,b)},\\
+K_aK_b&=K_{\operatorname{lcm}(a,b)}.
+\end{align*}
+
+第二行的 \(K_aK_b\) 表示两个子域共同生成的域。由于 \(a,b\) 都整除 \(n\)，最小公倍数也整除 \(n\)，故右边的子域确实存在。
+
+\Needspace{9\baselineskip}\section{\S{}6.1.4 怎样找到阶最大的元素}\label{ux600eux6837ux627eux5230ux9636ux6700ux5927ux7684ux5143ux7d20}
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.4}　\(\mathbb F_q^\times\) 是 \(q-1\) 阶循环群。
+
+四元域的非零元只有三个，任取异于 \(1\) 的元就能生成乘法群。一般情形不能只靠群的阶来判断，四阶交换群就未必循环。域还给了我们一个限制，所有阶整除 \(d\) 的元素都是 \(x^d-1\) 的根，因而至多有 \(d\) 个。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　\(q=2\) 时乘法群由 \(1\) 生成。设 \(h=q-1>1\)。若想找到阶为 \(h\) 的元素，就要使它的阶含有 \(h\) 的每一个完整的素数幂因子。先单独处理一个素数 \(\ell\)，写
+
+\[
+h=\ell^r s,\qquad r\ge1,\qquad \ell\nmid s.
+\]
+
+\Needspace{10\baselineskip}
+若每个非零元的阶都缺少至少一个因子 \(\ell\)，因各阶都整除 \(h\)，它们就都整除 \(\frac{h}{\ell}\)。这样 \(x^{\frac{h}{\ell}}-1\) 会有 \(h\) 个根，超过次数。因此可取 \(a_\ell\) 满足 \(a_\ell^{\frac{h}{\ell}}\ne1\)。把其他素因子去掉，令 \(b_\ell=a_\ell^s\)，则
+
+\begin{align*}
+b_\ell^{\ell^r}&=a_\ell^h=1,\\
+b_\ell^{\ell^{r-1}}&=a_\ell^{\frac{h}{\ell}}\ne1.
+\end{align*}
+
+所以 \(b_\ell\) 的阶恰为 \(\ell^r\)。对每个不同的素因子各取一个这样的元素，令 \(b=\prod_{\ell\mid h}b_\ell\)，乘积只遍历素数。
+
+这些元素可交换。若 \(b^k=1\)，固定 \(\ell\)，将等式两边再取 \(s=\frac{h}{\ell^r}\) 次幂，除 \(b_\ell\) 外的因子全被消去，故 \(b_\ell^{ks}=1\)。于是 \(\ell^r\mid ks\)，由互素性有 \(\ell^r\mid k\)。这对每个素因子都成立，故 \(h\mid k\)。又 \(b^h=1\)，所以 \(b\) 的阶为 \(h\)，证毕。
+
+\Needspace{4\baselineskip}
+\textbf{证明中的选择}　根数上界只保证每个素数各有一个合适的 \(a_\ell\)。取幂后相乘，才把分开得到的条件集中到同一个元素上。
+
+\Needspace{9\baselineskip}\section{\S{}6.1.5 两种生成元与本原多项式}\label{ux4e24ux79cdux751fux6210ux5143ux4e0eux672cux539fux591aux9879ux5f0f}
+
+\Needspace{4\baselineskip}
+\textbf{定义 6.1}　称 \(\mathbb F_q^\times\) 的生成元 \(\zeta\) 为有限域 \(\mathbb F_q\) 的\textbf{本原元}，称它在素域 \(\mathbb F_p\) 上的极小多项式为\textbf{本原多项式}。
+
+给定一个生成元 \(\zeta\)，则 \(\zeta^k\) 的阶为 \(\frac{q-1}{\gcd(k,q-1)}\)，因为这个阶就是使 \(q-1\mid kd\) 的最小正整数 \(d\)。因此本原元共有 \(\varphi(q-1)\) 个，其中 \(\varphi\) 是欧拉函数。若 \(q=2\)，唯一的本原元为 \(1\)，与 \(\varphi(1)=1\) 一致。
+
+\Needspace{4\baselineskip}
+\textbf{定理 6.5}　对每个素数 \(p\) 和每个正整数 \(n\)，\(\mathbb F_p[x]\) 中都有 \(n\) 次本原多项式，因而也有 \(n\) 次不可约多项式。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　由定理 6.2 先构造 \(K=\mathbb F_{p^n}\)，再由定理 6.4 取乘法群的生成元 \(\zeta\)。每个非零元都是 \(\zeta\) 的幂，故 \(\mathbb F_p(\zeta)=K\)。由 §5.3，\(\zeta\) 的极小多项式不可约，次数恰为 \([K:\mathbb F_p]=n\)。这也回答了 §6.1.1 末尾的问题，构造分裂域时无需预先假定存在指定次数的不可约式。
+
+\textbf{反向为什么不成立}　§5.5 的本原元只要求用四则运算生成扩域。有限域的本原元要求仅用乘法就能走遍非零元。以 \(\mathbb F_3\) 上的 \(x^2+1\) 为例，因平方只有 \(0,1\)，该式不可约。取其根 \(\alpha\)，则 \(\mathbb F_3(\alpha)\) 有九个元素，但
+
+\[
+\alpha^2=-1,\qquad \alpha^4=1.
+\]
+
+所以 \(\alpha\) 的乘法阶是四，达不到八。改取 \(\zeta=1+\alpha\)，便有 \(\zeta^2=2\alpha\)，\(\zeta^4=-1\)，\(\zeta^8=1\)，阶恰为八。平移保留了生成的域，却改变了乘法阶。
+
+\textbf{补证　定理 5.13 在正特征下的情形}　设 \(T\) 是 \(F\) 的有限可分扩张。若 \(F\) 有限，\(T\) 也有限，取 \(T^\times\) 的生成元即得 \(T=F(\zeta)\)。若 \(F\) 无限，即使特征为正，也可沿用 §5.5.5 的证明。对两个生成元 \(a,b\)，记各自极小多项式为 \(f,g\)，在共同分裂域中将各自的根列为 \(a_i,b_j\)。可分性保证每列内部的根互异。选非零 \(c\in F\) 避开有限多个值
+
+\[
+\frac{a_i-a_k}{b_\ell-b_j}\qquad (j\ne\ell).
+\]
+
+于是各个 \(a_i+cb_j\) 互异。令 \(u=a+cb\)，则 \(g(x)\) 与 \(f(u-cx)\) 只有一个公共根 \(b\)，且它是 \(g\) 的单根。两式的首一最大公因式在扩域前后不变，故 \(x-b\in F(u)[x]\)。先取回 \(b\)，再取回 \(a=u-cb\)，就有 \(F(a,b)=F(u)\)。以一组有限基为生成元，反复合并即可。
+
+\Needspace{9\baselineskip}\section{\S{}6.1.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{7\baselineskip}\subsection{习题 1　一个二次式给出多大的域}\label{ux4e60ux9898-1-ux4e00ux4e2aux4e8cux6b21ux5f0fux7ed9ux51faux591aux5927ux7684ux57df}
+
+证明 \(f(x)=x^2+x+4\) 在 \(\mathbb F_{11}[x]\) 中不可约，并求 \(\mathbb F_{11}[x]/(f)\) 的元素个数。
+
+\Needspace{4\baselineskip}
+\textbf{解}　因为 \(2\) 在 \(\mathbb F_{11}\) 中可逆，可以配方。等式 \(f(x)=0\) 等价于
+
+\[
+(2x+1)^2=1-16=7.
+\]
+
+计算 \(0,1,\ldots,5\) 的平方，依次得到 \(0,1,4,9,5,3\)。其余五个非零元恰为 \(1,\ldots,5\) 的相反数，不产生新的平方值。故 \(7\) 不是平方，\(f\) 没有根。二次式可约一定有一次因子，所以 \(f\) 不可约。
+
+商环因而是域。记 \(u=\overline x\)，则 \(u^2=-u-4\)，每个元素都可写成 \(a+bu\)。两个不同的次数小于二的余式之差不可能是 \(f\) 的倍数，故表示唯一。共有 \(11^2=121\) 个元素。
+
+\Needspace{7\baselineskip}\subsection{习题 2　为什么只有二元域例外}\label{ux4e60ux9898-2-ux4e3aux4ec0ux4e48ux53eaux6709ux4e8cux5143ux57dfux4f8bux5916}
+
+证明除二元域以外，任一有限域中全部元素的和为零。
+
+\Needspace{4\baselineskip}
+\textbf{解}　按相反数配对，遇到特征二时每个元素都与自己配对，无法据此消去。换一个能把全体元素打乱又能从和号里提出来的映射。
+
+设 \(S=\sum_{a\in K}a\)。当 \(|K|>2\) 时，取 \(c\in K\setminus\{0,1\}\)。乘以 \(c\) 是 \(K\) 的一个置换，故
+
+\[
+cS=\sum_{a\in K}ca=\sum_{a\in K}a=S.
+\]
+
+由 \(c-1\ne0\) 得 \(S=0\)。二元域的和是 \(0+1=1\)，恰好也没有可选的 \(c\)。
+
+\Needspace{7\baselineskip}\subsection{习题 5　任意域里的有限乘法子群}\label{ux4e60ux9898-5-ux4efbux610fux57dfux91ccux7684ux6709ux9650ux4e58ux6cd5ux5b50ux7fa4}
+
+设 \(F\) 是任意域，\(G\) 是 \(F^\times\) 的有限子群。证明 \(G\) 循环。
+
+\Needspace{4\baselineskip}
+\textbf{解}　定理 6.4 的证明中只须把 \(h\) 换成 \(|G|\)，并在 \(G\) 内选取 \(a_\ell\)，因为 \(x^{\frac{h}{\ell}}-1\) 在整个 \(F\) 中都至多有 \(\frac{h}{\ell}\) 个根。下面给出另一种证法，说明根数上界怎样排除有限交换群分类中的其他可能。
+
+平凡群已经循环。否则 \(G\) 有限且交换，由定理 3.24 按不变因子分解为
+
+\[
+G\cong C_{d_1}\times\cdots\times C_{d_r},
+\qquad 1<d_1\mid d_2\mid\cdots\mid d_r,
+\]
+
+其中 \(C_d\) 表示 \(d\) 阶循环群。每个分量的阶都整除 \(d_r\)，于是每个 \(a\in G\) 都满足 \(a^{d_r}=1\)。故
+
+\[
+d_1\cdots d_r=|G|\le d_r.
+\]
+
+若 \(r\ge2\)，左边严格大于右边。因此 \(r=1\)，\(G\) 循环。若把域换成一般的交换环，根数上界可能失效。例如模八的单位群中 \(1,3,5,7\) 的平方全为 \(1\)，它就不是循环群。
+
+\Needspace{7\baselineskip}\Needspace{15\baselineskip}
+\subsection{习题 6　乘法群循环能否反推域有限}\label{ux4e60ux9898-6-ux4e58ux6cd5ux7fa4ux5faaux73afux80fdux5426ux53cdux63a8ux57dfux6709ux9650}
+
+设 \(F\) 是域，且 \(F^\times\) 是循环群。证明 \(F\) 有限。此题亦见 Yao §4.8 习题 3。
+
+\Needspace{4\baselineskip}
+\textbf{解}　若 \(F^\times\) 有限，添上零即得结论。假定 \(F^\times\) 是无限循环群，取生成元 \(g\)。无限循环群中只有单位元有有限阶，而 \((-1)^2=1\)，故 \(-1=1\)，域的特征为二。
+
+要从只涉及乘法的假设中引出矛盾，试把一个和重新写成幂。由于 \(g\ne1=-1\)，有 \(1+g\ne0\)。因此存在整数 \(k\) 使
+
+\[
+1+g=g^k.
+\]
+
+若 \(k\ge0\)，则 \(g\) 是 \(x^k-x-1\) 的根。即使 \(k=0\) 或 \(1\)，这个多项式也非零。若 \(k=-m<0\)，则 \(g\) 是 \(x^{m+1}+x^m-1\) 的根。两种情况都说明 \(g\) 在 \(\mathbb F_2\) 上代数。
+
+由 §5.3，\(\mathbb F_2(g)\) 是素域的有限次扩张，因而只有有限多个元素。可是它包含 \(g\) 的所有整数次幂，这些幂两两不同，矛盾。
+
+\Needspace{9\baselineskip}\section{\S{}6.1.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　把方程的指数换掉}\label{ux95eeux9898-a-ux628aux65b9ux7a0bux7684ux6307ux6570ux6362ux6389}
+
+给定 \(N\ge2\)。在 \(\mathbb F_p\) 上作 \(x^N-x\) 的分裂域，设 \(S\) 为不同根组成的集合。把 \(N-1\) 写成 \(p^s d\)，其中 \(p\nmid d\)。证明 \(S\) 是域当且仅当 \(d+1\) 是 \(p\) 的幂。用 \(p=3\) 比较 \(N=5\) 与 \(N=7\)。
+
+\Needspace{4\baselineskip}
+\textbf{解}　先分清次数与不同根的个数。特征为 \(p\) 时，
+
+\[
+x^N-x=x(x^d-1)^{p^s}.
+\]
+
+因为 \(p\nmid d\)，\(x^d-1\) 和导数 \(dx^{d-1}\) 没有公共根，故恰有 \(d\) 个不同的非零根。加上零得 \(|S|=d+1\)。若 \(S\) 是域，特征必为 \(p\)，由定理 6.1 得必要性。
+
+反之，若 \(d+1=p^m\)，则 \(S\) 恰为 \(x(x^d-1)=x^{p^m}-x\) 的全部根，故由定理 6.2 的证明可知它是域。当 \(p=3\) 时，\(N=5\) 给出五个不同根，不能组成域。\(N=7\) 时 \(N-1=3\cdot2\)，只有三个不同根，恰组成 \(\mathbb F_3\)。
+
+\Needspace{7\baselineskip}\subsection{问题 B　两种生成元各有多少个}\label{ux95eeux9898-b-ux4e24ux79cdux751fux6210ux5143ux5404ux6709ux591aux5c11ux4e2a}
+
+在 \(K=\mathbb F_{2^{12}}\) 中，分别求满足 \(\mathbb F_2(a)=K\) 和满足 \(\langle a\rangle=K^\times\) 的元素个数。
+
+\Needspace{4\baselineskip}
+\textbf{解}　先数不能生成整个域的元素。它们恰好落在某个真子域里。由于 \(12\) 的每个真因子都整除 \(6\) 或 \(4\)，所有真子域的并就是 \(K_6\cup K_4\)，交叠部分为 \(K_6\cap K_4=K_2\)。故域生成元个数为
+
+\[
+2^{12}-2^6-2^4+2^2=4020.
+\]
+
+乘法群的阶为 \(4095=3^2\cdot5\cdot7\cdot13\)，故其生成元个数为
+
+\[
+\varphi(4095)=6\cdot4\cdot6\cdot12=1728.
+\]
+
+每个乘法生成元都在第一类中，两数之差正是生成域却不能生成乘法群的元素个数。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　哪些幂运算还保持加法}\label{ux95eeux9898-c-ux54eaux4e9bux5e42ux8fd0ux7b97ux8fd8ux4fddux6301ux52a0ux6cd5}
+
+设 \(q=p^n\)，\(k\) 为正整数。取 \(1\le r\le q-1\) 使 \(k\equiv r\pmod{q-1}\)。证明 \(\mathbb F_q\) 上的映射 \(a\mapsto a^k\) 保持加法，当且仅当 \(r\) 是 \(p\) 的非负整数次幂。
+
+\Needspace{4\baselineskip}
+\textbf{解}　由 \(a^{q-1}=1\) 对非零元成立，且 \(k,r\) 都为正数，这两个指数在整个域上给出同一映射。若 \(r=p^j\)，反复使用 Frobenius 映射即可。
+
+反向令 \(H(x)=(x+1)^r-x^r-1\)。加法性迫使它在 \(\mathbb F_q\) 上处处为零。因 \(\deg H\le r-1<q\)（若 \(H\) 非零），根数上界迫使 \(H\) 为零多项式。写 \(r=p^j u\)，其中 \(p\nmid u\)。则有多项式恒等式
+
+\[
+(1+x^{p^j})^u=1+x^{p^j u}.
+\]
+
+若 \(u>1\)，左边 \(x^{p^j}\) 的系数是非零的 \(u\)，右边却为零，矛盾。故 \(u=1\)。这里先把指数减小很重要，直接从一个高次多项式在有限域上处处取零，不能推出它是零多项式。
+
+\Needspace{7\baselineskip}\subsection{问题 D　乘以一个元素能保留多少个平面}\label{ux95eeux9898-d-ux4e58ux4ee5ux4e00ux4e2aux5143ux7d20ux80fdux4fddux7559ux591aux5c11ux4e2aux5e73ux9762}
+
+把 \(K=\mathbb F_{16}\) 看作 \(\mathbb F_2\) 上的四维空间。取乘法阶为三的 \(u\)。线性变换 \(v\mapsto uv\) 有多少个二维不变子空间？若把 \(u\) 换成乘法阶为十五的元素，答案怎样改变？
+
+\Needspace{4\baselineskip}
+\textbf{解}　由 \(u^3=1\) 且 \(u\ne1\) 得 \(u^2+u+1=0\)。所以 \(\mathbb F_2(u)\) 是 \(K\) 中的四元子域。若平面 \(W\) 对乘以 \(u\) 不变，则对乘以任一 \(a+bu\) 也不变，其中 \(a,b\in\mathbb F_2\)。故 \(W\) 可以看成 \(\mathbb F_4\) 上的子空间。
+
+因 \(W\) 恰有四个元素，它必为 \(\mathbb F_4\) 上的一条直线。反过来，每条这样的直线都满足条件。每个非零向量确定唯一一条直线，每条直线含三个非零向量，所以共有 \(\frac{15}{3}=5\) 个平面。
+
+若 \(u\) 的阶为十五，只要 \(W\) 含有一个非零向量 \(v\)，它就包含所有 \(u^jv\)，从而包含全部非零向量。这时 \(W=K\)，所以不存在二维不变子空间。
+
+\Needspace{9\baselineskip}\section{\S{}6.1.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{闭卷题}　不用运算表，构造一个四元域，写出全部非零元的逆，并说明它与模四剩余类环为何不同构。若把构造中的 \(t^2+t+1\) 换成 \(t^2+1\)，元素个数、特征、可逆元个数各有什么变化？
+
+\Needspace{4\baselineskip}
+\textbf{解}　在 \(\mathbb F_2\) 上，\(t^2+t+1\) 无根且为二次式。取模此式得到四元域，记 \(\omega=\overline t\)。由 \(\omega^2=\omega+1\) 得
+
+\[
+1^{-1}=1,\qquad \omega^{-1}=1+\omega,\qquad (1+\omega)^{-1}=\omega.
+\]
+
+它的特征为二，模四剩余类环的特征为四。更直接地，模四的 \(2\) 非零却没有逆。
+
+换式后仍有四个元素，特征仍为二。但 \(t^2+1=(t+1)^2\)，故 \(\varepsilon=\overline{t+1}\ne0\) 满足 \(\varepsilon^2=0\)。四个元素为 \(0,1,\varepsilon,1+\varepsilon\)，其中恰有 \(1,1+\varepsilon\) 两个单位，因为 \((1+\varepsilon)^2=1\)，其余两者的平方均为零。
+
+\textbf{回顾}　域的阶来自向量空间的维数。要证明某个阶能够实现，就把全部元素共同满足的方程反过来用，证明它的根集已经是域。要在这个域中找到指定大小的子域，仍然找同一类方程的根。下一节换到九元域，试着先用 \(\alpha^2=-1\) 求逆，再用 \(\zeta=1+\alpha\) 的幂核对。
+
+\end{document}

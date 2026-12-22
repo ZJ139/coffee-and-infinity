@@ -310,14 +310,20 @@
           "title": "有限域的结构特点",
           "page": 115,
           "sourcePath": "notes/abstract-algebra/ch06-s1.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "1、2、5、6",
+          "exerciseAnchor": "616-教材习题全解",
+          "challengeAnchor": "617-原创进阶问题"
         },
         {
           "number": "6.2",
           "title": "有限域中元素的表示与运算",
           "page": 117,
           "sourcePath": "notes/abstract-algebra/ch06-s2.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "3–4",
+          "exerciseAnchor": "626-教材习题全解",
+          "challengeAnchor": "627-原创进阶问题"
         },
         {
           "number": "6.3",

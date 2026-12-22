@@ -198,6 +198,15 @@ def convert(text):
                          (r'\section{\S{}5.5.8 原创进阶问题}', 21),
                          (r'\section{\S{}5.5.9 第五章回顾与闭卷迁移}', 24)]:
         result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
+    # Keep the finite-field examples together with their equations and tables.
+    for token, lines in [(r'把 \(K\) 看作 \(\mathbb F_p\) 上的向量空间。全体元素', 7),
+                         (r'为什么指数要选素数幂', 12),
+                         (r'若每个非零元的阶都缺少', 10),
+                         (r'\subsection{习题 6　乘法群循环能否反推域有限}', 15),
+                         (r'\section{\S{}6.2.6 教材习题全解}', 17),
+                         (r'非零元的乘积按指数模七相加填入', 16),
+                         (r'\section{\S{}6.2.8 闭卷迁移与回顾}', 27)]:
+        result = result.replace(token, r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
     return result
 
 def build(entry):

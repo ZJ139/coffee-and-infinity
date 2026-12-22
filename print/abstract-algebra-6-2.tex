@@ -1,0 +1,401 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace,titlesec,needspace,fancyhdr,graphicx}
+\setstretch{1.12}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={6.2 有限域中元素的表示与运算},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\raggedbottom\emergencystretch=2em
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 抽象代数讲义}\fancyhead[R]{\small 6.2 有限域中元素的表示与运算}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.2 有限域中元素的表示与运算\par}\end{center}
+四元域里，\(\omega^2+\omega+1=0\)，从 \(1\) 连续乘 \(\omega\) 得到 \(1,\omega,1+\omega\)，正好走遍全部非零元。现在把底域换成 \(\mathbb F_3\)，添入满足 \(\alpha^2=-1\) 的元素。我们能写出九个不同的 \(a+b\alpha\)，乘方却在第四次就回到了 \(1\)。少掉的四个非零元在哪里？
+
+\textbf{七分钟独立思考}　只用 \(\alpha^2=-1\) 和 \(3=0\)，分别算出 \(\alpha\)、\(1+\alpha\) 的平方与四次方。猜一猜谁能走遍八个非零元。再试着解 \((1+\alpha)x=1\)，比较按系数求解与按幂次求解的工作量。
+
+\textbf{首读主线}　读 §6.2.1---6.2.2，亲手求出一个逆元。跳到 §6.2.4 画出八个非零元的循环，再用习题 4 解释为什么恰好缺四个。两张大表先各验一行即可。
+
+\textbf{深入推导}　回到 §6.2.3 看一整行是怎样生成的。读 §6.2.5 时写出两个方向的代入式，再到习题 3 独立重建八元域的运算。问题 C 给出一条辨别乘法表能否与加法相容的办法。
+
+\textbf{教材范围}　Lichao《抽象代数》印刷第 117---119 页，例 6.2、例 6.3，习题六第 3、4 题见第 128 页。八元域乘法群的生成元选补自 Yao《抽象代数学》§4.8 习题 4。问题 A---D 和闭卷变式另拟。
+
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\Needspace{9\baselineskip}\section{\S{}6.2.1 把一个根换成一条运算规则}\label{ux628aux4e00ux4e2aux6839ux6362ux6210ux4e00ux6761ux8fd0ux7b97ux89c4ux5219}
+
+\textbf{多项式表示法}　设 \(q=p^n\)，取 \(\mathbb F_p\) 上首一的 \(n\) 次不可约多项式 \(f\)。定理 6.5 保证这样的选择存在。取 \(f\) 的一个根 \(\theta\)，向 \(\mathbb F_p(\theta)\) 作取值映射 \(g\mapsto g(\theta)\)。核是 \((f)\)，像是 \(\mathbb F_p[\theta]\)。为什么像里已经能作除法？
+
+若 \(g(\theta)\ne0\)，则 \(f\nmid g\)，由不可约性知 \(\gcd(f,g)=1\)。用带余除法逐次回代得到 \(u,v\in\mathbb F_p[X]\)，满足
+
+\[
+u(X)g(X)+v(X)f(X)=1.
+\]
+
+代入 \(\theta\)，得到 \(u(\theta)g(\theta)=1\)。所以像是域，且含有 \(\theta\) 和整个底域。由同态基本定理，
+
+\[
+\mathbb F_p[X]/(f)\cong\mathbb F_p[\theta]=\mathbb F_p(\theta).
+\]
+
+把一个多项式除以 \(f\)，只保留余式。若两个次数小于 \(n\) 的余式在 \(\theta\) 处取值相同，它们的差被 \(f\) 整除，只能为零。于是每个元素恰有一种写法
+
+\[
+a_0+a_1\theta+\cdots+a_{n-1}\theta^{n-1},
+\qquad a_i\in\mathbb F_p.
+\]
+
+系数共有 \(p^n\) 种选择。定理 6.2 告诉我们，这就给出了 \(\mathbb F_q\) 的一个具体模型。
+
+\textbf{计算时的两个模}　加法逐项对系数模 \(p\)。乘法先展开，再按 \(f(\theta)=0\) 消去高次幂，系数仍按模 \(p\) 计算。求逆时只需找到上面等式中的 \(u\)，最后再对 \(f\) 取余。若只想生成一个域，可以任取合适次数的不可约式。若还要求 \(\theta\) 的幂列出全部非零元，就要另查它的乘法阶。
+
+\Needspace{9\baselineskip}\section{\S{}6.2.2 九元域中的乘法与求逆}\label{ux4e5dux5143ux57dfux4e2dux7684ux4e58ux6cd5ux4e0eux6c42ux9006}
+
+\Needspace{4\baselineskip}
+\textbf{例 6.2}　构造九元域并写出它的加法表和乘法表。因为 \(9=3^2\)，可以先在 \(\mathbb F_3\) 上找一个二次不可约式。平方只可能是 \(0\) 或 \(1\)，所以 \(X^2+1\) 无根。二次式若可约，必有一次因子，故它不可约。令 \(\alpha\) 为 \(X\) 在商环中的剩余类，则 \(\alpha^2=2=-1\)，并且
+
+\begin{align*}
+\mathbb F_9
+&=\{a+b\alpha:a,b\in\mathbb F_3\}\\
+&=\{0,1,2,\alpha,1+\alpha,2+\alpha,\\
+&\hspace{3.5em}2\alpha,1+2\alpha,2+2\alpha\}.
+\end{align*}
+
+设 \(u=a+b\alpha\)，\(v=c+d\alpha\)。按基 \(1,\alpha\) 收集同类项，
+
+\begin{align*}
+u+v&=(a+c)+(b+d)\alpha,\\
+uv&=ac+(ad+bc)\alpha+bd\alpha^2\\
+&=(ac-bd)+(ad+bc)\alpha.
+\end{align*}
+
+\textbf{求逆为什么会想到变号}　若希望乘积落回基域，就让交叉项 \(ad+bc\) 消失。取 \((c,d)=(a,-b)\)，得到
+
+\[
+(a+b\alpha)(a-b\alpha)=a^2+b^2.
+\]
+
+若 \(a,b\) 不全为零，右边等于 \(1\) 或 \(2\)。故
+
+\[
+(a+b\alpha)^{-1}=\frac{a-b\alpha}{a^2+b^2}.
+\]
+
+例如在 \(\mathbb F_3\) 中 \(2^{-1}=2\)，所以
+
+\[
+(1+\alpha)^{-1}=2(1-\alpha)=2+\alpha.
+\]
+
+这里把乘逆的问题化成了底域的一次除法。复数中也有同样的乘法公式，但上面分母非零的依据来自模三的平方表。换一个底域后必须重新检查这一点。
+
+\Needspace{9\baselineskip}\section{\S{}6.2.3 怎样读出一整行运算表}\label{ux600eux6837ux8bfbux51faux4e00ux6574ux884cux8fd0ux7b97ux8868}
+
+\Needspace{4\baselineskip}
+\textbf{例 6.2 续}　为使行列便于查阅，表中用两位数字 \(ab\) 依次记录常数项和 \(\alpha\) 的系数，两个数字并列时不表示乘积。例如 \(02\) 表示 \(2\alpha\)，\(21\) 表示 \(2+\alpha\)。行和列均按上节列出九个元素的次序。先选行，再选列，交点就是结果。
+
+\textbf{加法表}　固定行 \(11\)，相当于把列标的两个数字分别加一，逢三归零。于是 \(11+21\) 在表中读作 \(02\)。
+
+\[
+\begin{array}{c|ccccccccc}
++&00&10&20&01&11&21&02&12&22\\\hline
+00&00&10&20&01&11&21&02&12&22\\
+10&10&20&00&11&21&01&12&22&02\\
+20&20&00&10&21&01&11&22&02&12\\
+01&01&11&21&02&12&22&00&10&20\\
+11&11&21&01&12&22&02&10&20&00\\
+21&21&01&11&22&02&12&20&00&10\\
+02&02&12&22&00&10&20&01&11&21\\
+12&12&22&02&10&20&00&11&21&01\\
+22&22&02&12&20&00&10&21&01&11
+\end{array}
+\]
+
+\textbf{乘法表}　固定行 \(11\)，把列标 \((c,d)\) 送到 \((c-d,c+d)\)。取 \((c,d)=(2,1)\) 得到 \((1,0)\)，故此行与 \(21\) 列的交点应为 \(10\)，正好核对刚才求出的逆元。
+
+\[
+\begin{array}{c|ccccccccc}
+\cdot&00&10&20&01&11&21&02&12&22\\\hline
+00&00&00&00&00&00&00&00&00&00\\
+10&00&10&20&01&11&21&02&12&22\\
+20&00&20&10&02&22&12&01&21&11\\
+01&00&01&02&20&21&22&10&11&12\\
+11&00&11&22&21&02&10&12&20&01\\
+21&00&21&12&22&10&01&11&02&20\\
+02&00&02&01&10&12&11&20&22&21\\
+12&00&12&21&11&20&02&22&01&10\\
+22&00&22&11&12&01&20&21&10&02
+\end{array}
+\]
+
+\textbf{复核}　两表都关于主对角线对称。加法的每一行都是全域的一个排列，因为加上一个固定元素可以撤销。乘法的零行全零，其余每一行都是全域的一个排列，因为乘以非零元有逆操作。特别地，在非零行中找唯一的 \(10\)，就读出了该行元素的逆元所在的列。
+
+但乘法表还有另一层信息。取 \(01\) 行，反复用上次的结果作下一次的列标，从 \(10\) 开始得到
+
+\[
+10,\quad 01,\quad 20,\quad 02,\quad 10.
+\]
+
+这条路没有经过任一两个坐标都非零的元素。能不能换一行，使这四个也出现？
+
+\Needspace{9\baselineskip}\section{\S{}6.2.4 从四步循环到八步循环}\label{ux4eceux56dbux6b65ux5faaux73afux5230ux516bux6b65ux5faaux73af}
+
+\textbf{本原元表示法}　定理 6.4 说明 \(\mathbb F_q^\times\) 是循环群。若 \(\zeta\) 的乘法阶是 \(q-1\)，则每个非零元可以唯一表示为 \(\zeta^i\)，其中 \(0\le i<q-1\)。两个非零元相乘时指数相加，求逆时指数变号，所得指数按模 \(q-1\) 取余。零不在这张幂表中。做加法一般还得回到坐标，不能把指数相加。
+
+\Needspace{4\baselineskip}
+\textbf{例 6.3}　先在例 6.2 的域里寻找这样的 \(\zeta\)。由 \(\alpha^2=-1\) 得 \(\alpha^4=1\)，而 \(\alpha^2\ne1\)。因此 \(\alpha\) 的阶为四，\(X^2+1\) 虽不可约，却不是本原多项式。
+
+为什么试 \(1+\alpha\)？乘法群的阶是八，元素的阶只能是 \(1,2,4,8\)。方程 \(x^4=1\) 已有 \(1,\alpha,2,2\alpha\) 四个根，次数限制排除了第五个根。\textbf{只要跳出这四个元素，阶就只能是八。} 取最简单的 \(\zeta=1+\alpha\)，直接验算，
+
+\begin{align*}
+\zeta^2&=1+2\alpha+\alpha^2=2\alpha,\\
+\zeta^4&=(2\alpha)^2=2,\\
+\zeta^8&=1.
+\end{align*}
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=94mm]{print/abstract-algebra-figures/nine-cycle.pdf}\end{center}
+\textbf{图 1}　外圈逆时针每步乘 \(\zeta\)。从 \(1\) 出发，内圈顺时针每步乘 \(\alpha=\zeta^6\)，每次相当于在外圈退两格。橙色四点是 \(\alpha\) 的全部幂。两条路线都不经过零。
+\end{minipage}\par
+
+把 \(\alpha=\zeta-1\) 代入 \(\alpha^2+1=0\)，得到
+
+\[
+(\zeta-1)^2+1=\zeta^2+\zeta+2=0.
+\]
+
+由于 \(\zeta\notin\mathbb F_3\)，这就是它满足的首一最低次方程。结合阶为八可知 \(X^2+X+2\) 是本原多项式。这样也找到了从头构造例 6.3 所需的模多项式。
+
+\Needspace{9\baselineskip}\section{\S{}6.2.5 两种表示之间的同构}\label{ux4e24ux79cdux8868ux793aux4e4bux95f4ux7684ux540cux6784}
+
+\Needspace{4\baselineskip}
+\textbf{例 6.3 续}　若直接从 \(X^2+X+2\) 出发，先检查它在 \(0,1,2\) 处的值依次为 \(2,1,2\)，故不可约。设 \(\eta\) 是新商环中 \(X\) 的类。在这个模型中，\(\eta^2=1+2\eta\)。把 \(\eta\) 送到 \(1+\alpha\)，得到
+
+\begin{align*}
+\Phi:\mathbb F_3[X]/(X^2+X+2)&\longrightarrow\mathbb F_3(\alpha),\\
+a+b\eta&\longmapsto(a+b)+b\alpha.
+\end{align*}
+
+代入点满足模多项式，所以该取值映射与代表元的选择无关，且保持加法和乘法。反过来，\(c+d\alpha\) 来自 \((c-d)+d\eta\)。这证明了双射，也给出换回去的方法。以下用这个同构认同 \(\eta\) 与 \(\zeta\)。另一个根 \(1-\alpha\) 也可作为 \(\eta\) 的像，未指定同构以前并没有唯一的对应。
+
+\textbf{两张幂表合读}　若 \(\zeta^i=a+b\zeta\)，再乘一次 \(\zeta\)，利用 \(\zeta^2=1+2\zeta\)，得
+
+\[
+\zeta^{i+1}=b+(a+2b)\zeta.
+\]
+
+于是中列每一行都可由上一行算出，右列由 \(\Phi\) 直接换算。
+
+\[
+\begin{array}{c|c|c}
+i & \zeta^i\ \ (1,\zeta) & \zeta^i\ \ (1,\alpha)\\\hline
+1 & \zeta & 1+\alpha\\
+2 & 1+2\zeta & 2\alpha\\
+3 & 2+2\zeta & 1+2\alpha\\
+4 & 2 & 2\\
+5 & 2\zeta & 2+2\alpha\\
+6 & 2+\zeta & \alpha\\
+7 & 1+\zeta & 2+\alpha\\
+8 & 1 & 1
+\end{array}
+\]
+
+同一对元素的和与积，宜选不同的列来算。用中列逐项相加，
+
+\begin{align*}
+\zeta^3+\zeta^5
+&=(2+2\zeta)+2\zeta\\
+&=2+\zeta=\zeta^6.
+\end{align*}
+
+用左列直接相乘，\(\zeta^3\zeta^5=\zeta^8=1\)。再看右列，\(\zeta^{-1}=\zeta^7=2+\alpha\)，与 §6.2.2 一致。若相加时两个坐标同时消掉，例如 \(1+\zeta^4=0\)，结果应直接写零。
+
+\Needspace{9\baselineskip}\Needspace{17\baselineskip}
+\section{\S{}6.2.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+习题六中，第 1、2、5、6 题用到了域的结构，已在 §6.1 解答。第 3、4 题需要把域具体写出来。
+
+\Needspace{7\baselineskip}\subsection{习题 3　八元域的全部元素和两张运算表}\label{ux4e60ux9898-3-ux516bux5143ux57dfux7684ux5168ux90e8ux5143ux7d20ux548cux4e24ux5f20ux8fd0ux7b97ux8868}
+
+构造八元域，列出全体元素，并分别给出加法表、乘法表。
+
+\Needspace{4\baselineskip}
+\textbf{解}　因 \(8=2^3\)，在 \(\mathbb F_2\) 上寻找三次不可约式。取 \(f(X)=X^3+X+1\)，它在 \(0,1\) 处的值均为 \(1\)。三次式若可约，至少有一个一次因子，故无根已足够。令 \(t\) 为 \(X\) 在模 \(f\) 的商环中的类。于是 \(t^3=t+1\)，且
+
+\begin{align*}
+\mathbb F_8=\{&0,1,t,1+t,t^2,1+t^2,\\
+              &t+t^2,1+t+t^2\}.
+\end{align*}
+
+三位数字 \(abc\) 依次记录 \(a+bt+ct^2\) 的三个系数。譬如 \(110\) 是 \(1+t\)，\(011\) 是 \(t+t^2\)。行列顺序均与上列元素相同。
+
+\textbf{加法表}　各坐标模二相加。例如 \((1+t)+(t+t^2)=1+t^2\)，故 \(110\) 行、\(011\) 列的值为 \(101\)。
+
+\[
+\begin{array}{c|cccccccc}
++&000&100&010&110&001&101&011&111\\\hline
+000&000&100&010&110&001&101&011&111\\
+100&100&000&110&010&101&001&111&011\\
+010&010&110&000&100&011&111&001&101\\
+110&110&010&100&000&111&011&101&001\\
+001&001&101&011&111&000&100&010&110\\
+101&101&001&111&011&100&000&110&010\\
+011&011&111&001&101&010&110&000&100\\
+111&111&011&101&001&110&010&100&000
+\end{array}
+\]
+
+\textbf{乘法表}　先把乘以 \(t\) 的操作写成坐标变换。利用 \(t^3=t+1\)，
+
+\[
+t(a+bt+ct^2)=c+(a+c)t+bt^2.
+\]
+
+从 \(1\) 开始迭代，得到幂次一览表。
+
+\[
+\begin{array}{c|cccccccc}
+i & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\hline
+t^i & 100 & 010 & 001 & 110 & 011 & 111 & 101 & 100
+\end{array}
+\]
+
+\Needspace{16\baselineskip}
+非零元的乘积按指数模七相加填入。例如 \(110\) 与 \(011\) 对应 \(t^3\) 和 \(t^4\)，相乘得 \(t^7=1\)，故交点为 \(100\)。零所在的行、列单独补零。
+
+\[
+\begin{array}{c|cccccccc}
+\cdot&000&100&010&110&001&101&011&111\\\hline
+000&000&000&000&000&000&000&000&000\\
+100&000&100&010&110&001&101&011&111\\
+010&000&010&001&011&110&100&111&101\\
+110&000&110&011&101&111&001&100&010\\
+001&000&001&110&111&011&010&101&100\\
+101&000&101&100&001&010&111&110&011\\
+011&000&011&111&100&101&110&010&001\\
+111&000&111&101&010&100&011&001&110
+\end{array}
+\]
+
+\textbf{选补　Yao §4.8 习题 4}　八元域乘法群的全部生成元有哪些？这个群的阶为素数七，任一非单位元的阶都整除七而大于一，故恰为七。所求是 \(t,t^2,t^3,t^4,t^5,t^6\)。零不属于群，\(1\) 的阶只有一。
+
+\Needspace{7\baselineskip}\subsection{习题 4　九元域的全部本原元}\label{ux4e60ux9898-4-ux4e5dux5143ux57dfux7684ux5168ux90e8ux672cux539fux5143}
+
+求 \(\mathbb F_9\) 中的全部本原元。
+
+\Needspace{4\baselineskip}
+\textbf{解}　沿用例 6.3 的 \(\zeta=1+\alpha\)。在八阶循环群中，\(\zeta^i\) 的阶为 \(\frac{8}{\gcd(8,i)}\)，因为使 \(8\mid ik\) 成立的最小正整数 \(k\) 正是这个商。于是指数须为奇数。按幂表读出
+
+\begin{align*}
+\{\zeta,\zeta^3,\zeta^5,\zeta^7\}
+=\{1+\alpha,1+2\alpha,2+2\alpha,2+\alpha\}.
+\end{align*}
+
+还有一种不依赖幂表的辨认法。若 \(a,b\) 都非零，则 \(a^2=b^2=1\)，于是
+
+\[
+(a+b\alpha)^2=2ab\alpha,\qquad
+(a+b\alpha)^4=-1.
+\]
+
+所以这样的元素全是八阶元。若 \(a,b\) 中有一个为零，非零元的四次方就是 \(1\)。这同时证明了没有遗漏，也回答了开头的问题。
+
+\Needspace{9\baselineskip}\section{\S{}6.2.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{7\baselineskip}\subsection{问题 A　能从乘法的矩阵看出逆元吗}\label{ux95eeux9898-a-ux80fdux4eceux4e58ux6cd5ux7684ux77e9ux9635ux770bux51faux9006ux5143ux5417}
+
+在基 \(1,\alpha\) 下写出 \(\mathbb F_9\) 中乘以 \(u=a+b\alpha\) 的线性变换 \(M_u\)。若将 \(\alpha^2=-1\) 改成 \(\alpha^2=1\)，哪些非零元不能求逆？
+
+\Needspace{4\baselineskip}
+\textbf{解}　两列分别是 \(u\) 与 \(u\alpha\) 的坐标。原情形下
+
+\[
+M_u=\begin{pmatrix}a&-b\\ b&a\end{pmatrix},
+\qquad \det M_u=a^2+b^2.
+\]
+
+当 \(u\) 非零时，行列式不为零。取逆矩阵的第一列就得到 \(u^{-1}\) 的坐标，因为要求解的是 \(M_uv=(1,0)^{\mathsf T}\)。改在 \(\mathbb F_3[X]/(X^2-1)\) 中计算，右上角变为 \(b\)，行列式为 \((a-b)(a+b)\)。因乘法可逆等价于能把某个元素乘成 \(1\)，故不能求逆的非零元恰是 \(a=\pm b\) 且 \(b\ne0\) 的四个元素。也可由 \((1-\alpha)(1+\alpha)=0\) 直接验出。
+
+\Needspace{7\baselineskip}\subsection{问题 B　能否把一个生成元送到任意另一个生成元}\label{ux95eeux9898-b-ux80fdux5426ux628aux4e00ux4e2aux751fux6210ux5143ux9001ux5230ux4efbux610fux53e6ux4e00ux4e2aux751fux6210ux5143}
+
+把 \(\mathbb F_9\) 看成 \(\mathbb F_3\) 上的二维空间。固定 \(1\)，把 \(\alpha\) 送到 \(\zeta\)，得到一个线性同构。它能保持乘法吗？求出全部保持乘法的线性同构。
+
+\Needspace{4\baselineskip}
+\textbf{解}　保持乘法要求 \(\alpha\) 的像 \(w\) 满足 \(w^2=-1\)，而 \(\zeta^2=2\alpha\) 不满足。二次方程已有两根 \(\alpha,-\alpha\)，没有第三个选择。两个代入 \(a+b\alpha\mapsto a\pm b\alpha\) 均保持定义关系，且各自复合两次得恒等映射，所以都是同构。即使事先没有要求固定 \(1\)，满射且保乘的映射也将 \(1\) 送到全域的乘法单位元，结论不变。
+
+\Needspace{7\baselineskip}\Needspace{17\baselineskip}
+\subsection{问题 C　能不能只检查乘法表中的一行}\label{ux95eeux9898-c-ux80fdux4e0dux80fdux53eaux68c0ux67e5ux4e58ux6cd5ux8868ux4e2dux7684ux4e00ux884c}
+
+设 \(V\) 是 \(\mathbb F_3\) 上的二维向量空间。把八个非零向量排成一圈，指定起点为 \(e\)，用 \(T\) 表示沿圈走一步的置换，并令 \(T(0)=0\)。规定零乘任何向量都得零，非零向量按如下规则相乘，
+
+\[
+T^i(e)\cdot T^j(e)=T^{i+j}(e).
+\]
+
+证明所得运算和原加法构成域，当且仅当 \(T\) 保持加法。
+
+\Needspace{4\baselineskip}
+\textbf{证明}　指数按模八理解，所以乘法良定义，非零元构成以 \(e\) 为单位元的循环群。若构成域，则 \(T\) 恰是乘以 \(T(e)\)，由分配律知它保持加法。
+
+反过来，若 \(T\) 保持加法，它的每个非负整数次复合也保持加法。任取非零元 \(T^i(e)\)，其中 \(0\le i<8\)，乘以它就是施行 \(T^i\)，在零处也成立。因此每一个乘法行都给出加法同态。零行也如此，故左分配律成立。再用乘法交换性得到右分配律，所有域公理都已满足。
+
+\Needspace{7\baselineskip}\subsection{问题 D　哪些平移能把四阶元变为本原元}\label{ux95eeux9898-d-ux54eaux4e9bux5e73ux79fbux80fdux628aux56dbux9636ux5143ux53d8ux4e3aux672cux539fux5143}
+
+在九元域中固定 \(b\ne0\)，令 \(a\) 遍历 \(\mathbb F_3\)。求三个元素 \(a+b\alpha\) 的乘法阶，并求它们的积。试用同一个多项式解释这个积为何有如此简单的形式。
+
+\Needspace{4\baselineskip}
+\textbf{解}　当 \(a=0\) 时，\((b\alpha)^2=-1\)，阶为四。另两个元素的阶均为八，依据是习题 4 中的四次方判据。令 \(y=b\alpha\)，则 \(y^2=-1\)。由于 \(X^3-X\) 是在 \(\mathbb F_3\) 上以三个底域元素为根的首一三次式，
+
+\begin{align*}
+\prod_{a\in\mathbb F_3}(y+a)
+&=y^3-y\\
+&=-2y=y.
+\end{align*}
+
+三个因子的积又回到未平移的那个元素。换成 \(b=0\) 时乘积仍是零，但其中一个因子不再有乘法阶。
+
+\Needspace{9\baselineskip}\Needspace{27\baselineskip}
+\section{\S{}6.2.8 闭卷迁移与回顾}\label{ux95edux5377ux8fc1ux79fbux4e0eux56deux987e}
+
+\textbf{先合书}　构造一个四元域，写出每个非零元的逆，说明它与模四剩余类环为何不同构。把四换成九，重做一遍。最后改动条件，若把九元域构造中的模多项式换成 \(X^2+X+1\)，仍有九个元素，是否仍为域？
+
+\textbf{核对}　在 \(\mathbb F_2\) 上，\(X^2+X+1\) 没有根，因而不可约。令 \(\omega\) 表示商环中 \(X\) 的类。由 \(\omega^2+\omega=1\) 得
+
+\[
+1^{-1}=1,\qquad \omega^{-1}=1+\omega,\qquad
+(1+\omega)^{-1}=\omega.
+\]
+
+模四环中 \(2\) 非零且平方为零。域里不可能有这样的元素。另一个区分方法是比较特征，四元域的特征为二，模四环的特征为四。
+
+九元域可取例 6.2 的模型。\(1,2\) 各自为逆，其余三对互逆元素为
+
+\[
+(\alpha,2\alpha),\quad
+(1+\alpha,2+\alpha),\quad
+(1+2\alpha,2+2\alpha).
+\]
+
+各对相乘均得 \(1\)。模九环中的 \(3\) 非零而平方为零，故它也不可能与九元域同构。
+
+最后，在 \(\mathbb F_3\) 上有 \(X^2+X+1=(X-1)^2\)。取商后，\(X-1\) 的剩余类非零，平方却为零。带余除法依然给出九种余式，失去的是非零元一定能求逆的保证。同一个二次式在模二与模三时表现不同，原因正是系数域变了。
+
+\textbf{回顾}　基决定怎样相加，模多项式决定怎样把高次项降下来，乘法阶决定一张幂表能走多远。下一节再换一种迭代，从 \(u\) 出发反复取 \(u^3\)。例如 \((1+\alpha)^3=1-\alpha\)，再取一次立方就回到原处。这两步和图 1 中的八步记录了不同的信息。
+
+\end{document}
