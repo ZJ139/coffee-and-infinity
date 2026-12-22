@@ -1,0 +1,589 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={6.1 测地曲率和测地挠率},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第六章：测地曲率和测地线}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 6.1 测地曲率和测地挠率\par}\vspace{6pt}
+{第六章\quad 测地曲率和测地线\par}\end{center}
+在纸上画一条斜直线，沿水平方向把纸卷成圆柱。原来笔直的线成了螺旋线。设想一辆小车紧贴纸面，车头始终沿着这条线。它在空间中的朝向不断变化，驾驶者却可以始终扶正方向盘。哪一个量记录了车头向左或向右的偏转？
+
+\textbf{七分钟独立思考}　设圆柱半径为 \(R>0\)，纸上的直线与水平线成角 \(\alpha\)。把纸面坐标 \((x,z)\) 换成圆柱上的点
+
+\begin{equation*}
+X(x,z)=\bigl(R\cos(x/R),R\sin(x/R),z\bigr).
+\end{equation*}
+
+沿 \(x=s\cos\alpha,\ z=s\sin\alpha\) 走，求速度与加速度。固定起点的切平面，把整条曲线正投影到它上面。投影曲线在起点的曲率是多少？它在起点附近一定是直线吗？
+
+\textbf{首读主线}　读 §6.1.1---2，把加速度分成两部分。再读 §6.1.4，解释为什么平面圆周的方向角相对极坐标架恒定，走起来却要不断转弯。最后做习题 1、4。
+
+\textbf{深入推导}　§6.1.3 从自然标架消去第二基本形式。§6.1.5 追问曲面法向往哪边转。将习题 7---10 连起来读，可以只用一个对称矩阵理解主方向、渐近方向与空间挠率。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 179---188 页，式 (1.1)---(1.26)、定理 1.1---1.4、图 6.1---6.2、习题 1---10。书末第 362 页给出第 2、7、8、9 题的提示。正文默认曲面与曲线光滑正则，局部选定连续单位法向 \(n\)，讨论空间挠率时另要求曲率非零。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}6.1.1 车头向哪边转]{6.1.1 车头向哪边转}\label{ux8f66ux5934ux5411ux54eaux8fb9ux8f6c}
+
+沿曲面上的单位速曲线 \(c(s)=\mathbf r(u(s),v(s))\)，令\nopagebreak[4]
+
+\begin{equation*}
+T=c'(s),\qquad Q=n\times T.
+\end{equation*}
+
+车头沿 \(T\)，车顶朝 \(n\)，那么 \(Q\) 就指向驾驶者的左边。由 \(T\times Q=n\)，三者依次组成右手单位正交标架，称为 \textbf{Darboux 标架}。它们对应教材式 (1.1)---(1.4) 中的 \(\mathbf e_1,\mathbf e_2,\mathbf e_3\)。平面上的 \(n\) 恒定，便回到 §2.8 的有向平面曲线。即使某一点 \(c''=0\)，这组三个方向也都确定。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/darboux-frame.pdf}\end{center}
+
+\textbf{图 6.1.1}　把教材图 6.1 的三个方向放到圆柱上。左图起点为 \((R,0,0)\)，切平面垂直于第一坐标轴，\(n\) 沿该轴正向。右图把圆柱沿母线剪开展平，\(T,Q\) 仍相互垂直。横坐标 \(x\) 是周向弧长。
+
+\textbf{为什么恰好需要三个系数}　对任意两个标架向量 \(e_i,e_j\)，内积 \(e_i\cdot e_j\) 恒定，故 \(e_i'\cdot e_j=-e_j'\cdot e_i\)。三个对角元全为零，余下六个系数两两互为相反数。只须选取\nopagebreak[4]
+
+\begin{equation*}
+k_g=T'\cdot Q,\qquad k_n=T'\cdot n,\qquad \tau_g=Q'\cdot n.
+\end{equation*}
+
+三者依次为测地曲率、法曲率与测地挠率。前两者就是教材的 \(\kappa_g,\kappa_n\)。于是\nopagebreak[4]
+
+\begin{align*}
+c'&=T,\\
+T'&=k_g Q+k_n n,\\
+Q'&=-k_g T+\tau_g n,\\
+n'&=-k_n T-\tau_g Q.
+\tag{1.5}
+\end{align*}
+
+写 \([a,b,d]=a\cdot(b\times d)\)。由 \(Q=n\times T\) 及 \(Q'=n'\times T+n\times T'\)，得到教材式 (1.6)、(1.7)，\nopagebreak[4]
+
+\begin{equation*}
+k_g=[n,T,T'],\qquad \tau_g=[n,n',T].
+\end{equation*}
+
+若改用任意正则参数 \(t\)，沿 \(t\) 增大的方向走，记 \(w=|\dot c|>0\)。因 \(\dot c=wT,\ \ddot c=\dot wT+w^2T'\)，混合积会消去加速或减速造成的切向项。故\nopagebreak[4]
+
+\begin{equation*}
+k_g=\frac{[n,\dot c,\ddot c]}{w^3},\qquad
+k_n=\frac{n\cdot\ddot c}{w^2},\qquad
+\tau_g=\frac{[n,\dot n,\dot c]}{w^2}.
+\end{equation*}
+
+\textbf{核对方向}　只反转行进方向，\(T,Q\) 同时反向，空间加速度 \(T'\) 不变，所以 \(k_g\) 反号，\(k_n,\tau_g\) 不变。只翻转曲面法向，\(n,Q\) 同时反向，\(k_g,k_n\) 反号，\(\tau_g\) 不变。测地挠率的符号还依赖空间叉积的右手约定。
+
+\textbf{回到圆柱}　令 \(\varphi=s\cos\alpha/R\)，记径向、周向和竖向单位向量为\nopagebreak[4]
+
+\begin{equation*}
+n=(\cos\varphi,\sin\varphi,0),\quad
+e=(-\sin\varphi,\cos\varphi,0),\quad
+Z=(0,0,1).
+\end{equation*}
+
+由 \(n\times e=Z\) 和 \(e'=-\varphi'n\)，\nopagebreak[4]
+
+\begin{align*}
+T&=\cos\alpha\,e+\sin\alpha\, Z,\\
+Q&=-\sin\alpha\,e+\cos\alpha\, Z,\\
+T'&=-\frac{\cos^2\alpha}{R}\,n,\qquad
+n'=\frac{\cos\alpha}{R}\,e.
+\end{align*}
+
+可见 \(|T|=1\)，而且\nopagebreak[4]
+
+\begin{equation*}
+k_g=0,\qquad k_n=-\frac{\cos^2\alpha}{R},\qquad
+\tau_g=\frac{\sin\alpha\cos\alpha}{R}.
+\end{equation*}
+
+加速度完全沿圆柱内法向。横着走一圈时 \(k_n=-1/R\)，竖着走时三者全为零。斜着走时，即使没有向左或向右偏，圆柱法向的导数仍可具有横向分量。
+
+\Needspace{12\baselineskip}\section[\S{}6.1.2 固定一个切平面看投影]{6.1.2 固定一个切平面看投影}\label{ux56faux5b9aux4e00ux4e2aux5207ux5e73ux9762ux770bux6295ux5f71}
+
+空间曲率 \(\kappa=|T'|\) 满足 \(\kappa^2=k_g^2+k_n^2\)。若 \(\kappa>0\)，记 Frenet 主法向、次法向为 \(N_F=T'/\kappa,\ B_F=T\times N_F\)。于是教材式 (1.8)---(1.10) 给出\nopagebreak[4]
+
+\begin{equation*}
+k_g=\kappa\,n\cdot B_F,\qquad k_n=\kappa\,n\cdot N_F.
+\end{equation*}
+
+只知道主法向与切平面的无向锐角，就会丢掉左右之分。由 \(\kappa^2-k_n^2\) 开平方也有同样的问题。要保留符号，可以直接观察切平面上的影子。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.1.1（切平面投影，教材定理 1.1）}\par
+在 \(p=c(0)\) 处固定切平面 \(\Pi\)，以 \(n_0=n(p)\) 定向。曲线在 \(p\) 处的 \(k_g\) 等于其正投影在该点的平面有向曲率。
+
+\end{minipage}\par
+
+\textbf{证明}　向量的正投影为 \(P(V)=V-(V\cdot n_0)n_0\)，投影曲线为 \(\widetilde c(s)=p+P(c(s)-p)\)。由于 \(P\) 固定，\nopagebreak[4]
+
+\begin{equation*}
+\widetilde c'(0)=T(0),\qquad \widetilde c''(0)=k_g(0)Q(0).
+\end{equation*}
+
+投影曲线在这一点速度为一，故平面有向曲率为 \([n_0,T(0),k_g(0)Q(0)]=k_g(0)\)。这里没有假设投影保持整段弧长。证毕。
+
+\textbf{教材图 6.2 中为什么要添一个柱面}　过曲线上各点作平行于 \(n_0\) 的直线，得到辅助柱面 \(Y(s,t)=c(s)+tn_0\)。在 \((0,0)\) 处两个偏导为 \(T(0),n_0\)，故可取 \(Q(0)\) 为它的单位法向。\(\Pi\) 包含这个法向和 \(T(0)\)，所以投影曲线恰为辅助柱面的一条法截线。原曲线也在柱面上，且与投影曲线在 \(p\) 相切。由 §4.2 的法曲率定理，两者沿 \(Q(0)\) 的曲率分量相同，得到同一结论。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/tangent-projection.pdf}\end{center}
+
+\textbf{图 6.1.2}　取 \(S\) 为 \(z=x^2/2\)，取 \(c(t)=(t,t^2,t^2/2)\)。原点处 \(n_0=(0,0,1)\)，辅助柱面为 \(y=x^2\)，投影曲线为 \((t,t^2,0)\)。空间加速度 \((0,2,1)\) 的两个分量给出 \(k_g=2,\ k_n=1\)。两条曲线在原点相切，空间曲率分别为 \(\sqrt{5}\) 和 \(2\)。
+
+\textbf{七分钟题的后半}　圆柱螺旋线投影到 \(x=R\) 上，得到\nopagebreak[4]
+
+\begin{equation*}
+\widetilde c(s)=(R,R\sin\varphi,s\sin\alpha).
+\end{equation*}
+
+因为 \(\widetilde c''(0)=0\)，投影在起点的曲率为零。若 \(\sin\alpha\cos\alpha\ne0\)，第二坐标含有非零三次项 \(-s^3\cos^3\alpha/(6R^2)\)，而第三坐标正比于 \(s\)，所以投影在任何起点邻域都不可能是一条直线。切平面投影只在选定的一点读出测地曲率。沿母线把圆柱展开，整段螺旋线就变成直线。
+
+\Needspace{12\baselineskip}\section[\S{}6.1.3 从度量直接计算测地曲率]{6.1.3 从度量直接计算测地曲率}\label{ux4eceux5ea6ux91cfux76f4ux63a5ux8ba1ux7b97ux6d4bux5730ux66f2ux7387}
+
+投影法需要看见空间中的曲面。若只拿到一张度量表，怎样恢复横向加速度？关键在于，求 \(T'\) 时进入法向分量的那部分数据，在与 \(Q\) 作内积时会全部消失。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.1.2（保长对应，教材定理 1.2）}\par
+局部等距映射把有向曲线送到按原参数行进的像曲线。若两曲面定向相容，\(k_g\) 保持。若映射反定向，\(k_g\) 反号。因此 \(|k_g|\) 和条件 \(k_g=0\) 均与曲面定向的选取无关。
+
+\end{minipage}\par
+
+\textbf{证明}　取正向坐标 \(u^1=u,\ u^2=v\)，记 \(\mathbf r_i=\partial_i\mathbf r\)，\(g_{ij}=\mathbf r_i\cdot\mathbf r_j\)，\(D=EG-F^2\)。于是 \(\mathbf r_1\times\mathbf r_2=\sqrt D\,n\)。重复的上下指标从 \(1\) 到 \(2\) 求和，撇表示对弧长求导。由 §5.1 的运动公式，\nopagebreak[4]
+
+\begin{align*}
+T&=\mathbf r_i(u^i)',\\
+T'&=\mathbf r_k A^k+b_{ij}(u^i)'(u^j)'n,\\
+A^k&=(u^k)''+\Gamma^k_{ij}(u^i)'(u^j)'.
+\end{align*}
+
+这里 \(A^1,A^2\) 是加速度切向部分在自然基下的分量。由 \(Q=n\times(u'\mathbf r_1+v'\mathbf r_2)\)，\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_1\cdot Q=-\sqrt D\,v',\qquad
+\mathbf r_2\cdot Q=\sqrt D\,u'.
+\end{equation*}
+
+与 \(Q\) 作内积，得到教材式 (1.11)---(1.15) 的结论，\nopagebreak[4]
+
+\begin{equation*}
+k_g=\sqrt D
+\begin{vmatrix}u'&A^1\\v'&A^2\end{vmatrix}.
+\tag{1.15}
+\end{equation*}
+
+这个行列式表示速度与切向加速度在参数平面张成的有向面积，\(\sqrt D\) 把它换成切平面上的有向面积。由于 \(T\) 为单位向量，切向加速度恰为 \(k_gQ\)，所得有向面积正是 \(k_g\)。
+
+设局部等距为 \(\Phi\)，以 \(\Phi\circ\mathbf r\) 参数化目标曲面。两处的 \(g_{ij}\) 逐点相同。因此逆矩阵 \((g^{ij})\) 与\nopagebreak[4]
+
+\begin{equation*}
+\Gamma^k_{ij}=\frac12g^{k\ell}
+(\partial_i g_{j\ell}+\partial_j g_{i\ell}-\partial_\ell g_{ij})
+\end{equation*}
+
+也完全相同。对应曲线的坐标函数与弧长相同，故式 (1.15) 的右边不变。若目标曲面给定的法向与所用参数的叉积反向，则计算 \(\mathbf r_i\cdot Q\) 时两式同时反号。证毕。
+
+\textbf{再看螺旋线}　开篇的 \(X(x,z)\) 给出 \(I=dx^2+dz^2\)，全部 \(\Gamma^k_{ij}\) 为零，故 \(k_g=x'z''-z'x''\)。纸上的斜直线两项二阶导数都为零。这个计算没有用到半径，因而同一条纸带无论卷得多紧，测地曲率都不变。前面算出的 \(k_n,\tau_g\) 则随半径改变。
+
+\Needspace{12\baselineskip}\section[\S{}6.1.4 方向角与坐标架各转了多少]{6.1.4 方向角与坐标架各转了多少}\label{ux65b9ux5411ux89d2ux4e0eux5750ux6807ux67b6ux5404ux8f6cux4e86ux591aux5c11}
+
+在平面极坐标中，沿圆周行走时，切向与径向始终成直角。若只计算夹角的变化率，就会误判圆周没有转弯。此时充当参照的径向本身也在转动。Liouville 公式把这两种转动分开。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.1.3（Liouville 公式，教材定理 1.3）}\par
+设正向正交参数给出 \(I=E\,du^2+G\,dv^2\)，\(\theta\) 是从正 \(u\) 方向转到 \(T\) 的局部连续有向角。则\nopagebreak[4]
+
+\begin{equation*}
+k_g=\theta'
+-\frac{\partial_v\log E}{2\sqrt G}\cos\theta
++\frac{\partial_u\log G}{2\sqrt E}\sin\theta.
+\tag{1.16}
+\end{equation*}
+
+\end{minipage}\par
+
+\textbf{证明}　取 \(U=\mathbf r_u/\sqrt E,\ V=\mathbf r_v/\sqrt G\)。由 \(U\times V=n\)，教材式 (1.17)---(1.19) 成为\nopagebreak[4]
+
+\begin{align*}
+T&=\cos\theta\,U+\sin\theta\,V,\\
+Q&=-\sin\theta\,U+\cos\theta\,V,\\
+\cos\theta&=\sqrt E\,u',\qquad \sin\theta=\sqrt G\,v'.
+\end{align*}
+
+对 \(T\) 求导时，三角函数的导数合成 \(\theta'Q\)。再利用 \(U'\cdot U=V'\cdot V=0\) 以及 \(V'\cdot U=-U'\cdot V\)，得到\nopagebreak[4]
+
+\begin{align*}
+k_g
+&=\theta'+\cos^2\theta\,U'\cdot V-\sin^2\theta\,V'\cdot U\\
+&=\theta'+U'\cdot V.
+\tag{1.20}
+\end{align*}
+
+只剩下坐标架自身的转动率。对 \(U=\mathbf r_u/\sqrt E\) 求导时，分母求导带来的项平行于 \(U\)，取 \(V\) 分量时消去。又由 \(\mathbf r_u\cdot\mathbf r_v=0\)，\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_{uu}\cdot\mathbf r_v
+&=-\mathbf r_u\cdot\mathbf r_{uv}=-\tfrac12 E_v,\\
+\mathbf r_{uv}\cdot\mathbf r_v&=\tfrac12 G_u,\\
+U'\cdot V&=\frac{-E_v u'+G_u v'}{2\sqrt{EG}}.
+\end{align*}
+
+以 \(u'=\cos\theta/\sqrt E,\ v'=\sin\theta/\sqrt G\) 改写末行，就得到教材式 (1.21)。将它代入式 (1.20) 便是所求。整个推导没有除以 \(\sin\theta\) 或 \(\cos\theta\)，沿坐标线同样适用。证毕。
+
+\textbf{把公式记成两条坐标线}　分别令 \(\theta=0,\ \pi/2\)，得到正向 \(u\) 曲线与正向 \(v\) 曲线的测地曲率。教材式 (1.22)---(1.24) 即\nopagebreak[4]
+
+\begin{align*}
+k_{g1}&=-\frac{\partial_v\log E}{2\sqrt G},\qquad
+k_{g2}=\frac{\partial_u\log G}{2\sqrt E},\\
+k_g&=\theta'+k_{g1}\cos\theta+k_{g2}\sin\theta.
+\end{align*}
+
+在平面极坐标 \(u>0\) 中，\(E=1,\ G=u^2\)，所以 \(k_g=\theta'+\sin\theta/u=\theta'+v'\)。直角坐标中的方向角恰为 \(\theta+v\)，两种算法吻合。沿半径 \(a\) 的圆逆时针行走，\(\theta=\pi/2\)，全部曲率 \(1/a\) 都来自坐标架的转动。
+
+\Needspace{12\baselineskip}\section[\S{}6.1.5 法向的转动与渐近曲线]{6.1.5 法向的转动与渐近曲线}\label{ux6cd5ux5411ux7684ux8f6cux52a8ux4e0eux6e10ux8fd1ux66f2ux7ebf}
+
+知道 \(T'\) 后，为什么还要研究 \(n'\)？因为 \(T'\) 只告诉我们车头怎样转，沿同一条空间曲线行走，脚下的曲面还可能绕车头方向倾斜。令 \(S=-dn\) 为形算子，由式 (1.5)，\nopagebreak[4]
+
+\begin{equation*}
+ST=k_nT+\tau_gQ,\qquad
+k_n=\langle ST,T\rangle,\qquad
+\tau_g=\langle ST,Q\rangle.
+\end{equation*}
+
+于是 \(k_n\) 与 \(\tau_g\) 都只依赖于该点的切方向。两条相切曲线可有不同的 \(k_g\)，却有相同的 \(k_n,\tau_g\)。又因 \(|T|=1\)，\(\tau_g=0\) 当且仅当 \(T\) 是主方向，这正是曲率线方程。在脐点，每一个方向都满足它。纸面上 \(\tau_g=0\)，卷成圆柱后斜线的 \(\tau_g\) 可以非零，故它不由度量决定。
+
+\textbf{还原教材式 (1.25)}　写 \(p=u',\ q=v'\)，第二基本形式为 \(L\,du^2+2M\,du\,dv+N\,dv^2\)。若 \(ST=a\mathbf r_u+b\mathbf r_v\)，由形算子的矩阵表示，\nopagebreak[4]
+
+\begin{equation*}
+\binom a b=\frac1D
+\begin{pmatrix}G&-F\\-F&E\end{pmatrix}
+\binom{Lp+Mq}{Mp+Nq}.
+\end{equation*}
+
+用 §6.1.3 的两个内积取横向分量，\nopagebreak[4]
+
+\begin{align*}
+\sqrt D\,\tau_g
+&=D(pb-qa)\\
+&=(EM-FL)p^2+(EN-GL)pq+(FN-GM)q^2.
+\end{align*}
+
+把三个系数认成二阶子式，便得\nopagebreak[4]
+
+\begin{equation*}
+\tau_g=\frac1{\sqrt D}
+\begin{vmatrix}
+q^2&-pq&p^2\\
+E&F&G\\
+L&M&N
+\end{vmatrix}.
+\tag{1.25}
+\end{equation*}
+
+第一行已经是速度的二次式，所以中间只放 \(-pq\)。若 \(p,q\) 是一般参数下的速度，右边还要除以 \(Ep^2+2Fpq+Gq^2\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 6.1.4（渐近曲线的挠率，教材定理 1.4）}\par
+沿渐近曲线，在空间曲率 \(\kappa>0\) 的每个区间上，空间挠率 \(\tau=\tau_g\)。
+
+\end{minipage}\par
+
+\textbf{证明}　由 \(k_n=0\) 得 \(T'=k_g Q\)，故 \(\kappa=|k_g|\)。取 \(\varepsilon=\operatorname{sgn}k_g\)，它在这个区间上恒定。Frenet 标架为 \(T,\ N_F=\varepsilon Q,\ B_F=\varepsilon n\)。由式 (1.5)，\nopagebreak[4]
+
+\begin{align*}
+T'&=\kappa N_F,\\
+N_F'&=-\kappa T+\tau_g B_F,\\
+B_F'&=-\tau_gN_F.
+\tag{1.26}
+\end{align*}
+
+与 Frenet 公式比较，得到 \(\tau=\tau_g\)。证毕。
+
+这里需要逐点检查曲率。在平面上取 \(c(t)=(t,t^3,0)\)，全曲线为渐近曲线，并非直线，但在 \(t=0\) 曲率为零，不能在那里直接使用 Frenet 标架。
+
+\Needspace{12\baselineskip}\section[\S{}6.1.6 教材习题全解]{6.1.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　纬线与经线切线}\label{ux4e60ux9898-1-ux7eacux7ebfux4e0eux7ecfux7ebfux5207ux7ebf}
+
+证明旋转曲面的每条正则纬线具有常测地曲率，并解释它与经线切线截距的关系。
+
+\textbf{证明}　以经线弧长为 \(u\)，取\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r(u,v)=(f(u)\cos v,f(u)\sin v,h(u)),\qquad
+(f')^2+(h')^2=1,\quad f>0.
+\end{equation*}
+
+按参数顺序定向，沿纬线向 \(v\) 增大的方向走。由 \(E=1,\ G=f^2\) 得 \(k_g=f'/f\)，在同一纬线上是常数。固定 \(v\) 在经线平面内看，切线为 \((f,h)+t(f',h')\)。交旋转轴时 \(f+tf'=0\)，若 \(f'\ne0\)，由切向量为单位向量可知截得的长度为\nopagebreak[4]
+
+\begin{equation*}
+|t|=\frac{f}{|f'|}=\frac1{|k_g|}.
+\end{equation*}
+
+长度要取非负值。若 \(f'=0\)，该纬线有 \(k_g=0\)，此时经线切线平行于旋转轴，没有有限交点。若 \(f=0\)，纬线已经缩为一点，不在题设的正则情形内。
+
+\Needspace{15\baselineskip}\subsection{习题 2　椭球上过一个轴端点的截线}\label{ux4e60ux9898-2-ux692dux7403ux4e0aux8fc7ux4e00ux4e2aux8f74ux7aefux70b9ux7684ux622aux7ebf}
+
+椭球 \(x^2/a^2+y^2/b^2+z^2/c^2=1\) 与平面 \(x/a+y/b=1\) 相交。求截线在 \(A=(a,0,0)\) 的测地曲率。这里与下题均设 \(a,b,c>0\)，椭球取外法向。
+
+\textbf{解}　按书末提示，令 \(X=x/a,\ Y=y/b,\ Z=z/c\)。由 \(X+Y=1\) 得 \((X-Y)^2+2Z^2=1\)。故可取\nopagebreak[4]
+
+\begin{equation*}
+r(t)=\left(\frac a2(1+\cos t),\frac b2(1-\cos t),
+\frac c{\sqrt2}\sin t\right).
+\end{equation*}
+
+\(t=0\) 对应 \(A\)，此时 \(n=(1,0,0)\)，有\nopagebreak[4]
+
+\begin{equation*}
+\dot r=(0,0,c/\sqrt2),\qquad
+\ddot r=(-a/2,b/2,0).
+\end{equation*}
+
+取向上行进的方向，\(Q=(0,-1,0)\)。横向加速度为 \(-b/2\)，除以速率平方 \(c^2/2\) 得 \(k_g=-b/c^2\)。反向则为 \(b/c^2\)。题面没有指定行进方向，故无向答案为 \(b/c^2\)。
+
+\Needspace{8\baselineskip}\subsection{习题 3　椭球上过三个轴端点的截线}\label{ux4e60ux9898-3-ux692dux7403ux4e0aux8fc7ux4e09ux4e2aux8f74ux7aefux70b9ux7684ux622aux7ebf}
+
+将上题的平面改成 \(x/a+y/b+z/c=1\)，求截线在 \(C=(0,0,c)\) 的测地曲率。
+
+\textbf{解}　只求一点的曲率，只需截线的二阶导数。仍用上题的无量纲坐标，取 \(X=t\)，则\nopagebreak[4]
+
+\begin{equation*}
+Y+Z=1-t,\qquad Y^2+Z^2=1-t^2.
+\end{equation*}
+
+在 \((t,Y,Z)=(0,0,1)\) 处，左边对 \((Y,Z)\) 的 Jacobi 行列式为 \(2\)，故可以局部解出 \(Y(t),Z(t)\)。求一次导数得 \(\dot Z=0,\ \dot Y=-1\)。再求导得\nopagebreak[4]
+
+\begin{equation*}
+\ddot Y+\ddot Z=0,\qquad
+\dot Y^2+Y\ddot Y+\dot Z^2+Z\ddot Z=-1.
+\end{equation*}
+
+因此 \(\ddot Z=-2,\ \ddot Y=2\)。恢复空间坐标，在 \(C\) 处有 \(\dot r=(a,-b,0),\ \ddot r=(0,2b,-2c)\)。外法向为 \((0,0,1)\)，所以沿 \(x\) 增大的方向，\nopagebreak[4]
+
+\begin{equation*}
+k_g=\frac{[n,\dot r,\ddot r]}{|\dot r|^3}
+=\frac{2ab}{(a^2+b^2)^{3/2}}.
+\end{equation*}
+
+反向时结果变号。令 \(a=b=c\)，所得绝对值为 \(1/(\sqrt2\,a)\)。该截面到球心距离为 \(a/\sqrt3\)，截圆半径为 \(a\sqrt{2/3}\)，于是 \(\kappa^2-k_n^2=3/(2a^2)-1/a^2\)，与答案平方一致。
+
+\Needspace{8\baselineskip}\subsection{习题 4　球面经纬坐标中的符号}\label{ux4e60ux9898-4-ux7403ux9762ux7ecfux7eacux5750ux6807ux4e2dux7684ux7b26ux53f7}
+
+在球面 \(\mathbf r=a(\cos u\cos v,\cos u\sin v,\sin u)\) 上，\(a>0,\ |u|<\pi/2,\ 0<v<2\pi\)。设 \(\theta\) 从正向经线量起，证明 \(k_g=\theta'-\sin u\,v'\)。
+
+\textbf{证明}　直接求导得 \(E=a^2,\ F=0,\ G=a^2\cos^2u\)。按 \(\mathbf r_u\times\mathbf r_v\) 定向，\(U\) 由南指北，\(V\) 指向经度增加的方向，\(n=-\mathbf r/a\) 为内法向。由式 (1.16)，\nopagebreak[4]
+
+\begin{equation*}
+k_g=\theta'-\frac{\tan u}{a}\sin\theta
+=\theta'-\sin u\,v',
+\end{equation*}
+
+末步用 \(\sin\theta=a\cos u\,v'\)。若改用外法向而仍按原来的坐标架记录 \(\theta\)，整个右边应变号。两极的经纬参数失效，需要先换坐标。
+
+\Needspace{8\baselineskip}\subsection{习题 5　任意参数网的两条坐标线}\label{ux4e60ux9898-5-ux4efbux610fux53c2ux6570ux7f51ux7684ux4e24ux6761ux5750ux6807ux7ebf}
+
+在一般参数系中展开式 (1.15)，再求两族参数曲线的测地曲率。
+
+\textbf{解}　按参数顺序定向，仍以弧长作参数。把加速度中含联络系数的部分分开，\nopagebreak[4]
+
+\begin{align*}
+A&=\Gamma^1_{11}(u')^2+2\Gamma^1_{12}u'v'+\Gamma^1_{22}(v')^2,\\
+B&=\Gamma^2_{11}(u')^2+2\Gamma^2_{12}u'v'+\Gamma^2_{22}(v')^2.
+\end{align*}
+
+由 \(A^1=u''+A,\ A^2=v''+B\) 得\nopagebreak[4]
+
+\begin{equation*}
+k_g=\sqrt D\,(Bu'-Av'+u'v''-v'u'').
+\end{equation*}
+
+沿 \(u\) 曲线有 \(v'=v''=0\)，沿 \(v\) 曲线有 \(u'=u''=0\)，分别得到\nopagebreak[4]
+
+\begin{equation*}
+k_{g1}=\sqrt D\,\Gamma^2_{11}(u')^3,\qquad
+k_{g2}=-\sqrt D\,\Gamma^1_{22}(v')^3.
+\end{equation*}
+
+若两参数均沿增大方向，分别代入 \(u'=1/\sqrt E,\ v'=1/\sqrt G\)。正交时 \(\Gamma^2_{11}=-E_v/(2G),\ \Gamma^1_{22}=-G_u/(2E)\)，与式 (1.22)、(1.23) 一致。
+
+\Needspace{8\baselineskip}\subsection{习题 6　传递作用下的曲线}\label{ux4e60ux9898-6-ux4f20ux9012ux4f5cux7528ux4e0bux7684ux66f2ux7ebf}
+
+设曲面的一群保长变换均把一条曲线 \(C\) 映到自身，并且任意 \(p,q\in C\) 间都有群中元素将 \(p\) 映到 \(q\)。证明曲线有常测地曲率。
+
+\textbf{证明}　把 \(C\) 理解为连通正则曲线，沿它连续选取切向和曲面法向。任取 \(p,q\)，选取题设的保长变换。定理 6.1.2 保证曲面定向改变至多带来一个负号，曲线行进方向改变也至多带来一个负号。因此 \(|k_g(p)|=|k_g(q)|\)。传递性说明这一绝对值恒为某个 \(a\ge0\)。
+
+若 \(a=0\) 已得结论。若 \(a>0\)，连续函数 \(k_g\) 在连通曲线上不可能同时取 \(a\) 与 \(-a\)，否则由介值定理必经过零，矛盾。这个论证允许群中含有反射。若没有全局定向的约定，首先得到的就是绝对值恒定。
+
+\Needspace{8\baselineskip}\subsection{习题 7　转动切方向，读出测地挠率}\label{ux4e60ux9898-7-ux8f6cux52a8ux5207ux65b9ux5411ux8bfbux51faux6d4bux5730ux6320ux7387}
+
+在一点取正向正交单位主方向 \(e_1,e_2\)，主曲率为 \(\kappa_1,\kappa_2\)。求从 \(e_1\) 转过有向角 \(\theta\) 所得方向的测地挠率，并证明它等于法曲率角导数的一半。
+
+\textbf{证明}　令 \(T=\cos\theta\,e_1+\sin\theta\,e_2\)。固定曲面上的点，只转动切方向，故 \(\partial_\theta T=Q\)。由形算子自伴，\nopagebreak[4]
+
+\begin{equation*}
+\frac{d}{d\theta}\langle ST,T\rangle
+=\langle SQ,T\rangle+\langle ST,Q\rangle=2\tau_g.
+\end{equation*}
+
+代入 Euler 公式 \(k_n=\kappa_1\cos^2\theta+\kappa_2\sin^2\theta\)，得\nopagebreak[4]
+
+\begin{equation*}
+\tau_g=\frac12\frac{dk_n}{d\theta}
+=\frac12(\kappa_2-\kappa_1)\sin 2\theta.
+\end{equation*}
+
+按书末提示，也可只在该点选自然基为 \(e_1,e_2\) 的坐标，将 \(E=G=1,\ F=M=0,\ L=\kappa_1,\ N=\kappa_2\) 代入式 (1.25)，结果相同。这里只需在一点选基，脐点也适用。
+
+\Needspace{8\baselineskip}\subsection{习题 8　双曲点的两条渐近曲线}\label{ux4e60ux9898-8-ux53ccux66f2ux70b9ux7684ux4e24ux6761ux6e10ux8fd1ux66f2ux7ebf}
+
+设双曲点处两个渐近方向上的渐近曲线曲率均非零，证明两条曲线的挠率互为相反数，且乘积为 \(K\)。
+
+\textbf{证明}　排定主曲率 \(\kappa_1>0>\kappa_2\)。由 \(k_n=0\) 得\nopagebreak[4]
+
+\begin{equation*}
+\cos^2\theta=\frac{-\kappa_2}{\kappa_1-\kappa_2},\qquad
+\sin^2\theta=\frac{\kappa_1}{\kappa_1-\kappa_2}.
+\end{equation*}
+
+两个无向渐近方向可分别取角 \(\theta\) 与 \(-\theta\)，其中 \(0<\theta<\pi/2\)。习题 7 的 \(\tau_g\) 关于角为奇函数，且\nopagebreak[4]
+
+\begin{equation*}
+\tau_g^2=(\kappa_2-\kappa_1)^2\sin^2\theta\cos^2\theta
+=-\kappa_1\kappa_2=-K.
+\end{equation*}
+
+曲率非零，由定理 6.1.4 可将 \(\tau_g\) 换成空间挠率。按 \(\theta\) 与 \(-\theta\) 的顺序，二者分别为 \(-\sqrt{-K}\) 和 \(\sqrt{-K}\)，乘积为 \(K\)。若某支为直线，测地挠率仍有意义，空间挠率则不能这样定义。
+
+\Needspace{8\baselineskip}\subsection{习题 9　用法曲率与测地挠率恢复曲率关系}\label{ux4e60ux9898-9-ux7528ux6cd5ux66f2ux7387ux4e0eux6d4bux5730ux6320ux7387ux6062ux590dux66f2ux7387ux5173ux7cfb}
+
+证明 \(k_n^2+\tau_g^2-2Hk_n+K=0\)，其中 \(H\) 为平均曲率，\(K\) 为 Gauss 曲率。
+
+\textbf{证明}　以 \(T,Q\) 为基，形算子自伴，第一列为 \((k_n,\tau_g)^{\mathsf T}\)，迹为 \(2H\)，故\nopagebreak[4]
+
+\begin{equation*}
+[S]_{T,Q}=\begin{pmatrix}k_n&\tau_g\\\tau_g&2H-k_n\end{pmatrix}.
+\end{equation*}
+
+取行列式得 \(K=k_n(2H-k_n)-\tau_g^2\)，移项即成。按书末提示，Euler 公式和习题 7 也给出\nopagebreak[4]
+
+\begin{align*}
+k_n-H&=\tfrac12(\kappa_1-\kappa_2)\cos2\theta,\\
+\tau_g&=-\tfrac12(\kappa_1-\kappa_2)\sin2\theta.
+\end{align*}
+
+平方相加得到 \((k_n-H)^2+\tau_g^2=H^2-K\)。切方向转半圈，点 \((k_n,\tau_g)\) 恰好绕这条圆一周，脐点时圆缩为一点。
+
+\Needspace{8\baselineskip}\subsection{习题 10　正交方向的测地挠率}\label{ux4e60ux9898-10-ux6b63ux4ea4ux65b9ux5411ux7684ux6d4bux5730ux6320ux7387}
+
+证明互相垂直的两个切方向的测地挠率之和为零。
+
+\textbf{证明}　沿 \(T\) 的横向是 \(Q\)，沿 \(Q\) 的横向是 \(n\times Q=-T\)。由自伴性，\nopagebreak[4]
+
+\begin{equation*}
+\tau_g(Q)=\langle SQ,-T\rangle=-\langle ST,Q\rangle=-\tau_g(T).
+\end{equation*}
+
+反转其中任一方向不改变它的测地挠率，故结论对无向直线也成立。
+
+\Needspace{12\baselineskip}\section[\S{}6.1.7 原创进阶问题]{6.1.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　同一个起点与车头能决定什么}\label{ux95eeux9898-a-ux540cux4e00ux4e2aux8d77ux70b9ux4e0eux8f66ux5934ux80fdux51b3ux5b9aux4ec0ux4e48}
+
+在圆柱的 \((x,z)\) 坐标中，从 \((0,0)\) 沿给定方向角 \(\alpha\) 出发。能否令单位速曲线的测地曲率恰为指定的连续函数 \(f(s)\)？这些曲线在起点有哪些相同的几何量？
+
+\textbf{解}　取外法向，圆柱的周向和竖向坐标线测地曲率都为零。由式 (1.24)，只须令方向角满足 \(\theta'=f\)。于是\nopagebreak[4]
+
+\begin{align*}
+\theta(s)&=\alpha+\int_0^s f(t)\,dt,\\
+x(s)&=\int_0^s\cos\theta(t)\,dt,\qquad
+z(s)=\int_0^s\sin\theta(t)\,dt.
+\end{align*}
+
+代入 \(X(x,z)\) 得单位速曲线。反过来，给定初值后，每一步积分都唯一，所以这样构造的曲线局部唯一。任意 \(f\) 给出的曲线在起点都有 \(k_n=-\cos^2\alpha/R\) 和 \(\tau_g=\sin\alpha\cos\alpha/R\)，但 \(k_g(0)=f(0)\) 可以任取。给定起点与切向，便确定了法向在起点的变化率。
+
+\Needspace{8\baselineskip}\subsection{问题 B　换一副随车转动的标架}\label{ux95eeux9898-b-ux6362ux4e00ux526fux968fux8f66ux8f6cux52a8ux7684ux6807ux67b6}
+
+沿曲线取任意正向单位正交切标架 \(U,V\)，记 \(\omega=U'\cdot V\)。若把这副标架再正转一个随弧长变化的角 \(\psi(s)\)，证明 \(\theta'+\omega\) 不变。能否使新标架在切平面内的转动率处处为零？
+
+\textbf{解}　设 \(\widetilde U=\cos\psi\,U+\sin\psi\,V\)，\(\widetilde V=-\sin\psi\,U+\cos\psi\,V\)。从 \(\widetilde U\) 到 \(T\) 的有向角为 \(\widetilde\theta=\theta-\psi\)。按式 (1.20) 的内积计算，\nopagebreak[4]
+
+\begin{equation*}
+\widetilde\omega=\widetilde U'\cdot\widetilde V=\psi'+\omega,\qquad
+\widetilde\theta'+\widetilde\omega=\theta'+\omega.
+\end{equation*}
+
+在一个参数区间上取 \(\psi(s)=-\int_0^s\omega(t)\,dt\) 即可。若曲线闭合、原标架首尾相同，又要求新标架首尾相同，则还须 \(\int_0^\ell\omega\,ds\) 为 \(2\pi\) 的整数倍，其中 \(\ell\) 为全长。局部可以消去的转动，绕完一圈仍可能留下一个角度。
+
+\Needspace{8\baselineskip}\subsection{问题 C　把脚下的曲面绕直线转动}\label{ux95eeux9898-c-ux628aux811aux4e0bux7684ux66f2ux9762ux7ed5ux76f4ux7ebfux8f6cux52a8}
+
+取直线 \(c(s)=(s,0,0)\)。能否找一个包含这条直线的曲面，使沿直线的测地挠率等于任意给定的光滑函数 \(h(s)\)？
+
+\textbf{解}　直线的 \(T\) 恒定，故 \(k_g=k_n=0\)。要使 \(Q'\cdot n=h\)，只需让横向量在垂直于 \(T\) 的平面内以给定角速度转动。取\nopagebreak[4]
+
+\begin{align*}
+\beta(s)&=\int_0^s h(t)\,dt,\qquad Q(s)=(0,\cos\beta,\sin\beta),\\
+Y(s,t)&=c(s)+tQ(s).
+\end{align*}
+
+\(Y_s\) 的第一分量为 \(1\)，\(Y_t=Q\) 的第一分量为 \(0\) 且长度为一，故曲面正则。沿 \(t=0\)，法向为 \(n=T\times Q=(0,-\sin\beta,\cos\beta)\)，直接得到 \(Q'=h n\)。由习题 9，此处 \(K=-h^2\)。同一条直线可落在平面上，也可落在负曲率曲面上。这进一步说明为什么不能在直线上用空间挠率替代测地挠率。
+
+\Needspace{16\baselineskip}\subsection{问题 D　只知道所有方向的测地挠率}\label{ux95eeux9898-d-ux53eaux77e5ux9053ux6240ux6709ux65b9ux5411ux7684ux6d4bux5730ux6320ux7387}
+
+在同一有向欧氏平面上，两个自伴算子给出的测地挠率在每个方向都相等。能否恢复形算子？补测一个方向的法曲率是否足够？
+
+\textbf{解}　令两算子之差为 \(A\)，则对任意单位向量 \(T\) 都有 \(\langle AT,Q\rangle=0\)。这意味着每个方向都是 \(A\) 的特征方向。取一组正交单位基 \(e_1,e_2\)，写 \(Ae_i=\lambda_i e_i\)。由于 \(A(e_1+e_2)\) 也平行于 \(e_1+e_2\)，有 \(\lambda_1=\lambda_2\)。故 \(A=\lambda\,\mathrm{Id}\)。反过来，加上这种算子对测地挠率没有影响。
+
+因此只差一个标量。补测任一单位方向的法曲率，差值就是 \(\lambda\)。也可由习题 7 直接重建，\nopagebreak[4]
+
+\begin{equation*}
+k_n(\theta)=k_n(0)+2\int_0^\theta \tau_g(t)\,dt.
+\end{equation*}
+
+知道每个单位方向上的二次型值，利用齐次性恢复所有向量上的值，再由极化恒等式恢复对称双线性型，形算子也就确定了。
+
+\Needspace{12\baselineskip}\section[\S{}6.1.8 方法回顾与教材校审]{6.1.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　只问一点且已知空间参数时，用混合积除以速率的三次方。只给度量时，用式 (1.15)，遇到正交网则优先用式 (1.20)，先把方向角与坐标架的转动分开。若题中只给一个切方向，试着写出形算子在 \(T,Q\) 下的第一列，它同时给出法曲率与测地挠率。
+
+\textbf{教材校审}　印刷第 179 页提到的平面曲线对应本书 §2.8。式 (1.8) 的符号由 \(n\cdot B_F\) 决定。定理 1.2 需区分定向，式 (1.16) 的角要连续取支。定理 1.4 在曲率非零处应用。第 1 题的长度取绝对值，第 2、3 题分别给定行进方向，第 4 题采用参数诱导的内法向。第 6 题先由传递性确定绝对值，再用连续性确定符号。
+
+\textbf{合书自测}　把纸上的斜直线改成抛物线 \(z=bx^2/2\)，其中 \(b\ne0\)。沿 \(x\) 增大的方向把它卷到半径 \(R\) 的外向圆柱上。在 \(x=0\) 处，把它和卷起的水平切线作比较。哪两个量相同？再把圆柱翻成内法向，哪些量变号？
+
+\textbf{核对}　抛物线卷起后，起点的速度与加速度分别为 \((0,1,0)\) 和 \((-1/R,0,b)\)。此时速率为一，\(Q=(0,0,1)\)，故 \(k_g=b,\ k_n=-1/R,\ \tau_g=0\)。水平直线卷起后 \(k_g=0\)，其余两量相同。改取内法向，\(k_g,k_n\) 反号，\(\tau_g\) 不变。沿纸面测得的弯曲确实能区分这两条相切曲线。
+
+\textbf{通向下一节}　若 \(k_g\) 沿全程恒为零，单位速曲线就处处只有法向加速度。§6.2 将用这一条件写出测地线方程，再用圆柱上的不同绕行方式检验两点间的最短路。
+
+\end{document}
