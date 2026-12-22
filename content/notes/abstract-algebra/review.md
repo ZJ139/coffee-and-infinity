@@ -252,6 +252,8 @@ updated_at: "2026-12-22"
 
 ## 发布与验收记录
 
+2026 年 12 月 22 日，A09 的 [§5.1 分式域](https://zj139.github.io/coffee-and-infinity/notes/11864d26d4b20df7ab1b14e1/)、[§5.2 域的特征](https://zj139.github.io/coffee-and-infinity/notes/6078f936b34dccb3882117c1/)、[§5.3 单纯扩张](https://zj139.github.io/coffee-and-infinity/notes/e16af54b36db7276a415066e/)、[§5.4 有限扩张与代数扩张](https://zj139.github.io/coffee-and-infinity/notes/55ea9758191eba7e2850e8e5/)均通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51017983199/job/157519753559)。正文 24 / 30 节，绪论单列。习题五第 1—11 题各收一次。下批 A10 精读 §5.5《分裂域》，核齐第 12—17 题。
+
 2026 年 12 月 22 日，A08 的 [§4.7 唯一分解整环](https://zj139.github.io/coffee-and-infinity/notes/e7b6f2c55043c29bb0989cad/)与[配套 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-7.pdf)已通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50996248858/job/157454391231)。第四章七节与习题四第 1—26 题全部核齐。正文 20 / 30 节，绪论单列。下一批 A09 从 §5.1 分式域到 §5.4 有限扩张与代数扩张。
 
 2026 年 12 月 22 日，A07 的 [§4.3 子环　理想与商环](https://zj139.github.io/coffee-and-infinity/notes/b135eaf120b20cca550068cd/)、[§4.4 素理想与极大理想](https://zj139.github.io/coffee-and-infinity/notes/b5ac9597fc1cba006db837f2/)、[§4.5 环的同态](https://zj139.github.io/coffee-and-infinity/notes/bbcb8ab2ee405183ec701145/)、[§4.6 同态基本定理](https://zj139.github.io/coffee-and-infinity/notes/b8d27faf6358cc08507e04f2/)逐节通过[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)。正文 19 / 30 节，绪论单列。习题四第 1—24 题各收一次。下一批 A08 单独精读 §4.7《唯一分解整环》，用习题四第 25、26 题核齐全章 26 题。
