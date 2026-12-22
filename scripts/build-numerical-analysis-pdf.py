@@ -43,6 +43,8 @@ preamble = r"""\documentclass[11pt,a4paper]{article}
 \vspace{.6em}
 """
 def convert(text):
+    # The browser may wrap at a plain space. Keep the full em in print.
+    text=re.sub(r'^(\*\*(?:例|定理|定义) [^*\n]+\*\*) ',r'\1　',text,flags=re.M)
     def figure(m):
         return (r'\begin{center}\begin{minipage}{.90\linewidth}\centering'+'\n'+
                 r'\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/'+m[1]+'.pdf}\n'+
