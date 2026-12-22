@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §6.7，正文 34/42。G13（§6.8—6.9）已编写，待逐节核验正式网页与 PDF。
+- 已正式验收至 §6.9，正文 36/42。下一批为 G14（§7.1—7.2），从印刷第 252 页（PDF 第 255 页）起。
 
 ## 本次记录
 
@@ -122,8 +122,8 @@
 | 6.5 | 曲面上切向量的平行移动 | 215 | 正式网页与PDF已验收，PR #272 |
 | 6.6 | 抽象曲面 | 222 | 正式网页与PDF已验收，PR #272 |
 | 6.7 | 抽象曲面上的几何学 | 226 | 正式网页与PDF已验收，PR #272 |
-| 6.8 | 抽象曲面的曲率 | 235 | 已编写，待正式验收 |
-| 6.9 | Gauss-Bonnet 公式 | 243 | 已编写，待正式验收 |
+| 6.8 | 抽象曲面的曲率 | 235 | 正式网页与PDF已验收，PR #277 |
+| 6.9 | Gauss-Bonnet 公式 | 243 | 正式网页与PDF已验收，PR #277 |
 | 7.1 | 外形式 | 252 | 未发布 |
 | 7.2 | 外微分形式和外微分 | 263 | 未发布 |
 | 7.3 | 三维欧氏空间中的标架族 | 278 | 未发布 |
@@ -823,3 +823,15 @@
 | --- | ---: | ---: | ---: | --- |
 | §6.8 | 10 | 8 / 16 | 342733 | `a69cc9bbe58b55c0e7317af0f1b912ffa4f8c1f98bce407ed7e1e7f4a6ec80e8` |
 | §6.9 | 11 | 8 / 16 | 365898 | `8124407a2d782cb4cac59c27ae90cc1180fac5d85ab8cb3ff95249efa4b727c6` |
+
+### G13 正式发布与验收
+
+[PR #277](https://github.com/ZJ139/coffee-and-infinity/pull/277) 已合并至 [6e531f9](https://github.com/ZJ139/coffee-and-infinity/commit/6e531f9f725e0e6e7b2e62420bc1c1cd1ccca4a1)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51124638594)通过 232 项测试，预编译 51288 个去重公式，生成 1287 个页面，核对 1304 份 HTML 和 274778 个站内链接及资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51124638594/job/157904951395)通过。课程入口、§6.7 至 §6.9 的双向导航、公式、辅助 MathML、四幅插图和八道原创进阶题均已核对。Chromium 模拟 320、390、820、1440 像素视口，目录均可定位到正文，整页无横向溢出。未使用实体手机或平板。两份正式 PDF 的 SHA-256 均与逐页校对稿一致。
+
+- [§6.8 抽象曲面的曲率](https://zj139.github.io/coffee-and-infinity/notes/a9ecc41420908635fb24a726/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-8)。328 处公式及对应 MathML、277 个去重公式图像、1 幅插图、8 个目录目标。教材无独立习题组，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-8.pdf) 共 10 页，342733 字节，SHA-256 为 `a69cc9bbe58b55c0e7317af0f1b912ffa4f8c1f98bce407ed7e1e7f4a6ec80e8`。
+
+- [§6.9 Gauss-Bonnet 公式](https://zj139.github.io/coffee-and-infinity/notes/8d3fc057e978f498b7af5c08/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-9)。281 处公式及对应 MathML、224 个去重公式图像、3 幅插图、8 个目录目标。教材无独立习题组，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-9.pdf) 共 11 页，365898 字节，SHA-256 为 `8124407a2d782cb4cac59c27ae90cc1180fac5d85ab8cb3ff95249efa4b727c6`。
+
+第六章全部九节通过，正文累计验收 **36/42**。绪论单列，附录仍为 0/3。下一批为 **G14，§7.1 外形式、§7.2 外微分形式和外微分**，从印刷第 252 页（PDF 第 255 页）起。在直角坐标与极坐标下分别计算同一个一形式的外微分，核对有向面积的符号和极点的处理。
