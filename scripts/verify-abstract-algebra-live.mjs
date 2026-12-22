@@ -32,7 +32,11 @@ const notes = [
   {name:'ch04-s4', pdf:'4-4', neighbors:['ch04-s3','ch04-s5'], exercises:[14,15,16]},
   {name:'ch04-s5', pdf:'4-5', neighbors:['ch04-s4','ch04-s6'], exercises:[17,18,19,20,23]},
   {name:'ch04-s6', pdf:'4-6', neighbors:['ch04-s5','ch04-s7'], exercises:[21,22,24]},
-  {name:'ch04-s7', pdf:'4-7', neighbors:['ch04-s6'], exercises:[25,26]},
+  {name:'ch04-s7', pdf:'4-7', neighbors:['ch04-s6','ch05-s1'], exercises:[25,26]},
+  {name:'ch05-s1', pdf:'5-1', neighbors:['ch04-s7','ch05-s2'], exercises:[1,2]},
+  {name:'ch05-s2', pdf:'5-2', neighbors:['ch05-s1','ch05-s3'], exercises:[3]},
+  {name:'ch05-s3', pdf:'5-3', neighbors:['ch05-s2','ch05-s4'], exercises:[7,11]},
+  {name:'ch05-s4', pdf:'5-4', neighbors:['ch05-s3'], exercises:[4,5,6,8,9,10]},
   {name:'review', neighbors:[]}
 ];
 const source = name => 'notes/abstract-algebra/'+name+'.md';
@@ -121,7 +125,7 @@ try {
   });
   await viewports('directory');
 
-  const chapterFourExercises=[];
+  const chapterFourExercises=[], chapterFiveExercises=[];
   for (const {name,pdf,neighbors,exercises} of notes) {
     const md=(await readFile('content/'+source(name),'utf8')).replace(/^---\r?\n[\s\S]*?\n---\r?\n/,'');
     // Each source formula has one matched pair of $ or $$ delimiters.
@@ -179,8 +183,14 @@ try {
         assert.equal(stats.headings.length,8);
         assert.deepEqual(stats.headings.slice(5),['476-教材习题全解','477-原创进阶问题','478-第四章回顾与闭卷迁移']);
       }
+      if (/^ch05-s[1-4]$/.test(name)) {
+        assert.equal(stats.figures,1);
+        assert.equal(stats.headings.length,8);
+        assert.equal(stats.headings[7],'5'+name.at(-1)+'8-闭卷迁移与回顾');
+      }
       return stats;
     });
+    if (/^ch05-s[1-4]$/.test(name)) chapterFiveExercises.push(...info.exercises);
     if (name.startsWith('ch04-')) chapterFourExercises.push(...info.exercises);
     console.log('Abstract algebra',url(name),JSON.stringify(info));
     if (pdf) {
@@ -196,6 +206,8 @@ try {
     }
     await viewports(name,pdf?info.anchors:[]);
   }
+  assert.deepEqual(chapterFiveExercises.sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i+1));
+  console.log('Abstract algebra chapter five exercises 1–11 verified exactly once');
   assert.deepEqual(chapterFourExercises.sort((a,b)=>a-b),Array.from({length:26},(_,i)=>i+1));
   console.log('Abstract algebra chapter four exercises 1–26 verified exactly once');
 } finally {
