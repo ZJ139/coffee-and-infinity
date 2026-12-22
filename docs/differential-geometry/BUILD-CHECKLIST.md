@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §5.5，第五章完成，正文 27/42。下一批为 G10（§6.1—6.2），从印刷第 179 页（PDF 第 182 页）起。
+- 已正式验收至 §6.2，正文 29/42。下一批为 G11（§6.3—6.4），从印刷第 198 页（PDF 第 201 页）起。
 
 ## 本次记录
 
@@ -115,8 +115,8 @@
 | 5.3 | 曲面论基本方程 | 161 | 正式网页与PDF已验收，PR #252 |
 | 5.4 | 曲面的存在性定理 | 166 | 正式网页与PDF已验收，PR #252 |
 | 5.5 | Gauss 定理 | 170 | 正式网页与PDF已验收，PR #258 |
-| 6.1 | 测地曲率和测地挠率 | 179 | 稿件完成，待正式验收 |
-| 6.2 | 测地线 | 188 | 稿件完成，待正式验收 |
+| 6.1 | 测地曲率和测地挠率 | 179 | 正式网页与PDF已验收，PR #262 |
+| 6.2 | 测地线 | 188 | 正式网页与PDF已验收，PR #262 |
 | 6.3 | 测地坐标系和法坐标系 | 198 | 未发布 |
 | 6.4 | 常曲率曲面 | 209 | 未发布 |
 | 6.5 | 曲面上切向量的平行移动 | 215 | 未发布 |
@@ -709,3 +709,15 @@
 | --- | ---: | ---: | ---: | --- |
 | §6.1 | 12 | 8 / 16 | 347424 | `cba630c7987ab6e93988e420979fc84d043b011f7beb69ae292929fa049ea04a` |
 | §6.2 | 13 | 9 / 18 | 374733 | `3ac2b4e7e1f66bd9d372eda9e82233e640ab4aac7af0731acb6e8ec3ac09e3c9` |
+
+### G10 正式发布与验收
+
+[PR #262](https://github.com/ZJ139/coffee-and-infinity/pull/262) 已合并至 [87ad6e4](https://github.com/ZJ139/coffee-and-infinity/commit/87ad6e4252ffc01143c624cbda17818990c59ebc)。[构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51042092584)通过 221 项测试，预编译 48414 个去重公式，生成 1269 个页面，核对 1286 份 HTML 和 264352 个站内链接及资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51042092584/job/157620574171)确认课程入口、前后节导航、公式与辅助 MathML、插图、习题和 PDF 均通过。Chromium 在 320、390、820、1440 像素模拟视口下均可由目录定位正文，整页无横向溢出。未做实体设备测试。两份下载文件的 SHA-256 均与逐页校对稿一致。
+
+- [§6.1 测地曲率和测地挠率](https://zj139.github.io/coffee-and-infinity/notes/bb4653b7eb280b64c969dec2/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-1)。386 处公式和对应的 MathML、301 个去重公式图像、2 幅插图、10 道教材题、4 道原创进阶题、8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-1.pdf) 共 12 页，347424 字节，SHA-256 为 `cba630c7987ab6e93988e420979fc84d043b011f7beb69ae292929fa049ea04a`。
+
+- [§6.2 测地线](https://zj139.github.io/coffee-and-infinity/notes/494a04121db72231b431d759/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-2)。409 处公式和对应的 MathML、327 个去重公式图像、2 幅插图、12 道教材题、4 道原创进阶题、9 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-2.pdf) 共 13 页，374733 字节，SHA-256 为 `3ac2b4e7e1f66bd9d372eda9e82233e640ab4aac7af0731acb6e8ec3ac09e3c9`。
+
+正文累计验收 **29/42**，绪论和附录单列。下一批为 **G11，§6.3 测地坐标系和法坐标系、§6.4 常曲率曲面**，从印刷第 198 页（PDF 第 201 页）起。先比较从一点出发与从一条曲线垂直出发，再由小测地圆的周长读出曲率。

@@ -185,7 +185,7 @@ updated_at: "2026-12-22"
 
 ## 发布验收记录
 
-绪论和正文至 §5.5 已完成正式网页与 PDF 验收。正文进度为 **27/42**，绪论单独记录。G10（§6.1—6.2）待正式验收。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论和正文至 §6.2 已完成正式网页与 PDF 验收。正文进度为 **29/42**，绪论单独记录。下一批为 G11（§6.3—6.4）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -518,3 +518,15 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 [§6.2 测地线](/notes/494a04121db72231b431d759/) 用同一条螺旋线比较固定绕数和允许换路时的最短性。建议将 §6.2.6 的第一变分与问题 D 的球面长弧对读。教材习题 1—12 含第 5、7、9、12 题的全部小问与追问，另有四道原创进阶题，校审见 DG-142—148。
 
 两节均核对印刷第 362 页的提示。四幅图由同一组数据输出为 SVG 与矢量 PDF。独立复算见 `scripts/review-differential-geometry-geodesics.py`。
+
+### G10 正式发布与验收
+
+[PR #262](https://github.com/ZJ139/coffee-and-infinity/pull/262) 已合并至 [87ad6e4](https://github.com/ZJ139/coffee-and-infinity/commit/87ad6e4252ffc01143c624cbda17818990c59ebc)。[构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51042092584)通过 221 项测试，预编译 48414 个去重公式，生成 1269 个页面，核对 1286 份 HTML 和 264352 个站内链接及资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51042092584/job/157620574171)确认课程入口、前后节导航、公式与辅助 MathML、插图、习题和 PDF 均通过。Chromium 在 320、390、820、1440 像素模拟视口下均可由目录定位正文，整页无横向溢出。未做实体设备测试。两份下载文件的 SHA-256 均与逐页校对稿一致。
+
+- [§6.1 测地曲率和测地挠率](https://zj139.github.io/coffee-and-infinity/notes/bb4653b7eb280b64c969dec2/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-1)。386 处公式和对应的 MathML、301 个去重公式图像、2 幅插图、10 道教材题、4 道原创进阶题、8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-1.pdf) 共 12 页，347424 字节，SHA-256 为 `cba630c7987ab6e93988e420979fc84d043b011f7beb69ae292929fa049ea04a`。
+
+- [§6.2 测地线](https://zj139.github.io/coffee-and-infinity/notes/494a04121db72231b431d759/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-2)。409 处公式和对应的 MathML、327 个去重公式图像、2 幅插图、12 道教材题、4 道原创进阶题、9 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-2.pdf) 共 13 页，374733 字节，SHA-256 为 `3ac2b4e7e1f66bd9d372eda9e82233e640ab4aac7af0731acb6e8ec3ac09e3c9`。
+
+正文累计验收 **29/42**，绪论和附录单列。下一批为 **G11，§6.3 测地坐标系和法坐标系、§6.4 常曲率曲面**，从印刷第 198 页（PDF 第 201 页）起。先比较从一点出发与从一条曲线垂直出发，再由小测地圆的周长读出曲率。
