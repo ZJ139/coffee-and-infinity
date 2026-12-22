@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §6.2，正文 29/42。G11（§6.3—6.4）已编写，待正式验收。
+- 已正式验收至 §6.4，正文 31/42。下一批为 G12（§6.5—6.7），从印刷第 215 页（PDF 第 218 页）起。
 
 ## 本次记录
 
@@ -117,8 +117,8 @@
 | 5.5 | Gauss 定理 | 170 | 正式网页与PDF已验收，PR #258 |
 | 6.1 | 测地曲率和测地挠率 | 179 | 正式网页与PDF已验收，PR #262 |
 | 6.2 | 测地线 | 188 | 正式网页与PDF已验收，PR #262 |
-| 6.3 | 测地坐标系和法坐标系 | 198 | 已编写，待正式验收 |
-| 6.4 | 常曲率曲面 | 209 | 已编写，待正式验收 |
+| 6.3 | 测地坐标系和法坐标系 | 198 | 正式网页与PDF已验收，PR #267 |
+| 6.4 | 常曲率曲面 | 209 | 正式网页与PDF已验收，PR #267 |
 | 6.5 | 曲面上切向量的平行移动 | 215 | 未发布 |
 | 6.6 | 抽象曲面 | 222 | 未发布 |
 | 6.7 | 抽象曲面上的几何学 | 226 | 未发布 |
@@ -743,3 +743,15 @@
 | --- | ---: | ---: | ---: | --- |
 | §6.3 | 10 | 8 / 16 | 340735 | `a9f1c634065dd9b959b033a4acf8852e5a1e1fcb4938b44d7e4fc5acc55a44d4` |
 | §6.4 | 12 | 8 / 16 | 352128 | `b8d2d7cabc85fb2c5475a7cac8583914c3eda4a21ca732a73a4e8526ac518c34` |
+
+### G11 正式发布与验收
+
+[PR #267](https://github.com/ZJ139/coffee-and-infinity/pull/267) 已合并至 [029dfbd](https://github.com/ZJ139/coffee-and-infinity/commit/029dfbd16c45521bc7f8107b733487a903e861f2)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479)通过。本批与抽象代数 A11 同次发布，验收版本为 [b8106f6](https://github.com/ZJ139/coffee-and-infinity/commit/b8106f66e6eff35c2c5877b2838bd0bac1dd2776)。通过 225 项测试，预编译 49106 个去重公式，生成 1273 个页面，核对 1290 份 HTML 和 266943 个站内链接及资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51070983479/job/157714371120)通过。核查课程入口、§6.2 至 §6.4 之间的双向导航、公式与辅助 MathML、插图、题数和目录。Chromium 在 320、390、820、1440 像素模拟视口下均能从目录定位到正文，整页无横向溢出。未使用实体手机或平板。两份线上 PDF 的 SHA-256 均与逐页校对稿一致。
+
+- [§6.3 测地坐标系和法坐标系](https://zj139.github.io/coffee-and-infinity/notes/56d4798002b0be75dea99d54/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-3)。280 处公式和对应的 MathML、214 个去重公式图像、2 幅插图、3 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-3.pdf) 共 10 页，340735 字节，SHA-256 为 `a9f1c634065dd9b959b033a4acf8852e5a1e1fcb4938b44d7e4fc5acc55a44d4`。
+
+- [§6.4 常曲率曲面](https://zj139.github.io/coffee-and-infinity/notes/c66163cb39f4a2ac22521359/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-6-4)。326 处公式和对应的 MathML、271 个去重公式图像、2 幅插图、7 道教材题、4 道原创进阶题和 8 个目录目标。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-6-4.pdf) 共 12 页，352128 字节，SHA-256 为 `b8d2d7cabc85fb2c5475a7cac8583914c3eda4a21ca732a73a4e8526ac518c34`。
+
+正文累计验收 **31/42**，绪论和附录单列。下一批为 **G12，§6.5—6.7 平行移动与抽象曲面**，从印刷第 215 页（PDF 第 218 页）起。先在圆柱与球面上沿路移动切向量，再用度量和联络说明为什么返回起点时方向可能改变。

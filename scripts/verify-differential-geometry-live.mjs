@@ -6,7 +6,9 @@ import {setTimeout as delay} from 'node:timers/promises';
 import catalog from '../src/differentialGeometryCatalog.json' with {type:'json'};
 import config from '../site.config.json' with {type:'json'};
 
-const section = process.argv[2] ?? '6.4';
+const sections = catalog.chapters.flatMap(c => c.sections);
+const accepted = sections.filter(s => s.acceptance === 'accepted');
+const section = process.argv[2] ?? accepted.at(-1)?.number;
 const checks = new Map([
   ['2.4', {formulas:550, exercises:11, screenshot:'frenet'}],
   ['2.5', {formulas:486, exercises:7, screenshot:'reconstruction'}],
@@ -37,7 +39,6 @@ const checks = new Map([
 ]);
 const check = checks.get(section);
 assert.ok(check, 'Expected a section from 2.4 through 6.4');
-const sections = catalog.chapters.flatMap(c => c.sections);
 const index = sections.findIndex(s => s.number === section);
 assert.ok(index > 0, 'Missing §'+section+' or its predecessor in the course catalog');
 const item = sections[index];
@@ -86,6 +87,14 @@ try {
     const entry = page.locator('#section-'+slug);
     assert.ok(await hasLink(entry.locator('h3'),url), 'Missing lecture in directory');
     assert.ok(await hasLink(entry,route('files/'+pdf)), 'Missing PDF in directory');
+    if (item.acceptance === 'accepted') {
+      const progress = '正文验收进度：'+accepted.length+' / '+catalog.total+' 节';
+      assert.ok((await page.locator('article').innerText()).includes(progress), progress);
+      const registered = await page.locator('section[id^="section-"]').evaluateAll(rows =>
+        rows.filter(row => row.textContent.includes('网页与 PDF 已验收')).map(row => row.id));
+      assert.deepEqual(registered, accepted.map(s => 'section-'+s.number.replace('.', '-')));
+      console.log('DG register verified',progress,registered.at(-1));
+    }
   });
   await visit(previous,async () => {
     assert.ok(await hasLink(page.locator('article'),url), 'Missing next lecture link');
