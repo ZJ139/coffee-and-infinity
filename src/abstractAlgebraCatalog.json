@@ -174,7 +174,7 @@
           "title": "环的定义与例子",
           "page": 73,
           "sourcePath": "notes/abstract-algebra/ch04-s1.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "1、3",
           "exerciseAnchor": "416-教材习题全解",
           "challengeAnchor": "417-原创进阶问题"
@@ -184,7 +184,7 @@
           "title": "环的基本性质",
           "page": 77,
           "sourcePath": "notes/abstract-algebra/ch04-s2.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "2、4–9",
           "exerciseAnchor": "427-教材习题全解",
           "challengeAnchor": "428-原创进阶问题"
