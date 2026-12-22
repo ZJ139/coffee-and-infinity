@@ -24,12 +24,12 @@ Lichao《抽象代数》为主教材，Yao《抽象代数学》补充证明、�
 | [§3.5 直积与有限交换群](../../content/notes/abstract-algebra/ch03-s5.md) | 已校审，16 页 PDF | [PR #240](https://github.com/ZJ139/coffee-and-infinity/pull/240) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50949767871/job/157300819102)通过，正文 13/30 |
 | [§4.1 环的定义与例子](../../content/notes/abstract-algebra/ch04-s1.md) | 已校审，10 页 PDF | [PR #244](https://github.com/ZJ139/coffee-and-infinity/pull/244) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)通过，正文 14/30 |
 | [§4.2 环的基本性质](../../content/notes/abstract-algebra/ch04-s2.md) | 已校审，12 页 PDF | [PR #244](https://github.com/ZJ139/coffee-and-infinity/pull/244) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50964550514/job/157350034732)通过，正文 15/30 |
-| [§4.3 子环　理想与商环](../../content/notes/abstract-algebra/ch04-s3.md) | 已校审，10 页 PDF | 待合并 | 待正式验收 |
-| [§4.4 素理想与极大理想](../../content/notes/abstract-algebra/ch04-s4.md) | 已校审，9 页 PDF | 待合并 | 待正式验收 |
-| [§4.5 环的同态](../../content/notes/abstract-algebra/ch04-s5.md) | 已校审，10 页 PDF | 待合并 | 待正式验收 |
-| [§4.6 同态基本定理](../../content/notes/abstract-algebra/ch04-s6.md) | 已校审，9 页 PDF | 待合并 | 待正式验收 |
+| [§4.3 子环　理想与商环](../../content/notes/abstract-algebra/ch04-s3.md) | 已校审，10 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 16/30 |
+| [§4.4 素理想与极大理想](../../content/notes/abstract-algebra/ch04-s4.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 17/30 |
+| [§4.5 环的同态](../../content/notes/abstract-algebra/ch04-s5.md) | 已校审，10 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 18/30 |
+| [§4.6 同态基本定理](../../content/notes/abstract-algebra/ch04-s6.md) | 已校审，9 页 PDF | [PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并 | [正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)通过，正文 19/30 |
 
-**本批 A07 为 §4.3—4.6。** 四节稿件已齐，逐节核验正式网页与 PDF 后登记。正文已验收 15/30，绪论单列，个人学习记录另计。
+**下一批 A08 为 §4.7《唯一分解整环》。** 区分分解的存在性与唯一性，从欧氏整环和主理想整环读到唯一分解整环。核对习题四第 25、26 题，完成第四章。正文已验收 19/30，绪论单列，个人学习记录另计。
 
 ## 逐节维护
 
@@ -198,6 +198,21 @@ Chromium 在 320、390、768、1440 像素视口下检查课程目录、前后�
 - §4.5 对照印刷第 86—88、97 页。定义 4.11、例 4.20—4.23、定理 4.7、命题 4.4 和式（4.1）、（4.2），习题四第 17—20、23 题。区分像与陪域的单位元，核对高斯整数格点及两种模五取值。补题取自 Yao §3.3 第 1、6、7 题。
 - §4.6 对照印刷第 89—91、97 页。定理 4.8—4.10、推论及例 4.24—4.26，习题四第 21、22、24 题。补证子环对应，分清逐元幂零和统一指数，闭卷题将变量换成非首一式。选补 Yao §3.3 第 2、4、9、10 题。第四章第 1—24 题各收一次，第 25、26 题留给 §4.7。
 - 本地类型检查、11 项课程测试、公式预编译及 22 个课程页面的静态检查通过。四节各有 8 个目次目标和 1 幅同源矢量图，公式与 MathML 分别为 494、486、459、428 对。四份 A4 PDF 合计 38 页，逐页复核页码、32 个一级书签、64 个目次链接、字体和公式边界。不同视口与线上 PDF 字节比对在正式验收中单列。
+
+### 2026 年 12 月 22 日　A07 上线验收
+
+[PR #248](https://github.com/ZJ139/coffee-and-infinity/pull/248) 已合并至 [2d516bb](https://github.com/ZJ139/coffee-and-infinity/commit/2d516bbe5864779517b4fd296379127da30063e1)。[全站构建](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157380739952)通过类型检查、公式预编译、218 项自动测试及 1,273 个 HTML 页面的站内验证。[部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157389764505)与[正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/50978020839/job/157390010365)均通过。
+
+Chromium 在 320、390、768、1440 像素视口核验课程目录、讲义、校审页、邻节与习题链接及页内跳转。四节共 1,867 处公式，与 MathML 逐一配对，四幅图均可加载。复查既有讲义时，§2.3 和 §3.4 的图片首次解码失败，自动重试后通过。含绪论的 20 份正式 PDF 与仓库版本逐字节一致。未在 iOS Safari 真机测试。
+
+| 正文 | 公式 | 目次 | PDF 字节 | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| [§4.3 子环　理想与商环](https://zj139.github.io/coffee-and-infinity/notes/b135eaf120b20cca550068cd/) | 494 | 8 | [286842](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-3.pdf) | `411bb0e918a10f1326bde4ba873dd0033711de823cbfec67bee5f691a15a95dc` |
+| [§4.4 素理想与极大理想](https://zj139.github.io/coffee-and-infinity/notes/b5ac9597fc1cba006db837f2/) | 486 | 8 | [274771](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-4.pdf) | `e06b2edd9be0ea4ac648a6484e7f3104b71fb63d0a15e29ded3a4e90ab7870f1` |
+| [§4.5 环的同态](https://zj139.github.io/coffee-and-infinity/notes/bbcb8ab2ee405183ec701145/) | 459 | 8 | [293690](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-5.pdf) | `4bf1cb022dd4c9a6d937e75ae705a065282a0ed25f030f3e744c86f44799e54f` |
+| [§4.6 同态基本定理](https://zj139.github.io/coffee-and-infinity/notes/b8d27faf6358cc08507e04f2/) | 428 | 8 | [287917](https://zj139.github.io/coffee-and-infinity/files/notes/abstract-algebra/abstract-algebra-4-6.pdf) | `f8d2c8e63259ae1d2c117b1413901e16a76bb86e56650bfbe61cc8a57a3f43c7` |
+
+§4.3—4.6 依次计入第 16—19 节。下一批 A08 单独精读 §4.7《唯一分解整环》，用习题四第 25、26 题核齐全章 26 题。保留课程测试及正式验收脚本，撤下 A07 临时工作流步骤。
 
 ## 生成与检查
 
