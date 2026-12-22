@@ -1,0 +1,648 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={4.4 主方向和主曲率的计算},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第四章：曲面的第二基本形式}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 4.4 主方向和主曲率的计算\par}\vspace{6pt}
+{第四章\quad 曲面的第二基本形式\par}\end{center}
+在圆柱上，凭借对称性就能猜到两条主方向。若只给你两种基本形式的六个系数，连曲面的图形也看不到，该怎样找到这两条方向，并把每个方向与它的主曲率配对？算完后，我们再回到上节的圆柱核对答案。
+
+\textbf{七分钟独立思考}　以横截圆弧长 \(s\) 和高度 \(z\) 为坐标。取外法向，已知 \(I=ds^2+dz^2\)，\(II=-\frac1R\,ds^2\)。令 \(s=u+v,\ z=v\)。在新参数中写出沿母线向上的单位速度，再问参数速度 \((1,1)\) 的实际长度是多少。
+
+\textbf{首读主线}　从 §4.4.1 的两个内积得到特征方程，用 §4.4.2 的两种次序各算一次圆柱。读到 §4.4.3 时，要能解释为什么一对正交坐标方向未必是主方向。
+
+\textbf{深入推导}　把 §4.4.4 的两种矩阵写法逐项对应，再读 §4.4.5 的面积比。习题 6 用切映射处理平行曲面，习题 7、8 专门追查除以零会丢掉哪些脐点。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 131---139 页，止于 §4.5。核对式 (4.1)---(4.30)、定理 4.1---4.5、习题 1---9 及第 358 页第 6---8 题提示。两幅图按参数方程和截面方程绘制。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}4.4.1 从两个内积到主曲率方程]{4.4.1 从两个内积到主曲率方程}\label{ux4eceux4e24ux4e2aux5185ux79efux5230ux4e3bux66f2ux7387ux65b9ux7a0b}
+
+设 \(\mathbf r(u,v)\) 是三阶连续可微的正则参数曲面，选定单位法向 \(\mathbf n\)。沿用 §4.3 的记号，\(W=-d\mathbf n\)，两个基本形式的矩阵为\nopagebreak[4]
+
+\begin{equation*}
+A=\begin{pmatrix}E&F\\F&G\end{pmatrix},\qquad
+B=\begin{pmatrix}L&M\\M&N\end{pmatrix},\qquad
+D=EG-F^2>0.
+\end{equation*}
+
+参数速度 \(\xi=(a,b)^{\mathsf T}\ne0\) 产生切向量 \(\mathbf X=a\mathbf r_u+b\mathbf r_v\)。要使 \(\mathbf X\) 成为主方向，须有\nopagebreak[4]
+
+\begin{equation*}
+-a\mathbf n_u-b\mathbf n_v=\lambda(a\mathbf r_u+b\mathbf r_v).
+\end{equation*}
+
+等式两边都是切向量。要比较它们，只须分别与 \(\mathbf r_u,\mathbf r_v\) 作内积。因为两边之差若垂直于整个切平面，又属于切平面，就只能为零。于是教材式 (4.1)---(4.3) 等价于\nopagebreak[4]
+
+\begin{align*}
+La+Mb&=\lambda(Ea+Fb),\\
+Ma+Nb&=\lambda(Fa+Gb).
+\end{align*}
+
+右边的 \(Ea+Fb\) 是 \(\mathbf X\) 在 \(\mathbf r_u\) 上的内积，通常不等于坐标 \(a\)。正是这里引入了第一基本形式。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{主方向的广义特征值问题}\par
+在任意正则参数下，主曲率由 \(\det(B-\lambda A)=0\) 给出。每个非零解 \(\xi\) 满足 \(B\xi=\lambda A\xi\)，对应的空间主方向是 \(a\mathbf r_u+b\mathbf r_v\)。
+
+\end{minipage}\par
+
+展开二阶行列式，记 \(T=LG-2MF+NE\)，得到\nopagebreak[4]
+
+\begin{align*}
+0&=(L-\lambda E)(N-\lambda G)-(M-\lambda F)^2\\
+ &=D\lambda^2-T\lambda+LN-M^2.
+\end{align*}
+
+\textbf{为什么总有实根}　§4.3 的自伴性已给出证明。再核对教材第 132 页的配方。记 \(P=EM-FL\)，\(Q=EN-GL\)，则 \(T=Q-\frac{2F}{E}P+\frac{2L}{E}D\)。把平方展开，利用 \(D+F^2=EG\)，可得\nopagebreak[4]
+
+\begin{equation*}
+T^2-4D(LN-M^2)
+=\left(Q-\frac{2F}{E}P\right)^2+\frac{4D}{E^2}P^2.
+\end{equation*}
+
+因此重根恰好对应 \(P=Q=0\)，即 \(B=\frac LE A\)。这给出了包括 \(F=0\) 在内的脐点判据。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 4.4.1（平均曲率和 Gauss 曲率）}\par
+两个主曲率的算术平均值叫平均曲率 \(H\)，乘积叫 Gauss 曲率 \(K\)，也称总曲率。这里按大小记 \(\kappa_1\ge\kappa_2\)。
+
+\end{minipage}\par
+
+由根与系数的关系，得到教材式 (4.6)---(4.9) 的计算公式\nopagebreak[4]
+
+\begin{align*}
+2H&=\frac{LG-2MF+NE}{D},&
+K&=\frac{LN-M^2}{D},\\
+\kappa_1&=H+\sqrt{H^2-K},&
+\kappa_2&=H-\sqrt{H^2-K}.
+\end{align*}
+
+固定法向，以可逆矩阵 \(J\) 把新速度变为旧速度。新矩阵是 \(J^{\mathsf T}AJ\) 与 \(J^{\mathsf T}BJ\)，故特征行列式只多出因子 \((\det J)^2\)，两根都不变。若同时把单位法向反转，\(B\) 变号，按大小排列的两根变为 \(-\kappa_2,-\kappa_1\)。于是 \(H\) 变号，\(K\) 不变。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.4.1（教材定理 4.1）}\par
+选定连续单位法向后，按大小排列的主曲率处处连续，在每个非脐点附近连续可微。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　由正则性，归一化叉积的分母不为零。两个基本形式的系数至少连续可微，故 \(H,K\) 连续可微。平方根在非负数上连续，在正数上连续可微。非脐点处 \(H^2-K=\frac14(\kappa_1-\kappa_2)^2>0\)，邻域内也保持正值。代入上式即得。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}4.4.2 两种求解次序与同一个圆柱]{4.4.2 两种求解次序与同一个圆柱}\label{ux4e24ux79cdux6c42ux89e3ux6b21ux5e8fux4e0eux540cux4e00ux4e2aux5706ux67f1}
+
+\textbf{先求曲率}　把每个根代入 \(B-\lambda A\)。若两根相异，这个矩阵行列式为零且不为零矩阵，秩为一。任选一个非零行 \((p,q)\)，就有方向 \((-q,p)\)。这样同时处理了教材式 (4.10)、(4.11) 里分母为零或方向竖直的情形。若两根重合，矩阵为零，所有非零方向都可取。
+
+\textbf{先求方向}　因 \(A\xi\ne0\)，存在 \(\lambda\) 使 \(B\xi=\lambda A\xi\) 等价于两列的行列式为零。展开教材式 (4.14) 得\nopagebreak[4]
+
+\begin{equation*}
+(LF-ME)a^2+(LG-NE)ab+(MG-NF)b^2=0.
+\end{equation*}
+
+保留齐次形式，若先令 \(a=1\) 求斜率，必须另查 \(a=0\)。对每个方向，左乘 \(\xi^{\mathsf T}\)，就得到一个分母严格为正的公式\nopagebreak[4]
+
+\begin{equation*}
+\lambda=\frac{La^2+2Mab+Nb^2}{Ea^2+2Fab+Gb^2}.
+\end{equation*}
+
+它还可以校验所得根与方向的配对。要写成教材式 (4.16)，只须把第一行按代数余子式展开，所得为上面齐次式的相反数。沿曲线把 \(a,b\) 换成 \(du,dv\)，便是曲率线的微分方程\nopagebreak[4]
+
+\begin{equation*}
+\begin{vmatrix}
+dv^2&-du\,dv&du^2\\
+E&F&G\\
+L&M&N
+\end{vmatrix}=0.
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{例　圆柱上看似翻倍的主曲率}\label{ux4f8b-ux5706ux67f1ux4e0aux770bux4f3cux7ffbux500dux7684ux4e3bux66f2ux7387}
+
+设 \(R>0\)，取 \(\mathbf r(s,z)=(R\cos\frac{s}{R},R\sin\frac{s}{R},z)\) 和外法向。因为 \(\mathbf n_s=\frac1R\mathbf r_s\)，\(\mathbf n_z=0\)，两条正交主方向分别是圆周切向和轴向，主曲率依次为 \(-\frac1R\) 与 \(0\)。
+
+换成 \(s=u+v,\ z=v\)，则 \(\mathbf r_u=\mathbf r_s\)，\(\mathbf r_v=\mathbf r_s+\mathbf r_z\)。由 \(I=(du+dv)^2+dv^2\) 和 \(II=-\frac1R(du+dv)^2\) 得\nopagebreak[4]
+
+\begin{equation*}
+A=\begin{pmatrix}1&1\\1&2\end{pmatrix},\qquad
+B=-\frac1R\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\end{equation*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/principal-cylinder.pdf}\end{center}
+
+\textbf{图 4.4.1}　左图以弧长和高度为参数，右图的等 \(u\) 线绕成螺旋线。蓝箭头沿圆周，橙箭头沿母线。右图要保持弧长坐标不变，须令 \(du=-dv\)。
+
+现在 \(B\) 的普通特征值为 \(0,-\frac2R\)。错在哪里？若在参数平面用 \(a^2+b^2=1\) 约束方向，就把两个斜交基向量当成了单位正交基。例如 \((1,1)\) 的实际长度是 \(\sqrt5\)，法曲率是 \(-\frac4{5R}\)，连极值都没有取到。
+
+按实际度量计算，\(D=1\)，\(T=-\frac1R\)，\(\det B=0\)。方程为 \(\lambda(\lambda+\frac1R)=0\)。代回去解得\nopagebreak[4]
+
+\begin{align*}
+\lambda=0&:\quad a+b=0,\quad \mathbf r_v-\mathbf r_u=\mathbf r_z,\\
+\lambda=-\frac1R&:\quad b=0,\quad \mathbf r_u=\mathbf r_s.
+\end{align*}
+
+反过来，方向方程化为 \(b(a+b)=0\)，代入法曲率商也得到上述配对。两组坐标都给出 \(H=-\frac1{2R},\ K=0\)。改取内法向，母线方向仍对应零，圆周方向对应 \(\frac1R\)。
+
+\Needspace{12\baselineskip}\section[\S{}4.4.3 从一点的方向到曲率线网]{4.4.3 从一点的方向到曲率线网}\label{ux4eceux4e00ux70b9ux7684ux65b9ux5411ux5230ux66f2ux7387ux7ebfux7f51}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.4.2（教材定理 4.2）}\par
+在固定点，两条参数曲线的切向是彼此正交的主方向，当且仅当 \(F=M=0\)。对应的主曲率依参数次序为 \(\frac LE,\frac NG\)，未必按大小排列。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　若两方向正交，便有 \(F=0\)。若又有 \(W\mathbf r_u=\lambda\mathbf r_u\)，则 \(M=\langle W\mathbf r_u,\mathbf r_v\rangle=\lambda F=0\)。反之，\(F=M=0\) 时两矩阵同时为对角阵，把两个坐标向量分别代入广义特征方程即可。证毕。
+
+正交只消去了第一基本形式的混合项。比如 \(z=xy\) 的原点有 \(F=0,M=1\)，两条坐标线反而都是渐近曲线。
+
+\par
+\Needspace{12\baselineskip}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.4.3（教材定理 4.3）}\par
+参数网是正交曲率线网，当且仅当区域内恒有 \(F=M=0\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　曲率线沿途处处取主方向，对网中每一点应用定理 4.4.2 即得两个方向的蕴含。记相应主曲率为 \(k_u,k_v\)，便有\nopagebreak[4]
+
+\begin{equation*}
+I=E\,du^2+G\,dv^2,\qquad II=k_uE\,du^2+k_vG\,dv^2.
+\end{equation*}
+
+这也给出教材式 (4.18)。证毕。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.4.4（教材定理 4.4）}\par
+在任一非脐点的某个邻域内，可以取正交曲率线网作为参数网。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　相异的两根在小邻域内仍相异，且由定理 4.4.1 连续可微。对每一根，在中心选取 \(B-\kappa_i A\) 的一个非零行。缩小邻域，使所选行一直非零。将行 \((p_i,q_i)\) 换成 \((-q_i,p_i)\)，便得到两支连续可微的非零主方向场。
+
+它们因自伴性彼此正交。依 §3.4 的局部曲线网定理，分别取沿第一族、第二族积分曲线不变的正则函数 \(v,u\)。两个微分的核是不同的方向，故 \(du,dv\) 线性无关。由反函数定理，\((u,v)\) 是局部参数，所求曲线网正是它的参数网。证毕。
+
+若一整片连通开集全是脐点，据 §4.1 它是平面或球面的一部分，任意正交网都可用。在孤立脐点处，以上选行法失效。仍可先在该点指定一对正交主方向，延拓其中一支为局部非零向量场，另一支取其正交方向。应用同一曲线网定理可使坐标在该点对准主方向，邻近各点却未必同时对准。问题 B 会给出具体障碍。
+
+\Needspace{12\baselineskip}\section[\S{}4.4.4 自然基底下的两种矩阵写法]{4.4.4 自然基底下的两种矩阵写法}\label{ux81eaux7136ux57faux5e95ux4e0bux7684ux4e24ux79cdux77e9ux9635ux5199ux6cd5}
+
+为什么教材式 (4.20) 写 \(BA^{-1}\)，而对列向量求特征值时写 \(A^{-1}B\)？先看每一行装的是什么。教材按行列出两个基向量的像，即\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}-\mathbf n_u\\-\mathbf n_v\end{pmatrix}
+=U\begin{pmatrix}\mathbf r_u\\\mathbf r_v\end{pmatrix}.
+\end{equation*}
+
+分别与两基向量作内积，得到 \(B=UA\)。于是\nopagebreak[4]
+
+\begin{align*}
+U&=BA^{-1}\\
+ &=\frac1D\begin{pmatrix}LG-MF&ME-LF\\MG-NF&NE-MF\end{pmatrix}.
+\end{align*}
+
+对 \(a\mathbf r_u+b\mathbf r_v\) 求像，就是用 \(a,b\) 加权这两行。因此像的坐标行是 \(\xi^{\mathsf T}U\)，坐标列是 \(C\xi\)，其中 \(C=U^{\mathsf T}=A^{-1}B\)。二者的迹均为 \(2H\)，行列式均为 \(K\)。在斜圆柱坐标里，\nopagebreak[4]
+
+\begin{equation*}
+C=-\frac1R\begin{pmatrix}1&1\\0&0\end{pmatrix}.
+\end{equation*}
+
+它并不对称，但 \(C^{\mathsf T}A=AC=B\)。这正是以第一基本形式为内积的自伴性。
+
+\Needspace{12\baselineskip}\section[\S{}4.4.5 球面像的面积与第三基本形式]{4.4.5 球面像的面积与第三基本形式}\label{ux7403ux9762ux50cfux7684ux9762ux79efux4e0eux7b2cux4e09ux57faux672cux5f62ux5f0f}
+
+\textbf{面积如何变化}　将 \(U\) 的两行所表示的向量作叉积。两项同向的叉积为零，另两项合并成行列式，故\nopagebreak[4]
+
+\begin{align*}
+\mathbf n_u\times\mathbf n_v
+&=\det U\,(\mathbf r_u\times\mathbf r_v)\\
+&=K(\mathbf r_u\times\mathbf r_v).
+\end{align*}
+
+取模得到球面像的面积元 \(d\sigma_0=|K|\,d\sigma\)。圆柱上两个方向中有一个被压成零向量，球面像只剩圆弧。半径 \(R\) 的球面上两个长度都缩放为原来的 \(\frac1R\)，面积比就是 \(\frac1{R^2}\)。
+
+教材式 (4.25) 对不计重叠的像面积也成立。设小区域 \(\Omega\) 含 \(p\)，面积为正，直径趋于零。若 \(K(p)\ne0\)，反函数定理保证 Gauss 映射 \(g\) 在小邻域内单射，故\nopagebreak[4]
+
+\begin{equation*}
+\frac{\operatorname{Area}(g(\Omega))}{\operatorname{Area}(\Omega)}
+=\frac{\int_\Omega |K|\,d\sigma}{\operatorname{Area}(\Omega)}
+\longrightarrow |K(p)|.
+\end{equation*}
+
+若 \(K(p)=0\)，球面像可能重叠。按参数曲面面积公式，积分计算的是计入覆盖次数的面积。只算一次的像面积至多等于它。故上面的左端介于零与 \(\sup_\Omega|K|\) 之间，仍趋于零。问题 C 说明为何在积分等式里需要这个区分。
+
+\textbf{法向变化的长度}　把球面的第一基本形式拉回，得第三基本形式\nopagebreak[4]
+
+\begin{align*}
+III&=d\mathbf n\cdot d\mathbf n=e\,du^2+2f\,du\,dv+g\,dv^2,\\
+e&=|\mathbf n_u|^2,\quad f=\mathbf n_u\cdot\mathbf n_v,\quad g=|\mathbf n_v|^2.
+\end{align*}
+
+这里末项系数 \(g\) 与前面的映射由上下文区分。\(III\) 可以退化，例如圆柱的母线方向上它为零。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.4.5（教材定理 4.5）}\par
+三个基本形式满足 \(III-2H\,II+K\,I=0\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　在一点取单位正交主基 \(\mathbf e_1,\mathbf e_2\)。若 \(\mathbf X=x_1\mathbf e_1+x_2\mathbf e_2\)，则 \(I,II,III\) 作用于 \(\mathbf X\) 所得的二次型依次为\nopagebreak[4]
+
+\begin{equation*}
+x_1^2+x_2^2,\qquad
+\kappa_1x_1^2+\kappa_2x_2^2,\qquad
+\kappa_1^2x_1^2+\kappa_2^2x_2^2.
+\end{equation*}
+
+末式来自 \(|d\mathbf n(\mathbf X)|^2=|W\mathbf X|^2\)。由于每个系数都满足 \(\kappa_i^2-2H\kappa_i+K=0\)，相应线性组合为零。脐点任取单位正交基即可。证毕。
+
+在教材式 (4.30) 所选的坐标中，\(x_1=\sqrt E\,du,\ x_2=\sqrt G\,dv\)，因此 \(e=\kappa_1^2 E,\ f=0,\ g=\kappa_2^2 G\)。整段证明只用了一个点的主方向。
+
+\Needspace{12\baselineskip}\section[\S{}4.4.6 教材习题全解]{4.4.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　同时沿半径和转角上升的螺旋面}\label{ux4e60ux9898-1-ux540cux65f6ux6cbfux534aux5f84ux548cux8f6cux89d2ux4e0aux5347ux7684ux87baux65cbux9762}
+
+求 \(\mathbf r=(u\cos v,u\sin v,u+v)\) 的 \(K,H\)。
+
+\textbf{解}　写 \(\mathbf e_r=(\cos v,\sin v,0)\)，\(\mathbf e_v=(-\sin v,\cos v,0)\)，\(\mathbf e_z=(0,0,1)\)。于是\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u=\mathbf e_r+\mathbf e_z,\qquad
+\mathbf r_v=u\mathbf e_v+\mathbf e_z.
+\end{equation*}
+
+取 \(q=\sqrt{1+2u^2}\)，按参数次序的叉积给出 \(\mathbf n=\frac1q(-u\mathbf e_r-\mathbf e_v+u\mathbf e_z)\)。由两切向量的内积得 \((E,F,G)=(2,1,1+u^2)\)。二阶导数依次为 \(0,\mathbf e_v,-u\mathbf e_r\)，故 \((L,M,N)=(0,-\frac1q,\frac{u^2}q)\)。因此\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac1{q^4},\qquad
+H=\frac{2u^2+2}{2q^3}=\frac{1+u^2}{q^3}.
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{习题 2　弧长参数下的旋转面}\label{ux4e60ux9898-2-ux5f27ux957fux53c2ux6570ux4e0bux7684ux65cbux8f6cux9762}
+
+将弧长参数曲线 \((g(s),0,f(s))\) 绕 \(z\) 轴旋转，求 \(K\)。
+
+\textbf{解}　在 \(g\ne0\) 的区间上，\(\mathbf r=g\mathbf e_r+f\mathbf e_z\)，\(g'^2+f'^2=1\)。取单位法向 \(-f'\mathbf e_r+g'\mathbf e_z\)。子午线和纬圆切向分别为 \(g'\mathbf e_r+f'\mathbf e_z\) 和 \(g\mathbf e_v\)。混合导数 \(g'\mathbf e_v\) 与法向垂直，所以\nopagebreak[4]
+
+\begin{equation*}
+E=1,\quad G=g^2,\quad F=M=0,\quad
+L=g'f''-f'g'',\quad N=gf'.
+\end{equation*}
+
+利用弧长约束的导数 \(f'f''=-g'g''\)，可消去 \(f\) 而不除以 \(f'\)，\nopagebreak[4]
+
+\begin{equation*}
+K=\frac{g'f'f''-f'^2g''}{g}
+=-\frac{(g'^2+f'^2)g''}{g}
+=-\frac{g''}{g}.
+\end{equation*}
+
+若 \(g=0\)，先检查旋转面在轴上是否光滑正则。只有在光滑延拓成立时才可用连续性取极限。
+
+\Needspace{8\baselineskip}\subsection{习题 3　四种曲面的两种曲率}\label{ux4e60ux9898-3-ux56dbux79cdux66f2ux9762ux7684ux4e24ux79cdux66f2ux7387}
+
+\textbf{（1）\(\mathbf r=(u\cos v,u\sin v,ku^2)\)}　先为两问建立共同公式。对 \(z=h(r)\)，\(r=\sqrt{x^2+y^2}>0\)，取上法向 \(\frac{-h'\mathbf e_r+\mathbf e_z}{w}\)，\(w=\sqrt{1+h'^2}\)。两个基本形式的对角元分别是 \((w^2,r^2)\) 和 \((\frac{h''}{w},\frac{rh'}w)\)。故沿子午线与纬圆的主曲率为\nopagebreak[4]
+
+\begin{equation*}
+k_r=\frac{h''}{w^3},\qquad k_v=\frac{h'}{rw}.
+\end{equation*}
+
+本问 \(r=|u|\)，\(h=kr^2\)，代入得 \(k_r=\frac{2k}{w^3},\ k_v=\frac{2k}w\)。因此\nopagebreak[4]
+
+\begin{equation*}
+K=\frac{4k^2}{(1+4k^2r^2)^2},\qquad
+H=\frac{2k(1+2k^2r^2)}{(1+4k^2r^2)^{3/2}}.
+\end{equation*}
+
+在原点用 \(z=k(x^2+y^2)\)，梯度为零，Hessian 矩阵为 \(2k\) 倍单位阵，所以两式在原点也成立。
+
+\textbf{（2）将 \(z=k\sqrt x,\ y=0\) 绕 \(z\) 轴旋转}　取上法向。此时 \(h'=\frac{k}{2\sqrt r}\)，\(h''=-\frac{k}{4r^{3/2}}\)。记 \(Q=4r+k^2\)，则\nopagebreak[4]
+
+\begin{align*}
+k_r&=-\frac{2k}{Q^{3/2}},& k_v&=\frac{k}{r\sqrt Q},\\
+K&=-\frac{2k^2}{rQ^2},& H&=\frac{k(2r+k^2)}{2rQ^{3/2}}.
+\end{align*}
+
+若 \(k\ne0\)，沿不同经线逼近原点所得的法线方向不同，顶点不正则。若 \(k=0\)，整张曲面是平面。
+
+\textbf{（3）曳物线旋转所得的伪球面}　取尺度 \(k>0\)，母线半径与高度分别为 \(r=k\sin v\) 和 \(z=k(\log\tan\frac v2+\cos v)\)。在 \(0<v<\pi\) 内排除 \(v=\frac\pi2\)。因 \((\log\tan\frac v2)'=\frac1{\sin v}\)，沿子午线有\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_v=k\cot v\,(\sin v\,\mathbf e_r+\cos v\,\mathbf e_z).
+\end{equation*}
+
+这里 \(\mathbf e_r\) 由另一个参数即旋转角 \(\theta\) 决定。选 \(\mathbf n=-\cos v\,\mathbf e_r+\sin v\,\mathbf e_z\)，则 \(\mathbf n_v=\sin v\,\mathbf e_r+\cos v\,\mathbf e_z\)，\(\mathbf n_\theta=-\cos v\,\partial_\theta\mathbf e_r\)。由 \(W=-d\mathbf n\) 得\nopagebreak[4]
+
+\begin{equation*}
+k_v=-\frac{\tan v}{k},\qquad k_\theta=\frac{\cot v}{k},\qquad
+K=-\frac1{k^2},\qquad H=\frac{\cot(2v)}k.
+\end{equation*}
+
+在 \(v=\frac\pi2\)，母线速度为零，子午方向的曲率也发散。若尺度取负，可按同一法向公式保留 \(k\) 的符号。
+
+\textbf{（4）Scherk 曲面}　设 \(k\ne0\)，在两余弦都为正处令\nopagebreak[4]
+
+\begin{equation*}
+h(x,y)=\frac1k\bigl(\log(\cos kx)-\log(\cos ky)\bigr).
+\end{equation*}
+
+取上法向。记 \(p=h_x=-\tan kx,\ q=h_y=\tan ky,\ w=\sqrt{1+p^2+q^2}\)。图形曲面满足\nopagebreak[4]
+
+\begin{align*}
+(E,F,G)&=(1+p^2,pq,1+q^2),\\
+(L,M,N)&=\frac1w(h_{xx},h_{xy},h_{yy}).
+\end{align*}
+
+由于 \(h_{xx}=-k(1+p^2)\)，\(h_{yy}=k(1+q^2)\)，\(h_{xy}=0\)，恰有 \(LG+NE=0\)。于是\nopagebreak[4]
+
+\begin{equation*}
+H=0,\qquad K=-\frac{k^2(1+p^2)(1+q^2)}{(1+p^2+q^2)^2}.
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{习题 4　双曲抛物面的曲率和主方向}\label{ux4e60ux9898-4-ux53ccux66f2ux629bux7269ux9762ux7684ux66f2ux7387ux548cux4e3bux65b9ux5411}
+
+对 \(\mathbf r=(a(u+v),b(u-v),2uv)\)，求 \(K,H\) 和两组配对的主曲率与主方向。
+
+\textbf{解}　设 \(ab\ne0\)，取参数次序给出的法向。由 \(\mathbf r_u=(a,b,2v)\)，\(\mathbf r_v=(a,-b,2u)\) 得\nopagebreak[4]
+
+\begin{align*}
+E&=a^2+b^2+4v^2,\quad G=a^2+b^2+4u^2,\\
+F&=a^2-b^2+4uv,\quad D=EG-F^2.
+\end{align*}
+
+叉积的第三分量是 \(-2ab\)。纯二阶导数为零，混合导数为 \(2\mathbf e_z\)，故 \(L=N=0,\ M=-\frac{4ab}{\sqrt D}\)。直接得到\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac{16a^2b^2}{D^2},\qquad H=\frac{4abF}{D^{3/2}}.
+\end{equation*}
+
+求主方向更快。方向方程约去 \(M\) 后为 \(E\,du^2=G\,dv^2\)，即两条渐近方向的单位向量之和与之差给出主方向。取 \(\varepsilon=\pm1\)，代入法曲率商，\nopagebreak[4]
+
+\begin{align*}
+\mathbf X_\varepsilon&=\sqrt G\,\mathbf r_u+\varepsilon\sqrt E\,\mathbf r_v,\\
+k_\varepsilon&=\frac{2\varepsilon M\sqrt{EG}}{2EG+2\varepsilon F\sqrt{EG}}
+=\frac{\varepsilon M}{\sqrt{EG}+\varepsilon F}.
+\end{align*}
+
+由 \(D>0\)，两分母均为正。取 \(\varepsilon=\operatorname{sgn}M\) 得较大根 \(\kappa_1\)，另一支给出 \(\kappa_2\)。若恰有一个常数为零，像落在坐标平面内，正则处两根均为零，所有方向都是主方向。若二者都为零，则没有正则点。
+
+\Needspace{8\baselineskip}\subsection{习题 5　管状曲面为何不出现挠率}\label{ux4e60ux9898-5-ux7ba1ux72b6ux66f2ux9762ux4e3aux4f55ux4e0dux51faux73b0ux6320ux7387}
+
+设单位速曲线 \(\mathbf c(s)\) 具有 Frenet 标架 \((\mathbf T,\boldsymbol\beta,\boldsymbol\gamma)\)，在曲率 \(\kappa>0\) 的区间上，以固定半径 \(\lambda>0\) 作管面，求主曲率、\(K\) 和 \(H\)。
+
+\textbf{解}　以管面向外的径向为法向。令\nopagebreak[4]
+
+\begin{equation*}
+\mathbf n=\cos\theta\,\boldsymbol\beta+\sin\theta\,\boldsymbol\gamma,\qquad
+\mathbf w=\partial_\theta\mathbf n,\qquad
+\mathbf r=\mathbf c+\lambda\mathbf n.
+\end{equation*}
+
+记 \(h=\kappa\cos\theta\)。由 Frenet 公式，\(\mathbf n_s=-h\mathbf T+\tau\mathbf w\)。故\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_s=(1-\lambda h)\mathbf T+\lambda\tau\mathbf w,\qquad
+\mathbf r_\theta=\lambda\mathbf w.
+\end{equation*}
+
+正则条件是 \(1-\lambda h\ne0\)。要单独得到 \(\mathbf T\)，对位置与法向同时施以 \(\partial_s-\tau\partial_\theta\)。前者得到 \((1-\lambda h)\mathbf T\)，后者得到 \(-h\mathbf T\)。再沿 \(\theta\) 求导，便有\nopagebreak[4]
+
+\begin{align*}
+k_{\mathbf T}&=\frac{h}{1-\lambda h},&
+k_{\mathbf w}&=-\frac1\lambda,\\
+K&=-\frac{h}{\lambda(1-\lambda h)},&
+H&=\frac{2\lambda h-1}{2\lambda(1-\lambda h)}.
+\end{align*}
+
+挠率影响参数线绕管的转动，消去这个转动后，两条单位主方向就分开了。两根之差是 \(\frac1{\lambda(1-\lambda h)}\)，细管 \(\lambda\kappa<1\) 时前者较大。
+
+\Needspace{8\baselineskip}\subsection{习题 6　平行曲面的三个结论}\label{ux4e60ux9898-6-ux5e73ux884cux66f2ux9762ux7684ux4e09ux4e2aux7ed3ux8bba}
+
+沿单位法向平移常量 \(\lambda\)，记 \(\sigma(\mathbf r)=\widetilde{\mathbf r}=\mathbf r+\lambda\mathbf n\)，在对应正则的局部曲面片上取 \(\widetilde{\mathbf n}=\mathbf n\)。
+
+\textbf{（1）切平面平行}　为避免假设脐点附近有曲率线网，直接在一点取单位正交主基。微分给出\nopagebreak[4]
+
+\begin{equation*}
+d\sigma(\mathbf e_i)=\mathbf e_i-\lambda W\mathbf e_i=(1-\lambda\kappa_i)\mathbf e_i.
+\end{equation*}
+
+两个因子均不为零恰是正则条件。此时两像向量仍张成原切平面的方向空间，故两切平面平行。
+
+\textbf{（2）曲率线的像仍是曲率线}　由 \(\widetilde{\mathbf n}\circ\sigma=\mathbf n\) 求导得 \(\widetilde W\circ d\sigma=W\)。所以\nopagebreak[4]
+
+\begin{equation*}
+\widetilde W(d\sigma(\mathbf e_i))
+=\kappa_i\mathbf e_i
+=\frac{\kappa_i}{1-\lambda\kappa_i}d\sigma(\mathbf e_i).
+\end{equation*}
+
+每个主方向都被送到主方向。沿曲率线逐点应用，像曲线仍正则，且处处切向为主方向。
+
+\textbf{（3）两种曲率的关系}　记 \(J=(1-\lambda\kappa_1)(1-\lambda\kappa_2)=1-2\lambda H+\lambda^2K\)。将对应两根相乘、相加，得到\nopagebreak[4]
+
+\begin{equation*}
+\widetilde K=\frac KJ,\qquad
+\widetilde H=\frac{\kappa_1+\kappa_2-2\lambda\kappa_1\kappa_2}{2J}
+=\frac{H-\lambda K}{J}.
+\end{equation*}
+
+例如外法向的球面有 \(\kappa_i=-\frac1R\)，平移后变成 \(-\frac1{R+\lambda}\)，符号和半径均吻合。
+
+\Needspace{8\baselineskip}\subsection{习题 7　图形曲面的脐点条件}\label{ux4e60ux9898-7-ux56feux5f62ux66f2ux9762ux7684ux8110ux70b9ux6761ux4ef6}
+
+给出 \(z=f(x,y)\) 在某点为脐点的充要条件。
+
+\textbf{解}　记 \(p=f_x,\ q=f_y\)。由习题 3 的图形公式和 \(B=HA\)，所求条件等价于存在 \(\rho\) 使\nopagebreak[4]
+
+\begin{equation*}
+f_{xx}=\rho(1+p^2),\qquad f_{xy}=\rho pq,\qquad f_{yy}=\rho(1+q^2).
+\end{equation*}
+
+用第一式消去 \(\rho\)，即得处处可用的判据\nopagebreak[4]
+
+\begin{equation*}
+(1+p^2)f_{xy}=pqf_{xx},\qquad
+(1+p^2)f_{yy}=(1+q^2)f_{xx}.
+\end{equation*}
+
+反之由两式取 \(\rho=\frac{f_{xx}}{1+p^2}\) 即可恢复比例关系。书末提示的中间分式 \(\frac{f_{xy}}{pq}\) 仅在 \(pq\ne0\) 时可写。下一题恰好需要保留 \(pq=0\) 的点。
+
+\Needspace{8\baselineskip}\subsection{习题 8　两种二次曲面的全部脐点}\label{ux4e60ux9898-8-ux4e24ux79cdux4e8cux6b21ux66f2ux9762ux7684ux5168ux90e8ux8110ux70b9}
+
+\textbf{（1）椭圆抛物面 \(2z=\frac{x^2}{\alpha^2}+\frac{y^2}{\beta^2}\)，\(\alpha>\beta>0\)}　由 \(f_{xx}=\frac1{\alpha^2}>0,\ f_{xy}=0\)，习题 7 给出 \(\rho>0\) 及 \(xy=0\)。若 \(y=0\)，有 \(\rho=\frac1{\beta^2}>\frac1{\alpha^2}\)，与第一式矛盾。故 \(x=0\)，此时\nopagebreak[4]
+
+\begin{equation*}
+\frac1{\beta^2}=\frac1{\alpha^2}\left(1+\frac{y^2}{\beta^4}\right).
+\end{equation*}
+
+解得全部脐点为 \(\left(0,\pm\beta\sqrt{\alpha^2-\beta^2},\frac{\alpha^2-\beta^2}{2}\right)\)。
+
+\textbf{（2）三轴椭球 \(\frac{x^2}{\alpha^2}+\frac{y^2}{\beta^2}+\frac{z^2}{\gamma^2}=1\)，\(\alpha>\beta>\gamma>0\)}　为了同时检查赤道，直接把习题 7 中的比例条件写在切平面上。令 \(P=(x,y,z)^{\mathsf T}\)，\(S=\operatorname{diag}(l,m,n)\)，其中 \(l=\alpha^{-2}<m=\beta^{-2}<n=\gamma^{-2}\)。外法向为 \(\frac{SP}{|SP|}\)，切向量 \(X\) 满足 \(X^{\mathsf T}SP=0\)。沿曲面曲线对 \(P^{\mathsf T}SP=1\) 求两次导数，得\nopagebreak[4]
+
+\begin{equation*}
+II(X,X)=-\frac{X^{\mathsf T}SX}{|SP|}.
+\end{equation*}
+
+因此脐点处对一切切向量必须有 \(X^{\mathsf T}SX=c|X|^2\)。切向量空间与 \(xy\) 坐标平面至少相交于一条直线，所以 \(c\le m\)。同理考察 \(yz\) 平面得 \(c\ge m\)，故 \(c=m\)。
+
+写 \(X=(h,j,k)^{\mathsf T}\)，条件化为 \((n-m)k^2=(m-l)h^2\)。它分解为两张过 \(y\) 轴的平面。二维向量空间若包含在两平面的并中，必等于其中一张，否则从两张平面各取一个不在交线上的向量，和向量将不在并中。故 \(y\) 轴方向切于椭球，即 \(y=0\)。
+
+此时另一条切向可取 \((\alpha^2z,0,-\gamma^2x)\)。将它代入上式，再与椭圆方程联立，得\nopagebreak[4]
+
+\begin{align*}
+(\beta^2-\gamma^2)\frac{x^2}{\alpha^2}
+&=(\alpha^2-\beta^2)\frac{z^2}{\gamma^2},\\
+\frac{x^2}{\alpha^2}+\frac{z^2}{\gamma^2}&=1.
+\end{align*}
+
+于是四个脐点为\nopagebreak[4]
+
+\begin{equation*}
+\left(\pm\alpha\sqrt{\frac{\alpha^2-\beta^2}{\alpha^2-\gamma^2}},\
+0,\ \pm\gamma\sqrt{\frac{\beta^2-\gamma^2}{\alpha^2-\gamma^2}}\right).
+\end{equation*}
+
+两处符号独立。反过来，每个候选点的上述两条切向生成切平面，且加上任意 \(y\) 轴方向分量不影响 \((n-m)k^2=(m-l)h^2\)，故全部满足充分条件。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/umbilic-points.pdf}\end{center}
+
+\textbf{图 4.4.2}　左图取 \((\alpha,\beta)=(\sqrt2,1)\)，在 \(x=0\) 的截线上标出两点。右图取 \((\alpha,\beta,\gamma)=(\sqrt3,\sqrt2,1)\)，在 \(y=0\) 的截线上标出四点。橙点由脐点条件确定，仅观察截线本身不足以判断脐点。
+
+\Needspace{8\baselineskip}\subsection{习题 9　用对偶基和内积核对两条矩阵恒等式}\label{ux4e60ux9898-9-ux7528ux5bf9ux5076ux57faux548cux5185ux79efux6838ux5bf9ux4e24ux6761ux77e9ux9635ux6052ux7b49ux5f0f}
+
+\textbf{（1）证明 \(BA^{-1}\) 的叉积表达式}　取 \(\mathbf n=\frac{\mathbf r_u\times\mathbf r_v}{\sqrt D}\)。以混合积核对可知\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r^u=\frac{\mathbf r_v\times\mathbf n}{\sqrt D},\qquad
+\mathbf r^v=-\frac{\mathbf r_u\times\mathbf n}{\sqrt D}
+\end{equation*}
+
+与 \(\mathbf r_u,\mathbf r_v\) 的内积依次为 \((1,0)\) 和 \((0,1)\)。故任意切向量与它们的内积给出两个坐标。对 \(-\mathbf n_u,-\mathbf n_v\) 依次取坐标，按行排出即得\nopagebreak[4]
+
+\begin{equation*}
+BA^{-1}=\frac1{\sqrt D}
+\begin{pmatrix}
+-\mathbf n_u\cdot(\mathbf r_v\times\mathbf n)&
+ \mathbf n_u\cdot(\mathbf r_u\times\mathbf n)\\
+-\mathbf n_v\cdot(\mathbf r_v\times\mathbf n)&
+ \mathbf n_v\cdot(\mathbf r_u\times\mathbf n)
+\end{pmatrix}.
+\end{equation*}
+
+若换用反向法向，构造对偶基时须将分母改为带符号的混合积 \((\mathbf r_u\times\mathbf r_v)\cdot\mathbf n\)。
+
+\textbf{（2）证明第三基本形式的矩阵等于 \(BA^{-1}B\)}　由上问，\(U=BA^{-1}\) 的两行是两个负法向导数的坐标。求它们的 Gram 矩阵时，中间须放入自然基的 Gram 矩阵 \(A\)，故\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}e&f\\f&g\end{pmatrix}
+=UAU^{\mathsf T}
+=BA^{-1}AA^{-1}B
+=BA^{-1}B.
+\end{equation*}
+
+\Needspace{12\baselineskip}\section[\S{}4.4.7 原创进阶问题]{4.4.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　光滑曲面的主曲率能否出现尖角}\label{ux95eeux9898-a-ux5149ux6ed1ux66f2ux9762ux7684ux4e3bux66f2ux7387ux80fdux5426ux51faux73b0ux5c16ux89d2}
+
+取 \(z=\frac13x^3\)，法向朝上。按大小排列的两个主曲率在 \(x=0\) 是否可微？
+
+\textbf{解}　两基本形式均为对角形。沿 \(x\) 与 \(y\) 参数方向，主曲率分别是 \(k(x)=\frac{2x}{(1+x^4)^{3/2}}\) 和零。故\nopagebreak[4]
+
+\begin{equation*}
+\kappa_1=\max\{k(x),0\},\qquad \kappa_2=\min\{k(x),0\}.
+\end{equation*}
+
+在零点，前者左右导数为 \(0,2\)，后者左右导数为 \(2,0\)。两条光滑的曲率函数在这里交换了大小顺序。若按固定方向命名，它们都光滑。若坚持按大小命名，定理 4.4.1 只保证此处连续。
+
+\Needspace{8\baselineskip}\subsection{问题 B　孤立脐点为何会挡住坐标网}\label{ux95eeux9898-b-ux5b64ux7acbux8110ux70b9ux4e3aux4f55ux4f1aux6321ux4f4fux5750ux6807ux7f51}
+
+曲面 \(z=x^2+y^2\) 在原点附近能否有一张覆盖原点的正则正交曲率线网？
+
+\textbf{解}　由习题 3，离开原点，两主曲率 \(\frac2{(1+4r^2)^{3/2}}\) 和 \(\frac2{\sqrt{1+4r^2}}\) 相异，主方向为子午线方向与纬圆方向。原点是孤立脐点。
+
+假定存在这样的网，取第一条参数方向。在去心小圆盘上，它只能始终属于同一族。因为其单位向量与单位子午方向的内积平方连续，取值只可能为零或一，而去心小圆盘连通。沿 \(x\) 轴和 \(y\) 轴趋向原点，子午线方向的极限分别是两条坐标轴，纬圆方向的极限则交换次序。两族都无法连续给出原点的一条确定直线，与参数切向连续且非零矛盾。
+
+\Needspace{8\baselineskip}\subsection{问题 C　球面像的面积为何少了一半}\label{ux95eeux9898-c-ux7403ux9762ux50cfux7684ux9762ux79efux4e3aux4f55ux5c11ux4e86ux4e00ux534a}
+
+在上法向图形 \(z=\frac13x^3+\frac12y^2\) 上，令 \(\Omega\) 对应参数方形 \(|x|,|y|<t\)，\(t>0\)。比较球面像的实际面积与 \(\int_\Omega |K|\,d\sigma\)。
+
+\textbf{解}　法向为 \(\frac{(-x^2,-y,1)}{\sqrt{1+x^4+y^2}}\)。由球面点的前两个分量分别除以第三分量，可以恢复 \(x^2\) 和 \(y\)，却无法恢复 \(x\) 的符号。因此左右半片各自单射，像完全相同。中线的像是一段弧，面积为零。另由图形公式 \(K=\frac{2x}{(1+x^4+y^2)^2}\)，两片各自面积积分相等且非零。故\nopagebreak[4]
+
+\begin{equation*}
+\operatorname{Area}(g(\Omega))=\frac12\int_\Omega |K|\,d\sigma.
+\end{equation*}
+
+当 \(t\) 趋于零时，\(\sup_\Omega |K|\le 2t\)，故两种约定下的面积比极限都为零。
+
+\Needspace{8\baselineskip}\subsection{问题 D　换掉两条参数线并翻转法向}\label{ux95eeux9898-d-ux6362ux6389ux4e24ux6761ux53c2ux6570ux7ebfux5e76ux7ffbux8f6cux6cd5ux5411}
+
+半径 \(R\) 的圆柱改取 \(s=2u-v,\ z=u+v\)。求两条主方向的参数比和对应主曲率，再把外法向换成内法向。若进一步把高度改成 \(z=2u-v\)，主曲率方程为何失效？
+
+\textbf{解}　取外法向时，由速度变换直接写出\nopagebreak[4]
+
+\begin{equation*}
+A=\begin{pmatrix}5&-1\\-1&2\end{pmatrix},\qquad
+B=-\frac1R\begin{pmatrix}4&-2\\-2&1\end{pmatrix}.
+\end{equation*}
+
+沿母线保持 \(s\) 不变，得 \(du:dv=1:2\)。沿纬圆保持 \(z\) 不变，得 \(du:dv=1:(-1)\)。分别代入 \(B\xi=\lambda A\xi\)，前者对应 \(0\)，后者对应 \(-\frac1R\)。改取内法向时两个方向不变，后者对应 \(\frac1R\)。于是 \(H\) 从 \(-\frac1{2R}\) 变为 \(\frac1{2R}\)，\(K\) 始终为零。
+
+最后的变换使 \(s=z\)，只能描出一条螺旋线。此时 \(D=0\)，两基本形式都有公共零方向 \((1,2)\)，特征行列式对所有 \(\lambda\) 都为零。曲面的两个自由方向已无法从这条曲线恢复。
+
+\Needspace{12\baselineskip}\section[\S{}4.4.8 方法回顾与教材校审]{4.4.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　先定法向，检查 \(D>0\)。若只求曲率，算 \(H,K\) 即可。若还求方向，选择非零行取核，再把参数速度还原为空间向量。若 \(L=N=0\) 且 \(M\ne0\)，可从方向方程先得到两个角平分方向。遇到重根，直接比较 \(B\) 与 \(HA\)。
+
+\textbf{教材校审}　第 133 页的比式需要核对分母。第 135 页按行排列基向量的像，作用到坐标列时应转置。第 136 页的面积积分须注意计重数。第 358 页提示中的曲率线网可用一点的主基代替，脐点比例式应保留混合项为零的情形。
+
+\textbf{通向下一节}　既然已经找到使两种基本形式同时对角化的方向，沿这些方向取切平面坐标，曲面的二阶高度就只含两个平方项。下一节将由它们的符号与大小读出 Dupin 标形。
+
+\textbf{合书自测}　先以弧长、高度为参数，再改用 \(s=u+v,\ z=v\)，分别求外法向圆柱的两条主方向与对应主曲率。遮住矩阵，只用两条空间方向复核。最后把法向翻转，判断按大小排列的两根、\(H\) 和 \(K\) 各怎样变化。
+
+\textbf{核对}　轴向与圆周切向在正交坐标中依次为 \((0,1),(1,0)\)，在斜坐标中依次为 \((-1,1),(1,0)\)。沿轴向法向不变，沿圆周每单位弧长转过 \(\frac1R\) 弧度。外法向下按大小排列为 \(0,-\frac1R\)，内法向下为 \(\frac1R,0\)。平均曲率变号，Gauss 曲率始终为零。
+
+\end{document}
