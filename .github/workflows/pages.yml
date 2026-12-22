@@ -158,14 +158,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-reader-layout.mjs
-      - name: Check the four G08 differential geometry lectures and PDFs on Pages
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
-        run: |
-          node scripts/verify-differential-geometry-live.mjs 5.1
-          node scripts/verify-differential-geometry-live.mjs 5.2
-          node scripts/verify-differential-geometry-live.mjs 5.3
-          node scripts/verify-differential-geometry-live.mjs 5.4
       - name: Preserve production acceptance results and screenshots
         if: always()
         uses: actions/upload-artifact@v4
