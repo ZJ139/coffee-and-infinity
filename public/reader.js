@@ -373,26 +373,67 @@
   const links = list.querySelectorAll('a[href^="#"]');
   if (links.length < 3 || links.length !== list.querySelectorAll('a').length) return;
   const menu = document.getElementById('study-menu');
+  const title = label.textContent.trim().replace(/：$/, '');
   if (menu) {
     const jump = document.createElement('a');
     if (!label.id) label.id = 'reader-chapter-contents';
     jump.href = '#' + label.id;
-    jump.textContent = label.textContent.trim().replace(/：$/, '');
+    jump.textContent = title;
     jump.className = 'chapter-jump';
     jump.addEventListener('click', () => menu.hidePopover?.());
     menu.querySelector('.drawer-heading').after(jump);
   }
   const position = document.createComment('chapter contents');
   label.before(position);
+  const prose = list.parentElement;
   const sidebar = document.createElement('nav');
   sidebar.className = 'chapter-sidebar';
-  sidebar.setAttribute('aria-label', label.textContent.trim());
+  sidebar.setAttribute('aria-label', title);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'chapter-toggle';
+  if (!list.id) list.id = 'reader-chapter-links';
+  toggle.setAttribute('aria-controls', list.id);
+  sidebar.append(toggle);
   const wide = matchMedia('screen and (min-width: 1100px)');
+  const preference = 'coffee-infinity:reader:chapter-collapsed';
   let printing = false;
+  function showCurrent(link = list.querySelector('[aria-current=location]')) {
+    if (!link || !sidebar.isConnected || toggle.getAttribute('aria-expanded') !== 'true') return;
+    const box = list.getBoundingClientRect(), item = link.getBoundingClientRect();
+    if (item.bottom > box.bottom || item.top < box.top) list.scrollTop += item.top - box.top;
+  }
+  function setExpanded(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '收起' + title : '展开目录');
+    toggle.textContent = open ? '收起' : '目录';
+    if (open) showCurrent();
+  }
+  let collapsed = false;
+  try { collapsed = localStorage.getItem(preference) === '1'; } catch { /* Use the expanded default. */ }
+  setExpanded(!collapsed || findFragment(location.hash) === label);
+  toggle.addEventListener('click', () => {
+    // Keep the paragraph being read in place when the text reflows.
+    const y = Math.min(140, innerHeight * .25);
+    const anchor = prose.getBoundingClientRect().top < y
+      ? Array.from(prose.children).find(el => el.getBoundingClientRect().bottom > y) : null;
+    const top = anchor?.getBoundingClientRect().top;
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    setExpanded(open);
+    if (anchor) scrollBy({top:anchor.getBoundingClientRect().top - top, behavior:'instant'});
+    try { localStorage.setItem(preference, open ? '0' : '1'); } catch { /* Keep the in-page state. */ }
+  });
+  // Links back to the directory must work even when it was folded.
+  const revealDirectory = () => {
+    if (sidebar.isConnected && findFragment(location.hash) === label) setExpanded(true);
+  };
+  addEventListener('fragmentnavigation', revealDirectory);
+  addEventListener('hashchange', revealDirectory);
   function placeDirectory() {
     if (wide.matches && !printing) {
       sidebar.append(label, list);
       article.querySelector('.reading-page').before(sidebar);
+      showCurrent();
     } else {
       position.after(label, list);
       sidebar.remove();
@@ -403,9 +444,5 @@
   addEventListener('afterprint', () => { printing = false; placeDirectory(); });
   wide.addEventListener('change', placeDirectory);
   placeDirectory();
-  followSections(links, link => {
-    if (!wide.matches) return;
-    const box = sidebar.getBoundingClientRect(), item = link.getBoundingClientRect();
-    if (item.bottom > box.bottom || item.top < box.top) sidebar.scrollTop += item.top - box.top - 40;
-  });
+  followSections(links, showCurrent);
 })();
