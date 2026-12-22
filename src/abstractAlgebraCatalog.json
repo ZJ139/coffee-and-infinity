@@ -292,7 +292,10 @@
           "title": "分裂域",
           "page": 108,
           "sourcePath": "notes/abstract-algebra/ch05-s5.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending",
+          "exercises": "12–17",
+          "exerciseAnchor": "557-教材习题全解",
+          "challengeAnchor": "558-原创进阶问题"
         }
       ]
     },

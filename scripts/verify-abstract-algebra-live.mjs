@@ -36,7 +36,8 @@ const notes = [
   {name:'ch05-s1', pdf:'5-1', neighbors:['ch04-s7','ch05-s2'], exercises:[1,2]},
   {name:'ch05-s2', pdf:'5-2', neighbors:['ch05-s1','ch05-s3'], exercises:[3]},
   {name:'ch05-s3', pdf:'5-3', neighbors:['ch05-s2','ch05-s4'], exercises:[7,11]},
-  {name:'ch05-s4', pdf:'5-4', neighbors:['ch05-s3'], exercises:[4,5,6,8,9,10]},
+  {name:'ch05-s4', pdf:'5-4', neighbors:['ch05-s3','ch05-s5'], exercises:[4,5,6,8,9,10]},
+  {name:'ch05-s5', pdf:'5-5', neighbors:['ch05-s4'], exercises:[12,13,14,15,16,17]},
   {name:'review', neighbors:[]}
 ];
 const source = name => 'notes/abstract-algebra/'+name+'.md';
@@ -194,9 +195,14 @@ try {
         assert.equal(stats.headings.length,8);
         assert.equal(stats.headings[7],'5'+name.at(-1)+'8-闭卷迁移与回顾');
       }
+      if (name==='ch05-s5') {
+        assert.equal(stats.figures,1);
+        assert.equal(stats.headings.length,9);
+        assert.deepEqual(stats.headings.slice(6),['557-教材习题全解','558-原创进阶问题','559-第五章回顾与闭卷迁移']);
+      }
       return stats;
     });
-    if (/^ch05-s[1-4]$/.test(name)) chapterFiveExercises.push(...info.exercises);
+    if (name.startsWith('ch05-')) chapterFiveExercises.push(...info.exercises);
     if (name.startsWith('ch04-')) chapterFourExercises.push(...info.exercises);
     console.log('Abstract algebra',url(name),JSON.stringify(info));
     if (pdf) {
@@ -212,8 +218,8 @@ try {
     }
     await viewports(name,pdf?info.anchors:[]);
   }
-  assert.deepEqual(chapterFiveExercises.sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i+1));
-  console.log('Abstract algebra chapter five exercises 1–11 verified exactly once');
+  assert.deepEqual(chapterFiveExercises.sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i+1));
+  console.log('Abstract algebra chapter five exercises 1–17 verified exactly once');
   assert.deepEqual(chapterFourExercises.sort((a,b)=>a-b),Array.from({length:26},(_,i)=>i+1));
   console.log('Abstract algebra chapter four exercises 1–26 verified exactly once');
 } finally {
