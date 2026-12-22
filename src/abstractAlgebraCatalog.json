@@ -330,7 +330,7 @@
           "title": "有限域上的多项式",
           "page": 119,
           "sourcePath": "notes/abstract-algebra/ch06-s3.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "7–11",
           "exerciseAnchor": "636-教材习题全解",
           "challengeAnchor": "637-原创进阶问题"
@@ -340,7 +340,7 @@
           "title": "迹函数与范数",
           "page": 122,
           "sourcePath": "notes/abstract-algebra/ch06-s4.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exercises": "12–13",
           "exerciseAnchor": "646-教材习题全解",
           "challengeAnchor": "647-原创进阶问题"
@@ -350,7 +350,7 @@
           "title": "有限域的应用",
           "page": 123,
           "sourcePath": "notes/abstract-algebra/ch06-s5.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "exerciseLabel": "例 6.7 留题与习题索引",
           "exerciseAnchor": "656-教材留题与全章习题索引",
           "challengeAnchor": "657-原创进阶问题"
