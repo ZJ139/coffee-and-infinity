@@ -1,0 +1,635 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={5.5 Gauss 定理},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第五章：曲面论基本定理}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 5.5 Gauss 定理\par}\vspace{6pt}
+{第五章\quad 曲面论基本定理\par}\end{center}
+把一张有方格的纸卷在圆柱上，横线弯了，纸上的格子依然合得上。如果把纸的中线贴在球面赤道上，再沿经线向两侧铺开，越远的横线越显得长。能不能把格子斜过来，另选一种贴法，让整张纸处处合身？
+
+\textbf{七分钟独立思考}　有两张看不见背面的薄片。你能沿着片上的曲线量长度，却不能量空间中的弦长。已知两片的长度公式分别为
+
+\begin{equation*}
+I_1=du^2+dv^2,\qquad I_2=du^2+\cos^2u\,dv^2.
+\end{equation*}
+
+沿 \(u=0\)，两个公式的系数和一阶偏导数完全相同。把一段横线沿纵线向上挪动距离 \(h\)，长度的差从几次项开始出现？要否定所有贴法，还缺哪一步？
+
+\textbf{首读主线}　沿 §5.5.1---3 读到 \(K=-f''/f\)，再做习题 3、4。前一题能写出对应，后一题要排除每一种对应。最后合书回答，圆柱、平面和球面之间，哪些差别可以从纸面上量出来？
+
+\textbf{深入推导}　§5.5.4 从零主曲率找出直母线。§5.5.5 用曲率限制未知换参。§5.5.6 追问，若连每个方向的法曲率都相同，长度还可以改变吗？习题 6 给出不选正交坐标的独立证明。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 170---178 页，定理 5.1---5.4、式 (5.1)---(5.30)、抛物面例及习题 1---7。书末第 361 页给出第 2、4、6 题的提示。下文以 \(U,V\) 记目标参数，凡讨论局部对应，均可缩小正则坐标片。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}5.5.1 三条等长的中线]{5.5.1 三条等长的中线}\label{ux4e09ux6761ux7b49ux957fux7684ux4e2dux7ebf}
+
+把同一个参数正方形 \(|u|,|v|\leq\frac{\pi}{4}\) 分别放到平面、单位圆柱和单位球面上。让纵向参数 \(u\) 记录从中线出发的有向弧长，横向参数 \(v\) 在中线上也是弧长。具体取\nopagebreak[4]
+
+\begin{align*}
+P(u,v)&=(v,0,u),\\
+C(u,v)&=(\sin v,-\cos v,u),\\
+S(u,v)&=(\cos u\sin v,-\cos u\cos v,\sin u).
+\end{align*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/intrinsic-strips.pdf}\end{center}
+
+\textbf{图 5.5.1}　蓝线 \(u=0\) 都长 \(\frac{\pi}{2}\)。上方标出橙线 \(u=\frac{\pi}{4}\) 在各曲面上的实际弧长。三幅图使用同一尺度和投影方向。圆柱上的蓝线看似比平面上的短，那是投影造成的。
+
+直接求导，三者都有 \(E=1,\ F=0\)。平面和圆柱的 \(G=1\)，球面的 \(G=\cos^2u\)。因此对任意曲线 \((u(t),v(t))\)，平面与圆柱给出的速率同为 \(\sqrt{\dot u^2+\dot v^2}\)。这就证明了对应 \(P(u,v)\mapsto C(u,v)\) 保持所有曲线的长度，连斜穿网格的曲线也包括在内。
+
+球面上的横线在弧长参数 \(u=h\) 处长 \(\ell(h)=\frac{\pi}{2}\cos h\)。与平面比较，\nopagebreak[4]
+
+\begin{equation*}
+\ell(0)-\ell(h)=\frac{\pi}{4}h^2+O(h^4).
+\end{equation*}
+
+这回答了思考题的前半。它只排除了把横线贴成纬线、纵线贴成经线的方案。要排除一切贴法，需要从长度中提取一个换坐标也不变的数。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.2 为什么要除以度量行列式]{5.5.2 为什么要除以度量行列式}\label{ux4e3aux4ec0ux4e48ux8981ux9664ux4ee5ux5ea6ux91cfux884cux5217ux5f0f}
+
+设曲面光滑正则，记第一、第二基本形式的矩阵及度量行列式为\nopagebreak[4]
+
+\begin{equation*}
+g=\begin{pmatrix}E&F\\F&G\end{pmatrix},\qquad
+b=\begin{pmatrix}L&M\\M&N\end{pmatrix},\qquad
+D=\det g=EG-F^2>0.
+\end{equation*}
+
+形算子 \(-d\mathbf n\) 在自然基下的矩阵为 \(g^{-1}b\)。主曲率是它的两个特征值。若要消去法向，为什么先看乘积？因为乘积恰是一个行列式，分子又恰是 §5.3 中把两次混合求导的结果相减时出现的量。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 5.5.1（Gauss 绝妙定理，教材定理 5.1）}\par
+局部等距映射 \(\Phi\) 保持 Gauss 曲率，即 \(K(p)=\widetilde K(\Phi(p))\)。给出一点附近的度量，就能确定这一点的 Gauss 曲率。
+
+\end{minipage}\par
+
+\textbf{证明}　沿用 §5.3 的指标次序。令 \(u^1=u,\ u^2=v\)，记 \(\partial_i=\frac{\partial}{\partial u^i}\)，\((g^{ij})=g^{-1}\)。重复的上下指标从 \(1\) 到 \(2\) 求和。自然标架的切向系数和曲率分量为\nopagebreak[4]
+
+\begin{align*}
+\Gamma^k_{ij}
+&=\tfrac12 g^{km}(\partial_i g_{jm}+\partial_j g_{im}-\partial_m g_{ij}),\\
+R_{1212}
+&=g_{2k}\bigl(\partial_2\Gamma^k_{11}-\partial_1\Gamma^k_{12}
++\Gamma^m_{11}\Gamma^k_{m2}-\Gamma^m_{12}\Gamma^k_{m1}\bigr).
+\end{align*}
+
+计算这两行只用到 \(g\) 及其一、二阶偏导数。另一方面，对 \(\mathbf r_u\) 先沿 \(u\) 再沿 \(v\) 求导，与反序结果相减，取与 \(\mathbf r_v\) 的内积。来自法向转动的两项合成 \(-LN+M^2\)。由混合偏导相等得到教材式 (5.1)。于是\nopagebreak[4]
+
+\begin{align*}
+LN-M^2&=R_{1212},\\
+K=\kappa_1\kappa_2
+&=\det(g^{-1}b)\\
+&=\frac{LN-M^2}{D}\\
+&=\frac{R_{1212}}{EG-F^2}.
+\tag{5.3}
+\end{align*}
+
+现在用 \(\mathbf r\) 参数化源曲面，用 \(\Phi\circ\mathbf r\) 参数化目标曲面。由 §3.5 的保长判据，两张参数表上的 \(g\) 作为函数完全相同，因而上式最后一行相同。证毕。
+
+\textbf{为什么分母不可少}　设旧坐标对新坐标的导数矩阵是 \(J\)。固定单位法向时，两个矩阵变成 \(J^{\mathsf T}gJ\) 和 \(J^{\mathsf T}bJ\)。后一式成立，因为二次求导产生的换参二阶项都是切向量，与法向正交。两个行列式同乘 \((\det J)^2\)，相除才抵消了参数小平行四边形的面积平方因子。若同时翻转法向，\(b\) 整体变号，二阶行列式仍不变。
+
+\textbf{长度怎样给出度量}　把短曲线的长度除以参数增量并取极限，就得到初速度的模。在同一坐标片内量取方向 \((1,0),(0,1),(1,1)\) 的速度平方，所得为 \(E,G,E+2F+G\)。由此可以逐点恢复 \(F\)。再在邻近各点重复，才能谈论度量的导数。只量一个切平面上的长度，没有这些信息。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.3 从横线长度读出曲率]{5.5.3 从横线长度读出曲率}\label{ux4eceux6a2aux7ebfux957fux5ea6ux8bfbux51faux66f2ux7387}
+
+取正交参数，写成 \(I=A^2du^2+B^2dv^2\)，其中 \(A,B>0\)。为看清哪些导数留下来，记单位切向量 \(\mathbf e_1=\mathbf r_u/A,\ \mathbf e_2=\mathbf r_v/B\)，令 \(p=\mathbf e_{1u}\cdot\mathbf e_2,\ q=\mathbf e_{1v}\cdot\mathbf e_2\)。由\nopagebreak[4]
+
+\begin{equation*}
+A_v\mathbf e_1+A\mathbf e_{1v}
+=B_u\mathbf e_2+B\mathbf e_{2u}
+\end{equation*}
+
+分别取两个切向分量，便得 \(p=-A_v/B,\ q=B_u/A\)。再对 \(p,q\) 求导作差，混合二阶导数消去。因为 \(\mathbf e_{1i}\) 的切向部分沿 \(\mathbf e_2\)，而 \(\mathbf e_{2j}\) 的切向部分沿 \(\mathbf e_1\)，点积中只剩法向分量。故\nopagebreak[4]
+
+\begin{align*}
+p_v-q_u
+&=\mathbf e_{1u}\cdot\mathbf e_{2v}-\mathbf e_{1v}\cdot\mathbf e_{2u}\\
+&=\frac{L}{A}\frac{N}{B}-\frac{M}{A}\frac{M}{B}\\
+&=ABK.
+\end{align*}
+
+代回得到与 §5.3 式 (3.22) 相同的结果。这里不要求坐标线为曲率线。\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac1{AB}\left[
+\partial_v\left(\frac{A_v}{B}\right)
++\partial_u\left(\frac{B_u}{A}\right)\right].
+\tag{5.4}
+\end{equation*}
+
+\textbf{等温坐标}　若 \(A=B=\lambda>0\)，括号里的两个商正好是 \(\log\lambda\) 的偏导数。记 \(\Delta_0=\partial_u^2+\partial_v^2\)，则\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac{1}{\lambda^2}\Delta_0\log\lambda.
+\tag{5.5}
+\end{equation*}
+
+\textbf{弧长坐标}　若 \(A=1,\ B=f(u)>0\)，固定 \(v\) 的一段区间，宽为 \(c\)。在 \(u\) 处的横线长 \(\ell(u)=cf(u)\)，所以\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac{f''(u)}{f(u)}=-\frac{\ell''(u)}{\ell(u)}.
+\end{equation*}
+
+中线附近横线缩短，能否立即断言正曲率？还要看缩短得多快。若 \(f(u)=1-u\)，在 \(u<1\) 上横线越来越短，曲率却为零。令 \(\rho=1-u\) 就认出了平面极坐标。真正起作用的是长度的二阶变化。
+
+\textbf{回到三张网格}　平面和圆柱给出 \(f=1\)，球面给出 \(f=\cos u\)，故曲率依次为 \(0,0,1\)。球面任何开片都不能保长摊平。两极的经纬坐标失效，可旋转坐标轴再算。圆柱可局部展开，若让 \(v\) 遍历实轴，\(C(u,v+2\pi)=C(u,v)\)，展开的逆映射就失去全域单射性。
+
+平面的两条主曲率都是零。单位圆柱取外法向 \(\mathbf n=(\sin v,-\cos v,0)\)，有 \(\mathbf n_u=0,\ \mathbf n_v=C_v\)，主曲率为 \(0,-1\)。两片局部等距，平均曲率却分别为 \(0,-\frac12\)。纵使只比较绝对值，平均曲率也无法从度量恢复。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.4 零曲率怎样产生直母线]{5.5.4 零曲率怎样产生直母线}\label{ux96f6ux66f2ux7387ux600eux6837ux4ea7ux751fux76f4ux6bcdux7ebf}
+
+\(K=0\) 只告诉我们某一主方向的法曲率为零。要得到一条空间直线，还须控制它在切平面内的转动。这里正好用到上一批的 Codazzi 方程。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 5.5.2（教材定理 5.2、5.3 的局部表述）}\par
+在无脐点的正则曲面片上，以下三件事等价。其一，\(K\) 恒为零。其二，每点附近可由一族直母线铺成，沿每条母线切平面不变。其三，每点附近都与平面开集局部等距。
+
+\end{minipage}\par
+
+\textbf{证明}　先设 \(K=0\)。在一点附近选取正交曲率线坐标，故 \(F=M=0\)。无脐点保证两主曲率不会同时为零。交换坐标后可设 \(L\) 在基点非零，缩小邻域使 \(L\) 处处非零。由 \(LN=0\) 得 \(N\) 恒为零。于是\nopagebreak[4]
+
+\begin{equation*}
+2H=\frac LE\ne0,\qquad 0=N_u=HG_u.
+\end{equation*}
+
+这就得到式 (5.6) 的 \(G_u=0\)。沿固定 \(u\) 的曲线，运动公式给出\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_{vv}
+&=-\frac{G_u}{2E}\mathbf r_u+\frac{G_v}{2G}\mathbf r_v+N\mathbf n\\
+&=\frac{G_v}{2G}\mathbf r_v,\\
+\partial_v\left(\frac{\mathbf r_v}{\sqrt G}\right)&=0.
+\end{align*}
+
+最后一行把式 (5.7)---(5.8) 中的平行关系化成了单位切向量恒定。曲线因此是一段直线。再由 \(\mathbf n_v\) 与 \(\mathbf r_u,\mathbf r_v,\mathbf n\) 的内积分别为 \(-M,-N,0\)，得 \(\mathbf n_v=0\)。法向恒定，而且各点之差沿母线，故整条母线上的仿射切平面相同。
+
+已有这样的母线时，由 §3.6 的局部展开定理可以保长摊平。也可直接从刚才的坐标看出展开方法。令 \(t=\int_{v_0}^v\sqrt{G(s)}\,ds\)，则\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r(u,t)=\mathbf a(u)+t\mathbf d(u),\qquad
+|\mathbf d|=1,\quad \mathbf a'\cdot\mathbf d=0.
+\end{equation*}
+
+取 \(\mathbf e=\mathbf a'/|\mathbf a'|\)。由法向沿母线恒定，\(\mathbf d'\) 留在切平面，又与 \(\mathbf d\) 正交，故 \(\mathbf d'=q(u)\mathbf e\)。于是\nopagebreak[4]
+
+\begin{equation*}
+I=(|\mathbf a'|+tq)^2du^2+dt^2.
+\end{equation*}
+
+在平面上令 \(\theta'=q\)，取 \(\mathbf D=(\cos\theta,\sin\theta)\)、\(\mathbf E=(-\sin\theta,\cos\theta)\)，再积分 \(\mathbf A'=|\mathbf a'|\mathbf E\)。则 \(\mathbf A+t\mathbf D\) 有完全相同的度量。在 \(|\mathbf a'|+tq\ne0\) 的小邻域它给出展开。最后，局部等距于平面的曲面由定理 5.5.1 得 \(K=0\)。证毕。
+
+\textbf{条件用在何处}　无脐点让零主方向在邻域中可连续选出。平面本身处处是脐点，也能摊平。上述选方向的证明不涵盖一般平坦点。至于整根圆柱的接缝能否粘回，局部等距定理没有给出保证。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.5 曲率相同还能排除等距吗]{5.5.5 曲率相同还能排除等距吗}\label{ux66f2ux7387ux76f8ux540cux8fd8ux80fdux6392ux9664ux7b49ux8dddux5417}
+
+\textbf{教材例}　考察两张由同一公式给出的曲面\nopagebreak[4]
+
+\begin{equation*}
+X_{a,b}(u,v)=\left(au,bv,\tfrac12(au^2+bv^2)\right),\qquad
+ab=\tilde a\tilde b\ne0.
+\end{equation*}
+
+第二张用参数 \(U,V\) 和系数 \(\tilde a,\tilde b\)。证明同参数的点有相同的 \(K\)。若两组平方系数在任意排列下都不相同，证明不存在等距映射。
+
+\textbf{解}　切向量为 \(a(1,0,u)\)、\(b(0,1,v)\)。令 \(w=\sqrt{1+u^2+v^2}\)，取向上的法向 \((-u,-v,1)/w\)，得到\nopagebreak[4]
+
+\begin{align*}
+g&=\begin{pmatrix}a^2(1+u^2)&abuv\\ abuv&b^2(1+v^2)\end{pmatrix},\\
+b_{\mathrm{II}}&=\frac1w\begin{pmatrix}a&0\\0&b\end{pmatrix},\qquad
+D=a^2b^2w^2,\\
+K&=\frac{1}{ab(1+u^2+v^2)^2}.
+\tag{5.9}
+\end{align*}
+
+把各量换成带波浪号的系数，便得到式 (5.10)。同参数给出同一曲率。比如系数取 \((1,6)\) 和 \((2,3)\)，两张曲面沿 \(u\) 轴的长度尺度却已不同。这时还不能收笔，因为可能有另一种配对。
+
+\textbf{让曲率决定哪些点可以配对}　设未知的等距对应为 \(\Phi(u,v)=(U,V)\)。由 \(K=\widetilde K\circ\Phi\) 和分母中括号为正，式 (5.11)---(5.13) 给出\nopagebreak[4]
+
+\begin{equation*}
+U^2+V^2=u^2+v^2,\qquad \Phi(0,0)=(0,0).
+\end{equation*}
+
+对任意列向量 \(x\)，把 \(tx\) 代入，除以 \(t^2\) 后令 \(t\to0\)，得 \(|D\Phi(0)x|=|x|\)。所以 \(J=D\Phi(0)\) 正交。这里采用列向量，教材式 (5.15) 的矩阵是本处的转置。取两列的模和内积便是式 (5.14)。
+
+在原点把保长条件写成矩阵式，\nopagebreak[4]
+
+\begin{equation*}
+\begin{pmatrix}a^2&0\\0&b^2\end{pmatrix}
+=J^{\mathsf T}\begin{pmatrix}\tilde a^2&0\\0&\tilde b^2\end{pmatrix}J.
+\end{equation*}
+
+正交合同在这里也是相似，故两边的特征值连同重数相同。这就是式 (5.16)---(5.17) 的结论，其中也包括反向正交变换和重特征值。以刚才的数值为例，\(1+36\ne4+9\)，只比较迹就足够了。
+
+\textbf{若开片避开原点}　还能否把两个小角落贴在一起？令 \(u=\rho\cos\theta,\ v=\rho\sin\theta\)。曲率已经强制目标极径也是 \(\rho\)，只剩角度 \(\Theta(\rho,\theta)\) 待定。两片的面积元都形如 \(|ab|\rho\sqrt{1+\rho^2}\,d\rho\,d\theta\)。等距保持面积，故 \(|\Theta_\theta|=1\)。缩小为连通的小极坐标矩形后，\(\Theta=\pm\theta+h(\rho)\)。同一条等曲率线上，角向速度的平方除以 \(\rho^2\) 为\nopagebreak[4]
+
+\begin{equation*}
+a^2\sin^2\theta+b^2\cos^2\theta
++\rho^2(b-a)^2\sin^2\theta\cos^2\theta.
+\end{equation*}
+
+最后一项只含常数和四倍角。二倍角振幅 \(\frac12|a^2-b^2|\)，在角度平移或反向时不变。三角多项式在开区间相等便可比较系数，因改用 \(e^{i\theta}\) 并清除负幂后得到多项式恒等式。故 \(|a^2-b^2|=|\tilde a^2-\tilde b^2|\)。再用 \(a^2b^2=\tilde a^2\tilde b^2\) 和两数之和为正，便恢复了同一对无序平方系数。这样，任意开片的可能性也被排除了。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.6 所有方向的法曲率都保持]{5.5.6 所有方向的法曲率都保持}\label{ux6240ux6709ux65b9ux5411ux7684ux6cd5ux66f2ux7387ux90fdux4fddux6301}
+
+法曲率是两个二次型的比值。把分子和分母同时乘以正函数，比值不会变。要从比值反求曲面，首先要问还剩多少自由度，然后再问相容方程容不容许它存在。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 5.5.3（教材定理 5.4，指定法向）}\par
+设两张光滑曲面已选定单位法向，源曲面连通、无脐点，且 \(K\) 处处非零。设 \(\sigma:S_1\to S_2\) 为 \(C^1\) 映射，每个非零切向量的像均非零，对应方向的有符号法曲率相等。则 \(\sigma(p)=Qp+\mathbf c\)，其中 \(Q\in O(3)\)。若还保持法向所诱导的曲面定向，则 \(Q\in SO(3)\)。
+
+\end{minipage}\par
+
+\textbf{证明}　先在一点考察。微分无核，因而是两切平面间的同构，所有目标方向都能取到。法曲率的最大值 \(\kappa_1\) 与最小值 \(\kappa_2\) 分别保持。这两个值不同，各自只在唯一一条主方向直线上取得。因此两条主方向分别对应。
+
+在源曲面取正交主坐标，把目标形式拉回后加波浪号。由主方向的对应，式 (5.19)---(5.22) 化成\nopagebreak[4]
+
+\begin{align*}
+I&=E\,du^2+G\,dv^2,&
+II&=\kappa_1E\,du^2+\kappa_2G\,dv^2,\\
+\widetilde I&=\widetilde E\,du^2+\widetilde G\,dv^2,&
+\widetilde{II}&=\kappa_1\widetilde E\,du^2+\kappa_2\widetilde G\,dv^2.
+\end{align*}
+
+只用两条轴向，还没有比较两个方向上的长度比例。再用一个斜方向 \((x,y)\)，其中 \(xy\ne0\)。交叉相乘法曲率的等式，四次纯幂抵消，只剩\nopagebreak[4]
+
+\begin{equation*}
+(\kappa_1-\kappa_2)(E\widetilde G-\widetilde E G)x^2y^2=0.
+\end{equation*}
+
+故有共同的正因子 \(\lambda=\widetilde E/E=\widetilde G/G\)，即教材式 (5.23)---(5.27) 的结论\nopagebreak[4]
+
+\begin{equation*}
+\widetilde I=\lambda I,\qquad \widetilde{II}=\lambda II.
+\end{equation*}
+
+\textbf{为什么现在可以求导}　题设只给了 \(C^1\)。在目标上另取光滑主坐标，按同一大小次序排列。主方向的对应给出 \(U_v=V_u=0\)，在小矩形内可写成 \(U=f(u),\ V=h(v)\)。用 \(\bar E,\bar G\) 表示目标自身的系数，则\nopagebreak[4]
+
+\begin{equation*}
+\frac{\bar E(f,h)f'^2}{E(u,v)}
+=\frac{\bar G(f,h)h'^2}{G(u,v)}.
+\end{equation*}
+
+固定 \(v=v_0\)，右边的 \(h'(v_0)\) 成了常数，解出 \(f'^2\) 是 \(u\) 的 \(C^1\) 函数。因 \(f'\) 非零且局部同号，开方得 \(f'\) 也是 \(C^1\)。固定 \(u\) 同理。逐次重复可知对应光滑，因而以下微分合法。
+
+\textbf{用 Codazzi 消去变化量}　两面的 \(H=(\kappa_1+\kappa_2)/2\) 相等。将式 (5.28)---(5.29) 中目标的两式减去源的两式乘 \(\lambda\)，得到\nopagebreak[4]
+
+\begin{align*}
+0&=(\lambda L)_v-H(\lambda E)_v-\lambda(L_v-HE_v)\\
+&=(\kappa_1-H)E\lambda_v,\\
+0&=(\lambda N)_u-H(\lambda G)_u-\lambda(N_u-HG_u)\\
+&=(\kappa_2-H)G\lambda_u.
+\end{align*}
+
+由于 \(\kappa_1>H>\kappa_2\)，两偏导均为零。于是 \(\lambda\) 在坐标片上为常数。
+
+\textbf{用 Gauss 消去常数}　在式 (5.4) 中将 \(A,B\) 都乘以 \(\sqrt\lambda\)，括号不变，外面的系数除以 \(\lambda\)。故\nopagebreak[4]
+
+\begin{equation*}
+\frac K\lambda=\widetilde K=\kappa_1\kappa_2=K.
+\tag{5.30}
+\end{equation*}
+
+恰在这一行用到 \(K\ne0\)，推出 \(\lambda=1\)。两种形式均相同，由 §5.2 的唯一性定理，每个小片上的对应都是空间等距映射的限制。在重叠处，两根独立切向量的像和指定法向的像确定同一个 \(Q\)，一点的像确定平移。连通性保证它们在全片一致。这就得到式 (5.18)。定向保持时两副标架同向，故 \(\det Q=1\)。若要求像等于整个目标曲面，还须满射。证毕。
+
+无脐点和非零曲率各解决了一个不同的问题。球面上每个方向的法曲率相同，同一球面的任意局部微分同胚都保法曲率。圆柱上能辨认主方向，仍可能留下一个常数伸缩，见习题 7。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.7 教材习题全解]{5.5.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　六种度量的曲率}\label{ux4e60ux9898-1-ux516dux79cdux5ea6ux91cfux7684ux66f2ux7387}
+
+求下列各式的 Gauss 曲率。记 \(r^2=u^2+v^2\)。所有度量都限制在系数有定义且正定的区域。
+
+\Needspace{5\baselineskip}\textbf{（1）}　\(I=(du^2+dv^2)/(1+cr^2/4)^2\)，\(c\) 为常数。
+
+\textbf{解}　设 \(q=\alpha+\beta r^2\ne0\)。由于长度因子取正值，\(\lambda=1/|q|\)。在任一不穿过零点的区域，\nopagebreak[4]
+
+\begin{align*}
+\partial_u^2\log|q|&=\frac{2\beta}{q}-\frac{4\beta^2u^2}{q^2},\\
+\Delta_0\log|q|&=\frac{4\beta}{q}-\frac{4\beta^2r^2}{q^2}
+=\frac{4\alpha\beta}{q^2}.
+\end{align*}
+
+故 \(K=q^2\Delta_0\log|q|=4\alpha\beta\)。取 \(\alpha=1,\ \beta=c/4\) 即得 \(K=c\)。当 \(c<0\) 时须去掉 \(q=0\) 的圆，圆外的符号也已由绝对值处理。
+
+\Needspace{5\baselineskip}\textbf{（2）}　\(I=a^2(du^2+dv^2)/v^2\)，\(v>0,\ a\ne0\)。
+
+\textbf{解}　\(\log\lambda=\log|a|-\log v\)，故 \(\Delta_0\log\lambda=1/v^2\)。由式 (5.5) 得 \(K=-1/a^2\)。
+
+\Needspace{5\baselineskip}\textbf{（3）}　\(I=(du^2+dv^2)/(r^2+c^2)^2\)，\(c>0\)。
+
+\textbf{解}　沿用（1）的计算，取 \(\alpha=c^2,\ \beta=1\)，得 \(K=4c^2\)。分母中的常数是 \(c^2\)，这里不能把它读成球半径。
+
+\Needspace{5\baselineskip}\textbf{（4）}　\(I=du^2+e^{2u/a}dv^2\)，\(a\ne0\)。
+
+\textbf{解}　横向长度因子为 \(f=e^{u/a}\)。由 \(f''=f/a^2\)，得 \(K=-f''/f=-1/a^2\)。
+
+\Needspace{5\baselineskip}\textbf{（5）}　\(I=du^2+\cosh^2(u/a)\,dv^2\)，\(a\ne0\)。
+
+\textbf{解}　\(f=\cosh(u/a)\)，\(f'=\sinh(u/a)/a\)，仍有 \(f''=f/a^2\)，故 \(K=-1/a^2\)。这一次中线处 \(f'=0\)。可见曲率方程相同，初始长度和变化率仍可不同。
+
+\Needspace{5\baselineskip}\textbf{（6）}　\(I=du^2+G(u)\,dv^2\)，\(G>0\)。
+
+\textbf{解}　对 \(f=\sqrt G\) 求两次导数，可得\nopagebreak[4]
+
+\begin{equation*}
+f''=\frac{G''}{2\sqrt G}-\frac{(G')^2}{4G^{3/2}},\qquad
+K=\frac{(G')^2-2GG''}{4G^2}.
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{习题 2　用符号排除三个对应}\label{ux4e60ux9898-2-ux7528ux7b26ux53f7ux6392ux9664ux4e09ux4e2aux5bf9ux5e94}
+
+证明球面、柱面和双曲抛物面 \(z=x^2-y^2\) 两两不能建立保长对应。
+
+\textbf{证明}　半径 \(R\) 的球面取外法向，主曲率均为 \(-1/R\)，故 \(K=1/R^2>0\)。一般柱面可写成 \(\mathbf a(u)+v\mathbf d\)，其中 \(\mathbf d\) 为常向量。正则处 \(\mathbf r_{uv}=\mathbf r_{vv}=0\)，故 \(M=N=0\)，从而 \(K=0\)。
+
+对图形曲面 \(z=f(x,y)\)，令 \(w^2=1+f_x^2+f_y^2\)。由向上法向 \((-f_x,-f_y,1)/w\)，有 \(D=w^2\)，第二形式矩阵为 \(\operatorname{Hess}f/w\)。因此双曲抛物面上\nopagebreak[4]
+
+\begin{equation*}
+K=\frac{f_{xx}f_{yy}-f_{xy}^2}{w^4}
+=-\frac4{(1+4x^2+4y^2)^2}<0.
+\end{equation*}
+
+三个曲率值域互不相交，故连任意两个非空开片间的局部等距也不存在。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 3　从横向尺度猜出换参}\label{ux4e60ux9898-3-ux4eceux6a2aux5411ux5c3aux5ea6ux731cux51faux6362ux53c2}
+
+问下列两种度量之间能否建立保长对应。\nopagebreak[4]
+
+\begin{equation*}
+I=du^2+(1+u^2)\,dv^2,\qquad
+\widetilde I=\frac{U^2}{U^2-1}\,dU^2+U^2\,dV^2.
+\end{equation*}
+
+\textbf{解}　目标正定要求 \(|U|>1\)。两个横向系数看起来只差一次换元。先试 \(V=v\)，便应有 \(U^2=1+u^2\)。选定一支 \(U=\pm\sqrt{1+u^2}\)，有 \(dU=(u/U)\,du\)。在 \(u\ne0\) 处，\nopagebreak[4]
+
+\begin{equation*}
+\frac{U^2}{U^2-1}\,dU^2
+=\frac{u^2}{U^2-1}\,du^2
+=du^2.
+\end{equation*}
+
+另一项也相等，且导数行列式 \(u/U\) 非零。限制在 \(u>0\) 或 \(u<0\) 的一个分支上便得所求对应。
+
+在 \(u=0\) 处，这个构造落在目标坐标域之外。另换一种对应能否补上？由 \(f=\sqrt{1+u^2}\) 得 \(f''=(1+u^2)^{-3/2}\)。目标取 \(A=|U|/\sqrt{U^2-1}, B=|U|\)，有 \(B_U/A=\sqrt{U^2-1}/U\)。由式 (5.4)，\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac1{(1+u^2)^2},\qquad
+\widetilde K=-\frac1{U^4}.
+\end{equation*}
+
+源的中线上 \(K=-1\)，目标域内却处处 \(\widetilde K>-1\)。所以含中线的整片无法对应到所给目标域。这里说的是题设坐标域，若另加点延拓目标度量，问题的范围也随之改变。
+
+\Needspace{20\baselineskip}\subsection{习题 4　怎样排除所有可能的换参}\label{ux4e60ux9898-4-ux600eux6837ux6392ux9664ux6240ux6709ux53efux80fdux7684ux6362ux53c2}
+
+比较旋转面和正螺旋面\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=(u\cos v,u\sin v,\log u),\quad
+\widetilde{\mathbf r}=(U\cos V,U\sin V,V),\qquad u>0.
+\end{equation*}
+
+证明同参数下两者曲率相同，却不存在保长对应。
+
+\textbf{证明}　第一张曲面的两个切向量为 \((\cos v,\sin v,1/u)\)、\((-u\sin v,u\cos v,0)\)。第二张对应的向量为 \((\cos V,\sin V,0)\)、\((-U\sin V,U\cos V,1)\)。因此\nopagebreak[4]
+
+\begin{equation*}
+I=(1+u^{-2})\,du^2+u^2dv^2,\qquad
+\widetilde I=dU^2+(1+U^2)\,dV^2.
+\end{equation*}
+
+前者 \(A=\sqrt{1+u^2}/u,\ B=u\)，故 \(AB=\sqrt{1+u^2}\)，而 \((B_u/A)_u=(1+u^2)^{-3/2}\)。后者已经在习题 3 中计算过。于是\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac1{(1+u^2)^2},\qquad
+\widetilde K=-\frac1{(1+U^2)^2}.
+\end{equation*}
+
+设有任意等距对应 \((U(u,v),V(u,v))\)。曲率相等迫使 \(U^2=u^2\)，在连通小片上 \(U=\pm u\)。若目标也取正半径，就只有书末提示中的正支。现在 \(dU^2=du^2\)，把目标度量拉回，比较三个系数，得到\nopagebreak[4]
+
+\begin{align*}
+(1+u^2)V_v^2&=u^2,\\
+(1+u^2)V_uV_v&=0,\\
+1+(1+u^2)V_u^2&=1+u^{-2}.
+\end{align*}
+
+第一行迫使 \(V_v\ne0\)，第二行迫使 \(V_u=0\)，第三行随即矛盾。证毕。
+
+\textbf{与习题 3 对读}　两题都先把问题压到一个未知函数。第 3 题的选择来自横向长度，是一次待验证的尝试。第 4 题的选择来自曲率相等，任何解都必须服从它。只有后一种推理才能由矛盾排除所有解。
+
+\Needspace{8\baselineskip}\subsection{习题 5　检验指定的对应}\label{ux4e60ux9898-5-ux68c0ux9a8cux6307ux5b9aux7684ux5bf9ux5e94}
+
+设 \(ab\ne0,\ a^2\ne b^2\)，给定\nopagebreak[4]
+
+\begin{align*}
+I_a&=e^{2v}\bigl(du^2+a^2(1+u^2)\,dv^2\bigr),\\
+I_b&=e^{2V}\bigl(dU^2+b^2(1+U^2)\,dV^2\bigr).
+\end{align*}
+
+证明 \(U=u,\ V=v\) 保持曲率，却不保长。
+
+\textbf{证明}　令 \(s=\sqrt{1+u^2}\)，则 \(A=e^v,\ B=|a|e^vs\)。因为 \(A_v/B=1/(|a|s)\) 与 \(v\) 无关，而 \(B_u/A=|a|u/s\)，所以\nopagebreak[4]
+
+\begin{equation*}
+K_a=-\frac1{|a|e^{2v}s}\frac{|a|}{s^3}
+=-\frac{e^{-2v}}{(1+u^2)^2}.
+\end{equation*}
+
+结果与 \(a\) 无关，故指定对应保持曲率。然而 \(\partial_v\) 的长度从 \(|a|e^vs\) 变为 \(|b|e^vs\)，不相等。证毕。能否进一步排除其他对应，留到问题 D。
+
+\Needspace{8\baselineskip}\subsection{习题 6　不用正交坐标的行列式公式}\label{ux4e60ux9898-6-ux4e0dux7528ux6b63ux4ea4ux5750ux6807ux7684ux884cux5217ux5f0fux516cux5f0f}
+
+设 \(I=E\,du^2+2F\,du\,dv+G\,dv^2\)。记 \(T=F_{uv}-\frac12(E_{vv}+G_{uu})\)。证明教材给出的公式\nopagebreak[4]
+
+\begin{align*}
+D^2K&=\det B-\det C,\qquad D=EG-F^2,\\
+B&=\begin{pmatrix}
+T&E_u/2&F_u-E_v/2\\
+F_v-G_u/2&E&F\\
+G_v/2&F&G
+\end{pmatrix},\\
+C&=\begin{pmatrix}
+0&E_v/2&G_u/2\\
+E_v/2&E&F\\
+G_u/2&F&G
+\end{pmatrix}.
+\end{align*}
+
+\textbf{证明}　为什么要添一行一列？法向给出一个三重积。把两个三重积相乘，正好能用一个三阶行列式装下所有内积。记 \(x=\mathbf r_u,\ y=\mathbf r_v\)，并令 \([a,x,y]=a\cdot(x\times y)\)。因 \(|x\times y|=\sqrt D\)，取参数法向得\nopagebreak[4]
+
+\begin{equation*}
+D^2K=[\mathbf r_{uu},x,y][\mathbf r_{vv},x,y]-[\mathbf r_{uv},x,y]^2.
+\end{equation*}
+
+任取向量 \(a,b\)，矩阵乘法的行列式法则给出\nopagebreak[4]
+
+\begin{equation*}
+[a,x,y][b,x,y]
+=\det\bigl((a,x,y)^{\mathsf T}(b,x,y)\bigr)
+=\begin{vmatrix}
+a\cdot b&a\cdot x&a\cdot y\\
+x\cdot b&E&F\\
+y\cdot b&F&G
+\end{vmatrix}.
+\end{equation*}
+
+对 \(E=x\cdot x,\ F=x\cdot y,\ G=y\cdot y\) 求导。由 \(x_v=y_u\) 得\nopagebreak[4]
+
+\begin{align*}
+(\mathbf r_{uu}\cdot x,\mathbf r_{uu}\cdot y)&=(E_u/2,F_u-E_v/2),\\
+(\mathbf r_{uv}\cdot x,\mathbf r_{uv}\cdot y)&=(E_v/2,G_u/2),\\
+(\mathbf r_{vv}\cdot x,\mathbf r_{vv}\cdot y)&=(F_v-G_u/2,G_v/2).
+\end{align*}
+
+只剩两个左上角。它们的代数余子式同为 \(D\)，相减时只需要两个左上角之差。展开二阶导数有\nopagebreak[4]
+
+\begin{align*}
+F_{uv}
+&=\mathbf r_{uuv}\cdot y+\mathbf r_{uu}\cdot\mathbf r_{vv}
++|\mathbf r_{uv}|^2+x\cdot\mathbf r_{uvv},\\
+E_{vv}/2&=|\mathbf r_{uv}|^2+x\cdot\mathbf r_{uvv},\\
+G_{uu}/2&=|\mathbf r_{uv}|^2+y\cdot\mathbf r_{uuv}.
+\end{align*}
+
+第一行减去后两行，三阶导数消去，得 \(T=\mathbf r_{uu}\cdot\mathbf r_{vv}-|\mathbf r_{uv}|^2\)。故可将原来两个左上角同时减去 \(|\mathbf r_{uv}|^2\)，变成 \(T\) 与 \(0\)。这就得到 \(B,C\) 和所求公式。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 7　删去非零曲率条件}\label{ux4e60ux9898-7-ux5220ux53bbux975eux96f6ux66f2ux7387ux6761ux4ef6}
+
+若定理 5.4 中 \(K=0\)，保持所有方向的法曲率能否保证给定映射来自刚体运动？
+
+\textbf{解}　不能。取半径 \(R>0\) 的圆柱面，按周向弧长 \(s\) 与高度 \(t\) 参数化为\nopagebreak[4]
+
+\begin{equation*}
+X(s,t)=(R\cos(s/R),R\sin(s/R),t).
+\end{equation*}
+
+取外法向，\(I=ds^2+dt^2,\ II=-ds^2/R\)。两主曲率不同，且 \(K=0\)。取常数 \(c>0,\ c\ne1\)，令 \(\sigma(X(s,t))=X(cs,ct)\)。取周向宽度小于 \(2\pi R/\max(1,c)\) 的开矩形，确保两端参数都是单值坐标。
+
+此时 \(\sigma^*I=c^2I,\ \sigma^*II=c^2II\)。任意非零方向上的法曲率比值不变，但每段曲线的长度都乘了 \(c\)。空间刚体运动不可能实现该对应。这个例子保留了无脐点条件，恰好说明式 (5.30) 在 \(K=0\) 时为何不能确定尺度。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.8 原创进阶问题]{5.5.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　只量三条横线}\label{ux95eeux9898-a-ux53eaux91cfux4e09ux6761ux6a2aux7ebf}
+
+设 \(I=du^2+f(u)^2dv^2\)，其中 \(f>0\) 且四阶连续可微。取同一段 \(v\) 区间，量得横线长度 \(\ell(-h),\ell(0),\ell(h)\)。怎样估计中线曲率，使误差为 \(O(h^2)\)？用 \(f=1,\cos u,e^u\) 检验。
+
+\textbf{解}　把 \(\ell(h)\) 和 \(\ell(-h)\) 在零处展开至三次项，相加抵消奇次项，得到\nopagebreak[4]
+
+\begin{equation*}
+\ell(h)+\ell(-h)=2\ell(0)+h^2\ell''(0)+O(h^4).
+\end{equation*}
+
+由 §5.5.3，所求估计为\nopagebreak[4]
+
+\begin{equation*}
+K_h=\frac{2\ell(0)-\ell(h)-\ell(-h)}{h^2\ell(0)}
+=K(0)+O(h^2).
+\end{equation*}
+
+三种情形依次得到 \(0\)、\(2(1-\cos h)/h^2\) 和 \(2(1-\cosh h)/h^2\)，极限分别为 \(0,1,-1\)。这里要求横线由同一弧长参数网给出。若把平面的高度坐标任意换掉，便不能直接拿新坐标增量当作 \(h\)。
+
+\Needspace{8\baselineskip}\subsection{问题 B　同为负常曲率，写出等距映射}\label{ux95eeux9898-b-ux540cux4e3aux8d1fux5e38ux66f2ux7387ux5199ux51faux7b49ux8dddux6620ux5c04}
+
+习题 1 的（2）与（5）曲率相同。设 \(a>0\)，从 \(du^2+\cosh^2(u/a)\,dv^2\) 到上半平面 \(a^2(dx^2+dy^2)/y^2\) 构造一个等距映射，并说明覆盖范围。
+
+\textbf{解}　横向平移 \(v\mapsto v+c\) 保持源度量。目标同时放大 \(x,y\) 也保持度量。把平移变成放大，便想到令极径随 \(v\) 指数增长。写 \(x=r\cos\theta,\ y=r\sin\theta\)，其中 \(0<\theta<\pi\)。取 \(r=e^{v/a}\)，得到\nopagebreak[4]
+
+\begin{equation*}
+\frac{a^2(dx^2+dy^2)}{y^2}
+=\frac{dv^2+a^2d\theta^2}{\sin^2\theta}.
+\end{equation*}
+
+比较 \(dv^2\) 的系数，令 \(\sin\theta=1/\cosh(u/a)\)。为了跨过 \(u=0\) 时仍单射，取 \(\cos\theta=\tanh(u/a)\)。求导即得 \(a\theta'=-\sin\theta\)，所以余下的系数也相等。所求为\nopagebreak[4]
+
+\begin{equation*}
+(x,y)=e^{v/a}\left(\tanh(u/a),\frac1{\cosh(u/a)}\right).
+\end{equation*}
+
+反过来，\(v=a\log\sqrt{x^2+y^2}\)，由 \(x/y=\sinh(u/a)\) 唯一确定 \(u\)。故若参数遍历全平面，就恰好覆盖整个上半平面一次。这里讨论的是两张度量表之间的映射，没有假设整张负常曲率曲面已在三维空间中实现。
+
+\Needspace{8\baselineskip}\subsection{问题 C　非零条件需要处处成立吗}\label{ux95eeux9898-c-ux975eux96f6ux6761ux4ef6ux9700ux8981ux5904ux5904ux6210ux7acbux5417}
+
+将定理 5.5.3 中的曲率假设削弱为仅在一个点 \(p_0\) 有 \(K(p_0)\ne0\)，其余假设保持。结论是否仍成立？
+
+\textbf{解}　成立。在证明中，直到比较两种 Gauss 曲率之前，都只用到了无脐点。于是每个小片上都有常数 \(\lambda\)，使 \(\sigma^*\widetilde I=\lambda I\)。在重叠区任选非零向量，两个常数都是它的像与原向量的长度平方之比，必然相同。连通性使这个常数在全片一致。
+
+只需在 \(p_0\) 代入 \(K/\lambda=K\)，便得全片 \(\lambda=1\)。两种基本形式处处保持，余下的证明不变。若源曲面不连通，应在每个分支分别判断，且不能自动得到同一个空间运动。
+
+\Needspace{8\baselineskip}\subsection{问题 D　曲率相同，再量它变化得多快}\label{ux95eeux9898-d-ux66f2ux7387ux76f8ux540cux518dux91cfux5b83ux53d8ux5316ux5f97ux591aux5feb}
+
+加强习题 5。即使允许任意改变参数，证明当 \(a^2\ne b^2\) 时，两个度量之间仍不存在局部等距映射。
+
+\textbf{解}　只比较 \(K\)，只能确定一条等值线。需要第二个也能从长度中恢复的数。沿所有单位方向测量一个函数的变化率，最大值就是其梯度的模。局部等距把单位圆映满单位圆，所以这个最大值也保持。
+
+为把乘积改成和，取 \(p=-\frac12\log(-K)=v+\log(1+u^2)\)。对 \(I_a\)，逆度量给出\nopagebreak[4]
+
+\begin{align*}
+|\nabla p|^2
+&=e^{-2v}\left(\frac{4u^2}{(1+u^2)^2}
++\frac{1}{a^2(1+u^2)}\right),\\
+\frac{|\nabla p|^2}{-K}+4&=(4+a^{-2})(1+u^2).
+\end{align*}
+
+假设有等距对应 \((U,V)\)。比较最后一行及 \(p\) 的值，得\nopagebreak[4]
+
+\begin{equation*}
+1+U^2=c(1+u^2),\qquad V=v-\log c,\qquad
+c=\frac{4+a^{-2}}{4+b^{-2}}.
+\end{equation*}
+
+固定 \(u\)，连续函数 \(U\) 至多有两个取值，所以在小矩形的每条竖线上恒定。这说明 \(U_v=0\)，也避免了在 \(U=0\) 处做除法。又 \(V_v=1\)，故比较 \(\partial_v\) 的长度平方有\nopagebreak[4]
+
+\begin{equation*}
+e^{2v}a^2(1+u^2)=e^{2v}c^{-2}b^2c(1+u^2).
+\end{equation*}
+
+于是 \(ca^2=b^2\)，代入 \(c\) 的表达式得到 \(4a^2+1=4b^2+1\)，矛盾。由此可见，曲率本身未能区分的两张度量表，可以由曲率沿单位方向的变化率区分。
+
+\Needspace{12\baselineskip}\section[\S{}5.5.9 方法回顾与教材校审]{5.5.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　判定两张度量表之间是否存在等距，先把未知的对应写成 \((U,V)\)，用曲率限制它。若曲率不同即可排除。若曲率相等，检查等值线的长度或变化率，再比较拉回度量的三个系数。若只验证一个指定的对应，沿一个方向找到长度变化就够了。
+
+\textbf{教材校审}　定理 5.2、5.3 按局部曲面片理解。抛物面例在原点的论证另补了不含原点的情形。定理 5.4 补入主坐标中的正则性论证，沿用 §5.2 的定向约定。书末第 361 页第 4 题的正半径取法可放宽到正负两支，第 6 题的混合内积已逐项展开。
+
+\textbf{通向下一章}　把平面斜直线卷到圆柱上，得到一条有空间曲率的螺旋线。纸上的直线性在圆柱上留下了什么？§6.1 将把曲率向量分为垂直曲面和沿着曲面的两部分。
+
+\textbf{合书自测}　把开篇的单位圆柱换成半径分别为 \(R_1,R_2\) 的两个圆柱。能否把一小片保长地贴到另一片上？能否把整根无限长圆柱一一保长地贴过去？再说明球面为何连一小片也贴不上，并判断平均曲率能否从长度中恢复。
+
+\textbf{核对}　两张圆柱都用周向弧长和高度作坐标，小片上的度量同为 \(ds^2+dt^2\)。在整根圆柱上，一条不可缩闭曲线展开后的两端相差 \((2\pi Rm,0)\)，其中绕数 \(m\) 为非零整数。事实上若 \(m=0\)，展开后是平面闭曲线，可在平面收缩再投回去。反之，连续收缩中整数绕数不变。故不可缩闭曲线的最短长度为 \(2\pi R\)，由纬圆达到。全局等距及其逆保持可缩性和长度，所以必须 \(R_1=R_2\)，此时同半径圆柱全等。球面的 \(K>0\)，圆柱与平面的 \(K=0\)，局部障碍已经出现。外法向圆柱的 \(H=-1/(2R)\)，平面的 \(H=0\)，这也回答了平均曲率的问题。
+
+\end{document}
