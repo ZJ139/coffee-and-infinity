@@ -1,0 +1,600 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={4.2 法曲率},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第四章：曲面的第二基本形式}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 4.2 法曲率\par}\vspace{6pt}
+{第四章\quad 曲面的第二基本形式\par}\end{center}
+在铺平的纸上画一条直线，再画一条与它相切的抛物线。把纸卷成圆柱，第一条线绕成螺旋线，第二条线却在逐渐改变螺距。两条线仍在同一点沿同一方向出发。若只给你圆柱半径和出发方向，你能确定它们各自曲率向量的哪一部分？
+
+\textbf{七分钟独立思考}　沿用 §4.1 的圆柱参数，\(u\) 是横截圆的弧长，\(v\) 是高度。比较 \((u,v)=(t,bt)\) 和 \((t,bt+\frac12ct^2)\) 在零点的速度和加速度。把加速度投到圆柱的外法线上。再将两条曲线中的一条改用 \(t=2w\) 作参数，投影值还相同吗？该除以什么量？
+
+\textbf{首读主线}　读 §4.2.1 中两次求导的不同用处，接着看 §4.2.2 的圆和 §4.2.3 的圆柱。能解释为何普通曲率可以变大、法曲率却固定后，再用 §4.2.4 的方向图找极值和零点。
+
+\textbf{深入推导}　核实曲率中心圆上哪些点能取到。由 §4.2.5 转到习题 6、7，追踪一条渐近曲线的密切平面。习题 8 检查二阶可导性，问题 D 检查翻转法向后还有哪些量不变。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 116---124 页，止于 §4.3。核对图 4.2、式 (2.1)---(2.18)、定义 2.1---2.3、定理 2.1---2.4、平面与圆柱面及球面例题、习题 1---8 和第 357---358 页的提示。两幅图依公式绘制。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}4.2.1 速度决定了多少弯曲]{4.2.1 速度决定了多少弯曲}\label{ux901fux5ea6ux51b3ux5b9aux4e86ux591aux5c11ux5f2fux66f2}
+
+设 \(\mathbf r(u,v)\) 为二阶连续可微的正则曲面，选定局部单位法向 \(\mathbf n\)。取曲面上的二阶连续可微正则曲线 \(\gamma(t)=\mathbf r(u(t),v(t))\)。点号表示对 \(t\) 求导，\(s\) 为按 \(t\) 增大方向量取的弧长。记速度大小 \(w=\frac{ds}{dt}>0\)，单位切向量 \(\mathbf T=\frac{d\gamma}{ds}\)，曲率向量 \(\mathbf K=\frac{d\mathbf T}{ds}\)。
+
+\textbf{把参数加速和方向转动分开}　由 \(\dot\gamma=w\mathbf T\) 和链式法则，\nopagebreak[4]
+
+\begin{equation*}
+\ddot\gamma=\dot w\mathbf T+w^2\mathbf K.
+\end{equation*}
+
+第一项只改变运动的快慢。由于 \(\mathbf T\cdot\mathbf n=0\)，在曲面法线上取分量，得到\nopagebreak[4]
+
+\begin{equation*}
+\mathbf K\cdot\mathbf n
+=\frac{\ddot\gamma\cdot\mathbf n}{|\dot\gamma|^2}.
+\tag{4.2.1}
+\end{equation*}
+
+这就解释了开头的换参。改用 \(t=2w_0\)，对新参数 \(w_0\) 求两次导数，加速度变为原来的四倍，速度的平方也变为四倍。一般换参还会添出一项沿切线的加速度，投影时同样消失。
+
+\textbf{为什么换一条曲线也可以}　将曲线在参数域的速度写成 \((\xi,\eta)=(\dot u,\dot v)\)。教材式 (2.1)---(2.5) 取弧长参数。保留任意参数再算一次，可以看清约束来自哪里。\nopagebreak[4]
+
+\begin{align*}
+\dot\gamma&=\xi\mathbf r_u+\eta\mathbf r_v,\\
+\ddot\gamma&=\xi^2\mathbf r_{uu}+2\xi\eta\mathbf r_{uv}+\eta^2\mathbf r_{vv}\\
+&\quad+\ddot u\mathbf r_u+\ddot v\mathbf r_v.
+\end{align*}
+
+改变路径可以改变 \(\ddot u,\ddot v\)，但它们乘的都是切向量。和 \(\mathbf n\) 点乘，这两项恰好一起消失。还可直接对恒等式 \(\dot\gamma\cdot\mathbf n=0\) 求导，得\nopagebreak[4]
+
+\begin{equation*}
+\ddot\gamma\cdot\mathbf n
+=-\dot\gamma\cdot\dot{\mathbf n}
+=L\xi^2+2M\xi\eta+N\eta^2.
+\end{equation*}
+
+这里用了 §4.1 的 \(-\mathbf r_i\cdot\mathbf n_j=\mathbf r_{ij}\cdot\mathbf n\)。前一算法显示哪些项消失，后一算法只需求单位法向沿给定速度的变化。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 4.2.1（法曲率，教材定义 2.1）}\par
+点 \(p\) 的非零切向量 \(\mathbf X=\xi\mathbf r_u+\eta\mathbf r_v\) 确定的法曲率是曲率向量沿 \(\mathbf n\) 的有符号分量。任取经过 \(p\) 且具有该切方向的正则曲线，所得数值相同。
+
+\end{minipage}\par
+
+具体地，由式 (4.2.1) 得教材式 (2.8)\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n(\mathbf X)
+=\frac{II_p(\mathbf X)}{I_p(\mathbf X)}
+=\frac{L\xi^2+2M\xi\eta+N\eta^2}
+       {E\xi^2+2F\xi\eta+G\eta^2}.
+\tag{4.2.2}
+\end{equation*}
+
+分母是 \(|\mathbf X|^2>0\)。任意非零倍数都给出同一值，包括反向。每个方向也确有曲线实现，只需取参数直线 \((u_0+t\xi,v_0+t\eta)\) 在曲面上的像。因而方向应记为齐次比 \([\xi:\eta]\)，包括 \(\eta=0\) 的方向。用弧长参数时分母才恒为一。
+
+若普通曲率 \(\kappa=|\mathbf K|>0\)，以 \(\boldsymbol\beta\) 记曲线主法向，\(\varphi\) 记它与 \(\mathbf n\) 的夹角，就有教材式 (2.6)\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n=\kappa\cos\varphi,\qquad |\kappa_n|\le\kappa.
+\end{equation*}
+
+当 \(\kappa=0\)，主法向没有定义，直接由 \(\mathbf K=\mathbf0\) 得 \(\kappa_n=0\)。反向推理一般不成立，例如平面上圆周的法曲率为零，普通曲率却为半径的倒数。
+
+\Needspace{12\baselineskip}\section[\S{}4.2.2 法截线与曲率中心圆]{4.2.2 法截线与曲率中心圆}\label{ux6cd5ux622aux7ebfux4e0eux66f2ux7387ux4e2dux5fc3ux5706}
+
+固定 \(p\) 和单位切向量 \(\mathbf T\)。能否找一条曲线，使全部弯曲都沿着 \(\mathbf n\)？取经过 \(p\) 且由 \(\mathbf T,\mathbf n\) 张成的平面 \(\Pi\)，它叫作这个方向的\textbf{法截面}。\(\Pi\) 与曲面在 \(p\) 附近的交线叫作\textbf{法截线}。
+
+这里需要先确认交线正则。令 \(\mathbf e=\mathbf n\times\mathbf T\)，三个向量均固定在 \(p\)。平面条件为 \((\mathbf r-p)\cdot\mathbf e=0\)。左端在曲面沿 \(\mathbf e\) 的方向导数为 \(1\)，故由隐函数定理，零集在 \(p\) 附近是一条正则曲线。其切向量既在切平面内又垂直于 \(\mathbf e\)，恰沿 \(\mathbf T\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.2.1（教材定理 2.1）}\par
+使法截线在 \(p\) 处沿 \(\mathbf T\) 行进，法截面取有序正交基 \((\mathbf T,\mathbf n)\) 所给的定向。它的平面相对曲率等于 \(\kappa_n\)，普通曲率等于 \(|\kappa_n|\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　法截线的曲率向量落在 \(\Pi\) 的方向平面内，且因 \(\mathbf T\) 长度恒定而垂直于 \(\mathbf T\)，故在 \(p\) 必为 \(\lambda\mathbf n\)。此平面正向转过直角把 \(\mathbf T\) 送到 \(\mathbf n\)，所以相对曲率就是 \(\lambda\)。取法向分量知 \(\lambda=\kappa_n\)，取模得到教材式 (2.9)。这一论证也包括 \(\lambda=0\)。证毕。
+
+\textbf{与法截线相切的其他曲线}　现在换一条曲线。它的曲率向量仍在垂直于 \(\mathbf T\) 的法平面里。用这个平面内的正交基 \((\mathbf n,\mathbf e)\) 分解，得\nopagebreak[4]
+
+\begin{equation*}
+\mathbf K=k\mathbf n+q\mathbf e,\qquad
+k=\kappa_n,\qquad \kappa^2=k^2+q^2.
+\tag{4.2.3}
+\end{equation*}
+
+保持不变的是 \(k\)。曲线在切平面内的转弯由 \(q\) 反映。\(\kappa>0\) 时，曲率中心 \(C\) 的位置向量满足\nopagebreak[4]
+
+\begin{equation*}
+C-p=\frac{\boldsymbol\beta}{\kappa}
+=\frac{\mathbf K}{|\mathbf K|^2}
+=\frac{k\mathbf n+q\mathbf e}{k^2+q^2}.
+\end{equation*}
+
+若记 \(C-p=x\mathbf n+y\mathbf e\)，则 \(x=k(x^2+y^2)\)。当 \(k\ne0\)，配方得到\nopagebreak[4]
+
+\begin{equation*}
+\left(x-\frac{1}{2k}\right)^2+y^2=\frac{1}{4k^2}.
+\tag{4.2.4}
+\end{equation*}
+
+圆的直径端点为 \(p\) 与 \(p+\frac1k\mathbf n\)。后者正是法截线的曲率中心。教材图 4.2 中直径的长度为 \(\frac1{|k|}\)，方向却由 \(k\) 的正负决定。教材式 (2.7) 前的向量应保留 \(\frac{\cos\varphi}{k}\boldsymbol\beta\)，否则当 \(k<0\) 时中心会落到错误的一侧。平方取模后式 (2.7) 仍成立。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/normal-centers.pdf}\end{center}
+
+\textbf{图 4.2.1}　取 \(k=-1\)，左图的曲率中心是 \(\frac{1}{1+q^2}(-1,q)\)，右图的曲率向量是 \((-1,q)\)。两图标出 \(q=0,\pm1\) 的对应位置。左图的 \(p\) 是极限点，有限的非零曲率不能以 \(p\) 自身为曲率中心。
+
+当 \(k=0\)，直接用 \(x=k(x^2+y^2)\) 得到直线 \(x=0\)。此时 \(q\ne0\) 才有有限中心，且 \(y=\frac1q\)。这些圆或直线除 \(p\) 外的点是否都能取到？问题 A 从曲面的局部图像给出构造。
+
+\Needspace{12\baselineskip}\section[\S{}4.2.3 圆柱上同向出发的两条曲线]{4.2.3 圆柱上同向出发的两条曲线}\label{ux5706ux67f1ux4e0aux540cux5411ux51faux53d1ux7684ux4e24ux6761ux66f2ux7ebf}
+
+\Needspace{8\baselineskip}\subsection{例　教材中的平面、圆柱面与球面}\label{ux4f8b-ux6559ux6750ux4e2dux7684ux5e73ux9762ux5706ux67f1ux9762ux4e0eux7403ux9762}
+
+\textbf{平面}　法向恒定，\(II=0\)，所以每个方向的法曲率均为零，法截线均为直线。
+
+\textbf{圆柱面}　半径 \(a>0\)，取外法向。把横截圆的弧长作为 \(u\)，有\nopagebreak[4]
+
+\begin{align*}
+\mathbf r(u,v)&=\left(a\cos\frac ua,a\sin\frac ua,v\right),\\
+\mathbf n&=\left(\cos\frac ua,\sin\frac ua,0\right),\\
+I&=du^2+dv^2,\qquad II=-\frac1a\,du^2.
+\end{align*}
+
+设切向与平行圆正向夹角为 \(\theta\)，则 \(\cos\theta=\frac{\xi}{\sqrt{\xi^2+\eta^2}}\)，故教材式 (2.10) 为\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n=-\frac{\xi^2}{a(\xi^2+\eta^2)}
+=-\frac1a\cos^2\theta .
+\end{equation*}
+
+沿圆周取最小值 \(-\frac1a\)，沿直母线取最大值 \(0\)。为看清中间值，在 \(p=(a,0,0)\) 处，若 \(\cos\theta\ne0\)，截平面为 \(z=y\tan\theta\)。用平面正交坐标 \(x\) 与 \(h=\frac y{\cos\theta}\)，截线方程为 \(x^2+h^2\cos^2\theta=a^2\)，是椭圆，含圆的情形。若 \(\cos\theta=0\)，截平面为 \(y=0\)，过 \(p\) 的分支是直母线。
+
+\textbf{球面}　设球心为 \(O\)，半径 \(R>0\)。外单位法向是 \(\mathbf n=\frac{\mathbf r-O}{R}\)。故 \(d\mathbf n=\frac1R\,d\mathbf r\)，从而 \(II=-\frac1R I\)。任意方向都有 \(\kappa_n=-\frac1R\)。每一法截面都经过球心，法截线为大圆。因此球面曲线必有 \(\kappa\ge\frac1R\)，连一点曲率为零也不可能。教材第 120 页的 \(\mathbf n=\mathbf r\) 对应原点为球心的单位球。
+
+\Needspace{8\baselineskip}\subsection{把圆螺旋线算两遍}\label{ux628aux5706ux87baux65cbux7ebfux7b97ux4e24ux904d}
+
+回到开头，设 \(\gamma_c(t)=\mathbf r(t,bt+\frac12ct^2)\)。两条曲线取 \(c=0\) 与 \(c\ne0\)。先看螺旋线 \(\gamma_0\)，其速度模为常数 \(w=\sqrt{1+b^2}\)，且 \(\ddot\gamma_0=-\frac1a\mathbf n\)。所以\nopagebreak[4]
+
+\begin{equation*}
+\mathbf K_0=-\frac{\mathbf n}{a(1+b^2)},\qquad
+\kappa_{n,0}=-\frac{1}{a(1+b^2)}.
+\end{equation*}
+
+再由两种基本形式，\(\gamma_0\) 的参数速度为 \((1,b)\)，故 \(II=-\frac1a\)，\(I=1+b^2\)，两者之比与投影结果相同。\(\gamma_c\) 在零点具有同一参数速度，故也得到这个法曲率。
+
+究竟变了什么？零点处 \(\dot\gamma_c=(0,1,b)\)，\(\ddot\gamma_c=(-\frac1a,0,c)\)。取 \(\mathbf e=\mathbf n\times\mathbf T=\frac1w(0,-b,1)\)。将加速度投到 \(\mathbf e\) 上时，沿 \(\mathbf T\) 的项仍消失，故\nopagebreak[4]
+
+\begin{equation*}
+q_c=\frac{c}{w^3},\qquad
+\kappa_c^2=\frac{1}{a^2w^4}+\frac{c^2}{w^6}.
+\tag{4.2.5}
+\end{equation*}
+
+改变 \(c\) 能使普通曲率任意大。\(c=0\) 时普通曲率达到下界，此时螺旋线与法截线在该点连曲率向量都相同。若 \(b\ne0\)，螺旋线并不落在法截面 \(z=by\) 内，因为一般有 \(bt\ne ba\sin\frac ta\)。一点处二阶接触并不能决定整条曲线。
+
+\Needspace{12\baselineskip}\section[\S{}4.2.4 法曲率如何随方向变化]{4.2.4 法曲率如何随方向变化}\label{ux6cd5ux66f2ux7387ux5982ux4f55ux968fux65b9ux5411ux53d8ux5316}
+
+圆柱上出现的 \(\cos^2\theta\) 来自二次型。一般曲面还有混合项，它会把极值方向转过一个角。下面只需在所考察的点取 \(\mathbf r_u\perp\mathbf r_v\)。这可以通过参数的可逆线性变换做到，因为在一点把两根切向量正交化即可。对整个邻域无需这样的要求。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.2.2（教材定理 2.2）}\par
+在每一点都能选取两个互相垂直的切方向，使法曲率分别达到最大值和最小值。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　此时 \(F=0\)。在单位正交基 \(\frac{\mathbf r_u}{\sqrt E},\frac{\mathbf r_v}{\sqrt G}\) 下，设单位切向量的坐标为 \((\cos\theta,\sin\theta)\)。注意角度用实际切向量度量，故\nopagebreak[4]
+
+\begin{equation*}
+\cos\theta=\frac{\sqrt E\,\xi}{\sqrt{E\xi^2+G\eta^2}},\qquad
+\sin\theta=\frac{\sqrt G\,\eta}{\sqrt{E\xi^2+G\eta^2}}.
+\end{equation*}
+
+记 \(a_0=\frac LE,\ b_0=\frac M{\sqrt{EG}},\ c_0=\frac NG\)。将式 (4.2.2) 改写为\nopagebreak[4]
+
+\begin{align*}
+\kappa_n(\theta)
+&=a_0\cos^2\theta+2b_0\sin\theta\cos\theta+c_0\sin^2\theta\\
+&=h+d\cos2\theta+b_0\sin2\theta,\\
+h&=\frac{a_0+c_0}{2},\qquad d=\frac{a_0-c_0}{2}.
+\end{align*}
+
+取 \(A=\sqrt{d^2+b_0^2}\)。当 \(A>0\)，选取 \(\theta_0\) 使 \((\cos2\theta_0,\sin2\theta_0)=\frac1A(d,b_0)\)。同时指定正弦与余弦，就不会把极大方向误作极小方向。由余弦差角公式得到教材式 (2.11)---(2.15) 的结论\nopagebreak[4]
+
+\begin{align*}
+\kappa_n(\theta)&=h+A\cos 2(\theta-\theta_0),\\
+\kappa_1&=h+A,\qquad \kappa_2=h-A.
+\end{align*}
+
+最大值在 \(\theta_0\) 取得，最小值在 \(\theta_0+\frac\pi2\) 取得，方向角都按模 \(\pi\) 考虑。若 \(A=0\)，则 \(d=b_0=0\)，法曲率恒为 \(h\)，任意一对正交方向均符合要求。证毕。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 4.2.2（主方向与主曲率，教材定义 2.2）}\par
+法曲率取最大值或最小值的方向称为主方向，相应的值称为主曲率。以下用 \(\kappa_1\ge\kappa_2\) 记这两个值。
+
+\end{minipage}\par
+
+把 \(h\) 与 \(A\) 分别写成两主曲率的半和、半差，再用倍角公式，就得到教材式 (2.16) 的 \textbf{Euler 公式}。用 \(\psi\) 表示与选定的最大主方向之间的角，则\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n=\kappa_1\cos^2\psi+\kappa_2\sin^2\psi.
+\tag{4.2.6}
+\end{equation*}
+
+当两值相等时，一切方向都是主方向。法向反转后，每条固定方向上的数值变号，按大小重排得到 \((-\kappa_2,-\kappa_1)\)。若原先两值不同，极大、极小的方向交换。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/normal-euler.pdf}\end{center}
+
+\textbf{图 4.2.2}　在 \(z=xy\) 的原点，取上法向，有 \(I=dx^2+dy^2,\ II=2\,dx\,dy\)。从 \(x\) 轴量角，\(\kappa_n(\theta)=\sin2\theta\)。两坐标轴上的值都是零，最大值 \(1\) 和最小值 \(-1\) 却分别落在 \(y=x\) 和 \(y=-x\) 上。只算两个互相垂直方向的法曲率，有可能漏掉整个混合项。
+
+\Needspace{12\baselineskip}\section[\S{}4.2.5 渐近方向和渐近曲线]{4.2.5 渐近方向和渐近曲线}\label{ux6e10ux8fd1ux65b9ux5411ux548cux6e10ux8fd1ux66f2ux7ebf}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 4.2.3（教材定义 2.3）}\par
+法曲率为零的切方向叫渐近方向。正则曲线若在每一点都沿渐近方向行进，就叫作渐近曲线。
+
+\end{minipage}\par
+
+因为 \(I\) 正定，寻找渐近方向归结为解教材式 (2.17)\nopagebreak[4]
+
+\begin{equation*}
+L\xi^2+2M\xi\eta+N\eta^2=0,\qquad (\xi,\eta)\ne(0,0).
+\end{equation*}
+
+若 \(L\ne0\)，则 \(\eta=0\) 不可能，故可令 \(m=\frac{\xi}{\eta}\)，得到 \(m=\frac{-M\pm\sqrt{M^2-LN}}L\)。若 \(L=0\)，直接分解为 \(\eta(2M\xi+N\eta)=0\)。于是教材式 (2.18) 的判据可细分为四种情形。
+
+\begin{itemize}
+\tightlist
+\item
+  \(LN-M^2>0\) 时，没有实渐近方向。
+\item
+  \(LN-M^2<0\) 时，有两条不同的实渐近方向。
+\item
+  \(LN-M^2=0\) 且 \(II\ne0\) 时，只有一条实渐近方向，是重根。
+\item
+  \(L=M=N=0\) 时，所有方向都是渐近方向。
+\end{itemize}
+
+从图 4.2.2 可读出第二种情形。圆柱给出第三种，直母线是唯一的渐近方向。平面给出第四种，任何平面正则曲线都是渐近曲线。
+
+\textbf{从方向到曲线}　当 \(LN-M^2<0\) 且曲面三阶连续可微时，两个根在各自的斜率坐标中都是单根。若某个方向的 \(\eta=0\)，就在它附近用 \(\frac{\eta}{\xi}\) 代替 \(\frac{\xi}{\eta}\)。由隐函数定理，两个方向场局部连续可微且横截。依 §3.4 的曲线网存在定理，在每一点附近能找到由两族渐近曲线构成的参数网。
+
+\par
+\Needspace{11\baselineskip}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.2.3（教材定理 2.3）}\par
+两族参数曲线都是渐近曲线的充要条件是所取参数下 \(L=N=0\) 恒成立。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　把参数方向 \((1,0)\) 和 \((0,1)\) 分别代入第二基本形式，所得恰为 \(L\) 与 \(N\)。故两族方向的法曲率都为零，等价于这两个系数都为零。若还有 \(M=0\)，其他方向也全部符合条件。证毕。
+
+\par
+\Needspace{11\baselineskip}
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 4.2.4（教材定理 2.4 的逐点表述）}\par
+曲线为渐近曲线，当且仅当它在每个曲率非零的点上，密切平面都与曲面切平面重合。零曲率点自动满足法曲率为零。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　\(\kappa>0\) 时，\(\kappa_n=0\) 等价于 \(\boldsymbol\beta\perp\mathbf n\)。因 \(\mathbf T\) 已在切平面内，这又等价于 \(\mathbf T,\boldsymbol\beta\) 张成切平面。若 \(\kappa=0\)，式 (4.2.1) 的投影为零，不需指定密切平面。若在一段上处处 \(\kappa=0\)，则 \(\frac{d\mathbf T}{ds}=0\)，积分得该段是直线段。证毕。
+
+\Needspace{12\baselineskip}\section[\S{}4.2.6 教材习题全解]{4.2.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　悬链面腰部的指定方向}\label{ux4e60ux9898-1-ux60acux94feux9762ux8170ux90e8ux7684ux6307ux5b9aux65b9ux5411}
+
+设 \(a\ne0\)，\(\rho=\sqrt{u^2+a^2}\)。求悬链面 \(\mathbf r=(\rho\cos v,\rho\sin v,a\log(u+\rho))\) 的两种基本形式，以及参数点 \((0,0)\) 沿 \(2\mathbf r_u+\mathbf r_v\) 的法曲率。
+
+\textbf{解}　用柱坐标的单位向量 \(\mathbf e_r=(\cos v,\sin v,0)\)，\(\mathbf e_v=(-\sin v,\cos v,0)\)，\(\mathbf e_z=(0,0,1)\)。由 \(\rho'=\frac u\rho\) 及 \(\frac{d}{du}\log(u+\rho)=\frac1\rho\)，有\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_u&=\frac{u\mathbf e_r+a\mathbf e_z}{\rho},
+&\mathbf r_v&=\rho\mathbf e_v,\\
+\mathbf r_u\times\mathbf r_v&=-a\mathbf e_r+u\mathbf e_z,
+&\mathbf n&=\frac{-a\mathbf e_r+u\mathbf e_z}{\rho}.
+\end{align*}
+
+再求导得 \(\mathbf r_{uu}=-\frac a{\rho^2}\mathbf n\)，\(\mathbf r_{uv}=\frac u\rho\mathbf e_v\)，\(\mathbf r_{vv}=-\rho\mathbf e_r\)。所以\nopagebreak[4]
+
+\begin{equation*}
+I=du^2+\rho^2dv^2,\qquad
+II=-\frac{a}{\rho^2}du^2+a\,dv^2.
+\end{equation*}
+
+在腰部代入 \((\xi,\eta)=(2,1)\)，有 \(\rho^2=a^2\)，故 \(\kappa_n=\frac{a^2-4}{a(a^2+4)}\)。取 \(a=2\) 时该方向为渐近方向。若换相反的法向，上述 \(II\) 和法曲率同时变号。
+
+\Needspace{8\baselineskip}\subsection{习题 2　椭圆抛物面被斜平面截出的曲线}\label{ux4e60ux9898-2-ux692dux5706ux629bux7269ux9762ux88abux659cux5e73ux9762ux622aux51faux7684ux66f2ux7ebf}
+
+求 \(z=\frac{x^2}{\alpha^2}+\frac{y^2}{\beta^2}\) 被平面 \(z=ky\) 截出的曲线在原点的法曲率。设 \(\alpha\beta\ne0\)。
+
+\textbf{解}　先取上法向。原点的切平面为 \(z=0\)。当 \(k\ne0\)，这两个平面的交线为 \(x\) 轴。具体地，消去 \(z\) 后方程左端 \(\frac{x^2}{\alpha^2}+\frac{y^2}{\beta^2}-ky\) 对 \(y\) 的偏导在原点为 \(-k\)，故局部存在 \(y=y(x)\)，且 \(y'(0)=0\)。在原点 \(I=dx^2+dy^2\)，\(II=\frac{2}{\alpha^2}dx^2+\frac{2}{\beta^2}dy^2\)，代入 \((1,0)\) 得 \(\kappa_n=\frac{2}{\alpha^2}\)，与 \(k\) 无关。
+
+若 \(k=0\)，两式联立只有原点，没有正则截线，因而题问的截线法曲率无定义。
+
+\Needspace{15\baselineskip}\subsection{习题 3　正交投影与法截线}\label{ux4e60ux9898-3-ux6b63ux4ea4ux6295ux5f71ux4e0eux6cd5ux622aux7ebf}
+
+证明曲线上一点的法曲率等于曲线在该点相应法截面上的正交投影曲线的相对曲率。
+
+\textbf{证明}　设 \(\gamma(s)\) 以弧长为参数，\(p=\gamma(0)\)，\(\mathbf a=\mathbf T(0)\times\mathbf n(p)\)。固定整个投影平面，按定理 4.2.1 定向。投影曲线为\nopagebreak[4]
+
+\begin{equation*}
+\widetilde\gamma(s)
+=\gamma(s)-\bigl((\gamma(s)-p)\cdot\mathbf a\bigr)\mathbf a .
+\end{equation*}
+
+书末第 357 页的写法相当于把 \(p\) 移到原点。一次求导，因 \(\mathbf T(0)\perp\mathbf a\)，得 \(\widetilde\gamma'(0)=\mathbf T(0)\)，故投影曲线在该处正则且速度模为一。再求导，由 \(\mathbf a\perp\mathbf n(p)\) 得\nopagebreak[4]
+
+\begin{equation*}
+\widetilde\gamma''(0)\cdot\mathbf n(p)
+=\gamma''(0)\cdot\mathbf n(p)=\kappa_n.
+\end{equation*}
+
+左端即所求相对曲率，因为该点速度平方为一且平面左法向为 \(\mathbf n(p)\)。这并不要求 \(s\) 在整段上仍是投影曲线的弧长参数。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 4　用两个法向分量恢复交线曲率}\label{ux4e60ux9898-4-ux7528ux4e24ux4e2aux6cd5ux5411ux5206ux91cfux6062ux590dux4ea4ux7ebfux66f2ux7387}
+
+两个曲面沿交线的法曲率分别为 \(k_1,k_2\)，单位法向 \(\mathbf n_1,\mathbf n_2\) 夹角为 \(\theta\)。求交线的普通曲率。这里下标标记曲面。
+
+\textbf{解}　若 \(0<\theta<\pi\)，两法向是交线法平面的一组基。取 \(\mathbf m=\frac{\mathbf n_2-\cos\theta\,\mathbf n_1}{\sin\theta}\)，则 \(\mathbf n_1,\mathbf m\) 是单位正交基。设 \(\mathbf K=k_1\mathbf n_1+h\mathbf m\)，与 \(\mathbf n_2\) 作内积得 \(k_2=k_1\cos\theta+h\sin\theta\)，所以\nopagebreak[4]
+
+\begin{align*}
+\kappa^2&=k_1^2+\left(\frac{k_2-k_1\cos\theta}{\sin\theta}\right)^2,\\
+\kappa&=\frac{\sqrt{k_1^2+k_2^2-2k_1k_2\cos\theta}}{\sin\theta}.
+\end{align*}
+
+书末第 358 页用两个夹角的差求余弦。两个正弦的乘积随有向角的取法可能为负，直接取正根会漏掉符号。投影到正交基上也适用于 \(\kappa=0\)。
+
+若 \(\theta=0\) 或 \(\pi\)，两个投影只提供一个独立条件。取 \(z=0\) 与 \(z=(y-cx^2)^2\)，在原点法向平行，交线为 \((x,cx^2,0)\)，两个法曲率都是零，普通曲率却为 \(2|c|\)。反转第二个法向可得反平行的情形。故此时数据不足以确定答案。
+
+\Needspace{8\baselineskip}\subsection{习题 5　三条给定曲线的法曲率}\label{ux4e60ux9898-5-ux4e09ux6761ux7ed9ux5b9aux66f2ux7ebfux7684ux6cd5ux66f2ux7387}
+
+\textbf{（1）球面上的 \(u+v=\frac\pi2\)}　设 \(a>0\)，\(\mathbf r=(a\cos u\cos v,a\cos u\sin v,a\sin u)\)。外法向下法曲率恒为 \(-\frac1a\)。但若依题面次序取叉积，则\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u\times\mathbf r_v=-a\cos u\,\mathbf r.
+\end{equation*}
+
+故在通常纬度范围 \(-\frac\pi2<u<\frac\pi2\) 内，叉积所定的是内法向，答案为 \(\frac1a\)。当 \(\cos u=0\) 时参数网退化，不能直接归一化叉积。沿给定曲线有 \(|\mathbf r_u-\mathbf r_v|^2=a^2(1+\cos^2u)>0\)，故曲线仍正则，固定球面外法向的答案在两极也成立。
+
+\Needspace{14\baselineskip}
+\textbf{（2）Viviani 曲线的切线面上的 \(u=v\)}　记准线和切线面为\nopagebreak[4]
+
+\begin{align*}
+\mathbf c(u)&=k\left(1+\cos u,\sin u,2\sin\frac u2\right),\qquad k\ne0,\\
+\mathbf r(u,v)&=\mathbf c(u)+v\mathbf c'(u).
+\end{align*}
+
+设 \(\mathbf W=\mathbf c'\times\mathbf c''\)，\(C=\cos\frac u2,\ S=\sin\frac u2\)。对准线求导，得\nopagebreak[4]
+
+\begin{align*}
+\mathbf c'&=k(-\sin u,\cos u,C),\\
+\mathbf c''&=k\left(-\cos u,-\sin u,-\frac S2\right),\\
+\mathbf c'''&=-\mathbf c'+\frac{3kC}{4}\mathbf e_z .
+\end{align*}
+
+由于 \(\mathbf W\cdot\mathbf e_z=k^2\)，且 \(\mathbf c'\cdot\mathbf c''=-\frac12k^2 CS\)，得到\nopagebreak[4]
+
+\begin{align*}
+|\mathbf W|^2
+&=|\mathbf c'|^2|\mathbf c''|^2-(\mathbf c'\cdot\mathbf c'')^2\\
+&=k^4\left(1+C^2+\frac{S^2}{4}\right),\\
+\mathbf W\cdot\mathbf c'''&=\frac34 k^3C.
+\end{align*}
+
+由 \(\mathbf r_u\times\mathbf r_v=-v\mathbf W\)，沿 \(v=u\ne0\) 取 \(\mathbf n=-\operatorname{sgn}(u)\frac{\mathbf W}{|\mathbf W|}\)。在该曲线上 \(\gamma'=2\mathbf c'+u\mathbf c''\)，\(\gamma''=3\mathbf c''+u\mathbf c'''\)。分子只有三阶导数项留下。记\nopagebreak[4]
+
+\begin{equation*}
+D=4+u^2+\left(2C-\frac{uS}{2}\right)^2,
+\qquad H=\sqrt{1+C^2+\frac{S^2}{4}}.
+\end{equation*}
+
+把 \(\gamma'\) 的前两项坐标平方相加得到 \(k^2(4+u^2)\)，故 \(|\gamma'|^2=k^2 D\)。由式 (4.2.1)，\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n=-\frac{|u|\,\mathbf W\cdot\mathbf c'''}{|\mathbf W|\,k^2 D}
+=-\frac{3|u|C}{4kHD}.
+\end{equation*}
+
+在 \(u=v=0\) 处，曲线虽正则，切线面参数却失去正则性，不能把上式的极限直接当作该参数曲面在此处的法曲率。
+
+\textbf{（3）\(\mathbf r=(u,v,kuv)\) 上的 \(u=v^2\)}　取上法向 \(\mathbf n=\frac{(-kv,-ku,1)}{\sqrt{1+k^2(u^2+v^2)}}\)。曲线为 \(\gamma(v)=(v^2,v,kv^3)\)，所以\nopagebreak[4]
+
+\begin{align*}
+|\gamma'|^2&=4v^2+1+9k^2v^4,\\
+\gamma''\cdot\mathbf n
+&=\frac{-2kv+6kv}{\sqrt{1+k^2(v^2+v^4)}},\\
+\kappa_n&=\frac{4kv}{(1+4v^2+9k^2v^4)\sqrt{1+k^2(v^2+v^4)}}.
+\end{align*}
+
+在原点加速度为 \((2,0,0)\)，恰在切平面内，故此处法曲率为零而普通曲率为 \(2\)。
+
+\Needspace{8\baselineskip}\subsection{习题 6　正螺旋面与双曲抛物面的渐近曲线}\label{ux4e60ux9898-6-ux6b63ux87baux65cbux9762ux4e0eux53ccux66f2ux629bux7269ux9762ux7684ux6e10ux8fd1ux66f2ux7ebf}
+
+\textbf{（1）正螺旋面}　设 \(\mathbf r=(u\cos v,u\sin v,bv)\)，\(b\ne0\)。由偏导叉积得\nopagebreak[4]
+
+\begin{equation*}
+\mathbf n=\frac{(b\sin v,-b\cos v,u)}{\sqrt{u^2+b^2}}.
+\end{equation*}
+
+\(\mathbf r_{uu}=\mathbf0\)，\(\mathbf r_{vv}=(-u\cos v,-u\sin v,0)\)，两者的法向分量都为零。\(\mathbf r_{uv}=(-\sin v,\cos v,0)\)，故 \(M=-\frac b{\sqrt{u^2+b^2}}\ne0\)。渐近方程为 \(du\,dv=0\)，解为 \(v\) 常数的直母线和 \(u\) 常数的螺旋线，后者在 \(u=0\) 时为轴线。若容许 \(b=0\)，在 \(u\ne0\) 的正则片上得到平面，任意正则曲线均为渐近曲线。
+
+\textbf{（2）双曲抛物面}　设 \(\mathbf r=(\frac{u+v}{2},\frac{u-v}{2},uv)\)。两纯二阶偏导都为零，混合偏导为 \((0,0,1)\)，而 \(\mathbf r_u\times\mathbf r_v=(\frac{u+v}2,\frac{v-u}2,-\frac12)\)，故 \(M\ne0\)。同样得到 \(u\) 常数与 \(v\) 常数两族，这次都是直线。两问中，当 \(M\ne0\)，一条连通的正则解不能中途从一族跳到另一族，因为 \(\dot u\ne0\) 与 \(\dot v\ne0\) 给出互不相交且覆盖参数区间的两个开集。
+
+\Needspace{8\baselineskip}\subsection{习题 7　渐近曲线的挠率}\label{ux4e60ux9898-7-ux6e10ux8fd1ux66f2ux7ebfux7684ux6320ux7387}
+
+设非直线的渐近曲线以弧长 \(s\) 为参数，\(\xi=u'(s)\)，\(\eta=v'(s)\)。证明在 Frenet 挠率有定义的地方，\nopagebreak[4]
+
+\begin{equation*}
+\tau=\frac1{\sqrt{EG-F^2}}
+\begin{vmatrix}
+\eta^2&-\xi\eta&\xi^2\\
+E&F&G\\
+L&M&N
+\end{vmatrix}.
+\end{equation*}
+
+\textbf{证明}　取三阶连续可微的曲线，在 \(\kappa>0\) 的小区间上讨论。记 \(W=\sqrt{EG-F^2}\)，\(\mathbf n=\frac{\mathbf r_u\times\mathbf r_v}{W}\)。由定理 4.2.4，曲线的副法向 \(\mathbf B=\varepsilon\mathbf n\)，其中 \(\varepsilon=\pm1\) 局部不变。于是主法向 \(\boldsymbol\beta=\mathbf B\times\mathbf T=\varepsilon(\mathbf n\times\mathbf T)\)。用 §2.4 的挠率符号约定，两次出现的 \(\varepsilon\) 正好抵消，得\nopagebreak[4]
+
+\begin{equation*}
+\tau=-\mathbf B'\cdot\boldsymbol\beta
+=-\mathbf n'\cdot(\mathbf n\times\mathbf T).
+\end{equation*}
+
+展开三重叉积，并用 \(\mathbf T=\xi\mathbf r_u+\eta\mathbf r_v\)，得到\nopagebreak[4]
+
+\begin{equation*}
+W(\mathbf n\times\mathbf T)
+=-(F\xi+G\eta)\mathbf r_u+(E\xi+F\eta)\mathbf r_v.
+\end{equation*}
+
+又 \(-\mathbf n'\cdot\mathbf r_u=L\xi+M\eta\)，\(-\mathbf n'\cdot\mathbf r_v=M\xi+N\eta\)。故\nopagebreak[4]
+
+\begin{align*}
+W\tau
+&=-(F\xi+G\eta)(L\xi+M\eta)\\
+&\quad+(E\xi+F\eta)(M\xi+N\eta)\\
+&=(EM-FL)\xi^2+(EN-GL)\xi\eta+(FN-GM)\eta^2.
+\end{align*}
+
+这正是所给行列式按第一行的展开。若改用反向单位法向来算 \(L,M,N\)，上面表示 \(\mathbf n\times\mathbf T\) 的公式也要反号，挠率本身不变。证毕。
+
+\Needspace{8\baselineskip}\subsection{习题 8　圆柱上同方向的曲率中心}\label{ux4e60ux9898-8-ux5706ux67f1ux4e0aux540cux65b9ux5411ux7684ux66f2ux7387ux4e2dux5fc3}
+
+设 \(r>0\)，\(n\) 为正整数，\(\alpha_n(t)=(r\cos t,r\sin t,\operatorname{sgn}(t)|t|^n)\)。求零点的法曲率，并写出 \(n>2\) 时曲率中心所在的圆周方程。
+
+\textbf{解}　取圆柱外法向。以横截圆弧长和高度为参数，\(u=rt\)，\(v=\operatorname{sgn}(t)|t|^n\)。当 \(n=1\) 时，\(\dot v(0)=1\)，当 \(n\ge2\) 时，\(\dot v(0)=0\)。由式 (4.2.2)，沿给定切方向的法曲率是\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n(0)=
+\begin{cases}
+-\dfrac{r}{r^2+1},& n=1,\\begin{equation*}4pt]
+-\dfrac1r,& n\ge2.
+\end{cases}
+\end{equation*}
+
+当 \(n=2\) 时，\(v=t|t|\)，其一阶导数为 \(2|t|\)，零点没有二阶导数。此时上式是曲面沿该切方向的法曲率，不能声称曲线在此具有经典的曲率向量。
+
+当 \(n>2\) 时，\(\alpha'_n(0)=(0,r,0)\)，\(\alpha_n''(0)=(-r,0,0)\)。两者正交，故 \(\mathbf K=(-\frac1r,0,0)\)，每条曲线的曲率中心都是原点。对经过 \(p=(r,0,0)\) 且切向为 \((0,1,0)\) 的全体圆柱面曲线，式 (4.2.4) 给出的公共圆为\nopagebreak[4]
+
+\begin{equation*}
+y=0,\qquad \left(x-\frac r2\right)^2+z^2=\frac{r^2}4.
+\end{equation*}
+
+原点确在圆上。题给的这些中心全都重合，单凭这组点不能唯一确定一个圆。这里选取的是教材图 4.2 对应的圆，直径端点为 \(p\) 和原点。
+
+\Needspace{12\baselineskip}\section[\S{}4.2.7 原创进阶问题]{4.2.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　曲率中心圆是否能走遍}\label{ux95eeux9898-a-ux66f2ux7387ux4e2dux5fc3ux5706ux662fux5426ux80fdux8d70ux904d}
+
+固定 \(p,\mathbf T,\mathbf n\)，在所有经过 \(p\) 且沿 \(\mathbf T\) 出发的曲面曲线中，式 (4.2.3) 的 \(q\) 能否任意指定？由此求曲率中心取值的精确范围。
+
+\textbf{解}　以 \(p\) 为原点，取 \(\mathbf T,\mathbf e,\mathbf n\) 为坐标轴。沿法向投到切平面的映射在 \(p\) 处的微分为恒等映射，由反函数定理，曲面在局部可写成 \(z=f(x,y)\)，且 \(f(0,0)=0,\ \nabla f(0,0)=0\)。取\nopagebreak[4]
+
+\begin{equation*}
+\gamma(t)=\left(t,\frac q2t^2,f\left(t,\frac q2t^2\right)\right).
+\end{equation*}
+
+在零点，\(\gamma'=(1,0,0)\)，\(\gamma''=(0,q,f_{xx}(0,0))\)。加速度与速度正交，故加速度就是曲率向量。因为 \(f_{xx}(0,0)=k\)，所给 \(q\) 确实实现了。
+
+反过来，若 \((x,y)\ne(0,0)\) 满足 \(x=k(x^2+y^2)\)，取 \(q=\frac y{x^2+y^2}\)，则 \((k,q)=\frac{(x,y)}{x^2+y^2}\)。再将这个向量除以自身长度的平方，恰好回到 \((x,y)\)。故圆或直线去掉 \(p\) 以后，每一点都能取到。
+
+\Needspace{17\baselineskip}\subsection{问题 B　只测三个方向，能找出主方向吗}\label{ux95eeux9898-b-ux53eaux6d4bux4e09ux4e2aux65b9ux5411ux80fdux627eux51faux4e3bux65b9ux5411ux5417}
+
+在某组正交单位基下，方向角 \(0,\frac\pi4,\frac\pi2\) 上的法曲率依次为 \(2,1+\sqrt3,0\)。求所有方向的法曲率、两个主方向和全部渐近方向。
+
+\textbf{解}　用 §4.2.4 的表达式，前后两个测量值给出 \(a_0=2,\ c_0=0\)。中间一个值等于 \(\frac12(a_0+c_0)+b_0\)，因此 \(b_0=\sqrt3\)。所以\nopagebreak[4]
+
+\begin{align*}
+\kappa_n(\theta)
+&=1+\cos2\theta+\sqrt3\sin2\theta\\
+&=1+2\cos\left(2\theta-\frac\pi3\right).
+\end{align*}
+
+最大值为 \(3\)，对应 \(\theta=\frac\pi6\)。最小值为 \(-1\)，对应 \(\theta=\frac{2\pi}3\)。令余弦为 \(-\frac12\)，得到两条渐近方向 \(\theta=\frac\pi2,-\frac\pi6\)，以上角度都按模 \(\pi\) 理解。若少测中间一个方向，混合项 \(b_0\) 就完全无法确定。
+
+\Needspace{8\baselineskip}\subsection{问题 C　一条渐近曲线能在中途失去密切平面吗}\label{ux95eeux9898-c-ux4e00ux6761ux6e10ux8fd1ux66f2ux7ebfux80fdux5728ux4e2dux9014ux5931ux53bbux5bc6ux5207ux5e73ux9762ux5417}
+
+在曲面 \(z=xy+x^4\) 上找一条过原点、切向沿 \(x\) 轴的渐近曲线，并检验它在原点和邻近点的普通曲率。
+
+\textbf{解}　把曲线写成 \(y=y(x)\)。图形曲面的第二基本形式与 Hessian 二次型只差一个非零因子，故渐近条件为 \(12x^2+2y'=0\)。由 \(y(0)=0\) 得 \(y=-2x^3\)。代回曲面，得到\nopagebreak[4]
+
+\begin{equation*}
+\gamma(x)=(x,-2x^3,-x^4),\qquad
+\gamma''(x)=(0,-12x,-12x^2).
+\end{equation*}
+
+速度第一分量恒为 \(1\)，故处处正则。\(x\ne0\) 时加速度非零且与速度不平行，曲率为正，密切平面就是曲面切平面。\(x=0\) 时加速度消失，普通曲率为零，Frenet 标架无法在该点直接定义。这给出了定理 4.2.4 必须逐点解释的例子。
+
+\Needspace{8\baselineskip}\subsection{问题 D　改变速度，再把法向翻过来}\label{ux95eeux9898-d-ux6539ux53d8ux901fux5ea6ux518dux628aux6cd5ux5411ux7ffbux8fc7ux6765}
+
+在单位圆柱上取两条曲线\nopagebreak[4]
+
+\begin{equation*}
+\gamma(t)=(\cos t,\sin t,t),\qquad
+\sigma(w)=(\cos 2w,\sin 2w,2w+2w^2).
+\end{equation*}
+
+比较它们在零点的法向加速度、法曲率和普通曲率。若把外法向改为内法向，哪些数值改变？曲率中心圆是否移动？
+
+\textbf{解}　零点外法向是 \((1,0,0)\)。\(\gamma\) 的速度和加速度分别为 \((0,1,1)\) 与 \((-1,0,0)\)，\(\sigma\) 的分别为 \((0,2,2)\) 与 \((-4,0,4)\)。故法向加速度的有符号分量分别为 \(-1,-4\)，速度平方分别为 \(2,8\)。各自除以速度的平方，两条曲线的法曲率都是 \(-\frac12\)。
+
+令 \(t=2w\)，则第二条曲线的高度为 \(t+\frac12t^2\)。由式 (4.2.5) 取 \(a=b=1\)，\(c\) 分别取 \(0,1\)，得 \(\kappa_\gamma=\frac12\)，\(\kappa_\sigma=\sqrt{\frac38}\)。换内法向，两项法向加速度分量与两个法曲率都变号，普通曲率不变。因 \(\frac{\mathbf n}{\kappa_n}\) 不变，公共圆的两端点仍是 \((1,0,0)\) 与 \((-1,0,0)\)，所在法平面仍为 \(y+z=0\)，所以圆不移动。
+
+\Needspace{12\baselineskip}\section[\S{}4.2.8 方法回顾与教材校审]{4.2.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{方法回顾}　已知空间曲线就投影加速度并除以速度平方。只有切方向时，直接计算 \(II\) 与 \(I\) 在这个方向上的比。若问极值，先按第一基本形式量角。若问零点，保留齐次方程，以免除掉一整条渐近方向。
+
+\textbf{教材校审}　第 117 页的曲率中心要保留法曲率符号，第 120 页的球面法向须单位化。第 122 页重根判别要分出第二基本形式为零的情形。第 123 页密切平面的说法限于正曲率点。第 124 页习题 8 要区分切方向存在、曲率存在与曲率中心能否确定圆。
+
+\textbf{通向下一节}　若两条坐标线斜交，参数对 \((\xi,\eta)\) 的普通夹角就不能拿来直接代入 Euler 公式。下一节从法向量的微分出发，把求主方向的问题转化为切平面上线性变换的特征向量问题。
+
+\textbf{合书自测}　在半径为 \(a\) 的圆柱上固定一点，取沿直母线出发的两条曲线 \((u,v)=(0,t)\) 与 \((u,v)=(t^2,t)\)。不用主方向公式，比较两者在零点的法曲率和普通曲率。反转法向再算一次。此时曲率中心圆去了哪里？
+
+\textbf{核对}　两个速度的模都是一，法曲率都是零。第一条是直线，第二条的加速度是 \(2\mathbf r_u\)，与速度垂直，普通曲率为 \(2\)。翻转法向后这些数值不变。第一条没有有限曲率中心，第二条的中心是 \(p+\frac12\mathbf r_u\)。所有同点同向曲线的有限中心落在过 \(p\)、平行于 \(\mathbf r_u\) 的直线上，去掉 \(p\) 本身。
+
+\end{document}

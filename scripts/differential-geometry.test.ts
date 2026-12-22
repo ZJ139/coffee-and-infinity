@@ -24,7 +24,7 @@ test('course links require real entries and progress requires both entry and acc
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const expected=sections.filter(s=>s.acceptance==='accepted'&&items.some(e=>e.sourcePath===s.sourcePath)).length;
   assert.ok(html.includes(`正文验收进度：${expected} / 42`));
-  assert.match(html,/下一节：§4\.1《第二基本形式》/);
+  assert.match(html,/下一节：§4\.3《Weingarten 映射和主曲率》/);
   assert.match(html,/id="section-7-6"/);
   assert.match(html,/differential-geometry-1-1.pdf/);
   assert.match(html,/differential-geometry-2-4\.pdf/);
@@ -49,5 +49,9 @@ test('course links require real entries and progress requires both entry and acc
   assert.ok(html.includes('href="/notes/08801b3c706bb13faecddbab/"'));
   assert.match(html,/differential-geometry-3-6\.pdf/);
   assert.ok(html.includes('href="/notes/4ca7e2e8aba193ae686d857d/"'));
-  assert.equal((html.match(/href="\/notes\//g)||[]).length,18);
+  assert.match(html,/differential-geometry-4-1\.pdf/);
+  assert.ok(html.includes('href="/notes/90756ee4cc82ef879b156b75/"'));
+  assert.match(html,/differential-geometry-4-2\.pdf/);
+  assert.ok(html.includes('href="/notes/3dd4ab5fc9d0d669cf0fc7b2/"'));
+  assert.equal((html.match(/href="\/notes\//g)||[]).length,20);
 });
