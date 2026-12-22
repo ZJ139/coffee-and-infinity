@@ -359,6 +359,11 @@ summary::marker {color:var(--selected)}
   .prose[data-page-style=s] .toc-list li:last-child a {border:0}
 }
 
+/* Allow a full character of space on either side of the densely annotated index. */
+@media (max-width:440px) {
+  .article-shell[data-category="abstract-algebra/review"] {width:calc(100% - 2.25em)}
+}
+
 /* English originals, model essays and bilingual notes. */
 .article-shell[data-section=english]:not([data-reading-comparison]),.reading-year-page {max-width:37em}
 .article-shell[data-section=english] .prose,.reading-edition .prose {font-size:.91em}
