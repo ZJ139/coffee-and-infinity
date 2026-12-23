@@ -18,11 +18,11 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP/check" --no-package-lock --ignore-scripts playwright@1.56.1
       - run: '"$RUNNER_TEMP/check/node_modules/.bin/playwright" install --with-deps webkit chromium'
       - run: npm ci
-      - uses: actions/cache/restore@v4
-        with:
-          path: .latex-cache
-          key: latex-${{ runner.os }}-${{ hashFiles('src/latexMath.ts', 'src/fractionSize.ts', 'src/stackedFractions.ts', 'src/cmBeaMath.ts', 'src/cmAmsMath.ts', 'assets/tex/cm-bea.sty', 'assets/fonts/fandol/*.otf', 'content/**/*.md') }}
-          restore-keys: latex-${{ runner.os }}-
+      - name: Prepare TeX for the section titles
+        run: |
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils poppler-data
+          # Ubuntu 24.04 ships fontspec before the \SetKeys API.
+          sed -i 's/^\\RequirePackage{fontspec}/\\RequirePackage[no-math]{fontspec}/; /^\\SetKeys\[fontspec\]{no-math}/d' assets/tex/cm-bea.sty
       - name: Check the rendered course directories
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/check/node_modules/playwright/index.mjs
