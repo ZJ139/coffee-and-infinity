@@ -76,11 +76,16 @@ def build(path):
     tex.write_text(source)
     work=root/'build'/'numerical-analysis'
     work.mkdir(exist_ok=True,parents=True)
-    for _ in range(2):
+    # A new contents page can shift the page numbers on the second pass.
+    for run in range(4):
         result=subprocess.run(['xelatex','-no-shell-escape','-interaction=nonstopmode','-halt-on-error','-output-directory='+str(work),str(tex)],cwd=root,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-2200:])
-    log=(work/(stem+'.log')).read_text(errors='replace')
+        log=(work/(stem+'.log')).read_text(errors='replace')
+        if run and 'Label(s) may have changed' not in log and 'Rerun to get' not in log:
+            break
+    else:
+        raise ValueError((stem,'目录或交叉引用未收敛'))
     warnings=[l for l in log.splitlines() if re.search(r'Missing character:|Overfull \\[hv]box|undefined references',l)]
     if warnings: raise ValueError((stem,warnings))
     pdf=notes/(stem+'.pdf')

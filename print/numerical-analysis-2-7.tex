@@ -1,0 +1,716 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第2章　线性方程组的求解}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={2.7 范数与条件数},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 2.7 范数与条件数\par}\vspace{6pt}
+{\large 第2章　线性方程组的求解\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　方程组只有两行，\(x_1=1\)，\(10^{-6}x_2=0\)。甲交出 \((1+10^{-6},0)^{\mathsf T}\)，乙交出 \((1,1)^{\mathsf T}\)。分别代回，最大的偏差是多少？两人的解相差得这样远，原因藏在哪一行？
+
+\textbf{教材范围}　第 58---72 页，定义 2.6---2.12、注 2.1---2.4、引理 2.2、定理 2.4---2.11、例 2.5---2.7。习题 2.7---2.14 见第 84---85 页。§2.7.4 复核式 (2.43) 与开方算例中扰动范围的差别。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{2.7.1 同样小的残差与悬殊的解误差}\label{ux540cux6837ux5c0fux7684ux6b8bux5deeux4e0eux60acux6b8aux7684ux89e3ux8befux5dee}
+
+记 \(e_1,e_2\) 为两个坐标单位向量。开头的例子中，
+
+\[
+A=\begin{pmatrix}1&0\\0&10^{-6}\end{pmatrix},
+\qquad b=e_1,\qquad x=e_1.
+\]
+
+设近似解为 \(\hat x\)，沿用上一讲的残差 \(r=b-A\hat x\)。甲的残差为 \(-10^{-6}e_1\)，乙的为 \(-10^{-6}e_2\)。若只记录分量绝对值的最大值，两人同得 \(10^{-6}\)。再看解的误差，甲仅偏了 \(10^{-6}\)，乙却偏了整整一个单位。
+
+把原方程与代回去的方程相减，得到
+
+\[
+A(\hat x-x)=-r,\qquad
+\hat x-x=-A^{-1}r.
+\]
+
+第二行系数很小，把一个单位的解误差压缩成了百万分之一的残差。反过来，拿残差推算解误差，就要沿这个方向放大一百万倍。第一行没有这样的放大。
+
+在大方程组里，最容易被压缩的方向可能横跨许多分量。我们需要先约定怎样量向量的大小，然后找出矩阵在所有方向中最大的放大倍数。最后还得回答，若把方程两边同时乘上一百万，这一判断会不会变？
+
+\Needspace{6\baselineskip}\section{2.7.2 向量范数与三角不等式}\label{ux5411ux91cfux8303ux6570ux4e0eux4e09ux89d2ux4e0dux7b49ux5f0f}
+
+\textbf{定义 2.6（范数）}　实线性空间 \(V\) 上的非负实值函数 \(\|\cdot\|\) 若满足下列条件，就称为范数，配备该范数的 \(V\) 称为赋范线性空间。对任意 \(u,v\in V\) 及实数 \(t\)，
+
+\[
+\begin{aligned}
+\|v\|=0&\iff v=0,\\
+\|tv\|&=|t|\,\|v\|,\\
+\|u+v\|&\le \|u\|+\|v\|.
+\end{aligned}
+\]
+
+第三条是三角不等式。把 \(u\) 分成 \((u-v)+v\)，再交换 \(u,v\)，还可得到反三角不等式
+
+\[
+\bigl|\|u\|-\|v\|\bigr|\le \|u-v\|.
+\]
+
+例如测得一段向量有误差，长度的变化量至多等于误差向量的长度。这一估计稍后也会用来证明最大值存在。
+
+\textbf{定义 2.7、2.8、2.9}　按式 (2.32)---(2.34)，对 \(v\in\mathbb R^n\) 依次定义
+
+\[
+\begin{aligned}
+\|v\|_1&=\sum_{i=1}^n |v_i|,\\
+\|v\|_2&=\sqrt{v^{\mathsf T}v}
+=\left(\sum_{i=1}^n |v_i|^2\right)^{1/2},\\
+\|v\|_\infty&=\max_{1\le i\le n}|v_i|.
+\end{aligned}
+\]
+
+三者都非负，只在零向量处为零，且提出公因子 \(t\) 时带出 \(|t|\)。对 \(|u_i+v_i|\le |u_i|+|v_i|\) 逐项求和，得到第一种范数的三角不等式。把右边放大到 \(\|u\|_\infty+\|v\|_\infty\)，再对左边取最大值，得到第三种。欧氏范数要处理平方展开后的交叉项。
+
+\textbf{引理 2.2（柯西--施瓦茨不等式）} 对 \(u,v\in\mathbb R^n\)，式 (2.35) 给出
+
+\[
+|u^{\mathsf T}v|\le\|u\|_2\|v\|_2.
+\]
+
+\textbf{证明}　若 \(u=0\) 则两端同为零。设 \(u\ne0\)，从 \(v\) 中减去一个合适的 \(u\) 的倍数。式 (2.36) 换一个参数符号就成为
+
+\[
+0\le\|v-tu\|_2^2=\|v\|_2^2-2t u^{\mathsf T}v+t^2\|u\|_2^2.
+\]
+
+令 \(t=\frac{u^{\mathsf T}v}{\|u\|_2^2}\) 使右端最小，得到
+
+\[
+0\le\|v\|_2^2-\frac{(u^{\mathsf T}v)^2}{\|u\|_2^2}.
+\]
+
+移项、开方即得结论。等号成立当且仅当 \(u,v\) 线性相关。这里选择 \(t\) 的方法还会在 §2.9 中出现，届时要从多个方向的线性组合中找出离给定向量最近的一个。
+
+回到三角不等式，展开后用引理控制交叉项，
+
+\[
+\begin{aligned}
+\|u+v\|_2^2
+&=\|u\|_2^2+2u^{\mathsf T}v+\|v\|_2^2\\
+&\le(\|u\|_2+\|v\|_2)^2.
+\end{aligned}
+\]
+
+两边非负，开方即可。
+
+\textbf{从平方推广到任意幂}　对 \(1\le p<\infty\)，式 (2.37) 定义
+
+\[
+\|v\|_p=\left(\sum_{i=1}^n|v_i|^p\right)^{1/p}.
+\]
+
+正定性和齐次性仍由绝对值给出。对非整数次幂不能照搬平方展开。观察 \(|u_i+v_i|^p\)，若留下一个一次因子用三角不等式，另一个因子将有 \(p-1\) 次。要把它重新升到 \(p\) 次，正好需要指数 \(q=\frac p{p-1}\)。这就是下面两个指数相伴出现的原因。
+
+\textbf{定理 2.4（Young 不等式）}　设 \(p,q>1\) 且 \(\frac1p+\frac1q=1\)。对非负实数 \(a,b\)，
+
+\[
+ab\le \frac{a^p}p+\frac{b^q}q.
+\]
+
+\textbf{证明}　有一个因子为零时成立。若 \(a,b>0\)，函数 \(e^t\) 的二阶导数恒正。以 \(\frac1p,\frac1q\) 为权对 \(\log a^p,\log b^q\) 使用凸性，
+
+\[
+ab=\exp\left(\frac{\log a^p}p+\frac{\log b^q}q\right)
+\le\frac{a^p}p+\frac{b^q}q.
+\]
+
+这里第二个指数项是 \(e^{\log b^q}\)，第 61 页该处的 \(a^q\) 应读作 \(b^q\)。结合严格凸性与零因子的情形，等号成立当且仅当 \(a^p=b^q\)。
+
+\textbf{定理 2.5（Hölder 不等式）}　对上述共轭指数及 \(u,v\in\mathbb R^n\)，
+
+\[
+|u^{\mathsf T}v|\le\sum_i |u_i v_i|\le\|u\|_p\|v\|_q.
+\]
+
+\textbf{证明}　有零向量时结论成立。否则令 \(a_i=\frac{|u_i|}{\|u\|_p}\)，\(b_i=\frac{|v_i|}{\|v\|_q}\)。归一化使两组幂和都等于一。逐项应用定理 2.4 再相加，
+
+\[
+\sum_i a_i b_i
+\le\frac1p\sum_i a_i^p+\frac1q\sum_i b_i^q
+=1.
+\]
+
+乘回两个范数，再用绝对值的三角不等式即得。
+
+\textbf{定理 2.6（Minkowski 不等式）}　若 \(1\le p\le\infty\)，则 \(\|u+v\|_p\le\|u\|_p+\|v\|_p\)。
+
+\textbf{证明}　两端情形已证。设 \(1<p<\infty\)，令 \(w=u+v\)。若 \(w=0\)，结论成立，即使 \(u,v\) 都非零也可能出现这种情况。若 \(w\ne0\)，令 \(z_i=|w_i|^{p-1}\)。由 \((p-1)q=p\) 得 \(\|z\|_q=\|w\|_p^{p-1}\)。于是
+
+\[
+\begin{aligned}
+\|w\|_p^p
+&=\sum_i z_i|u_i+v_i|\\
+&\le\sum_i z_i|u_i|+\sum_i z_i|v_i|\\
+&\le\|w\|_p^{p-1}(\|u\|_p+\|v\|_p).
+\end{aligned}
+\]
+
+除以正数 \(\|w\|_p^{p-1}\) 即得。
+
+\textbf{注 2.1、2.2、2.3} 复线性空间的齐次性允许复数 \(t\)，此时 \(|t|\) 是模。以上从绝对值出发证明的 \(p\) 范数性质也适用于复向量。对任意向量，幂和至少包含一个最大项，至多为它的 \(n\) 倍，故
+
+\[
+\|v\|_\infty\le\|v\|_p\le n^{1/p}\|v\|_\infty.
+\]
+
+固定 \(n\)，令 \(p\to\infty\)，夹逼得到 \(\|v\|_p\to\|v\|_\infty\)。
+
+\textbf{单位球的读法}　在给定范数下，\(\|v-\xi\|<r\) 和 \(\|v-\xi\|\le r\) 分别给出以 \(\xi\) 为心、\(r>0\) 为半径的开球和闭球。等号给出球面。反三角不等式保证严格小于或大于 \(r\) 的点附近仍保持原不等号，而等号处沿径向稍作伸缩就能落在两侧。
+
+教材图 2.2 中，平面上的三个单位球面依次是菱形、圆和正方形。沿对角线看，三者在第一象限与直线 \(x_1=x_2\) 相交，横坐标分别为 \(\frac12,\frac1{\sqrt2},1\)。习题 2.8 将证明任意维数下都有
+
+\[
+\{v:\|v\|_1\le1\}
+\subseteq\{v:\|v\|_2\le1\}
+\subseteq\{v:\|v\|_\infty\le1\}.
+\]
+
+对同一向量给出的数值越小，获准进入单位球的向量就越多。
+
+\Needspace{6\baselineskip}\section{2.7.3 矩阵如何放大向量}\label{ux77e9ux9635ux5982ux4f55ux653eux5927ux5411ux91cf}
+
+\textbf{定义 2.10（从属矩阵范数）}　固定 \(\mathbb R^n\) 上的向量范数。对 \(A\in\mathbb R^{n\times n}\)，式 (2.38) 定义由它诱导的矩阵范数
+
+\[
+\|A\|=\max_{v\ne0}\frac{\|Av\|}{\|v\|}
+=\max_{\|w\|=1}\|Aw\|.
+\]
+
+取 \(w=\frac{v}{\|v\|}\) 就得到第二种写法。它把无界的搜索范围缩到了单位球面。教材注 2.4 把同一构造用于复矩阵。对 \(m\) 行 \(n\) 列矩阵，也可以分别在输入、输出空间选定范数。下标相同表示两端都选同一种 \(p\) 范数。
+
+\textbf{最大值为何能取到}　可以借助欧氏距离判断紧性。记 \(e_i\) 为坐标单位向量，令 \(C=\sum_i\|e_i\|\)。由三角不等式，
+
+\[
+\|v\|\le\sum_i|v_i|\,\|e_i\|\le C\|v\|_2.
+\]
+
+结合反三角不等式可知 \(v\mapsto\|v\|\) 关于欧氏距离连续。欧氏单位球面紧，故这个函数在其上有最小值 \(c\)。由于零向量不在该球面上，\(c>0\)。归一化后得到 \(c\|v\|_2\le\|v\|\)。于是 \(\|v\|=1\) 所定的集合既闭又有界，在有限维空间中为紧集。函数 \(v\mapsto\|Av\|\) 连续，故能达到最大值。
+
+\textbf{补证范数公理}　由定义，对每个 \(v\) 都有
+
+\[
+\|Av\|\le\|A\|\,\|v\|.
+\]
+
+右侧的系数已是适用于所有向量的最小常数。若 \(\|A\|=0\)，逐个取 \(v=e_j\) 知每列为零，反向也成立。齐次性从 \(\|(tA)v\|=|t|\,\|Av\|\) 得到。对每个单位向量，
+
+\[
+\|(A+B)v\|\le\|Av\|+\|Bv\|\le\|A\|+\|B\|.
+\]
+
+对左边取最大值得到三角不等式。取 \(A=I\)，所有非零向量的长度之比都等于一，故 \(\|I\|=1\)。
+
+这一点还可以辨认哪些矩阵范数不可能由向量范数诱导。例如将方阵的 \(n^2\) 个元素排成一个长向量再取欧氏长度，得到 Frobenius 范数。这个排法保持加法和数乘，因而满足范数公理。可是它给单位阵的长度是 \(\sqrt n\)，在 \(n>1\) 时与任何从属范数都不同。
+
+\textbf{定理 2.7（最大绝对行和）}　式 (2.39)、(2.40) 给出
+
+\[
+\|A\|_\infty=\max_i\sum_j |a_{ij}|=:R.
+\]
+
+\textbf{证明}　设 \(\|v\|_\infty=1\)。任一行都满足
+
+\[
+|(Av)_i|\le\sum_j|a_{ij}|\,|v_j|\le R.
+\]
+
+要达到上界，只需让一行的各项同号。选绝对行和最大的第 \(k\) 行，当 \(a_{kj}\ge0\) 时取 \(v_j=1\)，其余取 \(-1\)。于是 \(\|v\|_\infty=1\) 且 \((Av)_k=R\)。这也包括全零矩阵。
+
+\textbf{定理 2.8（最大绝对列和）}　有
+
+\[
+\|A\|_1=\max_j\sum_i|a_{ij}|=\|A^{\mathsf T}\|_\infty.
+\]
+
+\textbf{证明}　把 \(Av\) 按列写成 \(\sum_j v_j Ae_j\)。当 \(\sum_j|v_j|=1\) 时，
+
+\[
+\|Av\|_1\le\sum_j |v_j|\|Ae_j\|_1
+\le\max_j\|Ae_j\|_1.
+\]
+
+取绝对列和最大的那一列对应的 \(e_j\) 即取等。列和正是转置后的行和。这里可以把全部长度集中给一个坐标，而上一条证明可以给每个坐标都取模一，这正是两种单位球形状不同的后果。
+
+\textbf{定义 2.11（特征值与特征向量）}　对实方阵 \(A\)，若某个复数 \(\lambda\) 及非零复向量 \(v\) 满足 \(Av=\lambda v\)，则称 \(\lambda\) 为特征值，\(v\) 为相应的特征向量。求最大伸长率时，并未要求输出与输入平行。例如
+
+\[
+A=\begin{pmatrix}0&3\\0&0\end{pmatrix}
+\]
+
+的特征值全为零，却把 \(e_2\) 变成了 \(3e_1\)。该考察的矩阵是什么？将输出的长度平方，答案就出现了。
+
+\textbf{定理 2.9（最大奇异值）}　设 \(A\in\mathbb R^{m\times n}\)，把 \(B=A^{\mathsf T}A\) 的特征值按升序记为 \(\lambda_1,\ldots,\lambda_n\)。它们都非负，平方根给出奇异值。若只列 \(\min\{m,n\}\) 个奇异值，则在 \(m<n\) 时从平方根中去掉 \(n-m\) 个零。对任意单位向量 \(v\)，这里的长度按欧氏范数计算，有
+
+\[
+\sqrt{\lambda_1}\le\|Av\|_2\le\sqrt{\lambda_n},
+\qquad \|A\|_2=\sqrt{\lambda_n}.
+\]
+
+\textbf{证明}　矩阵 \(B\) 为实对称矩阵，故可取一组实标准正交特征向量 \(w_1,\ldots,w_n\)。回顾这一结论的由来。二次型 \(w^{\mathsf T}Bw\) 在欧氏单位球面上取得最大值，设最大点为 \(w\)。对任意 \(z\perp w\)，函数
+
+\[
+t\longmapsto\frac{(w+tz)^{\mathsf T}B(w+tz)}{1+t^2\|z\|_2^2}
+\]
+
+在零点的导数为零，即 \(2z^{\mathsf T}Bw=0\)。所以 \(Bw\) 与 \(w\) 共线。由对称性，\(w^{\mathsf T}Bz=(Bw)^{\mathsf T}z=0\)，正交补在 \(B\) 下不变。在正交补内重复上述论证，就得到所需的基。这里说的是可以选取实向量，复数倍的特征向量也允许存在。
+
+对每个 \(i\) 都有 \(\lambda_i=w_i^{\mathsf T}Bw_i=\|Aw_i\|_2^2\ge0\)。将单位向量写成 \(v=\sum_i c_iw_i\)，则 \(\sum_i c_i^2=1\)。按式 (2.41) 展开，
+
+\[
+\begin{aligned}
+\|Av\|_2^2
+&=v^{\mathsf T}Bv\\
+&=\sum_i c_i^2\lambda_i\\
+&\in[\lambda_1,\lambda_n].
+\end{aligned}
+\]
+
+两端分别在 \(w_1,w_n\) 处取得。开方即得所述结论。特别地，若 \(A\) 本身实对称，则 \(B=A^2\)，故 \(\|A\|_2\) 等于 \(A\) 的特征值绝对值的最大者。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/sensitivity.pdf}
+\par\smallskip\small 图 2.4　单位圆经矩阵 \(A\) 变为椭圆。为看清短轴，图中取 \(A=\operatorname{diag}(1,\frac14)\)。沿短轴把椭圆还原为圆要放大四倍，沿长轴则保持原长。\end{minipage}\end{center}
+
+\textbf{定理 2.10（次乘性）}　使用同一向量范数诱导的矩阵范数时，\(\|AB\|\le\|A\|\,\|B\|\)。
+
+\textbf{证明}　对任意单位向量 \(v\)，
+
+\[
+\|ABv\|\le\|A\|\,\|Bv\|\le\|A\|\,\|B\|.
+\]
+
+对左边取最大值即得。若 \(B\) 放大最多时的输出偏偏落在 \(A\) 压缩最强的方向，两次最大的放大便未必能同时实现。例如取图 2.4 中的 \(A\) 和 \(B=A^{-1}\)，左边为一，右边按欧氏范数计算为四。
+
+\Needspace{6\baselineskip}\section{2.7.4 开方问题的两种局部量}\label{ux5f00ux65b9ux95eeux9898ux7684ux4e24ux79cdux5c40ux90e8ux91cf}
+
+先从线性方程组退回到一个实变量。若计算的是 \(\sqrt{x}\)，输入改动多少算小？改动一个固定的量，和改动原值的百分之一，会带来不同的答案。
+
+设 \(f:D\subseteq V\to W\)，输入和输出分别按所在空间的范数度量。按教材图 2.3 的输入、输出关系，对 \(x,y\in D\) 且 \(x\ne y\)，记
+
+\[
+L(x,y)=\frac{\|f(y)-f(x)\|_W}{\|y-x\|_V}.
+\]
+
+式 (2.42) 的绝对条件数为 \(\operatorname{Cond}(f)=\sup_{x\ne y}L(x,y)\)，即全域上最小的 Lipschitz 常数，允许为无穷大。它很大时，存在使输出变化远大于输入变化的点对。
+
+\textbf{例 2.5}　取 \(f(x)=\sqrt{x}\)。有理化得
+
+\[
+L(x,y)=\frac1{\sqrt x+\sqrt y}.
+\]
+
+在 \([1,2]\) 上，分母不小于二。取 \(x=1\)，令 \(y\) 从右侧趋向一，便知上确界为 \(\frac12\)。在 \([0,1]\) 上，取 \(x=0\) 与 \(y=\varepsilon^2\)，则放大倍数为 \(\frac1\varepsilon\)，故上确界为无穷大。
+
+\textbf{例 2.6 与例 2.7（教材校注）}　现取 \(D=(0,\infty)\) 并固定 \(x>0\)。第 69 页式 (2.43) 仍允许 \(y=x+\delta x\) 取遍所有不同于 \(x\) 的正数。按这个范围，令 \(y\downarrow0\) 就得到
+
+\[
+\sup_{y>0,\ y\ne x}L(x,y)=\frac1{\sqrt x}.
+\]
+
+改看相对变化时，要把输出变化除以输出原值，把输入变化除以输入原值。为此要求 \(x\ne0\) 且 \(f(x)\ne0\)。相对放大倍数等于 \(L(x,y)\) 乘 \(\frac{\|x\|_V}{\|f(x)\|_W}\)。对开方函数，乘数恰为 \(\sqrt x\)，因此同一范围内相对放大倍数的上确界为一。
+
+若只研究任意小的扰动，在 \(x\) 为 \(D\) 的聚点时，依次定义局部绝对条件数和局部相对条件数
+
+\[
+\begin{aligned}
+C_{\mathrm{loc}}(x)
+&=\lim_{\rho\downarrow0}
+\sup_{\substack{y\in D\\0<\|y-x\|_V\le\rho}}L(x,y),\\
+c_{\mathrm{loc}}(x)
+&=\frac{\|x\|_V}{\|f(x)\|_W}C_{\mathrm{loc}}(x).
+\end{aligned}
+\]
+
+对实可微函数，绝对差商趋于 \(|f'(x)|\)。故开方的两个值依次为
+
+\[
+C_{\mathrm{loc}}(x)=\frac1{2\sqrt x},\qquad
+c_{\mathrm{loc}}(x)=\frac12.
+\]
+
+这正是例 2.6、2.7 所列的数。把 \(x\) 固定在一，令 \(y\) 分别趋向零与一，就能直接看出两种答案为何相差一倍。趋近零点时，开方的绝对灵敏度越来越大，而无穷小相对误差的放大倍数始终为一半。
+
+\textbf{为什么两个零点的情形不同}　对正弦函数，零与 \(\pi\) 处的绝对导数同为一。相对条件数在这两点本身均无定义，但在附近且 \(\sin x\ne0\) 时，
+
+\[
+c_{\mathrm{loc}}(x)=\left|\frac{x\cos x}{\sin x}\right|.
+\]
+
+取 \(x=\varepsilon\) 时，分子、分母同时与 \(\varepsilon\) 等价，极限为一。取 \(x=\pi-\varepsilon\)，分子绝对值趋于 \(\pi\)，分母却趋于零，故相对条件数趋于无穷大。对输出而言两处都接近零，只有前者的输入尺度也在同步缩小。
+
+\Needspace{6\baselineskip}\section{2.7.5 右端项的扰动与条件数}\label{ux53f3ux7aefux9879ux7684ux6270ux52a8ux4e0eux6761ux4ef6ux6570}
+
+设 \(A\in\mathbb R^{n\times n}\) 非奇异，固定 \(b\ne0\)，记 \(x=A^{-1}b\)。求解就是将 \(b\) 映到 \(x\)。输入改动 \(h\) 后，输出恰好改动 \(A^{-1}h\)。将 \(h\) 缩成任意小的非零倍数，放大倍数都保持不变，所以 §2.7.4 的两种扰动范围在此给出同一个值。固定 \(b\) 的相对条件数是
+
+\[
+\begin{aligned}
+\operatorname{cond}_b(A^{-1}\cdot)
+&=\frac{\|b\|}{\|x\|}
+  \max_{h\ne0}\frac{\|A^{-1}h\|}{\|h\|}\\
+&=\|A^{-1}\|\,\frac{\|Ax\|}{\|x\|}\\
+&\le \|A^{-1}\|\,\|A\|.
+\end{aligned}
+\]
+
+这就是式 (2.44)。再让 \(x\) 取到 \(A\) 最大伸长率的方向，并取 \(b=Ax\)，就得到等号。反过来计算 \(x\mapsto Ax\)，式 (2.45) 给出
+
+\[
+\operatorname{cond}_x(A\cdot)
+=\|A\|\,\frac{\|x\|}{\|Ax\|}
+\le\|A\|\,\|A^{-1}\|.
+\]
+
+\textbf{定义 2.12（矩阵条件数）}　对非奇异方阵，定义 \(\kappa(A)=\|A\|\,\|A^{-1}\|\)。下标表明所用的范数。这个数给出了允许改变右端项和扰动方向时的最大相对放大倍数。数值很大时，称矩阵在该范数下病态。
+
+由 \(\|I\|=1\) 与定理 2.10 可知 \(\kappa(A)\ge1\)。交换两个因子得 \(\kappa(A^{-1})=\kappa(A)\)。对非零数 \(t\)，\(\|tA\|\) 放大 \(|t|\) 倍，逆矩阵的范数按相反比例改变，故 \(\kappa(tA)=\kappa(A)\)。这回答了开篇的换尺度问题。教材脚注还以广义逆 \(A^+\) 代替 \(A^{-1}\)，把乘积推广到矩形矩阵。涉及秩和最小二乘解的条件时，需要重新说明所考虑的映射。
+
+\textbf{同一矩阵换一种范数}　令 \(n\ge2\)，\(u=(0,1,\ldots,1)^{\mathsf T}\)。教材的式 (2.46) 是单位阵在第一列的对角元以下全改为一。因 \(e_1^{\mathsf T}u=0\)，有 \((ue_1^{\mathsf T})^2=0\)，从而
+
+\[
+A=I+ue_1^{\mathsf T},\qquad A^{-1}=I-ue_1^{\mathsf T}.
+\]
+
+两者的最大绝对列和均为 \(n\)，最大绝对行和均为二。因此
+
+\[
+\kappa_1(A)=n^2,\qquad \kappa_\infty(A)=4.
+\]
+
+第一列把一个坐标的变化传给了所有分量。按总量计，这些变化会累加。按最大分量计，每一行只涉及至多两项。习题 2.11 将算出 \(\kappa_2(A)\) 随 \(n\) 近似线性增长。
+
+\textbf{定理 2.11（右端项扰动界）}　若 \(A\) 非奇异，\(b\ne0\)，且 \(Ax=b\)、\(A(x+\delta x)=b+\delta b\)，则 \(x\ne0\) 且
+
+\[
+\frac{\|\delta x\|}{\|x\|}
+\le\kappa(A)\frac{\|\delta b\|}{\|b\|}.
+\]
+
+\textbf{证明}　若 \(x=0\) 则 \(b=0\)，与假设矛盾。由原方程和两式之差，
+
+\[
+\|b\|\le\|A\|\,\|x\|,\qquad
+\|\delta x\|\le\|A^{-1}\|\,\|\delta b\|.
+\]
+
+逐项相乘，再除以 \(\|b\|\,\|x\|\) 即得。这是精确的有限扰动估计，无须忽略高次项。
+
+对计算得到的 \(\hat x\)，取 \(\delta b=A\hat x-b=-r\)。固定 \(A\)，要使 \(\hat x\) 成为精确解，右端项唯一可能的改动就是 \(-r\)。因此相对残差量出了只许改变右端项时的相对后向误差。对解的相对误差，结合 \(\|r\|\le\|A\|\,\|\hat x-x\|\) 和 \(\|x\|\le\|A^{-1}\|\,\|b\|\)，有
+
+\[
+\frac1{\kappa(A)}\frac{\|r\|}{\|b\|}
+\le\frac{\|\hat x-x\|}{\|x\|}
+\le\kappa(A)\frac{\|r\|}{\|b\|}.
+\]
+
+开头的矩阵在欧氏范数下满足 \(\kappa_2(A)=10^6\)，两人的相对残差都是 \(10^{-6}\)。甲的相对解误差仍为 \(10^{-6}\)，乙的恰为一，达到上界。大条件数预告了危险方向，实际是否遇到它还取决于残差方向。
+
+条件数由问题和所用范数决定。评价算法的后向稳定性，还要问它在给定运算精度下，能否对所考察的一类输入总给出附近问题的精确解，并具体界定所允许的改动及其大小。一次计算的残差再小，也无法单独回答这个问题。
+
+\Needspace{6\baselineskip}\section{2.7.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 2.7　列和界何时取等}\label{ux4e60ux9898-2.7-ux5217ux548cux754cux4f55ux65f6ux53d6ux7b49}
+
+设 \(A\in\mathbb R^{n\times n}\) 的每一列绝对值之和均不超过 \(C\)。证明 \(\|Ax\|_1\le C\|x\|_1\)，讨论何时有非零向量达到等号，并求 \(\|A\|_1\)。
+
+\textbf{解}　先固定列指标来整理求和次序，
+
+\[
+\begin{aligned}
+\sum_i\left|\sum_j a_{ij}x_j\right|
+&\le\sum_j |x_j|\sum_i|a_{ij}|\\
+&\le C_*\sum_j|x_j|,\qquad C_*=\max_j\sum_i|a_{ij}|.
+\end{aligned}
+\]
+
+由 \(C_*\le C\) 即得所求。若第 \(k\) 列达到 \(C_*\)，则取 \(x=e_k\) 就有 \(\|Ax\|_1=C_*\|x\|_1\)，故 \(\|A\|_1=C_*\)。原题要求找非零向量使带 \(C\) 的估计取等，须补明 \(C=C_*\)。若 \(C>C_*\)，对所有非零向量都有严格不等式。例如取 \(A=I\) 与 \(C=2\)，没有任何非零向量能补足多出的一倍。
+
+\Needspace{6\baselineskip}\subsection{习题 2.8　范数比较中的最优常数}\label{ux4e60ux9898-2.8-ux8303ux6570ux6bd4ux8f83ux4e2dux7684ux6700ux4f18ux5e38ux6570}
+
+比较向量的一、二、无穷范数，再对 \(m\) 行 \(n\) 列矩阵比较二范数与无穷范数。说明维数因子出现在哪一端，并给出取等例子。
+
+\textbf{解}　最大的平方项不超过平方和，在每个平方项里把一个因子放大到最大值，得到
+
+\[
+\|v\|_\infty^2\le\sum_i|v_i|^2
+\le\|v\|_\infty\|v\|_1.
+\]
+
+左边在 \(v=e_1\) 处取等，右边在所有非零分量等模时取等。结合 \(\|v\|_\infty\le\|v\|_1\)，得 \(\|v\|_\infty\le\|v\|_2\le\|v\|_1\)。另有 \(\sum_i|v_i|^2\le n\|v\|_\infty^2\)，全一向量取等。
+
+对 \(v\in\mathbb R^n\)，输出 \(Av\) 属于 \(\mathbb R^m\)。若从输出端的无穷范数出发，维数因子落在输入端，
+
+\[
+\|Av\|_\infty\le\|Av\|_2
+\le\|A\|_2\|v\|_2
+\le\sqrt n\,\|A\|_2\|v\|_\infty.
+\]
+
+反向比较时，
+
+\[
+\|Av\|_2\le\sqrt m\,\|Av\|_\infty
+\le\sqrt m\,\|A\|_\infty\|v\|_2.
+\]
+
+分别除以非零输入向量的相应范数，再取最大值，得到
+
+\[
+\|A\|_\infty\le\sqrt n\,\|A\|_2,\qquad
+\|A\|_2\le\sqrt m\,\|A\|_\infty.
+\]
+
+只让第一行全为一，其余行全零。无穷范数为 \(n\)，二范数由柯西--施瓦茨不等式及全一输入得 \(\sqrt n\)，故第一式取等。只让第一列全为一，其余列全零，输出各分量都是 \(v_1\)，故无穷范数为一，二范数为 \(\sqrt m\)，第二式取等。
+
+\Needspace{6\baselineskip}\subsection{习题 2.9　条件数等于一的矩阵}\label{ux4e60ux9898-2.9-ux6761ux4ef6ux6570ux7b49ux4e8eux4e00ux7684ux77e9ux9635}
+
+用 \(A^{\mathsf T}A\) 的极端特征值表示非奇异方阵 \(A\) 的二范数条件数，并刻画它等于一的情形。
+
+\textbf{解}　沿用定理 2.9 的记号。因 \(A\) 可逆，\(\lambda_1>0\)。将逆矩阵范数定义中的输入写成 \(Av\)，便有
+
+\[
+\begin{aligned}
+\|A^{-1}\|_2
+&=\max_{v\ne0}\frac{\|v\|_2}{\|Av\|_2}
+=\frac1{\sqrt{\lambda_1}},\\
+\kappa_2(A)&=\sqrt{\frac{\lambda_n}{\lambda_1}}.
+\end{aligned}
+\]
+
+若 \(Q\) 正交，则 \(Q^{\mathsf T}Q=I\)，故 \(\kappa_2(Q)=1\)。反之，若 \(\kappa_2(A)=1\)，则所有特征值都等于同一个正数 \(c\)。实对称矩阵 \(A^{\mathsf T}A\) 可正交对角化，因而等于 \(cI\)，所以 \(\frac1{\sqrt c}A\) 正交。结合尺度不变性，得到所求矩阵恰是正交矩阵的非零数量倍。
+
+特别地，非奇异实对称矩阵 \(A\) 的二范数条件数为其特征值绝对值最大者与最小者之比，因为 \(A^{\mathsf T}A=A^2\)。
+
+\Needspace{6\baselineskip}\subsection{习题 2.10　用行和与列和夹住谱}\label{ux4e60ux9898-2.10-ux7528ux884cux548cux4e0eux5217ux548cux5939ux4f4fux8c31}
+
+对实方阵 \(A\) 和任一种从属矩阵范数，证明 \(A^{\mathsf T}A\) 的特征值 \(\lambda\) 满足 \(0\le\lambda\le\|A^{\mathsf T}\|\,\|A\|\)。进而用一范数与无穷范数条件数控制二范数条件数。
+
+\textbf{解}　定理 2.9 已证 \(\lambda\ge0\)，且可取实特征向量 \(v\ne0\)。两次使用同一从属范数得
+
+\[
+\lambda\|v\|=\|A^{\mathsf T}Av\|
+\le\|A^{\mathsf T}\|\,\|A\|\,\|v\|.
+\]
+
+约去 \(\|v\|\) 即得。取 \(\lambda\) 为最大特征值，在右侧选用一范数，
+
+\[
+\|A\|_2^2\le\|A^{\mathsf T}\|_1\|A\|_1
+=\|A\|_\infty\|A\|_1.
+\]
+
+若 \(A\) 可逆，对 \(A^{-1}\) 再写一次同样的不等式。相乘、开方，得
+
+\[
+\kappa_2(A)\le\sqrt{\kappa_1(A)\kappa_\infty(A)}.
+\]
+
+\Needspace{6\baselineskip}\subsection{习题 2.11　只剩两个方向的特征值问题}\label{ux4e60ux9898-2.11-ux53eaux5269ux4e24ux4e2aux65b9ux5411ux7684ux7279ux5f81ux503cux95eeux9898}
+
+求式 (2.46) 的矩阵 \(A\) 的二范数条件数，说明为什么只需解一个二次方程。
+
+\textbf{解}　设 \(n\ge2\)，记 \(s\in\mathbb R^{n-1}\) 为全一列向量。按第一行、第一列分块，
+
+\[
+A=\begin{pmatrix}1&0\\s&I\end{pmatrix},\qquad
+B=A^{\mathsf T}A=\begin{pmatrix}n&s^{\mathsf T}\\s&I\end{pmatrix}.
+\]
+
+若向量的首分量为零，其余分量之和也为零，则 \(Bx=x\)。这些向量组成 \(n-2\) 维空间，非零者都是特征向量。当 \(n=2\) 时，这个空间只含零向量。
+
+余下的正交补由形如 \(x=(a,t,\ldots,t)^{\mathsf T}\) 的向量组成。乘以 \(B\) 后首项变成 \(na+(n-1)t\)，其余各项均为 \(a+t\)。令 \(Bx=\lambda x\)，得
+
+\[
+na+(n-1)t=\lambda a,\qquad a+t=\lambda t.
+\]
+
+若 \(t=0\) 则 \(a=0\)，不能作特征向量。将 \(t\) 归一到一，得 \(a=\lambda-1\)，代回首式，
+
+\[
+\begin{aligned}
+\lambda^2-(n+1)\lambda+1&=0,\\
+\lambda_\pm&=\frac{n+1\pm\sqrt{(n+1)^2-4}}2.
+\end{aligned}
+\]
+
+两个向量 \((\lambda_\pm-1,1,\ldots,1)^{\mathsf T}\) 给出余下两条独立方向。两根之积为一，且该多项式在 \(\lambda=1\) 处取负值，故 \(0<\lambda_-<1<\lambda_+\)。由习题 2.9，
+
+\[
+\begin{aligned}
+\kappa_2(A)
+&=\sqrt{\frac{\lambda_+}{\lambda_-}}=\lambda_+\\
+&=\frac{n+1}2\left(1+\sqrt{1-\frac4{(n+1)^2}}\right).
+\end{aligned}
+\]
+
+除以 \(n\) 再令 \(n\to\infty\)，极限为一。若 \(n=1\)，直接计算得三种条件数全为一。
+
+\Needspace{6\baselineskip}\subsection{习题 2.12　逆矩阵的范数界}\label{ux4e60ux9898-2.12-ux9006ux77e9ux9635ux7684ux8303ux6570ux754c}
+
+证明 \(\|A\|<1\) 时 \(I-A\) 可逆，并估计其逆矩阵的范数。
+
+\textbf{解}　若 \(I-B\) 奇异，齐次方程 \((I-B)x=0\) 有非零解，于是 \(\|x\|=\|Bx\|\le\|B\|\,\|x\|\)，故 \(\|B\|\ge1\)。取逆否命题可知 \(\|A\|<1\) 时 \(I-A\) 可逆。令 \(C=(I-A)^{-1}\)，展开 \((I-A)C=I\) 得
+
+\[
+C=I+AC,\qquad \|C\|\le1+\|A\|\,\|C\|.
+\]
+
+因 \(1-\|A\|>0\)，移项得
+
+\[
+\|(I-A)^{-1}\|\le\frac1{1-\|A\|}.
+\]
+
+令 \(A=tI\)，\(0\le t<1\)，上界恰好取到。若放宽至 \(\|A\|\le1\)，则 \(A=I\) 已使可逆性失效。
+
+\Needspace{6\baselineskip}\subsection{习题 2.13　只扰动系数矩阵}\label{ux4e60ux9898-2.13-ux53eaux6270ux52a8ux7cfbux6570ux77e9ux9635}
+
+设 \(A\) 非奇异，\(Ax=b\ne0\) 且 \((A+\delta A)(x+\delta x)=b\)。在 \(\|A^{-1}\delta A\|<1\) 时求相对解误差界。
+
+\textbf{解}　记 \(E=A^{-1}\delta A\)，则 \(A+\delta A=A(I+E)\)。习题 2.12 用于 \(-E\)，给出 \(I+E\) 可逆及其逆的范数界。把扰动方程左乘 \(A^{-1}\)，
+
+\[
+\begin{aligned}
+(I+E)(x+\delta x)&=x,\\
+(I+E)\delta x&=-Ex,\\
+\delta x&=-(I+E)^{-1}Ex.
+\end{aligned}
+\]
+
+由 \(x\ne0\)，可得
+
+\[
+\frac{\|\delta x\|}{\|x\|}
+\le\frac{\|E\|}{1-\|E\|}
+=\frac{\|A^{-1}\delta A\|}{1-\|A^{-1}\delta A\|}.
+\]
+
+若只知道相对扰动 \(\eta=\frac{\|\delta A\|}{\|A\|}\)，由 \(\|E\|\le\kappa(A)\eta\)，且 \(t\mapsto\frac{t}{1-t}\) 在 \([0,1)\) 上递增，当 \(\kappa(A)\eta<1\) 时还可把上界放宽为 \(\frac{\kappa(A)\eta}{1-\kappa(A)\eta}\)。最后这个附加条件须单独检查。
+
+\Needspace{6\baselineskip}\subsection{习题 2.14　怎样达到最坏情形}\label{ux4e60ux9898-2.14-ux600eux6837ux8fbeux5230ux6700ux574fux60c5ux5f62}
+
+构造非零右端项 \(b\) 与非零扰动 \(\delta b\)，使定理 2.11 在二范数下取等。
+
+\textbf{解}　看证明中的两处不等式。要让原来的 \(x\) 经 \(A\) 尽量伸长，又要让解的变化 \(\delta x\) 经 \(A\) 尽量缩短。取定理 2.9 中的两个单位特征向量，令
+
+\[
+x=w_n,\qquad \delta x=t w_1,\qquad
+b=Aw_n,\qquad \delta b=tAw_1,
+\]
+
+其中 \(t\ne0\)。因 \(A\) 非奇异，两列右端均非零。于是
+
+\[
+\begin{aligned}
+\frac{\|\delta b\|_2}{\|b\|_2}
+&=|t|\sqrt{\frac{\lambda_1}{\lambda_n}},\\
+\frac{\|\delta x\|_2}{\|x\|_2}
+&=|t|=\kappa_2(A)\frac{\|\delta b\|_2}{\|b\|_2}.
+\end{aligned}
+\]
+
+这里可以让 \(|t|\) 任意小。要注意 \(w_1,w_n\) 给出解向量的两个方向，构造右端项时还要乘一次 \(A\)。直接把它们当作右端项，一般无法同时取等。
+
+\Needspace{6\baselineskip}\section{2.7.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　换一个右端项能避开危险吗}\label{ux95eeux9898-a-ux6362ux4e00ux4e2aux53f3ux7aefux9879ux80fdux907fux5f00ux5371ux9669ux5417}
+
+仍取开篇矩阵，改为 \(b=e_2\)。求固定此右端项时欧氏相对条件数，并解释为何即使有很大的绝对解误差，相对误差也可以很小。
+
+\textbf{解}　此时 \(x=10^6e_2\)。按 §2.7.5，固定 \(b\) 的相对条件数为
+
+\[
+\|A^{-1}\|_2\frac{\|b\|_2}{\|x\|_2}
+=10^6\cdot\frac1{10^6}=1.
+\]
+
+例如 \(\delta b=10^{-4}e_2\) 使 \(\delta x=100e_2\)。绝对误差为一百，相对误差却只有 \(10^{-4}\)。这次原解本身已有一百万的长度，恰好抵消了最大绝对放大倍数。
+
+\Needspace{6\baselineskip}\subsection{问题 B　离奇异矩阵究竟还有多远}\label{ux95eeux9898-b-ux79bbux5947ux5f02ux77e9ux9635ux7a76ux7adfux8fd8ux6709ux591aux8fdc}
+
+对非奇异实方阵 \(A\)，在所有使 \(A+E\) 奇异的实矩阵 \(E\) 中，求 \(\frac{\|E\|_2}{\|A\|_2}\) 的最小值。
+
+\textbf{解}　若 \(A+E\) 奇异，取单位向量 \(v\) 使 \((A+E)v=0\)。于是
+
+\[
+\|E\|_2\ge\|Ev\|_2=\|Av\|_2\ge\sqrt{\lambda_1}.
+\]
+
+只需在最短的方向上消去 \(A\) 的作用。取 \(E=-(Aw_1)w_1^{\mathsf T}\)，则 \((A+E)w_1=0\)。由柯西--施瓦茨不等式，
+
+\[
+\|Ez\|_2=\|Aw_1\|_2\,|w_1^{\mathsf T}z|
+\le\sqrt{\lambda_1}\|z\|_2.
+\]
+
+当 \(z=w_1\) 时取等。故所求最小值为 \(\sqrt{\frac{\lambda_1}{\lambda_n}}=\frac1{\kappa_2(A)}\)。条件数越大，令解的唯一性消失所需的相对改动就越小。
+
+\Needspace{6\baselineskip}\subsection{问题 C　数据两端同时变化}\label{ux95eeux9898-c-ux6570ux636eux4e24ux7aefux540cux65f6ux53d8ux5316}
+
+若 \((A+\delta A)(x+\delta x)=b+\delta b\)，原方程 \(Ax=b\ne0\)，\(A\) 可逆。记相对改动为 \(\eta_A=\frac{\|\delta A\|}{\|A\|}\) 与 \(\eta_b=\frac{\|\delta b\|}{\|b\|}\)。当 \(\kappa(A)\eta_A<1\) 时，给出兼顾两种改动的界。
+
+\textbf{解}　沿用习题 2.13 的 \(E=A^{-1}\delta A\)。先保留含 \(\delta x\) 的乘积项，得到
+
+\[
+(I+E)\delta x=A^{-1}\delta b-Ex.
+\]
+
+利用 \(\|E\|\le\kappa(A)\eta_A<1\) 和 \(\|b\|\le\|A\|\,\|x\|\)，
+
+\[
+\begin{aligned}
+\frac{\|\delta x\|}{\|x\|}
+&\le\frac{\|A^{-1}\|\,\|\delta b\|+\|E\|\,\|x\|}
+{(1-\|E\|)\|x\|}\\
+&\le\frac{\kappa(A)(\eta_b+\eta_A)}{1-\kappa(A)\eta_A}.
+\end{aligned}
+\]
+
+令 \(\delta A=0\) 就回到定理 2.11。分母只涉及系数矩阵，因为可逆性由它决定。
+
+\Needspace{6\baselineskip}\subsection{问题 D　只想知道解的一个分量}\label{ux95eeux9898-d-ux53eaux60f3ux77e5ux9053ux89e3ux7684ux4e00ux4e2aux5206ux91cf}
+
+沿用 §2.5 的技巧。设 \(A\) 非奇异，\(Ax=b\)，给定近似解 \(\hat x\) 与残差 \(r=b-A\hat x\)。如果只关心第 \(j\) 个分量，怎样得到最好的形如 \(|x_j-\hat x_j|\le C_j\|r\|_2\) 的一致估计？开篇矩阵的两个常数是多少？
+
+\textbf{解}　解一次转置方程 \(A^{\mathsf T}z=e_j\)。由 \(A(x-\hat x)=r\)，
+
+\[
+x_j-\hat x_j=z^{\mathsf T}A(x-\hat x)=z^{\mathsf T}r.
+\]
+
+柯西--施瓦茨不等式给出 \(C_j=\|z\|_2\)。取 \(r=z\) 时等号成立，这个残差可由 \(\hat x=x-A^{-1}z\) 实现，故常数不能再减小。开篇矩阵给出 \(C_1=1\)、\(C_2=10^6\)。若只需第一分量，套用整个逆矩阵的范数就会把误差界放宽一百万倍。
+
+开头的方程把危险方向直接写在了对角线上。下一讲的希尔伯特矩阵每个元素都为正，也没有零主元。它会把哪些方向压缩到几乎无法辨认？
+
+\end{document}

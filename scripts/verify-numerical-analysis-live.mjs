@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=16);
+assert.ok(entries.length>=20);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -135,6 +135,29 @@ try{
   assert.equal(await order.inputValue(),'3');
   assert.equal(await rhs.inputValue(),'2');
   console.log('LU operation counts and reset verified',cases);
+  const condition=page.locator('#condition-experiment');
+  await condition.locator('summary').click();
+  const scale=condition.locator('[data-scale]'),noise=condition.locator('[data-noise]');
+  const errors=()=>condition.locator('[data-first-error],[data-second-error],[data-condition]')
+    .evaluateAll(nodes=>nodes.map(n=>Number(n.textContent)));
+  assert.deepEqual(await errors(),[0.000001,1,1000000]);
+  for(const k of [0,2,4,6,8]){
+    await scale.selectOption(String(k));
+    for(const d of [2,4,6,8,10]){
+      await noise.selectOption(String(d));
+      const [a,b,c]=await errors();
+      const t=Number('1e-'+k),delta=Number('1e-'+d);
+      assert.ok(a===delta&&Math.abs(b*t/delta-1)<1e-12&&Math.abs(c*t-1)<1e-12);
+      const dots=await condition.locator('[data-point]').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('cx'))));
+      for(const [i,value] of [a,b].entries())assert.ok(Math.abs(dots[i]-219-17.5*Math.log10(value))<1e-8);
+    }
+  }
+  await layout('condition-experiment');
+  await condition.locator('[data-reset-condition]').click();
+  assert.equal(await scale.inputValue(),'6');
+  assert.equal(await noise.inputValue(),'6');
+  assert.deepEqual(await errors(),[0.000001,1,1000000]);
+  console.log('Condition experiment passed all 25 pairs, log-scale positions and reset.');
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -192,7 +215,7 @@ try{
     }
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=18);
+      assert.ok(exerciseLinks.size>=27);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }
