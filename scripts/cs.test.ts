@@ -4,8 +4,9 @@ import {createElement} from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {tracks,lessons,motionLessons,motionChecks,motionUrl,weatherLessons,weatherChecks,weatherUrl,campusLessons,campusChecks,campusUrl,checksFor} from '../src/cs/catalog';
-import {CsHome,CsLesson,CsCourse,CsSearchRows,CsLab,CsMotion,CsWeather,CsCampus} from '../src/cs/ComputerScience';
+import {tracks,lessons,motionLessons,motionChecks,motionUrl,weatherLessons,weatherChecks,weatherUrl,campusLessons,campusChecks,campusUrl,projects,budgetLessons,budgetChecks,budgetUrl,checksFor} from '../src/cs/catalog';
+import {CsHome,CsLesson,CsCourse,CsSearchRows,CsLab,CsMotion,CsWeather,CsCampus,CsBudget} from '../src/cs/ComputerScience';
+import {budgetProgram} from '../src/cs/BudgetLab';
 import {campusProgram} from '../src/cs/CampusMap';
 import {weatherProgram} from '../src/cs/WeatherPlot';
 import {Layout} from '../src/components';
@@ -199,4 +200,92 @@ for program in json.load(sys.stdin):
   assert.equal(results.at(-3).output,'coffee\n');
   assert.match(results.at(-2).error,/SyntaxError/);
   assert.match(results.at(-1).error,/16000/);
+});
+
+test('45 lessons connect to four distinct projects and the final nine lead back to the budget report',()=>{
+  assert.deepEqual(tracks.map(t=>t.lessons.length),[17,14,14]);
+  assert.equal(lessons.length,45);
+  assert.deepEqual(projects.map(p=>p.url),[motionUrl,weatherUrl,campusUrl,budgetUrl]);
+  assert.equal(new Set(projects.flatMap(p=>p.units.map(l=>l.key))).size,33);
+  const indexes=[render(createElement(CsHome)),...tracks.map(track=>render(createElement(CsCourse,{track})))];
+  for(const index of indexes)for(const p of projects)assert.ok(index.includes('href="'+p.url+'"'),p.url);
+  assert.deepEqual([...budgetChecks.keys()],tracks.flatMap(t=>t.lessons.slice(-3).map(l=>l.key)));
+  assert.deepEqual(budgetLessons.map(l=>l.key),[...budgetChecks.keys()]);
+  const html=render(createElement(CsBudget));
+  assert.ok(html.includes('data-cs-key="budget-plan"')&&html.includes('id="cs-report"'));
+  assert.equal((html.match(/data-plan=/g)||[]).length,8);
+  assert.equal((html.match(/data-cs-lesson=/g)||[]).length,9);
+  for(const [i,l] of budgetLessons.entries()){
+    assert.ok(html.includes('data-cs-lesson="'+l.key+'"')&&html.includes('href="'+l.url+'"'));
+    const lesson=render(createElement(CsLesson,{lesson:l}));
+    assert.ok(lesson.includes('href="'+budgetUrl+'"'));
+    assert.ok(lesson.includes('href="'+(budgetLessons[i+1]?.url??budgetUrl+'#cs-report')+'"'));
+    assert.equal(checksFor(l.key)?.length,4);
+    assert.equal((lesson.match(/data-cs-call=/g)||[]).length,4);
+    assert.ok(budgetProgram.includes(l.solution.split('\nprint(')[0].trimEnd()));
+  }
+});
+
+test('budget report compares greedy and exact choices, adjacent budgets, rounding and uncertainty',()=>{
+  const run=(code:string)=>execFileSync('python3',['-c',code],{encoding:'utf8',timeout:5000}).trimEnd();
+  assert.deepEqual(run(budgetProgram).split('\n'),[
+    '贪心 A+B 成本 5 收益 14','最优 B+C 成本 7 收益 18',
+    '预算 6 最高收益 16','预算 7 最高收益 18','预算 8 最高收益 18',
+    '每项误差至多 1 时，首个方案始终唯一最优 False',
+    '按单位 2 保守取整后的最高收益 16','候选子集 8 背包更新尝试 15'
+  ]);
+  const tie=budgetProgram.replace('(4, 10)','(4, 8)').replace('budget = 7','budget = 6');
+  assert.match(run(tie),/最优 A\+B 成本 5 收益 14\n最优 A\+C 成本 6 收益 14/);
+  assert.match(run(budgetProgram.replace('budget = 7','budget = 0')),/最优 不选 成本 0 收益 0\n预算 0 最高收益 0/);
+  const fine=budgetProgram.replace('eps = 1','eps = 0.5').replace('unit = 2','unit = 1');
+  assert.match(run(fine),/始终唯一最优 True\n按单位 1 保守取整后的最高收益 18/);
+});
+
+test('budget functions agree with bit masks on 8200 instances and with independent score perturbations',()=>{
+  const harness=`
+import sys, math
+from itertools import product
+exec(sys.stdin.read())
+for bad in [(-1,), (3,), (0, 0), (1, 0), (True,)]:
+    assert not valid_plan(items, 99, bad), bad
+
+# All lists of at most three items, including identical items and zero scores.
+catalog = list(product([1, 2, 3], [0, 2, 3]))
+for n in range(4):
+    choices = [tuple(i for i in range(n) if mask & (1 << i)) for mask in range(1 << n)]
+    assert list(subsets(n)) == sorted(choices, key=lambda p: (len(p), p))
+    for data in product(catalog, repeat=n):
+        costs = [c for c, v in data]
+        sums = {p: (sum(costs[i] for i in p), sum(data[i][1] for i in p)) for p in choices}
+        assert all(totals(data, p) == sums[p] for p in choices), data
+        # Every cost divides six. This integer key preserves density and tie order.
+        order = sorted(range(n), key=lambda i: -data[i][1] * (6 // costs[i]))
+        values = []
+        for b in range(10):
+            case = (data, b)
+            scores = {p: v for p, (c, v) in sums.items() if c <= b}
+            assert all(valid_plan(data, b, p) == (p in scores) for p in choices), case
+            values.append(max(scores.values()))
+            assert knapsack(data, b) == values, case
+            assert optimal_plans(data, b) == sorted(p for p in scores if scores[p] == values[-1]), case
+            chosen = ()
+            for i in order:
+                candidate = tuple(sorted(chosen + (i,)))
+                if candidate in scores:
+                    chosen = candidate
+            assert greedy(data, b) == chosen, case
+            attempts = sum(c <= k for c in costs for k in range(b + 1))
+            assert work_counts(costs, b) == (len(choices), attempts), case
+            for u in (1, 2, 3):
+                blocks, cap = scale_budget(costs, b, u)
+                assert (blocks, cap) == ([math.ceil(c/u) for c in costs], math.floor(b/u)), case
+                assert all(p in scores for p in choices if sum(blocks[i] for i in p) <= cap), case
+
+        # A linear score difference attains its minimum at a corner of the error box.
+        corners = [{p: sum(data[i][1] + delta[i] for i in p) for p in choices}
+                   for delta in product((-1, 1), repeat=n)]
+        for p, q in product(choices, repeat=2):
+            assert stable(data, p, q, 1) == all(s[p] > s[q] for s in corners), (data, p, q)
+`;
+  execFileSync('python3',['-c',harness],{input:budgetProgram,timeout:10000});
 });

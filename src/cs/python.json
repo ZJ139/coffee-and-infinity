@@ -266,5 +266,62 @@
     "hint": "函数每次把下标增加 1，剩余段数就减少 1，即使这一段长 0 米也会前进。先检查下标是否等于列表长度，再读取当前段。数段数时这一段贡献 1，求总长时这一段应贡献多少米？",
     "solution": "def path_sum(lengths):\n    def remaining(i):\n        if i == len(lengths):\n            return 0\n        return lengths[i] + remaining(i + 1)\n    return remaining(0)\n\nprint(path_sum([150, 150]))\nprint(path_sum([60, 60, 60]))\nprint(path_sum([60, 50, 50, 60]))\nprint(path_sum([]))",
     "extension": "也可以把去掉首项的切片 `lengths[1:]` 交给下一层，但列表切片会复制元素的引用。四段路要依次复制 3、2、1、0 项，换成一百段呢？传下标省去了这些复制，每一层等待返回时仍会占用空间。很长的路线可能触发 `RecursionError`。试用一个循环累加，想想它需要同时保留多少个部分和。"
+  },
+  {
+    "id": "plan-totals",
+    "title": "怎样让另一份程序也能算这笔账？",
+    "summary": "把计算和打印分开，用模块共享函数，给每份采购方案算出总成本与总收益。",
+    "minutes": 15,
+    "paragraphs": [
+      "校园社团想买三件器材。支架 A、话筒 B、录音机 C 的成本依次是 2、3、4，预计收益依次是 6、8、10 分。预算只有 7，每件至多买一次。负责采购的同学要看总成本，负责活动的同学要比较收益。怎样让两人用同一份程序核算？",
+      "把两项结果一起返回。调用者可以把返回值拆开，按自己的需要打印或比较。让函数只依赖传入的清单和方案，换清单时就不用改函数。为了在多个程序里复用它，可以把定义放进一个单独的 Python 文件，作为模块导入。",
+      "先看一个更小的模块。三件器材中恰好选两件，不管价格，能列出几种不同的搭配？写下 `import math` 就能通过模块名调用标准库里的 `math.comb(n, 2)`，它计算从 n 件不同物品中任选两件的组合数。留意程序末尾的条件，它决定了什么时候会打印试算结果。"
+    ],
+    "example": "import math\n\ndef pair_count(n):\n    return math.comb(n, 2)\n\nif __name__ == \"__main__\":\n    print(pair_count(3))\n    print(pair_count(4))",
+    "explanation": "在这里直接运行程序，Python 把 `__name__` 设为 `\"__main__\"`，于是依次打印 `3` 和 `6`。前一个 3 对应 AB、AC、BC。若在本地把这段代码存成 `gear.py`，同目录的另一份程序执行 `import gear` 时，模块里的 `__name__` 就是 `\"gear\"`。函数定义仍会执行，两行打印会跳过。此时可以调用 `gear.pair_count(5)`，也可以用 `from gear import pair_count` 直接引入函数名。",
+    "task": "修正 `totals(items, choice)`。清单依次列出每件器材的 `(成本, 收益)`。方案是严格递增的有效下标元组，下标从 0 开始。例如 `(1, 2)` 代表 B 和 C，`(2,)` 只选 C。返回 `(总成本, 总收益)`，空方案返回 `(0, 0)`。函数只负责合计，不检查预算。保留四次打印。",
+    "starter": "def totals(items, choice):\n    cost = 0\n    gain = 0\n    for i in choice:\n        price, value = items[i]\n        cost += price\n        gain = value\n    return cost, gain\n\nprint(totals([], ()))\nitems = [(2, 6), (3, 8), (4, 10)]\nprint(totals(items, (2,)))\nprint(totals(items, (0, 1)))\nprint(totals(items, (1, 2)))",
+    "expected": "(0, 0)\n(4, 10)\n(5, 14)\n(7, 18)",
+    "hint": "只选 C 时，两个数碰巧都对。改选 B 和 C，读到 C 之前，已经有了 8 分。检查更新收益的那一行，旧的 8 分在赋值后还算在内吗？",
+    "solution": "def totals(items, choice):\n    cost = 0\n    gain = 0\n    for i in choice:\n        price, value = items[i]\n        cost += price\n        gain += value\n    return cost, gain\n\nprint(totals([], ()))\nitems = [(2, 6), (3, 8), (4, 10)]\nprint(totals(items, (2,)))\nprint(totals(items, (0, 1)))\nprint(totals(items, (1, 2)))",
+    "extension": "把四次打印和清单赋值一起移到 `if __name__ == \"__main__\":` 下面，再直接运行看看。现在有人建议先买单位成本收益最高的支架。预算还剩 5，接着最多能得多少分？用 `totals` 比较这个结果和一开始就放弃支架的方案。"
+  },
+  {
+    "id": "subsets",
+    "title": "能不能一次只给出一个方案？",
+    "summary": "用生成器逐个列出子集，按件数和下标排序，检查空方案与最后一个方案有没有遗漏。",
+    "minutes": 17,
+    "paragraphs": [
+      "支架、话筒、录音机各有买与不买两种选择。把三次决定连起来，共有 8 种方案。若只想找到第一个恰好用完预算的方案，为什么要在开始核算前就把所有方案都存起来？",
+      "先只看购买两件的情形。标准库的 `combinations(range(3), 2)` 按顺序给出 `(0, 1)`、`(0, 2)`、`(1, 2)`。每个元组里下标严格递增，因此不会把 AB 和 BA 算成两种，也不会出现 AA。即使两件器材的价格和收益完全一样，下标仍能把它们分开。",
+      "函数体里出现了 `yield`，调用这个函数时就会得到一个生成器，函数体要等到取值时才开始执行。每次遇到 `yield`，它交出一个值，保留局部变量和循环位置。下一次取值时从暂停处继续。试着预测最后两行各有几项。"
+    ],
+    "example": "from itertools import combinations\n\ndef pairs(n):\n    for pair in combinations(range(n), 2):\n        yield pair\n\nstream = pairs(3)\nprint(next(stream))\nprint(list(stream))\nprint(list(stream))",
+    "explanation": "第一次用 `next` 取出 `(0, 1)`。随后 `list` 把剩下的两项收集成 `[(0, 2), (1, 2)]`。此时生成器已经耗尽，再收集一次得到 `[]`。若要从头列举，重新调用 `pairs(3)`。用 `for` 逐个处理就能在找到目标时提前退出，用 `list` 则会把余下各项全部存下来。",
+    "task": "补全生成器 `subsets(n)`。给定非负整数 n，逐个产出下标 `0` 到 `n - 1` 的所有子集，每个子集写成严格递增的元组。先按件数从少到多，同样多时按字典序排列，即先比较第一个不同的下标，较小的在前。包含空方案和全选方案。这里只列举，暂不筛预算。保留样例中的打印和循环。",
+    "starter": "from itertools import combinations\ndef subsets(n):\n    for size in range(1, n + 1):\n        for choice in combinations(range(n), size):\n            yield choice\n\nprint(list(subsets(0)))\nprint(list(subsets(2)))\nfor choice in subsets(3):\n    print(choice)",
+    "expected": "[()]\n[(), (0,), (1,), (0, 1)]\n()\n(0,)\n(1,)\n(2,)\n(0, 1)\n(0, 2)\n(1, 2)\n(0, 1, 2)",
+    "hint": "没有器材仍可以选择什么都不买。试一下 `list(combinations(range(0), 0))`，它会给出只含一个空元组的列表。外层循环要访问哪些件数，才能既不漏掉空集，又不漏掉全集？",
+    "solution": "from itertools import combinations\ndef subsets(n):\n    for size in range(n + 1):\n        for choice in combinations(range(n), size):\n            yield choice\n\nprint(list(subsets(0)))\nprint(list(subsets(2)))\nfor choice in subsets(3):\n    print(choice)",
+    "extension": "把上一讲的 `totals` 定义和三件器材的清单也放进程序。逐个核算方案，遇到总成本恰好等于 7 的就用 `break` 停止。把预算改为 8，程序会检查多少个方案？若始终没有恰好花完的方案，该怎样改成在预算以内找收益最高的方案？"
+  },
+  {
+    "id": "valid-plan",
+    "title": "预算没超，方案就一定对吗？",
+    "summary": "用断言自动检查边界和反例，区分方案的合法性、可行性与最优性。",
+    "minutes": 18,
+    "paragraphs": [
+      "程序给出 `(1, 1)`，声称买两支话筒只要 6，能得 16 分。账算对了，清单上却只有一支话筒可买。即使总成本没有超过预算，也得检查选中的究竟是哪几件。",
+      "先把一个小问题写成自动化测试。假设只检查一串价格是否在预算以内。恰好花完、少一个预算单位、没有任何开支，这三种情形各有什么预期结果？把预期提前写进表里，改动程序后就能重新核对。",
+      "在通常的运行模式下，`assert 条件, 信息` 在条件成立时继续执行，条件为假时抛出 `AssertionError`，同时给出你留下的信息。下面把触发失败的价格和预算一起留下，便于重现错误。"
+    ],
+    "example": "def fits(prices, budget):\n    return sum(prices) <= budget\n\ncases = [([3, 4], 7, True),\n         ([3, 4], 6, False),\n         ([], 0, True)]\nfor prices, budget, expected in cases:\n    actual = fits(prices, budget)\n    assert actual == expected, (prices, budget)\nprint(\"通过\", len(cases), \"组测试\")",
+    "explanation": "程序输出 `通过 3 组测试`。试把 `<=` 改成 `<`，第一组就会报告 `AssertionError: ([3, 4], 7)`，循环随即中止。断言适合在测试中暴露程序错误。Python 开启 `-O` 优化时会跳过断言，因此对输入的必要检查仍应写进函数的条件分支。",
+    "task": "补全 `valid_plan(items, budget, choice)`。清单中的每一项写成 `(成本, 收益)`。成本为正整数，收益和预算为非负整数。方案元组里的每一项必须是从 0 开始、未越界的整数下标，且下标严格递增。满足这些要求并且总成本不超过预算时返回 `True`，否则返回 `False`。保留四次打印和已有断言，再加一条断言，检验总成本很低却重复购买的方案。",
+    "starter": "def valid_plan(items, budget, choice):\n    cost = 0\n    for i in choice:\n        if type(i) is not int or not 0 <= i < len(items):\n            return False\n        cost += items[i][0]\n    return cost <= budget\n\nprint(valid_plan([], 0, ()))\nitems = [(2, 6), (3, 8), (4, 10)]\nprint(valid_plan(items, 7, (1, 2)))\nprint(valid_plan(items, 7, (0, 0)))\nprint(valid_plan(items, 7, (2, 1)))\nassert not valid_plan(items, 6, (1, 2))\nassert not valid_plan(items, 7, (-1,))\nassert not valid_plan(items, 7, (3,))",
+    "expected": "True\nTrue\nFalse\nFalse",
+    "hint": "在循环前把上一个下标设为 `-1`，每次要求新下标比它大。这样相等和倒序都会被拒绝。先检查类型和范围，再读 `items[i]`，否则负下标会从末尾取值，过大的下标会抛出异常。测试重复购买时要留足预算，以免函数仅凭超支就返回了 `False`。",
+    "solution": "def valid_plan(items, budget, choice):\n    cost = 0\n    previous = -1\n    for i in choice:\n        if type(i) is not int or not 0 <= i < len(items):\n            return False\n        if i <= previous:\n            return False\n        previous = i\n        cost += items[i][0]\n    return cost <= budget\n\nprint(valid_plan([], 0, ()))\nitems = [(2, 6), (3, 8), (4, 10)]\nprint(valid_plan(items, 7, (1, 2)))\nprint(valid_plan(items, 7, (0, 0)))\nprint(valid_plan(items, 7, (2, 1)))\nassert not valid_plan(items, 6, (1, 2))\nassert not valid_plan(items, 7, (-1,))\nassert not valid_plan(items, 7, (3,))\nassert not valid_plan(items, 7, (0, 0))",
+    "extension": "预算为 7 时，`(0, 1)` 和 `(1, 2)` 都能通过检查，收益却分别为 14 和 18。结合前两讲，枚举所有可行方案，记录其中最大的收益。用它检查另一个程序给出的结果时，若有两种方案并列最高，直接断言它选中了与你完全相同的下标，会错判什么？"
   }
 ]

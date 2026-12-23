@@ -242,6 +242,106 @@
     };
     drawMap();
   }
+  const lab=root.querySelector('[data-budget-lab]');
+  if(lab){
+    const limit=get('budget');
+    const rows=[...lab.querySelectorAll('[data-gear]')];
+    const fields=[...lab.querySelectorAll('select')];
+    const plans=[...lab.querySelectorAll('[data-plan]')];
+    const settings=()=>rows.map(row=>{
+      const [cost,score]=row.querySelectorAll('select');
+      return {name:row.dataset.gear,cost:+cost.value,score:+score.value};
+    });
+    function drawBudget(){
+      const items=settings(),b=+limit.value;
+      const ordered=[...items].sort((a,z)=>z.score*a.cost-a.score*z.cost);
+      let left=b;
+      const chosen=[];
+      for(const item of ordered){
+        if(item.cost>left)continue;
+        left-=item.cost;
+        chosen.push(item.name);
+      }
+      const pick=chosen.sort().join('+')||'不选';
+      // The last column covers one extra unit even at the slider's upper limit.
+      const values=Array(b+2).fill(0);
+      const update=({cost,score})=>{
+        for(let k=b+1;k>=cost;k--)values[k]=Math.max(values[k],values[k-cost]+score);
+      };
+      items.slice(0,-1).forEach(update);
+      const last=items.at(-1),rest=b-last.cost;
+      get('recurrence').textContent='不选 C 最多得 '+values[b]+' 分。'+(rest<0?
+        '预算不够买 C。':'选 C 后还剩 '+rest+'，最多得 '+last.score+' + '+values[rest]+
+        ' = '+(last.score+values[rest])+' 分。两者取大，相等时两类方案都保留。');
+      update(last);
+      const best=values[b],winners=[];
+      limit.style.setProperty('--fill',100*b/Number(limit.max)+'%');
+      get('limit').textContent=b;
+      let gain=0;
+      // Enumerate by item identity, even if two pieces of gear have identical prices and scores.
+      for(const row of plans){
+        const name=row.dataset.plan;
+        let price=0,points=0;
+        for(const item of items)if(name.includes(item.name)){
+          price+=item.cost;
+          points+=item.score;
+        }
+        const win=price<=b&&points===best;
+        const label=name+' · 成本 '+price+' · 收益 '+points;
+        if(win)winners.push(label);
+        if(name===pick){
+          gain=points;
+          get('greedy').textContent='贪心方案 '+label;
+        }
+        row.cells[1].textContent=price;
+        row.cells[2].textContent=points;
+        row.cells[3].textContent=price>b?'超支':win?'最优':'可行';
+        row.classList.toggle('best',win);
+      }
+      get('winners').textContent=winners.join('\n');
+      get('gap').textContent=(best===gain?'贪心也达到最高收益':'贪心少得 '+(best-gain)+' 分')+
+        '，还剩 '+left+' 个预算单位。';
+      const near=[...get('near').children];
+      near.forEach((li,i)=>{
+        const k=b-1+i;
+        li.hidden=k<0;
+        if(k<0)return;
+        const [tag,bar,score]=li.children;
+        tag.textContent='预算 '+k;
+        bar.firstElementChild.style.width=100*values[k]/Math.max(1,values[b+1])+'%';
+        score.textContent=values[k]+' 分';
+      });
+      get('budget-message').textContent='';
+    }
+    limit.disabled=false;
+    limit.oninput=drawBudget;
+    for(const field of fields){
+      field.disabled=false;
+      field.onchange=drawBudget;
+    }
+    function initial(tie){
+      limit.value=limit.defaultValue;
+      for(const field of fields)field.value=[...field.options].find(o=>o.defaultSelected).value;
+      if(tie)fields[3].value='6';
+      drawBudget();
+    }
+    get('tie').onclick=()=>initial(true);
+    get('original').onclick=()=>initial(false);
+    get('use-budget').onclick=()=>{
+      const pairs=settings().map(x=>'('+x.cost+', '+x.score+')');
+      const params='items = ['+pairs.join(', ')+']\nbudget = '+limit.value;
+      const pattern=/^(# [^\n]*\n)items = \[\(\d+, \d+\)(?:, \(\d+, \d+\)){2}\]\nbudget = \d+(?=\n)/;
+      const note=get('budget-message');
+      if(editor.readOnly||!pattern.test(editor.value)){
+        note.textContent=editor.readOnly?'请等程序运行完毕。':'保留了修改过的开头。可手动填入\n'+params;
+        return;
+      }
+      editor.value=editor.value.replace(pattern,'$1'+params);
+      changed();
+      note.textContent='已填入三件器材的数据和预算 '+limit.value+'。';
+    };
+    drawBudget();
+  }
   const start=root.querySelector('[data-cs-start]');
   if(start){
     const links=[...root.querySelectorAll('[data-cs-lesson]')];
