@@ -70,6 +70,70 @@
     };
     show();
   }
+  const weather=root.querySelector('[data-weather]');
+  if(weather){
+    const all=JSON.parse(weather.dataset.weather);
+    const hour=get('hour'),buttons=[...weather.querySelectorAll('[data-omit]')];
+    const x=t=>40+45*t,y=v=>220-18*v,format=n=>String(Number(n.toFixed(4)));
+    const attrs=(id,values)=>{
+      for(const [name,value] of Object.entries(values))get(id).setAttribute(name,String(value));
+    };
+    function estimate(rows,t){
+      const i=rows.findIndex(([time])=>time>=t);
+      const [right,b]=rows[i];
+      if(right===t)return {value:b,known:true,reason:'该时刻有观测记录，直接读取。'};
+      const [left,a]=rows[i-1],elapsed=t-left,duration=right-left;
+      const value=a+(b-a)*elapsed/duration;
+      const reason=left+' 时为 '+a+' ℃，'+right+' 时为 '+b+' ℃。'+duration+' 小时内'+
+        (b>a?'上升':'下降')+Math.abs(b-a)+' ℃，已过 '+elapsed+' 小时。';
+      return {value,known:false,reason};
+    }
+    let omitted=0;
+    function drawWeather(){
+      const rows=all.filter(([t])=>!omitted||t!==omitted);
+      const t=Number(hour.value),{value,known,reason}=estimate(rows,t);
+      const points=rows.map(([h,v])=>x(h)+','+y(v)).join(' ');
+      attrs('curve',{points});
+      attrs('area',{points:'40,220 '+points+' 400,220'});
+      attrs('query',{cx:x(t),cy:y(value)});
+      attrs('probe',{x1:x(t),x2:x(t),y1:y(value)});
+      for(const node of weather.querySelectorAll('[data-observation]')){
+        node.classList.toggle('omitted',omitted!==0&&+node.dataset.observation===omitted);
+      }
+      get('error').hidden=!omitted;
+      if(omitted){
+        const actual=all.find(([h])=>h===omitted)[1],predicted=estimate(rows,omitted).value;
+        attrs('gap',{x1:x(omitted),x2:x(omitted),y1:y(actual),y2:y(predicted)});
+        get('error').textContent=omitted+' 时原值 '+actual+' ℃，估计值 '+format(predicted)+
+          ' ℃，绝对误差 '+format(Math.abs(actual-predicted))+' ℃。';
+      }else attrs('gap',{x1:0,x2:0,y1:0,y2:0});
+      let area=0;
+      for(let i=1;i<rows.length;i++){
+        const [l,a]=rows[i-1],[r,b]=rows[i];
+        area+=(r-l)*(a+b)/2;
+      }
+      hour.style.setProperty('--fill',t/8*100+'%');
+      get('hour-label').textContent=t+' 时';
+      get('temperature').textContent=t+' 时'+(known?'观测值 ':'估计值 ')+format(value)+' ℃';
+      get('calculation').textContent=reason;
+      get('mean').textContent='时间平均气温 '+format(area/8)+' ℃';
+    }
+    for(const button of buttons){
+      button.disabled=false;
+      button.onclick=()=>{
+        omitted=Number(button.dataset.omit);
+        for(const option of buttons)option.setAttribute('aria-pressed',String(option===button));
+        hour.value=String(omitted||4);
+        drawWeather();
+      };
+    }
+    hour.disabled=false;
+    hour.oninput=drawWeather;
+    drawWeather();
+    const openReport=()=>{if(location.hash==='#cs-report')get('report').open=true};
+    openReport();
+    addEventListener('hashchange',openReport);
+  }
   const start=root.querySelector('[data-cs-start]');
   if(start){
     const links=[...root.querySelectorAll('[data-cs-lesson]')];

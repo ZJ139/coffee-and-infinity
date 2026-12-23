@@ -4,8 +4,9 @@ import {createElement} from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {tracks,lessons,motionLessons,motionChecks,motionUrl} from '../src/cs/catalog';
-import {CsHome,CsLesson,CsCourse,CsSearchRows,CsLab,CsMotion} from '../src/cs/ComputerScience';
+import {tracks,lessons,motionLessons,motionChecks,motionUrl,weatherLessons,weatherChecks,weatherUrl,checksFor} from '../src/cs/catalog';
+import {CsHome,CsLesson,CsCourse,CsSearchRows,CsLab,CsMotion,CsWeather} from '../src/cs/ComputerScience';
+import {weatherProgram} from '../src/cs/WeatherPlot';
 import {Layout} from '../src/components';
 
 test('CS indexes, search and lesson links agree and remain readable without client scripts',()=>{
@@ -50,11 +51,38 @@ test('the motion project reuses existing lesson URLs, progress keys and public c
   }
 });
 
+test('weather course, independent draft and integrated report agree with all nine lessons',()=>{
+  const html=render(createElement(CsWeather));
+  const home=render(createElement(CsHome));
+  assert.ok(home.includes('href="'+weatherUrl+'"')&&home.includes('CS04')&&home.includes('CS05'));
+  assert.equal(weatherLessons.length,9);
+  assert.deepEqual(weatherLessons.map(l=>l.key),[...weatherChecks.keys()]);
+  assert.ok(html.includes('data-cs-key="weather-report"'));
+  assert.equal((html.match(/data-cs-lesson=/g)||[]).length,9);
+  for(const l of weatherLessons){
+    assert.equal(motionChecks.has(l.key),false);
+    assert.ok(html.includes('data-cs-lesson="'+l.key+'"'));
+    assert.ok(html.includes('href="'+l.url+'"'));
+    assert.equal(checksFor(l.key)?.length,4);
+    const lesson=render(createElement(CsLesson,{lesson:l}));
+    assert.ok(lesson.includes('href="'+weatherUrl+'"'));
+    assert.equal((lesson.match(/data-cs-call=/g)||[]).length,4);
+  }
+  assert.equal((weatherProgram.match(/^def /gm)||[]).length,9);
+  for(const [hour,expected] of [[4,'4 时估计值 4.0 ℃'],[5,'5 时观测值 3.0 ℃'],[9,'9 时超出观测范围']] as const){
+    const report=execFileSync('python3',['-c',weatherProgram.replace('target = 4','target = '+hour)],{encoding:'utf8',timeout:5000});
+    assert.deepEqual(report.trimEnd().split('\n'),[
+      '跳过坏记录 5,?', '观测表 [(0, 2.0), (2, 6.0), (5, 3.0), (8, 9.0)]',expected,
+      '时间平均气温 4.9375 ℃','留出 2 时的绝对误差 3.6 ℃','留出 5 时的绝对误差 4.5 ℃'
+    ]);
+  }
+});
+
 test('Python examples, starters, solutions and console errors run through the same wrapper as the worker',()=>{
   const worker=readFileSync('public/cs-worker.js','utf8');
   const wrapper=worker.split('py.runPython(`')[1].split('`);')[0];
   const cases=lessons.flatMap(l=>{
-    const checks=motionChecks.get(l.key);
+    const checks=checksFor(l.key);
     return [{code:l.example},{code:l.starter,checks},{code:l.solution,checks}];
   });
   cases.push({code:'print("sample")',checks:motionChecks.get('python/differences')},
@@ -74,7 +102,7 @@ for program in json.load(sys.stdin):
     assert.ok(example.output.trim().length);
     assert.notEqual(initial.output.trimEnd(),l.expected,l.key);
     assert.equal(answer.output.trimEnd(),l.expected,l.key);
-    assert.equal(answer.results.length,motionChecks.get(l.key)?.length??0,l.key);
+    assert.equal(answer.results.length,checksFor(l.key)?.length??0,l.key);
     for(const result of answer.results)assert.equal(result.pass,true,l.key);
     if(answer.results.length)assert.ok(initial.results.some((result:{pass:boolean})=>!result.pass),l.key);
   });

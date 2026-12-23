@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import config from '../site.config.json' with {type:'json'};
 import python from '../src/cs/python.json' with {type:'json'};
 import algorithms from '../src/cs/algorithms.json' with {type:'json'};
 import computing from '../src/cs/computing.json' with {type:'json'};
 import motion from '../src/cs/motion.json' with {type:'json'};
+import weather from '../src/cs/weather.json' with {type:'json'};
 
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const tracks={python,algorithms,computing};
@@ -60,6 +61,8 @@ try {
   }
   await visit('search/?q=Python');
   await locate('[data-entry]:visible a[href*="/cs/"]').first().waitFor();
+  await visit('search/?q='+encodeURIComponent('气象站缺测的一小时'));
+  await locate('[data-entry]:visible a[href$="/cs/python/parse-readings/"]').first().waitFor();
   await visit('cs/',true);
   const side=locate('#cs-side');
   assert.equal(await side.getAttribute('max'),'10');
@@ -69,6 +72,8 @@ try {
   }
   await screenshot('overview');
   assert.equal(await locate('main a[href$="/cs/motion/"]').count(),1);
+  assert.equal(await locate('main a[href$="/cs/weather/"]').count(),1);
+  assert.match(await locate('#cs-plan summary').textContent(),new RegExp(Object.values(tracks).flat().length+' / 45'));
   await visit('cs/motion/',true);
   assert.deepEqual(await locate('[data-cs-lesson]').evaluateAll(as=>as.map(a=>a.dataset.csLesson)),Object.keys(motion));
   const widthControl=locate('#cs-width'),fromControl=locate('#cs-from');
@@ -91,6 +96,51 @@ try {
     if(k===2)await screenshot('motion');
   }
   console.log('CS motion verified 15 windows and 5 maxima');
+  await visit('cs/weather/',true);
+  assert.deepEqual(await locate('[data-cs-lesson]').evaluateAll(as=>as.map(a=>a.dataset.csLesson)),Object.keys(weather));
+  assert.ok(await locate('a[href$="/notes/14b65821d7bb9fcd7c8dc47d/"]').count());
+  const hour=locate('#cs-hour');
+  // Independent line equations and exact areas for the three observation sets.
+  for(const [omit,mean,err] of [[2,3.8125,3.6],[5,6.625,4.5],[0,4.9375,0]]){
+    await locate('[data-omit="'+omit+'"]').click();
+    assert.equal(await hour.inputValue(),String(omit||4));
+    assert.equal(await locate('[data-observation].omitted').count(),omit?1:0);
+    assert.equal(await locate('#cs-error').isVisible(),!!omit);
+    if(omit)assert.ok((await locate('#cs-error').textContent()).includes('绝对误差 '+err+' ℃'));
+    assert.equal(await locate('#cs-mean').textContent(),'时间平均气温 '+mean+' ℃');
+    if(omit===5){
+      await fit('weather holdout',true);
+      await screenshot('weather-holdout');
+      await page.setViewportSize({width:390,height:960});
+      await screenshot('weather-phone');
+    }
+    for(let i=0;i<=16;i++){
+      const t=i/2;
+      await hour.fill(String(t));
+      const value=omit===2&&t<=5?2+t/5:omit===5&&t>=2?5+t/2:
+        t<=2?2+2*t:t<=5?8-t:2*t-7;
+      const known=[0,2,5,8].includes(t)&&(!omit||t!==omit);
+      assert.equal(await locate('#cs-temperature').textContent(),t+' 时'+(known?'观测值 ':'估计值 ')+value+' ℃');
+      assert.equal(Number(await locate('#cs-query').getAttribute('cx')),40+45*t);
+      assert.ok(Math.abs(Number(await locate('#cs-query').getAttribute('cy'))-(220-18*value))<1e-8);
+    }
+  }
+  console.log('CS weather verified 51 query states, 3 time averages, both holdout errors');
+  await locate('#cs-report summary').click();
+  await fit('weather report',true);
+  const program=await editor.inputValue();
+  assert.equal((program.match(/^def /gm)||[]).length,9);
+  const report=['跳过坏记录 5,?', '观测表 [(0, 2.0), (2, 6.0), (5, 3.0), (8, 9.0)]',
+    '4 时估计值 4.0 ℃','时间平均气温 4.9375 ℃','留出 2 时的绝对误差 3.6 ℃','留出 5 时的绝对误差 4.5 ℃'].join('\n');
+  await run(program,report);
+  const downloading=page.waitForEvent('download');
+  await locate('#cs-download').click();
+  const download=await downloading;
+  assert.equal(download.suggestedFilename(),'weather-report.py');
+  assert.equal(await readFile(await download.path(),'utf8'),program);
+  const modified=program.replace('target = 4','target = 9');
+  await run(modified,report.replace('4 时估计值 4.0 ℃','9 时超出观测范围'));
+  console.log('CS weather report ran, downloaded and refused extrapolation');
   for(const [track,lessons] of Object.entries(tracks)){
     const base='cs/'+track+'/';
     await visit(base,true);
@@ -99,7 +149,7 @@ try {
       const path=base+lesson.id+'/';
       assert.ok(links.includes(new URL(path,config.siteUrl).href),path+' missing from directory');
       const first=lesson===python[0];
-      const checks=motion[track+'/'+lesson.id];
+      const checks=motion[track+'/'+lesson.id]??weather[track+'/'+lesson.id];
       await visit(path,first||!!checks);
       assert.equal(await editor.inputValue(),lesson.starter,path);
       if(first){
@@ -139,7 +189,12 @@ try {
 
   await visit('cs/motion/');
   assert.match(await locate('[data-cs-progress]').textContent(),/已学完 6 \/ 6 讲/);
+  await visit('cs/weather/#cs-report');
+  assert.match(await locate('[data-cs-progress]').textContent(),/已学完 9 \/ 9 讲/);
+  assert.equal(await editor.inputValue(),modified);
+  assert.ok(await editor.isVisible());
   await visit('cs/lab/',true);
+  assert.notEqual(await editor.inputValue(),modified);
   await run('print(6*7)','42');
   await locate('.cs-stdin summary').click();
   await locate('#cs-input').fill('coffee');
