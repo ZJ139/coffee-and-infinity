@@ -1354,6 +1354,146 @@ def gauss_figures():
     save(fig,'gauss-7')
 
 
+def spline_figures():
+    chart, save, key = comparison_tools()
+
+    def pair():
+        fig, plots = plt.subplots(1, 2, figsize=(7.8, 3.35), layout="constrained")
+        for ax in plots:
+            ax.spines[['top', 'right']].set_visible(False)
+            ax.tick_params(colors=INK, labelsize=12)
+            ax.grid(axis='y', color=INK, alpha=.14, lw=.75)
+            ax.set_axisbelow(True)
+        return fig, plots
+
+    def spline(x, u, y, ends=(0., 0.)):
+        # Interpolate second derivatives linearly, with specified endpoint values.
+        h = np.diff(u)
+        A = np.diag(2*(h[:-1]+h[1:])) + np.diag(h[1:-1], 1) + np.diag(h[1:-1], -1)
+        b = 6*np.diff(np.diff(y)/h)
+        b[0] -= h[0]*ends[0]
+        b[-1] -= h[-1]*ends[1]
+        M = np.r_[ends[0], np.linalg.solve(A, b), ends[1]]
+        j = np.searchsorted(u[1:-1], x)
+        t = (x-u[j])/h[j]
+        return np.interp(x,u,y)+h[j]**2/6*(((1-t)**3-(1-t))*M[j]+(t**3-t)*M[j+1])
+
+    u = np.array([0,.5,1])
+    fig, (a,b) = pair()
+    for ax, end in [(a,1.),(b,1/3)]:
+        x = np.linspace(0,end,201)
+        ax.plot(x,np.interp(x,u,u**3),color=INK,lw=1.7,ls='--',label=r'$s_L$')
+        ax.plot(x,x**3,color=BLUE,lw=2.3,label=r'$x^3$')
+        ax.plot(x,x*(1.5*x-.5),color=ORANGE,lw=2.3,label=r'$p$')
+        ax.axhline(0,color=INK,lw=.75)
+        for z in u[u<=end]:
+            dot(ax,z,z**3,INK)
+    a.set(xticks=u,xticklabels=['0',r'$1/2$','1'])
+    b.set(xticks=[0,1/6,1/3],xticklabels=['0',r'$1/6$',r'$1/3$'],
+          yticks=[-1/24,0,1/24,1/12],yticklabels=[r'$-1/24$','0',r'$1/24$',r'$1/12$'],ylim=(-.055,.09))
+    dot(b,1/6,-1/24,ORANGE,9)
+    key(a,3)
+    b.set_title(r'$0\leq x\leq 1/3$',fontsize=15)
+    save(fig,'spline-1')
+
+    fig, (a,b) = pair()
+    x = np.linspace(0,1,301)
+    u = np.linspace(0,1,4)
+    f = np.exp(-3*x)
+    y = np.exp(-3*u)
+    L = np.interp(x,u,y)
+    a.plot(x,f,color=BLUE,lw=2.4,label=r'$e^{-3x}$')
+    a.plot(u,y,color=ORANGE,lw=2.1,label=r'$s_L$')
+    b.fill_between(x,0,L-f,color=ORANGE,alpha=.17)
+    b.plot(x,L-f,color=ORANGE,lw=2.3,label=r'$s_L-e^{-3x}$')
+    for z,w in zip(u,y):
+        dot(a,z,w,ORANGE)
+        dot(b,z,0,INK,6)
+    for ax in (a,b):
+        ax.set(xticks=u,xticklabels=['0',r'$1/3$',r'$2/3$','1'])
+        key(ax,2)
+    save(fig,'spline-2')
+
+    fig, a = chart()
+    u = np.array([0,.25,.75,1])
+    for i,c in enumerate([INK,ORANGE,BLUE,INK]):
+        y = np.eye(4)[i]
+        a.plot(u,y,color=c,lw=2.6 if i in [1,2] else 1.4,ls='-' if i in [1,2] else '--')
+        dot(a,u[i],1,c,8)
+        label(a,u[i],1.11,r'\varphi_'+str(i),color=c)
+    a.set(xticks=u,xticklabels=['0',r'$1/4$',r'$3/4$','1'],yticks=[0,.5,1],ylim=(-.04,1.22))
+    save(fig,'spline-3')
+
+    fig, (a,b) = pair()
+    x = np.linspace(0,1,401)
+    u = np.array([0,.5,1])
+    s = spline(x,u,u**3)
+    a.plot(x,x**3,color=BLUE,lw=2.3,label=r'$x^3$')
+    a.plot(x,s,color=ORANGE,lw=2.1,label=r'$s_2$')
+    b.axhline(0,color=INK,lw=.8)
+    b.plot(x,x**3-s,color=BLUE,lw=2.3,label=r'$x^3-s_2$')
+    for z in u:
+        dot(a,z,z**3,INK)
+    for z in (.25,.75):
+        dot(b,z,z**3-s[round(z*400)],ORANGE,9)
+    for ax in (a,b):
+        ax.set(xticks=np.arange(5)/4,xticklabels=['0',r'$1/4$',r'$1/2$',r'$3/4$','1'])
+        key(ax,2)
+    save(fig,'spline-4')
+
+    fig, (a,b) = pair()
+    x = np.linspace(0,5,601)
+    u = np.linspace(0,5,4)
+    y = 1/(1+u*u)
+    dy = -2*u*y**2
+    f = 1/(1+x*x)
+    t = 3*x/5
+    i = np.minimum(t.astype(int),2)
+    t -= i
+    H = (1-t)**2*((1+2*t)*y[i]+t*5/3*dy[i])+t**2*((3-2*t)*y[i+1]+(t-1)*5/3*dy[i+1])
+    a.plot(x,f,color=BLUE,lw=2.4,label=r'$f$')
+    a.plot(x,H,color=ORANGE,lw=2.1,label=r'$s_H$')
+    for z,w in zip(u,y):
+        dot(a,z,w,INK)
+    b.axhline(0,color=INK,lw=.75)
+    for s,c,name,ls in [(np.interp(x,u,y),INK,'L','--'),(spline(x,u,y),BLUE,'2','-'),(H,ORANGE,'H','-')]:
+        b.plot(x,f-s,color=c,lw=1.8,ls=ls,label='$f-s_'+name+'$')
+    for ax in (a,b):
+        ax.set(xticks=u,xticklabels=['0',r'$5/3$',r'$10/3$','5'])
+    key(a,2)
+    b.legend(loc='lower center',bbox_to_anchor=(.5,1.005),frameon=False,ncol=3,fontsize=12,
+             handlelength=1.35,columnspacing=.7,handletextpad=.2,borderaxespad=.05)
+    save(fig,'spline-5')
+
+    fig, (a,b) = pair()
+    x = np.linspace(-1,1,201)
+    a.plot(x,np.maximum(x,0),color=ORANGE,lw=2.2,label=r'$x_+$')
+    a.plot(x,np.maximum(x,0)**3,color=BLUE,lw=2.3,label=r'$x_+^3$')
+    z = np.abs(2*x)
+    y = np.where(z<=1,1-1.5*z**2+.75*z**3,(2-z)**3/4)
+    b.plot(2*x,y,color=BLUE,lw=2.4,label=r'$\psi_k$')
+    for j in range(0,len(x),50):
+        dot(b,2*x[j],y[j],ORANGE,9)
+    a.set(xticks=[-1,0,1])
+    b.set(xticks=[-2,-1,0,1,2],yticks=np.arange(5)/4)
+    key(a,2)
+    key(b,1)
+    save(fig,'spline-6')
+
+    fig, a = chart()
+    a.axhline(0,color=INK,lw=.75)
+    x = np.linspace(0,1,641)
+    for m,c in [(4,BLUE),(8,ORANGE)]:
+        u = np.linspace(0,1,m+1)
+        a.plot(x,(spline(x,u,u*u)-x*x)*m*m,color=c,lw=2.1,label=f'$m={m}$')
+        for z in u:
+            dot(a,z,0,c,6)
+    a.set(xticks=np.arange(9)/8,xticklabels=['0',r'$1/8$',r'$1/4$',r'$3/8$',r'$1/2$',r'$5/8$',r'$3/4$',r'$7/8$','1'],
+          ylabel=r'$(s_2-x^2)/h^2$')
+    key(a,2)
+    save(fig,'spline-7')
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1381,3 +1521,4 @@ if __name__ == "__main__":
     minimax_figures()
     projection_figures()
     gauss_figures()
+    spline_figures()

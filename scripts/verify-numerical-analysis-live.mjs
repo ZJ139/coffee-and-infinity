@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=74);
+assert.ok(entries.length>=81);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -707,6 +707,65 @@ try{
     assert.equal(await slider.inputValue(),'60');
     console.log('Gauss: 61 node pairs, graph, times, precision, 244 estimates and errors, presets and keyboard verified.');
   }
+  {
+    const lab=page.locator('#spline-experiment');
+    await page.goto(directory+'#spline-experiment');
+    await lab.locator('[data-spline-ui]').waitFor({state:'visible'});
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch11-s1.md'),note(dir+'ch11-s4.md')]);
+    const slider=lab.locator('[data-end]');
+    await slider.press('Home');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.getAttribute('aria-valuetext'),'0.1');
+    const rows=await lab.evaluate(node=>{
+      const get=k=>node.querySelector('[data-'+k+']');
+      const read=k=>Number(get(k).textContent.replace('−','-'));
+      const slider=get('end');
+      return Array.from({length:81},(_,k)=>{
+        slider.value=String(k);
+        slider.dispatchEvent(new Event('input',{bubbles:true}));
+        return {r:read('end-value'),speed:read('speed'),distance:read('distance'),
+          cy:Number(get('quarter').getAttribute('cy')),message:get('observation').textContent,
+          curve:get('motion').getAttribute('d').match(/-?[\d.]+(?:e[+-]?\d+)?/gi).map(Number)};
+      });
+    });
+    for(const [k,row] of rows.entries()){
+      const r=k/10;
+      // Interpolate the two endpoint curvatures on the first cell, as in (11.5).
+      const M=(6*1.5-.5*r)/2;
+      const value=x=>x/4+M*((2*x)**3-2*x)/24;
+      const speed=.25-M/12;
+      assert.equal(row.r,r);
+      assert.ok(Math.abs(row.speed-speed)<5.0001e-7);
+      assert.ok(Math.abs(row.distance-value(.25))<5.0001e-7);
+      assert.ok(Math.abs(row.cy-144+2400*value(.25))<1e-9);
+      assert.equal(row.message.includes('先减后增'),r<6);
+      assert.equal(row.message.includes('漏掉'),r>=2&&r<6);
+      if(r<6){
+        const minimum=Math.sqrt((M-3)/(12*M));
+        const pair=row.message.replaceAll('−','-').match(/-?\d+\.\d+/g).map(Number);
+        assert.ok(Math.abs(pair[0]-minimum)<5.0001e-7);
+        assert.ok(Math.abs(pair[1]-value(minimum))<5.0001e-7);
+      }
+      const c=row.curve;
+      assert.equal(c.length,8);
+      for(let j=0;j<=12;j++){
+        const t=j/12,u=1-t;
+        const at=i=>u**3*c[i]+3*t*u*u*c[i+2]+3*u*t*t*c[i+4]+t**3*c[i+6];
+        assert.ok(Math.abs(at(0)-48-268*t)<1e-9);
+        assert.ok(Math.abs(at(1)-144+2400*value(t/3))<1e-9);
+      }
+    }
+    await lab.locator('[data-match]').click();
+    assert.equal(await lab.locator('[data-reference]').getAttribute('d'),await lab.locator('[data-motion]').getAttribute('d'));
+    await lab.locator('[data-zero]').click();
+    assert.equal(await lab.locator('[data-distance]').textContent(),'0.000000');
+    await lab.locator('details summary').click();
+    await layout('spline-endpoints');
+    await lab.locator('[data-natural]').click();
+    assert.equal(await lab.locator('[data-speed]').textContent(),'−0.125000');
+    console.log('Spline: 81 endpoint accelerations, 1053 graph coordinates, motion, minimum, presets and keyboard verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -766,7 +825,7 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=113);
+      assert.ok(exerciseLinks.size>=120);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

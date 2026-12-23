@@ -27,6 +27,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const projectionNote=notes.get('notes/numerical-analysis/ch09-s5.md');
   const gaussIntro=notes.get('notes/numerical-analysis/ch10-s1.md');
   const gaussDirect=notes.get('notes/numerical-analysis/ch10-s3.md');
+  const splineIntro=notes.get('notes/numerical-analysis/ch11-s1.md');
+  const cubicNote=notes.get('notes/numerical-analysis/ch11-s4.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -496,6 +498,47 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>两个高斯点约在第 12.68 秒和第 47.32 秒。取精确的两个时刻，三次及以下多项式都能算准，四次单项式的积分会少算 1/180。</noscript>
           <p>参看<a href={entryUrl(gaussIntro)+'/'}> §10.1 两次测速</a>与<a href={entryUrl(gaussDirect)+'/'}> §10.3 从矩条件求节点</a>。</p>
           <script defer src="/gauss-nodes.js"/>
+        </details>}
+        {splineIntro&&cubicNote&&<details className="lecture-toc-chapter na-orbits" id="spline-experiment">
+          <summary>样条端点实验　里程表怎么会倒退？</summary>
+          <p>时间和路程都以全程为单位。出发、半程时刻、结束时的里程是 0、1/8、1。固定起点加速度为零，只调终点加速度 r。试着让橙线从一开始就向上走。</p>
+          <div hidden data-spline-ui="">
+            <svg viewBox="0 0 340 226" data-trajectory="" role="img" aria-labelledby="spline-title spline-reading">
+              <title id="spline-title">出发后前三分之一时间的里程。蓝线为时间的三次方，橙线为调整后的样条，圆点是四分之一时刻的读数。</title>
+              <path d="M48 18V192M48 144H316M44 24H48M44 84H48M44 192H48" fill="none" stroke="currentColor"/>
+              <path d="M249 18V192" stroke="currentColor" strokeWidth=".8" opacity=".6"/>
+              <g fill="currentColor" fontSize="14">
+                <g textAnchor="end"><text x="41" y="29">0.05</text><text x="41" y="89">0.025</text><text x="41" y="149">0</text><text x="41" y="197">−0.02</text></g>
+                <g textAnchor="middle"><text x="48" y="216">0</text><text x="182" y="216">1/6</text><text x="249" y="216">1/4</text><text x="316" y="216">1/3</text></g>
+              </g>
+              <g fill="none" strokeLinecap="round">
+                <path data-reference="" stroke="#10136B" strokeWidth="3"/>
+                <path data-motion="" stroke="#D97757" strokeWidth="2.8"/>
+              </g>
+              <circle data-quarter="" cx="249" r="5" fill="#D97757" stroke="#fff" strokeWidth="1.4"/>
+            </svg>
+            <p>横轴为时间，纵轴为里程。图中只放大最初三分之一段时间。蓝线是 x³，橙线是当前样条，圆点标出四分之一时刻。</p>
+            <div className="na-controls">
+              <label>终点加速度 r = <output data-end-value=""/><input type="range" min="0" max="80" step="1" defaultValue="0" data-end="" aria-label="终点加速度"/></label>
+              <div className="na-controls">
+                <button type="button" data-natural="">自然边界</button>
+                <button type="button" data-zero="">圆点归零</button>
+                <button type="button" data-match="">还原原曲线</button>
+              </div>
+            </div>
+            <div id="spline-reading" aria-live="polite" aria-atomic="true">
+              <p>出发速度为 <strong data-speed=""/>，四分之一时刻的里程为 <strong data-distance=""/>。</p>
+              <p data-observation=""/>
+            </div>
+            <details>
+              <summary>怎样判断全程都没有倒退？</summary>
+              <p>每段加速度都是直线。中点加速度为 (18 − r) / 4，滑块范围内它始终为正。两个端点的加速度也非负，所以速度最低时就是出发时。</p>
+              <p>出发速度是 (r − 6) / 48。圆点归零只需 r = 2，直到 r = 6，速度才不再为负。滑块每格为 0.1，显示值保留六位小数，判定使用未舍入值。</p>
+            </details>
+          </div>
+          <noscript>自然边界下，出发速度为 −1/8，里程在六分之一时刻降至 −1/72。把终点加速度改成 6，就能还原 x³。</noscript>
+          <p>参看<a href={entryUrl(splineIntro)+'/'}> §11.1 三个里程读数</a>与<a href={entryUrl(cubicNote)+'/'}> §11.4 自然三次样条</a>。</p>
+          <script defer src="/spline-endpoints.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

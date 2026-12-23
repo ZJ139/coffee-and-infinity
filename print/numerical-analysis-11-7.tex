@@ -1,0 +1,261 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第11章　分片多项式逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={11.7 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 11.7 注记\par}\vspace{6pt}
+{\large 第11章　分片多项式逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　在 \([0,1]\) 上用等距节点的自然三次样条 \(s_2\) 插值 \(f(x)=x^2\)。若有人把定理 11.4 的右端换一个大常数，声称就能估计 \(\|s_2-f\|_\infty\)，怎样一句话否定这个猜想？
+
+再想一层。端点处的二阶导数差了二，但两个函数在那里又恰好相等。离开端点约半个网格，函数值会差多少？能否证明把步长减半后，最大误差的量级只能从 \(h^2\) 降到 \((h/2)^2\)？
+
+\textbf{教材范围}　第 306---307 页 §11.7 及第 309 页习题 11.7。教材说明自然三次样条的误差分析另见专著。本节用等距网格补出一个可手算的反例和一条有边界条件的四阶估计，再由习题收束基函数的构造。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{11.7.1 哪个条件使四阶估计失效}\label{ux54eaux4e2aux6761ux4ef6ux4f7fux56dbux9636ux4f30ux8ba1ux5931ux6548}
+
+对 \(f\in C^2[a,b]\)，定理 11.1 给出线性插值样条的误差界。若 \(f\in C^4[a,b]\)，且能取得节点斜率，定理 11.4 还给出了埃尔米特三次样条的误差界。两条估计分别为
+
+\[
+\begin{aligned}
+\|f-s_L\|_\infty&\le\frac{h^2}{8}\|f''\|_\infty,\\
+\|f-s_H\|_\infty&\le\frac{h^4}{384}\|f^{(4)}\|_\infty.
+\end{aligned}
+\]
+
+假设自然三次样条也有第二种形式的估计。代入 \(x^2\)，四阶导数恒为零，估计便强迫 \(s_2=x^2\)。但 \(s_2''(0)=0\)，而 \((x^2)''=2\)，矛盾。
+
+这只能说明原来的上界用不了。要排除对这个固定函数仍有 \(O(h^4)\) 的可能，还需找出与 \(h\) 有关的\textbf{下界}。从误差的二阶导数下手最方便，因为它在端点的值已经知道。
+
+\Needspace{6\baselineskip}\section{11.7.2 在第一格中点抓住误差}\label{ux5728ux7b2cux4e00ux683cux4e2dux70b9ux6293ux4f4fux8befux5dee}
+
+令 \(m\ge2\)，\(h=1/m\)，\(x_i=ih\)。以下只考察 \(f(x)=x^2\)，记
+
+\[
+e=s_2-f,\qquad \sigma_i=s_2''(x_i),\qquad d_i=\sigma_i-2.
+\]
+
+将抛物线代入式 (11.7)，二阶差分恰为 \(2h^2\)，故内部方程是 \(\sigma_{i-1}+4\sigma_i+\sigma_{i+1}=12\)。减去常数解 \(2\) 得
+
+\[
+d_{i-1}+4d_i+d_{i+1}=0,\qquad d_0=d_m=-2.
+\]
+
+令 \(D=\max_i|d_i|\)。若内部某项达到最大值，方程便给出 \(4D\le2D\)，这与 \(D\ge2\) 矛盾。于是 \(D=2\)，再代回方程，每个内部点都有 \(|d_i|\le1\)。
+
+因为 \(e''\) 是分片线性的，整段上 \(|e''|\le2\)。各小区间两端都有 \(e=0\)，其线性插值也恒为零。对 \(e\) 用定理 11.1 得 \(\|e\|_\infty\le h^2/4\)。
+
+\textbf{中点处的反向估计}　置 \(t=(x-x_i)/h\)。把 \(e''(x)=(1-t)d_i+td_{i+1}\) 积分两次，利用两端零值确定常数，得到
+
+\[
+e(x)=\frac{h^2}{6}\left[
+\big((1-t)^3-(1-t)\big)d_i+(t^3-t)d_{i+1}
+\right].
+\]
+
+取 \(i=0\)、\(t=1/2\)，两项系数完全相同，故
+
+\[
+e(h/2)=-\frac{h^2}{16}(d_0+d_1)
+=\frac{h^2}{16}(2-d_1)\ge\frac{h^2}{16}.
+\]
+
+由此得到与网格无关的双边估计，
+
+\[
+\frac{h^2}{16}\le\|s_2-x^2\|_\infty\le\frac{h^2}{4}.
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/spline-7.pdf}
+\par\smallskip\small 图 11.7　纵坐标取 \((s_2(x)-x^2)/h^2\)。两条曲线在各自的节点上都经过零。加密后，靠近边界的峰仍清晰可见，往中间走时振幅迅速减小。问题 B 给出衰减因子。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{11.7.3 边界相容时恢复四阶精度}\label{ux8fb9ux754cux76f8ux5bb9ux65f6ux6062ux590dux56dbux9636ux7cbeux5ea6}
+
+\textbf{补充结论}　设 \(f\in C^4[a,b]\)，\(f''(a)=f''(b)=0\)。在等距网格上，记 \(M=\|f^{(4)}\|_\infty\)。自然三次样条满足
+
+\[
+\|s_2-f\|_\infty\le\frac7{64}h^4 M.
+\]
+
+这里着眼于阶数，不追求最小常数。证明仍先控制二阶导数，再利用插值条件取回两个 \(h\)。
+
+\textbf{证明}　置 \(g=f''\)，\(g_i=g(x_i)\)，\(f_i=f(x_i)\)。把真值 \(g_i\) 代入样条方程，考察残差
+
+\[
+R_i=g_{i-1}+4g_i+g_{i+1}
+-6\frac{f_{i-1}-2f_i+f_{i+1}}{h^2}.
+\]
+
+以 \(x_i\) 为中心，将 \(g\) 向两边各展开到一次。相加后一次项抵消，两个余项各至多为 \(Mh^2/2\)，于是
+
+\[
+|g_{i-1}-2g_i+g_{i+1}|\le Mh^2.
+\]
+
+再将 \(f\) 向两边展开到三次。奇次项相消，两个余项各至多为 \(Mh^4/24\)，故
+
+\[
+\left|\frac{f_{i-1}-2f_i+f_{i+1}}{h^2}-g_i\right|
+\le\frac{Mh^2}{12}.
+\]
+
+两式合用得到 \(|R_i|\le3Mh^2/2\)。记 \(d_i=\sigma_i-g_i\)，则
+
+\[
+d_{i-1}+4d_i+d_{i+1}=-R_i,\qquad d_0=d_m=0.
+\]
+
+若 \(D=\max_i|d_i|>0\)，取到最大绝对值的点一定在内部。于是 \(4D\le2D+3Mh^2/2\)，即 \(D\le3Mh^2/4\)。当 \(D=0\) 时估计也成立。\textbf{端点相容性正用在此处}。
+
+记 \(L\) 为分片线性插值算子。由于 \(s_2''\) 在每个小区间上是直线，而线性插值权重非负且和为一，
+
+\[
+\begin{aligned}
+\|s_2''-g\|_\infty
+&\le\|s_2''-Lg\|_\infty+\|Lg-g\|_\infty\\
+&\le D+\frac{h^2}8M
+\le\frac78 h^2M.
+\end{aligned}
+\]
+
+最后，对节点全为零的 \(e=s_2-f\) 再用一次定理 11.1，得 \(\|e\|_\infty\le h^2\|e''\|_\infty/8\)，结论成立。
+
+\Needspace{6\baselineskip}\section{11.7.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 11.7　支撑区间的中点为何是对称中心}\label{ux4e60ux9898-11.7-ux652fux6491ux533aux95f4ux7684ux4e2dux70b9ux4e3aux4f55ux662fux5bf9ux79f0ux4e2dux5fc3}
+
+对定理 11.5 的基函数 \(S^{(n)}\)，证明当 \(p=(n+1)h/2\) 时，对每个实数 \(u\) 都有 \(S^{(n)}(p+u)=S^{(n)}(p-u)\)。
+
+\textbf{证明}　一次的帽函数关于 \(h\) 对称。假定 \(F=S^{(n)}\) 满足 \(F((n+1)h-x)=F(x)\)。令 \(L=(n+2)h\)，由\href{https://zj139.github.io/coffee-and-infinity/notes/3eb26a40df2f4d8fe0e5e16a/\#\%E4\%B9\%A0\%E9\%A2\%98-116-\%E4\%BB\%8E\%E5\%8D\%87\%E6\%AC\%A1\%E5\%85\%AC\%E5\%BC\%8F\%E8\%AF\%81\%E6\%98\%8E\%E9\%9D\%9E\%E8\%B4\%9F\%E6\%80\%A7}{习题 11.6}，
+
+\[
+S^{(n+1)}(x)=xF(x)+(L-x)F(x-h).
+\]
+
+\Needspace{8\baselineskip}
+
+要把上式关于新中心 \(L/2\) 反射，先看两个旧函数的自变量，
+
+\[
+\begin{aligned}
+L-x&=(n+1)h-(x-h),\\
+L-x-h&=(n+1)h-x.
+\end{aligned}
+\]
+
+由归纳假设，\(F(L-x)=F(x-h)\)，\(F(L-x-h)=F(x)\)。因此
+
+\[
+S^{(n+1)}(L-x)=(L-x)F(x-h)+xF(x)=S^{(n+1)}(x).
+\]
+
+反射恰好将两个低次函数和各自的系数同时交换，归纳完成。证明在支撑以外同样成立。
+
+\Needspace{6\baselineskip}\section{11.7.5 变分性质与阅读线索}\label{ux53d8ux5206ux6027ux8d28ux4e0eux9605ux8bfbux7ebfux7d22}
+
+\textbf{校注}　教材第 307 页把线性与自然三次样条的变分刻画指向 §11.1、§11.3，应分别查 §11.2 的定理 11.2 和 §11.4 的定理 11.3。一维索博列夫空间的定义也在 §11.2。第 307 页所引 Holladay 的文章发表于 1957 年，讨论插值曲线的光滑性。
+
+这两个极小问题都要求通过给定数据点。前者使 \(\int_a^b|v'|^2\,dx\) 最小，后者使 \(\int_a^b|v''|^2\,dx\) 最小。取抛物线作竞争函数，只能推出 \(\|s_2''\|_2\le\|f''\|_2\)。这个结论允许样条在边界附近改变二阶导数，与前面的误差下界完全相容。
+
+一维时，绝对连续性使我们能够由导数积分恢复函数值。对 \(v\in H^1(a,b)\) 的绝对连续代表，柯西不等式给出
+
+\[
+|v(x)-v(y)|\le |x-y|^{1/2}\|v'\|_2.
+\]
+
+因此节点取值有明确含义。高维区域上通常通过弱导数或适当范数下的完备化定义索博列夫空间。一般的高维 \(H^1\) 函数未必有连续代表，直接指定有限个点上的值须另验条件。
+
+要研究更一般的误差界，可循原书建议查 Powell 的《逼近理论与方法》第 18---24 章。算法实现可查 de Boor 的《样条实用指南》修订版。系统理论可对读 Ahlberg、Nilson 与 Walsh 的《样条理论及其应用》和 Schumaker 的《样条函数基础理论》。
+
+\Needspace{6\baselineskip}\section{11.7.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　中点一定是误差最大处吗}\label{ux95eeux9898-a-ux4e2dux70b9ux4e00ux5b9aux662fux8befux5deeux6700ux5927ux5904ux5417}
+
+令 \(f=x^2\)，\(m=2\)。求第一段的最大误差及其位置。
+
+\textbf{解}　由 \(d_0=d_2=-2\) 得 \(d_1=1\)。第一格上记 \(t=x/h\)，代入误差公式得
+
+\[
+\frac{e(x)}{h^2}=\frac12t(1-t)^2.
+\]
+
+右侧导数为 \((1-t)(1-3t)/2\)。最大值在 \(t=1/3\) 处取得，等于 \(2/27\)，高于中点的 \(1/16\)。因 \(h=1/2\)，原误差在 \(x=1/6\) 处达到 \(1/54\)，中点误差为 \(1/64\)。取中点的好处是两个系数相同，适合证明下界。
+
+\Needspace{6\baselineskip}\subsection{问题 B　边界影响每走一格缩小多少}\label{ux95eeux9898-b-ux8fb9ux754cux5f71ux54cdux6bcfux8d70ux4e00ux683cux7f29ux5c0fux591aux5c11}
+
+对 §11.7.2 的抛物线算例，求 \(d_i\) 的闭式，并估计离两端都较远的节点处的二阶导数误差。
+
+\textbf{解}　特征方程为 \(z^2+4z+1=0\)，两根互为倒数。取绝对值小的根 \(r=-2+\sqrt3\)。从两端各写一个衰减解，得
+
+\[
+d_i=-2\frac{r^i+r^{m-i}}{1+r^m}.
+\]
+
+它满足递推和两端条件，由方程组的唯一性即为所求。若 \(\min(i,m-i)\ge k\)，则
+
+\[
+|d_i|\le\frac{4|r|^k}{1-|r|^m}.
+\]
+
+每从一侧向内走一格，那一侧的贡献就变号并缩小到原来的 \(2-\sqrt3\) 倍。两侧叠加后的相邻比值可以不同。
+
+\Needspace{6\baselineskip}\subsection{问题 C　边界数据允许多大的偏差}\label{ux95eeux9898-c-ux8fb9ux754cux6570ux636eux5141ux8bb8ux591aux5927ux7684ux504fux5dee}
+
+改用指定两端二阶导数的三次插值样条 \(s\)。若两端指定值各与真值相差至多 \(\delta\)，证明
+
+\[
+\|s-f\|_\infty\le\frac{h^2}8\delta+\frac7{64}h^4 M.
+\]
+
+\textbf{证明}　沿用 §11.7.3 的假设与记号，去掉对 \(f''\) 端点取零的要求。若 \(D\) 在端点取得，\(D\le\delta\)。若在内部取得，原论证仍给 \(D\le3Mh^2/4\)。因此 \(D\le\delta+3Mh^2/4\)。代入两次线性插值估计即得结论。可见边界数据达到二阶精度就已足够。
+
+\Needspace{6\baselineskip}\subsection{问题 D　只用节点值恢复四阶精度}\label{ux95eeux9898-d-ux53eaux7528ux8282ux70b9ux503cux6062ux590dux56dbux9636ux7cbeux5ea6}
+
+设 \(m\ge3\)，设计一个用最左四个读数估计 \(f''(a)\) 的公式，配合右端的对称公式，使问题 C 中的误差达到四阶。
+
+\textbf{解}　最近两个内点处的中心二阶差分各有二阶精度。把这两个估计沿直线外推至左端，得
+
+\[
+\begin{aligned}
+\widehat g_0
+&=\frac{2(f_0-2f_1+f_2)-(f_1-2f_2+f_3)}{h^2}\\
+&=\frac{2f_0-5f_1+4f_2-f_3}{h^2}.
+\end{aligned}
+\]
+
+两次差分的误差合计至多 \(3Mh^2/12\)。外推真值的误差为 \(|2g_1-g_2-g_0|\le Mh^2\)。反转下标处理右端，故 \(\delta\le5Mh^2/4\)。代入问题 C 得 \(\|s-f\|_\infty\le17Mh^4/64\)。这条样条采用估计的边界数据，通常已不满足自然边界条件。
+
+\Needspace{6\baselineskip}\section{11.7.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+试用一张纸复原三件事。为什么四阶导数全为零也不能保证自然样条精确？为什么抛物线的中点误差能给出全局下界？为什么把边界二阶导数估准到二阶就能取回四阶的函数值精度？
+
+本章的插值从一串已知读数出发。下一章只给起点的读数和沿途的斜率规律 \(y'=f(x,y)\)。连第二个节点值都要自己算时，局部近似产生的偏差将怎样传给下一步？
+
+\end{document}
