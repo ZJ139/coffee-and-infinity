@@ -175,7 +175,8 @@ test('CM bea remains the default except explicit per-article choices',async()=>{
     'ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch05-s6',
     'ch05-s7','ch05-s8','ch05-s9','ch05-s10','ch05-s11',
     'ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6',
-    'ch07-s1','ch07-s2','ch07-s3','ch07-s4','ch07-s5','ch07-s6','ch07-s7','ch07-s8','review'].map(id=>`notes/numerical-analysis/${id}.md`));
+    'ch07-s1','ch07-s2','ch07-s3','ch07-s4','ch07-s5','ch07-s6','ch07-s7','ch07-s8',
+    'ch08-s1','ch08-s2','ch08-s3','ch08-s4','ch08-s5','ch08-s6','review'].map(id=>`notes/numerical-analysis/${id}.md`));
   amsPaths.push(...dailyEntries.map(e=>e.sourcePath));
   amsPaths.sort();
   assert.deepEqual(entries.filter(e=>e.mathFont==='cm-ams').map(e=>e.sourcePath).sort(),amsPaths);

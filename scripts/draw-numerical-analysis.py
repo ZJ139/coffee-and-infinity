@@ -1041,6 +1041,143 @@ def quadrature_figures():
     save(fig,"aliasing-grid")
 
 
+def minimax_figures():
+    def chart(two=False):
+        fig, plots = plt.subplots(1, 2 if two else 1, figsize=(7.5 if two else 6.9, 3.65),
+                                  layout="constrained", sharey=True)
+        for ax in np.ravel(plots):
+            ax.spines[['top','right']].set_visible(False)
+            ax.tick_params(colors=INK, labelsize=12)
+            ax.set_axisbelow(True)
+            ax.grid(axis="y", color=INK, alpha=.14, lw=.75)
+        return fig, plots
+
+    def save(fig, name):
+        export(fig, name)
+        path = WEB / (name + ".svg")
+        path.write_text("".join(line.rstrip() + "\n" for line in path.read_text().splitlines()))
+
+    def key(ax, count):
+        ax.legend(loc="lower center", bbox_to_anchor=(.5, 1.005), ncol=count,
+                  frameon=False, fontsize=14, columnspacing=1.1, handlelength=1.6,
+                  borderaxespad=.05, handletextpad=.38)
+
+    x = np.linspace(-1, 1, 321)
+    fig, ax = chart()
+    ax.plot(x, x*x-1, color=ORANGE, lw=2.1, label=r"$x^2-1$")
+    ax.plot(x, x*x-.5, color=BLUE, lw=2.4, label=r"$x^2-1/2$")
+    ax.axhline(0, color=INK, lw=1)
+    for t in (-1,0,1):
+        dot(ax, t, t*t-.5, BLUE, 8)
+    ax.set(xticks=[-1,-.5,0,.5,1], yticks=[-1,-.5,0,.5], ylim=(-1.08,.59))
+    key(ax, 2)
+    save(fig, "line-errors")
+
+    fig, ax = chart()
+    ax.plot([-1,0,1], [0,1,0], color=BLUE, lw=2.2, label=r"$1-|x|$")
+    ax.plot([-1,-1/16,0,1/16,1], [0,0,2,0,0], color=ORANGE, lw=2.2,
+            label=r"$2\,\max\{1-16|x|,0\}$")
+    ax.set(xticks=[-1,-.5,0,.5,1], yticks=[0,.5,1,1.5,2], ylim=(-.09,2.08))
+    key(ax, 2)
+    save(fig, "norm-peaks")
+
+    fig, ax = chart()
+    t = np.linspace(0,1,401)
+    ax.plot(t, 1+t*t, color=BLUE, lw=2.4, label=r"$f(x)=1+x^2$")
+    ax.plot([0,1],[1.5,1.5], color=ORANGE, lw=2.2, label=r"$p_0=3/2$")
+    for j in (0,1):
+        ax.annotate("", (j,1+j), (j,1.5), arrowprops=dict(arrowstyle="<->", lw=1.35, color=INK))
+        dot(ax,j,1+j,BLUE,8)
+        label(ax,.07+.86*j,1.25+.5*j,r"\frac{1}{2}")
+    ax.set(xticks=[0,.25,.5,.75,1], yticks=[1,1.25,1.5,1.75,2], ylim=(.94,2.06))
+    key(ax,2)
+    save(fig, "minimax-constant")
+
+    fig, ax = chart()
+    a = 4*t
+    e = np.interp(a, range(5), [-1,1,-.5,.75,-1])
+    ax.plot(a, e, color=BLUE, lw=2.3, label=r"$e(x)$")
+    ax.plot(a, e+(a-.5)*(a-1.5)/20, color=ORANGE, lw=2.3,
+            label=r"$e(x)+(x-1/2)(x-3/2)/20$")
+    ax.axhline(0, color=INK, lw=.85)
+    for j,y in enumerate([-1,1,-.5,.75,-1]):
+        dot(ax,j,y,BLUE,7.5)
+        label(ax,j,y+(.345 if j==3 else .135 if y>0 else -.135),
+              [r"P_0",r"P_1","Q","R",r"P_2"][j],BLUE,14)
+    ax.set(xticks=[0,.5,1,1.5,2,3,4], yticks=[-1,-.5,0,.5,1], ylim=(-1.28,1.28))
+    key(ax,2)
+    save(fig, "minimax-perturb")
+
+    fig, ax = chart()
+    slope = exp(1)-1
+    d = log(slope)
+    gap = 1+slope*d-exp(d)
+    ax.plot(t, np.exp(t), color=INK, lw=2, label=r"$e^x$")
+    ax.plot(t, 1+slope*t, color=ORANGE, lw=1.6, label=r"$\ell$")
+    ax.plot(t, 1+slope*t-gap, color=ORANGE, lw=1.6, ls="--", label=r"$\ell-D$")
+    ax.plot(t, 1+slope*t-gap/2, color=BLUE, lw=2.5, label=r"$\ell-D/2$")
+    for j,dx,dy,name in [(0,0,.16,"P"), (1,-.055,.07,"Q"), (d,.06,-.06,"R")]:
+        dot(ax,j,exp(j),INK,7)
+        label(ax,j+dx,exp(j)+dy,name,INK,15)
+    ax.set(xticks=[0,.25,d,.75,1], xticklabels=["0","0.25","$d$","0.75","1"],
+           yticks=[1,1.5,2,2.5], ylim=(.68,2.91))
+    key(ax,4)
+    save(fig, "minimax-chord")
+
+    fig, plots = chart(True)
+    for k,ax in enumerate(plots):
+        for n,color in zip(range(k,6,2),[INK, ORANGE, BLUE]):
+            ax.plot(x, np.cos(n*np.arccos(x)), color=color, lw=2,
+                    label=rf"$T_{n}$")
+        ax.set(xticks=[-1,-.5,0,.5,1], yticks=[-1,-.5,0,.5,1], ylim=(-1.1,1.1))
+        key(ax,3)
+    save(fig,"chebyshev-parity")
+
+    fig, ax = chart()
+    # Solve alternation by exchange. Locate the four interior stationary
+    # points of each error by bisection within the extrema of T5.
+    nodes = (1-np.cos(np.arange(6)*np.pi/5))/2
+    roots5 = (1-np.cos((np.arange(5)+.5)*np.pi/5))/2
+    def error(coef, x):
+        return np.exp(2*x)-np.polynomial.polynomial.polyval(x,coef)
+    def extreme_points(coef):
+        def derivative(x):
+            return 2*np.exp(2*x)-np.polynomial.polynomial.polyval(x,np.arange(1,5)*coef[1:])
+        lo,hi = roots5[:-1].copy(),roots5[1:].copy()
+        assert np.all(derivative(lo)*derivative(hi)<0)
+        for _ in range(50):
+            mid = (lo+hi)/2
+            keep = derivative(lo)*derivative(mid)>0
+            lo,hi = np.where(keep,mid,lo),np.where(keep,hi,mid)
+        return np.r_[0,(lo+hi)/2,1]
+    for _ in range(7):
+        matrix = np.column_stack([np.vander(nodes,5,increasing=True),(-1.)**np.arange(6)])
+        best = np.linalg.solve(matrix,np.exp(2*nodes))[:-1]
+        nodes = extreme_points(best)
+    interp = np.linalg.solve(np.vander(roots5,5,increasing=True),np.exp(2*roots5))
+    ax.plot(t, 1000*error(interp,t), color=ORANGE, lw=1.9, label=r"$10^3(f-I_4 f)$")
+    ax.plot(t, 1000*error(best,t), color=BLUE, lw=2.5, label=r"$10^3(f-p_4^*)$")
+    for j in nodes:
+        dot(ax,j,1000*error(best,j),BLUE,6)
+    ax.axhline(0,color=INK,lw=.8)
+    ax.set(xticks=[0,.2,.4,.6,.8,1], yticks=[-1.5,-1,-.5,0,.5,1,1.5], ylim=(-1.85,1.9))
+    key(ax,2)
+    save(fig,"chebyshev-errors")
+
+    fig,ax = chart()
+    u = np.abs(2*t-1)
+    ax.plot(t, -.5*(1-u)**2,color=ORANGE,lw=2.1,label=r"$f-B_2f$")
+    ax.plot(t, u-u*u-1/8,color=BLUE,lw=2.4,label=r"$f-q$")
+    ax.axhline(0,color=INK,lw=.8)
+    for j in range(5):
+        dot(ax,j/4,(-1)**(j+1)/8,BLUE,7)
+    ax.set(xticks=np.arange(5)/4,yticks=np.arange(-4,2)/8,
+           yticklabels=[r"$-1/2$",r"$-3/8$",r"$-1/4$",r"$-1/8$","0",r"$1/8$"],
+           ylim=(-.54,.16))
+    key(ax,2)
+    save(fig,"bernstein-cusp")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1065,3 +1202,4 @@ if __name__ == "__main__":
     spectral_accuracy()
     interpolation_figures()
     quadrature_figures()
+    minimax_figures()

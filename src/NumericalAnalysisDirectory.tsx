@@ -21,6 +21,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const rungeNote=notes.get('notes/numerical-analysis/ch06-s3.md');
   const rombergNote=notes.get('notes/numerical-analysis/ch07-s7.md');
   const aliasNote=notes.get('notes/numerical-analysis/ch07-s8.md');
+  const bestNote=notes.get('notes/numerical-analysis/ch08-s3.md');
+  const chebNote=notes.get('notes/numerical-analysis/ch08-s4.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -356,6 +358,46 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>前五层网格全部采在波峰，求积值恒为 1。加到 128 段后，新点全是波谷，梯形值回到 0，外推却还会使用此前的错误读数。</noscript>
           <p>参看<a href={entryUrl(rombergNote)+'/'}> §7.7 外推法</a>与<a href={entryUrl(aliasNote)+'/'}> §7.8 采样反例</a>。</p>
           <script defer src="/romberg.js"/>
+        </details>}
+        {bestNote&&chebNote&&<details className="lecture-toc-chapter na-orbits" id="minimax-experiment">
+          <summary>最佳直线实验　两端都准确，为什么还能改进？</summary>
+          <p>用直线 y = ax + b 逼近区间 [−1, 2] 上的绝对值函数。初始直线连接两个端点。调节斜率和截距，让深蓝色误差折线落在两条橙线之间。</p>
+          <div hidden data-minimax-ui="">
+            <svg data-trajectory="" viewBox="0 0 368 258" role="img" aria-label="横轴为位置，纵轴为函数值减去直线值。橙线在正负三分之二处。">
+              <path d="M42 22H345 M42 91H345 M42 160H345 M42 229H345 M143 14V235" stroke="currentColor" opacity=".28" fill="none"/>
+              <path d="M42 137H345 M42 183H345" stroke="#D97757" strokeWidth="2" fill="none"/>
+              <g textAnchor="end" fill="currentColor" fontSize="15">
+                {['4','2','⅔','0','−⅔','−2'].map((s,i)=><text key={s} x="32" y={[27,96,142,165,188,234][i]}>{s}</text>)}
+              </g>
+              <g textAnchor="middle" fill="currentColor" fontSize="16">
+                {[-1,0,1,2].map((x,i)=><text key={i} x={42+101*i} y="254">{x}</text>)}
+              </g>
+              <polyline data-curve="" stroke="#10136B" strokeWidth="2.8" strokeLinejoin="round" fill="none"/>
+              {[42,143,345].map(x=><circle key={x} cx={x} r="5" fill="#10136B" stroke="white" strokeWidth="1.2"/>)}
+            </svg>
+            <div data-minimax-controls="">
+              <label>斜率 a　<output data-a=""/><input type="range" min="-6" max="6" step="1" defaultValue="2" data-slope="" aria-label="斜率 a"/></label>
+              <label>截距 b　<output data-b=""/><input type="range" min="0" max="24" step="1" defaultValue="16" data-intercept="" aria-label="截距 b"/></label>
+            </div>
+            <div className="na-controls">
+              <button type="button" data-equalize="">两端等高</button>
+              <button type="button" data-center="">上下配平</button>
+              <button type="button" data-reset="">重置</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <div data-left="">左端、折点、右端的误差<br/><output data-errors=""/></div>
+              <div data-right="">最大绝对误差　<strong data-maximum=""/></div>
+              <p data-hint=""/>
+            </div>
+            <details>
+              <summary>为什么只检查三个点就够了？</summary>
+              <p>误差在折点两侧都是一次函数或常数，绝对值在各段端点达到最大值。把左端误差乘二，减去折点误差的三倍，再加右端误差，直线的贡献恰好消去，结果恒为 4。因此三个绝对值中至少有一个不小于三分之二。</p>
+              <p>斜率每格为六分之一，截距每格为十二分之一。计算以十二分之一为单位，显示值四舍五入到四位小数。</p>
+            </details>
+          </div>
+          <noscript>把端点连线下移三分之二，三处误差等大，符号依次为正、负、正。此时最大绝对误差最小。</noscript>
+          <p>参看<a href={entryUrl(bestNote)+'/'}> §8.3 习题 8.9</a>与<a href={entryUrl(chebNote)+'/'}> §8.4 切比雪夫多项式</a>。</p>
+          <script defer src="/minimax.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

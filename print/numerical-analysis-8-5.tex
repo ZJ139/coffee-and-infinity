@@ -1,0 +1,309 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第8章　无穷范数下的多项式逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={8.5 插值},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 8.5 插值\par}\vspace{6pt}
+{\large 第8章　无穷范数下的多项式逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　要在 \([0,1]\) 上用一个四次多项式还原曲线，只能测五次。两名实验员都知道五阶导数的绝对值不超过 \(M\)。一人坚持在两个端点都测一次，另一人想把五个测点全部放在内部。哪种安排能让最坏情形下的误差更小？
+
+再给一个线索。假设五次读数都是零，写出两条穿过全部测点、五阶导数分别等于 \(M\) 和 \(-M\) 的曲线。这两条曲线在哪里分得最远？
+
+\textbf{教材范围}　第 244---247 页 §8.5，式 (8.9)、(8.10)、定理 8.7、图 8.5，以及第 249 页习题 8.6。补充最坏误差的取等条件、数值复算和离散测点与连续区间的比较。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{8.5.1 把选点问题化成首一多项式问题}\label{ux628aux9009ux70b9ux95eeux9898ux5316ux6210ux9996ux4e00ux591aux9879ux5f0fux95eeux9898}
+
+第六章从给定的节点求插值多项式。现在站在实验开始之前，函数值还未知，能控制的量只有各个测点的位置。要给出一种对整类函数都有保证的方案，先把误差里与选点有关的因子单独取出来。
+
+设 \(a<b\)，\(n\ge0\)，\(f\in C^{n+1}[a,b]\)。取 \(n+1\) 个互异节点 \(\xi_0,\ldots,\xi_n\)，均在 \([a,b]\) 内。设 \(p_n\in P_n\) 是这些节点上的拉格朗日插值多项式。由定理 6.2，对每个 \(x\in[a,b]\)，存在 \(\eta=\eta(x)\in(a,b)\)，使教材式 (8.9)、(8.10) 成立，
+
+\[
+\begin{aligned}
+f(x)-p_n(x)&=\frac{f^{(n+1)}(\eta)}{(n+1)!}\,\pi_{n+1}(x),\\
+\pi_{n+1}(x)&=\prod_{j=0}^n(x-\xi_j).
+\end{aligned}
+\]
+
+在节点上等式两端都为零。其余各点处，\(\eta\) 一般随 \(x\) 和节点改变。若只知道 \(\|f^{(n+1)}\|_\infty\le M\)，就得到
+
+\[
+\|f-p_n\|_\infty\le\frac M{(n+1)!}\|\pi_{n+1}\|_\infty.
+\]
+
+\textbf{这个界能改进吗？}　固定任意一组节点，考虑
+
+\[
+g(x)=\frac M{(n+1)!}\pi_{n+1}(x).
+\]
+
+由于 \(\pi_{n+1}\) 首一，\(g^{(n+1)}=M\)。它在每个节点上都为零，因而插值多项式恒为零，误差恰好达到上述界。把 \(g\) 换成 \(-g\) 就得到开篇的另一条曲线。两者距离最大的地方，恰是节点多项式绝对值最大的地方。
+
+因此，当 \(M>0\) 时，要使这类函数中最坏的插值误差最小，只需使 \(\|\pi_{n+1}\|_\infty\) 最小。在 \([-1,1]\) 上，推论 8.1 给出的首一最优者为 \(2^{-n}T_{n+1}\)。还须检查它能否写成所需的乘积。引理 8.2 保证它恰有 \(n+1\) 个互异的区间内零点，因此取这些零点就能实现最小值，且节点组在不计次序时唯一。若 \(M=0\)，函数已经属于 \(P_n\)，任意互异节点都精确。
+
+\Needspace{6\baselineskip}\section{8.5.2 从标准区间搬到任意区间}\label{ux4eceux6807ux51c6ux533aux95f4ux642cux5230ux4efbux610fux533aux95f4}
+
+\textbf{定理 8.7（切比雪夫零点插值的误差界）}　设 \(f\in C^{n+1}[a,b]\)，\(a<b\)，\(n\ge0\)，记 \(M_{n+1}=\|f^{(n+1)}\|_\infty\)。令
+
+\[
+c=\frac{a+b}2,\qquad d=\frac{b-a}2,
+\]
+
+在下列节点上作拉格朗日插值，
+
+\[
+\xi_j=c+d\cos\frac{(2j+1)\pi}{2(n+1)},
+\qquad j=0,\ldots,n.
+\]
+
+则插值多项式 \(p_n\) 满足
+
+\[
+\|f-p_n\|_\infty
+\le\frac{(b-a)^{n+1}}{2^{2n+1}(n+1)!}M_{n+1}.
+\]
+
+\textbf{证明}　令 \(t=\frac{x-c}d\)，\(\tau_j=\frac{\xi_j-c}d\)。每个因子 \(x-\xi_j\) 都会带出一个 \(d\)，一共带出 \(n+1\) 个。标准区间上的因式分解再贡献一个使多项式首一的因子，故
+
+\[
+\begin{aligned}
+\pi_{n+1}(x)
+&=d^{n+1}\prod_{j=0}^n(t-\tau_j)\\
+&=d^{n+1}2^{-n}T_{n+1}(t),\\
+\|\pi_{n+1}\|_\infty
+&=\frac{(b-a)^{n+1}}{2^{2n+1}}.
+\end{aligned}
+\]
+
+最后一行是等式，因为 \(t\) 遍历整个 \([-1,1]\)，而 \(T_{n+1}\) 的最大绝对值恰为一。代入式 (8.9) 即得。任意其他节点在同一变换下也会带出 \(d^{n+1}\)，所以最优性一同保留。
+
+回到五次采样。由定义，五个测点是以 \(\frac12\) 为中心的
+
+\[
+\frac12,\qquad
+\frac12\pm\frac12\cos\frac{3\pi}{10},\qquad
+\frac12\pm\frac12\cos\frac{\pi}{10}.
+\]
+
+最坏误差为 \(\frac{M}{61440}\)。两端点恰是节点多项式绝对值最大的地方。若强制把端点列入五个测点，端点误差虽变成零，内部必有别处超过原来的最大值，否则就与首一最优者的唯一性矛盾。这里仍假设 \(M>0\)。
+
+核对次数时可以取 \(n=0\)。唯一的节点为中点，界为 \(\frac12(b-a)M_1\)，正是从中点走到最远处的距离乘以斜率上界。
+
+\Needspace{6\baselineskip}\section{8.5.3 误差变号能保证什么}\label{ux8befux5deeux53d8ux53f7ux80fdux4fddux8bc1ux4ec0ux4e48}
+
+现在固定函数 \(f\)，把最优值记作 \(E_n(f)\)。按教材用语，若 \(p\in P_n\) 的误差在开区间内有 \(n+1\) 个变号点，就称它为\textbf{近最佳逼近}。要估计它离最佳还有多远，必须进一步比较正负峰谷的高度。
+
+设 \(f^{(n+1)}\) 在 \((a,b)\) 上严格为正或严格为负。将任意 \(n+1\) 个互异的内部节点从小到大排列。由式 (8.9)，误差除在各个节点为零外，在相邻节点间以及两端的小区间上均有确定的非零符号。每经过一个单根，节点多项式变号，误差也随之变号。
+
+把节点和两个端点组成的 \(n+2\) 个小区间取闭包，各取一处使误差绝对值达到该段的最大值，记为 \(x_i\)，相应大小记作 \(H_i\)。因公共端点是误差零点，各 \(x_i\) 互不相同。由定理 8.3，
+
+\[
+\min_i H_i\le E_n(f)\le\|f-p\|_\infty=\max_i H_i.
+\]
+
+下界来自交错，上界来自全区间检查。因此只要最小的峰高为正，就有
+
+\[
+1\le\frac{\|f-p\|_\infty}{E_n(f)}
+\le\frac{\max_i H_i}{\min_i H_i}.
+\]
+
+峰谷接近等高，才说明误差接近最优。若把两端都列入等距节点，\(n\ge1\) 时内部只剩 \(n-1\) 个变号点。这里起作用的是是否使用端点。等距的 \(n+1\) 个内部节点也能使误差变号 \(n+1\) 次。
+
+\textbf{为什么要求严格同号？}　若只要求导数非负，零函数就符合条件，但误差恒为零，谈不上变号。即使函数非常光滑，若导数会变号，也可能在插值点相切而不穿过。例如在 \([-1,1]\) 上用中点值逼近 \(x^2\)，误差为 \(x^2\)，在零点两侧同号。
+
+\Needspace{6\baselineskip}\section{8.5.4 复算指数函数的六个峰谷}\label{ux590dux7b97ux6307ux6570ux51fdux6570ux7684ux516dux4e2aux5cf0ux8c37}
+
+取 \(f(x)=e^{2x}\)，\(0\le x\le1\)，\(n=4\)。记五个切比雪夫零点对应的插值多项式为 \(p\)，最佳一致逼近为 \(q\)。由于五阶导数为 \(32e^{2x}\)，定理 8.7 给出
+
+\[
+\|f-p\|_\infty\le\frac{e^2}{1920}\approx0.003848467.
+\]
+
+这只是由导数上界作出的预报。计算实际的最大误差时，可以避开细密的网格。设 \(v\in P_4\)，误差为 \(r=f-v\)。若 \(r'\) 有五个不同的零点，反复应用罗尔定理就会得到 \(r^{(5)}\) 有零点，这与 \(32e^{2x}>0\) 矛盾。因此一旦找齐四个内部驻点，连同两个端点，便已检查了全部可能的最大值位置。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/chebyshev-errors.pdf}
+\par\smallskip\small 图 8.5　依教材算例重绘，纵坐标为误差（函数值减去近似值）的 \(1000\) 倍。深蓝线为最佳一致逼近的误差，橙线为切比雪夫零点插值的误差。比较两条曲线时，既要看峰高，也要看峰的位置。\end{minipage}\end{center}
+
+\textbf{复算方法}　对 \(p\)，用五个测点的函数值解五元插值方程。由罗尔定理，每对相邻测点之间都有一个误差驻点，上面的计数说明每段恰有一个。
+
+对 \(q\)，先把 \(T_5\) 的六个极值点平移缩放到 \([0,1]\)，按从小到大排列，取 \(x_i=\frac12(1-\cos\frac{i\pi}5)\)。把五个系数与误差高度 \(E\) 一同当作未知数，解六个线性方程
+
+\[
+\sum_{j=0}^4 c_j x_i^j+(-1)^{i+1}E=e^{2x_i},
+\qquad 0\le i\le5.
+\]
+
+若齐次方程有 \(E\ne0\) 的解，四次多项式须在六个点交替变号，矛盾。若 \(E=0\)，六个根又迫使多项式恒为零。因此每轮解唯一。
+
+解出当前多项式 \(v\) 后，保持两端点不动，把四个内部点换成 \(2e^{2x}-v'(x)\) 的零点，重新求解。这是雷米兹交换法在本例中的做法。复算用 85 位十进制工作精度，固定做七轮。每轮都在上述五个测点的四个相邻间隙里核对导数端值异号，再分别二分，至多 300 次，遇到零或中点不再变化即停。这样的四段括根范围适用于本例，换函数后需要重新检验。最后一轮各点的改变量都小于 \(10^{-50}\)。下表只在输出时舍入，两列位置分别对应各自的误差极值。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+插值极值点 \(x\) & 插值误差 & 最佳极值点 \(x\) & 最佳误差 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.000000000 & -0.001247667 & 0.000000000 & -0.001485997 \\
+0.096539636 & 0.001283869 & 0.101161667 & 0.001485997 \\
+0.348386692 & -0.001387730 & 0.360422050 & -0.001485997 \\
+0.657605341 & 0.001537284 & 0.669529034 & 0.001485997 \\
+0.905758383 & -0.001679020 & 0.910268160 & -0.001485997 \\
+1.000000000 & 0.001738883 & 1.000000000 & 0.001485997 \\
+\end{longtable}
+
+教材给出的两个最大误差为 \(0.0015\) 和 \(0.0017\)，与表中最佳逼近和插值的四位小数相符。按未舍入的数据，插值的最大误差约为最佳值的 \(1.17018\) 倍。
+
+\Needspace{12\baselineskip}
+
+\textbf{怎样独立核定最佳误差？}　交换法中两次结果接近，单凭这一点还无法确认最优。把最后的系数舍入成下列精确小数，另作一个多项式 \(w\)，
+
+\[
+\begin{aligned}
+w(x)={}&1.001485996604684+1.930266986262560x\\
+&+2.519655884907139x^2+0.015726975663928x^3\\
+&+1.920434258887655x^4.
+\end{aligned}
+\]
+
+记 \(R=f-w\)。要复核以下不等式，只需有理数运算。对 \(0\le u\le2\)，用 \(\sum_{j=0}^{28}\frac{u^j}{j!}\) 代替 \(e^u\)，真值比和式至多大 \(\frac{8\cdot2^{29}}{29!}\)，这是泰勒余项和 \(e^2<8\) 给出的界。
+
+把表中第三列六个数原样代入 \(R\)，符号依次为负、正、负、正、负、正，绝对值与 \(0.001485996604684\) 的差均小于 \(10^{-15}\)。取其中四个内部数，各向左右移动 \(10^{-9}\)，代入 \(R'\)，四对符号依次为正负、负正、正负、负正。于是每段各夹住一个驻点，且已无其他驻点。两个二阶导数 \(4e^{2x}\) 与 \(w''(x)\) 都非负且小于 \(32\)，故它们之差满足 \(|R''(x)|<32\)。从驻点向表中位置作泰勒展开，一次项为零，误差的改变量至多为 \(16\cdot10^{-18}\)。定理 8.3 给出下界，\(w\) 的实际误差给出上界，故
+
+\[
+0.00148599660468<E_4(f)<0.00148599660469.
+\]
+
+\textbf{与泰勒截断比较}　在零点展开 \(e^{kx}\)，取前 \(n+1\) 项，误差为
+
+\[
+e^{kx}-\sum_{j=0}^n\frac{k^jx^j}{j!}
+=\sum_{j=n+1}^\infty\frac{k^jx^j}{j!}.
+\]
+
+当 \(k>0\) 时，误差在 \([0,1]\) 上非负且递增，右端点最吃亏。取 \(k=2\)、\(n=4\)，最大误差达 \(e^2-7\approx0.389056\)。教材第 247 页的符号说明默认 \(k>0\)。若 \(k<0\)，由拉格朗日型泰勒余项，误差在 \(x>0\) 时与 \(k^{n+1}\) 同号。两种情况均无内部变号，而对每个固定 \(k\)，误差上界 \(\frac{e^{|k|}|k|^{n+1}}{(n+1)!}\) 仍趋于零。提高次数时能收敛，与固定次数时是否接近最佳，是两个不同的问题。
+
+\Needspace{6\baselineskip}\section{8.5.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 8.6　有限个测点上的最佳直线}\label{ux4e60ux9898-8.6-ux6709ux9650ux4e2aux6d4bux70b9ux4e0aux7684ux6700ux4f73ux76f4ux7ebf}
+
+设 \(a\le t_1<\cdots<t_k\le b\)，令
+
+\[
+Z_k(g)=\max_{1\le i\le k}|g(t_i)|.
+\]
+
+说明它在 \(C[a,b]\) 上为何不是范数，在 \(P_n\) 上何时是范数。再对 \([0,1]\) 上的 \(e^x\)，分别以三个、四个含端点的等距测点求使离散误差最小的直线。
+
+\textbf{题面校注}　教材第 249 页定义中的 \(x_i\) 按题首记作 \(t_i\)。三点式的中项读作 \(-[f(\frac12)-p_1(\frac12)]\)。四点式末点印成 \(\frac13\)，会与第二点重复。以下按包含两端的等距安排取 \(t_4=1\)，同时给出保留重复点时的结果。
+
+\textbf{解}　齐次性、非负性与三角不等式都由各点上的绝对值得到。多项式 \(\prod_{i=1}^k(x-t_i)\) 不恒为零，却在所有测点上为零。这排除了 \(C[a,b]\)，也排除了 \(k\le n\) 时的 \(P_n\)。若 \(k>n\)，有 \(k\) 个不同零点的 \(P_n\) 中的多项式只能恒为零，因而此时是范数。
+
+连接两个端点作弦线 \(L(x)=1+(e-1)x\)，记间隙 \(D(x)=L(x)-e^x\)。由严格凸性，内部间隙为正。若测点中最大间隙在 \(s\) 处，记 \(D(s)=H\)。直线 \(p=L-\frac H2\) 的误差为 \(\frac H2-D(x)\)，在测点上介于 \(-\frac H2\) 与 \(\frac H2\) 之间，并在 \(0,s,1\) 处依次取正、负、正的等幅值。
+
+为何每条最佳直线都必须如此？对任意直线 \(v\)，令 \(r=e^x-v\)。由直线在内部的值是端点值的凸组合，
+
+\[
+H=(1-s)r(0)+sr(1)-r(s)\le2Z_k(r).
+\]
+
+取等号必须有 \(r(0)=r(1)=-r(s)=\frac H2\)。两个端点就唯一确定了 \(v\)。
+
+三点时 \(s=\frac12\)，因此
+
+\[
+p(x)=1+(e-1)x-\frac{1+e-2\sqrt e}{4},
+\qquad Z_3(f-p)\approx0.105209822.
+\]
+
+四点时，令 \(u=e^{\frac13}\)。两个内部间隙满足
+
+\[
+D\left(\frac23\right)-D\left(\frac13\right)
+=\frac{u^3-1}3-u^2+u=\frac{(u-1)^3}3>0.
+\]
+
+故 \(s=\frac23\)，所求为
+
+\[
+p(x)=1+(e-1)x-\frac{1+2e-3e^{\frac23}}6,
+\qquad Z_4(f-p)\approx0.098893589.
+\]
+
+若照原书保留重复点，最大值不受重复影响，实际只有 \(0,\frac13,\frac23\) 三点。改用区间 \([0,\frac23]\) 的弦线，按同一证明得到
+
+\[
+p(x)=1+\frac32(u^2-1)x-\frac{(u-1)^2}4.
+\]
+
+四点误差小于三点误差，并不违背增加约束会使最优值不减的规律。新测点组丢掉了中点，两组并无包含关系。若在整个区间上比较，则 \(D'(s)=0\) 给出 \(s=\log(e-1)\)，下移量约为 \(0.105933416\)。两条离散最佳直线都没有在连续问题中达到最优。
+
+\Needspace{6\baselineskip}\section{8.5.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　五次读数之外还能推断什么}\label{ux95eeux9898-a-ux4e94ux6b21ux8bfbux6570ux4e4bux5916ux8fd8ux80fdux63a8ux65adux4ec0ux4e48}
+
+在开篇的条件下，允许用任何规则从给定的五个读数恢复一条曲线，输出甚至可以不是多项式。证明对固定的五个互异测点，最坏误差仍无法优于插值。
+
+\textbf{证明}　§8.5.1 中的 \(g\) 和 \(-g\) 产生完全相同的读数。设规则对这组读数输出 \(v\)，则
+
+\[
+2\|g\|_\infty\le\|g-v\|_\infty+\|-g-v\|_\infty.
+\]
+
+至少有一项不小于 \(\|g\|_\infty\)。插值已经对每条允许的曲线保证误差至多为此值，故达到了所有恢复规则的共同下界。
+
+\Needspace{13\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 B　只有变号还差多远}\label{ux95eeux9898-b-ux53eaux6709ux53d8ux53f7ux8fd8ux5deeux591aux8fdc}
+
+在 \([0,1]\) 上取 \(f(x)=x^2\)。用 \(h,2h\) 两点插值，其中 \(0<h<\frac13\)。当 \(h\to0\) 时，求插值误差范数与最佳一次逼近误差之比的极限。
+
+\textbf{解}　插值误差为 \((x-h)(x-2h)\)，在两个内部点都变号。左端、谷底、右端的绝对值依次为 \(2h^2,\frac{h^2}4,(1-h)(1-2h)\)，最大者为右端值。最佳直线为 \(x-\frac18\)，误差在 \(0,\frac12,1\) 三点交替达到 \(\pm\frac18\)。故比值趋于八。变号次数完全够用，误差峰高却相差悬殊。
+
+\Needspace{6\baselineskip}\subsection{问题 C　怎样用导数变化控制峰高}\label{ux95eeux9898-c-ux600eux6837ux7528ux5bfcux6570ux53d8ux5316ux63a7ux5236ux5cf0ux9ad8}
+
+设 \(f^{(n+1)}\) 连续，且在整个区间上满足 \(0<m\le |f^{(n+1)}|\le M\)。证明切比雪夫零点插值的误差范数至多是最佳误差的 \(\frac Mm\) 倍。
+
+\textbf{证明}　设 \(B=\frac{\|\pi_{n+1}\|_\infty}{(n+1)!}\)。节点多项式在 \(n+2\) 个极值点交错等幅，导数连续且不为零，因而同号。由式 (8.9)，误差在这些点交错，绝对值至少为 \(mB\)。由定理 8.3，\(E_n(f)\ge mB\)。另一方面，定理 8.7 给出 \(\|f-p_n\|_\infty\le MB\)。相除即得。
+
+\Needspace{6\baselineskip}\subsection{问题 D　从正交性推出变号}\label{ux95eeux9898-d-ux4eceux6b63ux4ea4ux6027ux63a8ux51faux53d8ux53f7}
+
+设 \(w\) 连续且严格为正，连续函数 \(r\) 不恒为零，只有有限个零点。若对每个 \(v\in P_n\) 都有 \(\int_a^b w(x)r(x)v(x)\,dx=0\)，证明 \(r\) 在内部至少变号 \(n+1\) 次。
+
+\textbf{证明}　若只有 \(k\le n\) 个变号点 \(s_j\)，取 \(v(x)=\prod_{j=1}^k(x-s_j)\)，无变号点时取 \(v=1\)。经过每个变号点，两因子都变号，经过其他零点则都不变号。必要时将 \(v\) 乘以负一，使 \(rv\) 全程非负。因它在某小区间上严格为正，加权积分必为正，矛盾。这说明下一章用正交条件选出的多项式，其误差也有交错的理由。
+
+\Needspace{6\baselineskip}\section{8.5.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+把插值节点错取成 \(T_{n+1}\) 的全部极值点，会多取几个点？定理 8.7 分母中的 \(2^{2n+1}\) 分别来自哪两处？误差在测点处都为零，为何只检查测点无法判断近似的好坏？
+
+最后试把五阶导数上界改成一个已知的五阶导函数。此时能否进一步利用它在不同位置的大小，解释图 8.5 中橙线从左到右逐渐升高的峰谷？
+
+\end{document}

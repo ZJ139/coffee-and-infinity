@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–7.8。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–8.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1198,6 +1198,103 @@ def quadrature(verify_text):
     print("第七章核对 15 组权重、6 个端点系数、30 格外推值与 6 行误差比，用有理数独立夹住表 7.3 的积分。")
 
 
+def minimax(verify_text):
+    """Use divided differences and an independent rational error certificate."""
+    F = Fraction
+    e = D(1).exp()
+    d = (e-1).ln()
+    # Integer polynomial arithmetic for Table 8.1.
+    table = []
+    prev, cur = [0], [1]
+    for n in range(7):
+        parts = []
+        for j,c in reversed(list(enumerate(cur))):
+            if c:
+                factor = "" if abs(c)==1 and j else str(abs(c))
+                parts.append(("+" if c>0 else "-")+factor+("x" if j else "")+
+                             ("^"+str(j) if j>1 else ""))
+        table.append(f"| $T_{n}$ | $"+ "".join(parts).lstrip("+")+"$ |")
+        if n==0:
+            prev,cur = [1],[0,1]
+        else:
+            prev,cur = cur,[2*x-y for x,y in zip([0]+cur,prev+[0,0])]
+
+    # Interpolate by Newton differences at the five exact mapped zeros of T5.
+    r = D(5).sqrt()
+    radii = [((5+s*r)/8).sqrt()/2 for s in (1,-1)]
+    nodes = [D('.5')+z for z in [-radii[0],-radii[1],0,*reversed(radii)]]
+    c = [(2*x).exp() for x in nodes]
+    for k in range(1,5):
+        for j in range(4,k-1,-1):
+            c[j] = (c[j]-c[j-1])/(nodes[j]-nodes[j-k])
+
+    def residual(x, derivative=False):
+        value, slope = c[-1], D(0)
+        for j in range(3,-1,-1):
+            slope = slope*(x-nodes[j])+value
+            value = value*(x-nodes[j])+c[j]
+        return (2*(2*x).exp()-slope) if derivative else (2*x).exp()-value
+
+    locations = [D(0)]+[root(lambda x: residual(x,True),a,b)
+                        for a,b in zip(nodes,nodes[1:])]+[D(1)]
+    # Certify a narrow interval for E4 without relying on Remez convergence.
+    w = list(map(F,["1.001485996604684","1.930266986262560","2.519655884907139",
+                    "0.015726975663928","1.920434258887655"]))
+    centres = [F(i,10**9) for i in (0,101161667,360422050,669529034,910268160,10**9)]
+    E = F("0.001485996604684")
+    tol = F(1,10**15)
+    radius = F(1,10**9)
+    remainder = F(8*2**29,math.factorial(29))
+
+    def enclosure(x, derivative=False):
+        taylor = sum((2*x)**j/math.factorial(j) for j in range(29))
+        if derivative:
+            a = 2*taylor-sum(j*w[j]*x**(j-1) for j in range(1,5))
+            return a,a+2*remainder
+        a = taylor-sum(coef*x**j for j,coef in enumerate(w))
+        return a,a+remainder
+
+    rows = []
+    for i,(x,y) in enumerate(zip(locations,centres)):
+        sign = (-1)**(i+1)
+        lo,hi = enclosure(y)
+        check(sign*E-tol<lo<=hi<sign*E+tol,"图 8.5 交错下界")
+        if i in range(1,5):
+            left,right = enclosure(y-radius,True),enclosure(y+radius,True)
+            check(min(sign*z for z in left)>0 and max(sign*z for z in right)<0,
+                  "图 8.5 驻点括区")
+        rows.append((fixed(x,9),fixed(residual(x),9),D(y.numerator)/y.denominator,
+                     fixed(D(sign*E.numerator)/E.denominator,9)))
+    check(min(w)>0 and sum(k*(k-1)*w[k] for k in range(2,5))<32,"二阶导数界")
+    check(F("0.00148599660468")<E-tol and E+tol+16*radius**2<F("0.00148599660469"),
+          "最佳误差上下界")
+    # Independent, high-precision sine/cosine series for Exercise 8.4.
+    def trig(x, odd):
+        v = term = x if odd else D(1)
+        for j in range(2+odd,65,2):
+            term *= -x*x/(j*(j-1))
+            v += term
+        return v
+    sin1, s = trig(D(1),1),1-trig(D(1),0)
+    t = root(lambda x:(1+x)*trig(x,0)-trig(x,1)-sin1,0,1)
+    a = trig(t,0)
+    u = root(lambda x:trig(x,1)-s,0,1)
+    gap = (trig(u,0)-1+s*u)/2
+    if verify_text:
+        third = (NOTES/'ch08-s3.md').read_text()
+        fourth = (NOTES/'ch08-s4.md').read_text()
+        fifth = (NOTES/'ch08-s5.md').read_text()
+        for val in (d,(1+(e-1)*(d-1))/2,t,a,a-sin1,gap,1+gap,s):
+            check(str(fixed(val,12)) in third,"§8.3 直线及三角函数 "+str(val))
+        check([l for l in fourth.splitlines() if l.startswith('| $T_')]==table,"表 8.1")
+        compare(5,rows,chapter=8)
+        for q in w:
+            check(str(D(q.numerator)/q.denominator) in fifth,"图 8.5 证书系数")
+        for val in ((1+e-2*e.sqrt())/4,(1+2*e-3*(D(2)/3).exp())/6,e*e/1920):
+            check(str(fixed(val,9)) in fifth,"§8.5 误差 "+str(val))
+    print("第八章核对表 8.1、图 8.5 的六对峰谷、最佳误差上下界及习题 8.4、8.6。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1216,6 +1313,7 @@ if __name__ == "__main__":
         spectral_errors(not args.numbers_only)
         interpolation(not args.numbers_only)
         quadrature(not args.numbers_only)
+        minimax(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)
