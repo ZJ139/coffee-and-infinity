@@ -1,0 +1,281 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第2章　线性方程组的求解}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={2.4 选主元},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 2.4 选主元\par}\vspace{6pt}
+{\large 第2章　线性方程组的求解\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　第一列已消完，两个乘子分别为 \(0\) 和 \(-\frac12\)。第二列选主元时，恰好要交换这两行。已消成零的位置看起来毫无区别。上一轮存放在这两个位置的乘子也要交换吗？设法用矩阵乘法检验你的判断。
+
+\textbf{教材范围}　第 52---55 页，例 2.3、2.4，定义 2.5、引理 2.1、定理 2.3 及式 (2.20)---(2.27)。习题 2.3 见第 83 页。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{2.4.1 零主元与小主元}\label{ux96f6ux4e3bux5143ux4e0eux5c0fux4e3bux5143}
+
+\textbf{例 2.3}　把式 (2.9) 第一条方程中 \(x_1\) 的系数改成零。新矩阵为
+
+\[
+A=\begin{pmatrix}
+0&1&1\\
+2&4&2\\
+-1&5&-4
+\end{pmatrix}.
+\]
+
+若 \(A=LU\) 且 \(L\) 是单位下三角矩阵，则 \(u_{11}=a_{11}=0\)，从而 \(a_{21}=l_{21}u_{11}=0\)，与 \(a_{21}=2\) 矛盾。把第二条方程调到最前面，得到式 (2.20)，
+
+\[
+\widetilde A=\begin{pmatrix}
+2&4&2\\
+0&1&1\\
+-1&5&-4
+\end{pmatrix}.
+\]
+
+前两个顺序主子式都为 \(2\)。由定理 2.2 可以直接分解。第一轮把首行的一半加到末行上，末行变成 \((0,7,-3)\)。若此后不再换行，就要减去第二行的七倍，得到
+
+\[
+\widetilde A=
+\begin{pmatrix}
+1&0&0\\0&1&0\\-\frac12&7&1
+\end{pmatrix}
+\begin{pmatrix}
+2&4&2\\0&1&1\\0&0&-10
+\end{pmatrix}.
+\]
+
+这组分解还告诉我们 \(\det A=20\)。原方程组有唯一解，开头的失败完全来自方程排列的次序。
+
+\textbf{乘子为什么重要}　若主元行的某个元素携带误差 \(\delta\)，将它乘以 \(m\) 再从另一行相减，仅这一项就给新元素引入 \(-m\delta\)。假如主元非常接近零，即使除法能够执行，乘子的绝对值也可能很大。原例第二列明明有 \(7\) 可以选，何必坚持用 \(1\) 去除？
+
+\textbf{列主元消元法}　以 \(a_{ij}^{[k]}\) 记经过前 \(k-1\) 轮后当前矩阵的元素。在第 \(k\) 列尚未处理的行中选取 \(r\)，使
+
+\[
+|a_{rk}^{[k]}|=\max_{k\le i\le n}|a_{ik}^{[k]}|.
+\]
+
+若有并列，可取最靠上的一行。交换第 \(k,r\) 行后，记当前元素为 \(\widehat a_{ij}\)。若主元非零，则
+
+\[
+m_{ik}=\frac{\widehat a_{ik}}{\widehat a_{kk}},
+\qquad |m_{ik}|\le1\quad(i>k).
+\]
+
+随后对 \(i,j>k\) 更新 \(\widehat a_{ij}-m_{ik}\widehat a_{kj}\)。若最大绝对值为零，当前列在这一段已经全零。只求分解时把该列的乘子全取零，直接进入下一列。要找唯一解时，这种情形已经表明矩阵奇异。
+
+这里比较的是当前列中元素的绝对值，候选行也限于尚未处理的部分。这样选取的主元控制了每个乘子，至于整个计算中的元素能增长多大，问题 C 和 D 将给出上下两方面的估计。
+
+\Needspace{6\baselineskip}\section{2.4.2 怎样记录换行的次序}\label{ux600eux6837ux8bb0ux5f55ux6362ux884cux7684ux6b21ux5e8f}
+
+\textbf{定义 2.5（置换矩阵）}　一个 \(n\) 阶方阵的每行、每列各有一个 \(1\)，其余元素全为零，就称它为置换矩阵。左乘这样的矩阵可重排行，右乘则重排列。
+
+\textbf{例 2.4}　三阶共有 \(3!=6\) 个置换矩阵。把教材中的三个写成它们对列向量 \(x\) 的作用，便能一眼区分换位与轮换，
+
+\[
+\begin{aligned}
+Ix&=(x_1,x_2,x_3)^{\mathsf T},\\
+P^{(12)}x&=(x_2,x_1,x_3)^{\mathsf T},\\
+Rx&=(x_3,x_1,x_2)^{\mathsf T}.
+\end{aligned}
+\]
+
+例如最后一个矩阵取单位矩阵的第三、第一、第二行依次排列，即
+
+\[
+R=\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix}.
+\]
+
+它满足 \(R^3=I\)，而 \(R^2\ne I\)。下一段证明中需要用到置换的逆，这个例子可用来检验写出的逆是否正确。
+
+\textbf{引理 2.1} 每个置换矩阵都可由单位矩阵重排行得到。两个置换矩阵以任一次序相乘仍为置换矩阵。交换单位矩阵第 \(r,s\) 行所得的换位矩阵 \(P^{(rs)}\) 是置换矩阵，每个置换矩阵都能写成若干换位矩阵的乘积。若共交换 \(q\) 次，则行列式为 \((-1)^q\)。
+
+\textbf{证明}　每行都是一个标准基向量的转置，每列恰有一个 \(1\) 保证这些行互不重复，故恰是单位矩阵的所有行。左乘一个置换矩阵只会重排另一个的行，所以乘积仍具备这两个条件。
+
+一次换位只交换单位矩阵的两行。反过来，从单位矩阵出发，找到目标首行并将它换到首位，再在剩余行中找到目标第二行并换到第二位。依次处理至倒数第二行，最后一行也必然正确。每次交换使行列式变号，便得到断言。
+
+各行还两两正交且长度为一，故 \(PP^{\mathsf T}=I\)，即 \(P^{-1}=P^{\mathsf T}\)。若按时间顺序先做 \(S_1\)，再做 \(S_2\)，最终的矩阵是 \(S_2S_1\)。在程序中可仅记录每轮与第 \(k\) 行交换的行号 \(p_k\)。对右端项依次重放这些交换就得到 \(Pb\)，反序重放得到 \(P^{-1}b\)。
+
+\Needspace{6\baselineskip}\section{2.4.3 旧乘子跟着哪一行走}\label{ux65e7ux4e58ux5b50ux8ddfux7740ux54eaux4e00ux884cux8d70}
+
+回到例 2.3。第一轮换行后，当前位置依次对应原来的第 \(2,1,3\) 行。第一列消完，第二列的两个候选元素为 \(1,7\)，所以再换第二、三行。此时行序变为 \(2,3,1\)。原第三行带有乘子 \(-\frac12\)，原第一行带有乘子 \(0\)。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/pivot.pdf}
+\par\smallskip\small 图 2.2　例 2.3 的紧凑存储。第一列主元下方存放的是还原各行所需的倍数。第二轮换行时，左边的旧乘子与右边待消元的部分一起移动。\end{minipage}\end{center}
+
+换过以后，第二列的消元乘子为 \(\frac17\)，最后一个主元为 \(1-\frac17(-3)=\frac{10}{7}\)。合并两次换行，得到
+
+\[
+P=\begin{pmatrix}0&1&0\\0&0&1\\1&0&0\end{pmatrix},
+\qquad PA=LU,
+\]
+
+\[
+L=\begin{pmatrix}
+1&0&0\\-\frac12&1&0\\0&\frac17&1
+\end{pmatrix},
+\qquad
+U=\begin{pmatrix}
+2&4&2\\0&7&-3\\0&0&\frac{10}{7}
+\end{pmatrix}.
+\]
+
+只核对乘积第二行就能判断旧乘子该放在哪里，
+
+\[
+-\frac12(2,4,2)+(0,7,-3)=(-1,5,-4).
+\]
+
+若旧乘子没有换过来，得到的就会是 \((0,7,-3)\)，它只是一行消元后的中间结果。一般地，在第 \(k\) 轮换行时，若把 \(L\) 和 \(U\) 分开存储，\(L\) 中只交换这两行的前 \(k-1\) 个位置，不能把尚未参与计算的单位对角线也交换掉。
+
+\Needspace{6\baselineskip}\section{2.4.4 任意方阵的带置换分解}\label{ux4efbux610fux65b9ux9635ux7684ux5e26ux7f6eux6362ux5206ux89e3}
+
+\textbf{定理 2.3}　对任意 \(n\) 阶实方阵 \(A\)，\(n\ge2\)，存在置换矩阵 \(P\)、单位下三角矩阵 \(L\) 和上三角矩阵 \(U\)，满足式 (2.21) 的 \(PA=LU\)。按列选取绝对值最大的主元，还能使 \(L\) 的严格下三角元素的绝对值都不超过一。
+
+\textbf{证明}　用阶数归纳。从一阶开始，取 \(P=L=(1)\)、\(U=A\)。设对低一阶的任意方阵结论成立。按前面的规则选取第一列主元，用换位 \(S\) 将它调到首行，无须交换时令 \(S=I\)。沿首行、首列分块写为
+
+\[
+SA=\begin{pmatrix}\alpha&w^{\mathsf T}\\p&B\end{pmatrix}.
+\]
+
+若 \(\alpha\ne0\)，令 \(m=\frac1\alpha p\)，则各 \(|m_i|\le1\)。若 \(\alpha=0\)，按最大绝对值的选择知 \(p=0\)，取 \(m=0\)。两种情况都满足 \(p=\alpha m\)。置 \(C=B-mw^{\mathsf T}\)，得到式 (2.22)、(2.23) 的消元关系
+
+\[
+SA=
+\begin{pmatrix}1&0\\m&I\end{pmatrix}
+\begin{pmatrix}\alpha&w^{\mathsf T}\\0&C\end{pmatrix}.
+\]
+
+此时尚未完成的是右下角的 \(C\)。用归纳假设，按式 (2.24) 取 \(P^*C=L^*U^*\)。在原矩阵上，这次重排保留第一行，所以令
+
+\[
+D=\begin{pmatrix}1&0\\0&P^*\end{pmatrix},
+\qquad P=DS.
+\]
+
+这是式 (2.26) 的总置换。直接看 \(DSA\) 的下半部分。左下块为 \(\alpha P^*m\)，右下块为
+
+\[
+\begin{aligned}
+P^*B&=P^*(mw^{\mathsf T}+C)\\
+&=(P^*m)w^{\mathsf T}+L^*U^*.
+\end{aligned}
+\]
+
+于是得到式 (2.27)，
+
+\[
+PA=
+\begin{pmatrix}1&0\\P^*m&L^*\end{pmatrix}
+\begin{pmatrix}\alpha&w^{\mathsf T}\\0&U^*\end{pmatrix}.
+\]
+
+左因子的第一列只是把原有的乘子重新排列，其余列的界由归纳假设保证。右因子上三角，左因子单位下三角，且 \(P\) 由引理 2.1 知为置换矩阵。归纳完成。
+
+\textbf{式 (2.25) 校注}　第 55 页若从上式退回到 \(SA\)，应当左乘 \(D^{-1}\)。因此该式最左因子的右下块应为 \((P^*)^{\mathsf T}\)，紧接着使用的等式应为
+
+\[
+(P^*)^{\mathsf T}P^*=I.
+\]
+
+原书两处都把逆置换写成了 \(P^*\) 本身。单次换位恰好等于它的逆，例 2.4 的三循环 \(R\) 则给出反例。直接计算 \(DSA\) 可以避开这一步，定理结论依然成立。
+
+\Needspace{6\baselineskip}\section{2.4.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 2.3　把单位对角线移到上三角因子}\label{ux4e60ux9898-2.3-ux628aux5355ux4f4dux5bf9ux89d2ux7ebfux79fbux5230ux4e0aux4e09ux89d2ux56e0ux5b50}
+
+设 \(A\) 非奇异。仿照定理 2.3 用归纳法证明存在置换矩阵 \(P\)、下三角矩阵 \(L\) 和单位上三角矩阵 \(U\)，使 \(PA=LU\)。用一个二阶反例说明奇异时结论可能失败。
+
+\textbf{证明}　一阶时取 \(P=U=(1)\)、\(L=A\)。设低一阶结论已证。沿用上面的 \(S,\alpha,p,w,B\)。由于 \(A\) 可逆，第一列非零，故选出的 \(\alpha\ne0\)。要使右因子的首个对角元为一，就把主元留在左边，改写为
+
+\[
+SA=\begin{pmatrix}\alpha&0\\p&I\end{pmatrix}
+\begin{pmatrix}1&v^{\mathsf T}\\0&C\end{pmatrix},
+\]
+
+其中 \(v=\frac1\alpha w\)，\(C=B-pv^{\mathsf T}\)。从 \(\det(SA)=\alpha\det C\ne0\) 得 \(C\) 可逆，归纳假设才可应用。写 \(P^*C=L^*U^*\)，其中 \(U^*\) 为单位上三角矩阵。仍取 \(P=\operatorname{diag}(1,P^*)S\)，则
+
+\[
+PA=
+\begin{pmatrix}\alpha&0\\P^*p&L^*\end{pmatrix}
+\begin{pmatrix}1&v^{\mathsf T}\\0&U^*\end{pmatrix}.
+\]
+
+乘开右下块得 \((P^*p)v^{\mathsf T}+P^*C=P^*B\)，其余三块也分别吻合，归纳完成。
+
+取奇异矩阵 \(A=\begin{pmatrix}0&1\\0&1\end{pmatrix}\)。无论怎样换行，首行始终是 \((0,1)\)。而所求乘积的首行必须是 \((l_{11},l_{11}u_{12})\)，首项为零迫使第二项也为零，矛盾。定理 2.3 仍可对此矩阵取 \(P=L=I\)、\(U=A\)。
+
+\Needspace{6\baselineskip}\section{2.4.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对证明。
+
+\Needspace{6\baselineskip}\subsection{问题 A　行号记录能直接当作排列吗}\label{ux95eeux9898-a-ux884cux53f7ux8bb0ux5f55ux80fdux76f4ux63a5ux5f53ux4f5cux6392ux5217ux5417}
+
+某四阶消元程序依次记录 \(p_1=3,p_2=3,p_3=4\)。求最终行序和 \(\det P\)。若 \(b=(1,2,3,4)^{\mathsf T}\)，求 \(Pb\) 和 \(P^{\mathsf T}b\)。
+
+\textbf{解}　按当前位置交换，行序依次为 \((3,2,1,4)\)、\((3,1,2,4)\)、\((3,1,4,2)\)。三次非平凡换位给出 \(\det P=-1\)。因此 \(Pb=(3,1,4,2)^{\mathsf T}\)。反序执行三次换位得到 \(P^{\mathsf T}b=(2,4,1,3)^{\mathsf T}\)。记录中两个 \(3\) 指向不同时刻的第三个位置。
+
+\Needspace{6\baselineskip}\subsection{问题 B　三位有效数字下丢掉了什么}\label{ux95eeux9898-b-ux4e09ux4f4dux6709ux6548ux6570ux5b57ux4e0bux4e22ux6389ux4e86ux4ec0ux4e48}
+
+设 \(\varepsilon=10^{-4}\)，求解
+
+\[
+\varepsilon x+y=1,\qquad x+y=2.
+\]
+
+每次四则运算后舍入到十进制三位有效数字，比较换行前后的结果。假设指数范围足够大。
+
+\textbf{解}　不换行时，乘子为 \(10^4\)。第二行的新系数 \(1-10^4\) 和新右端 \(2-10^4\) 都舍入为 \(-1.00\times10^4\)，所以算出 \(y=1\)，回代得 \(x=0\)。
+
+换行后乘子为 \(10^{-4}\)。新系数 \(1-10^{-4}\) 与新右端 \(1-2\times10^{-4}\) 都舍入为 \(1.00\)，得到 \(y=1\)，回代却得到 \(x=1\)。精确解为
+
+\[
+x=\frac1{1-\varepsilon},\qquad
+y=\frac{1-2\varepsilon}{1-\varepsilon}.
+\]
+
+两次同样舍掉了 \(y\) 的微小修正。第一次用 \(\frac{1-y}{\varepsilon}\) 恢复 \(x\)，误差被放大一万倍。第二次用 \(2-y\)，误差的绝对值保持不变。
+
+\Needspace{6\baselineskip}\subsection{问题 C　乘子受控时中间元素能有多大}\label{ux95eeux9898-c-ux4e58ux5b50ux53d7ux63a7ux65f6ux4e2dux95f4ux5143ux7d20ux80fdux6709ux591aux5927}
+
+设 \(M=\max_{i,j}|a_{ij}|\)。在精确算术下按列选主元，证明经过 \(k\) 轮后尚未处理的方块内，元素绝对值至多为 \(2^kM\)。
+
+\textbf{证明}　初始界为 \(M\)。若当前界为 \(H\)，换行不会改变这个界。更新后每项的绝对值至多为 \(H+|m_{ik}|H\le2H\)。跳过全零列时原界仍可用。逐轮归纳即得结论。
+
+\Needspace{6\baselineskip}\subsection{问题 D　能否每轮都恰好翻倍}\label{ux95eeux9898-d-ux80fdux5426ux6bcfux8f6eux90fdux6070ux597dux7ffbux500d}
+
+构造 \(n\) 阶矩阵，最后一列全为 \(1\)，其余各列对角线上为 \(1\)，下方全为 \(-1\)，上方全为零。主元并列时选最靠上的行。求最后一个主元。
+
+\textbf{解}　第一轮各乘子都是 \(-1\)，每个下方行都加上首行，最后一列的相应元素变为 \(2\)。首行在第二至倒数第二列全为零，因此其余待处理列的形状保持不变。
+
+归纳地，若第 \(k\) 轮开始时，未处理部分最后一列全为 \(2^{k-1}\)，则本轮仍不换行，各乘子仍为 \(-1\)，下一轮开始时这些数全为 \(2^k\)。故 \(u_{nn}=2^{n-1}\)，达到问题 C 的界。这说明控制单个乘子仍不能排除中间元素的大幅增长。
+
+把行置换、消元乘子和上三角矩阵一并保留下来，就可以处理任意新的右端项。下一节将把 \(PA=LU\) 变成两次有固定次序的代入计算。
+
+\end{document}

@@ -1,0 +1,276 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第2章　线性方程组的求解}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={2.2 高斯消元法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 2.2 高斯消元法\par}\vspace{6pt}
+{\large 第2章　线性方程组的求解\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　给定三行方程。先用第一行消去第二行中的 \(x_1\)，再用新的第二行消去第三行中的 \(x_2\)。若把这两次操作对调，最后一行会怎样变？若要恢复原来的三个方程，又该从哪一行开始？
+
+\textbf{教材范围}　第 44---48 页，例 2.2、定义 2.2 和 2.3、定理 2.1、式 (2.9)---(2.14)。图 2.1 用例题中的数值呈现三角结构。以下先在精确算术下讨论不换行的消元。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{2.2.1 同一组方程的第二种算法}\label{ux540cux4e00ux7ec4ux65b9ux7a0bux7684ux7b2cux4e8cux79cdux7b97ux6cd5}
+
+\textbf{例 2.2}　重新求解例 2.1 的方程组。把系数与等号右边的常数写成增广矩阵，式 (2.9) 就是
+
+\[
+[A\mid b]=
+\left(\begin{array}{rrr|r}
+1&1&1&6\\
+2&4&2&16\\
+-1&5&-4&-3
+\end{array}\right).
+\]
+
+\textbf{解}　保留第一行。这一行给出 \(x_1=6-x_2-x_3\)，可以代入其余两行。若不写出代入式，直接将第二行减去第一行的两倍、第三行加上第一行，结果完全相同。用 \(R_i\) 表示增广矩阵的第 \(i\) 行，操作为
+
+\[
+R_2\gets R_2-2R_1,\qquad R_3\gets R_3+R_1.
+\]
+
+常数列也要跟着变，分别得到 \(16-2\cdot6=4\) 和 \(-3+6=3\)。于是式 (2.10) 为
+
+\[
+\left(\begin{array}{rrr|r}
+1&1&1&6\\
+0&2&0&4\\
+0&6&-3&3
+\end{array}\right).
+\]
+
+此时第二行已经给出 \(x_2=2\)。若希望把过程推广到任意阶数，仍照同一规则，用第二行消去第三行中的 \(x_2\)。要减去的倍数是当前的 \(\frac62=3\)。执行 \(R_3\gets R_3-3R_2\)，得到式 (2.11)，
+
+\[
+[U\mid y]=
+\left(\begin{array}{rrr|r}
+1&1&1&6\\
+0&2&0&4\\
+0&0&-3&-9
+\end{array}\right).
+\]
+
+最后一行只含 \(x_3\)，得到 \(x_3=3\)。再往上读，\(x_2=2\)，\(x_1=6-2-3=1\)。这就完成了\textbf{回代}。所得结果与例 2.1 中四个行列式给出的答案一致。
+
+请再看第二行第三列的零。它来自 \(2-2\cdot1=0\)，是本例数据带来的便利。算法有意制造的三个零全部位于主对角线下方。区分这两类零，才能正确估计一般问题的工作量。
+
+\Needspace{6\baselineskip}\section{2.2.2 怎样保证消掉的零不再改变}\label{ux600eux6837ux4fddux8bc1ux6d88ux6389ux7684ux96f6ux4e0dux518dux6539ux53d8}
+
+在第 \(k\) 轮开始时，把当前的系数记作 \(a_{ij}^{(k)}\)，右端记作 \(b_i^{(k)}\)。以原始数据为第 \(1\) 轮的输入。设主元 \(a_{kk}^{(k)}\ne0\)，对每个 \(i>k\) 取乘数
+
+\[
+m_{ik}=\frac{a_{ik}^{(k)}}{a_{kk}^{(k)}}.
+\]
+
+第 \(i\) 行减去第 \(k\) 行的 \(m_{ik}\) 倍。第 \(k\) 列的目标元素由乘数的定义恰好变成零，余下的量按下式更新，
+
+\[
+\begin{aligned}
+a_{ij}^{(k+1)}
+&=a_{ij}^{(k)}-m_{ik}a_{kj}^{(k)},\qquad j>k,\\
+b_i^{(k+1)}
+&=b_i^{(k)}-m_{ik}b_k^{(k)}.
+\end{aligned}
+\]
+
+前 \(k\) 行保持原样。计算一个乘数后，要把它用于同一行所有待更新的量。若在更新某个元素时重新用已置零的第 \(k\) 列去计算乘数，就会丢失这次消元的信息。
+
+\textbf{为何只更新右边？}　第 \(k\) 轮开始时，第 \(k\) 行及其下方所有行的前 \(k-1\) 个位置都是零。相减在这些位置只会产生 \(0-m_{ik}\cdot0=0\)。再加上本轮得到的零，第 \(k+1\) 轮所需的条件已经成立。第 \(1\) 轮没有旧列需要检查，因而归纳可知，逐列消元一直保留此前制造的零。
+
+经过 \(n-1\) 轮，若所有对角元非零，便可以按 \(i=n,n-1,\ldots,1\) 求出
+
+\[
+x_i=\frac{y_i-\sum_{j=i+1}^n u_{ij}x_j}{u_{ii}}.
+\]
+
+当 \(i=n\) 时，分子中的空和取零。这个顺序保证每次代入的量都已经求出。
+
+\textbf{零主元的两种情形}　若当前主元为零而同列下方有非零元，就需要换行才能继续这套消元。若同列下方也全为零，原方阵必奇异。事实上此时前 \(k\) 列全部支撑在前 \(k-1\) 行上，必线性相关，而已经完成的行变换均可逆。即使前 \(n-1\) 轮都成功，最后一个对角元仍须单独检查。
+
+\Needspace{6\baselineskip}\section{2.2.3 一次行变换的矩阵}\label{ux4e00ux6b21ux884cux53d8ux6362ux7684ux77e9ux9635}
+
+每次只改变一行，能否把它写成乘以一个几乎等于单位阵的矩阵？记 \(e_r\) 为第 \(r\) 个标准列向量，置
+
+\[
+E^{(rs)}=e_r e_s^{\mathsf T}.
+\]
+
+右侧的 \(e_s^{\mathsf T}A\) 取出 \(A\) 的第 \(s\) 行，左乘 \(e_r\) 再把它放进第 \(r\) 行，其余行全部填零。故式 (2.12) 中的
+
+\[
+(I+\mu_{rs}E^{(rs)})A
+\]
+
+恰好执行 \(R_r\gets R_r+\mu_{rs}R_s\)。在消元时 \(r>s\)，并且 \(\mu_{rs}=-m_{rs}\)。一个是加到目标行的带符号系数，另一个是要减去的倍数。
+
+矩阵单位的乘法只检查一对下标是否相等，
+
+\[
+E^{(rs)}E^{(pq)}
+=e_r(e_s^{\mathsf T}e_p)e_q^{\mathsf T}
+=\delta_{sp} E^{(rq)}.
+\]
+
+这里 \(\delta_{sp}\) 为克罗内克符号，\(s=p\) 时取 \(1\)，否则取 \(0\)。特别地，\(r\ne s\) 时 \((E^{(rs)})^2=0\)，从而
+
+\[
+(I+\mu E^{(rs)})^{-1}=I-\mu E^{(rs)}.
+\]
+
+设该行变换为 \(T\)。原方程的每个解都满足 \(TAx=Tb\)，反过来左乘 \(T^{-1}\) 即得原方程。由此证明了两个方向的等价性。若仅改变 \(A\) 而保留原来的 \(b\)，反向乘回去将得到右端 \(T^{-1}b\)，一般会改变问题。
+
+\Needspace{6\baselineskip}\section{2.2.4 三角矩阵的乘法与求逆}\label{ux4e09ux89d2ux77e9ux9635ux7684ux4e58ux6cd5ux4e0eux6c42ux9006}
+
+\textbf{定义 2.2（下三角矩阵）}　设 \(n\ge2\)。若 \(i<j\) 时总有 \(l_{ij}=0\)，称 \(n\) 阶方阵 \(L\) 为下三角矩阵。若还满足每个 \(l_{ii}=1\)，则称为单位下三角矩阵。消元的每个行变换矩阵都属于后一类。
+
+\textbf{定理 2.1}　对同阶方阵有以下五条性质。
+
+\begin{itemize}
+\tightlist
+\item
+  （i）两个下三角矩阵之积仍为下三角矩阵。
+\item
+  （ii）两个单位下三角矩阵之积仍为单位下三角矩阵。
+\item
+  （iii）下三角矩阵非奇异当且仅当每一个对角元非零。特别地，单位下三角矩阵非奇异。
+\item
+  （iv）非奇异下三角矩阵的逆仍为下三角矩阵。
+\item
+  （v）单位下三角矩阵的逆仍为单位下三角矩阵。
+\end{itemize}
+
+\textbf{证明}　设 \(B,C\) 下三角。乘积元素中的一项 \(b_{ik}c_{kj}\) 可能非零，必须同时满足 \(k\le i\) 与 \(k\ge j\)。因此 \(i<j\) 时没有可取的 \(k\)，\(i=j\) 时只剩 \(k=i\)。于是
+
+\[
+(BC)_{ij}=0\quad(i<j),\qquad (BC)_{ii}=b_{ii}c_{ii}.
+\]
+
+这就证明了（i）、（ii）。沿第一行展开下三角行列式，只留下左上角的元素乘一个低一阶下三角行列式。反复展开得到 \(\det L=\prod_{i=1}^n l_{ii}\)，故（iii）成立。
+
+对（iv）、（v）一起作归纳。一阶情形只需求非零数的倒数。设低一阶情形成立，将非奇异的 \(L\) 按最后一行和最后一列分块，
+
+\[
+L=\begin{pmatrix}B&0\\r^{\mathsf T}&\alpha\end{pmatrix}.
+\]
+
+由（iii），\(B\) 非奇异且 \(\alpha\ne0\)。求解 \(Lx=b\) 时，前面各个分量只依赖于 \(b\) 的前面部分，因而逆矩阵右上块应为零。由最后一行解出最后一个分量，得到
+
+\[
+L^{-1}=
+\begin{pmatrix}
+B^{-1}&0\\
+-\alpha^{-1}r^{\mathsf T}B^{-1}&\alpha^{-1}
+\end{pmatrix}.
+\]
+
+直接相乘，左下块为 \(r^{\mathsf T}B^{-1}-r^{\mathsf T}B^{-1}=0\)，其余三块也与单位矩阵相符。由归纳假设，\(B^{-1}\) 下三角。若 \(L\) 为单位下三角，则 \(B^{-1}\) 的对角元全为 \(1\)，且 \(\alpha^{-1}=1\)。这就同时完成了两条性质的证明。
+
+\textbf{定义 2.3（上三角矩阵）}　若 \(i>j\) 时总有 \(u_{ij}=0\)，称 \(U\) 为上三角矩阵。转置把上三角变为下三角。利用 \((BC)^{\mathsf T}=C^{\mathsf T}B^{\mathsf T}\) 及逆与转置可交换，定理 2.1 的五条性质也适用于上三角矩阵。
+
+\Needspace{6\baselineskip}\section{2.2.5 倒着读消元记录}\label{ux5012ux7740ux8bfbux6d88ux5143ux8bb0ux5f55}
+
+主对角线下方共有 \(N=\frac12 n(n-1)\) 个位置。对原本就是零的位置，把行变换记作恒等变换。假设不换行的消元能顺利执行，将各次行变换按发生顺序记作 \(T_1,\ldots,T_N\)，对应教材的 \(L_{(1)},\ldots,L_{(N)}\)。最早的一次紧贴 \(A\)，式 (2.13) 为
+
+\[
+T_N\cdots T_2T_1 A=U.
+\]
+
+若手里只剩 \(U\)，先撤销最后一次操作，再撤销倒数第二次，依次恢复 \(A\)。因而式 (2.14) 为
+
+\[
+A=\underbrace{T_1^{-1}T_2^{-1}\cdots T_N^{-1}}_{L}U.
+\]
+
+每个逆都是单位下三角矩阵，根据定理 2.1（ii），\(L\) 也是单位下三角矩阵。对例 2.2，依次撤销的操作为将第二行的三倍加回第三行，从第三行减去第一行，最后将第一行的两倍加回第二行。相应的矩阵为
+
+\[
+\begin{aligned}
+L&=(I+2E^{(21)})(I-E^{(31)})(I+3E^{(32)})\\
+&=\begin{pmatrix}1&0&0\\2&1&0\\-1&3&1\end{pmatrix}.
+\end{aligned}
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/lu.pdf}
+\par\smallskip\small 图 2.1　例 2.2 的分解 \(A=LU\)。从 \(L\) 的第三行读出，\(A\) 的第三行等于 \(U\) 的第一行的相反数加上第二行的三倍，再加上第三行。\end{minipage}\end{center}
+
+右端也能这样恢复。用 \(y=(6,4,-9)^{\mathsf T}\) 验算，\(Ly\) 的第三项为 \(-6+3\cdot4-9=-3\)。这说明 \(L\) 同时记录了如何恢复系数和右端。换一组常数时，保留下来的 \(L,U\) 便有了用处。
+
+\Needspace{6\baselineskip}\section{2.2.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　七分钟问题中的次序}\label{ux95eeux9898-a-ux4e03ux5206ux949fux95eeux9898ux4e2dux7684ux6b21ux5e8f}
+
+令 \(S=I-aE^{(21)}\)、\(T=I-bE^{(32)}\)。先用 \(S\) 再用 \(T\) 与倒过来相差什么？用例 2.2 的前三列说明后果。
+
+\textbf{解}　矩阵单位的乘法给出
+
+\[
+TS-ST=abE^{(31)}.
+\]
+
+先执行 \(S\) 时，第二行中含有第一行的 \(-a\) 倍。再执行 \(T\)，这份改动传到了第三行。取 \(a=2,b=3\)，对调两次操作后，第三行比原次序少了第一行的六倍。例中另一次 \(R_3\gets R_3+R_1\) 与这两次操作均可交换。故即使保留它，调换次序后第三行第一项仍从 \(0\) 变为 \(-6\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　同一列的乘数能否一起使用}\label{ux95eeux9898-b-ux540cux4e00ux5217ux7684ux4e58ux6570ux80fdux5426ux4e00ux8d77ux4f7fux7528}
+
+在第 \(k\) 轮中令 \(v=\sum_{i>k}m_{ik}e_i\)。证明这一整轮可以合成 \(I-ve_k^{\mathsf T}\)，求它的逆，并解释同一轮中各目标行可以独立更新的原因。
+
+\textbf{证明}　任取 \(i,j>k\)，都有 \(E^{(ik)}E^{(jk)}=0\)。所以各个 \(I-m_{ik}E^{(ik)}\) 相乘时，二次及以上的项全为零，剩下单位阵减去 \(ve_k^{\mathsf T}\)。由于 \(e_k^{\mathsf T}v=0\)，逆为 \(I+ve_k^{\mathsf T}\)。每个目标行只需要自身的旧值和同一条保持不变的主元行，故彼此没有先后依赖。
+
+\Needspace{6\baselineskip}\subsection{问题 C　为什么乘数直接出现在下三角里}\label{ux95eeux9898-c-ux4e3aux4ec0ux4e48ux4e58ux6570ux76f4ux63a5ux51faux73b0ux5728ux4e0bux4e09ux89d2ux91cc}
+
+不换行，按列号从小到大消元。证明 \(L\) 的严格下三角元正好为各轮的 \(m_{ik}\)。为什么直接把各个消元矩阵相乘却未必得到同样简单的式子？
+
+\textbf{证明}　按问题 B，把第 \(k\) 轮的向量记作 \(v_k\)。式 (2.14) 中各轮的逆从左到右按列号递增。若 \(k<j\)，因 \(v_j\) 的前 \(j\) 个分量为零，便有
+
+\[
+(v_k e_k^{\mathsf T})(v_j e_j^{\mathsf T})
+=v_k(e_k^{\mathsf T}v_j)e_j^{\mathsf T}=0.
+\]
+
+所以 \(L=I+\sum_{k=1}^{n-1}v_ke_k^{\mathsf T}\)。第 \(k\) 列对角线以下正是 \(v_k\) 的对应部分。消元矩阵本身按反序相乘，此时 \(e_j^{\mathsf T}v_k\) 可能非零，问题 A 的第三行已经给出了例子。
+
+\Needspace{6\baselineskip}\subsection{问题 D　前面都成功，最后仍会失败吗}\label{ux95eeux9898-d-ux524dux9762ux90fdux6210ux529fux6700ux540eux4ecdux4f1aux5931ux8d25ux5417}
+
+设 \(t,s\) 为实数，考虑增广矩阵
+
+\[
+\left(\begin{array}{rrr|r}
+1&1&1&6\\
+2&4&2&16\\
+-1&5&t&s
+\end{array}\right).
+\]
+
+判断何时有唯一解、无解或无穷多解。前两轮消元的乘数会随参数改变吗？
+
+\textbf{解}　前两列与例 2.2 相同，故依次使用的乘数仍为 \(2,-1,3\)。最后一行给出 \((t+1)x_3=s-6\)。若 \(t\ne-1\)，则 \(x_3=\frac{s-6}{t+1}\)，\(x_2=2\)，\(x_1=4-x_3\)。若 \(t=-1\) 且 \(s\ne6\)，最后一行矛盾。若 \(t=-1\) 且 \(s=6\)，则 \(x_3\) 任意，其余分量由前两行决定。三种情况下消元都得到三角形，能否唯一回代要看最后的对角元。
+
+从乘数可以读出 \(L\)。反过来，若一开始就写下 \(A=LU\)，能否按矩阵元素逐个求出两个因子，并在消元开始前判断是否会遇到零主元？下一节讨论这两个问题。
+
+\end{document}

@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=10);
+assert.ok(entries.length>=16);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -106,6 +106,35 @@ try{
     assert.ok(await prev.isDisabled());
   }
   console.log('Newton experiment passed all 12 adjacent pairs, forward, back and reset.');
+  const costs=page.locator('#lu-experiment');
+  await costs.locator('summary').click();
+  const order=costs.locator('[data-order]'),rhs=costs.locator('[data-rhs]');
+  const counts=()=>costs.locator('[data-reuse],[data-repeat],[data-invert]').evaluateAll(nodes=>
+    nodes.map(node=>Number(node.textContent.replace(/\D/g,''))));
+  assert.deepEqual(await counts(),[43,56,78]);
+  let cases=0;
+  // Independent column sums, including the zero prefix in every column of P.
+  for(const n of [2,3,10,100,1000]){
+    await order.selectOption(String(n));
+    let factor=0,solve=0,inverseForward=0;
+    for(let m=0;m<n;m++){
+      factor+=m+2*m*m;
+      solve+=2*m+2*(n-1-m)+1;
+      inverseForward+=m*(m+1);
+    }
+    for(const k of [1,2,4,8,10,100,1000]){
+      await rhs.selectOption(String(k));
+      assert.deepEqual(await counts(),[factor+k*solve,k*(factor+solve),
+        factor+inverseForward+n**3+k*n*(2*n-1)]);
+      cases++;
+    }
+  }
+  await layout('lu-experiment');
+  await costs.locator('[data-reset-cost]').click();
+  assert.deepEqual(await counts(),[43,56,78]);
+  assert.equal(await order.inputValue(),'3');
+  assert.equal(await rhs.inputValue(),'2');
+  console.log('LU operation counts and reset verified',cases);
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -163,7 +192,7 @@ try{
     }
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=12);
+      assert.ok(exerciseLinks.size>=18);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

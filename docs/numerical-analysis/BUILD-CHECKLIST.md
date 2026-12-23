@@ -41,6 +41,14 @@
 - [牛顿法初值实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#newton-experiment) 比较表 1.4 的 12 对相邻初值。网页以双精度演示，严格的判定区间见 §1.7 与复算脚本。正式站验收会逐对检查终点，验证前进、后退和重置，并比对习题索引与正文标题。
 - N01 的正式验收见[窄屏修正后的发布记录](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51130044474)。各次验收结果以相应发布工作流的 verify-live 作业为准。
 
+## N03 校核记录
+
+- [§2.1 引言](https://zj139.github.io/coffee-and-infinity/notes/c1866fdb87c6b76e952361d3/)、[§2.2 高斯消元法](https://zj139.github.io/coffee-and-infinity/notes/4b1a330921d68ea84d967146/)、[§2.3 LU 分解](https://zj139.github.io/coffee-and-infinity/notes/a695dfad6a614be18f4e4612/)、[§2.4 选主元](https://zj139.github.io/coffee-and-infinity/notes/da11f01dafca24fb8b95c33b/)、[§2.5 利用分解求解方程组](https://zj139.github.io/coffee-and-infinity/notes/d219f8d3c2e1264db3269d18/)、[§2.6 计算量](https://zj139.github.io/coffee-and-infinity/notes/46874afb485afa6e7f000ffa/) 覆盖第 39—58 页，含定义 2.1—2.5、定理 2.1—2.3、引理 2.1、例 2.1—2.4 与第 82—83 页习题 2.1—2.6。累计 14 / 106 节。下一批 N04 从 §2.7 第 58 页及习题 2.7 第 84 页开始。
+- 复算了例 2.1 的行列式、例 2.2 的三角分解、例 2.3 换行后乘子的位置、两个右端项和转置方程、习题 2.6 的逆矩阵。第 55 页式 (2.25) 首因子右下块应为逆置换，见 §2.4.4。第 57 页区分乘法次数与四则运算总数。
+- [计算量实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#lu-experiment) 比较固定系数矩阵时三种求解方式。共 5 种阶数、7 种右端项数，正式验收逐一对照按列累加的计数并检查重置。三阶两列的参考值依次为 43、56、78。
+- 本批 6 份 PDF 依次为 5、6、6、6、5、6 页，共 34 页。含 3 幅同源矢量图、24 道原创题。新讲义的 1094 组公式与修订索引的 46 组公式已逐篇核对 SVG 和 MathML。6 节有 33 个节内目录目标，索引直达累计 18 道教材题。
+- [N02 正式站验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51211241894/job/158200261598)已通过。N03 正式验收以本批对应的 verify-live 作业为准。
+
 ## 复核与重建
 
 ```sh

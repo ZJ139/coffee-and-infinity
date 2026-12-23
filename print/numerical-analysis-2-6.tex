@@ -1,0 +1,280 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第2章　线性方程组的求解}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={2.6 计算量},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 2.6 计算量\par}\vspace{6pt}
+{\large 第2章　线性方程组的求解\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　已保存 \(PA=LU\)。每收到一个新右端项，前代、回代各要做一遍。如果另花时间求出 \(A^{-1}\)，以后只需一次矩阵乘向量。每次究竟能省多少？先按三阶矩阵数一遍，再判断有没有一个使求逆更划算的右端项数目。
+
+\textbf{教材范围}　第 56---58 页，式 (2.18)、(2.19) 的计数及式 (2.30)、(2.31) 的求解成本。习题 2.5、2.6 见第 83 页。下文补出构造逆矩阵时利用零元素的求和过程。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{2.6.1 一次分解的精确代价}\label{ux4e00ux6b21ux5206ux89e3ux7684ux7cbeux786eux4ee3ux4ef7}
+
+\textbf{计数约定}　对稠密矩阵的通常算法，加、减、乘、除各记一次。赋值、寻找主元时的比较、行交换和数据搬运不计入。除非特意说明，按循环次数计数，即便具体数据中碰巧出现零也照算。下面的精确值都相对于这一约定，实际用时还取决于硬件和实现。
+
+观察第 \(j\) 列消元。主元下方有 \(m=n-j\) 个元素待消，每个元素需要一次除法求乘子。把乘子存回原位，余下的更新全部发生在右下角的 \(m\) 阶方阵内。每个位置作一次乘法和一次减法，
+
+\[
+a_{ir}\ \longleftarrow\ a_{ir}-l_{ij}a_{jr},
+\qquad i,r>j.
+\]
+
+因此这一列共需 \(m+2m^2\) 次运算。尾部方阵的边长从 \(n-1\) 逐次减到 \(1\)。将它们的面积相加，便看到了三次项的来源，
+
+\[
+\begin{aligned}
+F(n)&=\sum_{m=1}^{n-1}(m+2m^2)\\
+&=\frac{n(n-1)}2+\frac{n(n-1)(2n-1)}3\\
+&=\frac{n(n-1)(4n+1)}6\\
+&=\frac23n^3-\frac12n^2-\frac16n.
+\end{aligned}
+\]
+
+\textbf{换一个方向复核}　按教材式 (2.18)，求 \(l_{ij}\) 时从 \(a_{ij}\) 起逐个减去 \(j-1\) 个乘积，再除以主元，共 \(2j-1\) 次。特别地，\(j=1\) 时仅有一次除法。式 (2.19) 中 \(u_{ij}\) 需减去 \(i-1\) 个乘积，共 \(2(i-1)\) 次。将两类位置分开计数得到
+
+\[
+\begin{aligned}
+F_L&=\sum_{i=2}^n\sum_{j=1}^{i-1}(2j-1)
+=\sum_{i=2}^n(i-1)^2,\\
+F_U&=2\sum_{i=1}^n(n-i+1)(i-1)\\
+&=\frac{n(n-1)(n+1)}3.
+\end{aligned}
+\]
+
+两者相加仍为 \(F(n)\)。在上一节的三阶算例中，按列数是 \(10+3=13\)，按因子数是 \(5+8=13\)。
+
+\textbf{教材用语校注}　第 57 页若干处沿用上述四则运算总数，却把它称为乘法次数。若严格只数更新式中的乘法，次数为
+
+\[
+\sum_{m=1}^{n-1}m^2=\frac{n(n-1)(2n-1)}6.
+\]
+
+其首项系数是 \(\frac13\)。另有同样多的减法和 \(\frac12 n(n-1)\) 次除法，合在一起才得到 \(\frac23 n^3\) 的首项。习题 2.5 单独要求统计乘法，届时会换回只数乘法的口径。
+
+\Needspace{6\baselineskip}\section{2.6.2 多一个右端项要多算多少}\label{ux591aux4e00ux4e2aux53f3ux7aefux9879ux8981ux591aux7b97ux591aux5c11}
+
+在式 (2.30) 中，前代第 \(i\) 行要减去 \(i-1\) 个乘积，且单位对角元省去了一次除法。式 (2.31) 中，回代第 \(i\) 行要减去 \(n-i\) 个乘积，再除以 \(u_{ii}\)。因此
+
+\[
+\begin{aligned}
+S_L(n)&=\sum_{i=1}^n 2(i-1)=n(n-1),\\
+S_U(n)&=\sum_{i=1}^n\bigl(2(n-i)+1\bigr)=n^2,\\
+S(n)&=S_L(n)+S_U(n)=2n^2-n.
+\end{aligned}
+\]
+
+设 \(A\) 非奇异，右端项有 \(k\) 列。只分解一次的总成本为
+
+\[
+\begin{aligned}
+T(n,k)&=F(n)+kS(n)\\
+&=\frac23 n^3+\left(2k-\frac12\right)n^2
+-\left(k+\frac16\right)n.
+\end{aligned}
+\]
+
+当 \(k=1\) 时，得到教材的 \(\frac23n^3+\frac32n^2+O(n)\)。若 \(k\) 随 \(n\) 增大，舍弃的 \(kn\) 也要随之重新估计。例如 \(k=n\) 时它已是二次项。保留精确式就可以直接比较。
+
+回看 §2.5.3 中的两列右端项。前代从上向下用 \(0,2,4\) 次，回代从下向上用 \(1,3,5\) 次，每列共 \(15\) 次。首次连同分解花费 \(28\) 次，第二列只增加 \(15\) 次，合计 \(43\) 次。若每次都从头开始，就要 \(56\) 次。一般地，重复分解多做的工作恰好是 \((k-1)F(n)\)。
+
+\Needspace{6\baselineskip}\section{2.6.3 先求逆能否收回成本}\label{ux5148ux6c42ux9006ux80fdux5426ux6536ux56deux6210ux672c}
+
+假设逆矩阵已经在手。计算 \(A^{-1}b\) 的每一行需 \(n\) 次乘法和 \(n-1\) 次加法，全部 \(n\) 行共需
+
+\[
+n(2n-1)=2n^2-n=S(n).
+\]
+
+这已足以回答开头的问题。在本节模型下，乘一次逆矩阵与做两次三角求解的成本相同。右端项再多，也没有从新的一列中省出运算去抵消求逆开销。
+
+\textbf{补算求逆的代价}　将 \(A^{-1}\) 看成 \(AZ=I\) 的解。分解后要做 \(LY=P\)、\(UZ=Y\)。由于 \(P\) 的列仅仅打乱了各个 \(e_j\) 的次序，计算总量时仍可逐一考察 \(Ly=e_j\)。
+
+习题 2.4 说明 \(y_1,\ldots,y_{j-1}\) 可直接写成零，\(y_j=1\)。第 \(i>j\) 行只须减去从第 \(j\) 项开始的 \(i-j\) 个乘积。这里仍将乘以 \(1\) 计入，只略去已知为零的项。对每列求和，再对全部列求和，得到
+
+\[
+\begin{aligned}
+C_j&=\sum_{i=j+1}^n 2(i-j)=(n-j)(n-j+1),\\
+\sum_{j=1}^n C_j&=\sum_{m=0}^{n-1}(m^2+m)=\frac{n^3-n}{3}.
+\end{aligned}
+\]
+
+对每列做回代时，右端前面的零通常保留不到解中，因为后面的未知量会进入前面的方程。仍按每列 \(n^2\) 次计算。于是这套求逆算法的总成本为
+
+\[
+\begin{aligned}
+I(n)&=F(n)+\frac{n^3-n}{3}+n^3\\
+&=2n^3-\frac12n^2-\frac12n.
+\end{aligned}
+\]
+
+若把每个单位向量当成普通稠密右端，就会得到 \(F(n)+nS(n)\)，其首项为 \(\frac83n^3\)。利用前代中确定的零才把首项降到 \(2n^3\)。
+
+对三阶算例，三列前代按 \(e_1,e_2,e_3\) 的顺序分别需要 \(6,2,0\) 次。加上三列回代的 \(27\) 次和分解的 \(13\) 次，求逆共 \(48\) 次。再乘原来的两列右端，算到最后共需 \(48+30=78\) 次。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/solve-cost.pdf}
+\par\smallskip\small 图 2.3　三阶算例的总运算次数。逐次重做是 \(28k\)，复用分解是 \(13+15k\)，先求逆再相乘是 \(48+15k\)。后两条线平行，差值恒为 \(35\)。\end{minipage}\end{center}
+
+若任务本身要求给出逆矩阵，则求逆是必要的。若只要求解，以上比较支持保留三角因子。它比较的是四则运算总数，不能直接预报特定计算机上的运行秒数，也尚未比较舍入误差。
+
+\Needspace{6\baselineskip}\section{2.6.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 2.5　把单位阵变成逆矩阵}\label{ux4e60ux9898-2.5-ux628aux5355ux4f4dux9635ux53d8ux6210ux9006ux77e9ux9635}
+
+将 \(A\) 与单位阵并排写成 \(B=[A\mid I]\)。按 \(j=1,\ldots,n\) 的顺序，将第 \(j\) 行乘以当前主元 \(b_{jj}\) 的倒数，再用这行消去第 \(j\) 列的其余元素。解释这一算法的矩阵意义，给出能顺利完成的条件，并比较照算全部乘积与跳过零乘积的乘法次数。
+
+\textbf{解}　固定第 \(j\) 轮，记归一化前的主元为 \(p_j\)。先左乘
+
+\[
+D_j=I+\left(\frac1{p_j}-1\right)e_je_j^{\mathsf T}.
+\]
+
+记 \(\widehat B=D_jB\)，用 \(v=\widehat B e_j^{(2n)}-e_j\) 表示其第 \(j\) 列去掉主元后的向量，其中 \(e_j^{(2n)}\) 为 \(2n\) 维单位坐标向量，其余 \(e_j\) 为 \(n\) 维。此时 \(v_j=0\)，再左乘
+
+\[
+E_j=I-ve_j^{\mathsf T}
+\]
+
+就把第 \(j\) 行的 \(v_i\) 倍从第 \(i\) 行减去，主元行不变。实际逐项更新时要先存下 \(v_i\)，否则清零 \(b_{ij}\) 后可能丢掉本行后续需要的乘子。
+
+若前 \(j-1\) 列已经是 \(e_1,\ldots,e_{j-1}\)，它们在第 \(j\) 行全为零，所以这轮变换保持这些列，并把第 \(j\) 列变成 \(e_j\)。归纳至最后，令 \(M=E_nD_n\cdots E_1D_1\)，便有
+
+\[
+M[A\mid I]=[MA\mid M]=[I\mid M].
+\]
+
+于是 \(MA=I\)，方阵 \(A\) 可逆，右半块即 \(A^{-1}\)。
+
+\textbf{主元条件}　不换行时，令 \(\Delta_j\) 为 \(A\) 的 \(j\) 阶顺序主子式，\(\Delta_0=1\)。假设前 \(j-1\) 轮成功，考察左上 \(j\) 阶方块。此前每轮归一化将其行列式除以 \(p_i\)，行加法不改变它，方块以外各行的操作也不影响它。现在这个方块的前 \(j-1\) 列是单位阵相应各列，行列式正好是 \(p_j\)。故
+
+\[
+\Delta_j=p_1\cdots p_j,\qquad p_j=\frac{\Delta_j}{\Delta_{j-1}}.
+\]
+
+所以全部 \(\Delta_1,\ldots,\Delta_n\) 非零是这一无换行过程成功的充要条件。这里连最后一个主元也要取倒数。只知 \(A\) 可逆还不够，交换两行所得的二阶置换矩阵就可能让首个主元为零。
+
+\textbf{只数乘法}　每轮只求一次倒数，取倒数的除法另计。归一化一行、更新其余 \(n-1\) 行，每行各做 \(2n\) 次乘法，故逐项照算共 \(2n^3\) 次。
+
+再看第 \(j\) 轮的主元行。左半块前 \(j-1\) 个位置为零，右半块第 \(j+1\) 到第 \(n\) 个位置也为零。后者是因为最初该行右半块为 \(e_j^{\mathsf T}\)，此前只加过第 \(i<j\) 个主元行的倍数，而这些行的右半块最多用到第 \(i\) 列。这个性质可从第一轮起归纳验证。
+
+因而主元行最多有 \((n-j+1)+j=n+1\) 个非零位置。归一化和消去其余行时都可略去这批零乘积，总计至多 \(n^2(n+1)\) 次乘法。对没有额外零元素或消去抵消的一般稠密数据，首项就是 \(n^3\)。这是教材所说的近似计数，若取 \(A=I\)，可省的乘法还要更多。
+
+\Needspace{6\baselineskip}\subsection{习题 2.6　用增广矩阵求逆}\label{ux4e60ux9898-2.6-ux7528ux589eux5e7fux77e9ux9635ux6c42ux9006}
+
+按习题 2.5 的方法求下列矩阵的逆，
+
+\[
+A=\begin{pmatrix}2&4&2\\1&0&3\\3&1&2\end{pmatrix}.
+\]
+
+\textbf{解}　以下 \(R_i\) 表示当前增广矩阵的第 \(i\) 行。先将 \(R_1\) 除以 \(2\)，再从 \(R_2,R_3\) 分别减去新 \(R_1\) 的一倍、三倍，得
+
+\[
+\left(\begin{array}{ccc|ccc}
+1&2&1&\frac12&0&0\\
+0&-2&2&-\frac12&1&0\\
+0&-5&-1&-\frac32&0&1
+\end{array}\right).
+\]
+
+将 \(R_2\) 除以 \(-2\)，从 \(R_1\) 减去新 \(R_2\) 的两倍，向 \(R_3\) 加上新 \(R_2\) 的五倍，得
+
+\[
+\left(\begin{array}{ccc|ccc}
+1&0&3&0&1&0\\
+0&1&-1&\frac14&-\frac12&0\\
+0&0&-6&-\frac14&-\frac52&1
+\end{array}\right).
+\]
+
+将 \(R_3\) 除以 \(-6\)，它的右半行为 \((\frac1{24},\frac5{12},-\frac16)\)。从 \(R_1\) 减去新 \(R_3\) 的三倍，向 \(R_2\) 加上新 \(R_3\)，左半块即为单位阵。读出右半块，统一分母后得到
+
+\[
+A^{-1}=\frac1{24}
+\begin{pmatrix}
+-3&-6&12\\
+7&-2&-4\\
+1&10&-4
+\end{pmatrix}.
+\]
+
+三个主元的乘积为 \(2\cdot(-2)\cdot(-6)=24\)，与 \(\det A\) 相符。再以 \(A\) 左乘上式中的整数矩阵，三个对角元分别为 \(-6+28+2\)、\(-6+30\)、\(36-4-8\)，其余六项均为零，故积为 \(24I\)。
+
+\Needspace{6\baselineskip}\section{2.6.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　多少列右端项抵得上一次分解}\label{ux95eeux9898-a-ux591aux5c11ux5217ux53f3ux7aefux9879ux62b5ux5f97ux4e0aux4e00ux6b21ux5206ux89e3}
+
+取 \(n=300\)，求使所有前代与回代的总成本首次不低于一次分解的最小正整数 \(k\)。当 \(n\) 很大时，这个门槛约为多少？
+
+\textbf{解}　需要 \(kS(n)\ge F(n)\)。故
+
+\[
+k_{\min}=\left\lceil\frac{(n-1)(4n+1)}{6(2n-1)}\right\rceil.
+\]
+
+这里 \(F(300)=17\,954\,950\)，\(S(300)=179\,700\)，比值约为 \(99.916\)，故需 \(100\) 列。一般地，取整前的比值与 \(\frac n3\) 之比趋于一，取整至多增加一，故 \(k_{\min}\sim\frac n3\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　误选比较对象会得到什么结论}\label{ux95eeux9898-b-ux8befux9009ux6bd4ux8f83ux5bf9ux8c61ux4f1aux5f97ux5230ux4ec0ux4e48ux7ed3ux8bba}
+
+继续考虑三阶算例。若只比较每次从头分解和先求逆再相乘，何时后者严格较省？再加入复用分解的方案，结论如何变化？
+
+\textbf{解}　由 \(48+15k<28k\) 得 \(k>\frac{48}{13}\)，即从第四列起先求逆比每次重算省。取 \(k=4\)，两者分别用 \(108\) 与 \(112\) 次。复用分解只需 \(13+60=73\) 次。前两种方案的交点只能说明重复分解的代价足够大。
+
+\Needspace{6\baselineskip}\subsection{问题 C　每次只要一个分量}\label{ux95eeux9898-c-ux6bcfux6b21ux53eaux8981ux4e00ux4e2aux5206ux91cf}
+
+已知 \(PA=LU\)。针对固定的 \(j\)，对 \(k\) 个普通稠密右端只求 \(x_j\)。比较逐列求出完整解和先解 \(A^{\mathsf T}z=e_j\) 再取内积的成本。转置求解也按完整循环计数，\(n\ge2\)。
+
+\textbf{解}　转置求解把非单位三角矩阵放在前代，单位三角矩阵放在回代，合计仍为 \(S(n)\)。由 §2.5.4 得 \(x_j=z^{\mathsf T}b\)，每个内积用 \(2n-1\) 次。于是第二种方案严格较省的条件为
+
+\[
+S(n)+k(2n-1)<kS(n)
+\quad\Longleftrightarrow\quad k>\frac n{n-1}.
+\]
+
+因此 \(n=2\) 时需至少三列，\(n\ge3\) 时两列就够。若特意利用 \(e_j\) 开头的零，转置求解还可进一步节省。
+
+\Needspace{6\baselineskip}\subsection{问题 D　换主元的代价去哪了}\label{ux95eeux9898-d-ux6362ux4e3bux5143ux7684ux4ee3ux4ef7ux53bbux54eaux4e86}
+
+若每列都从当前主元及其下方元素中选绝对值最大者，另把每次大小比较也计一次，暂不计取绝对值和搬运数据。分解成本怎样变化？首项会改变吗？
+
+\textbf{解}　第 \(j\) 列有 \(n-j+1\) 个候选者，保留当前最大值并逐个与后来者比较，恰需 \(n-j\) 次。于是总成本变成
+
+\[
+F(n)+\frac{n(n-1)}2=\frac23(n^3-n).
+\]
+
+增加了二次量级的比较，三次项系数不变。实际机器上交换长行还会读写数据，这部分无法由四则运算次数推算。
+
+现在可以判断怎样少做运算。还有一个更根本的问题。若算出的 \(\hat x\) 使 \(b-A\hat x\) 很小，能否保证 \(\hat x\) 与真解接近？下一节从衡量向量和矩阵大小的范数开始。
+
+\end{document}

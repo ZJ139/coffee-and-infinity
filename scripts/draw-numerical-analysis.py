@@ -1,4 +1,4 @@
-"""Rebuild Chapter 1 figures from mathematical coordinates, in SVG and PDF."""
+"""Rebuild numerical analysis figures from mathematical coordinates, in SVG and PDF."""
 from math import exp, log, sqrt
 from pathlib import Path
 import matplotlib as mpl
@@ -242,6 +242,66 @@ def basins():
     export(fig,"basins")
 
 
+
+
+def matrix(ax, x, rows, color_for, dx=.96):
+    # Same row and column pitches on the two sides of a permutation.
+    for i, row in enumerate(rows):
+        for j, cell in enumerate(row):
+            label(ax, x+(j-1)*dx, 2.25-i, str(cell), color_for(i,j), 18)
+    for side in (-1,1):
+        end = x + side*(dx+.54)
+        line(ax,[end-.15*side,end,end,end-.15*side],[-.28,-.28,2.78,2.78],INK,1.1)
+
+
+def triangular_factors():
+    fig,ax=plt.subplots(figsize=(6.3,2.55))
+    ax.set_position([0,0,1,1])
+    ax.set(xlim=(0,9.6),ylim=(-.56,3.4))
+    ax.axis("off")
+    label(ax,.58,1.25,'L=',ORANGE,18)
+    label(ax,5.51,1.25,'U=',BLUE,18)
+    matrix(ax,2.84,[[1,0,0],[2,1,0],[-1,3,1]],lambda i,j: ORANGE if i>j else INK)
+    matrix(ax,7.77,[[1,1,1],[0,2,0],[0,0,-3]],lambda i,j: BLUE if i<=j else INK)
+    export(fig,"lu")
+
+
+def row_swap():
+    fig,ax=plt.subplots(figsize=(6.3,2.8))
+    ax.set_position([0,0,1,1])
+    ax.set(xlim=(0,10.6),ylim=(-.64,3.97))
+    ax.axis("off")
+    rows=[[2,4,2],[0,1,1],[r"-\frac{1}{2}",7,-3]]
+    for x,order in [(2.08,[0,1,2]), (8.52,[0,2,1])]:
+        label(ax,x,3.42, r'(' + ','.join(str(i) for i in ([2,1,3] if x<5 else [2,3,1])) + ')',INK,16)
+        matrix(ax,x,[rows[i] for i in order],
+               lambda i,j: (ORANGE if order[i]==2 else BLUE) if i>0 else INK,1.12)
+        line(ax,[x-.49,x-.49],[-.20,1.73],INK,.7)
+    for a,b,c in [(1.25,.25,BLUE),(.25,1.25,ORANGE)]:
+        ax.annotate("", (6.61,b), (3.99,a),arrowprops=dict(arrowstyle="-|>",lw=1.6,color=c))
+    label(ax,5.30,2.18,"S_{23}",INK,17)
+    export(fig,"pivot")
+
+
+def solve_cost():
+    fig,ax=plt.subplots(figsize=(6.5,3.6))
+    ax.set_position([.125,.14,.85,.82])
+    k=np.arange(1,9)
+    for y,c,marker,formula in [(28*k,INK,'s','28k'),(48+15*k,ORANGE,'^','48+15k'),
+                                (13+15*k,BLUE,'o','13+15k')]:
+        ax.plot(k,y,marker=marker,markersize=5.2,color=c,lw=1.7)
+        label(ax,8.24,y[-1],formula,c,15,'left')
+    ax.set(xlim=(.67,10.6),ylim=(0,240),xticks=k,yticks=[0,50,100,150,200])
+    ax.tick_params(labelsize=12,colors=INK)
+    ax.spines[['top','right']].set_visible(False)
+    ax.spines['bottom'].set_bounds(.67,8.5)
+    ax.spines['left'].set_bounds(0,230)
+    label(ax,8.49,-18,"k",size=15)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y",lw=.5,alpha=.14,color=INK)
+    export(fig,"solve-cost")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -249,3 +309,6 @@ if __name__ == "__main__":
     secant()
     bisect()
     basins()
+    triangular_factors()
+    row_swap()
+    solve_cost()
