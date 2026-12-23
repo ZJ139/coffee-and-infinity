@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第7章　数值积分（一）}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={7.4 再看龙格现象},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 7.4 再看龙格现象\par}\vspace{6pt}
+{\large 第7章　数值积分（一）\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　在 \([-5,5]\) 上等距采样，连两端共取十三点。仪器的每条读数都在 \(\frac1{26}\) 与 \(1\) 之间。用一个次数不超过十二的多项式穿过这些点，把它逐项积分，得到的结果约为 \(-0.313\)。
+
+先不找程序中的错误。若要保证任何一组正读数都给出正的求积值，权重必须满足什么条件？即使知道插值曲线的最大误差越来越大，能否断言积分也越算越差？
+
+\textbf{教材范围}　第 208---209 页 §7.4，式 (7.12) 与表 7.1。复核负权重出现的次数，补证求积误差的发散，另给出四道进阶题。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{7.4.1 十三个正读数与一个负数}\label{ux5341ux4e09ux4e2aux6b63ux8bfbux6570ux4e0eux4e00ux4e2aux8d1fux6570}
+
+回到\href{https://zj139.github.io/coffee-and-infinity/notes/6f5f39e8d1eb1e45942b95b0/}{第六章的龙格函数}。教材式 (7.12) 的积分恰好可以手算，
+
+\[
+I=\int_{-5}^5\frac{dx}{1+x^2}=2\arctan 5\approx2.74680153.
+\]
+
+记 \(f(x)=\frac1{1+x^2}\)，\(x_k=-5+\frac{10k}n\)。用全部 \(n+1\) 个点做一次牛顿--柯特斯求积，结果记为 \(I_n\)。要复算开篇的负值，可以把区间缩成 \([0,1]\)，先算出与区间长度无关的权重 \(v_k\)，
+
+\[
+\begin{aligned}
+v_k&=\int_0^1\prod_{\substack{0\le j\le n\\j\ne k}}
+                    \frac{nt-j}{k-j}\,dt,\\
+w_k&=10v_k,\qquad I_n=10\sum_{k=0}^n v_k f(x_k).
+\end{aligned}
+\]
+
+具体做法是从常数 \(1\) 起，依次乘上各个一次因子。若乘完的多项式为 \(\sum_{\ell=0}^n c_\ell t^\ell\)，就把每个 \(c_\ell\) 除以 \(\ell+1\) 后相加。所有系数、节点与读数均为有理数，保留分数至求和结束。取 \(n=12\) 得
+
+\[
+I_{12}=-\frac{8823449091740}{28195651985501}.
+\]
+
+这个负号在精确运算中已经出现。插值多项式只在指定的十三点上被要求取正值，点与点之间允许它穿过横轴。
+
+\textbf{表 7.1 校算}　第二列是教材的五位小数，第三列由分数直接舍入到小数点后八位。第四列 \(A_n=\sum_k|v_k|\) 衡量数据误差对平均值的影响。第五列沿用同一组读数，只把相邻点用线段相连再积分，所得的 \(T(n)\) 就是下节的复化梯形公式。后两列各保留六位小数。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrrr@{}}
+\toprule\noalign{}
+\(n\) & 教材 & \(I_n\) & \(A_n\) & \(T(n)\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 0.38462 & 0.38461538 & 1.000000 & 0.384615 \\
+2 & 6.79487 & 6.79487179 & 1.000000 & 5.192308 \\
+3 & 2.08145 & 2.08144796 & 1.000000 & 1.892911 \\
+4 & 2.37401 & 2.37400531 & 1.000000 & 3.285809 \\
+5 & 2.30769 & 2.30769231 & 1.000000 & 2.476923 \\
+6 & 3.87045 & 3.87044867 & 1.000000 & 2.888352 \\
+7 & 2.89899 & 2.89899441 & 1.000000 & 2.665501 \\
+8 & 1.50049 & 1.50048891 & 1.451217 & 2.784489 \\
+9 & 2.39862 & 2.39861790 & 1.000000 & 2.721866 \\
+10 & 4.67330 & 4.67330056 & 3.064795 & 2.756109 \\
+11 & 3.24477 & 3.24477294 & 1.589389 & 2.738522 \\
+12 & -0.31294 & -0.31293652 & 7.531737 & 2.748439 \\
+13 & 1.91980 & 1.91979722 & 3.247133 & 2.743568 \\
+14 & 7.89954 & 7.89954464 & 20.343550 & 2.746499 \\
+15 & 4.15556 & 4.15555899 & 8.348085 & 2.745202 \\
+\end{longtable}
+
+原表十五行的舍入都与分数计算相符。表格还能给出一个直观的比较。在第十二行，五个负权重恰好都落在偶数下标 \(2,4,6,8,10\) 上。其中第 \(6\) 个下标对应 \(x_6=0\)，最大的读数 \(1\) 乘上了一个绝对值超过 \(13\) 的负数。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/runge-integral.pdf}
+\par\smallskip\small 图 7.3　每个横坐标 \(n\) 都表示把区间等分为 \(n\) 份。两种算法各用 \(n+1\) 个函数值。水平线标出准确积分，第十二个全区间求积值已落到零以下。折线只用来连接相邻的整数次数。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{7.4.2 权重能放大多少误差}\label{ux6743ux91cdux80fdux653eux5927ux591aux5c11ux8befux5dee}
+
+求积公式对常数精确，故 \(\sum_k v_k=1\)。若每个 \(v_k\ge0\)，平均值 \(\frac{I_n}{10}\) 必在最小和最大读数之间。若有一个 \(v_j<0\)，让第 \(j\) 个读数增大，其余读数保持为 \(1\)，加权平均便可任意小。这回答了开篇的第一个问题。允许个别权重等于零，权重和为一保证至少有一个正权重。
+
+\textbf{教材校注}　第 208 页关于 \(n>8\) 时权重不全为正的说法需要分辨相邻的两个次数。按 §7.4.1 的公式，利用对称性只写出从左端到中间的一半，
+
+\[
+\begin{aligned}
+n=8:\quad &(v_0,\ldots,v_4)\\
+&=\frac1{28350}(989,5888,-928,10496,-4540),\\
+n=9:\quad &(v_0,\ldots,v_4)\\
+&=\frac1{89600}(2857,15741,1080,19344,5778).
+\end{aligned}
+\]
+
+\(n=1,\ldots,7\) 的权重逐个计算均为正。\(n=8\) 已有三个负权重，\(n=9\) 又全部为正。不能只凭一个次数门槛判断这两行。
+
+设每个读数独立容许绝对误差 \(\varepsilon\)。以 \(\widetilde I_n\) 表示改用这些读数时的结果，则
+
+\[
+\max_{|\delta_k|\le\varepsilon}|\widetilde I_n-I_n|
+=10\varepsilon A_n,\qquad
+A_n=1+2\sum_{v_k<0}|v_k|.
+\]
+
+事实上，三角不等式给出上界，让每个 \(\delta_k\) 取与 \(v_k\) 同号、大小为 \(\varepsilon\) 的值便达到它。最后一个等号来自 \(\sum v_k=1\)。若所有仪器都带同一个零点偏移 \(\delta\)，求积值只改变 \(10\delta\)，各项不能再独立地选符号。
+
+这里有两个不同的问题。\(A_n\) 控制把准确数据换成带误差的数据以后，结果会移动多远。即使用准确数据，\(I-I_n\) 仍可能很大。要解释表中的振荡，还得考察插值误差在全区间的积分。
+
+\Needspace{6\baselineskip}\section{7.4.3 峰值与面积之间还差什么}\label{ux5cf0ux503cux4e0eux9762ux79efux4e4bux95f4ux8fd8ux5deeux4ec0ux4e48}
+
+记插值多项式为 \(p_n\)。由定理 7.1 的证明有
+
+\[
+|I-I_n|\le\int_{-5}^5|f(x)-p_n(x)|\,dx
+\le10\|f-p_n\|_\infty.
+\]
+
+右端增大不能推出左端增大。峰也许很窄，正负两部分的面积还可能彼此抵消。例如 \(g_n(x)=nx\) 在此区间的最大绝对值为 \(5n\)，积分却恒等于零。
+
+\textbf{补证}　对本节的龙格函数，实际有 \(|I-I_n|\to\infty\)。证明分清这两个障碍。在右半区间内，先证明最靠近端点的一格能压过其余各格的面积绝对值之和，再在这一格内找出一段足够宽、误差足够大的区间。由偶性，左半区间只会使积分加倍。
+
+令 \(x=5y\)，\(d=\frac15\)，\(y_j=-1+\frac{2j}n\)，并记
+
+\[
+W_n(y)=\prod_{j=0}^n(y-y_j),\qquad
+e_n(y)=\frac{1}{1+25y^2}-p_n(5y).
+\]
+
+由插值唯一性，\(p_n\) 是偶多项式。多项式 \(1-(1+25y^2)p_n(5y)\) 在全部 \(y_j\) 处消失。若 \(n\) 为奇数，\(p_n\) 次数至多 \(n-1\)，上述多项式因而是 \(W_n\) 的常数倍。若 \(n\) 为偶数，原点是至少二重的零点，应改用 \(yW_n\)。代入 \(y=\mathrm i d\) 确定常数，得到
+
+\[
+e_n(y)=\frac{W_n(y)}{(1+25y^2)W_n(\mathrm i d)}
+\begin{cases}
+1,& n\text{ odd},\\
+\frac{y}{\mathrm i d},& n\text{ even}.
+\end{cases}
+\]
+
+\Needspace{6\baselineskip}\section{7.4.4 相邻两格的乘积之比}\label{ux76f8ux90bbux4e24ux683cux7684ux4e58ux79efux4e4bux6bd4}
+
+从右端向左量距离，以一格为单位，写成 \(y=1-\frac{2t}n\)。这样 \(0\le t\le\frac n2\)。记
+
+\[
+B_n(t)=\left|W_n\left(1-\frac{2t}n\right)\right|
+=\left(\frac2n\right)^{n+1}\prod_{j=0}^n|j-t|.
+\]
+
+右端的乘积平移一格，几乎每个因子都能消掉，
+
+\[
+B_n(t+1)=\frac{t+1}{n-t}B_n(t),
+\qquad 0\le t\le\frac n2-1.
+\]
+
+在整数点两边同为零。这个比值不超过一。若从 \(0\le s\le1\) 出发，第一次平移的比值至多为 \(\frac2{n-1}\)，第二次至多为 \(\frac3{n-2}\)。即使后面的每一步只用``不增加''，也已经足够。
+
+为把这个比较用于面积，设 \(n\ge6\)，\(J_n=\int_0^1B_n(s)\,ds\)。把 \(t\) 写成整数加上 \(s\)，第二格单算，其后至多有 \(n\) 格，每格都用前两次平移所得的界。若最后只剩半格，仍可用整格的上界。于是
+
+\[
+\int_1^{\frac n2} B_n(t)\,dt
+\le\left(\frac2{n-1}+\frac{6n}{(n-1)(n-2)}\right)J_n.
+\]
+
+回到 \(|e_n|\)，除了各格共有的分母 \(|W_n(\mathrm i d)|\)，还要乘以 \(\frac1{1+25y^2}\) 或 \(\frac{5y}{1+25y^2}\)。在 \(0\le y\le1\) 两者都不超过 \(1\)，而在第一格 \(y\ge\frac12\) 上两者都至少为 \(\frac1{26}\)。上式括号内趋于零，故当 \(n\) 足够大时，第一格以外的绝对面积之和小于第一格绝对面积的一半。
+
+\Needspace{6\baselineskip}\section{7.4.5 最外一格的面积}\label{ux6700ux5916ux4e00ux683cux7684ux9762ux79ef}
+
+第一格内部没有插值节点，\(e_n\) 在其中不变号。由于 \(I-I_n=10\int_0^1e_n(y)\,dy\)，且换元时 \(|dy|=\frac2n\,dt\)，刚才的比较给出
+
+\[
+|I-I_n|\ge\frac{10}{26n}\frac{J_n}{|W_n(\mathrm i d)|}
+\]
+
+对所有充分大的 \(n\) 成立。还要防止峰值只出现在极窄的地方。若 \(\frac14\le s\le\frac12\)，乘积中第一个因子 \(s\) 至少为中点处的一半，其余因子 \(j-s\) 均不小于中点处的值。因此
+
+\[
+J_n\ge\frac18B_n\left(\frac12\right).
+\]
+
+\href{https://zj139.github.io/coffee-and-infinity/notes/6f5f39e8d1eb1e45942b95b0/\#634-\%E6\%9C\%80\%E5\%90\%8E\%E4\%B8\%80\%E6\%A0\%BC\%E7\%9A\%84\%E4\%B8\%AD\%E7\%82\%B9}{§6.3.4}已经用斯特林公式与黎曼和算过这个商的指数增长率。那里为了研究偶次插值先取了偶数 \(n\)，其中的奇数连乘和黎曼和计算对每个正整数 \(n\) 都成立。具体而言，
+
+\[
+\begin{aligned}
+B_n\left(\frac12\right)&=\frac{(2n)!}{2^n n^{n+1} n!},\\
+\frac1n\log|W_n(\mathrm i d)|&\longrightarrow
+\frac12\int_0^1\log(t^2+d^2)\,dt,\\
+\frac1n\log\frac{B_n(\frac12)}{|W_n(\mathrm i d)|}
+&\longrightarrow\log2-\frac12\log\frac{26}{25}-\frac15\arctan5>0.
+\end{aligned}
+\]
+
+所以即使再除以 \(n\)，这个商仍趋于无穷。求积误差的绝对值也就趋于无穷。若回看误差的符号，第一格上 \(W_n(y)<0\)。将 \(W_n(\mathrm i d)\) 中对称的节点两两相乘，每对贡献一个负数。当 \(n=2m\) 或 \(2m+1\) 时，充分大以后 \(I-I_n\) 的符号都是 \((-1)^m\)。因此求积值会向正负两侧振荡。
+
+\Needspace{6\baselineskip}\section{7.4.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　不许出现负读数}\label{ux95eeux9898-a-ux4e0dux8bb8ux51faux73b0ux8d1fux8bfbux6570}
+
+设所有读数独立地落在 \([0,1]\) 中。仅用 \(A_n\) 表示求积结果 \(I_n\) 的全部可能值。
+
+\textbf{解}　设正权重 \(v_k\) 之和为 \(P\)，负权重的绝对值之和为 \(N\)。则 \(P-N=1\)，\(P+N=A_n\)。让正权位置都取一、负权位置都取零，得到上端点 \(10P\)，反过来得到下端点 \(-10N\)。两组读数间的线性插值能取遍中间各值，因而所求区间为
+
+\[
+[5(1-A_n),\,5(1+A_n)].
+\]
+
+\Needspace{6\baselineskip}\subsection{问题 B　处处非负的多项式}\label{ux95eeux9898-b-ux5904ux5904ux975eux8d1fux7684ux591aux9879ux5f0f}
+
+某个权重 \(w_j<0\)。能否写出一个处处非负、准确积分严格为正的多项式，使求积公式只给出 \(w_j\)？
+
+\textbf{解}　取第 \(j\) 个拉格朗日基函数的平方 \(L_j^2\)。它在 \(x_j\) 处等于一，在其余节点为零，故求积值等于 \(w_j\)。由连续性，它在 \(x_j\) 附近的一段区间上严格为正，积分也严格为正。它的次数是 \(2n\)，这与公式对不超过 \(n\) 次的多项式精确并无矛盾。
+
+\Needspace{6\baselineskip}\subsection{问题 C　负权并不排斥收敛}\label{ux95eeux9898-c-ux8d1fux6743ux5e76ux4e0dux6392ux65a5ux6536ux655b}
+
+在 \([0,1]\) 上记 \(T(m)\) 为复化梯形公式。取 \(m\ge2\)，令
+
+\[
+Q_m(f)=T(m)+f(0)-f\left(\frac1m\right).
+\]
+
+证明每个公式都有负权重，但对每个固定的连续函数都收敛。它的权重绝对值之和趋于多少？
+
+\textbf{解}　\(\frac1m\) 处的权重由 \(\frac1m\) 变成 \(\frac1m-1<0\)，其余权重均为正，权重和仍为一。绝对值之和为 \(1+2(1-\frac1m)\)，趋于 \(3\)。梯形和是左右两种黎曼和的平均，连续函数的这两种和均收敛到积分。又由 \(f\) 在零点的连续性，新增的差趋于零。
+
+\Needspace{6\baselineskip}\subsection{问题 D　从一条函数反推权重}\label{ux95eeux9898-d-ux4eceux4e00ux6761ux51fdux6570ux53cdux63a8ux6743ux91cd}
+
+无需逐项计算高次求积权重，证明本节的 \(A_n\) 趋于无穷。再说明若插值型求积公式的权重绝对值之和一致有界，为什么对每个连续函数都收敛。
+
+\textbf{解}　对龙格函数，\(|I_n|\le10A_n\)。由 \(|I-I_n|\to\infty\) 和 \(I\) 有限可知 \(|I_n|\to\infty\)，故 \(A_n\to\infty\)。
+
+一般地，设 \(Q_n\) 对所有次数不超过 \(n\) 的多项式精确，且权重绝对值之和不超过固定常数 \(C\)。由魏尔斯特拉斯逼近定理，给定 \([a,b]\) 上的连续函数 \(g\) 和 \(\varepsilon>0\)，可先取多项式 \(p\) 使 \(\|g-p\|_\infty<\varepsilon\)。假设所有节点都在区间内。固定这个 \(p\)，再令 \(n\ge\deg p\)，则
+
+\[
+\begin{aligned}
+\left|\int_a^b g(x)\,dx-Q_n(g)\right|
+&\le\left|\int_a^b(g-p)(x)\,dx\right|+|Q_n(g-p)|\\
+&\le(b-a+C)\varepsilon .
+\end{aligned}
+\]
+
+由于 \(\varepsilon\) 任意，结论成立。正权公式若对常数精确，可直接取 \(C=b-a\)。第十章将再次用到这条思路。
+
+\Needspace{6\baselineskip}\section{7.4.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+为什么 \(n=8\) 和 \(n=9\) 要分开讨论？若把求积结果除以区间长度，怎样从权重读出数据误差的最大放大倍数？最后只用一行式子写出 \(B_n(t+1)\) 与 \(B_n(t)\) 的关系，说明为什么第一格能决定整个积分误差的符号。
+
+复核时留意两种不同的计算。复算第十二行要保留权重的正负号。估计读数误差的最坏影响则要先对权重逐项取绝对值。下一节固定每一小段上的插值次数，看看同一批读数怎样得到收敛的求积公式。
+
+\end{document}

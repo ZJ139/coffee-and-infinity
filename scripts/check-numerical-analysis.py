@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–6.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–7.8。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1090,6 +1090,114 @@ def interpolation(verify_text):
     print("第六章用内维尔递推与三分法复算 78 个局部峰值，核对 12 行最大误差和 6 行中心差分。")
 
 
+def quadrature(verify_text):
+    """Newton–Cotes by moment matching, Romberg by interpolation at zero."""
+    F = Fraction
+    def dec(q):
+        return D(q.numerator)/D(q.denominator)
+
+    # Solve the moment equations by exact elimination instead of integrating
+    # cardinal polynomials. The unknowns are normalized weights on [-1,1].
+    table = []
+    for n in range(1,16):
+        x = [F(2*j-n,n) for j in range(n+1)]
+        a = [[u**k for u in x]+[F(int(k%2==0),k+1)] for k in range(n+1)]
+        for k in range(n+1):
+            p = next(i for i in range(k,n+1) if a[i][k])
+            a[p],a[k] = a[k],a[p]
+            a[k] = [v/a[k][k] for v in a[k]]
+            for i in range(n+1):
+                if i!=k:
+                    a[i] = [v-a[i][k]*w for v,w in zip(a[i],a[k])]
+        w = [row[-1] for row in a]
+        check(w==w[::-1] and sum(w)==1, "习题 7.1")
+        if n<=9:
+            check([j for j,v in enumerate(w) if v<0]==([2,4,6] if n==8 else []), "§7.4 负权")
+        if n==8:
+            check(sum(map(abs,w))==F(6857,4725) and w[4]==-F(454,2835), "§7.2 九点权重")
+        y = [1/(1+25*u*u) for u in x]
+        value = 10*sum(v*t for v,t in zip(w,y))
+        trap = F(10,n)*(sum(y)-(y[0]+y[-1])/2)
+        if n==12:
+            check(value==-F(8823449091740,28195651985501), "表 7.1 负面积")
+        table.append((n,fixed(dec(value),5),fixed(dec(value),8),
+                      fixed(dec(sum(map(abs,w))),6),fixed(dec(trap),6)))
+    if verify_text:
+        compare(4,table,7)
+
+    # Outer nodes in exercise 7.7, the endpoint slopes of 7.11 and
+    # Euler–Maclaurin coefficients from zero-mean antiderivatives.
+    for k in range(5):
+        e = F(1,k+1) - F(-(-1)**k+13*0**k+13-2**k,24)
+        check(e==(F(11,30) if k==4 else 0), "习题 7.7")
+    for k in range(5):
+        moment = F(1+(-1)**k,k+1)
+        slope = k*(1-(-1)**(k-1)) if k else 0
+        rem = moment-(1+(-1)**k)+F(slope,3)
+        check(rem==(F(16,15) if k==4 else 0), "习题 7.11")
+    q = [F(0),F(-1)]
+    cs = []
+    for degree in range(2,14):
+        q = [F(0)]+[v/(k+1) for k,v in enumerate(q)]
+        if degree%2==0:
+            q[0] = -sum(v/(k+1) for k,v in enumerate(q))
+            cs.append(sum(q)/2**degree)
+        else:
+            check(sum(q)==0, "定义 7.3 奇次边界")
+    check(cs==[F(-1,12),F(1,720),F(-1,30240),F(1,1209600),
+               F(-1,47900160),F(691,1307674368000)], "注 7.1")
+    for m in [1,2,3,4,8,16,32]:
+        x = [F(i,m) for i in range(m+1)]
+        t = sum(u**2*(1-u)**2 for u in x)/m
+        check(F(1,30)-t==F(1,30*m**4), "习题 7.9 反例")
+
+    def interpolate(t,k):
+        z = [F(1,4**j) for j in range(k+1)]
+        return sum(v*dec(math.prod(b/(b-a) for b in z if b!=a)) for v,a in zip(t,z))
+
+    expected, ratios = [], []
+    for mode in range(2):
+        def integrand(x):
+            return (-2*x).exp()/(1+4*x) if mode==0 else x**(D(1)/3)
+        ns = [4,8,16,32,64]
+        ts = [(sum(integrand(D(j)/m) for j in range(1,m))+
+               (integrand(D(0))+integrand(D(1)))/2)/m for m in ns]
+        for i,m in enumerate(ns):
+            expected.append([m]+[fixed(interpolate(ts[i:],k),9) for k in range(5-i)])
+        for i in range(3):
+            def ratio(a,b,c):
+                return (a-b)/(b-c)
+            t = ts[i:i+3]
+            r = ratio(*t)
+            row = [ns[i],fixed(ratio(*(fixed(v,6) for v in t)),6),fixed(r,6)]
+            if mode:
+                row.append(fixed(r.ln()/D(2).ln(),6))
+            ratios.append(row)
+    if verify_text:
+        s = (NOTES/"ch07-s7.md").read_text()
+        rows = [[cell(v) for v in line.split('|') if v.strip()]
+                for line in s.splitlines() if re.match(r'^\| \d+',line)]
+        check(rows==expected+ratios, "表 7.3、7.4 及习题 7.9、7.10 复算")
+
+    # Bound Simpson's sum by replacing exp(-2x) at each node with
+    # exact rational Taylor bounds. The positive weights preserve order.
+    n = 1024
+    lo = hi = F(0)
+    for i in range(n+1):
+        x = F(i,n)
+        term = s = F(1)
+        for j in range(1,26):
+            term *= -2*x/j
+            s += term
+        weight = F(1 if i in (0,n) else 2+2*(i%2),3*n)/(1+4*x)
+        lo += weight*s
+        hi += weight*(s-term)
+    check(F("0.22045821936150")<lo<hi<F("0.22045821936152"), "§7.7 独立辛普森和")
+    error = F(10240,180*n**4)
+    check(F("0.22045821930")<lo-error<hi+error<F("0.22045821942"), "§7.7 独立积分界")
+    print("第七章核对 15 组权重、6 个端点系数、30 格外推值与 6 行误差比，用有理数独立夹住表 7.3 的积分。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1107,6 +1215,7 @@ if __name__ == "__main__":
         shifted_spectra(not args.numbers_only)
         spectral_errors(not args.numbers_only)
         interpolation(not args.numbers_only)
+        quadrature(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

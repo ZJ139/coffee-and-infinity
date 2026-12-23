@@ -3,11 +3,13 @@ Run in the repository with Python 3, Pandoc, XeLaTeX and xeCJK installed.
 """
 from pathlib import Path
 import re, subprocess, sys, json
+from urllib.parse import quote, urljoin
 
 root = Path(__file__).resolve().parents[1]
 notes = root / 'content/notes/numerical-analysis'
 catalog = json.loads((root/'src/numericalAnalysisCatalog.json').read_text())
 chapters = {c['number']:c['title'] for c in catalog['chapters']}
+site = json.loads((root/'site.config.json').read_text())['siteUrl']
 preamble = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=23mm,footskip=11mm]{geometry}
 \usepackage{amsmath,amssymb}
@@ -49,6 +51,10 @@ def convert(text):
         return (r'\begin{center}\begin{minipage}{.90\linewidth}\centering'+'\n'+
                 r'\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/'+m[1]+'.pdf}\n'+
                 r'\par\smallskip\small '+convert(m[2]).strip()+r'\end{minipage}\end{center}')
+    # Local links in a downloaded PDF must still point to the published course.
+    def absolute_link(m):
+        return ']('+quote(urljoin(site,m[1]),safe=':/#?&=%-')+')'
+    text=re.sub(r'\]\(/((?:notes|math|cs)/[^)\s]*)\)',absolute_link,text)
     figures=[]
     def mark(m):
         figures.append(figure(m))
@@ -80,6 +86,12 @@ def build(path):
         'ch06-s3': [('**表 6.1 校算**',21),('### 问题 C',30)],
         'ch06-s5': [('## 6.5.7 ',11)],
         'ch06-s6': [('## 6.6.3 ',11)],
+        'ch07-s2': [('## 7.2.5 ',11)],
+        'ch07-s3': [('## 7.3.6 ',13)],
+        'ch07-s5': [('### 问题 D',23)],
+        'ch07-s6': [('## 7.6.6 ',12), ('### 问题 D',24)],
+        'ch07-s7': [('## 7.7.4 ',19), ('## 7.7.5 ',12)],
+        'ch07-s8': [('### 问题 D',22)],
     }
     for marker,lines in room.get(path.stem,[]):
         body=body.replace('\n'+marker,'\n\\Needspace{'+str(lines)+'\\baselineskip}\n\n'+marker)

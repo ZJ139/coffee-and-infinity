@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第7章　数值积分（一）}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={7.7 外推法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 7.7 外推法\par}\vspace{6pt}
+{\large 第7章　数值积分（一）\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　实验员把区间四等分、八等分，得到两个梯形近似值 \(0.248802\) 和 \(0.227979\)。他把后一个数再往下调了 \(0.006941\)，报出 \(0.221038\)。没有真值，他是怎样想到这个改动量的？若实际误差只随步长的一次方衰减，该往下调多少？
+
+再想一想，若这两次结果恰好相等，你愿意在报告中写``误差为零''吗？
+
+\textbf{教材范围}　第 215---219 页 §7.7，式 (7.21)、表 7.2---7.4，习题 7.9、7.10 见第 221---222 页。补充两张数表的独立校验、分数阶的证明和换元。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{7.7.1 用两次近似求一个未知系数}\label{ux7528ux4e24ux6b21ux8fd1ux4f3cux6c42ux4e00ux4e2aux672aux77e5ux7cfbux6570}
+
+上一讲算出的第一个端点修正含有 \(f'(b)-f'(a)\)。手里只有函数值，直接套公式还要想办法估导数。先把端点信息全装进一个未知数 \(C\)，看看它在两张网格上怎样变化。
+
+记 \(I=\int_a^b f(x)\,dx\)，\(h=\frac{b-a}{m}\)，\(T(m)\) 为复化梯形值。设 \(f\in C^4[a,b]\)。定理 7.4 取 \(k=2\) 得
+
+\[
+\begin{aligned}
+I-T(m)&=Ch^2+O(h^4),\\
+I-T(2m)&=\tfrac14 Ch^2+O(h^4),\\
+C&=-\tfrac1{12}\bigl(f'(b)-f'(a)\bigr).
+\end{aligned}
+\]
+
+两次用的是同一函数、同一对端点，因而未知系数相同。两式相减，细网格还剩的误差与刚才改动的量有了联系，
+
+\[
+I-T(2m)=\frac{T(2m)-T(m)}{3}+O(h^4).
+\]
+
+开头两数只印到小数点后六位。用它们相减，后一次改动为 \(-0.020823\)。若误差每次只剩四分之一，这次改动就补上了细网格剩余误差的三倍。于是再往下调 \(0.006941\)。若只剩二分之一，则还要往下调 \(0.020823\)。
+
+把修正量加回去，得到\textbf{理查森外推}
+
+\[
+T_1(m)=T(2m)+\frac{T(2m)-T(m)}{3}
+      =\frac{4T(2m)-T(m)}3.
+\]
+
+习题 7.8 已逐个核对权重，\(T_1(m)=S(2m)\)。辛普森公式有了第二种来历。一个推导要求三点二次插值，另一个推导只要求能在两种步长下消去同一个二阶项。
+
+\Needspace{6\baselineskip}\section{7.7.2 为什么下一轮要乘十六}\label{ux4e3aux4ec0ux4e48ux4e0bux4e00ux8f6eux8981ux4e58ux5341ux516d}
+
+假定 \(f\in C^8[a,b]\)。把式 (7.20) 留到六次项，
+
+\[
+I-T(m)=C_1h^2+C_2h^4+C_3h^6+O(h^8).
+\]
+
+外推时，误差中的 \(C_rh^{2r}\) 变成原来的 \(\frac{4\cdot 2^{-2r}-1}{3}\) 倍。代入前三项，
+
+\[
+I-T_1(m)=-\frac14 C_2h^4-\frac5{16}C_3h^6+O(h^8).
+\]
+
+间隔减半，四次项只剩十六分之一。要让它消失，就用 \(16T_1(2m)-T_1(m)\)，再除以 \(15\) 保持常数精确。递推下去便得到\textbf{龙贝格求积法}。记 \(T_0(m)=T(m)\)，对 \(k\ge1\) 定义
+
+\[
+T_k(m)=\frac{4^k T_{k-1}(2m)-T_{k-1}(m)}{4^k-1}.
+\qquad (7.21)
+\]
+
+\textbf{误差阶}　固定 \(k\)。若 \(f\in C^{2k+2}[a,b]\)，则 \(I-T_k(m)=O(h^{2k+2})\)。
+
+\textbf{证明}　定理 7.4 给出前 \(k\) 项的偶次展开，余项为 \(O(h^{2k+2})\)。第 \(j\) 次外推把每个 \(h^{2r}\) 项的系数乘以
+
+\[
+\frac{4^{j-r}-1}{4^j-1}.
+\]
+
+当 \(j=r\) 时这个因子为零。此前已经消失的幂次不会重新产生。有限次常系数线性组合仍将余项控制在 \(O(h^{2k+2})\) 内，于是结论成立。
+
+这里让 \(m\) 增大，保持列号 \(k\) 固定。若固定初始网格，向右无限增列，所需导数阶数和误差常数也在变。刚才的证明没有给出这样的收敛保证。
+
+\Needspace{6\baselineskip}\section{7.7.3 六十五个函数值如何填满十五格}\label{ux516dux5341ux4e94ux4e2aux51fdux6570ux503cux5982ux4f55ux586bux6ee1ux5341ux4e94ux683c}
+
+表 7.2 的左列依次取 \(m=4,8,16,32,64\)。先算最粗一行。把每个旧区间一分为二，旧点的权重全部减半，每段只新增中点。于是
+
+\[
+T(2m)=\frac{T(m)}2+\frac h2\sum_{i=1}^m
+f\left(a+\left(i-\tfrac12\right)h\right).
+\]
+
+起初需要五点，后面依次新增 \(4,8,16,32\) 点，总计 \(65\) 点。若五张网格互不共享，便要 \(129\) 次求值。其余十格只做四则运算。
+
+按教材的排法，每个新格使用左边与左下方两格。第一列有五个数，接着是四个、三个、两个、一个。右上角 \(T_4(4)\) 用到了 \(T(64)\)。一般地，\(T_k(m)\) 用到的最细网格有 \(2^k m\) 段。比较计算代价相同的结果，要沿着从左下到右上的斜线读表。
+
+\textbf{表 7.3 复算}　取 \(f(x)=\frac{e^{-2x}}{1+4x}\)，积分区间为 \([0,1]\)。以下两表都用 60 位十进制工作精度，从未舍入到显示位数的上一列递推，最后才保留九位小数。留空处需另加更细网格。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\(m\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_1(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_2(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_3(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_4(m)\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+4 & 0.248801970 & 0.221037671 & 0.220469823 & 0.220458343 & 0.220458220 \\
+8 & 0.227978746 & 0.220505314 & 0.220458522 & 0.220458220 & \\
+16 & 0.222373672 & 0.220461447 & 0.220458225 & & \\
+32 & 0.220939503 & 0.220458426 & & & \\
+64 & 0.220578696 & & & & \\
+\end{longtable}
+
+例如，用左列前两项得到 \(T_1(4)\)，第二、三项给出 \(T_1(8)\)。再将 \(T_1(8)\) 与 \(T_1(4)\) 的差除以 \(15\)，加在 \(T_1(8)\) 上，得到 \(T_2(4)\approx0.220469823\)。最后两列看起来已十分接近。要证明保留六位小数确实应写 \(0.220458\)，还可走另一条路。
+
+\textbf{独立校验}　由莱布尼茨公式，对 \(0\le x\le1\)，
+
+\[
+\begin{aligned}
+|f^{(4)}(x)|
+&\le \sum_{j=0}^4\binom4j 2^j(4-j)!\,4^{4-j}\\
+&=24\cdot4^4\sum_{j=0}^4\frac{1}{2^j j!}<10240.
+\end{aligned}
+\]
+
+另用 \(1024\) 小段的复化辛普森公式。按 §7.5 的符号，式 (7.18) 中应代 \(m=512\)。截断误差小于 \(\frac{10240}{180\cdot1024^4}<5.18\times10^{-11}\)。
+
+还要控制这次复算本身。令 \(P_j(t)=\sum_{\ell=0}^j\frac{(-t)^\ell}{\ell!}\)。泰勒余项的符号给出 \(P_{25}(2x)\le e^{-2x}\le P_{24}(2x)\)。分别除以 \(1+4x\)，用正的辛普森权重求和，所得两数之差至多为 \(\frac{2^{25}}{25!}\)。代入有理节点 \(x_i=\frac{i}{1024}\)，用有理数分别累加，得到
+
+\[
+0.22045821936150<S(1024)<0.22045821936152.
+\]
+
+加上截断误差，\(I\) 位于 \(0.22045821930\) 和 \(0.22045821942\) 之间。这一次，六位小数有了独立的保证。
+
+\Needspace{19\baselineskip}
+
+\Needspace{6\baselineskip}\section{7.7.4 一处端点改变了整张表}\label{ux4e00ux5904ux7aefux70b9ux6539ux53d8ux4e86ux6574ux5f20ux8868}
+
+\textbf{表 7.4 复算}　把被积函数换成 \(x^{\frac13}\)，同样在 \([0,1]\) 上积分，真值为 \(\frac34\)。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\(m\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_1(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_2(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_3(m)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(T_4(m)\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+4 & 0.708055337 & 0.741448171 & 0.746949898 & 0.748818767 & 0.749534021 \\
+8 & 0.733099962 & 0.746606040 & 0.748789566 & 0.749531227 & \\
+16 & 0.743229520 & 0.748653095 & 0.749519639 & & \\
+32 & 0.747297202 & 0.749465480 & & & \\
+64 & 0.748923410 & & & & \\
+\end{longtable}
+
+最后两列的顶端仅相差约 \(0.000715\)，若比较同一批数据给出的 \(T_3(8)\) 和 \(T_4(4)\)，差更小，只有约 \(0.00000279\)。但 \(T_4(4)\) 离真值还差约 \(0.000466\)。原因从式 (7.21) 就能读到，第四次修正本来就把两格的差除以 \(255\)。修正量变小有时只是除数变大。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/romberg-error.pdf}
+\par\smallskip\small 图 7.6　每次都使用最细网格上的 65 个函数值。横轴是外推次数，纵轴是绝对误差，按对数刻度绘制。蓝线对应表 7.3，橙线对应表 7.4。两表共 30 个结果用未截短的数据舍入到六位小数，与原表相符。\end{minipage}\end{center}
+
+这时有两条办法。其一，先看梯形值的增量比。习题 7.10 将证明这里的主项为 \(A m^{-\frac43}\)。把第一次外推中的 \(4\) 换成 \(2^{\frac43}\)，用 \(T(32)\) 和 \(T(64)\) 便得到约 \(0.749993396\)。其二，若还可以自由选点，把端点处理掉往往更直接。令 \(x=t^3\)，则
+
+\[
+\int_0^1 x^{\frac13}\,dx=\int_0^1 3t^3\,dt.
+\]
+
+右边一次辛普森求积就精确。若只能使用已经采好的等距数据，换元需要的新点未必存在，两种办法对数据有不同要求。
+
+\Needspace{12\baselineskip}
+
+\Needspace{6\baselineskip}\section{7.7.5 教材习题}\label{ux6559ux6750ux4e60ux9898}
+
+\Needspace{6\baselineskip}\subsection{习题 7.9　两次求积增量之比一定趋于四吗}\label{ux4e60ux9898-7.9-ux4e24ux6b21ux6c42ux79efux589eux91cfux4e4bux6bd4ux4e00ux5b9aux8d8bux4e8eux56dbux5417}
+
+设 \(f\in C^4[a,b]\)，比较连续三次复化梯形求积的差，考察
+
+\[
+R_m=\frac{T(m)-T(2m)}{T(2m)-T(4m)}.
+\]
+
+教材要求证明 \(R_m\to4\)，再用表 7.3 计算 \(m=4,8,16\) 时的值。先检查这个极限需要哪些条件。
+
+\textbf{解}　设 \(e_m=I-T(m)\)。由定理 7.4，令 \(h=\frac{b-a}{m}\)，得
+
+\[
+e_m=A h^2+O(h^4),\qquad A=-\frac{f'(b)-f'(a)}{12}.
+\]
+
+真值在作差时消去，因而
+
+\[
+\begin{aligned}
+T(m)-T(2m)&=e_{2m}-e_m=-\frac34 A h^2+O(h^4),\\
+T(2m)-T(4m)&=e_{4m}-e_{2m}=-\frac3{16} A h^2+O(h^4).
+\end{aligned}
+\]
+
+若 \(f'(b)\ne f'(a)\)，分母从某项起非零，分子、分母同除以 \(h^2\) 后取极限即得 \(4\)。表 7.3 中 \(f'(0)=-6\)，\(f'(1)=-\frac{14}{25}e^{-2}\)，满足这个条件。
+
+原题仅有四阶连续可导的假设。取 \([0,1]\) 上的 \(f(x)=x^2(1-x)^2\)，两端斜率都是零，三阶导数之差为 \(24\)。四阶导数为常数，式 (7.20) 中取 \(k=2\)，利用 \(q_4\) 的积分为零，得 \(e_m=\frac{h^4}{30}\)。于是对每个 \(m\) 都有 \(R_m=16\)。若取一次函数，三个梯形值完全相同，连比值都无定义。
+
+表 7.3 只印到小数点后六位。例如首行给出 \(R_4=\frac{20823}{5605}\)。下表将直接用印刷值相减的结果与保留 60 位十进制工作精度、只在最终比值处舍入的结果并列。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+\(m\) & 用表 7.3 的印刷值 & 重新求积 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+4 & 3.715076 & 3.715067 \\
+8 & 3.908647 & 3.908238 \\
+16 & 3.972299 & 3.974888 \\
+\end{longtable}
+
+最后一行用印刷值得到的分母只有 \(0.000361\)，两个输入各自至多半个末位单位的误差，合起来可使这个差改变 \(0.000001\)。用相近的数作差来估阶，应保留比最终展示更多的位数。
+
+\Needspace{6\baselineskip}\subsection{习题 7.10　由三次求积辨认分数阶}\label{ux4e60ux9898-7.10-ux7531ux4e09ux6b21ux6c42ux79efux8fa8ux8ba4ux5206ux6570ux9636}
+
+当四阶导数不再连续，假定已知 \(e_m=A m^{-\alpha}+E(m)\)，其中 \(\alpha>0\) 且 \(m^\alpha E(m)\to0\)。求上题的比值极限，并据表 7.4 推测 \(\alpha\)。
+
+\textbf{解}　先设 \(A\ne0\)。固定 \(j=1,2\) 时也有 \(E(2^jm)=o(m^{-\alpha})\)，故
+
+\[
+\begin{aligned}
+e_{2m}-e_m&=A(2^{-\alpha}-1)m^{-\alpha}+o(m^{-\alpha}),\\
+e_{4m}-e_{2m}&=2^{-\alpha}A(2^{-\alpha}-1)m^{-\alpha}+o(m^{-\alpha}).
+\end{aligned}
+\]
+
+第二行首项系数非零，故 \(R_m\to2^\alpha\)。比值为正时可用 \(\log_2 R_m\) 估计阶数。沿用上一题的两种精度，最后一列由未舍入的复算值计算。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+\(m\) & 用表 7.4 的印刷值 & 重新求积 & \(\log_2 R_m\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+4 & 2.472359 & 2.472430 & 1.305930 \\
+8 & 2.490779 & 2.490254 & 1.316293 \\
+16 & 2.501230 & 2.501328 & 1.322694 \\
+\end{longtable}
+
+\textbf{补证}　表中的函数 \(x^{\frac13}\) 在原点附近有一个直接的尺度提示。在第一个小区间 \([0,h]\) 上，真积分为 \(\frac34 h^{\frac43}\)，梯形面积为 \(\frac12 h^{\frac43}\)。单是这一段就留下了 \(\frac14 h^{\frac43}\) 的误差。其余各段会改变这个阶数吗？
+
+令 \(h=\frac1m\)，将第 \(j+1\) 段按 \(x=ht\) 放大，得到
+
+\[
+\begin{aligned}
+d_j&=\int_j^{j+1}t^{\frac13}\,dt-\frac{j^{\frac13}+(j+1)^{\frac13}}2,\\
+e_m&=h^{\frac43}\sum_{j=0}^{m-1}d_j.
+\end{aligned}
+\]
+
+严格凹性给出 \(d_j>0\)。对 \(j\ge1\)，由单段梯形误差界，\(d_j\le\frac1{54}j^{-\frac53}\)。于是 \(A=\sum_{j=0}^\infty d_j\) 有限且为正。尾和为 \(O(m^{-\frac23})\)，从而
+
+\[
+e_m=A m^{-\frac43}+O(m^{-2}).
+\]
+
+这就证实了 \(\alpha=\frac43\)，极限为 \(2^{\frac43}\approx2.519842\)。若原题允许 \(A=0\)，所给信息只说明误差比 \(m^{-\alpha}\) 更小。刚才的函数也满足取 \(A=0,\alpha=1\) 的假设，比值极限却不等于 \(2\)。因此用比值辨认的应是首个非零项的阶数。
+
+\Needspace{6\baselineskip}\section{7.7.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　三倍加密}\label{ux95eeux9898-a-ux4e09ux500dux52a0ux5bc6}
+
+设 \(I-Q(h)=Ch^p+O(h^{p+1})\)，\(p>0\)。现有 \(Q(h)\) 和 \(Q(\frac h3)\)。怎样消去首项？若只知道误差为 \(O(h^p)\) 呢？
+
+\textbf{解}　用细值乘 \(3^p\)，减去粗值，除以 \(3^p-1\)。首项抵消，余项为 \(O(h^{p+1})\)。只给大阶界时，系数可能来回变号。例如令误差等于 \(h^p\cos(\pi\log_3 h)\)。步长缩为三分之一，余弦反号。沿 \(h=3^{-j}\) 取值，外推误差的绝对值为 \(\frac{2h^p}{3^p-1}\)，没有升阶。
+
+\Needspace{6\baselineskip}\subsection{问题 B　用插值解释外推}\label{ux95eeux9898-b-ux7528ux63d2ux503cux89e3ux91caux5916ux63a8}
+
+若把梯形值看成 \(z=h^2\) 的函数，解释怎样在 \(z=0\) 求值。为什么三个网格恰好给出 \(T_2(m)\)？
+
+\textbf{解}　令 \(z_0=h^2,z_1=\frac{h^2}4,z_2=\frac{h^2}{16}\)，相应纵坐标为三个梯形值。相邻两点的直线在零点给出 \(T_1(m)\) 和 \(T_1(2m)\)。记这两条直线为 \(L_{01},L_{12}\)，则
+
+\[
+P(z)=\frac{(z-z_2)L_{01}(z)+(z_0-z)L_{12}(z)}{z_0-z_2}
+\]
+
+在三个节点上逐一满足插值条件，次数不超过二。代入零得到 \(\frac{16T_1(2m)-T_1(m)}{15}\)。三个横坐标都为正，目标点在它们的范围外，这解释了``外推''一词。
+
+\Needspace{6\baselineskip}\subsection{问题 C　误差究竟属于哪一个数}\label{ux95eeux9898-c-ux8befux5deeux7a76ux7adfux5c5eux4e8eux54eaux4e00ux4e2aux6570}
+
+设细、粗两次算法满足 \(I-Q(h)=Ch^p+o(h^p)\)，\(C\ne0\)。有同学把 \(\frac{|Q(\frac h2)-Q(h)|}{2^p-1}\) 当作外推以后结果的误差。判断对错。
+
+\textbf{解}　两次展开相减，该商等于 \(|C|(\frac h2)^p+o(h^p)\)，是细网格值绝对误差的渐近等价量。外推结果的误差已经是 \(o(h^p)\)。例如对二次函数用梯形法，外推后精确，原来的商仍可能为正。要估外推值的误差，需要同一外推列的后续值和相应的首项信息。
+
+\Needspace{6\baselineskip}\subsection{问题 D　最后一列会把舍入误差放大多少}\label{ux95eeux9898-d-ux6700ux540eux4e00ux5217ux4f1aux628aux820dux5165ux8befux5deeux653eux5927ux591aux5c11}
+
+设各初始梯形值已有绝对误差至多 \(\delta\)，暂忽略外推运算自身的舍入。证明不论列数多少，传到任意格的误差都不超过 \(e^{\frac89}\delta\)。
+
+\textbf{解}　设第 \(j\) 列最大扰动为 \(D_j\)。由三角不等式，
+
+\[
+D_j\le\left(1+\frac{2}{4^j-1}\right)D_{j-1}.
+\]
+
+由 \(4^j-1\ge\frac34 4^j\) 以及 \(1+u\le e^u\)，得
+
+\[
+D_k\le\delta\exp\left(\frac83\sum_{j=1}^\infty4^{-j}\right)
+=e^{\frac89}\delta.
+\]
+
+这只控制了初始误差的传播。两格很接近时，它们的差仍会丢失相对精度，由差估计收敛阶就可能变得困难。
+
+\Needspace{6\baselineskip}\section{7.7.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+写出 \(T_2(8)\) 依赖的三个梯形值，数清需要几个不同节点。再解释，若被积函数两端斜率相等，为什么不能从四阶连续可导直接断定增量比趋于四？
+
+核对时应得到 \(T(8),T(16),T(32)\) 和 \(33\) 个节点。第二问要检查二阶项的系数。下一讲更进一步，构造一张每格完全相同、却没有一格算对的表。
+
+\end{document}
