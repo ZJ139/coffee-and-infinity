@@ -16,14 +16,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix "$RUNNER_TEMP/check" --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: '"$RUNNER_TEMP/check/node_modules/.bin/playwright" install --with-deps webkit chromium'
-      - run: npm ci
-      - name: Prepare TeX for the section titles
-        run: |
-          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils poppler-data
-          # Ubuntu 24.04 ships fontspec before the \SetKeys API.
-          sed -i 's/^\\RequirePackage{fontspec}/\\RequirePackage[no-math]{fontspec}/; /^\\SetKeys\[fontspec\]{no-math}/d' assets/tex/cm-bea.sty
-      - name: Check the rendered course directories
+      - run: '"$RUNNER_TEMP/check/node_modules/.bin/playwright" install --with-deps webkit chromium firefox'
+      - name: Compare typesetting in WebKit, Chromium and Firefox
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/check/node_modules/playwright/index.mjs
-        run: node --import tsx scripts/check-reader-branch.mjs
+        run: node scripts/check-reader-branch.mjs
