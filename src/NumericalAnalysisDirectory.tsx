@@ -14,6 +14,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const costNote=notes.get('notes/numerical-analysis/ch02-s6.md');
   const conditionNote=notes.get('notes/numerical-analysis/ch02-s7.md');
   const greenNote=notes.get('notes/numerical-analysis/ch03-s4.md');
+  const tangentNote=notes.get('notes/numerical-analysis/ch04-s3.md');
+  const secantNote=notes.get('notes/numerical-analysis/ch04-s4.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -157,6 +159,37 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           </div>
           <noscript>内点数为 5、载荷在第 3 点时，峰值为二分之三。左斜率为二分之一，右斜率为负二分之一，两者之差为 1。</noscript>
           <script defer src="/green-column.js"/>
+        </details>}
+        {secantNote&&tangentNote&&<details className="lecture-toc-chapter na-orbits" id="circle-experiment">
+          <summary>牛顿法实验　直线与圆相切时，为什么慢了？</summary>
+          <p>固定圆 x² + y² = 2。从同一点出发，甲求圆与直线 x = y 的交点，乙求圆与直线 x + y = 2 的切点。先算一步，再猜哪一边的误差会先降到千分之一以下。</p>
+          <div data-circle-ui="" hidden>
+            <label>共同起点　<select data-circle-start="" defaultValue="2,0">
+              {[[2,0],[0,2],[3,1],[-2,0],[1,-1],[2,2],[0,0],[1,1]].map(([x,y])=>
+                <option key={[x,y].join()} value={[x,y].join()}>({x}, {y})</option>)}
+            </select></label>
+            <div className="na-controls">
+              <button type="button" data-circle-back="">上一步</button>
+              <span data-count="" aria-live="polite"/>
+              <button type="button" data-circle-next="">下一步</button>
+              <button type="button" data-circle-reset="">重置</button>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 15em),1fr))',alignItems:'center',gap:'0 1em'}}>
+              <svg viewBox="0 0 300 300" data-trajectory="" aria-hidden="true" style={{maxWidth:'19em',justifySelf:'center'}}/>
+              <div aria-live="polite" aria-atomic="true">
+                <div data-left=""><strong>甲　相交</strong>
+                  <div data-intersection-point=""/><div data-intersection-error=""/><div data-intersection-status=""/>
+                </div>
+                <div data-right=""><strong>乙　相切</strong>
+                  <div data-tangent-point=""/><div data-tangent-error=""/><div data-tangent-status=""/>
+                </div>
+              </div>
+            </div>
+            <p>空心圆标出起点，蓝点和橙方块分别标出甲、乙走到的位置。误差取两个坐标绝对误差的较大值，按误差递推式计算，坐标只显示到小数点后六位。试试起点 (1, −1) 和 (2, 2)，哪一组方程无法起步？</p>
+          </div>
+          <noscript>从 (2, 0) 出发，第一步的误差均为 0.5，第二步分别约为 0.08333 和 0.25。此后甲二次收敛，乙每一步误差减半。</noscript>
+          <p>比较<a href={entryUrl(secantNote)+'/'}> §4.4 习题 4.7</a> 与<a href={entryUrl(tangentNote)+'/'}> §4.3 习题 4.8</a>，检查两条曲线在解处的法向量是否线性无关。</p>
+          <script defer src="/newton-circle.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=25);
+assert.ok(entries.length>=30);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -212,6 +212,73 @@ try{
   await green.locator('[data-reset-green]').click();
   await checkColumn(5,3);
   console.log('Green columns, three-point residuals, slopes, peaks and reset verified',columns);
+  {
+    const circle=page.locator('#circle-experiment');
+    await page.goto(directory+'#circle-experiment');
+    await circle.locator('[data-circle-ui]').waitFor({state:'visible'});
+    assert.deepEqual(await circle.locator('a').evaluateAll(a=>a.map(x=>x.href)),
+      [note(dir+'ch04-s4.md'),note(dir+'ch04-s3.md')]);
+    const pick=circle.locator('select'),advance=circle.locator('[data-circle-next]');
+    const rewind=circle.locator('[data-circle-back]');
+    const starts=['2,0','0,2','3,1','-2,0','1,-1','2,2','0,0','1,1'];
+    assert.deepEqual(await pick.locator('option').evaluateAll(ns=>ns.map(n=>n.value)),starts);
+    assert.equal(await pick.inputValue(),starts[0]);
+    let states=0;
+    for(const origin of starts){
+      await pick.selectOption(origin);
+      const [x,y]=origin.split(',').map(Number);
+      // Independent rational coordinates. After the first step, solve on
+      // each line in one variable. Keep enough digits for sub-ulp errors.
+      let a=BigInt(x*x+y*y+2),b=BigInt(2*(x+y)),c=a-BigInt(4*y),d=BigInt(2*(x-y));
+      const last=origin==='0,0'||origin==='1,1'?0:6;
+      for(let k=0;k<=last;k++){
+        if(k)await advance.click();
+        assert.equal(await rewind.isDisabled(),k===0);
+        assert.equal(await advance.isDisabled(),k===last);
+        const result=await circle.evaluate(el=>{
+          const view=key=>el.querySelector('[data-'+key+']');
+          return {
+            count:view('count').textContent,
+            lines:Array.from(el.querySelectorAll('polyline'),line=>
+              Array.from(line.points,p=>[(p.x-115)/48,(185-p.y)/48])),
+            readings:['intersection','tangent'].map(key=>{
+              const e=view(key+'-error');
+              return {status:view(key+'-status').textContent,
+                value:parseFloat(e.textContent.replace(/^[^0-9]*/,''))*10**Number(e.querySelector('sup')?.textContent.replace('−','-')||0)};
+            })
+          };
+        });
+        assert.equal(result.count,'第 '+k+' 步');
+        for(const [i,{status,value}] of result.readings.entries()){
+          if(origin==='1,1'){assert.match(status,/已是解/);assert.equal(value,0);continue}
+          if(!(i?d:b)){assert.match(status,/奇异/);assert.ok(Number.isNaN(value));continue}
+          const root=i?1:Math.sign(x+y);
+          const expected=!k?Math.max(Math.abs(x-root),Math.abs(y-root)):
+            Math.abs(i?Number(c-d)/Number(d):Number(a-BigInt(root)*b)/Number(b));
+          assert.ok(Math.abs(value/expected-1)<.00006,origin+' step '+k+' '+value+' expected '+expected);
+          if(!k)continue;
+          const line=result.lines.shift();
+          assert.equal(line.length,k+1);
+          assert.deepEqual(line[0],[x,y]);
+          const [u,v]=line.at(-1),[s,t]=line.at(-2);
+          assert.ok(Math.abs(i?u+v-2:u-v)<1e-5);
+          assert.ok(Math.abs(2*(s*u+t*v)-s*s-t*t-2)<1e-5);
+        }
+        assert.equal(result.lines.length,0);
+        if(k===3&&origin==='2,0')await layout('circle-experiment');
+        if(k){[a,b]=[a*a+b*b,2n*a*b];[c,d]=[c+d,2n*d]}
+        states++;
+      }
+      if(last){
+        await rewind.click();
+        assert.equal(await circle.locator('[data-count]').innerText(),'第 5 步');
+      }
+    }
+    await circle.locator('[data-circle-reset]').click();
+    assert.equal(await pick.inputValue(),starts[0]);
+    assert.ok(await rewind.isDisabled()&&await advance.isEnabled());
+    console.log('Circle experiment, Newton equations, errors, singular starts, back and reset verified',states);
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -269,7 +336,7 @@ try{
     }
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=35);
+      assert.ok(exerciseLinks.size>=44);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }
