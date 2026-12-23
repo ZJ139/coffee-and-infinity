@@ -1,0 +1,257 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第2章　线性方程组的求解}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={2.5 利用分解求解方程组},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 2.5 利用分解求解方程组\par}\vspace{6pt}
+{\large 第2章　线性方程组的求解\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　解一个三元方程组时，先交换了第一、二行，随后又交换了第二、三行。今天收到了新的右端项 \((a,b,c)^{\mathsf T}\)。旧的三角因子还在，应当把哪三个数依次送入前代？如果改求转置方程组，两次换行又应放在哪里？
+
+\textbf{教材范围}　第 55---56 页，式 (2.28)、(2.29)。为方便手算，提前使用第 57 页的式 (2.30)、(2.31)。习题 2.4 见第 83 页。两列右端项的算例和转置方程的讨论为补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{2.5.1 先看换行作用在哪一边}\label{ux5148ux770bux6362ux884cux4f5cux7528ux5728ux54eaux4e00ux8fb9}
+
+设 \(A\) 为 \(n\) 阶实矩阵。按定理 2.3 已有 \(PA=LU\)，其中 \(P\) 为置换矩阵，\(L\) 为单位下三角矩阵，\(U\) 为上三角矩阵。先假设 \(A\) 非奇异。
+
+每一行都代表一条完整的等式。移动系数行时，对应的右端也须移动。由于 \(P\) 可逆，式 (2.28) 给出
+
+\[
+Ax=b\quad\Longleftrightarrow\quad PAx=Pb.
+\]
+
+此时未知量的次序始终未变。将左端写成 \(L(Ux)\)，外面一层是 \(L\)，所以先求内层的值 \(y=Ux\)。这就是式 (2.29)，
+
+\[
+Ly=Pb,\qquad Ux=y.
+\]
+
+也可从消元的角度理解 \(y\)。在排好行的系数矩阵上，左乘 \(L^{-1}\) 恰好把 \(PA\) 变成 \(U\)。在右端上做同样的操作，就把 \(Pb\) 变成了 \(y\)。前代可以直接得到这个结果，省去了构造 \(L^{-1}\) 的工作。
+
+记 \(S_{ij}\) 为交换第 \(i,j\) 行的矩阵。开头两次交换对应 \(P=S_{23}S_{12}\)。从右向左作用，先得 \((b,a,c)^{\mathsf T}\)，再得 \((b,c,a)^{\mathsf T}\)。如果倒放交换记录，得到的却是 \((c,a,b)^{\mathsf T}\)。单次交换满足 \(S_{ij}^{-1}=S_{ij}\)，多次交换的乘积一般不再等于自己的逆。
+
+\Needspace{6\baselineskip}\section{2.5.2 从两个方向逐行求解}\label{ux4eceux4e24ux4e2aux65b9ux5411ux9010ux884cux6c42ux89e3}
+
+令 \(c=Pb\)。方程 \(Ly=c\) 的第 \(i\) 行只出现了 \(y_1,\ldots,y_i\)，而且 \(y_i\) 的系数为一。因此式 (2.30) 可以统一写成
+
+\[
+y_i=c_i-\sum_{j=1}^{i-1}l_{ij}y_j,
+\qquad i=1,2,\ldots,n.
+\]
+
+约定空和为零。首行直接给出 \(y_1=c_1\)。若前 \(i-1\) 行已满足，第 \(i\) 行就唯一决定 \(y_i\)，这个选择不会改变前面的等式。逐行归纳便得到前代的正确性。
+
+换到方程 \(Ux=y\)，应从只含 \(x_n\) 的末行入手。将已经求出的分量移到右边，得到式 (2.31)，
+
+\[
+x_i=\frac{y_i-\displaystyle\sum_{j=i+1}^n u_{ij}x_j}{u_{ii}},
+\qquad i=n,n-1,\ldots,1.
+\]
+
+此时已满足的各行都在下方，且不含 \(x_i\)。这便是回代要逆序执行的原因。若允许覆盖右端数组，可以在同一列中依次保存 \(c\)、\(y\) 和 \(x\)。回代计算第 \(i\) 项时，位置 \(i\) 仍是 \(y_i\)，右侧的位置已经存放所需的 \(x_j\)。
+
+\textbf{除法何时有意义}　由 \(\det L=1\) 得
+
+\[
+\prod_{i=1}^n u_{ii}=\det U=\det P\det A.
+\]
+
+因而在精确算术下，所有回代除数都非零当且仅当 \(A\) 非奇异。即使已成功得到分解，奇异矩阵也可能在回代时遇到零。取 \(U\) 的两行为 \((1,1)\) 和 \((0,0)\)。若 \(y_2\ne0\)，末行矛盾。若 \(y_2=0\)，可任选 \(x_2\) 再令 \(x_1=y_1-x_2\)。两种情形都不能用一次除法得到唯一的 \(x_2\)。
+
+\Needspace{6\baselineskip}\section{2.5.3 同一组三角因子求两列解}\label{ux540cux4e00ux7ec4ux4e09ux89d2ux56e0ux5b50ux6c42ux4e24ux5217ux89e3}
+
+\textbf{补充算例}　某个线性系统接受两组输入。把输入并成矩阵 \(B\)，求解 \(AX=B\)，其中
+
+\[
+A=\begin{pmatrix}
+-2&-3&2\\
+4&2&2\\
+2&5&3
+\end{pmatrix},
+\qquad
+B=\begin{pmatrix}
+-10&1\\
+6&8\\
+9&2
+\end{pmatrix}.
+\]
+
+首列绝对值最大的元素是第二行的 \(4\)。交换前两行并消去首列下方两项，第二列余下的候选主元依次为 \(-2,4\)，故再交换后两行。将首列已存的乘子也随行交换，得到
+
+\[
+\begin{aligned}
+L&=\begin{pmatrix}
+1&0&0\\
+\frac12&1&0\\
+-\frac12&-\frac12&1
+\end{pmatrix},\\
+U&=\begin{pmatrix}
+4&2&2\\
+0&4&2\\
+0&0&4
+\end{pmatrix}.
+\end{aligned}
+\]
+
+检验 \(LU\) 的三行，恰好依次为 \(A\) 的第二、三、一行。按此顺序读出 \(B\) 的各行，得到
+
+\[
+C=PB=\begin{pmatrix}6&8\\9&2\\-10&1\end{pmatrix}.
+\]
+
+以下用 \(C_i,Y_i,X_i\) 表示各矩阵的第 \(i\) 行。每一行有两个数，乘子却只有一份。前代求 \(LY=C\) 时有
+
+\[
+\begin{aligned}
+Y_1&=C_1=(6,8),\\
+Y_2&=C_2-\tfrac12Y_1=(6,-2),\\
+Y_3&=C_3+\tfrac12Y_1+\tfrac12Y_2=(-4,4).
+\end{aligned}
+\]
+
+现在从最后一行向上解 \(UX=Y\)，
+
+\[
+\begin{aligned}
+X_3&=\tfrac14Y_3=(-1,1),\\
+X_2&=\tfrac14(Y_2-2X_3)=(2,-1),\\
+X_1&=\tfrac14(Y_1-2X_2-2X_3)=(1,2).
+\end{aligned}
+\]
+
+沿列读出两个解，分别为 \((1,2,-1)^{\mathsf T}\) 和 \((2,-1,1)^{\mathsf T}\)。最后回到\textbf{原来的行序}核验，
+
+\[
+AX=\begin{pmatrix}
+-2-6-2&-4+3+2\\
+4+4-2&8-2+2\\
+2+10-3&4-5+3
+\end{pmatrix}=B.
+\]
+
+即使第二列过几天才送到，仍可直接从换行开始。若只保存了消元后的 \(U\)，却丢掉了乘子和交换记录，就无法沿用这套算法把新右端变成对应的 \(Y\)。
+
+\Needspace{6\baselineskip}\section{2.5.4 转置方程为何最后才换行}\label{ux8f6cux7f6eux65b9ux7a0bux4e3aux4f55ux6700ux540eux624dux6362ux884c}
+
+考虑 \(A^{\mathsf T}z=d\)。原分解给出 \(A=P^{\mathsf T}LU\)，转置后乘积的顺序颠倒，
+
+\[
+A^{\mathsf T}=U^{\mathsf T}L^{\mathsf T}P.
+\]
+
+所以先对下三角矩阵 \(U^{\mathsf T}\) 前代，再对单位上三角矩阵 \(L^{\mathsf T}\) 回代，最后撤销置换，
+
+\[
+U^{\mathsf T}v=d,\qquad L^{\mathsf T}w=v,\qquad z=P^{\mathsf T}w.
+\]
+
+在第二个方程之后得到的是 \(w=Pz\)。因此应当逆序执行换行记录。这也回答了开头关于转置的问题。
+
+为什么会有这样的需求？若对许多不同的 \(b\) 只关心解的一个读数 \(d^{\mathsf T}x\)，则解一次转置方程就能把读数转成右端的线性组合，
+
+\[
+d^{\mathsf T}x=(A^{\mathsf T}z)^{\mathsf T}x
+=z^{\mathsf T}Ax=z^{\mathsf T}b.
+\]
+
+例如 \(d=e_3\) 时，每一组新输入都只需求一个内积便可读出 \(x_3\)。问题 B 将用上面的两列数据检验这一点。
+
+\Needspace{6\baselineskip}\section{2.5.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 2.4　前面的零如何保留下来}\label{ux4e60ux9898-2.4-ux524dux9762ux7684ux96f6ux5982ux4f55ux4fddux7559ux4e0bux6765}
+
+设 \(L\) 为非奇异下三角矩阵，\(Ly=b\)，且 \(b\) 的前 \(k\) 个分量为零，\(1\le k\le n\)。用分块证明 \(y\) 的前 \(k\) 个分量也为零，并由此另证定理 2.1(iv)。
+
+\textbf{证明}　若 \(k=n\)，由非奇异性知 \(y=0\)。若 \(k<n\)，按前 \(k\) 个分量和其余分量分块，
+
+\[
+\begin{pmatrix}L_{11}&0\\ L_{21}&L_{22}\end{pmatrix}
+\begin{pmatrix}y^{(1)}\\ y^{(2)}\end{pmatrix}
+=\begin{pmatrix}0\\ b^{(2)}\end{pmatrix}.
+\]
+
+左上块的对角元全非零，故 \(L_{11}\) 非奇异。首行分块方程为 \(L_{11}y^{(1)}=0\)，从而 \(y^{(1)}=0\)。右上块为零正是结论成立的原因，后面的未知量没有进入这个方程。
+
+取 \(b=e_j\)，则解为 \(L^{-1}\) 的第 \(j\) 列。对 \(j\ge2\) 取 \(k=j-1\)，得到这一列在对角线上方的所有分量均为零。第一列上方没有待检验的元素，故 \(L^{-1}\) 为下三角矩阵，证毕。
+
+\textbf{计算上的用处}　求 \(Ly=e_j\) 时，前 \(j-1\) 项可直接置零。若 \(L\) 还是单位下三角矩阵，则 \(y_j=1\)，从下一行起才需要做乘减运算。下一节将把这些省下的运算逐列相加。
+
+\Needspace{6\baselineskip}\section{2.5.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　右端忘记换行会解出什么}\label{ux95eeux9898-a-ux53f3ux7aefux5fd8ux8bb0ux6362ux884cux4f1aux89e3ux51faux4ec0ux4e48}
+
+设 \(A\) 非奇异。有人把 \(b\) 直接送入前代，得 \(L\tilde y=b\)、\(U\tilde x=\tilde y\)。如何在不计算 \(\tilde x\) 的情况下写出原方程的残差？对本节算例的第一列验算。
+
+\textbf{解}　有 \(PA\tilde x=b\)，从而 \(b-A\tilde x=b-P^{\mathsf T}b\)。第一列为 \((-10,6,9)^{\mathsf T}\)，逆置换后为 \((9,-10,6)^{\mathsf T}\)，故残差为 \((-19,16,3)^{\mathsf T}\)。只有 \(Pb=b\) 时这个错误才会被掩盖。本例的置换是一个三循环，用三个分量相同的向量测试就发现不了它。
+
+\Needspace{6\baselineskip}\subsection{问题 B　只求每个解的末分量}\label{ux95eeux9898-b-ux53eaux6c42ux6bcfux4e2aux89e3ux7684ux672bux5206ux91cf}
+
+沿用 §2.5.3 的 \(A\)。求一组固定权重，使任意右端 \(b\) 对应的 \(x_3\) 等于这三个权重与 \(b\) 的内积。用两列已知输入核对。
+
+\textbf{解}　取 \(d=e_3\)。解 \(U^{\mathsf T}v=e_3\) 得 \(v=(0,0,\frac14)^{\mathsf T}\)。再解 \(L^{\mathsf T}w=v\) 得 \(w=(\frac1{16},\frac18,\frac14)^{\mathsf T}\)。依次交换第二、三项和第一、二项，得到 \(z=P^{\mathsf T}w\)。于是
+
+\[
+x_3=\frac14 b_1+\frac1{16}b_2+\frac18 b_3.
+\]
+
+代入两列，分别得到 \(\frac{-40+6+18}{16}=-1\) 与 \(\frac{4+8+4}{16}=1\)，与直接求解一致。
+
+\Needspace{6\baselineskip}\subsection{问题 C　从残差恢复一次修正}\label{ux95eeux9898-c-ux4eceux6b8bux5deeux6062ux590dux4e00ux6b21ux4feeux6b63}
+
+已知算例第一列的近似解 \(\hat x=(1,2,-0.99)^{\mathsf T}\)。只用原矩阵算一次残差，再用已有分解求修正量。为什么在精确算术中一次就够？
+
+\textbf{解}　按原来的行序求残差。前代时须先重排残差，回代给出修正量。三次计算依次得到
+
+\[
+\begin{aligned}
+r=b-A\hat x&=(-0.02,-0.02,-0.03)^{\mathsf T},\\
+s=L^{-1}Pr&=(-0.02,-0.02,-0.04)^{\mathsf T},\\
+\delta=U^{-1}s&=(0,0,-0.01)^{\mathsf T}.
+\end{aligned}
+\]
+
+因为 \(A\delta=r\)，所以 \(A(\hat x+\delta)=b\)。这用到了精确的残差与精确的修正方程解，浮点计算中两处都可能引入新的误差。
+
+\Needspace{6\baselineskip}\subsection{问题 D　系数矩阵改动一次还能沿用旧分解吗}\label{ux95eeux9898-d-ux7cfbux6570ux77e9ux9635ux6539ux52a8ux4e00ux6b21ux8fd8ux80fdux6cbfux7528ux65e7ux5206ux89e3ux5417}
+
+设 \(A\) 非奇异，已知 \(Ax=b\) 和 \(Au=p\) 的解。怎样借助 \(x,u\) 求解 \((A+pq^{\mathsf T})z=b\)？给出新矩阵非奇异的充要条件，并说明奇异时何时有解。
+
+\textbf{解}　把改动的一项移至右端，左乘 \(A^{-1}\)，得到 \(z=x-u t\)，其中 \(t=q^{\mathsf T}z\)。再左乘 \(q^{\mathsf T}\) 便只剩一个标量方程，
+
+\[
+(1+q^{\mathsf T}u)t=q^{\mathsf T}x.
+\]
+
+若 \(1+q^{\mathsf T}u\ne0\)，则对任意 \(b\) 都有唯一解 \(z=x-u\frac{q^{\mathsf T}x}{1+q^{\mathsf T}u}\)。若该系数为零，则 \(q^{\mathsf T}u=-1\)，故 \(u\ne0\)，且 \((A+pq^{\mathsf T})u=0\)。这时有解当且仅当 \(q^{\mathsf T}x=0\)，成立时所有 \(x-ut\) 都是解，\(t\) 可取任意实数。
+
+已经看到，同一份分解既能处理新右端，也能给出指定分量的读数。若所有分量都要，又有大量右端项，先算出逆矩阵会在何时占优？下一节逐项计数。
+
+\end{document}

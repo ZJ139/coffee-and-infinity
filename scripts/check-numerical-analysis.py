@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–1.8。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–2.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -348,10 +348,60 @@ def synthesis():
     return rows
 
 
+
+def linear_systems():
+    """Use exact rational arithmetic, counting loop operations separately."""
+    F = Fraction
+    def product(a, b):
+        return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]
+
+    a = [[1,1,1],[2,4,2],[-1,5,-4]]
+    lower = [[1,0,0],[2,1,0],[-1,3,1]]
+    upper = [[1,1,1],[0,2,0],[0,0,-3]]
+    check(product(lower,upper) == a, "例 2.2 的三角因子")
+    check(product(a,[[1],[2],[3]]) == [[6],[16],[-3]], "例 2.1 的解")
+    d = 3
+    for n in range(3,101):
+        d = n*d+2*n-1
+        check(d+1 == sum(math.factorial(n)//math.factorial(j) for j in range(n)), "式 (2.8)")
+        check(sum((2*j-1)*math.comb(n,j) for j in range(2,n+1)) ==
+              (n-1)*2**n-n+1, "保存子式")
+    check(f"{2*d+1:.2e}" == "5.07e+158" and f"{101*d+100:.2e}" == "2.56e+160", "一百阶计数")
+    a[0][0] = 0
+    L = [[1,0,0],[-F(1,2),1,0],[0,F(1,7),1]]
+    U = [[2,4,2],[0,7,-3],[0,0,F(10,7)]]
+    check(product(L,U) == [a[1],a[2],a[0]], "例 2.3 旧乘子按行重排")
+    a = [[-2,-3,2],[4,2,2],[2,5,3]]
+    b = [[-10,1],[6,8],[9,2]]
+    L = [[1,0,0],[F(1,2),1,0],[-F(1,2),-F(1,2),1]]
+    U = [[4,2,2],[0,4,2],[0,0,4]]
+    y,x = [[6,8],[6,-2],[-4,4]],[[1,2],[2,-1],[-1,1]]
+    check(product(L,U) == [a[1],a[2],a[0]] and product(L,y) == [b[1],b[2],b[0]],
+          "§2.5 带置换分解和两个右端")
+    check(product(U,x) == y and product(a,x) == b, "§2.5 两列回代")
+    check(product([[F(1,4),F(1,16),F(1,8)]],a) == [[0,0,1]], "转置求解")
+    a = [[2,4,2],[1,0,3],[3,1,2]]
+    numerator = [[-3,-6,12],[7,-2,-4],[1,10,-4]]
+    check(product(a,numerator) == [[24,0,0],[0,24,0],[0,0,24]], "习题 2.6")
+    for n in [*range(2,41),100,300,1000]:
+        factor = sum(2*m*m+m for m in range(1,n))
+        triangular = sum(4*m+1 for m in range(n))
+        inverse = factor + sum(m*(m+1) for m in range(n)) + n**3
+        check(6*factor == n*(n-1)*(4*n+1) and triangular == 2*n*n-n, "分解与前代回代")
+        check(2*inverse == 4*n**3-n*n-n, "利用结构零的逆矩阵计数")
+        if n == 3:
+            check((factor+2*triangular,2*(factor+triangular),inverse+2*triangular) ==
+                  (43,56,78), "三种方案对照")
+        if n == 300:
+            check(99*triangular < factor <= 100*triangular, "§2.6 问题 A")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
     args = parser.parse_args()
+    linear_systems()
+    print("§2.1–2.6 子式计数、矩阵恒等式、两列解与三种计算量已复算。")
     with localcontext() as context:
         context.prec = 96
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

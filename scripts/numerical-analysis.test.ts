@@ -31,25 +31,30 @@ test('numerical analysis only links real notes and attachments, with a connected
   const sections=catalog.chapters.flatMap(c=>c.sections).filter(s=>notes.some(n=>n.sourcePath===s.sourcePath));
   const sequence=['notes/numerical-analysis/introduction.md',...sections.map(s=>s.sourcePath)];
   assert.ok(html.includes('已发布 '+sections.length+' / 106 节'));
-  assert.ok(sections.length>=8);
+  assert.ok(sections.length>=14);
   const get=(path:string)=>{const e=notes.find(n=>n.sourcePath===path);assert.ok(e,path);return e};
-  const chapterOne=sequence.slice(0,9).map(get);
-  chapterOne.forEach((e,i)=>{
+  const lectures=sequence.map(get);
+  lectures.forEach((e,i)=>{
     assert.equal(e.mathFont,'cm-ams');
     assert.match(e.body,/七分钟独立思考/);
     assert.ok(e.attachmentPath && html.includes('/files/'+e.attachmentPath));
     assert.ok(html.includes(entryUrl(e)+'/'));
     if(i){
       assert.equal((e.body.match(/^### 问题 [A-D]/gm)||[]).length,4);
-      assert.ok(e.body.includes(entryUrl(chapterOne[i-1])+'/'));
-      assert.ok(chapterOne[i-1].body.includes(entryUrl(e)+'/'));
+      assert.ok(e.body.includes(entryUrl(lectures[i-1])+'/'));
+      assert.ok(lectures[i-1].body.includes(entryUrl(e)+'/'));
     }
   });
-  assert.deepEqual(chapterOne.flatMap(e=>[...e.body.matchAll(/^### 习题 (1\.\d+)/gm)].map(m=>m[1])),
+  assert.deepEqual(lectures.flatMap(e=>[...e.body.matchAll(/^### 习题 (1\.\d+)/gm)].map(m=>m[1])),
     ['1.1','1.2','1.3','1.4','1.5','1.6','1.7','1.8','1.9','1.10','1.11','1.12']);
+  const chapterTwo=lectures.slice(9,15);
+  assert.deepEqual(chapterTwo.map(e=>e.sourcePath),catalog.chapters[1].sections.slice(0,6).map(s=>s.sourcePath));
+  assert.deepEqual(chapterTwo.flatMap(e=>[...e.body.matchAll(/^### 习题 (2\.\d+)/gm)].map(m=>m[1])),
+    ['2.1','2.2','2.3','2.4','2.5','2.6']);
+  assert.match(html,/id="lu-experiment"/);
   assert.ok(html.includes(entryUrl(get('notes/numerical-analysis/review.md'))+'/'));
   assert.doesNotMatch(html,/等待参考教材/);
 });
-test('chapter 1 tables agree with rational, fixed-point and high-precision decimal calculations',()=>{
+test('verify chapter 1 tables, LU identities, right-hand sides and operation counts',()=>{
   execFileSync('python3',['scripts/check-numerical-analysis.py'],{stdio:'pipe'});
 });

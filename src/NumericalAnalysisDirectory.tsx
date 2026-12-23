@@ -10,6 +10,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const intro=notes.get('notes/numerical-analysis/introduction.md');
   const review=notes.get('notes/numerical-analysis/review.md');
   const globalNote=notes.get('notes/numerical-analysis/ch01-s7.md');
+  const costNote=notes.get('notes/numerical-analysis/ch02-s6.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -68,6 +69,29 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           </div>
           <noscript>从 0.4457855 和 0.4457860 出发，九步后分别进入根 0 和 1 的邻域。详见 §1.7 表 1.4。</noscript>
           <script defer src="/newton-orbits.js"/>
+        </details>}
+        {costNote&&<details className="lecture-toc-chapter na-orbits" id="lu-experiment">
+          <summary>计算量实验　换了右端项，还要重新消元吗？</summary>
+          <p>系数矩阵固定。先猜一猜，右端项足够多时，先求逆会更省吗？以下按<a href={entryUrl(costNote)+'/'}> §2.6 的计数方法</a>，每次加、减、乘、除各计一次，忽略换行和访存。</p>
+          <div hidden data-cost-ui="">
+            <div className="na-controls">
+              <label>矩阵阶数　<select data-order="" defaultValue="3">
+                {[2,3,10,100,1000].map(n=><option key={n} value={n}>{n}</option>)}
+              </select></label>
+              <label>右端项数　<select data-rhs="" defaultValue="2">
+                {[1,2,4,8,10,100,1000].map(k=><option key={k} value={k}>{k}</option>)}
+              </select></label>
+              <button type="button" data-reset-cost="">重置</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <div data-left=""><strong>复用分解</strong>　<span data-reuse=""></span></div>
+              <div data-right=""><strong>逐次分解</strong>　<span data-repeat=""></span></div>
+              <div><strong>先求逆再相乘</strong>　<span data-invert=""></span></div>
+              <p data-saving=""></p>
+            </div>
+          </div>
+          <noscript>三阶矩阵、两列右端项时，复用分解需 43 次，逐次分解需 56 次，先求逆再乘需 78 次。详见 §2.6。</noscript>
+          <script defer src="/lu-cost.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><details className="lecture-toc-chapter" id={'chapter-'+c.number}
