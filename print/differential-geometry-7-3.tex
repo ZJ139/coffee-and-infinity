@@ -1,0 +1,642 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={7.3 三维欧氏空间中的标架族},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第七章：活动标架和外微分法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 7.3 三维欧氏空间中的标架族\par}\vspace{6pt}
+{第七章\quad 活动标架和外微分法\par}\end{center}
+在水平桌面上沿圆周走一圈。若手里的箭头始终指向正东，它没有转动。若它始终从圆心指向你，它恰好转了一整圈。两次走过的路径完全相同。怎样把箭头转了多少和桌面本身弯不弯分开？
+
+\textbf{七分钟独立思考}　设 \(p=(r\cos\theta,r\sin\theta,0)\)，\(r>0\)。先沿固定的东、北两轴分解 \(dp\)，再沿径向、逆时针切向两根单位向量分解。后者给出 \(dr\) 和 \(r\,d\theta\)。已知 \(d(dp)=0\)，为什么 \(d(r\,d\theta)\) 却不为零？请找到恰好抵消它的一项。
+
+\textbf{首读主线}　从 §7.3.1 的两根箭头出发，读懂 §7.3.2 中相对分量的指标顺序，再看 §7.3.3 如何把一次抵消写成结构方程。先做习题 2，再读例 4，比较柱坐标与球坐标的转动。
+
+\textbf{深入推导}　§7.3.4 解释为什么通过结构方程检验就能在局部重建标架。问题 B 检查绕行一圈的障碍，问题 C 从任意一阶标架恢复挠率，问题 D 把同一方法带到球面。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 278---287 页，定理 3.1、3.2、3.3、\(3.3^\prime\)，例 1---4，式 (3.1)---(3.32) 和习题 1---4。另核对附录第 330 页定理 1.5。书末无本节提示。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}7.3.1 转动的箭头与消失的二阶项]{7.3.1 转动的箭头与消失的二阶项}\label{ux8f6cux52a8ux7684ux7badux5934ux4e0eux6d88ux5931ux7684ux4e8cux9636ux9879}
+
+记固定的东、北、上三个方向为 \(\mathbf i,\mathbf j,\mathbf k\)。把点与它相对于固定原点的位置向量等同。在固定基底下，\nopagebreak[4]
+
+\begin{align*}
+dp&=dx\,\mathbf i+dy\,\mathbf j,\\
+dx&=\cos\theta\,dr-r\sin\theta\,d\theta,\\
+dy&=\sin\theta\,dr+r\cos\theta\,d\theta.
+\end{align*}
+
+若沿射线向外走，单位速度就是 \(\mathbf e_1=\cos\theta\,\mathbf i+\sin\theta\,\mathbf j\)。若沿圆周逆时针走，单位速度就是 \(\mathbf e_2=-\sin\theta\,\mathbf i+\cos\theta\,\mathbf j\)。添上 \(\mathbf e_3=\mathbf k\) 得右手单位正交标架。把上式按 \(dr,d\theta\) 收集，得到\nopagebreak[4]
+
+\begin{equation*}
+dp=dr\,\mathbf e_1+r\,d\theta\,\mathbf e_2.
+\end{equation*}
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/frame-space.pdf}\end{center}
+
+\textbf{图 7.3.1}　两幅图中动点走过同一段圆弧。左图两根箭头方向固定，右图的径向箭头向切向转，切向箭头向径向的反面转。两根活动箭头都转过圆弧所对的圆心角。
+
+\textbf{七分钟题的解}　先单独微分两根箭头，\nopagebreak[4]
+
+\begin{equation*}
+d\mathbf e_1=d\theta\,\mathbf e_2,\qquad
+d\mathbf e_2=-d\theta\,\mathbf e_1.
+\end{equation*}
+
+按 §7.2 的乘积法则，越过一形式时外微分要变号。因此\nopagebreak[4]
+
+\begin{align*}
+d(dr\,\mathbf e_1)
+&=-dr\wedge d\mathbf e_1
+=-dr\wedge d\theta\,\mathbf e_2,\\
+d(r\,d\theta\,\mathbf e_2)
+&=dr\wedge d\theta\,\mathbf e_2-r\,d\theta\wedge d\mathbf e_2\\
+&=dr\wedge d\theta\,\mathbf e_2.
+\end{align*}
+
+第二行末项含 \(d\theta\wedge d\theta\)，故为零。所求的抵消项藏在\textbf{第一根基向量的变化}中。固定基底使 \(dx,dy\) 各自的外微分为零。换成活动基底以后，必须把基向量本身也拿来求导。结构方程记录的正是这种抵消。
+
+\Needspace{12\baselineskip}\section[\S{}7.3.2 在标架自身的基底下求微分]{7.3.2 在标架自身的基底下求微分}\label{ux5728ux6807ux67b6ux81eaux8eabux7684ux57faux5e95ux4e0bux6c42ux5faeux5206}
+
+先让原点 \(p\) 和三根基向量独立变化。按教材式 (3.1)---(3.2)，把固定基底记成列 \(\mathbf I=(\mathbf i,\mathbf j,\mathbf k)^{\mathsf T}\)，新基底记成列 \(\mathbf E=(\mathbf e_1,\mathbf e_2,\mathbf e_3)^{\mathsf T}\)，则\nopagebreak[4]
+
+\begin{equation*}
+p=a\mathbf I,\qquad \mathbf E=A\mathbf I,\qquad
+a=(a_1,a_2,a_3),\quad A=(a_{ij}),\quad \det A>0.
+\end{equation*}
+
+矩阵的第 \(i\) 行放第 \(i\) 根向量的坐标。全体右手标架组成 \(\mathcal F=\mathbb R^3\times GL^+(3)\)，是十二维开集。单位正交条件为\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e_i\cdot\mathbf e_j=\delta_{ij},
+\qquad AA^{\mathsf T}=I_3.
+\end{equation*}
+
+式 (3.3)---(\(3.4^\prime\)) 的三个单位长度条件与三个相互垂直条件是否独立？在 \(AA^{\mathsf T}=I_3\) 处，映射 \(A\mapsto AA^{\mathsf T}\) 沿 \(H\) 的导数为 \(HA^{\mathsf T}+AH^{\mathsf T}\)。任给对称矩阵 \(S\)，取 \(H=\frac12 SA\) 就得到 \(S\)。导数满射，由正则值定理，右手单位正交标架空间 \(\widetilde{\mathcal F}=\mathbb R^3\times SO(3)\) 的维数为 \(12-6=6\)。
+
+\textbf{为什么乘逆矩阵？}　求导时固定基底不动，故 \(dp=da\,\mathbf I\)，\(d\mathbf E=dA\,\mathbf I\)。要求出这两组变化在新基底下的分量，把 \(\mathbf I=A^{-1}\mathbf E\) 代回即可。记 \(B=A^{-1}=(b_{kj})\)，这就得到式 (3.5)---(3.9)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 7.3.1（相对分量与运动公式）}\par
+在标架空间上，写\nopagebreak[4]
+
+\begin{align*}
+dp&=\sum_j\Omega^j\mathbf e_j,
+&\Omega^j&=\sum_k b_{kj}\,da_k,\\
+d\mathbf e_i&=\sum_j\Omega_i^j\mathbf e_j,
+&\Omega_i^j&=\sum_k b_{kj}\,da_{ik}.
+\end{align*}
+
+其中 \(\Omega^j,\Omega_i^j\) 叫作相对分量，左侧两式叫作运动公式。本节空间指标从 \(1\) 到 \(3\)。下标 \(i\) 指明对哪根基向量求导，上标 \(j\) 指明取结果沿哪根基向量的分量。
+
+\end{minipage}\par
+
+给定一次无穷小变化，十二个读数唯一确定 \(da,dA\)，因为可右乘 \(A\) 把变换逆回去。若标架单位正交，则 \(B=A^{\mathsf T}\)，式 (3.10)---(3.11) 化为\nopagebreak[4]
+
+\begin{align*}
+\Omega^j&=\mathbf e_j\cdot dp=\sum_k a_{jk}\,da_k,\\
+\Omega_i^j&=\mathbf e_j\cdot d\mathbf e_i=\sum_k a_{jk}\,da_{ik},\\
+\Omega_i^j+\Omega_j^i&=d(\mathbf e_i\cdot\mathbf e_j)=0.
+\end{align*}
+
+所以只须记录三项平移与三项转动。反过来，任给行向量 \(v\) 与反对称矩阵 \(W\)，令 \(\dot a=vA\)，\(\dot A=WA\)，便有 \(\dot A A^{\mathsf T}+A\dot A^{\mathsf T}=0\)，六个读数可以任意指定。在斜基底下，直接与 \(\mathbf e_j\) 做内积一般取不出第 \(j\) 个系数，仍须用逆矩阵。
+
+\Needspace{12\baselineskip}\section[\S{}7.3.3 从运动公式到结构方程]{7.3.3 从运动公式到结构方程}\label{ux4eceux8fd0ux52a8ux516cux5f0fux5230ux7ed3ux6784ux65b9ux7a0b}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.3.1（教材定理 3.1）}\par
+标架空间上的相对分量满足式 (3.12)，\nopagebreak[4]
+
+\begin{equation*}
+d\Omega^j=\sum_k\Omega^k\wedge\Omega_k^j,\qquad
+d\Omega_i^j=\sum_k\Omega_i^k\wedge\Omega_k^j.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　在固定基底下逐分量使用 \(d^2=0\)，即教材式 (3.13)。把运动公式代入，得到\nopagebreak[4]
+
+\begin{align*}
+0=d^2p
+&=\sum_k(d\Omega^k\,\mathbf e_k-\Omega^k\wedge d\mathbf e_k)\\
+&=\sum_j\left(d\Omega^j-\sum_k\Omega^k\wedge\Omega_k^j\right)\mathbf e_j,\\
+0=d^2\mathbf e_i
+&=\sum_k(d\Omega_i^k\,\mathbf e_k-\Omega_i^k\wedge d\mathbf e_k)\\
+&=\sum_j\left(d\Omega_i^j-\sum_k\Omega_i^k\wedge\Omega_k^j\right)\mathbf e_j.
+\end{align*}
+
+将两式分别作用在任意两个切向量上。因三根基向量线性无关，所有括号中的二形式都为零，定理得证。
+
+限制到 \(\widetilde{\mathcal F}\) 后，第一组方程保留，第二组因反对称性只需三式。按式 (3.14)，\nopagebreak[4]
+
+\begin{align*}
+d\Omega_1^2&=-\Omega_1^3\wedge\Omega_2^3,\\
+d\Omega_1^3&=\Omega_1^2\wedge\Omega_2^3,\\
+d\Omega_2^3&=\Omega_1^3\wedge\Omega_1^2.
+\end{align*}
+
+例如首式中间指标只能取 \(3\)，乘积是 \(\Omega_1^3\wedge\Omega_3^2\)。把 \(\Omega_3^2\) 写成 \(-\Omega_2^3\) 才出现负号。下一节计算 Gauss 曲率时会直接用到它。
+
+\textbf{怎样从所有标架回到手中的一个标架族？}　令参数 \(u=(u^1,\ldots,u^m)\) 取遍开集 \(D\)。给定 \(a(u),A(u)\) 且 \(\det A(u)>0\)，就给出了映射 \(\sigma:D\to\mathcal F\)。这就是式 (3.15) 的标架族。取一阶微分只需 \(C^1\)，以下使用二阶微分时假定标架族为 \(C^2\)。按式 (3.16)---(3.17)，\nopagebreak[4]
+
+\begin{align*}
+\omega^j&=\sigma^*\Omega^j,
+&dp&=\sum_j\omega^j\mathbf e_j,\\
+\omega_i^j&=\sigma^*\Omega_i^j,
+&d\mathbf e_i&=\sum_j\omega_i^j\mathbf e_j.
+\end{align*}
+
+大写形式在全体标架上取值，小写形式在参数域上取值。后者的独立个数至多为 \(m\)。按式 (3.18)---(3.19)，单位正交时有 \(\omega_i^j+\omega_j^i=0\)。这时也简写 \(\omega_{ij}=\omega_i^j\)，特别是 \(\omega_{12}=\mathbf e_2\cdot d\mathbf e_1\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.3.2（教材定理 3.2）}\par
+任意标架族的相对分量都满足式 (3.20)，\nopagebreak[4]
+
+\begin{equation*}
+d\omega^j=\sum_k\omega^k\wedge\omega_k^j,\qquad
+d\omega_i^j=\sum_k\omega_i^k\wedge\omega_k^j.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　由 §7.2 的拉回定理，\(\sigma^*\) 与外微分交换并保持楔积。因此\nopagebreak[4]
+
+\begin{align*}
+d\omega^j&=\sigma^*(d\Omega^j)
+=\sum_k(\sigma^*\Omega^k)\wedge(\sigma^*\Omega_k^j),\\
+d\omega_i^j&=\sigma^*(d\Omega_i^j)
+=\sum_k(\sigma^*\Omega_i^k)\wedge(\sigma^*\Omega_k^j).
+\end{align*}
+
+代回小写形式的定义即得结论。
+
+\textbf{回到极坐标。}　仅列平移和独立转动分量，七分钟题给出\nopagebreak[4]
+
+\begin{equation*}
+(\omega^1,\omega^2,\omega^3)=(dr,r\,d\theta,0),\qquad
+(\omega_{12},\omega_{13},\omega_{23})=(d\theta,0,0).
+\end{equation*}
+
+第一组的第二式给出 \(d\omega^2=dr\wedge d\theta\)，恰好重现开头的计算。第二组给出 \(d\omega_{12}=0\)。标架本身在转，可是它的转角微分再取外微分为零。
+
+\Needspace{12\baselineskip}\section[\S{}7.3.4 沿路径重建标架]{7.3.4 沿路径重建标架}\label{ux6cbfux8defux5f84ux91cdux5efaux6807ux67b6}
+
+若只拿到一张记录表，写着沿每个方向移动时原点走多远、基向量怎样变，能否反过来画出整个标架族？沿一条指定路径，运动公式只是一组常微分方程。真正的问题在于走两条不同的路径到达同一点，所得的标架是否相同。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.3.3（教材定理 3.3 与 \(3.3^\prime\)）}\par
+在开集 \(D\subset\mathbb R^m\) 上给定十二个 \(C^1\) 一形式 \(\omega^j,\omega_i^j\)，满足式 (3.20)。给定一点的右手初始标架，就在该点附近唯一确定一个以它们为相对分量的标架族。若 \(\omega_i^j+\omega_j^i=0\) 且初始标架单位正交，则所得标架始终单位正交。若 \(D\) 单连通，以上解可在整个 \(D\) 上定义。连通域上具有相同相对分量的两个右手单位正交标架族相差一个固定的保向刚体运动。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　\textbf{把平移和基向量放进同一个矩阵。}　取行向量 \(\eta=(\omega^1,\omega^2,\omega^3)\) 和矩阵 \(W=(\omega_i^j)\)。记\nopagebreak[4]
+
+\begin{equation*}
+M=\begin{pmatrix}1&a\\0&A\end{pmatrix},\qquad
+\Phi=\begin{pmatrix}0&\eta\\0&W\end{pmatrix}.
+\end{equation*}
+
+由 \(da=\eta A\) 和 \(dA=WA\)，运动公式与结构方程分别成为\nopagebreak[4]
+
+\begin{equation*}
+dM=\Phi M,\qquad d\Phi=\Phi\wedge\Phi.
+\end{equation*}
+
+矩阵楔积按矩阵乘法的次序把各项乘积换成楔积。右上块为 \(\eta\wedge W\)，右下块为 \(W\wedge W\)，这正是两组结构方程。
+
+\textbf{沿路求解。}　沿从初始点出发的光滑路径 \(c(t)\)，\(0\le t\le1\)，令 \(U=\Phi(\dot c)\)，求解 \(M_t=UM\)。线性常微分方程的存在唯一性定理给出全段唯一解。矩阵第一列固定为 \((1,0,0,0)^{\mathsf T}\)。由行列式按行求导，\nopagebreak[4]
+
+\begin{equation*}
+(\det A)_t=\operatorname{tr}(W(\dot c))\det A,
+\end{equation*}
+
+所以初值为正时行列式始终为正。若 \(W\) 反对称，记 \(G=AA^{\mathsf T}\)，则 \(G_t=W(\dot c)G+GW(\dot c)^{\mathsf T}\)。当 \(G(0)=I_3\) 时，常值 \(I_3\) 满足同一方程和初值，由唯一性 \(G\) 恒等于 \(I_3\)。
+
+\textbf{比较两条路。}　让 \(c(s,t)\) 是固定两端点的光滑路径变形。对每个 \(s\) 取同一个初值，沿 \(t\) 求解。系数连续可微，解对参数 \(s\) 可微。记拉回为 \(U\,dt+V\,ds\)。取结构方程在 \((\partial_s,\partial_t)\) 上的值，得到\nopagebreak[4]
+
+\begin{equation*}
+U_s-V_t=VU-UV.
+\end{equation*}
+
+我们已保证 \(M_t=UM\)，还想证明 \(M_s=VM\)。于是令 \(Z=M_s-VM\)，沿已知的 \(t\) 方向求导，\nopagebreak[4]
+
+\begin{align*}
+Z_t&=U_s M+UM_s-V_t M-VM_t\\
+&=UZ+(U_s-V_t+UV-VU)M\\
+&=UZ.
+\end{align*}
+
+起点固定，故 \(V(s,0)=0\)，又初值固定，故 \(Z(s,0)=0\)。唯一性给出 \(Z=0\)。终点也固定，于是 \(M_s(s,1)=V(s,1)M(s,1)=0\)。整个变形过程中，终点标架不变。
+
+在小球中任意两条同端点的路径可作直线插值，故终点解只依赖终点。在终点再接一小段任意方向的直线，沿它求导便得 \(dM=\Phi M\)。若 \(D\) 单连通，任意两路可作固定端点的连续变形。把变形方形细分，使每格的像落在 \(D\) 内一个小球中，这由紧性与一致连续性保证。连接相邻顶点的像用直线段，外边界仍取原路径。每格的两条边路在该球内给出相同终值，逐格换路即得全局单值性。分段光滑路径在各段拼接求解即可。
+
+\textbf{最后检查唯一性。}　若 \(M,\widetilde M\) 对应同一组相对分量，则\nopagebreak[4]
+
+\begin{equation*}
+d(M^{-1}\widetilde M)
+=-M^{-1}\Phi\widetilde M+M^{-1}\Phi\widetilde M=0.
+\end{equation*}
+
+在连通域上，\(\widetilde M=M C\)，其中 \(C\) 为常矩阵。两个标架都右手单位正交时，\(C\) 的右下块为 \(Q\in SO(3)\)，右上块为固定行向量 \(b\)，故 \(\widetilde a=aQ+b\)，\(\widetilde A=AQ\)。这就是同一个保向刚体运动。一般右手标架只有 \(Q\in GL^+(3)\)，相应得到保向仿射变换。证毕。
+
+这也解释了 §5.4 的相容条件为何会出现在此处。若 \(\Phi=P\,du+Q\,dv\)，则 \(d\Phi=\Phi\wedge\Phi\) 只含一个系数等式，\nopagebreak[4]
+
+\begin{equation*}
+Q_u-P_v=PQ-QP.
+\end{equation*}
+
+从 \(M_u=PM\) 算 \(\partial_v M_u\) 得 \((P_v+PQ)M\)，从 \(M_v=QM\) 算 \(\partial_u M_v\) 得 \((Q_u+QP)M\)。令二者相等并消去可逆的 \(M\)，正好得到上式。
+
+\Needspace{12\baselineskip}\section[\S{}7.3.5 从固定点到曲线与球坐标]{7.3.5 从固定点到曲线与球坐标}\label{ux4eceux56faux5b9aux70b9ux5230ux66f2ux7ebfux4e0eux7403ux5750ux6807}
+
+\Needspace{8\baselineskip}\subsection{例 1　原点固定时还有多少自由度}\label{ux4f8b-1-ux539fux70b9ux56faux5b9aux65f6ux8fd8ux6709ux591aux5c11ux81eaux7531ux5ea6}
+
+把标架原点钉在一点，所有右手基底仍可自由选取。求相对分量。
+
+\textbf{解}　因 \(da=0\)，式 (3.21)---(3.22) 给出 \(\omega^1=\omega^2=\omega^3=0\)。一般右手基底的参数空间是九维的 \(GL^+(3)\)，有 \(\omega_i^j=\sum_k b_{kj}\,da_{ik}\)。单位正交时参数空间缩为三维的 \(SO(3)\)，有 \(\omega_i^j=\sum_k a_{jk}\,da_{ik}\)。反过来，若三个平移分量都为零，则 \(dp=0\)，所以每个连通分支上的原点固定。
+
+\Needspace{8\baselineskip}\subsection{例 2　一条曲线怎样由曲率和挠率确定}\label{ux4f8b-2-ux4e00ux6761ux66f2ux7ebfux600eux6837ux7531ux66f2ux7387ux548cux6320ux7387ux786eux5b9a}
+
+对以弧长 \(s\) 为参数、曲率 \(\kappa>0\) 的曲线，取 Frenet 标架 \((\mathbf T,\mathbf N,\mathbf B)\)，对应教材的 \((\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma)\)。求相对分量并说明逆命题。
+
+\textbf{解}　由第二章的 Frenet 公式，\nopagebreak[4]
+
+\begin{align*}
+d\mathbf r&=\mathbf T\,ds,&
+d\mathbf T&=\kappa\mathbf N\,ds,\\
+d\mathbf N&=(-\kappa\mathbf T+\tau\mathbf B)\,ds,&
+d\mathbf B&=-\tau\mathbf N\,ds.
+\end{align*}
+
+按运动公式逐项读取，式 (3.23) 成为\nopagebreak[4]
+
+\begin{equation*}
+(\omega^1,\omega^2,\omega^3)=(ds,0,0),\qquad
+(\omega_{12},\omega_{13},\omega_{23})=(\kappa\,ds,0,\tau\,ds).
+\end{equation*}
+
+反过来，在区间上任给 \(C^1\) 函数 \(\kappa>0,\tau\)，用上式指定六个相对分量。区间上一切二形式为零，所以两组结构方程自动成立。定理 7.3.3 给出右手单位正交标架族。此时 \(\mathbf r'=\mathbf e_1\) 使 \(s\) 确为弧长，\(\mathbf e_1'=\kappa\mathbf e_2\) 使 \(\mathbf e_2\) 确为主法向，右手性再确定 \(\mathbf e_3\) 为副法向。最后从 \(\mathbf e_3'=-\tau\mathbf e_2\) 读出挠率。曲线由此确定到保向刚体运动。教材例 2、3 取挠率非零，以上推导允许挠率为零。若 \(\kappa=0\)，则不能用单位切向的导数确定主法向。
+
+\Needspace{8\baselineskip}\subsection{例 3　固定切向后还能怎样转}\label{ux4f8b-3-ux56faux5b9aux5207ux5411ux540eux8fd8ux80fdux600eux6837ux8f6c}
+
+固定 \(\mathbf e_1=\mathbf T\)，让法平面里的两根轴自由转动。求全体这样的标架的相对分量，说明怎样从中找回曲率。
+
+\textbf{解}　右手性使法平面的两组正交基差一个转角 \(\theta\)。按式 (3.24) 令\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e_2=\cos\theta\,\mathbf N+\sin\theta\,\mathbf B,\qquad
+\mathbf e_3=-\sin\theta\,\mathbf N+\cos\theta\,\mathbf B.
+\end{equation*}
+
+先让 \(s,\theta\) 独立。由 \(\mathbf N=\cos\theta\,\mathbf e_2-\sin\theta\,\mathbf e_3\) 分解 \(d\mathbf e_1\)，再求\nopagebreak[4]
+
+\begin{align*}
+d\mathbf e_2
+&=d\theta\,\mathbf e_3+\cos\theta\,d\mathbf N+\sin\theta\,d\mathbf B\\
+&=-\kappa\cos\theta\,ds\,\mathbf e_1+(d\theta+\tau\,ds)\mathbf e_3.
+\end{align*}
+
+平移分量仍为 \((ds,0,0)\)，式 (3.25) 的转动分量为\nopagebreak[4]
+
+\begin{equation*}
+\omega_{12}=\kappa\cos\theta\,ds,\qquad
+\omega_{13}=-\kappa\sin\theta\,ds,\qquad
+\omega_{23}=d\theta+\tau\,ds.
+\end{equation*}
+
+任选函数 \(\theta=\theta(s)\) 作拉回，便得到沿曲线的一个\textbf{一阶标架族}。式 (3.26) 中前两项代入 \(\theta(s)\)，最后一项为 \((\theta'(s)+\tau(s))\,ds\)。取 \(\theta=0\) 就是由切向和主法向确定的二阶标架，即 Frenet 标架。
+
+式 (3.27) 中一形式的平方指对称平方。直接把两个分量作用到弧长方向上，得到无须形式相除的写法\nopagebreak[4]
+
+\begin{equation*}
+\kappa=\sqrt{\omega_{12}(\partial_s)^2+\omega_{13}(\partial_s)^2}.
+\end{equation*}
+
+这只是把曲率向量在法平面内换了一组正交坐标。相比之下，若选 \(\theta'=-\tau\)，便有 \(\omega_{23}=0\)。曲线的挠率并未随之消失，问题 C 会说明它去了哪里。
+
+\Needspace{8\baselineskip}\subsection{例 4　球坐标的自然标架和单位正交标架}\label{ux4f8b-4-ux7403ux5750ux6807ux7684ux81eaux7136ux6807ux67b6ux548cux5355ux4f4dux6b63ux4ea4ux6807ux67b6}
+
+取半径 \(r>0\)，经度 \(\varphi\) 局部单值，纬度 \(-\frac\pi2<\theta<\frac\pi2\)，参数顺序为 \((r,\varphi,\theta)\)。求两种标架及各自的相对分量。
+
+\textbf{解}　先取水平径向 \(\mathbf u=(\cos\varphi,\sin\varphi,0)\) 和水平切向 \(\mathbf v=(-\sin\varphi,\cos\varphi,0)\)。记 \(c=\cos\theta\)，\(s=\sin\theta\)。位置与单位基底写成\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=r(c\mathbf u+s\mathbf k),\qquad
+\mathbf e_1=c\mathbf u+s\mathbf k,\quad
+\mathbf e_2=\mathbf v,\quad
+\mathbf e_3=-s\mathbf u+c\mathbf k.
+\end{equation*}
+
+因为 \(\mathbf u\times\mathbf v=\mathbf k\)，有 \(\mathbf e_1\times\mathbf e_2=\mathbf e_3\)。求偏导得到式 (3.28)---(3.29) 的自然基底与单位基底的关系，\nopagebreak[4]
+
+\begin{equation*}
+\mathbf f_1=\mathbf r_r=\mathbf e_1,\qquad
+\mathbf f_2=\mathbf r_\varphi=rc\,\mathbf e_2,\qquad
+\mathbf f_3=\mathbf r_\theta=r\,\mathbf e_3.
+\end{equation*}
+
+自然基底的行列式是 \(r^2c>0\)。原点和两极分别使尺度因子 \(r\) 或 \(rc\) 为零，须换坐标。相对于单位基底，由式 (3.30)---(3.32) 有\nopagebreak[4]
+
+\begin{align*}
+d\mathbf r&=dr\,\mathbf e_1+rc\,d\varphi\,\mathbf e_2+r\,d\theta\,\mathbf e_3,\\
+(\omega^1,\omega^2,\omega^3)&=(dr,rc\,d\varphi,r\,d\theta),\\
+(\omega_{12},\omega_{13},\omega_{23})&=(c\,d\varphi,d\theta,s\,d\varphi).
+\end{align*}
+
+最后一行由习题 1 逐项算出。再补全自然标架的相对分量。令 \((h_1,h_2,h_3)=(1,rc,r)\)，则 \(\mathbf f_i=h_i\mathbf e_i\)。固定指标 \(i,j\)，把 \(d\mathbf f_i=dh_i\,\mathbf e_i+h_i\,d\mathbf e_i\) 中各 \(\mathbf e_j\) 换回 \(\mathbf f_j\)，便有\nopagebreak[4]
+
+\begin{equation*}
+\widehat\omega^j=\frac{\omega^j}{h_j},\qquad
+\widehat\omega_i^j=\delta_{ij}\frac{dh_i}{h_i}+\frac{h_i}{h_j}\omega_{ij}.
+\end{equation*}
+
+因此平移分量是 \((dr,d\varphi,d\theta)\)，基向量的相对分量为\nopagebreak[4]
+
+\begin{equation*}
+(\widehat\omega_i^j)=
+\begin{pmatrix}
+0&\frac1r\,d\varphi&\frac1r\,d\theta\\
+-rc^2\,d\varphi&\frac{dr}{r}-\tan\theta\,d\theta&cs\,d\varphi\\
+-r\,d\theta&-\tan\theta\,d\varphi&\frac{dr}{r}
+\end{pmatrix}.
+\end{equation*}
+
+例如第二行第二列记录了沿经度的坐标向量长度 \(rc\) 的相对变化。它一般不为零，表明正交性本身不保证相对分量反对称。
+
+\Needspace{12\baselineskip}\section[\S{}7.3.6 教材习题全解]{7.3.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　核算球坐标的三个转动分量}\label{ux4e60ux9898-1-ux6838ux7b97ux7403ux5750ux6807ux7684ux4e09ux4e2aux8f6cux52a8ux5206ux91cf}
+
+由式 (3.29) 的单位正交标架推出式 (3.32)。
+
+\textbf{解}　沿用例 4 的记号。先在水平面上求导，得 \(d\mathbf u=\mathbf v\,d\varphi\)，\(d\mathbf v=-\mathbf u\,d\varphi\)。代入 \(\mathbf u=c\mathbf e_1-s\mathbf e_3\)，逐项展开，\nopagebreak[4]
+
+\begin{align*}
+d\mathbf e_1
+&=(-s\mathbf u+c\mathbf k)d\theta+c\mathbf v\,d\varphi
+=c\,d\varphi\,\mathbf e_2+d\theta\,\mathbf e_3,\\
+d\mathbf e_2
+&=-\mathbf u\,d\varphi
+=-c\,d\varphi\,\mathbf e_1+s\,d\varphi\,\mathbf e_3,\\
+d\mathbf e_3
+&=-(c\mathbf u+s\mathbf k)d\theta-s\mathbf v\,d\varphi
+=-d\theta\,\mathbf e_1-s\,d\varphi\,\mathbf e_2.
+\end{align*}
+
+故 \(\omega_{12}=c\,d\varphi\)，\(\omega_{13}=d\theta\)，\(\omega_{23}=s\,d\varphi\)。用结构方程复核一个容易写反的符号，\nopagebreak[4]
+
+\begin{equation*}
+d\omega_{12}=-s\,d\theta\wedge d\varphi=-\omega_{13}\wedge\omega_{23}.
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{习题 2　柱坐标标架}\label{ux4e60ux9898-2-ux67f1ux5750ux6807ux6807ux67b6}
+
+用柱坐标建立空间中的单位正交标架场，求它的相对分量。
+
+\textbf{解}　令 \(\mathbf p=(r\cos\theta,r\sin\theta,z)\)，\(r>0\)。三根坐标向量分别为 \(\mathbf e_1,r\mathbf e_2,\mathbf e_3\)，其中\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e_1=(\cos\theta,\sin\theta,0),\qquad
+\mathbf e_2=(-\sin\theta,\cos\theta,0),\qquad
+\mathbf e_3=\mathbf k.
+\end{equation*}
+
+有 \(\mathbf e_1\times\mathbf e_2=\mathbf e_3\)。与七分钟题相比，只有 \(d\mathbf p\) 多出 \(dz\,\mathbf e_3\)，三根基向量均与 \(z\) 无关，故\nopagebreak[4]
+
+\begin{equation*}
+(\omega^1,\omega^2,\omega^3)=(dr,r\,d\theta,dz),\qquad
+(\omega_{12},\omega_{13},\omega_{23})=(d\theta,0,0).
+\end{equation*}
+
+角度在局部取值。虽然沿正向绕轴一周后角度增加 \(2\pi\)，但 \(\mathbf e_1,\mathbf e_2\) 和 \(d\theta=\frac{x\,dy-y\,dx}{x^2+y^2}\) 在轴外都单值。轴上无法连续指定这组径向与切向。
+
+\Needspace{8\baselineskip}\subsection{习题 3　圆柱外部的正交曲线网}\label{ux4e60ux9898-3-ux5706ux67f1ux5916ux90e8ux7684ux6b63ux4ea4ux66f2ux7ebfux7f51}
+
+设 \(R>0\)，在 \(U=\{(x,y,z):x^2+y^2>R^2\}\) 中考虑\nopagebreak[4]
+
+\begin{align*}
+x&=(R+\rho\cos\psi)\cos\theta,\\
+y&=(R+\rho\cos\psi)\sin\theta,\qquad z=\rho\sin\psi,
+\end{align*}
+
+其中 \(\rho>0\)，\(-\pi<\theta<\pi\)，\(-\frac\pi2<\psi<\frac\pi2\)。证明参数曲线网正交，按 \(\rho,\theta,\psi\) 增大的方向依次取单位切向，求所得标架的相对分量。
+
+\textbf{证明}　原来柱坐标中的径向剖面是一张半平面。在其中把极点移到距轴 \(R\) 的位置，再用 \(\rho,\psi\) 作极坐标，便是题目的构造。令\nopagebreak[4]
+
+\begin{equation*}
+\mathbf u=(\cos\theta,\sin\theta,0),\qquad
+\mathbf v=(-\sin\theta,\cos\theta,0),\qquad h=R+\rho\cos\psi.
+\end{equation*}
+
+由 \(\mathbf r=h\mathbf u+\rho\sin\psi\,\mathbf k\) 得\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_\rho&=\cos\psi\,\mathbf u+\sin\psi\,\mathbf k=\mathbf e_1,\\
+\mathbf r_\theta&=h\mathbf v=h\mathbf e_2,\\
+\mathbf r_\psi&=\rho(-\sin\psi\,\mathbf u+\cos\psi\,\mathbf k)=\rho\mathbf e_3.
+\end{align*}
+
+所得的三根单位向量两两正交，且 \(\mathbf e_1\times\mathbf e_2=\mathbf e_3\)。行列式为 \(h\rho>0\)，故是正交曲线网。平移分量为\nopagebreak[4]
+
+\begin{equation*}
+(\omega^1,\omega^2,\omega^3)=(d\rho,h\,d\theta,\rho\,d\psi).
+\end{equation*}
+
+和习题 1 比较，基向量完全相同，只需把经度改名为 \(\theta\)，纬度改名为 \(\psi\)，得到\nopagebreak[4]
+
+\begin{equation*}
+\omega_{12}=\cos\psi\,d\theta,\qquad
+\omega_{13}=d\psi,\qquad
+\omega_{23}=\sin\psi\,d\theta.
+\end{equation*}
+
+平移距离中有 \(R\)，转动分量中却没有。由第一组结构方程核对，\nopagebreak[4]
+
+\begin{align*}
+\omega^1\wedge\omega_{12}+\omega^3\wedge\omega_{32}
+&=(\cos\psi\,d\rho-\rho\sin\psi\,d\psi)\wedge d\theta\\
+&=d(h\,d\theta)=d\omega^2.
+\end{align*}
+
+\textbf{全域的补充。}　上述角区间漏掉 \(y=0,x<-R\) 的半平面。令 \(q=\sqrt{x^2+y^2}>R\)，则\nopagebreak[4]
+
+\begin{align*}
+\mathbf u&=\frac1q(x,y,0),&
+\mathbf v&=\frac1q(-y,x,0),\\
+\rho&=\sqrt{(q-R)^2+z^2},&
+\psi&=\arctan\frac{z}{q-R}.
+\end{align*}
+
+这些量和 \(d\theta=\frac{x\,dy-y\,dx}{q^2}\) 在整个 \(U\) 上均光滑，故局部标架及相对分量能拼成全域对象。也可换另一支极角补齐曲线网。
+
+\Needspace{23\baselineskip}\subsection{习题 4　由一个函数控制的空间标架}\label{ux4e60ux9898-4-ux7531ux4e00ux4e2aux51fdux6570ux63a7ux5236ux7684ux7a7aux95f4ux6807ux67b6}
+
+给定 \(E^3\) 上的 \(C^1\) 函数 \(f\)，设\nopagebreak[4]
+
+\begin{align*}
+\mathbf e_1&=\frac1{\sqrt2}(\sin f,1,-\cos f),\\
+\mathbf e_2&=\frac1{\sqrt2}(\sin f,-1,-\cos f),\\
+\mathbf e_3&=(-\cos f,0,-\sin f).
+\end{align*}
+
+验证以 \(\mathbf r=(x,y,z)\) 为原点的这组标架单位正交，并求它的相对分量。
+
+\textbf{解}　令 \(\mathbf u=(\sin f,0,-\cos f)\)。则 \(\mathbf u\) 与 \(\mathbf j\) 垂直且均为单位向量，\(\mathbf e_1,\mathbf e_2\) 是它们的和与差分别除以 \(\sqrt2\)，所以单位正交。再算\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e_1\times\mathbf e_2=-\mathbf u\times\mathbf j=\mathbf e_3,
+\end{equation*}
+
+从而右手性也成立。用 \(d\mathbf r\) 分别与三根向量作内积，得到\nopagebreak[4]
+
+\begin{align*}
+\omega^1&=\frac1{\sqrt2}(\sin f\,dx+dy-\cos f\,dz),\\
+\omega^2&=\frac1{\sqrt2}(\sin f\,dx-dy-\cos f\,dz),\\
+\omega^3&=-\cos f\,dx-\sin f\,dz.
+\end{align*}
+
+又因 \(d\mathbf u=-\mathbf e_3\,df\)，\(d\mathbf e_3=\mathbf u\,df\)，故\nopagebreak[4]
+
+\begin{equation*}
+d\mathbf e_1=d\mathbf e_2=-\frac1{\sqrt2}\mathbf e_3\,df,\qquad
+d\mathbf e_3=\frac1{\sqrt2}(\mathbf e_1+\mathbf e_2)\,df.
+\end{equation*}
+
+因此 \(\omega_{12}=0\)，\(\omega_{13}=\omega_{23}=-\frac1{\sqrt2}df\)。在 \(df=0\) 的点，三根向量的一阶变化同时为零，原点的三个平移分量仍线性无关。
+
+\Needspace{12\baselineskip}\section[\S{}7.3.7 原创进阶问题]{7.3.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　只改转角，平移记录还能照抄吗}\label{ux95eeux9898-a-ux53eaux6539ux8f6cux89d2ux5e73ux79fbux8bb0ux5f55ux8fd8ux80fdux7167ux6284ux5417}
+
+在 \(r>0\) 的一个极坐标小区域中，给定 \(\omega^1=dr\)，\(\omega^2=r\,d\theta\)，\(\omega^3=0\)，并要求 \(\omega_{13}=\omega_{23}=0\)。能否把 \(\omega_{12}\) 替换成任意闭一形式？求出全部可能的 \(\omega_{12}\)。
+
+\textbf{解}　设 \(\omega_{12}=a\,dr+b\,d\theta\)。由前两条平移方程，\nopagebreak[4]
+
+\begin{align*}
+0=d\omega^1&=-r\,d\theta\wedge(a\,dr+b\,d\theta)
+=ra\,dr\wedge d\theta,\\
+dr\wedge d\theta=d\omega^2&=dr\wedge(a\,dr+b\,d\theta)
+=b\,dr\wedge d\theta.
+\end{align*}
+
+故 \(a=0,b=1\)。唯一答案 \(d\theta\) 确由开头的标架实现。若只检验转动方程 \(d\omega_{12}=0\)，连 \(\omega_{12}=0\) 都会误判为可行。换基时平移分量也要随之改变。
+
+\Needspace{8\baselineskip}\subsection{问题 B　局部满足结构方程，全局能否闭合}\label{ux95eeux9898-b-ux5c40ux90e8ux6ee1ux8db3ux7ed3ux6784ux65b9ux7a0bux5168ux5c40ux80fdux5426ux95edux5408}
+
+在穿孔平面上令 \(\beta=\frac{x\,dy-y\,dx}{x^2+y^2}\)。先令原点固定，指定 \(\omega_{12}=\lambda\beta\) 和 \(\omega_{13}=\omega_{23}=0\)，其中 \(\lambda\) 为实常数。哪些 \(\lambda\) 能给出全局右手单位正交标架族？若再让 \(\omega^3=b\beta\)，\(\omega^1=\omega^2=0\)，条件有什么变化？
+
+\textbf{解}　在任意极角图中 \(\beta=d\theta\)，所以 \(d\beta=0\)。全部非零一形式成比例，楔积均为零，因此两种情形都满足结构方程。沿正向单位圆，第三根向量固定，前两根向量满足\nopagebreak[4]
+
+\begin{equation*}
+\frac{d\mathbf e_1}{d\theta}=\lambda\mathbf e_2,\qquad
+\frac{d\mathbf e_2}{d\theta}=-\lambda\mathbf e_1.
+\end{equation*}
+
+转过的总角为 \(2\pi\lambda\)。终点标架与起点一致要求 \(\lambda\in\mathbb Z\)。反过来，把固定的平面基旋转 \(\lambda\theta\)，整数条件使各角度分支上的正弦、余弦完全相同，故标架可全局定义。
+
+第二种情形还有 \(dp=b\beta\,\mathbf e_3\)。沿单位圆一周位移为 \(2\pi b\mathbf e_3\)，故还须 \(b=0\)，此时又回到已解的情形。这说明即使基向量能闭合，原点仍可能无法回到起点。
+
+\Needspace{8\baselineskip}\subsection{问题 C　消掉法平面的转动后怎样恢复挠率}\label{ux95eeux9898-c-ux6d88ux6389ux6cd5ux5e73ux9762ux7684ux8f6cux52a8ux540eux600eux6837ux6062ux590dux6320ux7387}
+
+在例 3 的一阶标架中，设 \(\omega_{12}=a\,ds\)，\(\omega_{13}=b\,ds\)，\(\omega_{23}=c\,ds\)，其中 \(a^2+b^2>0\)。只用 \(a,b,c\) 及其导数表示挠率。特别讨论 \(c=0\) 时的几何意义。
+
+\textbf{解}　由例 3，\(a=\kappa\cos\theta\)，\(b=-\kappa\sin\theta\)，\(c=\theta'+\tau\)。要求 \(\theta'\)，不妨把向量 \((a,b)\) 与其导数取行列式，消掉长度的导数，\nopagebreak[4]
+
+\begin{align*}
+ab'-ba'
+&=\kappa\cos\theta(-\kappa'\sin\theta-\kappa\cos\theta\,\theta')\\
+&\quad+\kappa\sin\theta(\kappa'\cos\theta-\kappa\sin\theta\,\theta')\\
+&=-\kappa^2\theta'.
+\end{align*}
+
+因此\nopagebreak[4]
+
+\begin{equation*}
+\tau=c+\frac{ab'-ba'}{a^2+b^2}.
+\end{equation*}
+
+取 \(\theta(s)=\theta_0-\int_{s_0}^s\tau(t)\,dt\) 可使 \(c=0\)。此时 \(d\mathbf e_2,d\mathbf e_3\) 都只沿切向，两根法向量在法平面内没有相互转动。挠率正好成为平面向量 \((a,b)\) 的有向角速度。这个公式在 \(a=0,b\ne0\) 处仍然适用，无须选择反正切的分支。
+
+\Needspace{18\baselineskip}\subsection{问题 D　球面上哪一项使外微分不为零}\label{ux95eeux9898-d-ux7403ux9762ux4e0aux54eaux4e00ux9879ux4f7fux5916ux5faeux5206ux4e0dux4e3aux96f6}
+
+把例 4 限制在 \(r=R>0\) 上，按东、北、外法向的顺序令 \((\mathbf E_1,\mathbf E_2,\mathbf E_3)=(\mathbf e_2,\mathbf e_3,\mathbf e_1)\)。相对分量改记为 \(\eta^i,\eta_{ij}\)。求 \(d\eta_{12}\)，并把它写成有向面积元的倍数。为何在球面上不能照抄问题 A 的闭性条件？
+
+\textbf{解}　循环换序保持右手性。由 \(dr=0\) 和习题 1，\nopagebreak[4]
+
+\begin{align*}
+\eta^1&=R\cos\theta\,d\varphi,&
+\eta^2&=R\,d\theta,& \eta^3&=0,\\
+\eta_{12}&=\sin\theta\,d\varphi,&
+\eta_{13}&=-\cos\theta\,d\varphi,& \eta_{23}&=-d\theta.
+\end{align*}
+
+故\nopagebreak[4]
+
+\begin{align*}
+d\eta_{12}
+&=\cos\theta\,d\theta\wedge d\varphi\\
+&=-\eta_{13}\wedge\eta_{23}\\
+&=-\frac1{R^2}\eta^1\wedge\eta^2.
+\end{align*}
+
+问题 A 里法向量固定，两个法向分量均为零。球面上纵然 \(d\mathbf r\) 完全沿着切平面，切向量的微分却有法向分量，二者的楔积正好给出上式中的面积项。下一节将说明这个系数的相反数就是 Gauss 曲率。
+
+\Needspace{12\baselineskip}\section[\S{}7.3.8 方法回顾与教材校审]{7.3.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+从标架求相对分量时，先对原点和基向量求微分，再用当前基底分解。反过来，从相对分量重建标架时，先检查两组结构方程，再指定初值，最后检查闭路上的转动与平移。沿一条区间曲线时二形式自动消失，到了曲面上，混合偏导相等就带来了实质限制。
+
+教材印刷第 281 页所说的``相同的结构方程''对应式 (3.12)，式 (3.13) 是证明所用的二次外微分为零。第 283 页定理 3.3、\(3.3^\prime\) 与附录第 330 页定理 1.5 在一般区域先按局部存在理解，问题 B 说明全局限制。第 286 页例 4 的单位化要避开极轴，习题 3 的单张角度图有割线。
+
+\textbf{合书自测}　保留七分钟题中的点 \(p\)，把径向、切向两根轴再逆时针转 \(\psi=-\theta+\lambda r\)，其中 \(\lambda\) 为常数。新标架在沿圆走时和沿射线走时各转多少？写出新的平移分量，解释为什么 \(\lambda\ne0\) 时仍有 \(d\widetilde\omega_{12}=0\)。
+
+\textbf{核对}　新第一轴相对固定东向的角为 \(\theta+\psi=\lambda r\)。故沿圆不转，沿射线从 \(r_1\) 到 \(r_2\) 时转 \(\lambda(r_2-r_1)\)。把位移投影到新基底上便有\nopagebreak[4]
+
+\begin{align*}
+\widetilde\omega^1&=\cos\psi\,dr+\sin\psi\,r\,d\theta,\\
+\widetilde\omega^2&=-\sin\psi\,dr+\cos\psi\,r\,d\theta,\\
+\widetilde\omega_{12}&=d\theta+d\psi=\lambda\,dr.
+\end{align*}
+
+取 \(\lambda=0\) 就恢复固定轴的 \(dx,dy\)。对任意常数 \(\lambda\)，第三根轴都固定，因而 \(\widetilde\omega_{13}=\widetilde\omega_{23}=0\)，与 \(d(\lambda\,dr)=0\) 一致。
+
+\end{document}
