@@ -47,9 +47,11 @@
 - 复算了例 2.1 的行列式、例 2.2 的三角分解、例 2.3 换行后乘子的位置、两个右端项和转置方程、习题 2.6 的逆矩阵。第 55 页式 (2.25) 首因子右下块应为逆置换，见 §2.4.4。第 57 页区分乘法次数与四则运算总数。
 - [计算量实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#lu-experiment) 比较固定系数矩阵时三种求解方式。共 5 种阶数、7 种右端项数，正式验收逐一对照按列累加的计数并检查重置。三阶两列的参考值依次为 43、56、78。
 - 本批 6 份 PDF 依次为 5、6、6、6、5、6 页，共 34 页。含 3 幅同源矢量图、24 道原创题。新讲义的 1094 组公式与修订索引的 46 组公式已逐篇核对 SVG 和 MathML。6 节有 33 个节内目录目标，索引直达累计 18 道教材题。
-- [N02 正式站验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51211241894/job/158200261598)已通过。N03 正式验收以本批对应的 verify-live 作业为准。
+- [N02 正式站验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51211241894/job/158200261598)已通过。[N03 首轮正式核验](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51224814155/job/158232141199)确认 6 篇讲义、下载、35 组实验与 18 个习题链接均通过，索引在 320 像素宽度下多出 4 像素。已将两处校注的页码与说明分开，最终验收以修订版的 verify-live 为准。
 
 ## 复核与重建
+
+新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。
 
 ```sh
 python3 scripts/check-numerical-analysis.py
