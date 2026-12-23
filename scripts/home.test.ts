@@ -48,13 +48,13 @@ test('English highlights take the latest item from up to three distinct top-leve
   assert.deepEqual(ids(selectHomeEntries([entry('uncategorized','english')]).english),['uncategorized']);
 });
 
-test('home exposes three fixed study areas and the English study destinations without decorative imagery',()=>{
+test('home exposes four fixed study areas and the English study destinations without decorative imagery',()=>{
   const home=renderToStaticMarkup(createElement(Home,{items:[]}));
   assert.match(home,/暂无公开资料/);
   assert.doesNotMatch(home,/<(?:svg|figure|img)\b|一间安静的电子书房|思考的地方/);
-  const areas=[...home.matchAll(/<h2 id="(math|problems|english)-heading">/g)].map(m=>m[1]);
-  assert.deepEqual(areas,['math','problems','english']);
-  for(const href of ['/math/','/notes/','/problems/','/papers/','/essays/'])assert.ok(home.includes(`href="${href}"`));
+  const areas=[...home.matchAll(/<h2 id="(math|problems|english|cs)-heading">/g)].map(m=>m[1]);
+  assert.deepEqual(areas,['math','problems','english','cs']);
+  for(const href of ['/math/','/notes/','/problems/','/papers/','/essays/','/cs/','/cs/python/','/cs/algorithms/','/cs/computing/','/cs/lab/'])assert.ok(home.includes(`href="${href}"`));
   assert.deepEqual(englishStudyCategories.map(category=>category.id),[
     'exams','reading-answers','writing','translation','exam-translation',
     'sentences','sentence-patterns','core-vocabulary','vocabulary',
@@ -73,7 +73,8 @@ test('home exposes three fixed study areas and the English study destinations wi
   }
   const html=renderToStaticMarkup(createElement(Layout,{title:'数学',path:'/notes/',children:null}));
   const nav=html.match(/<nav aria-label="主导航">([\s\S]*?)<\/nav>/)![1];
-  assert.equal((nav.match(/<a /g)||[]).length,4);
+  assert.equal((nav.match(/<a /g)||[]).length,5);
+  assert.ok(nav.includes('href="/cs/">计算机科学</a>'));
   assert.match(nav,/<a href="\/math\/" aria-current="page">数学/);
   for(const href of ['/books/','/links/','/about/','/manage/'])assert.ok(html.includes(`href="${href}"`));
 });
