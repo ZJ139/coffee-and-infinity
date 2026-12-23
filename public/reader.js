@@ -185,11 +185,15 @@
       ['.delimsizing.size4,.delim-size4','20px KaTeX_Size4'],
       ['.mathbf,.textbf','bold 20px KaTeX_Main'],
       ['.mathit,.textit','italic 20px KaTeX_Main'],
+      ['.textbf.textit','bold italic 20px KaTeX_Main'],
       ['.boldsymbol','bold italic 20px KaTeX_Math'],
       ['.mathcal','20px KaTeX_Caligraphic'],
-      ['.mathscr','20px KaTeX_Script'],
+      ['.mathscr,.textscr','20px KaTeX_Script'],
       ['.mathfrak,.textfrak','20px KaTeX_Fraktur'],
+      ['.mathboldfrak,.textboldfrak','bold 20px KaTeX_Fraktur'],
       ['.mathsf,.textsf','20px KaTeX_SansSerif'],
+      ['.mathboldsf,.textboldsf,.textsf.textbf','bold 20px KaTeX_SansSerif'],
+      ['.mathsfit,.mathitsf,.textitsf,.textsf.textit','italic 20px KaTeX_SansSerif'],
       ['.mathtt,.texttt','20px KaTeX_Typewriter']
     ];
     async function typeset(el, render, mode, id) {

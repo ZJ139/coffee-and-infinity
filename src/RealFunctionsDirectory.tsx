@@ -67,11 +67,9 @@ export function RealFunctionsDirectory({items}: {items: PublicEntry[]}) {
         {chapters.map((c, i) => {
           const n = i + 1;
           const prefix = 'notes/real-functions/ch' + String(n).padStart(2, '0');
-          const practice = notes.get(prefix + '-practice.md');
           const sectionCount = c.sections.filter((_, j) => notes.has(prefix + '-s' + (j + 1) + '.md')).length;
           return <CourseChapter key={n} id={'chapter-'+n} title={'第'+n+'章　'+c.title} open={sectionCount>0}>
             <TextbookRows chapter={n} sections={c.sections} notes={notes} prefix={prefix} optional={['2.4','3.9']}
-              pdf={practice?'notes/real-functions/real-functions-chapter-'+n+'.pdf':undefined}
               pdfLabel={'下载第'+['一','二','三','四'][i]+'章讲义 PDF'}/>
             <details className="course-supplement">
               <summary>本章导读</summary>

@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 // Exercise both notations for set limits and a CM ams article where the
 // sans option needs to typeset Greek subscripts and large operators.
 export async function verifyReaderMath(browser, base, output) {
+  await verifyResidualBounds(browser, base, output);
   const pages = [
     ['real-functions', 'ch01-s1', '\\varlimsup', '⋂⋃⋃⋂'],
     ['real-functions-v1', 'ch01-s1', '(1.1.12)', '⋂⋃⋃⋂'],
@@ -91,4 +92,97 @@ export async function verifyReaderMath(browser, base, output) {
       await page.close();
     }
   }
+}
+// A residual bound with unequal columns, a signed exponent, a stacked
+// fraction and an empty left cell. All three right-hand '<' signs must
+// line up, and none of the left column may paint on top of the right.
+export async function verifyResidualBounds(browser,base,output) {
+  const id=createHash('sha256').update('notes/numerical-analysis/ch01-s1.md').digest('hex').slice(0,24);
+  const page=await browser.newPage({viewport:{width:430,height:932},deviceScaleFactor:2,reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try {
+    const url=new URL('notes/'+id+'/',base).href;
+    assert.equal((await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000})).status(),200);
+    const eq=page.locator('.katex-display>.katex').filter({hasText:'4.862'});
+    assert.equal(await eq.count(),1);
+    const original=await eq.locator('annotation').textContent();
+    assert.ok(original.includes('4.863')&&original.includes('21.3125'));
+    const img=eq.locator('img.latex-svg');
+    const href=await img.getAttribute('src');
+    await img.evaluate(el=>el.decode());
+    for (const [mode,width,scale] of [
+      ['lm',430,110],['stix',390,110],['sans',320,155],['katex',430,110],
+      ['cm',320,155],['lm',320,155],['katex',1440,80],['stix',820,110]
+    ]) {
+      const key=mode+'-'+width;
+      await page.setViewportSize({width,height:900});
+      await page.locator('.type-button').click();
+      await page.locator('#reader-scale').evaluate((input,n)=>{
+        input.value=n;
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      },scale);
+      await page.locator('[data-choice=math] button[value='+mode+']').click();
+      await page.locator('[aria-label="关闭阅读设置"]').click();
+      await eq.scrollIntoViewIfNeeded();
+      if(mode==='lm'||mode==='stix')await page.locator('.reader-native math').first().waitFor();
+      else if(mode!=='cm')await eq.locator('.reader-tex').waitFor();
+      const check=await eq.evaluate(async el=>{
+        await document.fonts.ready;
+        const view=el.parentNode;
+        view.scrollLeft=0;
+        const first=view.getBoundingClientRect().left;
+        const visible=[...el.children].filter(c=>c.getBoundingClientRect().width>1);
+        const native=el.classList.contains('reader-native');
+        const html=el.classList.contains('reader-typeset');
+        const box=visible[0].getBoundingClientRect();
+        const xs=[],ys=[];
+        let separated=true;
+        if(native||html) {
+          const select=side=>Array.from(el.querySelectorAll(native
+            ? 'mtable>mtr>mtd:nth-child('+(side==='l'?2:1)+')'
+            : '.reader-tex .mtable>.col-align-'+side+'>.vlist-t>.vlist-r:first-child>.vlist>span'));
+          const left=select('r');
+          for(const [i,row] of select('l').entries()){
+            const rel=row.querySelector(native?'mo':'.mrel');
+            if(rel?.textContent!=='<')continue;
+            const b=rel.getBoundingClientRect();
+            xs.push(b.left);
+            ys.push(b.top);
+            const atoms=left[i].querySelectorAll(native?'mi,mn,mo':'.mord,.mrel,.mbin');
+            for(const a of atoms)if(!a.firstElementChild&&a.getBoundingClientRect().right>b.left+1)separated=false;
+          }
+        }
+        view.scrollLeft=view.scrollWidth;
+        const end=visible[0].getBoundingClientRect().right;
+        const last=view.getBoundingClientRect().right;
+        view.scrollLeft=0;
+        return {visible:visible.map(v=>v.className),xs,ys,separated,
+          accessible:box.width>0&&box.height>0&&box.left>=first-1&&end<=last+1,
+          overflow:document.documentElement.scrollWidth>innerWidth+1};
+      });
+      console.log('Residual bound',key,check);
+      assert.equal(await eq.locator('annotation').textContent(),original);
+      assert.equal(await img.getAttribute('src'),href);
+      const expected=mode==='cm'?'latex-svg':mode==='lm'||mode==='stix'?'katex-mathml':'reader-tex';
+      assert.deepEqual(check.visible,[expected],key);
+      assert.ok(check.accessible&&!check.overflow,key+' ends of formula');
+      if(check.visible[0]==='latex-svg') {
+        assert.equal(await eq.locator('mtable>mtr').count(),3);
+      } else {
+        assert.equal(check.xs.length,3,key);
+        assert.ok(check.separated&&Math.max(...check.xs)-Math.min(...check.xs)<1,key+' columns');
+        assert.ok(check.ys[1]>check.ys[0]+10&&check.ys[2]>check.ys[1]+10,key+' rows');
+      }
+      if(width<=430)await eq.locator('..').screenshot({path:output+'/residual-'+key+'.png'});
+    }
+    await page.evaluate(()=>{
+      for(const mode of ['sans','stix','katex','lm','cm'])
+        document.querySelector('[data-choice=math] button[value='+mode+']').click();
+    });
+    await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.locator('.reader-native,.reader-typeset,.reader-tex:visible').count(),0);
+    assert.ok(await img.isVisible());
+    assert.deepEqual(errors,[]);
+  } finally {await page.close()}
 }

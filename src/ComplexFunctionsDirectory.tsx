@@ -33,10 +33,9 @@ export function ComplexFunctionsDirectory({items}:{items:PublicEntry[]}) {
         {complexChapters.map((c,i)=>{
           const n=i+1,prefix='notes/complex-functions/ch'+String(n).padStart(2,'0');
           const count=c.sections.filter((_,j)=>notes.has(prefix+'-s'+(j+1)+'.md')).length;
-          const pdf=notes.get(prefix+'-s1.md')?.attachmentPath;
           return <CourseChapter key={n} id={'chapter-'+n} title={'第'+n+'章　'+c.title} open={count>0}>
             <TextbookRows chapter={n} sections={c.sections} notes={notes} prefix={prefix}
-              pdf={pdf} pdfLabel={'下载第 '+n+' 章讲义与习题 PDF'}/>
+              pdfLabel={'下载第 '+n+' 章讲义与习题 PDF'}/>
             <details className="course-supplement">
               <summary>本章导读</summary>
               <p>教材第 {c.pages} 页 · {count ? count+' / '+c.sections.length+' 节讲义已编' : '教材目录，讲义待编'}。</p>

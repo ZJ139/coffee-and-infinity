@@ -39,11 +39,12 @@ export function CourseSection({number,title,note,page,status,download,children}:
 
 // Both analysis textbooks distribute a single PDF per chapter. Keep it next
 // to the exercises and render the mathematical section titles through LaTeX.
-export function TextbookRows({chapter,sections,notes,prefix,pdf,pdfLabel,optional=[]}:{
+export function TextbookRows({chapter,sections,notes,prefix,pdfLabel,optional=[]}:{
   chapter:number; sections:[string,number][]; notes:Map<string,PublicEntry>; prefix:string;
-  pdf?:string|null; pdfLabel:string; optional?:string[];
+  pdfLabel:string; optional?:string[];
 }) {
   const practice=notes.get(prefix+'-practice.md');
+  const pdf=notes.get(prefix+'-s1.md')?.attachmentPath;
   return <>
     {sections.map(([title,page],i)=>{
       const number=chapter+'.'+(i+1);

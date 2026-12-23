@@ -32,13 +32,13 @@ export async function verifyCourseDirectories(browser, base, output) {
       assert.ok(!await first.evaluate(el=>el.open),slug+' keyboard collapse');
       const target=await first.getAttribute('id');
       await page.goto(url+'#'+target);
-      await first.locator(':scope > summary').waitFor();
       await page.waitForFunction(id=>document.getElementById(id)?.open,target);
+      await summary.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await summary.click();
       assert.ok(!await first.evaluate(el=>el.open),slug+' tap collapse');
       await page.goto(url+'#'+await rows.first().getAttribute('id'));
       await rows.first().waitFor({state:'visible'});
-      await page.locator('.na-course details').evaluateAll(els=>els.forEach(el=>el.open=true));
+      await page.locator('.na-course details:not(.na-orbits)').evaluateAll(els=>els.forEach(el=>el.open=true));
       for(const width of [320,390,820,1440]){
         await page.setViewportSize({width,height:900});
         await page.evaluate(()=>document.fonts.ready);

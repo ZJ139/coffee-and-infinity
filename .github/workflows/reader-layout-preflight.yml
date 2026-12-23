@@ -16,8 +16,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix "$RUNNER_TEMP/check" --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: '"$RUNNER_TEMP/check/node_modules/.bin/playwright" install --with-deps webkit chromium'
-      - name: Compare typesetting in WebKit and Chromium
+      - run: '"$RUNNER_TEMP/check/node_modules/.bin/playwright" install --with-deps webkit chromium firefox'
+      - name: Compare typesetting in WebKit, Chromium and Firefox
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/check/node_modules/playwright/index.mjs
         run: node scripts/check-reader-branch.mjs
