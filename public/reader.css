@@ -566,6 +566,9 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
    Leave punctuation sized in the surrounding text's em units. */
 .prose .katex,.prose .katex-display {font-size:var(--formula-scale)}
 .prose .katex-display>.katex {font-size:1em}
+/* Adjacent formulas followed by punctuation must break between groups
+   in Gecko. Keep the group's own line box free of paragraph indentation. */
+.prose .math-inline-group {display:inline-block;max-width:100%;text-indent:0;vertical-align:baseline}
 .prose .math-inline-group>.katex {
   max-width:calc(100% - var(--math-punctuation-width,0em) / var(--formula-factor,1.1) + 2 * var(--math-bleed))
 }
@@ -585,14 +588,10 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
   letter-spacing:normal;word-spacing:normal;font-variant-numeric:normal
 }
 .reader-native mtext {font-family:var(--math-face),var(--song)}
-/* MathML Core does not implement columnalign. TeX aligned environments
-   alternate right/left columns. Keep the space between separate pairs. */
-.reader-native mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd) {
-  text-align:right;text-align:-webkit-right;padding-inline-end:0
-}
-.reader-native mtable[columnalign^="right left"] > mtr > mtd:nth-child(even) {
-  text-align:left;text-align:-webkit-left;padding-inline-start:0
-}
+.reader-native mtd[data-align=right] {text-align:right;text-align:-webkit-right}
+.reader-native mtd[data-align=left] {text-align:left;text-align:-webkit-left}
+.reader-native mtd[data-join-start] {padding-inline-start:0}
+.reader-native mtd[data-join-end] {padding-inline-end:0}
 /* Align each cell as a unit. In WebKit, inheriting -webkit-right inside
    an mrow offsets each token again, even beyond the neighbouring column.
    Nested tables must still be free to align their own cells. */

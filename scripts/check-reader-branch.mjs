@@ -38,8 +38,8 @@ await Promise.all(['webkit','chromium','firefox'].map(async engine=>{
       console.log('Dimensions',engine,mode,width,JSON.stringify(stats))
     }
     await test.close();
-    if(engine==='webkit')await verifyReaderMath(testBrowser,config.siteUrl,output);
-    console.log(engine+' finished diagnostics.');
+    await verifyReaderMath(testBrowser,config.siteUrl,output);
+    console.log(engine+' passed all font checks.');
   }catch(e){console.error('Failure '+engine,e);process.exitCode=1}
   finally{await browser.close()}
 }));

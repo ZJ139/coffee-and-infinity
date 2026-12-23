@@ -138,6 +138,10 @@ export async function verifyResidualBounds(browser,base,output) {
         const box=visible[0].getBoundingClientRect();
         const xs=[],ys=[];
         let separated=true;
+        // On Chromium an inherited -webkit-right can look correct even
+        // though WebKit offsets every token. Check the cascade as well.
+        const isolated=!native||Array.from(el.querySelectorAll('mtd mi,mtd mn,mtd mo'))
+          .every(atom=>!/^(-webkit-)?right$/.test(getComputedStyle(atom).textAlign));
         if(native||html) {
           const select=side=>Array.from(el.querySelectorAll(native
             ? 'mtable>mtr>mtd:nth-child('+(side==='l'?2:1)+')'
@@ -157,7 +161,7 @@ export async function verifyResidualBounds(browser,base,output) {
         const end=visible[0].getBoundingClientRect().right;
         const last=view.getBoundingClientRect().right;
         view.scrollLeft=0;
-        return {visible:visible.map(v=>v.className),xs,ys,separated,
+        return {visible:visible.map(v=>v.className),xs,ys,separated,isolated,
           accessible:box.width>0&&box.height>0&&box.left>=first-1&&end<=last+1,
           overflow:document.documentElement.scrollWidth>innerWidth+1};
       });
@@ -171,7 +175,7 @@ export async function verifyResidualBounds(browser,base,output) {
         assert.equal(await eq.locator('mtable>mtr').count(),3);
       } else {
         assert.equal(check.xs.length,3,key);
-        assert.ok(check.separated&&Math.max(...check.xs)-Math.min(...check.xs)<1,key+' columns');
+        assert.ok(check.isolated&&check.separated&&Math.max(...check.xs)-Math.min(...check.xs)<1,key+' columns');
         assert.ok(check.ys[1]>check.ys[0]+10&&check.ys[2]>check.ys[1]+10,key+' rows');
       }
       if(width<=430)await eq.locator('..').screenshot({path:output+'/residual-'+key+'.png'});

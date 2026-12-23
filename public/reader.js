@@ -144,6 +144,23 @@
       return !!body && !!tex && !/[\u0338\u02c9\u203e\ue000-\uf8ff\ufffd]/.test(body.textContent) &&
         !/\\(?:varlimsup|varliminf|varnothing|emptyset|var(?:sub|sup)setneq{1,2}|[lg]vertneqq|nleqslant|ngeqslant|imath|jmath)(?![A-Za-z])/.test(tex);
     }
+    // MathML Core ignores columnalign and columnspacing. Use each TeX
+    // column's own alignment, including cases, mixed arrays and nested
+    // matrices. A zero gap joins one pair of aligned columns only.
+    function alignMathTables(el) {
+      for (const table of el.querySelectorAll('math mtable[columnalign]')) {
+        const align = table.getAttribute('columnalign').trim().split(/\s+/);
+        const gaps = (table.getAttribute('columnspacing') || '').trim().split(/\s+/);
+        for (const row of table.children) {
+          for (const [i,cell] of Array.from(row.children).entries()) {
+            const side = align[i] || align.at(-1);
+            if (side === 'left' || side === 'right') cell.setAttribute('data-align',side);
+            cell.toggleAttribute('data-join-start',gaps[i-1] === '0em');
+            cell.toggleAttribute('data-join-end',gaps[i] === '0em');
+          }
+        }
+      }
+    }
     const regularClasses = new Set(['mord','mop','mopen','mclose','mpunct','mathnormal','mathrm','mainrm','mtight']);
     function renderGlyphs(render, tex, displayMode) {
       const box = document.createElement('span');
@@ -235,7 +252,10 @@
           if (!window.MathMLElement || !(await document.fonts.load('20px "' + face + '"','x')).length) throw Error();
           if (id !== generation) return;
           root.style.setProperty('--math-face','"' + face + '"');
-          for (const el of formulas) if (supportsNative(el)) el.classList.add('reader-native');
+          for (const el of formulas) if (supportsNative(el)) {
+            alignMathTables(el);
+            el.classList.add('reader-native');
+          }
         } else {
           const requested = mode === 'sans' ? 'cm-bea' : 'cm-ams';
           // The explicit KaTeX choice also replaces matching CM ams SVGs.
