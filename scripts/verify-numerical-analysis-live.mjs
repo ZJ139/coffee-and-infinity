@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=30);
+assert.ok(entries.length>=36);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -279,6 +279,71 @@ try{
     assert.ok(await rewind.isDisabled()&&await advance.isEnabled());
     console.log('Circle experiment, Newton equations, errors, singular starts, back and reset verified',states);
   }
+  {
+    const jacobi=page.locator('#jacobi-experiment');
+    await page.goto(directory+'#jacobi-experiment');
+    await jacobi.locator('[data-jacobi-ui]').waitFor({state:'visible'});
+    assert.equal(await jacobi.locator('a').evaluate(a=>a.href),note(dir+'ch05-s3.md'));
+    const control=name=>jacobi.locator('[data-jacobi-'+name+']');
+    const go=control('next'),undo=control('back'),sweep=control('round');
+    const pairs=[];
+    for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pairs.push([i,j]);
+    // Independent verification by full matrix multiplication and a half angle.
+    const product=(A,B)=>A.map(row=>B.map((_,j)=>row.reduce((s,x,i)=>s+x*B[i][j],0)));
+    const transpose=A=>A.map((_,i)=>A.map(row=>row[i]));
+    const states=[0,1].map(()=>({A:[[4,1,2,1,2],[1,3,0,-3,4],[2,0,1,2,2],[1,-3,2,4,1],[2,4,2,1,1]],pair:[]}));
+    for(let k=0;k<=30;k++){
+      if(k)await go.click();
+      assert.equal(await undo.isDisabled(),!k);
+      assert.equal(await go.isDisabled(),k===30);
+      assert.equal(await sweep.isDisabled(),k===30);
+      assert.equal(await jacobi.locator('[data-count]').innerText(),'第 '+k+' 步');
+      const observed=await jacobi.evaluate(el=>Array.from(el.querySelectorAll('[data-method]'),(box,i)=>{
+        const read=name=>box.querySelector('[data-'+name+']');
+        const number=name=>parseFloat(read(name).textContent)*10**Number(read(name).querySelector('sup')?.textContent.replace('−','-')||0);
+        const points=el.querySelectorAll('polyline')[i].points;
+        return {
+          pair:(read('pair').textContent.match(/\d+/g)||[]).map(Number),
+          L:number('energy'),max:number('largest'),
+          diagonal:read('diagonal').textContent.replaceAll('−','-').split('，').map(Number),
+          length:points.length,x:points[points.length-1].x,y:points[points.length-1].y
+        };
+      }));
+      assert.equal(observed.length,2);
+      for(const [i,r] of observed.entries()){
+        const {A,pair}=states[i];
+        const abs=pairs.map(([p,q])=>Math.abs(A[p][q]));
+        const max=Math.max(...abs),L=2*abs.reduce((s,a)=>s+a*a,0);
+        assert.deepEqual(r.pair,pair);
+        assert.equal(r.length,k+1);
+        assert.equal(r.diagonal.length,5);
+        for(let j=0;j<5;j++)assert.ok(Math.abs(r.diagonal[j]-A[j][j])<=.000501);
+        assert.ok(Math.abs(r.L/L-1)<.000006&&Math.abs(r.max/max-1)<.000006);
+        assert.ok(Math.abs(r.x-56-9.6*k)<.0001&&Math.abs(r.y-28+5*Math.log10(L))<.0001);
+        const [p,q]=pairs[i?k%10:abs.indexOf(max)],b=A[p][q];
+        const angle=!b?0:A[q][q]===A[p][p]?Math.PI/4:Math.atan(2*b/(A[q][q]-A[p][p]))/2;
+        const R=A.map((row,j)=>row.map((_,l)=>Number(j===l)));
+        R[p][p]=R[q][q]=Math.cos(angle);
+        R[p][q]=Math.sin(angle);
+        R[q][p]=-R[p][q];
+        const B=product(product(transpose(R),A),R);
+        // Keep one triangle, as in a symmetric numerical kernel.
+        B[p][q]=0;
+        for(const [a,c] of pairs)B[c][a]=B[a][c];
+        states[i]={A:B,pair:[p+1,q+1]};
+      }
+    }
+    await layout('jacobi-experiment');
+    await undo.click();
+    assert.equal(await jacobi.locator('[data-count]').innerText(),'第 29 步');
+    await control('reset').click();
+    assert.ok(await undo.isDisabled());
+    for(const k of [10,20,30]){
+      await sweep.click();
+      assert.equal(await jacobi.locator('[data-count]').innerText(),'第 '+k+' 步');
+    }
+    console.log('Jacobi experiment: 62 states, pivots, diagonal entries, off-diagonal norms, plot and controls verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -336,7 +401,7 @@ try{
     }
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=44);
+      assert.ok(exerciseLinks.size>=50);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第5章　对称矩阵的特征值与特征向量}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={5.4 盖尔施戈林圆盘定理},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 5.4 盖尔施戈林圆盘定理\par}\vspace{6pt}
+{\large 第5章　对称矩阵的特征值与特征向量\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　矩阵 \(\begin{pmatrix}2&h\\h&7\end{pmatrix}\) 的一个特征值在 \(2\) 附近。沿第一行估计，误差好像有 \(|h|\) 这么大。先不解二次方程，试着从第二行看出，为什么当 \(h\) 很小时，这个误差实际上只有 \(h^2\) 的量级？如果把 \(7\) 换成 \(2\) 呢？
+
+\textbf{教材范围}　第 145---150 页，定义 5.5、定理 5.4---5.6、式 (5.17)---(5.26)、例 5.4、5.5 与图 5.1。补证连续变形中的重根计数，以及经典雅可比迭代中固定位置的对角元确有极限。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{5.4.1 从最大的分量选一行}\label{ux4eceux6700ux5927ux7684ux5206ux91cfux9009ux4e00ux884c}
+
+假如只想知道一个实对称矩阵有没有负特征值，先把它完整地对角化往往做了许多额外工作。试着直接读出每一行允许的特征值范围。这个想法对复方阵也有效。
+
+\textbf{定义 5.5（盖尔施戈林圆盘）}　设 \(A=(a_{ij})\in\mathbb C^{n\times n}\)，\(n\ge2\)。第 \(i\) 行给出的闭圆盘为
+
+\[
+D_i=\{z\in\mathbb C:|z-a_{ii}|\le R_i\},
+\qquad R_i=\sum_{j\ne i}|a_{ij}|.
+\]
+
+圆心是对角元，半径是该行其余各元的模之和。若半径为零，圆盘就只含圆心。这是式 (5.17)、(5.18)。
+
+\textbf{定理 5.4（定位）}　\(A\) 的全体特征值都落在 \(\bigcup_{i=1}^nD_i\) 中。
+
+\textbf{证明}　任取特征对 \(Ax=\lambda x\)，\(x\ne0\)。第 \(i\) 行给出
+
+\[
+(\lambda-a_{ii})x_i=\sum_{j\ne i}a_{ij}x_j.
+\]
+
+若径直除以 \(x_i\)，会遇到未知比值，甚至出现零分母。取满足 \(|x_k|=\max_j|x_j|\) 的任一指标 \(k\)，两件事就同时解决了。此时 \(|x_k|>0\)，而且
+
+\[
+\begin{aligned}
+|\lambda-a_{kk}|
+&=\left|\sum_{j\ne k}a_{kj}\frac{x_j}{x_k}\right|\\
+&\le\sum_{j\ne k}|a_{kj}|\frac{|x_j|}{|x_k|}\\
+&\le R_k.
+\end{aligned}
+\]
+
+故 \(\lambda\in D_k\)。由于事先不知道最大分量在哪一行，结论取所有圆盘的并集。
+
+对实对称矩阵，定理 5.1 保证谱在实轴上，每个圆盘可以换成闭区间 \([a_{ii}-R_i,a_{ii}+R_i]\)。若所有左端点均为正，矩阵便正定。若某一区间伸到负半轴，想由此断言存在负特征值，还得知道它究竟分到了几个根，以及根落在哪一侧。
+
+\Needspace{6\baselineskip}\section{5.4.2 一组圆盘里有几个根}\label{ux4e00ux7ec4ux5706ux76d8ux91ccux6709ux51e0ux4e2aux6839}
+
+两个圆盘重合时，在图上看起来只有一个圆。计数时应当保留行号，因为这两个圆心在对角矩阵中贡献了两次特征值。
+
+\textbf{定理 5.5（分组计数）}　把行号分成两组 \(I,J\)，其中 \(1\le |I|=p<n\)。若
+
+\[
+U=\bigcup_{i\in I}D_i,\qquad V=\bigcup_{j\in J}D_j,\qquad
+U\cap V=\varnothing,
+\]
+
+则 \(U\) 中恰有 \(p\) 个特征值，\(V\) 中恰有 \(n-p\) 个，均按代数重数计。组内允许相交。特别地，一个与其余圆盘都不相交的圆盘中恰有一个单特征值。
+
+\textbf{证明}　先把非对角元全部抹去，再逐渐恢复。设 \(D=\operatorname{diag}(a_{11},\ldots,a_{nn})\)，按式 (5.22) 令
+
+\[
+B(t)=D+t(A-D),\qquad 0\le t\le1.
+\]
+
+第 \(i\) 个圆盘在此过程中保持圆心不动，半径为 \(tR_i\)。由定理 5.4，任何时刻的根都留在原来的 \(U\cup V\) 中。起初恰有 \(p\) 个根在 \(U\) 中，包括重合的圆心。
+
+下面证明根数不能改变。记 \(N(t)\) 为 \(U\) 中的根数。若它在某个 \(t_0\) 处不局部恒定，就能选出 \(t_m\to t_0\)，使 \(N(t_m)\ne N(t_0)\)。根数只有有限种取值，取子列可设 \(N(t_m)\) 恒等于同一个数 \(q\)。
+
+把 \(B(t_m)\) 的 \(n\) 个根按重数列成一行，前 \(q\) 个排在 \(U\)，余下的排在 \(V\)。两集合都是紧集，故可再取子列使这一行逐项收敛，记极限为 \(\mu_1,\ldots,\mu_n\)。前 \(q\) 个极限仍在 \(U\)，其余仍在 \(V\)。对任意 \(z\)，由行列式的连续性，
+
+\[
+\begin{aligned}
+\det(zI-B(t_0))
+&=\lim_{m\to\infty}\det(zI-B(t_m))\\
+&=\prod_{j=1}^n(z-\mu_j).
+\end{aligned}
+\]
+
+因式分解保留了重数，所以 \(N(t_0)=q\)，矛盾。这样就避开了重根分裂时如何给每条根的轨迹编号的问题。局部常值函数在连通区间 \([0,1]\) 上为常数，因此 \(N(1)=N(0)=p\)。另一组由总数相减得到。
+
+若要数出某一个连通分支中的根，只需把它包含的圆盘归为一组，其余归为另一组。闭圆盘之间即使仅有一个公共切点，也不能按两个分支来数。
+
+\Needspace{6\baselineskip}\section{5.4.3 只缩小感兴趣的圆盘}\label{ux53eaux7f29ux5c0fux611fux5174ux8da3ux7684ux5706ux76d8}
+
+\textbf{例 5.4}　考察式 (5.23) 的矩阵
+
+\[
+A=\frac1{20}
+\begin{pmatrix}
+80&4&-2&2\\
+4&-20&-2&1\\
+-2&-2&60&2\\
+2&1&2&-60
+\end{pmatrix}.
+\]
+
+\textbf{解}　四个圆心按行号为 \(4,-1,3,-3\)，半径分别为 \(\frac8{20},\frac7{20},\frac6{20},\frac5{20}\)。由实对称性，按从左到右的顺序得到四个区间
+
+\[
+[-3.25,-2.75],\quad [-1.35,-0.65],\quad
+[2.70,3.30],\quad [3.60,4.40].
+\]
+
+它们两两分离。由于圆心全在实轴上，对应的闭圆盘也两两分离。定理 5.5 因此保证每个区间内恰有一个根。现在已经知道矩阵有两个正特征值和两个负特征值。
+
+\textbf{例 5.5}　希望更精确地定位 \(-1\) 附近的根。若只把第二行乘一个小数，会改变特征值。怎样补偿这个变动？
+
+\textbf{解}　取 \(\kappa>0\)，令 \(K=\operatorname{diag}(1,\kappa,1,1)\)，\(B=KAK^{-1}\)。左乘将第二行乘以 \(\kappa\)，右乘再将第二列除以 \(\kappa\)。四个对角元保持不变，且 \(Ax=\lambda x\) 等价于 \(B(Kx)=\lambda(Kx)\)。尽管 \(B\) 通常失去对称性，它的特征值依旧全为实数。
+
+第二行非对角元全都缩小到原来的 \(\kappa\) 倍时，另外三行各有一项被放大。逐项计算得
+
+\[
+\begin{aligned}
+R_1'&=0.20+\frac{0.20}{\kappa},&
+R_2'&=0.35\kappa,\\
+R_3'&=0.20+\frac{0.10}{\kappa},&
+R_4'&=0.20+\frac{0.05}{\kappa}.
+\end{aligned}
+\]
+
+取教材使用的 \(\kappa=\frac1{23}\)，得到
+
+\[
+(R_1',R_2',R_3',R_4')=
+\left(4.80,\frac7{460},2.50,1.35\right).
+\]
+
+从 \(-1\) 到另三个圆心的距离依次为 \(5,4,2\)。分别减去对应的半径后，还剩 \(0.20,1.50,0.65\)，均大于 \(\frac7{460}\)。于是第二个圆盘依旧孤立，里面恰有一根，满足
+
+\[
+|\lambda+1|\le\frac7{460}.
+\]
+
+若继续改用 \(\kappa=\frac1{24}\)，第一个圆盘的半径已变成 \(5\)，恰好伸到第二个圆心，再用原来的计数理由就不成立了。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/gerschgorin.pdf}
+\par\smallskip\small 图 5.1　蓝色为原圆盘，橙色为缩放后的圆盘。两个正圆心的圆盘已相交，仍可单独数出 \(-1\) 附近的根。右图放大了这个小圆盘。\end{minipage}\end{center}
+
+\textbf{教材校注}　第 148 页把缩小后的半径写作 \(0.014\)。按所给矩阵应为 \(\frac{0.35}{23}\approx0.0152174\)。书中给出的特征值近似 \(-1.009\) 仍然正确。可以用四阶行列式独立核验这一次舍入。令
+
+\[
+\begin{aligned}
+P(z)&=40000\det(zI-A)\\
+&=40000z^4-120000z^3-523300z^2\\
+&\quad+1081380z+1459321.
+\end{aligned}
+\]
+
+用十进制分数代入，得 \(-1.13<P(-1.009110)<-1.12\)，\(0.48<P(-1.009109)<0.49\)。这两个端点都在第二个圆盘中。由介值定理与根的唯一性，目标根就在二者之间。这里用多项式只须核对两个确定点的符号。
+
+\Needspace{6\baselineskip}\section{5.4.4 间距怎样带来平方估计}\label{ux95f4ux8dddux600eux6837ux5e26ux6765ux5e73ux65b9ux4f30ux8ba1}
+
+回到开头。设 \(0<|h|<1\)，圆心为 \(2\) 和 \(7\) 的两个圆盘各有一个根。对靠近 \(2\) 的根，第二行给出
+
+\[
+x_2=\frac{h}{\lambda-7}x_1.
+\]
+
+若 \(x_1=0\)，上式会给出零向量。将它代回第一行并约去 \(x_1\)，便有
+
+\[
+|\lambda-2|=\frac{h^2}{|\lambda-7|}
+\le\frac{h^2}{5-|h|}.
+\]
+
+第二个分量先缩小了一次，代回时又乘了一次 \(h\)。若把 \(7\) 改成 \(2\)，分母也可能很小。此时特征值恰为 \(2\pm h\)，一次误差已无法改进。
+
+高阶矩阵中，可以用缩放一次完成类似的估计。以下 \(\delta\) 量的是对角元彼此的间距，检验它无需预先知道任何特征值。
+
+\textbf{定理 5.6（孤立对角元的误差界）}　设 \(A\in\mathbb C^{n\times n}\)，\(n\ge2\)，所有 \(i\ne j\) 都有 \(|a_{ij}|<\varepsilon\)。若对某个 \(r\) 及一切 \(i\ne r\) 都有 \(|a_{rr}-a_{ii}|>\delta>0\)，且
+
+\[
+0<\varepsilon<\frac{\delta}{2(n-1)},
+\]
+
+则存在特征值 \(\lambda\) 满足
+
+\[
+|\lambda-a_{rr}|<\frac{2(n-1)\varepsilon^2}{\delta}.
+\]
+
+\textbf{证明}　把例 5.5 的缩放用到第 \(r\) 行。令 \(K\) 为单位矩阵改第 \(r\) 个对角元为 \(\kappa\) 后所得的矩阵。对 \(KAK^{-1}\)，有
+
+\[
+R_r'<(n-1)\kappa\varepsilon,\qquad
+R_i'<(n-2)\varepsilon+\frac{\varepsilon}{\kappa}
+\quad(i\ne r).
+\]
+
+为使 \(R_r'\) 尽量小，想把 \(\kappa\) 取得小一些。限制来自另一个半径中的 \(\frac{\varepsilon}{\kappa}\)。让这一项用去间距的一半，便得到 \(\kappa=\frac{2\varepsilon}{\delta}\)。于是
+
+\[
+\begin{aligned}
+R_r'+R_i'
+&<\frac{2(n-1)\varepsilon^2}{\delta}
+ +(n-2)\varepsilon+\frac{\delta}{2}\\
+&<\varepsilon+(n-2)\varepsilon+\frac{\delta}{2}\\
+&<\delta.
+\end{aligned}
+\]
+
+最后两行各用了一次假设中的上界。故第 \(r\) 个圆盘与其余圆盘均不相交，由定理 5.5 它恰含一个特征值。相似变换保持特征值不变，再代入 \(R_r'\) 的上界即得所求。
+
+当 \(\delta\) 固定时，误差界随 \(\varepsilon\) 的平方缩小。若对角元也随迭代不断靠拢，应用时就须重新检查间距条件。这个结论衡量当前对角元的精度，单凭它还不能推出下一次迭代的收敛阶。
+
+\Needspace{6\baselineskip}\section{5.4.5 每个对角元都有极限吗}\label{ux6bcfux4e2aux5bf9ux89d2ux5143ux90fdux6709ux6781ux9650ux5417}
+
+经典雅可比方法给出一列实对称矩阵 \(A^{(k)}\)，它们的特征值与原矩阵相同。由定理 5.3，非对角元的平方和 \(L_k=L(A^{(k)})\) 趋于零。逐行用柯西不等式，比先对全部元素求和更直接，
+
+\[
+\left(R_i^{(k)}\right)^2
+\le(n-1)\sum_{j\ne i}|a_{ij}^{(k)}|^2
+\le(n-1)L_k.
+\]
+
+所以所有圆盘的半径一致趋于零。尚有一个问题。即使两个圆心始终恰好落在 \(1\) 和 \(2\)，它们若每次交换位置，固定下标的数列就不会收敛。需要同时利用旋转角的选法。
+
+\textbf{补证}　令 \(N=n(n-1)\)。若 \(n=2\)，一次旋转即可完成。若 \(n>2\)，由式 (5.15) 有
+
+\[
+L_k\le \rho^k L_0,\qquad
+\rho=1-\frac{2}{N}\in(0,1).
+\]
+
+某步旋转涉及第 \(p,q\) 个坐标。由 §5.3 的对角元更新式，两处改变量的绝对值都是 \(|a_{pq}^{(k)}\tan\varphi_k|\)，其余为零。角度选在 \([-\frac{\pi}{4},\frac{\pi}{4}]\) 内，故对每个固定的 \(i\)，
+
+\[
+\begin{aligned}
+|a_{ii}^{(k+1)}-a_{ii}^{(k)}|
+&\le |a_{pq}^{(k)}|\\
+&\le\sqrt{\frac{L_k}{2}}\\
+&\le\sqrt{\frac{L_0}{2}}\,(\sqrt\rho)^k.
+\end{aligned}
+\]
+
+第二行利用了对称位置的两项都计入 \(L_k\)。右端形成收敛的几何级数，故每个对角元的逐步改变量绝对可和，极限 \(d_i\) 存在。若提前达到对角阵，以后各步保持不动即可。
+
+最后对相似不变量取极限。由于非对角元都趋于零，
+
+\[
+\det(zI-A)=\lim_{k\to\infty}\det(zI-A^{(k)})
+=\prod_{i=1}^n(z-d_i).
+\]
+
+这就把各位置的极限与所有特征值一一配齐，重根也按重数出现。计算进行到中途时，可以用圆盘分组报告已经分开的根。判断最终是否收敛，则完全不需要假设谱中没有重根。
+
+\Needspace{6\baselineskip}\section{5.4.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　把行换成列能多得到什么}\label{ux95eeux9898-a-ux628aux884cux6362ux6210ux5217ux80fdux591aux5f97ux5230ux4ec0ux4e48}
+
+设 \(A=\begin{pmatrix}1&8\\0&4\end{pmatrix}\)。分别写出按行、按列的圆盘并集。只用两个并集的交，能否把谱精确确定下来？
+
+\textbf{解}　由于 \(\det(zI-A^{\mathsf T})=\det(zI-A)\)，按列应用也合法。按行得到中心为 \(1\)、半径为 \(8\) 的圆盘及单点 \(4\)，后者已在前者内。按列得到单点 \(1\) 及中心为 \(4\)、半径为 \(8\) 的圆盘。两个并集的交含有整条线段 \([1,4]\)，还不能确定谱。若把 \(A\) 换成 \(\operatorname{diag}(\kappa,1)A\operatorname{diag}(\kappa^{-1},1)\)，行半径变成 \(8\kappa,0\)。取 \(0<\kappa<\frac38\)，两盘分离。再令 \(\kappa\downarrow0\)，便知两个特征值分别为 \(1,4\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　仅在一点相切也要合并吗}\label{ux95eeux9898-b-ux4ec5ux5728ux4e00ux70b9ux76f8ux5207ux4e5fux8981ux5408ux5e76ux5417}
+
+找一个实二阶矩阵，使两个单位圆盘只在一点相切，两个特征值却都位于切点。
+
+\textbf{解}　取 \(A=\begin{pmatrix}0&1\\-1&2\end{pmatrix}\)。圆心分别为 \(0,2\)，半径均为 \(1\)。直接计算 \(\det(zI-A)=z(z-2)+1=(z-1)^2\)。两个闭圆盘各自都含有同一个二重根。若想把每盘中的代数重数分别断定为一，组间必须严格分离。
+
+\Needspace{6\baselineskip}\subsection{问题 C　平方还能改成立方吗}\label{ux95eeux9898-c-ux5e73ux65b9ux8fd8ux80fdux6539ux6210ux7acbux65b9ux5417}
+
+固定 \(d>0\)。令 \(A_h=\begin{pmatrix}0&h\\h&d\end{pmatrix}\)，记靠近零的根为 \(\lambda_h\)。求 \(\lim_{h\to0}\frac{\lambda_h}{h^2}\)，并判断定理 5.6 的平方能否普遍改成立方。
+
+\textbf{解}　取 \(0<|h|<\frac d2\)，由两盘分离知 \(|\lambda_h|\le |h|\)。由特征方程 \(\lambda_h(\lambda_h-d)=h^2\) 得
+
+\[
+\frac{\lambda_h}{h^2}=\frac1{\lambda_h-d}\longrightarrow-\frac1d.
+\]
+
+取 \(\delta=\frac d2\)、\(\varepsilon=2|h|\)，当 \(|h|\) 足够小时满足定理的全部假设。该极限非零，另一个根又趋于 \(d\)，故不可能保证有根到零的距离为 \(O(\varepsilon^3)\)。
+
+\Needspace{6\baselineskip}\subsection{问题 D　所有行同时缩放的最佳结果}\label{ux95eeux9898-d-ux6240ux6709ux884cux540cux65f6ux7f29ux653eux7684ux6700ux4f73ux7ed3ux679c}
+
+设 \(A=\begin{pmatrix}0&1&0\\1&0&1\\0&1&0\end{pmatrix}\)。在一切正对角矩阵 \(S\) 中，求 \(S^{-1}AS\) 最大行圆盘半径的最小值。
+
+\textbf{解}　设对角元依次为 \(u,v,w>0\)，三个半径为 \(\frac vu,\frac{u+w}v,\frac vw\)。若它们都不超过 \(r\)，则 \(u,w\ge\frac vr\)，从而
+
+\[
+r\ge\frac{u+w}v\ge\frac2r.
+\]
+
+故 \(r\ge\sqrt2\)。取 \((u,v,w)=(1,\sqrt2,1)\)，三行同时取等。此时把这三个数排成列向量 \(x\)，还有 \(Ax=\sqrt2\,x\)。圆盘边界上已经有一个特征值，这从另一个角度说明了下界为何不能再小。
+
+\end{document}

@@ -1,0 +1,419 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第5章　对称矩阵的特征值与特征向量}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={5.5 豪斯霍尔德方法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 5.5 豪斯霍尔德方法\par}\vspace{6pt}
+{\large 第5章　对称矩阵的特征值与特征向量\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　向量 \((3,4)^{\mathsf T}\) 和 \((5,0)^{\mathsf T}\) 等长。请只画一条过原点的直线，使前一个向量关于它的镜像恰是后一个。若准许横轴上的落点改成 \((-5,0)^{\mathsf T}\)，哪一种构造更适合处理几乎已经指向横轴正向的向量？再想一想，若要整理对称矩阵的第一列，为什么应当留下主对角线下方的第一个元素？
+
+\textbf{教材范围}　第 150---156 页，定义 5.6、引理 5.2---5.4、定理 5.7、例 5.6、式 (5.27)---(5.31) 与图 5.2。第 175---176 页习题 5.1、5.2、5.4 的解答列在本节。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{5.5.1 过原点的镜面}\label{ux8fc7ux539fux70b9ux7684ux955cux9762}
+
+平面旋转可以把一对坐标中的一个变成零。若希望在一列中一次消去许多元素，可以先想好这一列要变成的向量，再把两向量端点的垂直平分面当成镜面。只要两点到原点等距，镜面就经过原点，反射也就可以写成线性变换。
+
+\textbf{定义 5.6（豪斯霍尔德矩阵）}　对非零实列向量 \(v\in\mathbb R^n\)，定义
+
+\[
+P=\frac{vv^{\mathsf T}}{v^{\mathsf T}v},\qquad
+H(v)=I-2P.
+\]
+
+称 \(H(v)\) 为由 \(v\) 确定的豪斯霍尔德矩阵。\(P\) 是到直线 \(\mathbb Rv\) 上的正交投影。将 \(x\) 写成 \((x-Px)+Px\)，两项分别垂直、平行于 \(v\)，于是
+
+\[
+Hx=(x-Px)-Px.
+\]
+
+垂直于 \(v\) 的分量不变，平行于 \(v\) 的分量反号。因而 \(v^\perp\) 中的每一点都不动，\(Hv=-v\)。把 \(v\) 乘任一非零实数不改变投影，因而也不改变反射。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/householder.pdf}
+\par\smallskip\small 图 5.2　\(x\) 和 \(Hx\) 在超平面上的垂足重合，连线平行于法向量 \(v\)。\end{minipage}\end{center}
+
+\textbf{引理 5.2} 每个豪斯霍尔德矩阵都是实对称正交矩阵。
+
+\textbf{证明}　由 \(P^{\mathsf T}=P\) 得到 \(H^{\mathsf T}=H\)。再由
+
+\[
+P^2=\frac{v(v^{\mathsf T}v)v^{\mathsf T}}{(v^{\mathsf T}v)^2}=P
+\]
+
+可知 \(H^{\mathsf T}H=H^2=I-4P+4P^2=I\)。做两次相同的反射就回到原处。
+
+\textbf{教材校注}　第 151 页的夹角若按通常定义取在 \([0,\pi]\) 内，设 \(x\ne0\) 与 \(v\) 的夹角为 \(\varphi\)，则 \(Hx\) 与 \(v\) 的夹角应为 \(\pi-\varphi\)。这是因为长度不变，而 \(v^{\mathsf T}Hx=-v^{\mathsf T}x\)，所以夹角的余弦变号。
+
+\textbf{引理 5.3} 若 \(1\le k<n\)，\(H_k\) 为 \(k\) 阶豪斯霍尔德矩阵，则 \(\operatorname{diag}(I_{n-k},H_k)\) 仍为豪斯霍尔德矩阵。
+
+\textbf{证明}　把 \(H_k\) 的反射向量在前面补上 \(n-k\) 个零。外积便只在右下角有原来的非零块，而内积保持不变。代入定义即得，分块计算见习题 5.1。这使我们能够指定前几个坐标完全不动。
+
+\Needspace{6\baselineskip}\section{5.5.2 怎样选取反射向量}\label{ux600eux6837ux9009ux53d6ux53cdux5c04ux5411ux91cf}
+
+开头的两个端点分别为 \(x=(3,4)^{\mathsf T}\) 和 \(y=(5,0)^{\mathsf T}\)。垂直平分线的法向量可取 \(v=x-y=(-2,4)^{\mathsf T}\)。由于中点 \((4,2)^{\mathsf T}\) 与 \(v\) 正交，镜面就是直线 \(x_1=2x_2\)。若改取 \(y=(-5,0)^{\mathsf T}\)，相应的法向量变成 \((8,4)^{\mathsf T}\)。
+
+一般地，只要 \(\|x\|_2=\|y\|_2\) 且 \(x\ne y\)，取 \(v=x-y\) 就有
+
+\[
+\begin{aligned}
+v^{\mathsf T}v
+&=\|x\|_2^2+\|y\|_2^2-2y^{\mathsf T}x\\
+&=2(x-y)^{\mathsf T}x=2v^{\mathsf T}x.
+\end{aligned}
+\]
+
+所以 \(H(v)x=x-v=y\)。要把向量变成只有首个坐标非零的向量，现在只需选定横轴上的落点。
+
+\textbf{引理 5.4} 对任意 \(x\in\mathbb R^m\)，\(x\ne0\)，存在豪斯霍尔德矩阵 \(H\)，使 \(Hx\) 为 \(e_1\) 的非零倍数。
+
+\textbf{证明}　记 \(\beta=x_1\)，\(r=\|x\|_2\)，取
+
+\[
+c=\begin{cases}
+r,&\beta\ge0,\\
+-r,&\beta<0,
+\end{cases}
+\qquad v=x+ce_1.
+\]
+
+选定的目标 \(y=-ce_1\) 与 \(x\) 等长，并且
+
+\[
+|v_1|=|\beta|+r>0,\qquad
+v^{\mathsf T}v=2r(r+|\beta|).
+\]
+
+因此 \(x\ne y\)，前面的等长向量构造给出 \(H(v)x=-ce_1\)。
+
+\textbf{选符号的理由}　当 \(\beta>0\) 且其余分量很小时，\(r\) 与 \(\beta\) 很接近。若取落点 \(re_1\)，就要用两个近似相等的数相减来计算 \(v_1\)，算出的法向量可能严重偏离真实方向。上面的选法让两项同号相加。当 \(\beta=0\) 时两种选择都安全，这里固定取 \(c=r\)。
+
+若 \(x=0\)，没有元素需要消去，可以跳过。若 \(x\) 已经在第一坐标轴上，也可以直接保留原向量。后一种选择可能改变与教材对照时的副对角元符号，但不会改变特征值。
+
+\Needspace{6\baselineskip}\section{5.5.3 留下一条副对角线}\label{ux7559ux4e0bux4e00ux6761ux526fux5bf9ux89d2ux7ebf}
+
+为了保住矩阵的特征值，要作双侧的正交相似变换。现在希望左乘时把第一列整理好，右乘时又不破坏这一列。若要求右侧的正交矩阵固定 \(e_1\)，它只能在余下的 \(n-1\) 个坐标上活动。第一列下方那一段的长度因而不变。它若本来非零，最多只能压缩成一个非零数。把这个数放在第二行，便得到了三对角结构的开端。
+
+\textbf{定理 5.7（三对角化）}　设 \(A\) 是 \(n\) 阶实对称矩阵，\(n\ge3\)。可以找到由 \(n-2\) 个豪斯霍尔德矩阵组成的正交矩阵
+
+\[
+Q_n=H_{(n,n-1)}H_{(n,n-2)}\cdots H_{(n,2)},
+\]
+
+使 \(Q_n^{\mathsf T}AQ_n=T_n\) 为实对称三对角矩阵。其中 \(H_{(n,k)}\) 只作用于最后 \(k\) 个坐标，特别地 \(Q_ne_1=e_1\)。
+
+\textbf{证明}　把第一行和第一列分开，
+
+\[
+A=\begin{pmatrix}\alpha&b^{\mathsf T}\\b&C\end{pmatrix},
+\qquad C=C^{\mathsf T}.
+\]
+
+若 \(b\ne0\)，由引理 5.4 取 \(n-1\) 阶反射 \(H\)，使 \(Hb=\gamma e_1\)。若 \(b=0\)，任选一个反射并置 \(\gamma=0\)，便可保留所述因子个数。由引理 5.3，\(F=\operatorname{diag}(1,H)\) 是 \(n\) 阶反射。直接相乘得式 (5.27)，
+
+\[
+F^{\mathsf T}AF=
+\begin{pmatrix}
+\alpha&\gamma e_1^{\mathsf T}\\
+\gamma e_1&D
+\end{pmatrix},
+\qquad D=H^{\mathsf T}CH.
+\]
+
+这里分块式中的 \(e_1\) 属于 \(\mathbb R^{n-1}\)。第一行和第一列已符合要求，且 \(D\) 对称。若 \(n=3\)，余下的二阶矩阵本来就只有三条可能非零的对角线，取 \(Q_3=F\) 即可。
+
+设 \(n\ge4\)，并对 \(n-1\) 阶矩阵已有结论。将它用于 \(D\)，得到由 \(n-3\) 个反射组成的正交矩阵 \(U\)，使 \(U^{\mathsf T}DU=T_{n-1}\) 且 \(Ue_1=e_1\)。由正交性还有 \(U^{\mathsf T}e_1=e_1\)。令 \(Q_n=F\operatorname{diag}(1,U)\)，则
+
+\[
+Q_n^{\mathsf T}AQ_n=
+\begin{pmatrix}
+\alpha&\gamma e_1^{\mathsf T}U\\
+\gamma U^{\mathsf T}e_1&T_{n-1}
+\end{pmatrix}
+=
+\begin{pmatrix}
+\alpha&\gamma e_1^{\mathsf T}\\
+\gamma e_1&T_{n-1}
+\end{pmatrix}.
+\]
+
+要保留的那一项确实没有向下扩散。把 \(U\) 的每个因子分别嵌入，连同 \(F\) 共得 \(n-2\) 个反射。它们都固定首个坐标向量，乘积也固定它，并且乘积正交。归纳完成。
+
+\textbf{教材校注}　第 153 页定理 5.7 将 \(Q_n\) 也标成了对称矩阵。上述构造保证每个因子对称且正交，乘积只保证正交。取转置会颠倒乘法次序，习题 5.2 给出可直接核实的例子。
+
+\Needspace{6\baselineskip}\section{5.5.4 计算时怎样利用对称性}\label{ux8ba1ux7b97ux65f6ux600eux6837ux5229ux7528ux5bf9ux79f0ux6027}
+
+逐次构造完整反射矩阵再做两次矩阵乘法，会把本来可以省掉的工作全做一遍。设当前要更新的是 \(m\) 阶对称块 \(C\)。把反射写成 \(H=I-\tau vv^{\mathsf T}\)，其中 \(\tau=\frac2{v^{\mathsf T}v}\)。展开得
+
+\[
+\begin{aligned}
+HCH
+&=C-\tau v(v^{\mathsf T}C)-\tau(Cv)v^{\mathsf T}\\
+&\quad+\tau^2(v^{\mathsf T}Cv)vv^{\mathsf T}.
+\end{aligned}
+\]
+
+左右两项都能用同一个矩阵向量积 \(Cv\) 表示。把最后一项平均分给它们，令
+
+\[
+p=\tau Cv,\qquad
+w=p-\frac{\tau}{2}(v^{\mathsf T}p)v,
+\]
+
+便得到一次对称秩二更新
+
+\[
+HCH=C-vw^{\mathsf T}-wv^{\mathsf T}.
+\]
+
+实际处理第 \(j\) 列时，依次取出该列第 \(j+1\) 至 \(n\) 行的向量 \(b\)，计算反射向量和目标分量 \(\gamma\)，再用上式更新余下的方块。把 \(a_{j+1,j}\) 及其对称位置记为 \(\gamma\)，更远处按结构置零。只存矩阵的一个三角部分即可。若以后还要特征向量，应同时保存各步的反射向量，可利用已经消去的位置存放尾部。
+
+\textbf{乘法次数}　按普通稠密运算逐项计数，\(Cv\) 需要 \(m^2\) 次乘法。更新一个三角部分时，每个非对角位置要算两个乘积，仅此就有 \(m(m-1)\) 次。对角元、内积和向量伸缩合计只需 \(O(m)\) 次。全部反射的乘法总数为
+
+\[
+\sum_{m=2}^{n-1}\bigl(2m^2+O(m)\bigr)
+=\frac23n^3+O(n^2).
+\]
+
+这里不显式累积 \(Q_n\)，加法另计。第 155 页所列的 \(\frac13n^3\) 与这一实现的完整乘法计数不同。单算各步的矩阵向量积已经有 \(\frac13n^3\) 的首项，更新右下块还需要同阶的工作。
+
+\Needspace{6\baselineskip}\section{5.5.5 追踪一个五阶矩阵}\label{ux8ffdux8e2aux4e00ux4e2aux4e94ux9636ux77e9ux9635}
+
+\textbf{例 5.6}　对 §5.3 式 (5.16) 的矩阵作豪斯霍尔德三对角化，
+
+\[
+A=\begin{pmatrix}
+4&1&2&1&2\\
+1&3&0&-3&4\\
+2&0&1&2&2\\
+1&-3&2&4&1\\
+2&4&2&1&1
+\end{pmatrix}.
+\]
+
+\textbf{解}　记 \(A_0=A\)，依次作 \(A_j=F_jA_{j-1}F_j\)。以下 \(v_j\) 都已在前面补零，\(F_j=H(v_j)\)。为了便于手算核对，中间的矩阵只列出尚在变化的部分，小数在显示时才舍入。
+
+第一列的尾部为 \(b=(1,2,1,2)^{\mathsf T}\)，长度为 \(\sqrt{10}\)，故式 (5.28) 的向量是
+
+\[
+v_1=(0,1+\sqrt{10},2,1,2)^{\mathsf T}.
+\]
+
+于是 \(A_1\) 的第一列为 \((4,-\sqrt{10},0,0,0)^{\mathsf T}\)。例如，若 \(C\) 为原矩阵右下四阶块，则 \(He_1=-\frac b{\sqrt{10}}\)，故新块的首个对角元为 \(\frac{b^{\mathsf T}Cb}{10}=\frac{53}{10}\)。用秩二更新算出整个四阶块为
+
+\[
+\begin{pmatrix}
+5.300000&1.232456&-0.332456&0.283772\\
+1.232456&1.653367&3.312354&0.275494\\
+-0.332456&3.312354&5.149012&1.123417\\
+0.283772&0.275494&1.123417&-3.102379
+\end{pmatrix}.
+\]
+
+第二列待处理的三个数就在这个块的第一列下方。它们的长度为 \(\frac{3\sqrt{19}}{10}\approx1.307670\)。因首项为正，把长度加到首项上得式 (5.29) 的向量
+
+\[
+v_2\approx(0,0,2.540125,-0.332456,0.283772)^{\mathsf T}.
+\]
+
+因此 \((A_2)_{32}\approx-1.307670\)。第一列已整理好的位置保持不变，右下三阶块变为
+
+\[
+\begin{pmatrix}
+0.056725&-2.165543&0.792220\\
+-2.165543&6.610274&0.420474\\
+0.792220&0.420474&-2.966999
+\end{pmatrix}.
+\]
+
+第三列的尾部首项为负，须减去长度 \(2.305904\)，所以式 (5.30) 的向量和变换后的副对角元为
+
+\[
+v_3\approx(0,0,0,-4.471447,0.792220)^{\mathsf T},
+\qquad (A_3)_{43}\approx2.305904.
+\]
+
+最终 \(Q=F_1F_2F_3\)，式 (5.31) 的矩阵为
+
+\[
+T=Q^{\mathsf T}AQ\approx
+\begin{pmatrix}
+4&-3.162278&0&0&0\\
+-3.162278&5.300000&-1.307670&0&0\\
+0&-1.307670&0.056725&2.305904&0\\
+0&0&2.305904&5.208492&-3.411312\\
+0&0&0&-3.411312&-1.565217
+\end{pmatrix}.
+\]
+
+\textbf{独立复算}　将 \(Q\) 的列记作 \(q_j\)，将 \(T\) 的对角元记作 \(a_j\)，下副对角元记作 \(b_j=T_{j,j-1}\)。因 \(Qe_1=e_1\)，有 \(q_1=e_1\)。从 \(AQ=QT\) 的第 \(j\) 列出发，令 \(q_0=0\)、\(b_1=0\)，则
+
+\[
+\begin{aligned}
+a_j&=q_j^{\mathsf T}Aq_j,\\
+z_j&=Aq_j-b_jq_{j-1}-a_jq_j,\\
+z_j&=b_{j+1}q_{j+1}\qquad(j<5).
+\end{aligned}
+\]
+
+由单位长度知 \(|b_{j+1}|=\|z_j\|_2\)，按上面反射所得的符号确定 \(b_{j+1}\)，再除回去得到下一列。这里四个长度均非零。例如 \(q_2=-\frac1{\sqrt{10}}(0,1,2,1,2)^{\mathsf T}\)。用分数与根式继续，得到
+
+\[
+\begin{aligned}
+(a_1,\ldots,a_5)&=
+\left(4,\frac{53}{10},\frac{97}{1710},
+\frac{20485}{3933},-\frac{36}{23}\right),\\
+(b_2,\ldots,b_5)&=
+\left(-\sqrt{10},-\frac{3\sqrt{19}}{10},
+\frac{26\sqrt{230}}{171},-\frac{18\sqrt{19}}{23}\right).
+\end{aligned}
+\]
+
+这些数满足 \(\sum_j a_j=13\)、\(\sum_j a_j^2+2\sum_{j=2}^5 b_j^2=131\)，分别与原矩阵的迹及元素平方和相等。下一节对这个矩阵二分求根时，可以直接使用这里的精确数据。
+
+\Needspace{6\baselineskip}\section{5.5.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 5.1　把反射嵌入更大的空间}\label{ux4e60ux9898-5.1-ux628aux53cdux5c04ux5d4cux5165ux66f4ux5927ux7684ux7a7aux95f4}
+
+证明引理 5.3，写出高阶反射所需的法向量。
+
+\textbf{证明}　设 \(H_k=I_k-\frac{2uu^{\mathsf T}}{u^{\mathsf T}u}\)，\(u\ne0\)。取 \(v=(0,\ldots,0,u_1,\ldots,u_k)^{\mathsf T}\in\mathbb R^n\)。则 \(v^{\mathsf T}v=u^{\mathsf T}u>0\)，且
+
+\[
+I_n-\frac{2vv^{\mathsf T}}{v^{\mathsf T}v}
+=\begin{pmatrix}I_{n-k}&0\\0&I_k\end{pmatrix}
+-\frac2{u^{\mathsf T}u}
+ \begin{pmatrix}0&0\\0&uu^{\mathsf T}\end{pmatrix}
+=\begin{pmatrix}I_{n-k}&0\\0&H_k\end{pmatrix}.
+\]
+
+\Needspace{6\baselineskip}\subsection{习题 5.2　两次反射化四阶矩阵}\label{ux4e60ux9898-5.2-ux4e24ux6b21ux53cdux5c04ux5316ux56dbux9636ux77e9ux9635}
+
+用豪斯霍尔德反射把下列矩阵化为三对角形，
+
+\[
+A=\begin{pmatrix}
+2&1&2&2\\
+1&-7&6&5\\
+2&6&2&-5\\
+2&5&-5&1
+\end{pmatrix}.
+\]
+
+\textbf{解}　首列尾部 \((1,2,2)^{\mathsf T}\) 的长度为 \(3\)，故法向量为 \((0,4,2,2)^{\mathsf T}\)，可约成 \(v_1=(0,2,1,1)^{\mathsf T}\)。记 \(F_1=H(v_1)\)，则
+
+\[
+F_1=\frac13\begin{pmatrix}
+3&0&0&0\\0&-1&-2&-2\\0&-2&2&-1\\0&-2&-1&2
+\end{pmatrix},
+\qquad
+F_1AF_1=
+\begin{pmatrix}
+2&-3&0&0\\
+-3&1&3&4\\
+0&3&-3&-9\\
+0&4&-9&-2
+\end{pmatrix}.
+\]
+
+第二列尾部恰为 \((3,4)^{\mathsf T}\)，选取开头讨论过的落点 \((-5,0)^{\mathsf T}\)。把 \((8,4)^{\mathsf T}\) 约成 \((2,1)^{\mathsf T}\) 并补零，得 \(v_2=(0,0,2,1)^{\mathsf T}\)。令 \(F_2=H(v_2)\)，则
+
+\[
+F_2=\operatorname{diag}\left(I_2,\frac15
+\begin{pmatrix}-3&-4\\-4&3\end{pmatrix}\right).
+\]
+
+于是 \(Q=F_1F_2\)，最后结果为
+
+\[
+Q^{\mathsf T}AQ=F_2(F_1AF_1)F_2
+=\begin{pmatrix}
+2&-3&0&0\\
+-3&1&-5&0\\
+0&-5&-11&-3\\
+0&0&-3&6
+\end{pmatrix}.
+\]
+
+两个矩阵的迹均为 \(-2\)，行列式均为 \(225\)。另外 \(Q_{23}=\frac{14}{15}\)，而 \(Q_{32}=-\frac23\)，验证了反射的乘积可以不对称。
+
+\Needspace{6\baselineskip}\subsection{习题 5.4　把一个方向送到另一个方向}\label{ux4e60ux9898-5.4-ux628aux4e00ux4e2aux65b9ux5411ux9001ux5230ux53e6ux4e00ux4e2aux65b9ux5411}
+
+给定 \(x,y\in\mathbb R^n\)，\(x,y\ne0\)。构造反射 \(H\) 使 \(Hx=cy\)，并讨论唯一性。
+
+\textbf{解}　反射保持长度，所以 \(c=\pm\frac{\|x\|_2}{\|y\|_2}\)。先固定其中一个符号，记 \(z=cy\)。若 \(z\ne x\)，由等长构造可取 \(v=x-z\)。而任何满足条件的反射都有
+
+\[
+x-z=2\frac{v^{\mathsf T}x}{v^{\mathsf T}v}v.
+\]
+
+左边非零，故法向方向唯一，反射矩阵也唯一。
+
+当 \(x,y\) 不共线时，两种符号各对应一个反射，且像不同，所以一共两个。当 \(x,y\) 共线时，一个落点是 \(-x\)，对应唯一的 \(H(x)\)。另一个落点是 \(x\)，所需条件为 \(v\perp x\) 且 \(v\ne0\)。若 \(n=1\)，没有这种法向量，只有前一个反射。若 \(n=2\)，\(x^\perp\) 是一条直线，这又给出一个反射。若 \(n\ge3\)，\(x^\perp\) 含有无穷多个不同的直线方向，因而有无穷多个反射可用。
+
+\Needspace{6\baselineskip}\section{5.5.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　误差很小的长度为何会给出错误的方向}\label{ux95eeux9898-a-ux8befux5deeux5f88ux5c0fux7684ux957fux5ea6ux4e3aux4f55ux4f1aux7ed9ux51faux9519ux8befux7684ux65b9ux5411}
+
+设 \(x=(1,h)^{\mathsf T}\)，其中 \(h\ne0\) 很小。若计算所得的 \(\sqrt{1+h^2}\) 恰好舍入为 \(1\)，分别用两种符号构造反射，考察所得像的第二分量。假定反射作用本身精确计算。
+
+\textbf{解}　取差时得到 \(v=(0,h)^{\mathsf T}\)，故 \(Hx=(1,-h)^{\mathsf T}\)。第二分量的大小丝毫未减。取和时得到 \(v=(2,h)^{\mathsf T}\)，于是
+
+\[
+(Hx)_2=h-\frac{2h(2+h^2)}{4+h^2}
+=-\frac{h^3}{4+h^2}.
+\]
+
+同样把长度近似为 \(1\)，这次残留量却从一次降为三次。差别来自构造法向量时是否消去了主要数字。
+
+\Needspace{6\baselineskip}\subsection{问题 B　能否同时把两列变成坐标向量}\label{ux95eeux9898-b-ux80fdux5426ux540cux65f6ux628aux4e24ux5217ux53d8ux6210ux5750ux6807ux5411ux91cf}
+
+设 \(x,y\) 是两个不同于 \(e_1,e_2\) 的单位向量，具体地 \(x\ne e_1\)、\(y\ne e_2\)。求存在同一个豪斯霍尔德矩阵使 \(Hx=e_1\)、\(Hy=e_2\) 的充要条件。仅要求 \(x\perp y\) 足够吗？
+
+\textbf{解}　由习题 5.4，两项要求分别指定了法向直线 \(\mathbb R(x-e_1)\) 与 \(\mathbb R(y-e_2)\)。二者重合即为充要条件。正交性是必要的，但取 \(x=-e_1\)、\(y=-e_2\)，两条法向直线互相垂直，故条件不够。
+
+\Needspace{6\baselineskip}\subsection{问题 C　如何把三对角矩阵的副对角元都改成非负数}\label{ux95eeux9898-c-ux5982ux4f55ux628aux4e09ux5bf9ux89d2ux77e9ux9635ux7684ux526fux5bf9ux89d2ux5143ux90fdux6539ux6210ux975eux8d1fux6570}
+
+设 \(T\) 为实对称三对角矩阵。构造对角元只有 \(1\) 和 \(-1\) 的对角阵 \(S\)，使 \(S^{\mathsf T}TS\) 的副对角元均非负。若规定 \(S_{11}=1\)，解是否唯一？
+
+\textbf{解}　记 \(s_i=S_{ii}\)，\(b_i=T_{i,i-1}\)。变换后的副对角元为 \(s_{i-1}s_i b_i\)。先取 \(s_1=1\)。若 \(b_i\ne0\)，就必须取 \(s_i=s_{i-1}\operatorname{sgn}(b_i)\)。若 \(b_i=0\)，两个符号均可，后面从新符号继续递推。故仅当所有副对角元都非零时解唯一。零元也恰好把矩阵切成互不耦合的方块。
+
+\Needspace{6\baselineskip}\subsection{问题 D　怎样把三对角矩阵的近似特征向量送回原坐标}\label{ux95eeux9898-d-ux600eux6837ux628aux4e09ux5bf9ux89d2ux77e9ux9635ux7684ux8fd1ux4f3cux7279ux5f81ux5411ux91cfux9001ux56deux539fux5750ux6807}
+
+已存 \(F_1,\ldots,F_m\) 的反射向量，\(Q=F_1\cdots F_m\)，\(T=Q^{\mathsf T}AQ\)。若单位向量 \(u\) 满足 \(\|Tu-\theta u\|_2\le\eta\)，求原问题中有同样精度的近似特征向量。应先用哪个反射？
+
+\textbf{解}　由 \(AQ=QT\) 得
+
+\[
+A(Qu)-\theta(Qu)=Q(Tu-\theta u).
+\]
+
+正交矩阵保持二范数，故 \(Qu\) 仍是单位向量，残差范数仍不超过 \(\eta\)。计算 \(Qu\) 要从最右端的 \(F_m\) 开始，依次向左，最后才作用 \(F_1\)。每个反射只需一次内积和一次向量修正，恢复一个向量共需 \(O(n^2)\) 次运算。若反向操作，得到的通常是 \(Q^{\mathsf T}u\)，它解决的是另一个坐标变换问题。
+
+\end{document}

@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–4.5。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–5.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -710,6 +710,153 @@ def example45(verify_text):
     print("例 4.5 已复算 6 行数值、投影根区间与教材第 123 页残差。")
 
 
+
+def rounded_roots(verify_text):
+    # Integer polynomial prod(3t-3j-1), ascending powers.
+    c=[1]
+    for j in range(1,17):
+        c=[3*x-(3*j+1)*y for x,y in zip([0]+c,c+[0])]
+    q=[Fraction(sig(D(x)/3**16,10)) for x in c]
+    check(q[-3:]==[Fraction('9193.333333'),Fraction('-141.3333333'),1],"例 5.1 前三项")
+    if not verify_text:
+        return
+    table=(NOTES/'ch05-s2.md').read_text()
+    centers=[(Fraction(a),Fraction(b)) for a,b in re.findall(
+        r'^\| \$([\d.]+)\$ \| \$([\d.]+)\$ \|$',table,re.M)]
+    centers.extend([(x,-y) for x,y in centers if y])
+    r=Fraction(1,10**9)
+    check(len(centers)==16 and sum(y==0 for x,y in centers)==6,"例 5.1 根数")
+    for i,(x,y) in enumerate(centers):
+        check(all((x-a)**2+(y-b)**2>4*r*r for a,b in centers[:i]),"例 5.1 圆盘分离")
+        # Shift q to the center by exact complex Horner arithmetic.
+        pairs=[(q[-1],0)]
+        for a in reversed(q[:-1]):
+            pairs=[(u*x-v*y+h,u*y+v*x+k)
+                   for (u,v),(h,k) in zip(pairs+[(0,0)],[(a,0)]+pairs)]
+        bound=[abs(u)+abs(v) for u,v in pairs]
+        B=max(map(abs,pairs[1]))
+        K=sum(j*bound[j]*r**(j-1) for j in range(2,17))
+        check(bound[0]<Fraction(73,1000)*B*r and K<7*r*B,
+              f"例 5.1 收缩界，第 {i+1} 个圆盘")
+    print("例 5.1 已用有理数核对 16 个互不相交的根圆盘及压缩常数。")
+
+
+def symmetric_spectra(verify_text):
+    A=[[4,1,2,1,2],[1,3,0,-3,4],[2,0,1,2,2],[1,-3,2,4,1],[2,4,2,1,1]]
+    def dot(x,y):
+        return sum(a*b for a,b in zip(x,y))
+    def tridiagonal(M):
+        # Recover both diagonals independently, without square roots.
+        old=[0]*len(M)
+        w=[Fraction(1)]+old[1:]
+        a,b2=[],[]
+        for j in range(len(M)):
+            y=[dot(row,w) for row in M]
+            a.append(dot(y,w)/dot(w,w))
+            beta=dot(w,w)/dot(old,old) if j else 0
+            b2.append(beta)
+            old,w=w,[v-a[-1]*u-beta*t for v,u,t in zip(y,w,old)]
+        check(not any(w),"三项递推终止")
+        return a,b2
+    a,b=tridiagonal(A)
+    check(a==[4,Fraction(53,10),Fraction(97,1710),Fraction(20485,3933),Fraction(-36,23)]
+          and b==[0,10,Fraction(171,100),Fraction(155480,29241),Fraction(6156,529)],"例 5.6")
+    check(tridiagonal([[2,1,2,2],[1,-7,6,5],[2,6,2,-5],[2,5,-5,1]])==
+          ([2,1,-11,6],[0,9,25,9]),"习题 5.2")
+    def decimal(x):
+        return D(x.numerator)/D(x.denominator)
+    def count(a,b,t):
+        prev,cur=0,1
+        sign,total=1,0
+        for i,(d,e) in enumerate(zip(a,b)):
+            prev,cur=cur,(d-t)*cur-e*prev
+            if not cur and i==len(a)-1:
+                break
+            s=(1 if cur>0 else -1) if cur else sign
+            total+=s==sign
+            sign=s
+        return total
+    # Compare all four jumps with the exact spectrum of (5.32).
+    u,v=[3,-1,1,1],[0,1,4,1]
+    for i in range(-128,129):
+        t=D(i)/32
+        check(count(u,v,t)==sum(x>t for x in (-D(6).sqrt(),2-D(2).sqrt(),D(6).sqrt(),2+D(2).sqrt())),
+              f"例 5.7 阈值 {t}")
+    check(count([2],[0],2)==0 and count([1,1,1],[0,1,1],1)==1,"施图姆零项")
+    def bisect(a,b,H,j,n,places):
+        lo,hi=-H,H
+        rows=[]
+        for k in range(1,n+1):
+            t=(lo+hi)/2
+            s=count(a,b,t)
+            rows.append((k,fixed(t,places),s))
+            if s>=j:
+                lo=t
+            else:
+                hi=t
+        return rows,lo,hi
+    rows,lo,hi=bisect(u,v,D(4),2,18,16)
+    check(lo<D(6).sqrt()<hi and fixed(lo,3)==fixed(hi,3)==D("2.449"),"例 5.7 正确舍入")
+    a,b=list(map(decimal,a)),list(map(decimal,b))
+    H=max(abs(x)+y.sqrt()+z.sqrt() for x,y,z in zip(a,b,b[1:]+[D(0)]))
+    table,lo,hi=bisect(a,b,H,1,15,8)
+    check(fixed(lo,3)==fixed(hi,3)==D("8.094") and table[-1][-1]==1
+          and bisect(a,b,D("10.926"),1,15,16)[0][-1][-1]==0,"表 5.2 起点精度")
+    if verify_text:
+        lines=(NOTES/"ch05-s6.md").read_text().splitlines()
+        actual=[tuple(map(cell,line.strip().strip("|").split("|"))) for line in lines
+                if re.match(r"^\|\s*\$\d",line)]
+        check(actual==rows+table,"例 5.7、5.8 的精确中点与计数")
+    P=lambda x: (((40000*x-120000)*x-523300)*x+1081380)*x+1459321
+    check(D('-1.13')<P(D('-1.009110'))<D('-1.12') and
+          D('.48')<P(D('-1.009109'))<D('.49'),"例 5.5 孤立特征值")
+    print("例 5.5—5.8、习题 5.2、257 个阈值与 33 行二分数据已复算。")
+
+
+def jacobi_table(verify_text):
+    # Recompute table 5.1 with Decimal and explicit orthogonal products.
+    A=[[4,1,2,1,2],[1,3,0,-3,4],[2,0,1,2,2],[1,-3,2,4,1],[2,4,2,1,1]]
+    def multiply(X,Y):
+        return [[sum(x*y for x,y in zip(row,col)) for col in zip(*Y)] for row in X]
+    pairs=[(i,j) for i in range(5) for j in range(i+1,5)]
+    B=[list(map(D,row)) for row in A]
+    U=[[D(i==j) for j in range(5)] for i in range(5)]
+    rows=[]
+    for k in range(5):
+        diagonal=sum(B[i][i]**2 for i in range(5))
+        L=2*sum(B[i][j]**2 for i,j in pairs)
+        m=max(abs(B[i][j]) for i,j in pairs)
+        check(abs(diagonal+L-131)<D("1e-85"),"表 5.1 平方和")
+        rows.append((k,fixed(diagonal,3),fixed(L,8) if k<3 else sig(L,7),
+                     fixed(m,6) if k<3 else sig(m,7)))
+        if k==3:
+            u=[row[0] for row in U]
+            residual=sum((sum(x*y for x,y in zip(row,u))-B[0][0]*v)**2
+                         for row,v in zip(A,u)).sqrt()
+            check(sig(residual,3)==D("3.77e-6"),"例 5.3 向量残差")
+        if k==4:
+            break
+        for p,q in pairs:
+            b=B[p][q]
+            if b==0:
+                continue
+            d=(B[q][q]-B[p][p])/2
+            z=(d*d+b*b).sqrt()
+            t=D(1) if not d else (z.copy_sign(d)-d)/b
+            c=1/(1+t*t).sqrt()
+            R=[[D(i==j) for j in range(5)] for i in range(5)]
+            R[p][p]=R[q][q]=c
+            R[p][q],R[q][p]=c*t,-c*t
+            B=multiply(list(zip(*R)),multiply(B,R))
+            U=multiply(U,R)
+    if verify_text:
+        lines=(NOTES/"ch05-s3.md").read_text().splitlines()
+        actual=[tuple(map(cell,line.strip().strip("|").split("|"))) for line in lines
+                if re.match(r"^\|\s*\$\d",line)]
+        check(actual==rows,f"表 5.1 复算为 {rows}")
+    print("例 5.3 已用高精度正交乘积核对五行数表和第三轮第一列的残差。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -721,6 +868,9 @@ if __name__ == "__main__":
     print("§2.1–2.6 子式计数、矩阵恒等式、两列解与三种计算量已复算。")
     with localcontext() as context:
         context.prec = 96
+        rounded_roots(not args.numbers_only)
+        symmetric_spectra(not args.numbers_only)
+        jacobi_table(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

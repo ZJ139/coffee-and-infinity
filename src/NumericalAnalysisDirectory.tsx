@@ -16,6 +16,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const greenNote=notes.get('notes/numerical-analysis/ch03-s4.md');
   const tangentNote=notes.get('notes/numerical-analysis/ch04-s3.md');
   const secantNote=notes.get('notes/numerical-analysis/ch04-s4.md');
+  const rotationNote=notes.get('notes/numerical-analysis/ch05-s3.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -190,6 +191,46 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>从 (2, 0) 出发，第一步的误差均为 0.5，第二步分别约为 0.08333 和 0.25。此后甲二次收敛，乙每一步误差减半。</noscript>
           <p>比较<a href={entryUrl(secantNote)+'/'}> §4.4 习题 4.7</a> 与<a href={entryUrl(tangentNote)+'/'}> §4.3 习题 4.8</a>，检查两条曲线在解处的法向量是否线性无关。</p>
           <script defer src="/newton-circle.js"/>
+        </details>}
+        {rotationNote&&<details className="lecture-toc-chapter na-orbits" id="jacobi-experiment">
+          <summary>雅可比旋转实验　先消去哪一对元素？</summary>
+          <p>对<a href={entryUrl(rotationNote)+'/'}>例 5.3 的五阶矩阵</a>，甲每次找绝对值最大的非对角元，乙按行扫过上三角的十个位置。试着算到第十步，看看哪种选法的非对角元平方和更小。</p>
+          <div data-jacobi-ui="" hidden>
+            <div className="na-controls">
+              <button type="button" data-jacobi-back="">上一步</button>
+              <span data-count="" aria-live="polite"/>
+              <button type="button" data-jacobi-next="">下一步</button>
+              <button type="button" data-jacobi-round="">到轮末</button>
+              <button type="button" data-jacobi-reset="" style={{gridColumn:"1 / -1"}}>重置</button>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 13em),1fr))',gap:'0 .7em'}} aria-live="polite" aria-atomic="true">
+              {['甲　经典法','乙　串行法'].map((name,i)=>
+                <div key={name} data-left={i?undefined:''} data-right={i?'':undefined} data-method={i}>
+                  <strong>{name}</strong>
+                  <div data-pair=""/>
+                  <div>平方和　<output data-energy=""/></div>
+                  <div>最大绝对值　<output data-largest=""/></div>
+                  <div>对角元　<output data-diagonal=""/></div>
+                </div>)}
+            </div>
+            <svg viewBox="0 0 360 206" data-trajectory="" aria-hidden="true" style={{marginInline:"auto"}}>
+              {['10²','10⁻⁴','10⁻¹⁰','10⁻¹⁶','10⁻²²','10⁻²⁸'].map((v,i)=><g key={v}>
+                <text x="48" y={23+i*30} fontSize="15" textAnchor="end" fill="currentColor">{v}</text>
+                <path d={'M56 '+(18+i*30)+'h288'} stroke="currentColor" opacity=".22"/>
+              </g>)}
+              {[0,10,20,30].map((v,i)=><g key={v}>
+                <path d={'M'+(56+96*i)+' 18v150'} stroke="currentColor" opacity=".22"/>
+                <text x={56+i*96} y="193" fontSize="15" textAnchor="middle" fill="currentColor">{v}</text>
+              </g>)}
+              <polyline fill="none" stroke="#10136B" strokeWidth="2.4"/>
+              <polyline fill="none" stroke="#D97757" strokeWidth="2.4"/>
+              <circle r="4" fill="#10136B"/>
+              <rect width="12" height="12" fill="none" stroke="#D97757" strokeWidth="2.2"/>
+            </svg>
+            <p>横轴每十步为一轮。纵轴为所有非对角元的平方和，每下降一格缩小一百万倍。蓝色圆点标出甲，橙色方框标出乙。看第三轮末的乙，平方和保留八位小数已是零，最大的非对角元能小到百万分之一吗？</p>
+          </div>
+          <noscript>第一步甲消去第 2 行第 5 列的 4，乙消去第 1 行第 2 列的 1。平方和从 88 分别降到 56 和 86。完整曲线见 §5.3。</noscript>
+          <script defer src="/jacobi-rotation.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}
