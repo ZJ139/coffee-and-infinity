@@ -1,0 +1,715 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={7.2 外微分形式和外微分},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第七章：活动标架和外微分法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 7.2 外微分形式和外微分\par}\vspace{6pt}
+{第七章\quad 活动标架和外微分法\par}\end{center}
+一根线段的一端固定在原点，另一端沿平面曲线移动。动点从 \((x,y)\) 走到 \((x+\Delta x,y+\Delta y)\)，两条半径围成的三角形的有向面积恰为 \(\frac12(x\Delta y-y\Delta x)\)。若动点沿一个远离原点的小矩形走完一圈，扫过的三角形有正有负。它们怎样抵消，最后留下什么？
+
+\textbf{七分钟独立思考}　设 \(h,k>0\)，沿逆时针方向走一遍 \([a,a+h]\times[b,b+k]\) 的四条边，逐边累加 \(\alpha=x\,dy-y\,dx\)。把结果除以 \(hk\)。再沿半径为 \(r\) 的圆弧走过角度 \(\Delta\theta\)，算出同一积分。一个结果中出现了因子 \(2\)，另一个结果中出现了 \(r^2\)，两者怎样联系起来？
+
+\textbf{首读主线}　先看 §7.2.1 的面积元，再读 §7.2.2 开头的四边相消。用 §7.2.4 的扇环把两次计算接起来，在 §7.2.5 核对内弧的方向。
+
+\textbf{深入推导}　从 §7.2.2 的混合偏导到 §7.2.3 的换坐标，找出两次消去二阶项的共同理由。习题 4 检验一般符号，习题 7 检验降维。问题 D 回到 §6.9 的平行移动。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 263---278 页，定义 2.1、2.2，定理 2.1---2.3，例 1---5，式 (2.1)---(2.30) 及习题 1---7。书末无本节提示。以下取光滑坐标、映射与形式，混合二阶偏导交换处只需相应函数为 \(C^2\)。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}7.2.1 从坐标读数到曲面面积元]{7.2.1 从坐标读数到曲面面积元}\label{ux4eceux5750ux6807ux8bfbux6570ux5230ux66f2ux9762ux9762ux79efux5143}
+
+上一节在一个向量空间里用两个线性函数量面积。到了曲面，每一点都有自己的切平面。要让这套量法沿曲面移动，先问怎样取出一个切向量的两个分量。
+
+在正则参数曲面 \(\mathbf r(u^1,u^2)\) 上，让曲线经过 \(p\)，速度为 \(V\)。记 \(\mathbf r_i=\partial_i\mathbf r\)。由链式法则，\nopagebreak[4]
+
+\begin{equation*}
+V=\dot u^1\mathbf r_1+\dot u^2\mathbf r_2,\qquad
+du^i(V)=\dot u^i.
+\end{equation*}
+
+因为两根基向量线性无关，两条曲线只要速度相同，给出的读数就相同。于是 \(du^i\) 是切空间 \(T_pS\) 上的线性函数，称为余切向量。全体这样的函数组成余切空间 \(T_p^*S\)。等式 \(du^i(\mathbf r_j)=\delta^i_j\) 说明这两把尺子恰好组成对偶基。教材式 (2.1) 写作\nopagebreak[4]
+
+\begin{equation*}
+d\mathbf r=\mathbf r_1\,du^1+\mathbf r_2\,du^2.
+\end{equation*}
+
+让两边作用于 \(V\)，右边正好从读数重建了空间中的速度。
+
+\textbf{什么样的参数可以当坐标？}　在平面或一般的 \(n\) 维开集上，令 \(x=F(u)\)，\(u=H(x)\)。若两个映射为 \(C^1\) 且互逆，对 \(H(F(u))=u\) 与 \(F(H(x))=x\) 求导，便有\nopagebreak[4]
+
+\begin{equation*}
+DH(F(u))\,DF(u)=I,\qquad \det DF(u)\ne0.
+\end{equation*}
+
+反过来，若 \(DF(u_0)\) 可逆，反函数定理在 \(u_0\) 附近给出这样的逆映射。这概括了式 (2.2)---(2.8)。只变动 \(u^i\) 得到的曲线的速度记作 \(\partial_i\)。它们构成切空间的一组基，仍有 \(du^i(\partial_j)=\delta^i_j\)。在多张图的交叠处用光滑换坐标把这些描述接起来，便能在 §6.6 的抽象曲面上同样计算。行列式非零只保证局部可逆，极坐标的角度若跨越整圈就得另作处理。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 7.2.1（教材定义 2.1）}\par
+在每个点 \(p\) 指定切空间上的一个 \(q\) 次外形式，若它在局部坐标下的系数光滑，就得到一个 \(q\) 次外微分形式，简称 \(q\) 形式。记 \(I=(i_1,\ldots,i_q)\)，\(du^I=du^{i_1}\wedge\cdots\wedge du^{i_q}\)。式 (2.9) 的两种记法为\nopagebreak[4]
+
+\begin{equation*}
+\varphi=\sum_{i_1<\cdots<i_q}\varphi_I\,du^I
+=\frac1{q!}\sum_{i_1,\ldots,i_q=1}^n\varphi_I\,du^I.
+\end{equation*}
+
+第二式把系数按反对称性延拓到所有指标。零形式就是函数。
+
+\end{minipage}\par
+
+重排指标时，系数与楔积同时变号，同一组不同的指标在全和中贡献了 \(q!\) 次。等指标项为零。以下无特殊说明时按递增指标求和。
+
+\Needspace{8\baselineskip}\subsection{例 1　函数的微分}\label{ux4f8b-1-ux51fdux6570ux7684ux5faeux5206}
+
+沿速度 \(V=\sum_i V^i\partial_i\) 观察函数 \(f\)，有\nopagebreak[4]
+
+\begin{equation*}
+df(V)=V(f)=\sum_i(\partial_i f)V^i,\qquad
+df=\sum_i(\partial_i f)\,du^i.
+\end{equation*}
+
+这是一个一形式。它给出沿任意速度的变化率，无须先规定向量的长度。
+
+\Needspace{8\baselineskip}\subsection{例 2　有向曲面的面积元}\label{ux4f8b-2-ux6709ux5411ux66f2ux9762ux7684ux9762ux79efux5143}
+
+设 \(\mathbf r\) 与选定的定向相容，\(g_{ij}=\langle\mathbf r_i,\mathbf r_j\rangle\)，\(G=(g_{ij})\)。在第一基本形式中，\(g(V,V)\) 给出长度的平方。取两根切向量 \(a,b\)，它们张成的平行四边形面积要用另一种乘法。教材式 (2.10)---(2.12) 给出\nopagebreak[4]
+
+\begin{equation*}
+d\sigma=\sqrt{\det G}\,du^1\wedge du^2.
+\end{equation*}
+
+这里 \(d\sigma\) 是面积形式的惯用记号。其几何意义由下面的等式确定。令 \(n\) 为与参数相容的单位法向量，则\nopagebreak[4]
+
+\begin{align*}
+a\times b&=(a^1 b^2-a^2 b^1)\,\mathbf r_1\times\mathbf r_2,\\
+|\mathbf r_1\times\mathbf r_2|^2
+&=|\mathbf r_1|^2|\mathbf r_2|^2-\langle\mathbf r_1,\mathbf r_2\rangle^2
+=\det G,\\
+d\sigma(a,b)&=\langle a\times b,n\rangle.
+\end{align*}
+
+因此交换两根箭头，读数变号。两根箭头共线时，读数为零。
+
+\textbf{换一张图再量。}　令 \(v=v(u)\)，记 \(B_{ij}=\frac{\partial v^i}{\partial u^j}\)，新度量矩阵为 \(\widetilde G\)。对参数方程求导得 \(\mathbf r_j=\sum_i\widetilde{\mathbf r}_i B_{ij}\)。由此和 §7.1 的行列式公式，\nopagebreak[4]
+
+\begin{align*}
+G&=B^{\mathsf T}\widetilde G B,\\
+\sqrt{\det G}&=|\det B|\sqrt{\det\widetilde G},\\
+dv^1\wedge dv^2&=(\det B)\,du^1\wedge du^2.
+\end{align*}
+
+这里 \(B\) 是教材式 (2.14) 中 \(J\) 的转置。保向时 \(\det B>0\)，式 (2.15) 中的绝对值可按式 \((2.15^{\prime})\) 去掉。结合式 (2.16)、(2.17)，新旧两式给出同一个面积形式。若反向，两张图各自按正平方根写出的形式相差一个负号。固定曲面定向后，在反向图中要补上这个负号。这个证明只用度量与定向，因而也适用于有向抽象曲面。
+
+\Needspace{12\baselineskip}\section[\S{}7.2.2 四条边与外微分]{7.2.2 四条边与外微分}\label{ux56dbux6761ux8fb9ux4e0eux5916ux5faeux5206}
+
+把开头的 \(\alpha\) 暂时换成任意一形式 \(\omega=P\,dx+Q\,dy\)。沿矩形 \(R=[a,a+h]\times[b,b+k]\) 的正向边界走一圈，\(h,k>0\)。下边向右，上边向左。右边向上，左边向下。把相对的两边放在一起，\nopagebreak[4]
+
+\begin{align*}
+\oint_{\partial R}\omega
+&=\int_a^{a+h}\bigl(P(x,b)-P(x,b+k)\bigr)\,dx\\
+&\quad+\int_b^{b+k}\bigl(Q(a+h,y)-Q(a,y)\bigr)\,dy\\
+&=\iint_R(Q_x-P_y)\,dx\,dy.
+\end{align*}
+
+最后只用了一元微积分基本定理和连续函数的积分换序。除以 \(hk\)，令 \(h,k\) 趋于零，所得极限是 \((Q_x-P_y)(a,b)\)。把回路方向翻转，极限变号。要同时记录这个数和方向，最合适的对象便是\nopagebreak[4]
+
+\begin{equation*}
+(Q_x-P_y)\,dx\wedge dy
+=dP\wedge dx+dQ\wedge dy.
+\end{equation*}
+
+右边给出了构造方法。微分每项的系数，把新产生的一形式放在原有微分的左边。沿着边自身的变化会遇到重复的微分，自动消失。对 \(\alpha\) 而言，两条水平边合计 \(hk\)，两条竖边也合计 \(hk\)。于是整个回路给出 \(2hk\)，正好是所围面积的两倍。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 7.2.2（教材定义 2.2）}\par
+对 \(\varphi=\sum_I a_I\,du^I\)，定义外微分\nopagebreak[4]
+
+\begin{equation*}
+d\varphi=\sum_I da_I\wedge du^I
+=\sum_{I,j}\partial_j a_I\,du^j\wedge du^I.
+\end{equation*}
+
+这是一个 \(q+1\) 形式。若按式 (2.18)、(2.19) 对所有指标求和，前后都要乘 \(\frac1{q!}\)。零形式的外微分是普通微分。
+
+\end{minipage}\par
+
+若 \(q=n\)，每一项都必有重复指标，故顶次形式的外微分为零。此时消失的原因是维数，未必是系数恒定。
+
+\Needspace{8\baselineskip}\subsection{例 3　三维曲线坐标下的两次计算}\label{ux4f8b-3-ux4e09ux7ef4ux66f2ux7ebfux5750ux6807ux4e0bux7684ux4e24ux6b21ux8ba1ux7b97}
+
+在 \((u,v,w)\) 中，令\nopagebreak[4]
+
+\begin{align*}
+\omega&=a\,du+b\,dv+c\,dw,\\
+\eta&=P\,dv\wedge dw+Q\,dw\wedge du+R\,du\wedge dv.
+\end{align*}
+
+将 \(da\wedge du\) 展开，保留 \(a_w\,dw\wedge du-a_v\,du\wedge dv\)。把其余两项也按循环次序排列，得\nopagebreak[4]
+
+\begin{align*}
+d\omega&=(c_v-b_w)\,dv\wedge dw\\
+&\quad+(a_w-c_u)\,dw\wedge du+(b_u-a_v)\,du\wedge dv,\\
+d\eta&=(P_u+Q_v+R_w)\,du\wedge dv\wedge dw.
+\end{align*}
+
+第二式中每项只有缺少的那个方向能留下来。三个微分循环移动一次相当于交换两次，所以三个符号都是正号。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.2.1（教材定理 2.1）}\par
+外微分对实数线性。对任意 \(q\) 形式 \(\varphi\) 和任意次数的形式 \(\psi\)，有\nopagebreak[4]
+
+\begin{align*}
+d(d\varphi)&=0,\\
+d(\varphi\wedge\psi)&=d\varphi\wedge\psi+(-1)^q\varphi\wedge d\psi.
+\end{align*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　普通微分的线性逐项给出 \(d(a\varphi+b\eta)=a\,d\varphi+b\,d\eta\)，这里 \(a,b\) 是常数，\(\eta\) 与 \(\varphi\) 同次。再对一项求两次外微分，\nopagebreak[4]
+
+\begin{align*}
+d^2(f\,du^I)
+&=\sum_{j,k}\partial_k\partial_j f\,du^k\wedge du^j\wedge du^I\\
+&=\sum_{k<j}(\partial_k\partial_j f-\partial_j\partial_k f)
+\,du^k\wedge du^j\wedge du^I=0.
+\end{align*}
+
+混合偏导对称，楔积反对称。这就是式 (2.20) 的全部抵消机制。一般的二阶偏导并没有消失，例如 \(f=x^2\) 时 \(f_{xx}=2\)，但它乘上了 \(dx\wedge dx\)。
+
+对 \(\varphi=f\,du^I\) 和 \(\psi=g\,du^J\)，从系数 \(fg\) 求导，\nopagebreak[4]
+
+\begin{align*}
+d(\varphi\wedge\psi)
+&=(g\,df+f\,dg)\wedge du^I\wedge du^J\\
+&=(df\wedge du^I)\wedge(g\,du^J)\\
+&\quad+(-1)^q(f\,du^I)\wedge(dg\wedge du^J).
+\end{align*}
+
+第二项的 \(dg\) 穿过 \(q\) 个一形式。逐项相加即证式 (2.21)。特别地，式 (2.22)、(2.23) 分别对应函数 \(f\) 和一形式 \(\lambda\)，\nopagebreak[4]
+
+\begin{align*}
+d(f\psi)&=df\wedge\psi+f\,d\psi,\\
+d(\lambda\wedge\psi)&=d\lambda\wedge\psi-\lambda\wedge d\psi.
+\end{align*}
+
+\Needspace{8\baselineskip}\subsection{例 4　旋度的散度为何恒为零}\label{ux4f8b-4-ux65cbux5ea6ux7684ux6563ux5ea6ux4e3aux4f55ux6052ux4e3aux96f6}
+
+现在专取右手笛卡儿直角坐标。用例 3 的一形式记录向量场 \((a,b,c)\) 沿速度所做的功，用二形式记录 \((P,Q,R)\) 穿过有向面积的通量。于是 \(d\omega\) 的三个循环系数就是旋度的分量，\(d\eta\) 的系数就是散度。取 \(\eta=d\omega\)，便得到\nopagebreak[4]
+
+\begin{equation*}
+\partial_u(c_v-b_w)+\partial_v(a_w-c_u)+\partial_w(b_u-a_v)=0.
+\end{equation*}
+
+这正是 \(d^2\omega=0\)。在曲线坐标下，若把普通向量的坐标分量直接填进这两个形式，往往会漏掉度量和体积因子。例 3 的外微分计算本身没有这个限制。
+
+\Needspace{12\baselineskip}\section[\S{}7.2.3 换坐标与拉回]{7.2.3 换坐标与拉回}\label{ux6362ux5750ux6807ux4e0eux62c9ux56de}
+
+在两套坐标中，同一个一形式可以写成 \(P\,dx+Q\,dy\)，也可以写成 \(A\,du+B\,dv\)。求导时，坐标变换的一阶导数已经藏在 \(A,B\) 里。再微分一次，为什么不留下换坐标的二阶导数？
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.2.2（教材定理 2.2）}\par
+在任意两套光滑坐标 \(u,v\) 下，若 \(\sum_I a_I\,du^I=\sum_J b_J\,dv^J\)，则\nopagebreak[4]
+
+\begin{equation*}
+\sum_I da_I\wedge du^I=\sum_J db_J\wedge dv^J.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　先只用 \(u\) 坐标中的定义计算，把 \(v^j\) 当作 \(u\) 的函数。式 (2.25) 给出 \(dv^j=\sum_i(\partial_i v^j)\,du^i\)。将这些一形式楔乘，依行列式展开，递增指标的系数满足\nopagebreak[4]
+
+\begin{equation*}
+a_I=\sum_J b_J(v(u))\,\det\left(\frac{\partial v^{j_s}}{\partial u^{i_t}}\right)_{s,t=1}^q.
+\end{equation*}
+
+这就是式 (2.26) 按递增指标合并后的写法。若直接微分每一个子式，计算会很长。把它们保留成楔积，一次只看一个因子。定理 7.2.1 在固定的 \(u\) 坐标中已经证明，故\nopagebreak[4]
+
+\begin{equation*}
+d(dv^j)=\sum_{i,k}\partial_k\partial_i v^j\,du^k\wedge du^i=0.
+\end{equation*}
+
+逐个应用乘积法则，\(d(dv^J)=0\)。只剩 \(d(b_J(v(u)))\)，按链式法则它恰是 \(\sum_j\frac{\partial b_J}{\partial v^j}\,dv^j\)。代回即得式 (2.24)。因此在每张图中分别求出的外微分在交叠处一致，定义了整个流形上的形式。
+
+刚才的抵消没有用到逆映射。把一个曲面送进空间，或者把一条路径送进曲面，也能做同样的计算。
+
+\textbf{拉回的方向。}　设 \(F:D\to\widetilde D\)，两边维数分别为 \(n,m\)。给定目标上的 \(q\) 形式 \(\beta\)，先把出发点处的向量送过去，再交给 \(\beta\) 测量，\nopagebreak[4]
+
+\begin{equation*}
+(F^*\beta)_p(V_1,\ldots,V_q)
+=\beta_{F(p)}(dF_p V_1,\ldots,dF_p V_q).
+\end{equation*}
+
+得到的形式活在出发地，所以叫拉回。对函数定义 \(F^*f=f\circ F\)。若目标坐标为 \(v^j\)，则 \(F^*dv^j=dF^j\)。由此得到式 (2.27)---(2.29) 的代入规则，\nopagebreak[4]
+
+\begin{equation*}
+F^*\left(\sum_J b_J\,dv^J\right)
+=\sum_J(b_J\circ F)\,dF^{j_1}\wedge\cdots\wedge dF^{j_q}.
+\end{equation*}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.2.3（教材定理 2.3）}\par
+拉回保持加法、楔积，并与外微分交换，\nopagebreak[4]
+
+\begin{align*}
+F^*(\beta+\gamma)&=F^*\beta+F^*\gamma,\\
+F^*(\beta\wedge\gamma)&=F^*\beta\wedge F^*\gamma,\\
+F^*(d\beta)&=d(F^*\beta).
+\end{align*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　第一式对同次形式按值相加。第二式对两项 \(b\,dv^I,c\,dv^J\)，两边系数都是 \((b\circ F)(c\circ F)\)，微分因子按 \(I,J\) 原顺序排列。第三式仍从单项出发，\nopagebreak[4]
+
+\begin{align*}
+d(F^*(b\,dv^J))
+&=d(b\circ F)\wedge dF^{j_1}\wedge\cdots\wedge dF^{j_q}\\
+&=F^*(db)\wedge F^*(dv^J)=F^*(d(b\,dv^J)).
+\end{align*}
+
+这里先用了 \(d^2F^j=0\)，再用链式法则。三式均可逐项相加。特别地，若某点的 \(dF\) 的秩小于 \(q\)，送过去的 \(q\) 根向量必线性相关，该点处拉回为零。
+
+\Needspace{12\baselineskip}\section[\S{}7.2.4 把矩形弯成扇环]{7.2.4 把矩形弯成扇环}\label{ux628aux77e9ux5f62ux5f2fux6210ux6247ux73af}
+
+回到 \(\alpha=x\,dy-y\,dx\)。先在直角坐标中算，\nopagebreak[4]
+
+\begin{equation*}
+d\alpha=dx\wedge dy-dy\wedge dx=2\,dx\wedge dy.
+\end{equation*}
+
+改用 \(F(r,\theta)=(r\cos\theta,r\sin\theta)\)。写 \(c=\cos\theta\)，\(s=\sin\theta\)，则\nopagebreak[4]
+
+\begin{equation*}
+F^*dx=c\,dr-rs\,d\theta,\qquad
+F^*dy=s\,dr+rc\,d\theta.
+\end{equation*}
+
+先拉回再求导，径向两项相消，角向两项相加，\nopagebreak[4]
+
+\begin{align*}
+F^*\alpha&=rc(s\,dr+rc\,d\theta)-rs(c\,dr-rs\,d\theta)\\
+&=r^2\,d\theta,\\
+d(F^*\alpha)&=2r\,dr\wedge d\theta.
+\end{align*}
+
+先求导再拉回，则\nopagebreak[4]
+
+\begin{equation*}
+F^*(d\alpha)=2(rc^2+rs^2)\,dr\wedge d\theta
+=2r\,dr\wedge d\theta.
+\end{equation*}
+
+沿半径固定的圆弧积分，便得到七分钟题中的 \(r^2\Delta\theta\)。第一种算法里的 \(r\) 来自 \(r^2\) 的导数，第二种算法里的 \(r\) 来自两根坐标向量张成的面积。定理 7.2.3 保证两种结果相等。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/polar-area.pdf}\end{center}
+
+\textbf{图 7.2.1}　将 \(1\le r\le2\)，\(0\le\theta\le\frac\pi3\) 的矩形映到扇环。两块着色小格的参数面积相等，实际面积之比为 \(3:5\)。
+
+\textbf{读图核对。}　两格的角宽均为 \(\frac{\pi}{12}\)。半径从 \(a\) 到 \(b\) 时，这一小格的面积为 \(\frac{\pi}{24}(b^2-a^2)\)。取端点 \(1,\frac54\) 和 \(\frac74,2\)，分别得到 \(\frac{3\pi}{128}\) 和 \(\frac{5\pi}{128}\)。整片扇环的面积为 \(\frac\pi2\)。
+
+\textbf{极点怎么办？}　在 \(r=0\) 处，\(F_\theta=0\)，极坐标不能作局部坐标，但是 \(F\) 仍可作为光滑映射使用。此时拉回的二形式为零，因为两根向量的像张不成面积。在目标平面的原点，\(\alpha_0=0\)，而 \((d\alpha)_0(\partial_x,\partial_y)=2\)。不能把参数平面上的退化读成目标上的消失。
+
+一般地，对平面映射 \(F(u,v)=(x,y)\) 有\nopagebreak[4]
+
+\begin{equation*}
+F^*(f\,dx\wedge dy)=(f\circ F)(x_u y_v-x_v y_u)\,du\wedge dv.
+\end{equation*}
+
+变量替换时须区别两种积分。积分有向形式，按给定的方向取带符号的行列式，反向的参数化会让积分反号。计算普通的面积积分，取行列式的绝对值。把一个区域整体换元还要核实覆盖次数。极坐标取整圆时，可切开一条射线、挖掉半径 \(\varepsilon\) 的小圆盘再取极限。对这里的光滑形式，被挖去的 \(d\alpha\) 积分为 \(2\pi\varepsilon^2\)，确实趋于零。
+
+\Needspace{12\baselineskip}\section[\S{}7.2.5 从边界积分到内部积分]{7.2.5 从边界积分到内部积分}\label{ux4eceux8fb9ux754cux79efux5206ux5230ux5185ux90e8ux79efux5206}
+
+沿图 7.2.1 的扇环边界走一圈，让区域保持在左手边。两段径向边上 \(d\theta=0\)。外弧角度递增，内弧角度递减。于是\nopagebreak[4]
+
+\begin{equation*}
+\oint_{\partial G}\alpha
+=4\cdot\frac\pi3-1\cdot\frac\pi3
+=\pi
+=\int_G d\alpha.
+\end{equation*}
+
+沿边界积分时，把一形式拉回到每条有向曲线，再用一元积分。对曲面上的二形式，先用正向参数化拉回，再积分系数。重叠图上的一致性由换元公式保证。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.2.4（Stokes 公式，教材式 (2.30)）}\par
+设 \(q\ge1\)，\(G\) 为紧的有向 \(q\) 维光滑带边流形，允许分片光滑的角，\(\omega\) 为其上的光滑 \(q-1\) 形式。给边界规定诱导定向，即在边界正基之前添一根指向外侧的横向量，得到 \(G\) 的正基。则\nopagebreak[4]
+
+\begin{equation*}
+\int_{\partial G}\omega=\int_G d\omega.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　一维时，正向区间 \([a,b]\) 的右端点外向为正，左端点外向为负。于是边界积分为 \(\omega(b)-\omega(a)\)，由微积分基本定理即得所求。分段求和时内部端点相消。以下设 \(q\ge2\)，先在正向坐标中处理支集落在一张图内的形式。内部图取在 \(\mathbb R^q\) 中，边界图取在 \(u^1\ge0\) 中。若局部坐标反向，两侧积分同时变号，故也可用同一计算。在图像以外、相应的全空间或半空间内补零。由于支集紧含于图中，这样补零仍然光滑。写\nopagebreak[4]
+
+\begin{equation*}
+\omega=\sum_{i=1}^q(-1)^{i-1}a_i\,
+du^1\wedge\cdots\wedge\widehat{du^i}\wedge\cdots\wedge du^q.
+\end{equation*}
+
+帽子表示略去该项。把 \(du^i\) 移回第 \(i\) 位，两个符号相消，得到\nopagebreak[4]
+
+\begin{equation*}
+d\omega=\left(\sum_i\partial_i a_i\right)du^1\wedge\cdots\wedge du^q.
+\end{equation*}
+
+沿每个完整坐标轴先积分，紧支集使两端值都为零。半空间只留下\nopagebreak[4]
+
+\begin{equation*}
+\int_0^\infty\partial_1 a_1\,du^1=-a_1(0,u^2,\ldots,u^q).
+\end{equation*}
+
+在边界拉回时，所有含 \(du^1\) 的项都消失。外向量为 \(-\partial_1\)，故边界定向相对 \((u^2,\ldots,u^q)\) 带负号，恰好给出同一结果。角点处取若干坐标非负的图。必要时交换两个坐标使图保向，并相应调整受限坐标的编号。对每个受限的 \(u^i\) 分别计算，外向量 \(-\partial_i\) 移到第 \(i\) 位还产生 \((-1)^{i-1}\)，与展开式中的同一因子相消。各面交集的维数更低，对面上的积分无贡献。分片拼合时内面的两次定向相反，其积分相消。
+
+最后说明怎样拆成上述局部情形。每点取一个小坐标球及同心大球，使大球闭包仍在图内，边界处与相应半空间相交。由紧性选有限个小球覆盖 \(G\)。在每个大球内取光滑函数 \(\chi_j\)，小球上为正，大球外为零。例如半径为 \(R\)，距球心为 \(s<R\) 时取 \(\exp\bigl(-\frac1{R^2-s^2}\bigr)\)，其各阶导数在边缘均趋于零。令 \(\rho_j=\frac{\chi_j}{\sum_k\chi_k}\)，则分母处处正且 \(\sum_j\rho_j=1\)。对每个 \(\rho_j\omega\) 应用局部结论。定理 7.2.3 保证拉回和求导可以交换，求和后 \(\sum_j d(\rho_j\omega)=d\omega\)，结论成立。
+
+\Needspace{8\baselineskip}\subsection{例 5　从同一等式读出三个积分公式}\label{ux4f8b-5-ux4eceux540cux4e00ux7b49ux5f0fux8bfbux51faux4e09ux4e2aux79efux5206ux516cux5f0f}
+
+\textbf{（1）平面区域。}　取 \(\omega=P\,dx+Q\,dy\)，用 §7.2.2 的结果，得 Green 公式\nopagebreak[4]
+
+\begin{equation*}
+\oint_{\partial G}P\,dx+Q\,dy=\iint_G(Q_x-P_y)\,dx\,dy.
+\end{equation*}
+
+外边界逆时针，孔洞的边界顺时针。
+
+\textbf{（2）空间曲面。}　令 \(A=(P,Q,R)\)，取 \(\omega=P\,dx+Q\,dy+R\,dz\)。由例 3，\(d\omega\) 在正向参数向量 \((\mathbf r_u,\mathbf r_v)\) 上的值是 \((\nabla\times A)\cdot(\mathbf r_u\times\mathbf r_v)\)。于是得到经典 Stokes 公式\nopagebreak[4]
+
+\begin{equation*}
+\oint_{\partial G} A\cdot d\mathbf r
+=\iint_G(\nabla\times A)\cdot n\,dS.
+\end{equation*}
+
+\textbf{（3）空间区域。}　取 \(\omega=P\,dy\wedge dz+Q\,dz\wedge dx+R\,dx\wedge dy\)，在边界切向量上求值便得到外向通量。例 3 的第二式于是给出 Gauss 公式\nopagebreak[4]
+
+\begin{equation*}
+\iint_{\partial G}A\cdot n\,dS=\iiint_G(P_x+Q_y+R_z)\,dx\,dy\,dz.
+\end{equation*}
+
+\Needspace{12\baselineskip}\section[\S{}7.2.6 教材习题全解]{7.2.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　三组楔积与外微分}\label{ux4e60ux9898-1-ux4e09ux7ec4ux6954ux79efux4e0eux5916ux5faeux5206}
+
+设 \(\varphi=yz\,dx+dz\)，\(\psi=\sin z\,dx+\cos z\,dy\)，\(\eta=dy+z\,dz\)。求（1）\(\varphi\wedge\psi,\psi\wedge\eta,\eta\wedge\varphi\)；（2）\(d\varphi,d\psi,d\eta\)。
+
+\textbf{解}　记 \(A=dy\wedge dz\)，\(B=dz\wedge dx\)，\(C=dx\wedge dy\)。
+
+\textbf{（1）}　例如 \(\varphi\wedge\psi\) 的 \(A\) 项来自 \(\cos z\,dz\wedge dy\)，须换一次次序。保留不同微分的乘积，得\nopagebreak[4]
+
+\begin{align*}
+\varphi\wedge\psi&=-\cos z\,A+\sin z\,B+yz\cos z\,C,\\
+\psi\wedge\eta&=z\cos z\,A-z\sin z\,B+\sin z\,C,\\
+\eta\wedge\varphi&=A+yz^2 B-yz C.
+\end{align*}
+
+\textbf{（2）}　只微分系数，新的微分一律置于左端，\nopagebreak[4]
+
+\begin{align*}
+d\varphi&=(z\,dy+y\,dz)\wedge dx=yB-zC,\\
+d\psi&=\cos z\,dz\wedge dx-\sin z\,dz\wedge dy
+=\sin z\,A+\cos z\,B,\\
+d\eta&=dz\wedge dz=0.
+\end{align*}
+
+\Needspace{8\baselineskip}\subsection{习题 2　两函数生成的形式}\label{ux4e60ux9898-2-ux4e24ux51fdux6570ux751fux6210ux7684ux5f62ux5f0f}
+
+设 \(f,g\) 光滑，利用外微分法则化简下列四式。
+
+\textbf{解}　（1）括号中正是乘积的微分，故\nopagebreak[4]
+
+\begin{equation*}
+d(f\,dg+g\,df)=d^2(fg)=0.
+\end{equation*}
+
+（2）第二个因子的外微分为零，故\nopagebreak[4]
+
+\begin{equation*}
+d\bigl((f-g)(df+dg)\bigr)
+=(df-dg)\wedge(df+dg)=2\,df\wedge dg.
+\end{equation*}
+
+（3）先合并函数因子，再观察重复的微分，\nopagebreak[4]
+
+\begin{equation*}
+d\bigl((f\,dg)\wedge(g\,df)\bigr)
+=(g\,df+f\,dg)\wedge dg\wedge df=0.
+\end{equation*}
+
+（4）直接展开，两种顺序成对抵消，\nopagebreak[4]
+
+\begin{equation*}
+d(g\,df)+d(f\,dg)=dg\wedge df+df\wedge dg=0.
+\end{equation*}
+
+\Needspace{8\baselineskip}\subsection{习题 3　三维换元的符号}\label{ux4e60ux9898-3-ux4e09ux7ef4ux6362ux5143ux7684ux7b26ux53f7}
+
+设 \(x,y,z\) 是 \(u,v,w\) 的光滑函数，证明\nopagebreak[4]
+
+\begin{equation*}
+dx\wedge dy\wedge dz
+=\frac{\partial(x,y,z)}{\partial(u,v,w)}\,du\wedge dv\wedge dw.
+\end{equation*}
+
+\textbf{证明}　三形式由它在 \((\partial_u,\partial_v,\partial_w)\) 上的值唯一确定。左侧在这组三向量上的值为\nopagebreak[4]
+
+\begin{equation*}
+\det\begin{pmatrix}
+x_u&x_v&x_w\\
+y_u&y_v&y_w\\
+z_u&z_v&z_w
+\end{pmatrix}.
+\end{equation*}
+
+右侧的基形式在这组向量上取值为一，故等式成立。即使行列式为零，拉回公式仍成立，此时不能据此建立局部坐标。
+
+\Needspace{8\baselineskip}\subsection{习题 4　外微分的反对称分量}\label{ux4e60ux9898-4-ux5916ux5faeux5206ux7684ux53cdux5bf9ux79f0ux5206ux91cf}
+
+采用全指标求和，设系数关于全部下指标反对称，\nopagebreak[4]
+
+\begin{equation*}
+\varphi=\frac1{q!}\sum_I\varphi_I\,du^I,\qquad
+d\varphi=\frac1{(q+1)!}\sum_J\alpha_J\,du^J.
+\end{equation*}
+
+证明\nopagebreak[4]
+
+\begin{equation*}
+\alpha_{i_1\cdots i_{q+1}}
+=\sum_{\beta=1}^{q+1}(-1)^{\beta+1}
+\frac{\partial\varphi_{i_1\cdots\widehat{i_\beta}\cdots i_{q+1}}}
+{\partial u^{i_\beta}}.
+\end{equation*}
+
+\textbf{证明}　把 \(d\varphi\) 作用于依次排列的 \(q+1\) 根坐标向量。左边的归一化因子被 \((q+1)!\) 个等贡献项消去，读数就是 \(\alpha_{i_1\cdots i_{q+1}}\)。在右边的展开式\nopagebreak[4]
+
+\begin{equation*}
+d\varphi=\frac1{q!}\sum_I d\varphi_I\wedge du^I
+\end{equation*}
+
+中，按楔积行列式的第一行展开。若 \(d\varphi_I\) 取第 \(\beta\) 根向量，符号为 \((-1)^{1+\beta}\)，读数为 \(\partial_{i_\beta}\varphi_I\)。余下的子式将剩余指标按原序配给 \(du^I\)，求和后 \(q!\) 个相同贡献消去分母。于是得到所求公式。若 \(i_1,\ldots,i_{q+1}\) 有重复指标，左端由反对称性为零。右端的每一个楔积行列式都有两列相同，沿第一行展开所得的总和因而同样为零。
+
+\Needspace{8\baselineskip}\subsection{习题 5　用纬度作球坐标}\label{ux4e60ux9898-5-ux7528ux7eacux5ea6ux4f5cux7403ux5750ux6807}
+
+设\nopagebreak[4]
+
+\begin{equation*}
+(x,y,z)=\mathbf R(r,\varphi,\theta)
+=r(\cos\theta\cos\varphi,\cos\theta\sin\varphi,\sin\theta).
+\end{equation*}
+
+求（1）自然标架场；（2）用这组坐标表示\nopagebreak[4]
+
+\begin{equation*}
+\Omega=dx\wedge dy+dy\wedge dz+dz\wedge dx,\qquad
+V=dx\wedge dy\wedge dz.
+\end{equation*}
+
+\textbf{解}　（1）取 \(r>0\)，\(-\frac\pi2<\theta<\frac\pi2\)，经度 \(\varphi\) 局部取单值。依题给顺序，记\nopagebreak[4]
+
+\begin{align*}
+e_r&=(\cos\theta\cos\varphi,\cos\theta\sin\varphi,\sin\theta),\\
+e_\varphi&=(-\sin\varphi,\cos\varphi,0),\\
+e_\theta&=(-\sin\theta\cos\varphi,-\sin\theta\sin\varphi,\cos\theta).
+\end{align*}
+
+直接微分得以 \(\mathbf R\) 为原点的自然标架\nopagebreak[4]
+
+\begin{equation*}
+(\mathbf R_r,\mathbf R_\varphi,\mathbf R_\theta)
+=(e_r,r\cos\theta\,e_\varphi,r e_\theta).
+\end{equation*}
+
+三根单位向量满足 \(e_r\times e_\varphi=e_\theta\)。在两极，经度方向的自然基向量变为零。
+
+\textbf{（2）}　取 \(k=(1,1,1)\)，则 \(\Omega(a,b)=k\cdot(a\times b)\)。所以只须沿循环次序求三次叉积。令 \(L=\cos\varphi+\sin\varphi\)，有\nopagebreak[4]
+
+\begin{align*}
+k\cdot e_r&=L\cos\theta+\sin\theta,\\
+k\cdot e_\varphi&=\cos\varphi-\sin\varphi,\\
+k\cdot e_\theta&=\cos\theta-L\sin\theta.
+\end{align*}
+
+代入各对自然基向量，并用习题 3 求体积形式，\nopagebreak[4]
+
+\begin{align*}
+\Omega&=r\cos\theta(\cos\theta-L\sin\theta)\,dr\wedge d\varphi\\
+&\quad+r^2\cos\theta(L\cos\theta+\sin\theta)\,d\varphi\wedge d\theta\\
+&\quad+r(\cos\varphi-\sin\varphi)\,d\theta\wedge dr,\\
+V&=r^2\cos\theta\,dr\wedge d\varphi\wedge d\theta.
+\end{align*}
+
+这里 \(\theta\) 从赤道向北量起。若改成余纬，角的微分也要变号。
+
+\Needspace{8\baselineskip}\subsection{习题 6　柱坐标与退化映射}\label{ux4e60ux9898-6-ux67f1ux5750ux6807ux4e0eux9000ux5316ux6620ux5c04}
+
+按柱坐标 \((r,\theta,t)\) 求（1）自然标架场；（2）习题 5 中的 \(\Omega,V\) 的表达式。
+
+\textbf{先按印刷式检查。}　第 277 页写成 \(x=r\cos\theta,\ y=r\cos\theta,\ z=t\)。这时前两根偏导向量分别为 \(\cos\theta(1,1,0)\) 和 \(-r\sin\theta(1,1,0)\)，无法构成标架。又 \(dx=dy\)，故 \(dx\wedge dy=0\)，\(dy\wedge dz+dz\wedge dx=0\)，两种形式的拉回都为零。
+
+\textbf{解}　（1）按柱坐标的题意，取 \(\mathbf R=(r\cos\theta,r\sin\theta,t)\)。记 \(c=\cos\theta\)，\(s=\sin\theta\)，自然标架以 \(\mathbf R\) 为原点，基向量为\nopagebreak[4]
+
+\begin{equation*}
+\mathbf R_r=(c,s,0),\qquad
+\mathbf R_\theta=(-rs,rc,0),\qquad
+\mathbf R_t=(0,0,1).
+\end{equation*}
+
+在 \(r>0\) 且角度局部单值时构成坐标标架。
+
+\textbf{（2）}　由 \(dx=c\,dr-rs\,d\theta\)，\(dy=s\,dr+rc\,d\theta\)，\(dz=dt\)，先得 \(dx\wedge dy=r\,dr\wedge d\theta\)。再将 \((dy-dx)\wedge dt\) 加入，得到\nopagebreak[4]
+
+\begin{align*}
+\Omega&=r\,dr\wedge d\theta+r(c+s)\,d\theta\wedge dt+(c-s)\,dt\wedge dr,\\
+V&=r\,dr\wedge d\theta\wedge dt.
+\end{align*}
+
+\Needspace{8\baselineskip}\subsection{习题 7　球极投影下的五个拉回}\label{ux4e60ux9898-7-ux7403ux6781ux6295ux5f71ux4e0bux7684ux4e94ux4e2aux62c9ux56de}
+
+令 \(H=1+u^2+v^2\)，定义 \(\sigma:\mathbb R^2\to\mathbb R^3\)，\nopagebreak[4]
+
+\begin{equation*}
+\sigma(u,v)=\frac1H(2u,2v,1-u^2-v^2).
+\end{equation*}
+
+给定 \(\omega=x\,dx+y\,dy+z\,dz\) 和 \(\xi=x\,dy\wedge dz+y\,dz\wedge dx+z\,dx\wedge dy\)，依次求 \(\omega,\xi,\omega\wedge\xi,d\omega,d\xi\) 的拉回。
+
+\textbf{解}　（1）由 \(4(u^2+v^2)+(1-u^2-v^2)^2=H^2\) 知 \(|\sigma|^2=1\)。所以\nopagebreak[4]
+
+\begin{equation*}
+\sigma^*\omega=\frac12 d(|\sigma|^2)=0.
+\end{equation*}
+
+\textbf{（2）}　\(\xi\) 在点 \(p\) 处作用于 \(a,b\)，读数为 \(p\cdot(a\times b)\)。求导得\nopagebreak[4]
+
+\begin{align*}
+\sigma_u&=\frac2{H^2}(H-2u^2,-2uv,-2u),\\
+\sigma_v&=\frac2{H^2}(-2uv,H-2v^2,-2v).
+\end{align*}
+
+括号中两向量的内积为 \(-4uvH+4uv(u^2+v^2+1)=0\)，各自模方为 \(H^2\)。因此叉积平行于球面法向 \(\sigma\)，长度为 \(\frac4{H^2}\)。在原点它指向北极，且处处非零，连通性保证方向一直与 \(\sigma\) 相同。故\nopagebreak[4]
+
+\begin{equation*}
+\sigma^*\xi=\frac4{H^2}\,du\wedge dv.
+\end{equation*}
+
+\textbf{（3）}　\(\sigma^*(\omega\wedge\xi)=\sigma^*\omega\wedge\sigma^*\xi=0\)。从维数看，平面也容不下非零三形式。
+
+\textbf{（4）}　\(d\omega=dx\wedge dx+dy\wedge dy+dz\wedge dz=0\)，故 \(\sigma^*(d\omega)=0\)。
+
+\textbf{（5）}　空间中 \(d\xi=3\,dx\wedge dy\wedge dz\)，但 \(\sigma^*(d\xi)=0\)。这里消失发生在拉回之后，与第（4）问的原因不同。
+
+\Needspace{12\baselineskip}\section[\S{}7.2.7 原创进阶问题]{7.2.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　角度有微分，角度函数在哪里}\label{ux95eeux9898-a-ux89d2ux5ea6ux6709ux5faeux5206ux89d2ux5ea6ux51fdux6570ux5728ux54eaux91cc}
+
+在去心平面上令 \(\beta=\frac{x\,dy-y\,dx}{x^2+y^2}\)。证明 \(d\beta=0\)，并判断是否存在全局单值光滑函数 \(f\) 使 \(\beta=df\)。
+
+\textbf{解}　每点附近都能选一支极角。在这张图中 \(\beta=d\theta\)，故 \(d\beta=0\)，这样的形式称为闭形式。若有全局原函数，沿任意闭路积分都会得到首尾函数值之差零。但在单位圆 \(c(t)=(\cos t,\sin t)\) 上，\(c^*\beta=dt\)，正向一圈积分为 \(2\pi\)。故 \(\beta\) 不是全局恰当形式。原点在单位圆内部，却不在这个形式的定义域内，不能在整盘上对 \(\beta\) 使用 Stokes 公式。改用圆环，内外边界的贡献正好相消。
+
+\Needspace{8\baselineskip}\subsection{问题 B　给定面积密度，反求边界上的一形式}\label{ux95eeux9898-b-ux7ed9ux5b9aux9762ux79efux5bc6ux5ea6ux53cdux6c42ux8fb9ux754cux4e0aux7684ux4e00ux5f62ux5f0f}
+
+设 \(s=x^2+y^2\)。给定光滑函数 \(h\)，要使 \(\lambda=f(s)(x\,dy-y\,dx)\) 在整个平面满足 \(d\lambda=h(s)\,dx\wedge dy\)，应怎样选取在零点也光滑的 \(f\)？
+
+\textbf{解}　由 \(ds=2x\,dx+2y\,dy\) 得 \(ds\wedge\alpha=2s\,dx\wedge dy\)。故\nopagebreak[4]
+
+\begin{equation*}
+d\lambda=2(sf'(s)+f(s))\,dx\wedge dy.
+\end{equation*}
+
+方程左边的系数是 \(2(sf(s))'\)。因 \(f\) 在零点有限，积分常数只能为零。对 \(s>0\)，\nopagebreak[4]
+
+\begin{equation*}
+f(s)=\frac1{2s}\int_0^s h(t)\,dt
+=\frac12\int_0^1 h(sv)\,dv.
+\end{equation*}
+
+末式可在有限区间上逐次求导，给出唯一的光滑延拓 \(f(0)=\frac12 h(0)\)。若删去原点，还可加上 \(\frac Cs\)，这正是问题 A 中看不见于局部外微分的那一项。
+
+\Needspace{8\baselineskip}\subsection{问题 C　用会转动的基测量}\label{ux95eeux9898-c-ux7528ux4f1aux8f6cux52a8ux7684ux57faux6d4bux91cf}
+
+对一形式 \(\lambda\) 与向量场 \(X,Y\)，证明\nopagebreak[4]
+
+\begin{equation*}
+d\lambda(X,Y)=X(\lambda(Y))-Y(\lambda(X))-\lambda([X,Y]).
+\end{equation*}
+
+在平面极坐标中取 \(X=\partial_r\)，\(Y=\frac1r\partial_\theta\)，\(\lambda=r\,d\theta\)。两项读数均为常数，外微分是否为零？
+
+\textbf{证明}　由线性只须检查 \(\lambda=f\,du^i\)。展开右边前两项，得\nopagebreak[4]
+
+\begin{equation*}
+X(f)Y(u^i)-Y(f)X(u^i)+f\bigl(X(Y(u^i))-Y(X(u^i))\bigr).
+\end{equation*}
+
+括号正是 Lie 括号 \([X,Y]\) 对 \(u^i\) 的作用。减去最后一项后，余下 \((df\wedge du^i)(X,Y)\)，即所求。
+
+在给定标架中 \(\lambda(X)=0\)，\(\lambda(Y)=1\)，而 \([X,Y]=-\frac1{r^2}\partial_\theta\)，故 \(d\lambda(X,Y)=\frac1r\)。直接算 \(d\lambda=dr\wedge d\theta\) 得到同一答案。读数虽不变，两根单位向量却不能当作一对坐标偏导。
+
+\Needspace{8\baselineskip}\subsection{问题 D　从一条纬线带读出曲率积分}\label{ux95eeux9898-d-ux4eceux4e00ux6761ux7eacux7ebfux5e26ux8bfbux51faux66f2ux7387ux79efux5206}
+
+单位球面采用余纬 \(s\)、经度 \(t\) 和外法向定向。取 \(0<a<b<\pi\)，\(0\le t\le L<2\pi\)，其中 \(L>0\)。沿 \(a\le s\le b\) 的这块区域正向绕一周，求非零平行向量相对经纬标架的实值转角。将标架在各点旋转一个光滑实函数 \(\psi\)，结果会变吗？
+
+\textbf{解}　由 §6.9 的约定，度量 \(ds^2+\sin^2s\,dt^2\) 给出联络形式 \(\omega=\cos s\,dt\)。边 \(s=a\) 沿经度减小方向走，边 \(s=b\) 沿经度增大方向走，两条经线没有贡献。沿途平行向量的角满足 \(d\phi=-\omega\)，故\nopagebreak[4]
+
+\begin{equation*}
+\Delta\phi=-\oint_{\partial G}\omega
+=L(\cos a-\cos b)
+=-\int_G d\omega.
+\end{equation*}
+
+又 \(d\omega=-\sin s\,ds\wedge dt\)，所以转角就是这块区域的面积。换标架后相对角变为 \(\phi-\psi\)，联络形式变为 \(\omega+d\psi\)。因 \(\psi\) 单值，闭路上其增量为零，且 \(d(\omega+d\psi)=d\omega\)。这同时解释了边界与内部两种算法为何都不受这次转动影响。
+
+\Needspace{12\baselineskip}\section[\S{}7.2.8 方法回顾与教材校审]{7.2.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+先看形式接收几根向量，再看映射把这些向量送到哪里。计算外微分时，把新微分写在左侧。若遇到一串坐标变换的二阶偏导，先认出其中的 \(d^2\)。最后用一条有方向的边界检查符号。
+
+教材第 269 页将 \(|\mathbf r_1\times\mathbf r_2|\) 展成长度与正弦的乘积时，夹角应取 \(\mathbf r_1,\mathbf r_2\) 的夹角，不能改用任意 \(a,b\) 的夹角。第 275 页的积分换元须区分有向形式与普通面积。第 277 页习题 6 的两种读法已分别计算。
+
+\textbf{合书自测}　仍取 \(\alpha=x\,dy-y\,dx\)，先在直角坐标和普通极坐标中分别算出 \(d\alpha\)，说明原点如何处理。再把极角改为顺时针增大，即 \(F(r,t)=(r\cos t,-r\sin t)\)。图 7.2.1 中的参数矩形仍按正向绕行，像的边界积分和实际面积各是多少？
+
+\textbf{核对}　直角坐标下 \(d\alpha=2\,dx\wedge dy\)，普通极坐标下拉回为 \(2r\,dr\wedge d\theta\)，原点回到直角坐标求值。改向后 \(F^*\alpha=-r^2\,dt\)，\(F^*(d\alpha)=-2r\,dr\wedge dt\)。沿参数边界的像积分得 \(-\pi\)，实际面积仍为 \(\frac\pi2\)。若再将像的边界改按平面的正向行走，积分便恢复为 \(\pi\)。
+
+\end{document}

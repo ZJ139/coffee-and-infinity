@@ -1,0 +1,526 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={7.1 外形式},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第七章：活动标架和外微分法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 7.1 外形式\par}\vspace{6pt}
+{第七章\quad 活动标架和外微分法\par}\end{center}
+在 §6.9，沿区域边界走一圈，要始终把区域留在左手边。换个方向走，边界积分变号，区域占的地方却一点也没变。能不能在计算面积的那一刻，就把行走方向也记下来？
+
+\textbf{七分钟独立思考}　从原点出发，依次走 \(a=(2,1)\)、\(b=(-1,2)\)、\(-a\)、\(-b\)。每走一条边，都用起点 \((x,y)\) 与这一步的位移 \((u,v)\) 算出 \(xv-yu\)。四个数的和是平行四边形面积的几倍？改走 \(b,a,-b,-a\) 呢？把 \(b\) 换成 \(b+3a\)，不用重算四次，能否预言答案？
+
+\textbf{首读主线}　读 §7.1.1 的图，在 §7.1.3 算两个一次形式的外积，用 §7.1.4 的基底把它写成一个数乘面积形式。最后回到 §7.1.8，弄清那个倍数从哪里来。下次读 §7.2 时，再把同一个计算放到极坐标中。
+
+\textbf{深入推导}　§7.1.2 和习题 1---4 解释反对称化为何取平均，外积为何又要乘一个数。§7.1.5 与问题 D 把外积等式还原成对称矩阵，供曲面的活动标架使用。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 252---263 页，式 (1.1)---(1.33)，定义 1.1、例 1---2、定理 1.1---1.3、习题 1---6。书末未列本节提示。以下向量空间均为有限维实向量空间。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}7.1.1 有向面积与对偶基]{7.1.1 有向面积与对偶基}\label{ux6709ux5411ux9762ux79efux4e0eux5bf9ux5076ux57fa}
+
+固定平面上的正向直角坐标系。把两支箭头 \(a,b\) 的起点放在一起，沿 \(a\) 走出第一条边，沿 \(b\) 走出第二条边。若 \(a\ne0\)，向左的单位法向为 \((-a^2,a^1)/|a|\)，这里上标指分量。底长乘以带符号的高，得到\nopagebreak[4]
+
+\begin{equation*}
+A(a,b)=a^1b^2-a^2b^1.
+\end{equation*}
+
+当 \(a=0\) 时，右端仍给出正确的零面积。交换两条边，底和高都可能改变，但 \(A(b,a)=-A(a,b)\)。将第二条边沿底边推移，\(A(a,b+ta)=A(a,b)\)。因为 \(a^1a^2-a^2a^1=0\)，沿底边多走的那一段没有贡献。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/oriented-area.pdf}\end{center}
+
+\textbf{图 7.1.1}　左图从 \(a\) 转向 \(b\)，两边张成的有向面积为 \(2\cdot2-1\cdot(-1)=5\)。右图先走 \(b\)，同一块区域得到 \(-5\)。沿两条相邻边走的次序决定了边界的方向。
+
+现在把第一支箭头固定在位置向量 \(p=(x,y)\)。第二支箭头 \(w=(u,v)\) 可以任取。二元的面积便成了只作用在一个向量上的线性函数\nopagebreak[4]
+
+\begin{equation*}
+\alpha_p(w)=A(p,w)=xv-yu.
+\tag{7.1.1}
+\end{equation*}
+
+在这一点，\(dx\) 取出 \(w\) 的第一分量，\(dy\) 取出第二分量，因而 \(\alpha_p=x\,dy-y\,dx\)。沿从原点发出的射线走，读数为零。在单位圆上沿逆时针方向以单位速度走，读数恒为一。圆心处 \(\alpha_0\) 对所有向量都给出零，面积函数 \(A\) 本身却始终能在两支独立的箭头上测出面积。
+
+\textbf{分量也可以看成函数。} 设 \(e_1,\ldots,e_n\) 是 \(V\) 的基。式 (1.1)---(1.5) 的要点是把分解向量与读取分量分开。写\nopagebreak[4]
+
+\begin{equation*}
+X=\sum_{i=1}^n x^i e_i,\qquad
+e^j(X)=x^j,\qquad e^j(e_i)=\delta_i^j.
+\end{equation*}
+
+这里 \(\delta_i^j\) 在 \(i=j\) 时为一，否则为零。由基底展开的唯一性，\(e^j(cX+dY)=c e^j(X)+d e^j(Y)\)。所有满足这一线性条件的实值函数称为一次形式，也称余向量。它们按点相加、数乘，构成对偶空间 \(V^*\)。
+
+任取 \(f\in V^*\)，置 \(f_i=f(e_i)\)，则教材式 (1.6)---(1.8) 给出\nopagebreak[4]
+
+\begin{equation*}
+f(X)=\sum_i x^i f(e_i)=\sum_i f_i e^i(X),
+\qquad f=\sum_i f_i e^i.
+\end{equation*}
+
+若 \(\sum_i c_i e^i=0\)，代入 \(e_j\) 即得 \(c_j=0\)。于是 \(e^1,\ldots,e^n\) 构成 \(V^*\) 的一组基，称为对偶基。这个结论对斜基同样成立。譬如把图中的 \(a,b\) 当作新基，读取第一分量的函数为 \((2\,dx+dy)/5\)，因为它在 \(a\) 上取一，在 \(b\) 上取零。
+
+曲面上的单位正交标架可以随点旋转。选定标架后，总能用对偶基读出切向量在两个方向上的分量。若希望这两根单位箭头恰好是某个参数化的两列偏导，度量就要写成 \(du^2+dv^2\)，由 Gauss 定理只能有 \(K=0\)。因此，即便只看球面的一小块，也有必要研究一般的分量函数。
+
+\Needspace{12\baselineskip}\section[\S{}7.1.2 从多重线性到交替性]{7.1.2 从多重线性到交替性}\label{ux4eceux591aux91cdux7ebfux6027ux5230ux4ea4ux66ffux6027}
+
+面积 \(A\) 固定任一支箭头后，对另一支箭头都是线性的。把这个要求推广到 \(r\) 个位置，就得到 \(r\) 重线性函数 \(F:V^r\to\mathbb R\)。扩大每个输入两倍，函数值共扩大 \(2^r\) 倍。这里的线性总是指每次只改变一个输入。
+
+\textbf{先保留输入的顺序。} 若 \(F,G\) 分别为 \(r,s\) 重线性函数，让前 \(r\) 个向量交给 \(F\)，余下的交给 \(G\)，再相乘，得到教材式 (1.9) 的张量积\nopagebreak[4]
+
+\begin{equation*}
+(F\otimes G)(X_1,\ldots,X_{r+s})
+=F(X_1,\ldots,X_r)G(X_{r+1},\ldots,X_{r+s}).
+\end{equation*}
+
+改变一个输入，只有一个因子参与线性运算。分配律随实数乘法的分配律成立，三个因子无论先组合哪两个，求值时都按同样的次序分成三段相乘，故结合律也成立。但 \((dx\otimes dy)(e_1,e_2)=1\)，\((dy\otimes dx)(e_1,e_2)=0\)。张量积一般不交换。
+
+给定指标组 \(I=(i_1,\ldots,i_r)\)，暂许指标重复。记 \(E^I=e^{i_1}\otimes\cdots\otimes e^{i_r}\)，写 \(X_j=\sum_i x_j^i e_i\)。逐个位置展开，得式 (1.10)---(1.13)，\nopagebreak[4]
+
+\begin{align*}
+E^I(X_1,\ldots,X_r)&=x_1^{i_1}\cdots x_r^{i_r},\\
+F(X_1,\ldots,X_r)&=\sum_I F(e_{i_1},\ldots,e_{i_r})x_1^{i_1}\cdots x_r^{i_r}.
+\end{align*}
+
+因此所有 \(E^I\) 张成 \(r\) 重线性函数空间 \(\bigotimes^r V^*\)。把它们作用在一组指定的基向量上，只会留下指标逐项匹配的一项，故它们也线性无关，维数为 \(n^r\)。习题 1 写出完整的系数检验。
+
+\textbf{再让交换产生负号。} 若交换任意两个输入都使 \(F\) 变号，就称它为交替的，或反对称的。这样的 \(F\) 称为 \(r\) 次外形式，所有这些形式构成 \(\bigwedge^r V^*\)。任一置换可分解为若干次对换，因而由式 (1.14)---(1.15)，\nopagebreak[4]
+
+\begin{equation*}
+F(X_{\sigma(1)},\ldots,X_{\sigma(r)})
+=\operatorname{sgn}(\sigma) F(X_1,\ldots,X_r).
+\end{equation*}
+
+偶置换取正号，奇置换取负号。两个输入相同，交换它们既不改值又应变号，值只能为零。若输入线性相关，把其中一个写成其余输入的线性组合，展开后每一项都有重复输入。反过来，若重复输入总给出零，把两个位置都填成 \(X+Y\)，展开并去掉两个同向项，便得到交换变号。
+
+行列式恰有这两种性质。选 \(j_1<\cdots<j_r\)，从每个向量中读出这 \(r\) 个分量，按列排成方阵。教材式 (1.16) 给出外形式\nopagebreak[4]
+
+\begin{equation*}
+D^{j_1\cdots j_r}(X_1,\ldots,X_r)
+=\det\bigl(x_b^{j_a}\bigr)_{1\le a,b\le r}.
+\end{equation*}
+
+取平面上的两列就回到图 7.1.1。接下来要回答，一切交替的多重线性函数是否都能用这样的行列式表示？
+
+\Needspace{12\baselineskip}\section[\S{}7.1.3 外积为什么要乘这个系数]{7.1.3 外积为什么要乘这个系数}\label{ux5916ux79efux4e3aux4ec0ux4e48ux8981ux4e58ux8fd9ux4e2aux7cfbux6570}
+
+先试两个输入。\(F(X,Y)-F(Y,X)\) 具有交替性，但若 \(F\) 原本已经交替，这个差会给出 \(2F(X,Y)\)。要保留已经交替的函数，应当除以二。对 \(r\) 个输入，按式 (1.17) 取带符号的平均值\nopagebreak[4]
+
+\begin{equation*}
+[F](X_1,\ldots,X_r)
+=\frac1{r!}\sum_{\sigma\in S_r}
+\operatorname{sgn}(\sigma) F(X_{\sigma(1)},\ldots,X_{\sigma(r)}).
+\end{equation*}
+
+交换两个输入只使求和中的置换重新排列，每项的符号随之反转，故 \([F]\) 交替。若 \(F\) 已经交替，每个带符号的项恰好等于 \(F(X_1,\ldots,X_r)\)，于是 \([F]=F\)。这道运算称为反对称化。
+
+现在有两个已经交替的函数 \(f,g\)。对 \(f\otimes g\) 作反对称化，同一组输入只要仍分给原来的因子，在任一组内重排时，置换的符号与函数值的符号便相互抵消。每种分组会重复 \(r!s!\) 次。若希望每种分组只贡献一次，就应把总和除以 \(r!s!\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定义 7.1.1（外积，教材定义 1.1）}\par
+若 \(f\in\bigwedge^r V^*\)，\(g\in\bigwedge^s V^*\)，定义它们的外积或楔积为\nopagebreak[4]
+
+\begin{equation*}
+f\wedge g=\frac{(r+s)!}{r!s!}[f\otimes g]\in\bigwedge^{r+s}V^*.
+\tag{7.1.2}
+\end{equation*}
+
+\end{minipage}\par
+
+\textbf{教材例 1　两个一次形式。} 设 \(f,g\in V^*\)。将 \(r=s=1\) 代入定义，得\nopagebreak[4]
+
+\begin{align*}
+(f\wedge g)(X,Y)
+&=f(X)g(Y)-f(Y)g(X)\\
+&=\begin{vmatrix}f(X)&f(Y)\\g(X)&g(Y)\end{vmatrix}.
+\end{align*}
+
+因此 \(A=dx\wedge dy\)，在标准正向基上取值一。单用 \([dx\otimes dy]\)，同一对基向量只得到一半。这是反对称化与外积的区别。
+
+\textbf{教材例 2　三个一次形式。} 对 \(f,g,h\in V^*\)，先给 \(f\) 选一个输入，其余两个按原顺序交给 \(g\wedge h\)。移到第一位分别要做零、一次、两次相邻交换，故\nopagebreak[4]
+
+\begin{align*}
+\bigl(f\wedge(g\wedge h)\bigr)(X,Y,Z)
+&=f(X)(g\wedge h)(Y,Z)\\
+&\quad-f(Y)(g\wedge h)(X,Z)\\
+&\quad+f(Z)(g\wedge h)(X,Y)\\
+&=\begin{vmatrix}
+ f(X)&f(Y)&f(Z)\\
+ g(X)&g(Y)&g(Z)\\
+ h(X)&h(Y)&h(Z)
+\end{vmatrix}.
+\end{align*}
+
+按第一行展开，恰有六项，合起来是 \(6[f\otimes g\otimes h](X,Y,Z)\)。这里全程保留了括号。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.1.1（教材定理 1.1）}\par
+外积对两边都满足分配律，满足结合律，交换 \(r\) 次形式 \(f\) 与 \(s\) 次形式 \(g\) 时有\nopagebreak[4]
+
+\begin{equation*}
+f\wedge g=(-1)^{rs}g\wedge f.
+\tag{7.1.3}
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　张量积对两个因子分别线性，取带符号的平均也是线性运算，故有分配律。交换前后两组时，第一组的每个输入都须越过第二组的 \(s\) 个输入，恰做 \(rs\) 次相邻交换。各组内部的顺序没动，故得到式 (7.1.3)。
+
+为证结合律，把全部输入分给次数为 \(r,s,t\) 的 \(f,g,h\)，各组内保留原顺序。先分给 \(f,g\) 的合组与 \(h\)，再拆开合组，每一种最终分法恰出现一次。若先挑出 \(f\)，再分给 \(g,h\)，最终分法完全一样。两次置换的符号之积都等于把原序列排成这三组的置换符号，故两边逐项相同。每组再允许内部重排，就得到教材式 (1.19)，\nopagebreak[4]
+
+\begin{equation*}
+(f\wedge g)\wedge h=f\wedge(g\wedge h)
+=\frac{(r+s+t)!}{r!s!t!}[f\otimes g\otimes h].
+\end{equation*}
+
+习题 4 将从平均值直接复算这个系数。式 (1.20)---(1.21) 是一次形式的特例。更一般地，奇数次形式 \(f\) 总有 \(f\wedge f=0\)。若至少一个因子的次数为偶数，交换时符号为正，便不能凭交换推出平方为零。问题 C 会给出一个平方非零的二次外形式。
+
+\Needspace{12\baselineskip}\section[\S{}7.1.4 行列式与外代数]{7.1.4 行列式与外代数}\label{ux884cux5217ux5f0fux4e0eux5916ux4ee3ux6570}
+
+把例 2 里按第一行展开的做法继续下去。给 \(f^1\) 选第 \(j\) 个向量，须向前移动 \(j-1\) 个位置，符号恰与行列式展开中的 \((-1)^{1+j}\) 相同。由一次情形归纳，得到教材式 (1.22)---(1.23)，\nopagebreak[4]
+
+\begin{align*}
+f^1\wedge\cdots\wedge f^r&=r![f^1\otimes\cdots\otimes f^r],\\
+(f^1\wedge\cdots\wedge f^r)(X_1,\ldots,X_r)
+&=\det\bigl(f^a(X_b)\bigr)_{1\le a,b\le r}.
+\end{align*}
+
+第一个等式也可以由第二个等式按置换展开得到。行对应一次形式，列对应输入的向量。交换两个因子换了两行，交换两个输入换了两列，都会变号。特别地，\(f^1,\ldots,f^r\) 的外积非零恰好等价于它们线性无关。若相关，各次求值矩阵的行都相关。若无关，把它们扩成 \(V^*\) 的基，在对应的前 \(r\) 个对偶向量上求值便得一。这里用到基变换矩阵可逆，详见问题 B。
+
+取 \(J=(j_1,\ldots,j_r)\)，记 \(e^J=e^{j_1}\wedge\cdots\wedge e^{j_r}\)。由式 (1.24)---(1.27)，它正是 §7.1.2 的行列式 \(D^{j_1\cdots j_r}\)，并且\nopagebreak[4]
+
+\begin{equation*}
+e^J(e_{i_1},\ldots,e_{i_r})
+=\det\bigl(\delta^{j_a}_{i_b}\bigr)_{1\le a,b\le r}
+=\delta^{j_1\cdots j_r}_{i_1\cdots i_r}.
+\end{equation*}
+
+这叫广义 Kronecker 记号。若有重复指标，行或列重复，值为零。若两列指标所含的元素不同，出现全零行，值也为零。其余情形下矩阵是置换矩阵，值为相应置换的符号。特别是 \(I,J\) 都严格递增时，只有 \(I=J\) 才取非零值一。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.1.2（教材定理 1.2）}\par
+设 \(\dim V=n\)。所有 \(j_1<\cdots<j_r\) 的 \(e^J\) 构成 \(\bigwedge^r V^*\) 的一组基。故其维数为 \(\binom nr\)，当 \(r>n\) 时只有零形式。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　把 \(F\in\bigwedge^r V^*\) 先当作一般的多重线性函数来展开，再取反对称化。记 \(F_J=F(e_{j_1},\ldots,e_{j_r})\)，由式 (1.28)，\nopagebreak[4]
+
+\begin{align*}
+F=[F]&=\sum_J F_J[E^J]\\
+&=\frac1{r!}\sum_J F_J e^J\\
+&=\sum_{j_1<\cdots<j_r} F_J e^J .
+\tag{7.1.4}
+\end{align*}
+
+从第二行到第三行，重复指标项全为零。重排一组互异指标时，\(F_J\) 和 \(e^J\) 同时乘以置换符号，乘积不变，故共有 \(r!\) 项相同。最后一行的系数又能逐个代入递增的基向量组读出，因此表示唯一。当 \(r>n\) 时任何输入都线性相关，外形式只能恒为零。约定零次形式是实数，空的外积取一。
+
+例如，在平面直角坐标系中取标准基 \(e_1,e_2\)，则每个二次外形式 \(F\) 都等于 \(F(e_1,e_2)\,dx\wedge dy\)。若取\nopagebreak[4]
+
+\begin{equation*}
+f=p\,dx+q\,dy,\qquad g=u\,dx+v\,dy,
+\end{equation*}
+
+则 \(f\wedge g=(pv-qu)\,dx\wedge dy\)。当 \(f,g\) 恰为一组移动的单位正交标架的对偶基时，这个行列式在正向时为一，反向时为负一。以后把标架旋转一个随位置变化的角，在每一点都能照这样检验面积是否改变。
+
+\textbf{从外形式到外代数。} 教材式 (1.29)---(1.30) 改从任意 \(n\) 维空间 \(W\) 出发。把它的基 \(w_1,\ldots,w_n\) 当作一次的字母，规定乘法满足结合律、分配律和 \(w_i\wedge w_j=-w_j\wedge w_i\)。于是 \(w_i\wedge w_i=0\)，各项可按指标递增排列。把这些不同次数的项合在一起，得外代数\nopagebreak[4]
+
+\begin{equation*}
+\bigwedge(W)=\bigoplus_{k=0}^n\bigwedge^k W,
+\qquad
+\dim\bigwedge(W)=\sum_{k=0}^n\binom nk=2^n.
+\end{equation*}
+
+为什么排序后不会再有隐藏的线性关系？把 \(w_i\) 看成 \(W^*\) 上的函数 \(\lambda\mapsto\lambda(w_i)\)。它们构成 \(W^*\) 的对偶基，所成外积满足全部规定。若递增的同次单项式间还存在线性关系，代入这些函数便与定理 7.1.2 矛盾。不同次数按直和分开，零次的 \(1\) 是乘法单位元。
+
+三维向量积交换两个因子也会变号，但不满足结合律。在正向标准正交基下，\nopagebreak[4]
+
+\begin{equation*}
+(e_1\times e_1)\times e_2=0,\qquad
+e_1\times(e_1\times e_2)=-e_2.
+\end{equation*}
+
+它满足的 Jacobi 恒等式可以用向量三重积核对。把 \(u\times(v\times w)=v\langle u,w\rangle-w\langle u,v\rangle\) 对 \(u,v,w\) 循环相加，每项正负各一次。向量积仍给出一支向量，楔积则把两个一次的因子送到二次部分。
+
+\Needspace{12\baselineskip}\section[\S{}7.1.5 从外积等式读出对称性]{7.1.5 从外积等式读出对称性}\label{ux4eceux5916ux79efux7b49ux5f0fux8bfbux51faux5bf9ux79f0ux6027}
+
+在一个切平面上，给定一组对偶基 \(\omega^1,\omega^2\)，另有两个一次形式\nopagebreak[4]
+
+\begin{equation*}
+\theta_1=a\omega^1+b\omega^2,\qquad
+\theta_2=c\omega^1+d\omega^2.
+\end{equation*}
+
+分别与同编号的 \(\omega^1,\omega^2\) 作外积，再相加，两项对角系数都消失，只剩\nopagebreak[4]
+
+\begin{equation*}
+\omega^1\wedge\theta_1+\omega^2\wedge\theta_2
+=(b-c)\omega^1\wedge\omega^2.
+\end{equation*}
+
+左边为零，就读出 \(b=c\)。若空间还有第三、第四个方向，怎样知道 \(\theta_1,\theta_2\) 没有遗漏的分量？
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.1.3（Cartan 引理，教材定理 1.3）}\par
+设 \(\omega^1,\ldots,\omega^r\in V^*\) 线性无关，\(\theta_1,\ldots,\theta_r\in V^*\)。则\nopagebreak[4]
+
+\begin{equation*}
+\sum_{\alpha=1}^r\omega^\alpha\wedge\theta_\alpha=0
+\quad\Longleftrightarrow\quad
+\theta_\alpha=\sum_{\beta=1}^r a_{\alpha\beta}\omega^\beta,
+\qquad a_{\alpha\beta}=a_{\beta\alpha}.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　先把 \(\omega^1,\ldots,\omega^r\) 扩成 \(V^*\) 的基，按式 (1.33) 写 \(\theta_\alpha=\sum_{i=1}^n a_{\alpha i}\omega^i\)。代入式 (1.31)，按递增指标整理，得到\nopagebreak[4]
+
+\begin{align*}
+0&=\sum_{1\le\alpha<\beta\le r}
+(a_{\alpha\beta}-a_{\beta\alpha})\,\omega^\alpha\wedge\omega^\beta\\
+&\quad+\sum_{\alpha=1}^r\sum_{i=r+1}^n
+a_{\alpha i}\,\omega^\alpha\wedge\omega^i.
+\end{align*}
+
+由定理 7.1.2，第二行每个系数都必须为零，故 \(\theta_\alpha\) 只能用原来的 \(r\) 个一次形式表示。第一行的系数为零恰给出对称性，得到式 (1.32) 及其系数条件。反向代入，每对非对角项相消，对角项本身为零。
+
+还有一种找出第二行的办法。取 \(Y\) 使所有 \(\omega^\alpha(Y)=0\)，再取对偶向量 \(E_\beta\) 使 \(\omega^\alpha(E_\beta)=\delta^\alpha_\beta\)。把外积等式作用于 \((E_\beta,Y)\) 上，立即得到 \(\theta_\beta(Y)=0\)。这样就看清了，原来所有一次形式都测不出的方向，每个 \(\theta_\beta\) 也必须测不出。
+
+线性无关的条件不能省去。若 \(\omega^1=\omega^2=dx\)，取 \(\theta_1=dy,\ \theta_2=-dy\)，两项外积相消，两个 \(\theta\) 却都不在 \(dx\) 所张成的空间内。
+
+\Needspace{12\baselineskip}\section[\S{}7.1.6 教材习题全解]{7.1.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　张量积基的线性无关性}\label{ux4e60ux9898-1-ux5f20ux91cfux79efux57faux7684ux7ebfux6027ux65e0ux5173ux6027}
+
+设 \(e^1,\ldots,e^n\) 是 \(V^*\) 的基。证明指标各自在 \(1,\ldots,n\) 中任取时，所有 \(e^{i_1}\otimes\cdots\otimes e^{i_r}\) 线性无关。
+
+\textbf{证明}　取 \(V\) 中相配的基 \(e_j\)。若 \(\sum_I c_I E^I=0\)，对任意有序指标组 \(J=(j_1,\ldots,j_r)\) 代入 \((e_{j_1},\ldots,e_{j_r})\)，得\nopagebreak[4]
+
+\begin{equation*}
+0=\sum_I c_I\delta^{i_1}_{j_1}\cdots\delta^{i_r}_{j_r}=c_J.
+\end{equation*}
+
+每个 \(J\) 都可如此挑出。此处 \(J\) 可以重复，也无须排序，这与外积基的取法不同。
+
+\Needspace{8\baselineskip}\subsection{习题 2　三重线性函数的反对称化}\label{ux4e60ux9898-2-ux4e09ux91cdux7ebfux6027ux51fdux6570ux7684ux53cdux5bf9ux79f0ux5316}
+
+设 \(f\) 为三重线性函数，按定义写出 \([f](X_1,X_2,X_3)\)。
+
+\textbf{解}　记 \(f_{ijk}=f(X_i,X_j,X_k)\)。三个循环排列为偶置换，其余三个为奇置换，故\nopagebreak[4]
+
+\begin{equation*}
+[f](X_1,X_2,X_3)
+=\frac16\bigl(f_{123}+f_{231}+f_{312}-f_{213}-f_{321}-f_{132}\bigr).
+\end{equation*}
+
+检验时可以交换 \(X_1,X_2\)，此时正负两组恰好互换。若 \(f\) 已交替，六项连同各自的符号都等于 \(f_{123}\)。
+
+\Needspace{8\baselineskip}\subsection{习题 3　二次外形式与一次形式先作张量积}\label{ux4e60ux9898-3-ux4e8cux6b21ux5916ux5f62ux5f0fux4e0eux4e00ux6b21ux5f62ux5f0fux5148ux4f5cux5f20ux91cfux79ef}
+
+设 \(f\in\bigwedge^2 V^*\)，\(g\in V^*\)，求 \([f\otimes g](X_1,X_2,X_3)\)。
+
+\textbf{解}　置 \(f_{ij}=f(X_i,X_j)\)，\(g_i=g(X_i)\)。在习题 2 中把落到 \(g\) 的输入相同的项放在一起，得\nopagebreak[4]
+
+\begin{align*}
+6[f\otimes g](X_1,X_2,X_3)
+&=(f_{12}-f_{21})g_3+(f_{23}-f_{32})g_1\\
+&\quad+(f_{31}-f_{13})g_2\\
+&=2(f_{12}g_3+f_{23}g_1+f_{31}g_2).
+\end{align*}
+
+所以所求为 \(\frac13(f_{12}g_3+f_{23}g_1+f_{31}g_2)\)。若求 \(f\wedge g\)，还须乘以 \(\frac{3!}{2!1!}=3\)。取 \(f=e^1\wedge e^2\)，\(g=e^3\)，在 \((e_1,e_2,e_3)\) 上两者分别等于 \(\frac13\) 和 \(1\)。
+
+\Needspace{8\baselineskip}\subsection{习题 4　两种加括号的方法}\label{ux4e60ux9898-4-ux4e24ux79cdux52a0ux62ecux53f7ux7684ux65b9ux6cd5}
+
+设 \(f,g,h\) 依次为 \(r,s,t\) 次外形式。证明两种加括号的方法都等于式 (1.19) 右端。
+
+\textbf{证明}　令 \(m=r+s+t\)，\(T=f\otimes g\otimes h\)。对任意 \(m\) 重线性函数 \(T\)，记 \(T_\tau\) 为按 \(\tau\) 重排输入后所得的函数。在反对称化求和中把置换与 \(\tau\) 复合，仍恰好遍历 \(S_m\)，故\nopagebreak[4]
+
+\begin{equation*}
+[T_\tau]=\operatorname{sgn}(\tau)[T].
+\end{equation*}
+
+若先只对前 \(r+s\) 个位置反对称化，再对全部位置反对称化，内层每一项原有的符号和刚才产生的符号相乘为一，平均后仍得 \([T]\)。对末 \(s+t\) 个位置也一样。于是\nopagebreak[4]
+
+\begin{align*}
+(f\wedge g)\wedge h
+&=\frac{m!}{(r+s)!t!}\frac{(r+s)!}{r!s!}
+\bigl[[f\otimes g]\otimes h\bigr]\\
+&=\frac{m!}{r!s!t!}[T],\\
+f\wedge(g\wedge h)
+&=\frac{m!}{r!(s+t)!}\frac{(s+t)!}{s!t!}
+\bigl[f\otimes[g\otimes h]\bigr]\\
+&=\frac{m!}{r!s!t!}[T].
+\end{align*}
+
+这里消去内层的平均值，只因外面还有一次对全部位置的反对称化。
+
+\Needspace{8\baselineskip}\subsection{习题 5　三维体积形式的系数}\label{ux4e60ux9898-5-ux4e09ux7ef4ux4f53ux79efux5f62ux5f0fux7684ux7cfbux6570}
+
+设 \(e^1,e^2,e^3\) 是三维空间 \(V^*\) 的基，\(y^i=\sum_{j=1}^3 a^i_j e^j\)。证明\nopagebreak[4]
+
+\begin{equation*}
+y^1\wedge y^2\wedge y^3
+=\det(a^i_j)\,e^1\wedge e^2\wedge e^3 .
+\end{equation*}
+
+\textbf{证明}　三次外形式空间只有一维，只需求左端在 \((e_1,e_2,e_3)\) 上的值。由教材例 2，这个值是 \(\det(y^i(e_j))=\det(a^i_j)\)。右端的基形式在同一组向量上取一，结论成立。即使矩阵奇异，等式也成立，此时左端三个因子线性相关，体积为零。
+
+\Needspace{8\baselineskip}\subsection{习题 6　把二次外形式分成两个一次因子}\label{ux4e60ux9898-6-ux628aux4e8cux6b21ux5916ux5f62ux5f0fux5206ux6210ux4e24ux4e2aux4e00ux6b21ux56e0ux5b50}
+
+设 \(a,b,c\) 不全为零，把\nopagebreak[4]
+
+\begin{equation*}
+f=a\,e^2\wedge e^3+b\,e^3\wedge e^1+c\,e^1\wedge e^2
+\end{equation*}
+
+写成两个一次形式的外积。
+
+\textbf{解}　先找一个非零系数。若 \(a\ne0\)，保留 \(a\,e^2\wedge e^3\) 作为主项，只需在两个因子中各加一个 \(e^1\) 项。两个补项的外积自动消失，因而可分别调节 \(b,c\)。展开核对得\nopagebreak[4]
+
+\begin{equation*}
+f=(a e^2-b e^1)\wedge\left(e^3-\frac ca e^1\right).
+\end{equation*}
+
+若 \(a=0\) 且 \(b\ne0\)，则 \(f=(b e^3-c e^2)\wedge e^1\)。若 \(a=b=0\)，便取 \(f=(c e^1)\wedge e^2\)。三个情形覆盖了全部可能。这个方法只用了题中列出的三个方向，即使 \(V\) 还有其他方向也成立。
+
+\Needspace{12\baselineskip}\section[\S{}7.1.7 原创进阶问题]{7.1.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　只知道有向面积，能恢复多少个点}\label{ux95eeux9898-a-ux53eaux77e5ux9053ux6709ux5411ux9762ux79efux80fdux6062ux590dux591aux5c11ux4e2aux70b9}
+
+平面上固定 \(p\ne0\)，只知道 \(A(p,q)=k\)，点 \(q\) 能在哪里？若再给定 \(A(b,q)=l\)，怎样判定解的个数？取图 7.1.1 中的 \(a,b\)，令 \(p=a\)，\(k=5\)，\(l=-10\) 复算。
+
+\textbf{解}　取 \(J\) 为正向直角旋转。因 \(A(p,Jp)=|p|^2\)，第一式有特解 \(q_0=kJp/|p|^2\)。另一个解与它相差的向量同 \(p\) 张成零面积，故全体解为 \(q_0+tp\)。这正是沿底边方向的剪切自由度。
+
+若 \(\Delta=A(p,b)\ne0\)，写 \(q=up+vb\)，则 \(v\Delta=k\)，\(-u\Delta=l\)。唯一解为\nopagebreak[4]
+
+\begin{equation*}
+q=\frac{-lp+kb}{\Delta}.
+\end{equation*}
+
+图中得 \(q=2a+b=(3,4)\)。若 \(\Delta=0\)，写 \(b=cp\)，第二个条件只剩 \(l=ck\)。相容时保留整条直线，否则无解。这也给出从两次面积读数恢复一个向量的精确条件。
+
+\Needspace{16\baselineskip}\subsection{问题 B　为什么对偶基的面积反向缩放}\label{ux95eeux9898-b-ux4e3aux4ec0ux4e48ux5bf9ux5076ux57faux7684ux9762ux79efux53cdux5411ux7f29ux653e}
+
+以列排基，设 \((u_1,\ldots,u_n)=(e_1,\ldots,e_n)M\)，其中 \(M\) 可逆。求新对偶基及其最高次外积。用图 7.1.1 的两根箭头为新基，问 \(dx\wedge dy\) 在新对偶基下的系数是多少。
+
+\textbf{解}　将一次形式排成列，写 \(u^i=\sum_k B_{ik} e^k\)。代入 \(u_j=\sum_k M_{kj}e_k\)，由 \(u^i(u_j)=\delta^i_j\) 得 \(BM=I\)，所以 \(B=M^{-1}\)。同样的计算也说明，给定对偶空间的一组基，就能反求原空间中相配的基。由行列式公式，\nopagebreak[4]
+
+\begin{equation*}
+u^1\wedge\cdots\wedge u^n
+=\frac1{\det M}\,e^1\wedge\cdots\wedge e^n.
+\end{equation*}
+
+图中 \(u^1=(2\,dx+dy)/5\)，\(u^2=(-dx+2\,dy)/5\)。因此 \(dx\wedge dy=5u^1\wedge u^2\)。用 \((a,b)\) 求值，左端为五，右端也是五。交换两根新基向量，这个系数变成负五。
+
+\Needspace{8\baselineskip}\subsection{问题 C　四维中什么时候还能分解}\label{ux95eeux9898-c-ux56dbux7ef4ux4e2dux4ec0ux4e48ux65f6ux5019ux8fd8ux80fdux5206ux89e3}
+
+设 \(\dim V=4\)，记 \(e^{ij}=e^i\wedge e^j\)。给定二次外形式\nopagebreak[4]
+
+\begin{equation*}
+F=Ae^{12}+Be^{13}+Ce^{14}+De^{23}+Ee^{24}+Ge^{34}.
+\end{equation*}
+
+证明 \(F\) 可写成两个一次形式的外积，当且仅当 \(F\wedge F=0\)。判定 \(e^{12}+t e^{34}\) 何时可分解。
+
+\textbf{证明}　若 \(F=f\wedge g\)，则 \(F\wedge F\) 含重复的一次因子，必为零。反过来，展开平方，只留下两组指标互不相交的项。二次外形式彼此交换，三个配对各出现两次，故\nopagebreak[4]
+
+\begin{equation*}
+F\wedge F
+=2(AG-BE+CD)\,e^1\wedge e^2\wedge e^3\wedge e^4.
+\end{equation*}
+
+中间的负号来自 \(1,3,2,4\) 恰有一个逆序。若 \(F=0\)，取一个零因子即可。若 \(F\ne0\)，重排基底并重新命名系数，可设 \(A\ne0\)。仿习题 6 先配齐含 \(e^1\) 或 \(e^2\) 的五项，取\nopagebreak[4]
+
+\begin{equation*}
+f=Ae^1-De^3-Ee^4,\qquad
+g=e^2+\frac BAe^3+\frac CAe^4.
+\end{equation*}
+
+此时 \(f\wedge g\) 在 \(e^{34}\) 前的系数被迫是 \((BE-CD)/A\)。平方为零正好保证它等于 \(G\)，从而 \(F=f\wedge g\)。题末的形式平方中，最高次项系数为 \(2t\)，所以仅 \(t=0\) 时可分解。
+
+\Needspace{23\baselineskip}\subsection{问题 D　从法向的变化中看见对称矩阵}\label{ux95eeux9898-d-ux4eceux6cd5ux5411ux7684ux53d8ux5316ux4e2dux770bux89c1ux5bf9ux79f0ux77e9ux9635}
+
+在正则 \(C^2\) 曲面 \(r(u,v)\) 上取单位法向 \(n\) 和切平面内的正交单位标架 \(E_1,E_2\)。令 \(\omega^i=\langle dr,E_i\rangle\)，\(\theta_i=-\langle dn,E_i\rangle\)。不预设形算子自伴，证明\nopagebreak[4]
+
+\begin{equation*}
+\omega^1\wedge\theta_1+\omega^2\wedge\theta_2=0,
+\end{equation*}
+
+并解释 Cartan 引理给出的矩阵。
+
+\textbf{证明}　对每个参数点，\(dr\) 将 \(\partial_u,\partial_v\) 送为两支独立的切向量。因此 \(\omega^1,\omega^2\) 线性无关，而检验二次外形式为零只须在 \((\partial_u,\partial_v)\) 上求值。利用 \(r_u,r_v\) 的正交标架展开，左端在这对向量上的值为\nopagebreak[4]
+
+\begin{equation*}
+-\langle r_u,n_v\rangle+\langle r_v,n_u\rangle.
+\end{equation*}
+
+分别对 \(\langle r_u,n\rangle=0\) 求 \(v\) 偏导、对 \(\langle r_v,n\rangle=0\) 求 \(u\) 偏导，上式就成为 \(\langle r_{uv}-r_{vu},n\rangle=0\)。于是由 Cartan 引理，\(\theta_i=\sum_j h_{ij}\omega^j\)，且 \(h_{ij}=h_{ji}\)。
+
+又因 \(n\) 为单位向量，\(dn\) 没有法向分量。故对任意参数向量 \(X\)，\nopagebreak[4]
+
+\begin{equation*}
+-dn(X)=\sum_{i,j=1}^2 h_{ij}\,\omega^j(X)E_i .
+\end{equation*}
+
+输入 \(dr(X)\) 在该正交基下的分量是 \(\omega^j(X)\)，输出 \(-dn(X)\) 的分量是 \(\theta_i(X)\)。所以 \((h_{ij})\) 正是形算子在此基下的矩阵。混合偏导相等，经过一个外积等式，给出了熟悉的自伴性。
+
+\Needspace{12\baselineskip}\section[\S{}7.1.8 方法回顾与教材校审]{7.1.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{回到七分钟题。} 沿从 \(p\) 到 \(p+w\) 的线段，参数取 \(p+tw\)，\(0\le t\le1\)。在每一点代入速度 \(w\)，读数都是\nopagebreak[4]
+
+\begin{equation*}
+\alpha_{p+tw}(w)=A(p,w)+tA(w,w)=A(p,w).
+\end{equation*}
+
+因此用边的起点算一次，恰好等于沿整条边积分。按原来的次序走，四条边依次贡献\nopagebreak[4]
+
+\begin{equation*}
+0,\qquad A(a,b),\qquad A(a+b,-a),\qquad A(b,-b).
+\end{equation*}
+
+第三项也等于 \(A(a,b)\)，第四项为零。总和为 \(2A(a,b)=10\)。交换 \(a,b\) 后得到 \(-10\)，沿底边剪切则不变。多出的二来自两条边各贡献了一次有向面积。下一节将直接计算 \(d(x\,dy-y\,dx)\)，看同一个二怎样从两项求导中出现。
+
+教材式 (1.17) 对全部置换取平均，式 (1.18) 对每种分组计一次，式 (1.28) 则把所有指标的求和改成只对递增指标求和。这三个系数都能通过在基向量上求值来核对。若发现少了一个负号，先看是交换了两个输入、两个一次因子，还是交换了整组因子。
+
+\textbf{合书自测}　把出发点平移到任意 \(p\)，再把两条边依次换成 \(a+b\) 和 \(a-b\)。仍沿平行四边形走一圈，\(x\,dy-y\,dx\) 的积分是多少？若另取两支平行向量作邻边，前面的推理是否还适用？
+
+\textbf{核对}　四个位移之和为零，平移多出的贡献为 \(A(p,0)=0\)。又有 \(A(a+b,a-b)=-2A(a,b)\)，故积分为 \(-4A(a,b)=-20\)。对一般的一对平行边，两向量张成的有向面积为零，积分也为零。此时路径已退化，不能再把它当作围住一个圆盘形区域的简单边界，逐边计算却仍然有效。
+
+\end{document}
