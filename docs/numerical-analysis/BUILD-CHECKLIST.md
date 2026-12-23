@@ -126,6 +126,15 @@
 - 六节同源 PDF 依次为 6、7、6、9、7、6 页，共 41 页。六幅配图各有 SVG 与 PDF。正文共 43 个节内目录目标、1149 组带辅助 MathML 的公式，校注页另有 207 组。索引直达 104 道教材题。
 - [N11 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51320203083/job/158565175694)已通过。N12 的正式页面、四档视口、实验与逐节下载散列见标题含“数值分析 N12”的 Publish mathematics website 工作流 verify-live 作业。
 
+## N13 校核记录
+
+- [§10.1 引言](https://zj139.github.io/coffee-and-infinity/notes/b2ec23e6ff490459c0654d9c/)、[§10.2 高斯求积公式的构造](https://zj139.github.io/coffee-and-infinity/notes/470c7d77bed6c109a844ac55/)、[§10.3 直接构造法](https://zj139.github.io/coffee-and-infinity/notes/dd4d6736da99f739bb656073/)、[§10.4 高斯求积的误差估计](https://zj139.github.io/coffee-and-infinity/notes/40bbdf6d07010039620dc64a/)、[§10.5 复化高斯求积公式](https://zj139.github.io/coffee-and-infinity/notes/20bb4b49dd47ed35e9e72fb7/)、[§10.6 拉道求积与洛巴托求积](https://zj139.github.io/coffee-and-infinity/notes/5d54bad8c64f9333eaaef081/) 与 [§10.7 注记](https://zj139.github.io/coffee-and-infinity/notes/96d33d7b724f7c5927552cf5/) 对应印刷第 277—288 页。含例 10.1—10.2、定理 10.1—10.2、定义 10.1 和第 288—291 页习题 10.1—10.9 全解。前十章累计 72 / 106 节、113 道教材题与 288 道原创训练。N14 从第 292 页 §11.1 开始，进入分片多项式逼近。
+- [两点求积实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#gauss-experiment)从一分钟内的两次测速引出三次代数精度。以半间距的平方为参数，检查从中点到端点的 61 档。正式验收脚本从实际采样位置逐项复算四个函数的 244 个求积值与误差，另查坐标、读数、键盘、预设与折叠。
+- 由埃尔米特基、带余除法与矩条件三条路线推导高斯公式。更正第 281 页末的权重方程，核对对数权与切比雪夫权，在余项证明中避免预设中值连续。对照第七章解释第 291 页梯形与辛普森公式的记号。
+- 用等比数列求和复核五种分格下的十个误差。按网格系数核对习题 10.9。检查固定端点后第一个失准矩，直接按阶乘矩验证前八阶拉盖尔多项式改权后的正交性、原点权重和误差。
+- 七份同源 PDF 依次为 5、6、5、5、6、6、5 页，共 38 页。另有七幅配图各自的 SVG 与 PDF。七节合计 46 个节内目录目标和 1081 组带辅助 MathML 的公式，校注页另有 225 组。逐节核对书签、页码与 113 道教材题的索引。
+- [N12 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51331268867/job/158600863608)已通过。N13 的正式站四档视口、页面、实验与逐份下载散列见标题含“数值分析 N13”的 Publish mathematics website 工作流 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。

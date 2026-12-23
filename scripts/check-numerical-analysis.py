@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–9.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–10.7。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1364,6 +1364,83 @@ def mean_square(verify_text):
     print("第九章核对 41 组偏权投影、例 9.8、图 9.4 和 9.5 的十二个极值及习题。")
 
 
+def gaussian(verify_text):
+    """Check the moments independently, before rounding any printed entry."""
+    F = Fraction
+    for k in range(61):
+        s = F(k,240)
+        # Integrate powers by translating the origin to the midpoint.
+        def pair(j):
+            return sum(math.comb(j,2*i)*s**i/F(2)**(j-2*i) for i in range(j//2+1))
+        check((F(1,3)-pair(2), F(1,4)-pair(3)) == (F(1,12)-s,F(3,2)*(F(1,12)-s)), "二三次误差")
+        check((pair(2)==F(1,3))==(k==20), "唯一的高斯档位")
+        if k==20:
+            check(F(1,5)-pair(4)==F(1,180), "首个失准矩")
+    # Use x^2 = -p x - q at both roots, instead of evaluating radicals.
+    for p,q,m,error in [(F(-1), F(1,6), [F(1,j+1) for j in range(5)], F(1,180)),
+                       (F(-5,7), F(17,252), [F(1,(j+1)**2) for j in range(5)], F(647,226800))]:
+        discrete=m[:2]
+        for j in range(2,5):
+            discrete.append(-p*discrete[-1]-q*discrete[-2])
+        check(discrete[:4]==m[:4] and m[4]-discrete[4]==error, "单位权与对数权")
+    t=D(106).sqrt()
+    for j in range(4):
+        val=sum((D(1)/2-sign*9/(4*t))*((15+sign*t)/42)**j for sign in (-1,1))
+        check(abs(val-D(1)/(j+1)**2)<D("1e-90"), "对数权节点和系数")
+    check((F(1,4)-F(4,9)+F(2,9))/2==F(1,72), "习题 10.3 二阶常数")
+    for m in range(1,17):
+        for k in range(2*m+1):
+            mean=math.fsum(math.cos(k*(2*j+1)*math.pi/(2*m)) for j in range(m))/m
+            goal=1 if k==0 else -1 if k==2*m else 0
+            check(abs(mean-goal)<5e-14, "习题 10.4 离散余弦矩")
+    e=D(1).exp()
+    rows=[]
+    for m in (1,2,4,8,16):
+        # Geometric progression as an independent check on the panel sum.
+        u=D(1)/(2*m)
+        midpoint=(e-1)*2*u/(u.exp()-(-u).exp())
+        v=u/D(3).sqrt()
+        gauss=midpoint*(v.exp()+(-v).exp())/2
+        rows.append((m,sig(e-1-midpoint,9),sig(e-1-gauss,9)))
+        check(1 < (e-1-midpoint)*24*m**2 < e and 1 < (e-1-gauss)*4320*m**4 < e,
+              "复化余项")
+        if m==1:
+            check(fixed(gauss,12)==D("1.717896378008") and fixed(e-1-gauss,12)==D("0.000385450452"),
+                  "例 10.2")
+        # Test every coefficient of the three rules on the shared grid.
+        for j in range(2*m+1):
+            edge=j in (0,2*m)
+            coarse=F(0) if j%2 else F(1 if edge else 2,2*m)
+            fine=F(1 if edge else 2,4*m)
+            middle=F(j%2,m)
+            simpson=F(1 if edge else 4 if j%2 else 2,6*m)
+            check(2*fine-coarse==middle and 3*simpson==4*fine-coarse==2*middle+coarse,
+                  "习题 10.9 网格系数")
+    check(min(range(1,6),key=lambda k:F(32,k**4)+F(1,(6-k)**4))==4, "非均匀分格")
+    # Endpoint rules and their first nonzero errors.
+    check([F(j==0,4)+F(3,4)*F(2,3)**j for j in range(4)]==[1,F(1,2),F(1,3),F(2,9)],"两点拉道")
+    for j in range(7):
+        G=0 if j%2 else 2*F(1,3)**(j//2)
+        S=F((-1)**j+4*(j==0)+1,3)
+        exact=F(1+(-1)**j,j+1)
+        check((3*G+2*S)/5-exact==(F(8,315) if j==6 else 0),"高斯与洛巴托的组合")
+    # Laguerre coefficients, no root finding or quadrature tables.
+    for n in range(1,9):
+        L=[F((-1)**j*math.comb(n,j),math.factorial(j)) for j in range(n+1)]
+        p=[v-(j+1)*w for j,(v,w) in enumerate(zip(L,L[1:]+[0]))]
+        def gram(shift):
+            return sum(u*v*math.factorial(i+j+shift) for i,u in enumerate(p) for j,v in enumerate(p))
+        for k in range(n):
+            check(sum(c*math.factorial(j+k+1) for j,c in enumerate(p))==0, "拉盖尔改权")
+        check(gram(0)/p[0]**2==F(1,n+1) and gram(1)/p[-1]**2==(n+1)*math.factorial(n)**2,
+              "原点权与首个失准矩")
+    if verify_text:
+        compare(5,rows,chapter=10)
+        example=(NOTES/'ch10-s3.md').read_text()
+        check("1.717896378008" in example and "0.000385450452" in example,"例 10.2 舍入")
+    print("第十章核对 61 档节点、两种权的四个矩、离散余弦、复化误差表、端点公式与半轴求积。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1384,6 +1461,7 @@ if __name__ == "__main__":
         quadrature(not args.numbers_only)
         minimax(not args.numbers_only)
         mean_square(not args.numbers_only)
+        gaussian(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

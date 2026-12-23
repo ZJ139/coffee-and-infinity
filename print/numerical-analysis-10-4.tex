@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第10章　数值积分（二）}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={10.4 高斯求积的误差估计},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 10.4 高斯求积的误差估计\par}\vspace{6pt}
+{\large 第10章　数值积分（二）\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把 \([0,1]\) 上两点高斯公式用于 \(e^x\)，先遮住准确值。能否只凭两个节点的位置和导数的符号，断定算出来的数偏小？如果把 \(e^x\) 换成 \(|x-1/3|\)，连一阶导数都不处处存在，增加高斯节点还管用吗？
+
+先考虑一个四次首一多项式。让它在两个节点处连同导数一起消失，余下的面积能告诉你什么？
+
+\textbf{教材范围}　第 282---285 页 §10.4，定理 10.1、10.2，式 (10.18)---(10.22) 及第 289 页习题 10.3。补证积分余项中的中值落在开区间，给出仅依赖最佳一致误差的估计。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{10.4.1 用四次多项式量出误差常数}\label{ux7528ux56dbux6b21ux591aux9879ux5f0fux91cfux51faux8befux5deeux5e38ux6570}
+
+沿用例 10.1 的两个节点 \(x_0,x_1\)。取 \(w=1\)，记 \(E(f)\) 为准确积分减去两点高斯求积值。已知 \(E\) 在 \(P_3\) 上为零。要算 \(E(x^4)\)，直接对两个根取四次方固然可行，但有一个更省事的选择。
+
+令
+
+\[
+\pi_2(x)=(x-x_0)(x-x_1)=x^2-x+\frac16.
+\]
+
+由于 \(x^4-\pi_2^2\) 的次数至多为三，二者有相同的求积误差。而 \(\pi_2^2\) 的两个读数都为零。于是
+
+\[
+\begin{aligned}
+E(x^4)&=E(\pi_2^2)=\int_0^1\pi_2(x)^2\,dx\\
+&=\frac15-\frac12+\frac49-\frac16+\frac1{36}
+=\frac1{180}.
+\end{aligned}
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/gauss-4.pdf}
+\par\smallskip\small 图 10.4　阴影面积恰为 \(x^4\) 的求积误差。两个零点分别为 \(1/2-1/\sqrt{12}\) 与 \(1/2+1/\sqrt{12}\)。把纵坐标除以 \(4!\)，面积就变成定理 10.1 的常数 \(K_1\)。\end{minipage}\end{center}
+
+为什么要除以 \(4!\)？若写成四阶导数乘一个常数，在 \(x^4\) 上就必须满足 \(24K_1=1/180\)。因此 \(K_1=1/4320\)。剩下的问题是，对于四阶导数不恒定的函数，该取哪一点的四阶导数？
+
+\Needspace{6\baselineskip}\section{10.4.2 怎样把不同位置的中值合在一起}\label{ux600eux6837ux628aux4e0dux540cux4f4dux7f6eux7684ux4e2dux503cux5408ux5728ux4e00ux8d77}
+
+\textbf{定理 10.1（高斯求积余项）}　设 \(a<b\) 有限，\(w\) 在 \((a,b)\) 上连续、严格为正且可积，\(n\ge0\)，\(r=2n+2\)。令 \(x_0,\ldots,x_n\) 是相应的高斯节点，\(\pi_{n+1}(x)=\prod_{k=0}^n(x-x_k)\)。若实函数 \(f\in C^r[a,b]\)，则存在 \(\eta\in(a,b)\) 使式 (10.18) 成立，
+
+\[
+\begin{aligned}
+I_w(f)-G_n(f)&=K_n f^{(r)}(\eta),\\
+I_w(f)&=\int_a^b w(x)f(x)\,dx,\qquad
+G_n(f)=\sum_{k=0}^n W_k f(x_k),\\
+K_n&=\frac1{r!}\int_a^b w(x)\pi_{n+1}(x)^2\,dx>0.
+\end{aligned}
+\]
+
+\textbf{证明}　取 \(H\in P_{r-1}\)，令它在每个节点与 \(f\) 有相同的函数值及一阶导数。埃尔米特插值保证这样的 \(H\) 存在且唯一。这里用到导数只为了分析误差。实际计算 \(G_n(f)\) 时仍只取函数值。
+
+先用 \(G_n(H)=G_n(f)\)，再用高斯公式对 \(P_{r-1}\) 的精确性，得
+
+\[
+I_w(f)-G_n(f)=I_w(f-H).
+\]
+
+固定一个不在节点中的 \(x\in[a,b]\)。为了再添一个零点，把插值误差减去 \(c\pi_{n+1}^2\)，其中 \(c=(f(x)-H(x))/\pi_{n+1}(x)^2\)。所得函数有 \(n+1\) 个二重零点，另在 \(x\) 处为零。连同重数至少有 \(r+1\) 个零点。按第六章定理 6.4 的反复罗尔定理，在最左与最右零点之间有一点 \(\xi_x\) 使
+
+\[
+0=f^{(r)}(\xi_x)-r!c.
+\]
+
+这里用到了 \(\pi_{n+1}\) 首一，且 \(H^{(r)}=0\)。于是式 (10.19) 所用的逐点关系为
+
+\[
+f(x)-H(x)=\frac{f^{(r)}(\xi_x)}{r!}\pi_{n+1}(x)^2.
+\]
+
+各个 \(x\) 对应的 \(\xi_x\) 未必唯一。我们只掌握每一点上有这样的数，不能据此假定 \(x\mapsto\xi_x\) 连续。
+
+令 \(d=I_w(f-H)/K_n\)。若 \(f^{(r)}\) 在开区间中取不到 \(d\)，由介值定理，它在其中恒大于 \(d\) 或恒小于 \(d\)。在前一种情形，由 \(\xi_x\in(a,b)\) 得
+
+\[
+f(x)-H(x)>\frac d{r!}\pi_{n+1}(x)^2
+\]
+
+对一切非节点成立，在节点处两边都为零。乘以 \(w\) 积分即得 \(I_w(f-H)>dK_n\)。严格性只需取一个避开节点的小闭区间，能在上面把加权差值与零隔开。后一种情形给出反向的严格不等式。两者都与 \(d\) 的定义矛盾，故所求 \(\eta\) 存在。证毕。
+
+这个论证也容许 \(w\) 在端点无界，只要总质量有限。若只求上界，直接把逐点余项取绝对值再积分即可，无须选出 \(\eta\)。
+
+\Needspace{6\baselineskip}\section{10.4.3 不求准确积分也能判定方向}\label{ux4e0dux6c42ux51c6ux786eux79efux5206ux4e5fux80fdux5224ux5b9aux65b9ux5411}
+
+回到例 10.2。由于 \(1<e^x<e\) 在开区间中成立，定理 10.1 给出
+
+\[
+\frac1{4320}<\int_0^1 e^x\,dx-G_1(e^x)<\frac e{4320}.
+\]
+
+两个界限约为 \(0.00023148\) 和 \(0.00062923\)。现在打开准确值，保留原有根式，求差后再舍入，
+
+\[
+(e-1)-\sqrt e\cosh\left(\frac1{\sqrt{12}}\right)
+\approx0.000385450452.
+\]
+
+若先把两项都舍入到六位小数再相减，得到的是 \(0.000386\)。两次舍入各自可能引入半个末位单位，求差时不能承诺精度保持不变。
+
+还可以反过来利用误差方向。对 \(f(x)=\sin x\)，在 \([0,1]\) 上有 \(f^{(4)}(x)>0\)，故同一两点公式仍然偏小。中点公式却由 \(f''(x)<0\) 得出偏大。只用三个函数值，就给积分夹出了上下界。
+
+\Needspace{6\baselineskip}\section{10.4.4 连续函数为什么也能求积}\label{ux8fdeux7eedux51fdux6570ux4e3aux4ec0ux4e48ux4e5fux80fdux6c42ux79ef}
+
+如果逐次增加节点，式 (10.18) 中导数的阶数也随之增加。即使函数无限次可微，各阶导数的大小还得另外估计。对开篇带折点的函数，可以从第八章借来一个多项式，先把本来就能算准的部分剔除。
+
+\textbf{定理 10.2（高斯公式的收敛性）}　设区间与权函数满足定理 10.1 的条件。若 \(f\in C[a,b]\)，则当 \(n\to\infty\) 时，\(G_n(f)\to I_w(f)\)。具体地，记 \(W=I_w(1)\)，并令 \(E_j(f)\) 为 \(f\) 在 \(P_j\) 中的最佳一致误差，则
+
+\[
+|I_w(f)-G_n(f)|\le 2W E_{2n+1}(f).
+\]
+
+\textbf{证明}　任取 \(p\in P_{2n+1}\)。由式 (10.21) 的拆分，
+
+\[
+I_w(f)-G_n(f)=I_w(f-p)+\bigl(I_w(p)-G_n(p)\bigr)+G_n(p-f).
+\]
+
+\Needspace{9\baselineskip}
+
+中间一项等于零，第一项的绝对值至多为 \(W\|f-p\|_\infty\)。最后一项逐个节点估计。由式 (10.7) 每个 \(W_k>0\)，又因常数积分精确而有 \(\sum_k W_k=W\)，故式 (10.22) 给出
+
+\[
+|G_n(p-f)|\le\sum_{k=0}^n W_k |p(x_k)-f(x_k)|
+\le W\|p-f\|_\infty.
+\]
+
+对所有这样的 \(p\) 取下确界就得到估计。由魏尔斯特拉斯逼近定理，闭区间上的连续函数可用多项式一致逼近，故右端趋于零。证毕。
+
+把量词写出来更能看清运算顺序。给定 \(\varepsilon>0\)，先按式 (10.20) 找到一个固定的 \(p_N\) 使 \(\|f-p_N\|_\infty<\varepsilon/(2W)\)。以后凡是 \(n\ge\lfloor N/2\rfloor\)，都有 \(2n+1\ge N\)。第 284 页首个估计中的 \(p_n\) 应与前页的 \(p_N\) 一致。整个证明无需知道怎样实际算出最佳逼近。
+
+\textbf{正权重起什么作用？}　若有负权，最后一项要用 \(\sum_k|W_k|\)。只要这些绝对值之和一致有界，且代数精度趋于无穷，上述收敛证明仍然成立。单凭出现一个负权不能断言发散。对照第七章表 7.1，闭型牛顿--科茨公式在八次时已经有负权，九次时又全部为正。第 285 页关于高次负权的概述不能当作逐次判据。
+
+\Needspace{6\baselineskip}\section{10.4.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 10.3　带权平均为什么落在三分之二处}\label{ux4e60ux9898-10.3-ux5e26ux6743ux5e73ux5747ux4e3aux4ec0ux4e48ux843dux5728ux4e09ux5206ux4e4bux4e8cux5904}
+
+设 \(f\in C^2[0,1]\)。证明存在 \(\xi\in(0,1)\)，使
+
+\[
+\int_0^1 xf(x)\,dx=\frac12 f\left(\frac23\right)+\frac1{72} f''(\xi).
+\]
+
+\textbf{证明}　把 \(x\) 留在权函数中，这样余项只要控制 \(f''\)。一点公式要对 \(1,x\) 都准确。记节点为 \(c\)，权重为 \(A\)，则
+
+\[
+A=\int_0^1 x\,dx=\frac12,\qquad
+Ac=\int_0^1 x^2\,dx=\frac13.
+\]
+
+故 \(c=2/3\)。此时 \(\pi_1(x)=x-c\)，由定理 10.1，
+
+\[
+K_0=\frac12\int_0^1x(x-c)^2\,dx
+=\frac12\left(\frac14-\frac49+\frac29\right)
+=\frac1{72}.
+\]
+
+代入即得。用 \(f(x)=x^2\) 检查，左边为 \(1/4\)，右边为 \(2/9+2/72=1/4\)。
+
+\Needspace{6\baselineskip}\section{10.4.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　常数还能减小吗}\label{ux95eeux9898-a-ux5e38ux6570ux8fd8ux80fdux51cfux5c0fux5417}
+
+固定 \(w\) 与 \(n\)，只知道 \(\|f^{(r)}\|_\infty\le1\)，其中 \(r=2n+2\)。求所有这类 \(C^r\) 函数的最大绝对求积误差。若不要求首一化，直接把正交多项式乘以十再代入 \(K_n\) 会怎样？
+
+\textbf{解}　上界为 \(K_n\)。取 \(f=\pi_{n+1}^2/r!\)，则 \(f^{(r)}=1\) 且 \(G_n(f)=0\)，上界达到。乘以十会使平方积分增大一百倍，节点却不变。若使用首项系数为 \(c\) 的正交多项式，必须将其平方积分再除以 \(c^2\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　节点读数出错会掩盖方向吗}\label{ux95eeux9898-b-ux8282ux70b9ux8bfbux6570ux51faux9519ux4f1aux63a9ux76d6ux65b9ux5411ux5417}
+
+用例 10.2 的两点公式，每次函数读数的绝对误差都不超过 \(\delta\)，节点、加权与求和准确。给出一个无需准确积分值就能保证计算结果偏小的 \(\delta\) 范围。
+
+\textbf{解}　两权都为 \(1/2\)，求积值至多向上移动 \(\delta\)，两次读数都偏大 \(\delta\) 时达到。由 §10.4.3 的严格下界，\(0\le\delta\le1/4320\) 即可保证偏小。这个充分条件没有用到准确值，不能由此断定超过该界一定失败。
+
+\Needspace{6\baselineskip}\subsection{问题 C　连续但不可导时给出定量保证}\label{ux95eeux9898-c-ux8fdeux7eedux4f46ux4e0dux53efux5bfcux65f6ux7ed9ux51faux5b9aux91cfux4fddux8bc1}
+
+设 \(f\) 在 \([0,1]\) 上满足 \(|f(x)-f(y)|\le L|x-y|\)。仅用伯恩斯坦多项式和定理 10.2，给出一个随 \(n\) 衰减的显式上界。
+
+\textbf{解}　取 \(d=2n+1\)。令 \(X\) 服从参数为 \(d,x\) 的二项分布。第八章的伯恩斯坦多项式为 \(B_df(x)=\mathbb E[f(X/d)]\)。由柯西--施瓦茨不等式，
+
+\[
+\begin{aligned}
+|B_df(x)-f(x)|
+&\le L\mathbb E|X/d-x|\\
+&\le L\sqrt{x(1-x)/d}\le \frac L{2\sqrt d}.
+\end{aligned}
+\]
+
+因此误差至多为 \(WL/\sqrt{2n+1}\)。开篇的绝对值函数可取 \(L=1\)。这个界来自一个具体的逼近多项式，不声称阶数最优。
+
+\Needspace{6\baselineskip}\subsection{问题 D　每个连续函数都收敛能否推出一致收敛}\label{ux95eeux9898-d-ux6bcfux4e2aux8fdeux7eedux51fdux6570ux90fdux6536ux655bux80fdux5426ux63a8ux51faux4e00ux81f4ux6536ux655b}
+
+在 \([0,1]\) 上取 \(w=1\)。固定任意 \(n\)，求 \(\|f\|_\infty\le1\) 的所有连续实函数上，\(|I_w(f)-G_n(f)|\) 的上确界。
+
+\textbf{解}　两项绝对值分别不超过 \(1\)，故上界为 \(2\)。在每个节点取值 \(-1\)，在节点两旁距离 \(\delta\) 处回到 \(1\)，中间作线性连接，其余地方恒为 \(1\)。取 \(\delta\) 充分小，使各小区间互不相交且都在 \((0,1)\) 内。
+
+每个凹口损失的面积为 \(2\delta\)。故 \(G_n(f)=-1\)，积分为 \(1-2(n+1)\delta\)。令 \(\delta\) 趋于零便得到上确界 \(2\)。每次更换节点后都重新选了函数，因而与定理 10.2 对每个固定函数的断言相容。
+
+\Needspace{6\baselineskip}\section{10.4.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+给出一个两点公式偏大、一个偏小、一个恰好准确的例子。然后不写 \(\xi_x\) 的任何连续性假设，证明积分余项中的中值一定可以选在开区间。
+
+最后遮住证明，指出定理 10.2 在哪里用了正权重，在哪里用了代数精度增长。如果只想要两点公式，怎样通过缩短区间继续降低误差？
+
+\end{document}

@@ -1,0 +1,197 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第10章　数值积分（二）}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={10.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 10.1 引言\par}\vspace{6pt}
+{\large 第10章　数值积分（二）\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　列车在一分钟内的速度 \(v(x)\) 是一个次数不超过三的多项式，时间 \(x\) 以分钟计，速度以米每分钟计。仪器只允许读取两次瞬时速度。你能预先选好两个时刻，使两次读数的平均值恰等于这一分钟的平均速度吗？
+
+如果允许速度有四次项，连计算方法也交给你决定，能否仍然保证准确？试着让两列车在选定时刻的速度完全相同，行驶距离却不同。
+
+\textbf{教材范围}　第 277 页 §10.1。教材从第七章的等距插值求积转向可选节点的埃尔米特插值求积。本节补充两点公式的发现过程与精度上限，下一讲推导一般公式。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{10.1.1 把两次测速挪到区间内部}\label{ux628aux4e24ux6b21ux6d4bux901fux632aux5230ux533aux95f4ux5185ux90e8}
+
+在 §7.2 的牛顿--科茨公式中，先固定等距节点，再把通过这些点的拉格朗日插值多项式积分。只用两个端点时，连接两次读数得到一条直线，线下的梯形给出
+
+\[
+T(v)=\frac{v(0)+v(1)}2.
+\]
+
+若 \(v(x)=x^2\)，计算值是 \(\frac12\)，实际平均速度只有 \(\frac13\)。端点连线始终在抛物线上方。若改在中点读数，得到 \(\frac14\)，又偏小了。两次读数从端点向中点靠近时，能否停在一个恰当的位置，消除这次高估？
+
+设 \(c=\frac12\)，两次测速时刻为 \(c-d,c+d\)，其中 \(0<d\le\frac12\)。考察
+
+\[
+I(v)=\int_0^1 v(x)\,dx,\qquad
+Q_d(v)=\frac{v(c-d)+v(c+d)}2.
+\]
+
+这样选择有一个好处。对任何关于中点反对称的函数，左半段与右半段的积分相消，两次读数也相消。移动节点始终不会破坏这一点。
+
+\Needspace{6\baselineskip}\section{10.1.2 只需算准一条抛物线}\label{ux53eaux9700ux7b97ux51c6ux4e00ux6761ux629bux7269ux7ebf}
+
+把横坐标平移为 \(t=x-c\)。任意三次及以下的速度曲线均能写成
+
+\[
+v(x)=A+Bt+Ct^2+Dt^3.
+\]
+
+常数项两边给出的都是 \(A\)。两个奇次项在积分和求积中各自抵消。因此
+
+\[
+\begin{aligned}
+I(v)&=A+C\int_{-1/2}^{1/2}t^2\,dt=A+\frac{C}{12},\\
+Q_d(v)&=A+Cd^2.
+\end{aligned}
+\]
+
+要对所有 \(C\) 成立，必须且只需 \(d^2=\frac1{12}\)。取正根，两个时刻为
+
+\[
+x_0=\frac12-\frac1{\sqrt{12}},\qquad
+x_1=\frac12+\frac1{\sqrt{12}}.
+\]
+
+折成秒数约为第 \(12.68\) 秒和第 \(47.32\) 秒。精确性针对根式给出的时刻，读数时刻经舍入后一般会留下误差。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/gauss-1.pdf}
+\par\smallskip\small 图 10.1　补充。水平线的高度是 \((x-\frac12)^2\) 在单位区间上的平均值 \(\frac1{12}\)，蓝色部分的总面积等于橙色部分的面积，两交点的横坐标就是测速时刻。\end{minipage}\end{center}
+
+这也解释了为什么在 §9.6 里遇到的两个正交多项式零点可以算准三次积分。横坐标由 \([-1,1]\) 换到 \([0,1]\) 后，零点 \(\pm\frac1{\sqrt3}\) 恰好移到这里的 \(x_0,x_1\)。反过来看，节点多项式
+
+\[
+\pi_2(x)=(x-x_0)(x-x_1)=t^2-\frac1{12}
+\]
+
+与常数正交，是因为图中两种面积相等。它与 \(t\) 正交，是因为相乘后得到奇函数。于是它与每一条直线正交。
+
+\Needspace{6\baselineskip}\section{10.1.3 哪些误差不会出现在读数里}\label{ux54eaux4e9bux8befux5deeux4e0dux4f1aux51faux73b0ux5728ux8bfbux6570ux91cc}
+
+选好两个时刻 \(u,v\) 后，考虑两条非负的速度曲线
+
+\[
+v_1(x)=1,\qquad v_2(x)=1+(x-u)^2(x-v)^2.
+\]
+
+仪器两次都只能读出 \(1\)。第二条曲线在其余时刻都严格较高，故积分也严格较大。任何只利用这两个读数的算法，面对这两条曲线都会交出同一个答案，至少有一次答错。即使允许根据第一次读数再决定第二个时刻，也可先让仪器测量常值曲线，记下它选择的两个时刻，再作上述构造。
+
+对刚才求出的两个时刻，能算出两列车的距离之差。展开平方可得
+
+\[
+\begin{aligned}
+I(\pi_2^2)
+&=\int_{-1/2}^{1/2}\left(t^2-\frac1{12}\right)^2\,dt\\
+&=\frac1{80}-\frac1{144}=\frac1{180}.
+\end{aligned}
+\]
+
+由于 \(x^4-\pi_2^2\) 的次数不超过三，求积公式在 \(x^4\) 上漏掉的也恰好是 \(\frac1{180}\)。所以它的\textbf{代数精度为三}。这里的``三''表示从常数至三次的全部多项式都算准，且有四次多项式算不准。某些更高次的函数仍能算准，例如 \((x-c)^5\)。
+
+打开\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#gauss-experiment}{两点求积实验}，设半间距满足 \(d^2=k/240\)。把 \(k\) 从 \(60\) 逐渐调小，直至 \(20\)，即把节点从区间两端向内移到高斯节点。先预测 \(x^2\) 的误差在哪一侧为正，再比较 \(x^3\)。按``积分减求积''的方向，两者的误差分别是
+
+\[
+\frac1{12}-d^2,\qquad
+\frac32\left(\frac1{12}-d^2\right).
+\]
+
+它们在同一位置过零。再检查 \(x^4\)，它会在同一位置算准吗？
+
+\Needspace{6\baselineskip}\section{10.1.4 从一个点看导数为何消失}\label{ux4eceux4e00ux4e2aux70b9ux770bux5bfcux6570ux4e3aux4f55ux6d88ux5931}
+
+若区间和权函数都不对称，怎样才能找到合适的位置？从一次读数开始。记
+
+\[
+I_w(f)=\int_a^b w(x)f(x)\,dx,\qquad M_j=I_w(x^j).
+\]
+
+设 \(a<b\)，权函数在 \((a,b)\) 上连续、为正且可积。试在点 \(u\) 作切线，先把斜率也写进近似式。积分后得到
+
+\[
+I_w\big(f(u)+f'(u)(x-u)\big)
+=M_0 f(u)+(M_1-uM_0)f'(u).
+\]
+
+如果仪器不能测导数，唯一可行的选择是让它的系数为零，取 \(u=M_1/M_0\)。由 \(I_w(x-a)>0\) 和 \(I_w(b-x)>0\) 知道 \(a<u<b\)。这个点恰好是带权重心，也是首一一次正交多项式 \(x-u\) 的根。
+
+现在可以丢开切线，只保留 \(M_0f(u)\)。即使函数在该点有尖角，只要积分存在，公式仍可使用。求积能否精确，另由函数的性质决定。下一讲将切线换成在多个点同时匹配函数值与一阶导数的埃尔米特插值多项式，再逐项消去导数的系数。
+
+\Needspace{6\baselineskip}\section{10.1.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　时钟只能显示整秒}\label{ux95eeux9898-a-ux65f6ux949fux53eaux80fdux663eux793aux6574ux79d2}
+
+开篇仪器要求关于第 \(30\) 秒对称，只能选择整秒。若 \(|C|\le1\)，选哪两个时刻使所有允许的三次速度曲线中最坏的绝对误差最小？求这个误差。
+
+\textbf{解}　写 \(d=k/60\)，其中 \(1\le k\le30\) 为整数。最坏误差是 \(|k^2-300|/3600\)，取 \(|C|=1\) 达到。因为 \(17^2<300<18^2\)，只需比较 \(11\) 与 \(24\)。故取第 \(13\) 秒、第 \(47\) 秒，最坏误差为 \(\frac{11}{3600}\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　两次测量的间距能抵消共同延迟吗}\label{ux95eeux9898-b-ux4e24ux6b21ux6d4bux91cfux7684ux95f4ux8dddux80fdux62b5ux6d88ux5171ux540cux5ef6ux8fdfux5417}
+
+若两个时刻均延迟 \(\delta\)，仍在区间内，允许调整原先的间距和两次读数的权重。两点仍关于 \(c+\delta\) 对称。问在 \(\delta\ne0\) 时能否算准所有三次多项式？
+
+\textbf{解}　设 \(z=x-c\)，新节点为 \(z=\delta\pm d\)。节点多项式 \(r=(z-\delta)^2-d^2\) 在两处都消失。若三次精确，则 \(I(zr)\) 必等于零。然而
+
+\[
+I(zr)=I(z^3)-2\delta I(z^2)+(\delta^2-d^2)I(z)
+=-\frac{\delta}6.
+\]
+
+这个矛盾与权重、间距均无关。两点整体偏移造成的损失无法用重新分配权重来弥补。
+
+\Needspace{6\baselineskip}\subsection{问题 C　权函数改变后怎样保留对称性}\label{ux95eeux9898-c-ux6743ux51fdux6570ux6539ux53d8ux540eux600eux6837ux4fddux7559ux5bf9ux79f0ux6027}
+
+在 \([-1,1]\) 上取偶权函数 \(w\)，满足本节的正性和可积性条件。求一对对称节点和共同的权重，使公式三次精确。若 \(w(x)=1-x^2\)，节点如何变化？
+
+\textbf{解}　常数给出每个权重为 \(M_0/2\)，二次项给出节点为 \(\pm\sqrt{M_2/M_0}\)。由 \(0<M_2<M_0\) 知道它们在开区间内且互异。奇次项自动精确。代入给定权，得 \(M_0=\frac43\)，\(M_2=\frac4{15}\)，节点为 \(\pm1/\sqrt5\)。两端附近所占的权重减少，两点比单位权情形更靠近原点。
+
+\Needspace{28\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　多测一个时刻可以补回四次项吗}\label{ux95eeux9898-d-ux591aux6d4bux4e00ux4e2aux65f6ux523bux53efux4ee5ux8865ux56deux56dbux6b21ux9879ux5417}
+
+保留开篇算准三次曲线的两个时刻，再加测中点，允许重新分配三个权重。能否达到四次精确？若能移动原有的两个时刻，又会如何？
+
+\textbf{解}　原有两点处 \(t^2=\frac1{12}\)，中点处 \(t^2=0\)。要算准 \(t^2\)，原有两点的权重之和就必须为一，常数条件迫使新增权重为零。仍会漏掉四次项。
+
+若允许移动，设两侧各占权重 \(A\)，距中点均为 \(h\)。二次、四次条件变为
+
+\[
+2Ah^2=\frac1{12},\qquad 2Ah^4=\frac1{80}.
+\]
+
+相除得 \(h^2=\frac3{20}\)，再回代得 \(A=\frac5{18}\)，中点权重为 \(\frac49\)。由于对称性，五次项也能算准。三个节点对应的首一三次多项式的平方给出六次反例，代数精度恰为五。
+
+\Needspace{6\baselineskip}\section{10.1.6 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+为何在两点等权且对称时，检查一条抛物线就能判定三次精度？若两点不对称，哪一部分论证失效？
+
+只给出任意 \(m\) 个测量时刻，怎样立即写出一个读数全为零、实际积分却为正的 \(2m\) 次多项式？为什么一次读数的最佳位置恰好是权函数的重心？
+
+\end{document}
