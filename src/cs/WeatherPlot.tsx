@@ -73,7 +73,7 @@ export function WeatherPlot(){
         <line id="cs-probe" x1={x(4)} x2={x(4)} y1={y(4)} y2={y(0)} stroke="var(--selected)" strokeWidth="2"/>
         {samples.map(([t,v])=><g key={t} data-observation={t}>
           <circle cx={x(t)} cy={y(v)} r="5" strokeWidth="2"/>
-          <text className="cs-position" x={x(t)} y={y(v)+(t===5?25:-13)} textAnchor="middle">{v}</text>
+          <text className="cs-position" x={x(t)+(t===5?12:0)} y={y(v)+(t===5?25:-13)} textAnchor="middle">{v}</text>
         </g>)}
         <circle id="cs-query" cx={x(4)} cy={y(4)} r="7" fill="var(--selected)" stroke="white" strokeWidth="2"/>
       </svg>

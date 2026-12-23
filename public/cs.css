@@ -172,7 +172,8 @@
 .cs-plan p {max-width:43em;line-height:1.7}
 .cs-observations {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .cs-observations .button {padding-inline:12px;font-size:16px}
-.cs-observations button[aria-pressed=true] {background:var(--s-navy);color:white}
+.cs .cs-observations button.button[aria-pressed=true] {background:var(--s-navy);color:white}
+.cs-weather-plot .cs-position {paint-order:stroke fill;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
 .cs-weather-plot [data-observation] circle {fill:var(--s-navy);stroke:white}
 .cs-weather-plot [data-observation].omitted circle {fill:white;stroke:var(--rust)}
 .cs-weather-plot [data-observation].omitted text {fill:var(--rust)}
