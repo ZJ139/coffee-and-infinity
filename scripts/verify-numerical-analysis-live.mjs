@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=61);
+assert.ok(entries.length>=67);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -611,6 +611,53 @@ try{
     assert.equal(await intercept.inputValue(),'16');
     console.log('Minimax: 325 lines, three extrema and chart positions, centering, keyboard and reset verified.');
   }
+  {
+    const lab=page.locator('#projection-experiment');
+    await page.goto(directory+'#projection-experiment');
+    await lab.locator('[data-projection-ui]').waitFor({state:'visible'});
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch09-s1.md'),note(dir+'ch09-s5.md')]);
+    const slider=lab.locator('[data-weight]');
+    await slider.press('Home');
+    assert.equal(await slider.getAttribute('aria-valuetext'),'−1.00');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.inputValue(),'-19');
+    const rows=await lab.evaluate(node=>{
+      const get=k=>node.querySelector('[data-'+k+']');
+      const slider=get('weight');
+      const num=k=>Number(get(k).textContent.replace('−','-'));
+      return Array.from({length:41},(_,j)=>{
+        slider.value=String(j-20);
+        slider.dispatchEvent(new Event('input',{bubbles:true}));
+        const y=k=>Number(get('fit').getAttribute(k));
+        return [num('weight-value'),num('left-value'),num('loss'),num('peak'),y('y1'),y('y2'),
+          Number(get('pivot').getAttribute('cx'))];
+      });
+    });
+    for(const [j,[t,left,loss,peak,y1,y2,cx]] of rows.entries()){
+      assert.equal(t,(j-20)/20);
+      const a=(166-y1)/132,b=(166-y2)/132;
+      const f=x=>((1-x)*a+(1+x)*b)/2;
+      const r=x=>x*x-f(x);
+      // Three-point Gauss-Legendre integration is exact through degree five.
+      const u=Math.sqrt(3/5);
+      const integral=g=>(5*(1-t*u)*g(-u)+8*g(0)+5*(1+t*u)*g(u))/9;
+      assert.ok(Math.abs(integral(r))<1e-12 && Math.abs(integral(x=>x*r(x)))<1e-12);
+      assert.ok(Math.abs(cx-(170+134*integral(x=>x)/2))<1e-10);
+      assert.ok(Math.abs(f(t/3)-1/3)<1e-12);
+      assert.ok(Math.abs(left-a)<.000051);
+      assert.ok(Math.abs(loss-integral(x=>r(x)**2))<.000051);
+      assert.ok(Math.abs(peak-Math.max(r(-1),r(1),-r((b-a)/4)))<.000051);
+    }
+    await lab.locator('details summary').click();
+    await layout('weighted-projection');
+    await lab.locator('[data-reverse]').click();
+    assert.equal(await lab.locator('[data-left-value]').textContent(),'0.6000');
+    await lab.locator('[data-reset]').click();
+    assert.equal(await lab.locator('[data-loss]').textContent(),'0.1778');
+    assert.equal(await slider.inputValue(),'0');
+    console.log('Projection: 41 weights, two orthogonality conditions, three graph coordinates, loss, peak, keyboard, reflection and reset verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -670,7 +717,7 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=94);
+      assert.ok(exerciseLinks.size>=104);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

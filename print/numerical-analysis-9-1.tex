@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第9章　二范数下的逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={9.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 9.1 引言\par}\vspace{6pt}
+{\large 第9章　二范数下的逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　还用 §8.1 的仪器。在 \([-1,1]\) 上用一条直线代替 \(x^2\)，如果输入均匀分布，使误差平方平均值最小的直线是 \(y=\frac13\)。现在正输入更常见，输入的概率密度变成了 \(\frac{1+x}{2}\)。
+
+工程师重算了一遍平均输出，发现仍然是 \(\frac13\)，决定保留原来的水平直线。你能找出一条更好的直线吗？先别急着解方程，试着选一个支点，把水平直线略微转动，既不改变平均输出，又能减小平均损失。
+
+\textbf{教材范围}　第 252 页 §9.1，以及第 273 页习题 9.1。教材提出改变范数后最佳逼近会怎样变化。本节补充一个能手算的例子，进一步考察改变权函数的影响。习题 9.1 借用本节的直线拟合构造正交多项式，§9.4 再给出一般构造。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{9.1.1 验收方式决定怎样量误差}\label{ux9a8cux6536ux65b9ux5f0fux51b3ux5b9aux600eux6837ux91cfux8befux5dee}
+
+设 \(p\) 是仪器输出，记误差为 \(e(x)=x^2-p(x)\)。若任何一次读数超差都会造成损失，就该控制 \(\max_{[-1,1]}|e|\)。在 §8.1 中，三个位置 \(-1,0,1\) 的读数已经决定了最佳直线 \(p_\infty=\frac12\)。改变输入频率不会改变这三点的要求。
+
+若每次损失为 \(e(x)^2\)，考察长期平均损失时，就要知道各处输入有多常见。用非负函数 \(w\) 表示相对频率，设 \(0<W=\int_{-1}^1w(x)\,dx<\infty\)。记任意量 \(g\) 的加权平均为
+
+\[
+A(g)=\frac1W\int_{-1}^1 w(x)g(x)\,dx.
+\]
+
+此时平均损失为 \(A(e^2)\)。它与二范数的关系是
+
+\[
+\|e\|_2^2=\int_{-1}^1 w(x)e(x)^2\,dx=W A(e^2).
+\]
+
+对固定的 \(w\)，三项指标 \(A(e^2)\)、\(\|e\|_2^2\) 与 \(\|e\|_2\) 给出完全相同的排序。若要比较不同输入分布下的平均损失，须留意归一化因子 \(W\)。
+
+将误差先平均再平方会怎样？开篇的水平直线恰有 \(A(e)=0\)，但它在输入为零时仍高估了 \(\frac13\)。正负相消能使平均误差为零，平方后的平均却会计入两边的损失。
+
+\Needspace{6\baselineskip}\section{9.1.2 直线绕哪一点转动}\label{ux76f4ux7ebfux7ed5ux54eaux4e00ux70b9ux8f6cux52a8}
+
+取 \(w(x)=1+x\)，于是 \(W=2\)。利用对称区间上奇函数积分为零，得到
+
+\[
+A(x)=\frac13,\quad A(x^2)=\frac13,\quad
+A(x^3)=\frac15,\quad A(x^4)=\frac15.
+\]
+
+例如 \(A(x^3)=\frac12\int_{-1}^1(x^3+x^4)\,dx=\frac15\)。平均输出与原来一样，平均输入却从 \(0\) 变成了 \(m=\frac13\)。
+
+一条直线的平均输出满足 \(A(p)=p(m)\)。若要保持 \(A(p)=\frac13\)，应让直线绕点 \((\frac13,\frac13)\) 转动。于是尝试
+
+\[
+p_s(x)=\frac13+s\left(x-\frac13\right).
+\]
+
+为什么可以先限定它经过这个点？任一斜率为 \(s\) 的直线都可写成 \(p_s+d\)。由于 \(A(x^2-p_s)=0\)，竖直平移 \(d\) 后，平均损失恰好增加 \(d^2\)。这就排除了所有 \(d\ne0\) 的方案。
+
+令 \(r=x^2-\frac13\)，\(h=x-\frac13\)。展开转动后的平均损失，
+
+\[
+A\big((r-sh)^2\big)=A(r^2)-2sA(rh)+s^2A(h^2).
+\]
+
+决定往哪边转的是中间一项。代入上面的四个平均值，有
+
+\[
+\begin{aligned}
+A(rh)&=A(x^3)-A(x)A(x^2)=\frac4{45},\\
+A(h^2)&=A(x^2)-A(x)^2=\frac29,\\
+A(r^2)&=A(x^4)-A(x^2)^2=\frac4{45}.
+\end{aligned}
+\]
+
+因此小幅增大斜率就能改善原方案。配方得
+
+\[
+A\big((r-sh)^2\big)
+=\frac4{75}+\frac29\left(s-\frac25\right)^2.
+\]
+
+最佳斜率为 \(\frac25\)，唯一的最佳直线为 \(p_*(x)=\frac15+\frac25x\)。开篇的工程师正确地算出了最佳常数，遗漏了转动的可能。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/weighted-line.pdf}
+\par\smallskip\small 图 9.1 甲　补充。两条水平线的高度分别为 \(\frac12\) 和 \(\frac13\)，斜线经过 \((\frac13,\frac13)\)。在左端点，斜线给出的读数为 \(-\frac15\)，绝对误差高达 \(\frac65\)。\end{minipage}\end{center}
+
+这个结果还揭示了一个实际限制。若硬件禁止负输出，刚算出的直线将不再可用。问题 C 会在该限制下重新选择直线。
+
+\Needspace{6\baselineskip}\section{9.1.3 从两次试探得到最佳性判据}\label{ux4eceux4e24ux6b21ux8bd5ux63a2ux5f97ux5230ux6700ux4f73ux6027ux5224ux636e}
+
+换成任意连续函数 \(f\) 和区间 \([a,b]\)，其中 \(a<b\)。以下假设 \(w\) 在 \((a,b)\) 上连续、严格为正且可积。用同一区间定义 \(A\)，记 \(e=f-p\)。手里已有一条候选直线，该怎样检查它？
+
+沿任意一次或常数多项式 \(q\) 作改动 \(p+tq\)。新旧平均损失之差为
+
+\[
+\Delta(t)=-2tA(eq)+t^2A(q^2).
+\]
+
+若 \(A(eq)\ne0\)，就有 \(A(q^2)>0\)。取 \(t=\frac{A(eq)}{A(q^2)}\)，可使损失减少 \(\frac{A(eq)^2}{A(q^2)}\)。所以任何最佳直线都要经得起竖直平移和改变斜率这两次试探，即
+
+\[
+A(e)=0,\qquad A(xe)=0.
+\]
+
+反过来，若这两式成立，由平均的线性性，对每个 \(q=u+vx\) 都有 \(A(eq)=0\)。此时将 \(p\) 换成 \(p+q\)，损失恰好增加 \(A(q^2)\)。非零直线在某个小区间上与零隔开，那里权函数为正，故增加量严格为正。
+
+\textbf{这两个条件同时给出必要性和充分性。}　取 \(m=A(x)\)，先满足平移条件，再沿 \(x-m\) 调整斜率，就得到
+
+\[
+p_*(x)=A(f)+\frac{A\big((x-m)(f-A(f))\big)}
+{A\big((x-m)^2\big)}(x-m).
+\]
+
+分母严格为正，因为 \(x-m\) 在区间上不恒为零。这也给出了存在性。若把 \(A(eq)=0\) 读成误差与每个允许的改动方向都正交，就能看出本章为什么从内积空间讲起。
+
+\Needspace{6\baselineskip}\section{9.1.4 把权重逐渐移向右端}\label{ux628aux6743ux91cdux9010ux6e10ux79fbux5411ux53f3ux7aef}
+
+回到 \([-1,1]\)，设 \(w_t(x)=1+tx\)，其中 \(-1\le t\le1\)。即使 \(t=\pm1\)，权函数也只在一个端点为零，开区间上仍严格为正。记相应的平均为 \(A_t\)。由积分得
+
+\[
+A_t(x)=\frac t3,\qquad A_t(x^2)=\frac13,\qquad A_t(x^3)=\frac t5.
+\]
+
+代入上一小节的斜率公式，
+
+\[
+s_t=\frac{\frac t5-\frac t9}{\frac13-\frac{t^2}9}
+=\frac{4t}{5(3-t^2)},\qquad
+p_t(x)=\frac13+s_t\left(x-\frac t3\right).
+\]
+
+可见 \(t\) 变号时斜率也变号，截距不变。尽管被逼近函数是偶函数，只有在这里的权重也对称时，最佳直线才是水平的。
+
+打开\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#projection-experiment}{加权投影实验}，先取 \(t=0\)，再把权重移向右端。比较三条直线在左端点的读数和各自的平方误差积分。最后让 \(t\) 变号，检查两条最佳斜线是否关于纵轴对称。
+
+\Needspace{6\baselineskip}\section{9.1.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 9.1　对数权下的三个正交多项式}\label{ux4e60ux9898-9.1-ux5bf9ux6570ux6743ux4e0bux7684ux4e09ux4e2aux6b63ux4ea4ux591aux9879ux5f0f}
+
+在 \((0,1)\) 上取权函数 \(w(x)=-\ln x\)，分别构造零次、一次和二次多项式，使任意两个不同多项式的乘积乘上权函数后积分为零。
+
+\textbf{解}　先算各次幂的带权积分。对整数 \(k\ge0\)，由 \(\lim_{x\to0+}x^{k+1}\ln x=0\)，分部积分得
+
+\[
+M_k=\int_0^1(-\ln x)x^k\,dx
+=\frac1{k+1}\int_0^1x^k\,dx
+=\frac1{(k+1)^2}.
+\]
+
+特别地，\(M_0=1\)，这些积分就是加权平均。取 \(\phi_0=1\)，从 \(x\) 中减去其平均得到 \(\phi_1=x-\frac14\)。
+
+二次项怎么办？把 \(x^2\) 的最佳直线减掉，所得误差同时与 \(1,x\) 正交，也就与 \(\phi_0,\phi_1\) 正交。斜率和截距分别为
+
+\[
+\begin{aligned}
+s&=\frac{M_3-M_1M_2}{M_2-M_1^2}
+=\frac{\frac1{16}-\frac1{36}}{\frac19-\frac1{16}}
+=\frac57,\\
+d&=M_2-sM_1=\frac19-\frac5{28}=-\frac{17}{252}.
+\end{aligned}
+\]
+
+所以可取
+
+\[
+\phi_0(x)=1,\qquad \phi_1(x)=x-\frac14,\qquad
+\phi_2(x)=x^2-\frac57x+\frac{17}{252}.
+\]
+
+用 \(M_2-\frac57 M_1+\frac{17}{252}M_0=0\) 和 \(M_3-\frac57M_2+\frac{17}{252}M_1=0\) 即可直接验算。三个多项式的首项系数都取为一，各自再乘任意非零常数也保留正交性。
+
+\Needspace{6\baselineskip}\section{9.1.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　只测两个点会漏掉什么}\label{ux95eeux9898-a-ux53eaux6d4bux4e24ux4e2aux70b9ux4f1aux6f0fux6389ux4ec0ux4e48}
+
+对 \(x^2\) 作等权直线拟合。用区间 \([-1,1]\) 上的两点高斯公式，计算每条直线的平均平方损失，取计算值最小的直线。所得直线和最小损失各自正确吗？
+
+\textbf{解}　两个节点为 \(\pm\frac1{\sqrt3}\)。让直线通过两点就能把计算值降到零，得到 \(p=\frac13\)，这条直线恰好正确。但真实平均损失为 \(\frac4{45}\)。展开 \((x^2-p)^2=x^4-2x^2p+p^2\)，后两项次数至多为三，求积完全精确。漏掉的误差来自 \(x^4\) 一项，对所有候选直线都一样，所以选出的直线未受影响。
+
+\Needspace{6\baselineskip}\subsection{问题 B　两种使用习惯共用一个设置}\label{ux95eeux9898-b-ux4e24ux79cdux4f7fux7528ux4e60ux60efux5171ux7528ux4e00ux4e2aux8bbeux7f6e}
+
+两组用户的输入密度分别为 \(\frac{1+x}2\) 与 \(\frac{1-x}2\)。只能给两组用户同一条直线，要求两组平均平方损失中较大者尽量小。求解。
+
+\textbf{解}　两个损失的平均恰为均匀分布下的损失，不小于 \(\frac4{45}\)，较大者也就不小于此数。取 \(p=\frac13\)，误差平方为偶函数，两组损失相同，恰好取到下界。能取到下界的直线也必须使均匀分布下的损失最小，故唯一。
+
+\Needspace{34\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 C　加上非负输出限制}\label{ux95eeux9898-c-ux52a0ux4e0aux975eux8d1fux8f93ux51faux9650ux5236}
+
+在开篇的分布下，要求 \(p(x)\ge0\) 对 \(-1\le x\le1\) 恒成立。求最佳直线。
+
+\textbf{解}　原解只在靠近左端点时违规，先尝试让 \(p(-1)=0\)，即 \(p(x)=s(1+x)\)。在这个方向上消去误差的一次项，得
+
+\[
+s=\frac{A(x^2(1+x))}{A((1+x)^2)}
+=\frac{\frac13+\frac15}{1+\frac23+\frac13}
+=\frac4{15}.
+\]
+
+这条直线可行。记 \(e=x^2-s(1+x)\)，则 \(A(e(1+x))=0\)，\(A(e)=\frac13-\frac4{15}\cdot\frac43=-\frac1{45}\)。任一可行直线与它之差均可写成 \(q=u+v(1+x)\)，其中 \(u=q(-1)\ge0\)。于是平均损失的增量为
+
+\[
+A(q^2)-2A(eq)=A(q^2)+\frac{2u}{45}\ge0.
+\]
+
+等号仅在 \(q=0\) 时成立，所以这一候选确为唯一最佳解。
+
+\Needspace{6\baselineskip}\subsection{问题 D　若对每一种权重都最佳}\label{ux95eeux9898-d-ux82e5ux5bf9ux6bcfux4e00ux79cdux6743ux91cdux90fdux6700ux4f73}
+
+设 \(f\) 在 \([-1,1]\) 上连续，同一条直线 \(p\) 对每个连续严格正的权函数都使平方误差积分最小。证明 \(f=p\)。
+
+\textbf{证明}　写 \(e=f-p\)，则对每个这样的 \(w\) 都有 \(\int_{-1}^1 we\,dx=0\)。取 \(w=1\)，再取 \(w=1+\delta e\)，其中 \(\delta=\frac1{1+\|e\|_\infty}>0\)，保证第二个权函数处处为正。两式相减得 \(\delta\int_{-1}^1 e^2\,dx=0\)。由连续性 \(e\) 恒为零。这里只动用了平移方向。
+
+\Needspace{6\baselineskip}\section{9.1.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+不对两个系数求偏导，说明最佳直线为什么经过 \((A(x),A(f))\)。哪一项决定应往哪边倾斜？只知道平均输入和平均输出，能否恢复斜率？
+
+若把 \(p\) 换成二次多项式，除平移和改变斜率，还要沿什么方向试探？若误差与这三个方向的乘积积分全为零，怎样用一次平方展开证明最佳性？
+
+\end{document}

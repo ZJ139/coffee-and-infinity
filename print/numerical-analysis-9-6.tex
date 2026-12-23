@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第9章　二范数下的逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={9.6 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 9.6 注记\par}\vspace{6pt}
+{\large 第9章　二范数下的逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　想找一个三次多项式 \(p\)，使得 \(\int_{-1}^1p(x)q(x)\,dx=0\) 对每个次数至多为二的多项式 \(q\) 都成立。若把 \(p\) 写成某个函数 \(F\) 的三阶导数，经过三次分部积分，\(q\) 会消失。怎样让边界项也全都消失？
+
+再把积分区间改成 \((0,\infty)\)，权函数改成 \(e^{-x}\)。这时还需要在两个端点各安排一个三重零点吗？
+
+\textbf{教材范围}　第 272---273 页 §9.6 及第 274 页习题 9.4、9.5。以教材书目为线索，串起罗德里格公式、归一化与求积。范数计算和两点求积为补充推导。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{9.6.1 从要消掉的边界项倒推}\label{ux4eceux8981ux6d88ux6389ux7684ux8fb9ux754cux9879ux5012ux63a8}
+
+取 \(q\in P_2\)。按开篇的想法逐次分部积分，得
+
+\[
+\int_{-1}^1 F'''q\,dx
+=\big[F''q-F'q'+Fq''\big]_{-1}^1
+-\int_{-1}^1 Fq'''\,dx.
+\]
+
+最后的积分已经为零。若 \(F,F',F''\) 在两端都为零，前面三项也同时消失。要使 \(F'''\) 恰为三次，可取六次多项式 \(F\)。两个端点各占去三个零点的重数，除了常数因子以外，选择只剩下
+
+\[
+F(x)=(1-x)^3(1+x)^3.
+\]
+
+这里没有求解任何一个关于系数的方程。三个正交条件都来自同一件事，即把三个导数转移给次数小于三的多项式。
+
+推广到正权函数 \(w\)，希望构造
+
+\[
+\varphi_j(x)=\frac{1}{w(x)}\frac{d^j}{dx^j}F_j(x).
+\]
+
+这样加权积分中的 \(w\) 就会约去。要使这种\textbf{罗德里格型公式}有效，须逐项核对三件事。除以 \(w\) 后所得函数确为 \(j\) 次多项式，分部积分移走全部导数时边界项消失，相关积分都收敛。下面两道题的区别主要在于边界项如何消失。
+
+\Needspace{6\baselineskip}\section{9.6.2 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 9.4　有限区间上的勒让德多项式}\label{ux4e60ux9898-9.4-ux6709ux9650ux533aux95f4ux4e0aux7684ux52d2ux8ba9ux5fb7ux591aux9879ux5f0f}
+
+对 \(0\le k\le n\)，证明 \((1-x^2)^n\) 的 \(k\) 阶导数可分解为 \((1-x^2)^{n-k}\) 与某个 \(k\) 次多项式的乘积。由此构造正交系，核对例 9.6 的前四个多项式。
+
+\textbf{证明}　记 \(D=d/dx\)。固定 \(n\)，从 \(q_0=1\) 开始。若 \(D^k(1-x^2)^n=(1-x^2)^{n-k}q_k\)，则对 \(k<n\) 求导，得
+
+\[
+q_{k+1}=(1-x^2)q_k'-2(n-k)xq_k.
+\]
+
+若 \(q_k\) 的最高次项为 \(a_kx^k\)，右端 \(x^{k+1}\) 的系数为 \(-(2n-k)a_k\)，不为零。归纳得到 \(\deg q_k=k\)。特别地，\(k<n\) 时至少剩下一个因子 \(1-x^2\)，因而这些阶数的导数在两端全为零。
+
+按题设令 \(U_j=D^j(1-x^2)^j\)。刚才的结论在 \(n=k=j\) 时给出 \(\deg U_j=j\)。对任意 \(q\in P_{j-1}\)，\(j\ge1\)，逐次分部积分得
+
+\[
+\int_{-1}^1 U_jq\,dx
+=(-1)^j\int_{-1}^1(1-x^2)^j q^{(j)}(x)\,dx=0.
+\]
+
+每次边界项中对 \((1-x^2)^j\) 所求的导数至多为 \(j-1\) 阶，故全都消失。取 \(q=U_k\)，\(0\le k<j\)，就得到题设正交性。
+
+还需按例 9.6 令多项式在 \(1\) 处取值为 \(1\)。将 \((1-x^2)^j\) 写成 \((1-x)^j(1+x)^j\)，在 \(x=1\) 处，只有把 \(j\) 个导数全部落到第一个因子上才有贡献，所以
+
+\[
+U_j(1)=(-1)^j2^j j!.
+\]
+
+记 \(L_j\) 为归一化后的勒让德多项式，以免与多项式空间 \(P_j\) 混淆。于是
+
+\[
+L_j(x)=\frac{1}{2^j j!}D^j(x^2-1)^j.
+\]
+
+直接求导并除以对应的常数，得到
+
+\[
+\begin{aligned}
+L_0(x)&=1,\qquad L_1(x)=x,\\
+L_2(x)&=\frac12(3x^2-1),\\
+L_3(x)&=\frac12(5x^3-3x).
+\end{aligned}
+\]
+
+例如开篇构造的三阶导数正是 \(-48L_3\)。若直接拿题中的导数与例 9.6 比较，连一次项的符号都会不一样。
+
+\Needspace{6\baselineskip}\subsection{习题 9.5　半无穷区间上的拉盖尔多项式}\label{ux4e60ux9898-9.5-ux534aux65e0ux7a77ux533aux95f4ux4e0aux7684ux62c9ux76d6ux5c14ux591aux9879ux5f0f}
+
+固定 \(j\ge0\)，证明 \(D^k(x^je^{-x})=x^{j-k}q_k(x)e^{-x}\)，其中 \(0\le k\le j\)，\(\deg q_k=k\)。再证明 \(V_j=e^xD^j(x^je^{-x})\) 构成关于 \(e^{-x}\) 的正交系，写出前四项。
+
+\textbf{证明}　照样从 \(q_0=1\) 开始。对 \(k<j\)，分别对 \(x^{j-k}\)、\(q_k\) 和 \(e^{-x}\) 求导，提出公因子后得到
+
+\[
+q_{k+1}=(j-k)q_k+xq_k'-xq_k.
+\]
+
+最后一项贡献唯一的最高次项。因此 \(q_k\) 的次数为 \(k\)，最高次项系数为 \((-1)^k\)。令 \(k=j\) 得 \(V_j=q_j\)。
+
+这里区间无界，须另查收敛性。对任意非负整数 \(m\)，\(x^m e^{-x/2}\) 在正半轴上有界，故 \(x^m e^{-x}\) 趋于零且可积。所有多项式的乘积乘上 \(e^{-x}\) 也绝对可积。
+
+取 \(q\in P_{j-1}\)，\(j\ge1\)。先在 \([0,R]\) 上分部积分 \(j\) 次。每个边界项形如
+
+\[
+(-1)^\ell\left[D^{j-1-\ell}(x^je^{-x})q^{(\ell)}(x)\right]_0^R,
+\qquad 0\le\ell<j.
+\]
+
+在 \(0\) 处，前一个因子至少含有 \(x^{1+\ell}\)。在 \(R\) 处，整个乘积是一个多项式乘以 \(e^{-R}\)，随 \(R\to\infty\) 趋于零。于是
+
+\[
+\int_0^\infty e^{-x}V_jq\,dx
+=(-1)^j\int_0^\infty x^je^{-x}q^{(j)}(x)\,dx=0.
+\]
+
+取 \(q=V_k\)，\(0\le k<j\)，即得两两正交。按题中未除以 \(j!\) 的约定，
+
+\[
+\begin{aligned}
+V_0(x)&=1,\\
+V_1(x)&=1-x,\\
+V_2(x)&=2-4x+x^2,\\
+V_3(x)&=6-18x+9x^2-x^3.
+\end{aligned}
+\]
+
+由乘积求导公式，\(V_j(0)=j!\)。查表时若看到二次项为 \(1-2x+x^2/2\)，那一列取的是 \(V_j/j!\)。
+
+\Needspace{6\baselineskip}\section{9.6.3 用最高次项计算平方范数}\label{ux7528ux6700ux9ad8ux6b21ux9879ux8ba1ux7b97ux5e73ux65b9ux8303ux6570}
+
+投影系数的分母是正交多项式的平方范数。直接展开一个 \(j\) 次多项式的平方，要积分到 \(2j\) 次。能否仍旧只看最高次项？
+
+将习题 9.4 中的测试函数换成 \(L_j\) 自己。这次转移 \(j\) 个导数以后，留下一个常数。设 \(L_j\) 的最高次项系数为 \(\kappa_j\)。由罗德里格公式，
+
+\[
+\kappa_j=\frac{(2j)!}{2^j(j!)^2},\qquad
+L_j^{(j)}=j!\kappa_j.
+\]
+
+故用 \(I_j=\int_{-1}^1(1-x^2)^j\,dx\) 可将平方范数写作
+
+\[
+\begin{aligned}
+\int_{-1}^1 L_j^2\,dx
+&=\frac{1}{2^j j!}\int_{-1}^1(1-x^2)^jL_j^{(j)}(x)\,dx\\
+&=\frac{\kappa_j}{2^j}I_j.
+\end{aligned}
+\]
+
+当 \(j\ge1\) 时，积分 \(x(1-x^2)^j\) 的导数，两端相减为零，故
+
+\[
+0=I_j-2j(I_{j-1}-I_j).
+\]
+
+由 \(I_0=2\) 得 \(I_j=2^{2j+1}(j!)^2/(2j+1)!\)，代回便有
+
+\[
+\int_{-1}^1 L_j(x)^2\,dx=\frac{2}{2j+1}.
+\]
+
+同理，\(V_j^{(j)}=(-1)^j j!\)，所以
+
+\[
+\begin{aligned}
+\int_0^\infty e^{-x}V_j(x)^2\,dx
+&=(-1)^j\int_0^\infty x^je^{-x}V_j^{(j)}(x)\,dx\\
+&=j!\int_0^\infty x^je^{-x}\,dx=(j!)^2.
+\end{aligned}
+\]
+
+最后用了一次递推。对 \(j\ge1\)，分部积分把 \(\int_0^\infty x^je^{-x}\,dx\) 化为前一阶的 \(j\) 倍，初值为 \(1\)。
+
+因此，\(L_j(1)=1\) 并不保证 \(\|L_j\|_2=1\)。另一方面，\(V_j/j!\) 在 \(0\) 处取值为一，同时还恰好具有单位范数。使用不同的表格时，先核查归一化，再决定投影系数能否直接取内积。
+
+\Needspace{6\baselineskip}\section{9.6.4 两个零点为什么能算准三次积分}\label{ux4e24ux4e2aux96f6ux70b9ux4e3aux4ec0ux4e48ux80fdux7b97ux51c6ux4e09ux6b21ux79efux5206}
+
+把 \(L_2\) 化成首一形式，得到 \(\pi_2(x)=x^2-1/3\)，其两个零点为 \(\pm t\)，其中 \(t=1/\sqrt3\)。只在这两点读取函数值，定义
+
+\[
+Q(f)=f(-t)+f(t).
+\]
+
+它能精确积分任意一次多项式，因为 \(Q(1)=2\) 且 \(Q(x)=0\)。现在取 \(p\in P_3\)，用多项式除法写成
+
+\[
+p(x)=\pi_2(x)s(x)+r(x),\qquad s,r\in P_1.
+\]
+
+求积时，\(\pi_2s\) 在两个节点都为零。积分时，\(\pi_2\) 与 \(s\) 正交，这一部分也为零。剩下的 \(r\) 已经能够算准，所以
+
+\[
+\int_{-1}^1 p(x)\,dx=\int_{-1}^1r(x)\,dx=Q(r)=Q(p).
+\]
+
+可将精度再提高一次吗？取 \(p=\pi_2^2\)，两个读数仍是零，积分却是 \(4/9\) 乘以 \(L_2\) 的平方范数，即 \(8/45\)。这个例子也说明，检查次数上限时，应当让所有节点同时给出零读数，再让被积函数在其余地方保持同号。
+
+\Needspace{12\baselineskip}
+
+\Needspace{6\baselineskip}\section{9.6.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　只检查函数值会漏掉什么}\label{ux95eeux9898-a-ux53eaux68c0ux67e5ux51fdux6570ux503cux4f1aux6f0fux6389ux4ec0ux4e48}
+
+在 \([-1,1]\) 上取 \(F=1-x^4\)。它在两端都为零。\(F''\) 是否与所有一次多项式正交？
+
+\textbf{解}　取 \(q=1\) 即得 \(\int_{-1}^1 F''=F'(1)-F'(-1)=-8\)。这里 \(F\) 的零点只有一重，第一次分部积分就留下了 \(F'\) 的边界项。
+
+\Needspace{6\baselineskip}\subsection{问题 B　右端权重更大的区间}\label{ux95eeux9898-b-ux53f3ux7aefux6743ux91cdux66f4ux5927ux7684ux533aux95f4}
+
+在 \((0,1)\) 上取 \(w(x)=x\)。仿照习题 9.4，构造与 \(1,x\) 正交的首一二次多项式。
+
+\textbf{解}　为使两端的边界项都消失，\(F\) 应在两端至少有二重零点。为使 \(F''\) 还可以除以 \(x\)，在 \(x=0\) 处再多留一重。取 \(F=x^3(1-x)^2\)，则
+
+\[
+\frac{F''(x)}x=6-24x+20x^2.
+\]
+
+除以 \(20\) 得 \(x^2-6x/5+3/10\)。前两阶加权矩为零，故从 \(x^2\) 中减去它，正好得到 §9.3 问题 A 的最佳直线。权函数整体乘以二不改变正交性。
+
+\Needspace{6\baselineskip}\subsection{问题 C　从函数的导数判断投影系数的符号}\label{ux95eeux9898-c-ux4eceux51fdux6570ux7684ux5bfcux6570ux5224ux65adux6295ux5f71ux7cfbux6570ux7684ux7b26ux53f7}
+
+设 \(f\in C^j[-1,1]\)。把 \(f\) 向 \(P_n\) 作等权正交投影，\(n\ge j\)。证明若 \(f^{(j)}\) 处处为正，则 \(L_j\) 的展开系数为正。
+
+\textbf{证明}　使用平方范数公式及 \(j\) 次分部积分，边界项与习题 9.4 相同。所求系数为
+
+\[
+\frac{2j+1}{2}\int_{-1}^1f(x)L_j(x)\,dx
+=\frac{2j+1}{2^{j+1}j!}\int_{-1}^1(1-x^2)^jf^{(j)}(x)\,dx>0.
+\]
+
+例如 \(f(x)=e^x\) 的每个勒让德系数都为正，虽然参与积分的 \(L_j\) 在 \(j\ge1\) 时会改变符号。
+
+\Needspace{23\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　两个不对称的采样点}\label{ux95eeux9898-d-ux4e24ux4e2aux4e0dux5bf9ux79f0ux7684ux91c7ux6837ux70b9}
+
+要用两个读数近似 \(\int_0^\infty e^{-x}f(x)\,dx\)，怎样选节点与权重，使三次以内的多项式都能算准？
+
+\textbf{解}　取 \(V_2\) 的两根 \(u=2-\sqrt2\) 和 \(v=2+\sqrt2\)。设对应权重为 \(A,B\)。要求常数与一次函数的积分准确，便有 \(A+B=1\)，\(Au+Bv=1\)。解得
+
+\[
+A=\frac{2+\sqrt2}{4},\qquad B=\frac{2-\sqrt2}{4}.
+\]
+
+任意 \(p\in P_3\) 除以 \(V_2\)，商和余式都在 \(P_1\) 中。含因子 \(V_2\) 的一项积分为零，两个读数也为零。余式由上面两式保证算准。若取 \(V_2^2\)，真实积分为 \(4\)，求积结果为零，精度恰好止于三次。
+
+\Needspace{6\baselineskip}\section{9.6.6 闭卷自测与阅读线索}\label{ux95edux5377ux81eaux6d4bux4e0eux9605ux8bfbux7ebfux7d22}
+
+为什么在有限区间上需要照顾两个端点，在半无穷区间上只需把一个端点的零点写进多项式因子？若将正交多项式乘以常数，平方范数、投影系数和求积节点各怎样变化？
+
+教材列出的书目可以按问题选读。查勒让德、拉盖尔多项式的规范化与公式，可对照 Abramowitz 和 Stegun 主编的《数学函数手册》第 22 章。研究零点、递推与正交系的一般性质，可读 Szegő、Freud 和 Nevai 各自的《正交多项式》。第 272 页第一条所列 1971 年专著的作者姓氏应为 Freud。
+
+若关心计算方法，可从 Gautschi 在 1996 年发表于 \emph{Acta Numerica} 第 5 卷第 45---119 页的综述读起，再查 Gautschi、Golub 和 Opfer 主编的《正交多项式的应用与计算》。逼近理论部分可接续上一章所列的 Powell 和 Cheney 两书。
+
+进入第十章前，把上面两点求积的证明倒过来想。若给你 \(m\) 个不同节点，并保证所有次数至多 \(2m-1\) 的多项式都能算准，将节点多项式乘以任意一个次数至多为 \(m-1\) 的多项式。这个乘积的每个读数都为零，它的积分必须满足什么条件？
+
+\end{document}

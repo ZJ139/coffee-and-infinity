@@ -1,0 +1,286 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第9章　二范数下的逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={9.5 两种逼近的比较},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 9.5 两种逼近的比较\par}\vspace{6pt}
+{\large 第9章　二范数下的逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　在 \([0,1]\) 上用四次多项式逼近 \(e^{2x}\)。有人拿出误差曲线，指着从左到右六个交替出现的峰谷说，已经找到了最佳一致逼近。你还要向他索取哪六个读数？如果两个端点的误差特别大，可以怎样改变最小二乘问题，让算法多照顾这两个位置？
+
+先想一想，把权函数在两个端点的取值各放大一百万倍，对积分结果有多少影响？
+
+\textbf{教材范围}　第 270---272 页 §9.5，定理 9.5、图 9.4、图 9.5 及第 275---276 页习题 9.9、9.10。补证连续误差含有整段零点时的变号结论，复算图中的误差极值。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{9.5.1 正交性怎样迫使误差变号}\label{ux6b63ux4ea4ux6027ux600eux6837ux8febux4f7fux8befux5deeux53d8ux53f7}
+
+在 §8.5 末尾，我们借一个低次多项式跟随误差的符号，处理了只有有限个零点的情形。现在误差可能在一整段上等于零，甚至在一个点附近无穷次振荡。应该数什么？
+
+\textbf{定理 9.5（投影误差的变号次数）}　设 \(a<b\)，\(n\ge0\)，\(f\in C[a,b]\setminus P_n\)，权函数 \(w\) 在 \((a,b)\) 上连续、严格为正且可积。令 \(p_n\) 是 \(f\) 在 \(P_n\) 中的加权二范数最佳逼近，记 \(r=f-p_n\)。存在
+
+\[
+a<x_0<x_1<\cdots<x_{n+1}<b,\qquad
+r(x_i)r(x_{i+1})<0\quad(0\le i\le n).
+\]
+
+这就是至少变号 \(n+1\) 次的含义。每对相邻取样点之间至少有一个零点。若中间有一段为零，只需在这段中选一道分界，不能断言某个零点的任意小邻域内都有正值和负值。
+
+\textbf{证明}　由定理 9.3，
+
+\[
+\int_a^b w(x)r(x)q(x)\,dx=0\qquad(q\in P_n).
+\]
+
+令 \(q=1\) 即知 \(r\) 必有正值和负值，否则它在某个小闭区间上严格同号且与零隔开，积分不可能为零。现在试着用次数更高的 \(q\) 逐次消去变号。
+
+反设能抽出的交替非零值至多有 \(n+1\) 个。取一列最长的，记自变量为 \(t_0<\cdots<t_k\)，其中 \(k\le n\)。在 \(t_0\) 左边不能有与 \(r(t_0)\) 异号的值，否则可以向左延长。右端同理。
+
+看相邻的 \(t_{j-1},t_j\)。在这个区间内，先出现与右端同号的值、后出现与左端同号的值，就能在两点之间再插入两点，违背最长性。因此略去零值以后，与左端同号的一组全在前，与右端同号的一组全在后。由连续性，可在两组间取一个零点 \(s_j\) 作为分界，例如取左组自变量的上确界。
+
+于是多项式
+
+\[
+q(x)=\sigma\prod_{j=1}^k(x-s_j),\qquad \sigma\in\{1,-1\},
+\]
+
+恰好在这些分界处换号。选定 \(\sigma\) 使 \(r(t_0)q(t_0)>0\)，便在整个区间上有 \(rq\ge0\)，并且在 \(t_0\) 附近严格为正。这与 \(q\in P_n\) 给出的正交条件矛盾。证毕。
+
+当 \(f\in P_n\) 时，误差处处为零，谈不上交替取正负值。这正是定理排除它的原因。对于一般的 \(L_w^2\) 元素，也不能任意选定若干点，拿该代表元的点值来刻画投影。
+
+\Needspace{6\baselineskip}\section{9.5.2 六个读数给出怎样的保证}\label{ux516dux4e2aux8bfbux6570ux7ed9ux51faux600eux6837ux7684ux4fddux8bc1}
+
+令 \(E_n(f)\) 表示最佳一致误差。设 \(q\in P_n\)，在依次排列的 \(n+2\) 个点处，\(f-q\) 的非零值正负交替。记其中最小的绝对值为 \(m\)，另求得整个区间上误差绝对值的最大值 \(M\)。则
+
+\[
+m\le E_n(f)\le M.
+\]
+
+若另一个次数至多为 \(n\) 的多项式在各点的误差绝对值都小于 \(m\)，则它减去 \(q\) 在所选各点就要与 \(f-q\) 同号，因而至少有 \(n+1\) 个根，矛盾。右边直接用 \(q\) 作候选即可。
+
+注意两个数的分工。下界只需若干读数。上界需要检查全区间，不能把有限次抽样中的最大值径直当作 \(M\)。若 \(m=M\)，就得到第八章的交错判据。若 \(m>0\)，则
+
+\[
+1\le\frac{\|f-q\|_\infty}{E_n(f)}\le\frac M m.
+\]
+
+教材把具有足够多次变号的逼近称为近最佳逼近。这个称呼描述了误差曲线的形状。要给出误差比，还需量出各个峰谷的高度。
+
+\Needspace{6\baselineskip}\section{9.5.3 用同一个函数比较三条曲线}\label{ux7528ux540cux4e00ux4e2aux51fdux6570ux6bd4ux8f83ux4e09ux6761ux66f2ux7ebf}
+
+回到开篇。取 \(f(x)=e^{2x}\)，\(0\le x\le1\)。用 \(p_4^*\) 表示\href{https://zj139.github.io/coffee-and-infinity/notes/d8b84be02f8baad47a47e80f/\#854-\%E5\%A4\%8D\%E7\%AE\%97\%E6\%8C\%87\%E6\%95\%B0\%E5\%87\%BD\%E6\%95\%B0\%E7\%9A\%84\%E5\%85\%AD\%E4\%B8\%AA\%E5\%B3\%B0\%E8\%B0\%B7}{第八章算出的一致最佳多项式}，用 \(p_4\) 表示等权二范数投影。记 \(L_j\) 为在 \(1\) 处归一的勒让德多项式。由变量代换 \(u=2x-1\)，
+
+\[
+\int_0^1 L_j(2x-1)^2\,dx=\frac1{2j+1}.
+\]
+
+这里仅用 \(0\le j\le4\)，前四个见例 9.6，第五个为 \(L_4(u)=(35u^4-30u^2+3)/8\)。逐项积分即得上式。
+
+\Needspace{8\baselineskip}
+
+将例 9.6 的基移到单位区间，代入式 (9.13)，得到
+
+\[
+p_4(x)=\sum_{j=0}^4(2j+1)L_j(2x-1)
+\int_0^1 e^{2s}L_j(2s-1)\,ds.
+\]
+
+需要的积分只用五个矩。设 \(I_k=\int_0^1 s^k e^{2s}\,ds\)。分部积分给出 \(I_0=(e^2-1)/2\) 及 \(I_k=(e^2-kI_{k-1})/2\)，其中 \(k\ge1\)。例如一次项系数为 \(3(2I_1-I_0)=3\)。保留足够精度到最后再作减法。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/legendre-error.pdf}
+\par\smallskip\small 图 9.4　等权投影与一致最佳逼近。纵坐标为实际误差的 \(1000\) 倍。右端点的橙色峰高已超过深蓝色峰高的两倍。\end{minipage}\end{center}
+
+怎样减小两个端点附近的偏差？改动孤立两点的权值不影响积分。让端点\textbf{附近}一小段的权重增大才有用。取
+
+\[
+w(x)=\frac1{\sqrt{x(1-x)}},\qquad
+x=\frac{1+\cos\theta}{2},\qquad 0<\theta<\pi.
+\]
+
+代换后 \(w(x)\,dx=-d\theta\)，积分方向反转，\(T_j(2x-1)\) 变为 \(\cos(j\theta)\)。这就把一个端点带奇性的积分化成了光滑的积分。记
+
+\[
+B_j=\frac1\pi\int_0^\pi e^{1+\cos\theta}\cos(j\theta)\,d\theta.
+\]
+
+由例 9.7，常数项的范数平方为 \(\pi\)，其余各项为 \(\pi/2\)。于是加权投影为
+
+\[
+p_{4,w}(x)=B_0+2\sum_{j=1}^4 B_jT_j(2x-1).
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/chebyshev-weight.pdf}
+\par\smallskip\small 图 9.5　切比雪夫权投影与一致最佳逼近。此图仍将误差乘以 \(1000\)，纵轴范围缩小。比较两图时以刻度为准。\end{minipage}\end{center}
+
+\textbf{怎样重算下表？}　两种情形都可用幂基独立复核。把总权重归一成 \(1\)，令 \(\mu_j\) 表示 \(x^j\) 的加权平均。等权时 \(\mu_j=1/(j+1)\)，切比雪夫权下由 \(x=\cos^2(\theta/2)\) 和偶次余弦积分递推得
+
+\[
+\mu_j=\frac{\binom{2j}{j}}{4^j}.
+\]
+
+写 \(p(x)=\sum_{k=0}^4 c_k x^k\)。将指数函数按幂展开，用前一百项构造右端，在 \(96\) 位十进制精度下解五阶正规方程
+
+\[
+\sum_{k=0}^4\mu_{j+k}c_k
+=\sum_{\ell=0}^\infty\frac{2^\ell}{\ell!}\mu_{j+\ell},
+\qquad 0\le j\le4.
+\]
+
+每个右端的截断误差至多为 \(8\cdot2^{100}/100!\)。采用高精度是为了抵消幂基病态和求差的影响。日常计算更适合直接用正交基。
+
+对 \(r=f-p\)，在 \((0.01,0.20)\)、\((0.21,0.49)\)、\((0.51,0.79)\)、\((0.80,0.99)\) 四段上，\(r'\) 的端点值逐段异号。每段二分 \(270\) 次，再补上两个端点。为什么没有遗漏？若 \(r'\) 有五个不同零点，反复用罗尔定理将得到 \(r^{(5)}\) 有零点，与 \(r^{(5)}(x)=32e^{2x}>0\) 矛盾。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+等权位置 & 等权误差 & 加权位置 & 加权误差 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.000000000 & -0.002738055 & 0.000000000 & -0.001361747 \\
+0.121109958 & 0.001171998 & 0.098823622 & 0.001381870 \\
+0.365599751 & -0.001008948 & 0.354381732 & -0.001437614 \\
+0.651018332 & 0.001062387 & 0.663603059 & 0.001513166 \\
+0.886391204 & -0.001346067 & 0.908044309 & -0.001580226 \\
+1.000000000 & 0.003281507 & 1.000000000 & 0.001607355 \\
+\end{longtable}
+
+这六行列出实际误差，保留九位小数。两种投影都五次变号。用 §8.5 中的 \(E_4(f)\approx0.001485997\) 作分母，最大误差分别约为最佳值的 \(2.208\) 倍和 \(1.082\) 倍。第二种在这个例子里非常接近一致最佳，峰高仍不完全相同。问题 C 将说明，换成别的函数，切比雪夫权也可能使最大误差增大。
+
+\Needspace{6\baselineskip}\section{9.5.4 提高一次能沿用哪些结果}\label{ux63d0ux9ad8ux4e00ux6b21ux80fdux6cbfux7528ux54eaux4e9bux7ed3ux679c}
+
+固定权函数和一列正交多项式 \(\phi_j\)。若已算得 \(p_n\)，令
+
+\[
+\gamma_{n+1}=\frac{\langle f-p_n,\phi_{n+1}\rangle_w}
+{\|\phi_{n+1}\|_{2,w}^2},\qquad
+p_{n+1}=p_n+\gamma_{n+1}\phi_{n+1}.
+\]
+
+新误差仍垂直于 \(P_n\)，另由系数的选法垂直于 \(\phi_{n+1}\)。这就验证了它在 \(P_{n+1}\) 上的最佳性。再用勾股恒等式，
+
+\[
+\|f-p_n\|_{2,w}^2-\|f-p_{n+1}\|_{2,w}^2
+=\frac{|\langle f,\phi_{n+1}\rangle_w|^2}
+{\|\phi_{n+1}\|_{2,w}^2}.
+\]
+
+这给出了升一次的确切收益。若右端为零，只能说这个方向没用，不能据此判定之后所有方向都无用。例如在对称区间和偶权下用一次多项式逼近 \(x^2\)，增加一次项没有帮助，增加二次项却能把误差消到零。
+
+这里沿用了同一个内积。若同时改变权函数，旧系数一般要重算。对一致最佳逼近，旧的交错点可供下一轮迭代选初值，却没有上述只添一项的保证。等距插值升阶时若重排全部节点，通常也要重算系数；若保留原节点再添一个，牛顿插值则能沿用旧结果。
+
+\Needspace{6\baselineskip}\section{9.5.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 9.9　对称性让哪些系数消失}\label{ux4e60ux9898-9.9-ux5bf9ux79f0ux6027ux8ba9ux54eaux4e9bux7cfbux6570ux6d88ux5931}
+
+在 \((-a,a)\) 上取正偶权 \(w\)。按次数递增对 \(1,x,x^2,\ldots\) 作格拉姆--施密特正交化。证明所得多项式的奇偶性与次数相同，并据此判定奇函数或偶函数的投影中必为零的系数。
+
+\textbf{证明}　把第 \(j\) 个正交多项式首一化，记为 \(u_j\)。由偶权和变量代换，\(v_j(x)=(-1)^j u_j(-x)\) 也与所有次数低于 \(j\) 的多项式正交。它与 \(u_j\) 的最高次项相同，故差 \(d=u_j-v_j\) 的次数至多为 \(j-1\)，且
+
+\[
+\langle d,d\rangle_w=\langle u_j,d\rangle_w-\langle v_j,d\rangle_w=0.
+\]
+
+所以 \(d=0\)。乘非零常数不影响奇偶性。若 \(f\) 为偶函数，\(f\phi_{2k+1}w\) 为奇函数，故所有奇次系数为零。若 \(f\) 为奇函数，同理所有偶次系数为零。
+
+\Needspace{6\baselineskip}\subsection{习题 9.10　跳跃函数怎样投影}\label{ux4e60ux9898-9.10-ux8df3ux8dc3ux51fdux6570ux600eux6837ux6295ux5f71}
+
+取 \(w=1\)，令 \(H\) 在 \((0,1)\) 上恒等于 \(1\)，再将它奇延拓到 \((-1,1)\)。分别求它在 \(P_0,P_1,P_2\) 中的最佳二范数逼近。
+
+\textbf{解}　由奇性可取 \(H(0)=0\)，单点值不影响二范数。由习题 9.9，常数项与二次项在勒让德展开中消失。一次项为
+
+\[
+\frac{\int_{-1}^1 H(x)x\,dx}{\int_{-1}^1 x^2\,dx}\,x
+=\frac{2\int_0^1x\,dx}{2\int_0^1x^2\,dx}\,x
+=\frac32 x.
+\]
+
+故 \(p_0=0\)，\(p_1=p_2=3x/2\)。误差平方由 \(2\) 降到 \(2-1^2/(2/3)=1/2\)。
+
+\Needspace{8\baselineskip}
+
+在零点附近，任何连续函数 \(q\) 都有
+
+\[
+\sup_{-1<x<1}|H(x)-q(x)|
+\ge\max\{|1-q(0)|,|-1-q(0)|\}\ge1.
+\]
+
+积分误差能缩小与跳跃处难以一致逼近并不矛盾。
+
+\Needspace{6\baselineskip}\section{9.5.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　两种最佳能否重合}\label{ux95eeux9898-a-ux4e24ux79cdux6700ux4f73ux80fdux5426ux91cdux5408}
+
+在 \([-1,1]\) 取切比雪夫权 \(w=(1-x^2)^{-1/2}\)。求 \(x^{n+1}\) 在 \(P_n\) 中的加权二范数最佳逼近，并判断它是否一致最佳。
+
+\textbf{解}　由习题 9.8，残差是首一化的正交多项式 \(2^{-n}T_{n+1}\)。在 \(n+2\) 个极值点上它交错等幅，故 \(x^{n+1}-2^{-n}T_{n+1}(x)\) 同时满足两种最佳性准则。
+
+\Needspace{6\baselineskip}\subsection{问题 B　误差中间有一段完全为零}\label{ux95eeux9898-b-ux8befux5deeux4e2dux95f4ux6709ux4e00ux6bb5ux5b8cux5168ux4e3aux96f6}
+
+在 \([-1,1]\) 上取等权，令 \(r(x)=\max\{x-1/3,0\}-\max\{-x-1/3,0\}\)。求最佳常数，并说明怎样理解定理 9.5 的一次变号。
+
+\textbf{解}　函数为奇函数，最佳常数为零。左侧 \(r<0\)，右侧 \(r>0\)，中间的 \([-1/3,1/3]\) 整段为零。可取 \(-1/2,1/2\) 两点观察异号值，任取零段内一点作分界。若强求同一个点的任意小邻域中两种符号都出现，就会漏掉这次变号。
+
+\Needspace{30\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 C　加重端点一定使最大误差变小吗}\label{ux95eeux9898-c-ux52a0ux91cdux7aefux70b9ux4e00ux5b9aux4f7fux6700ux5927ux8befux5deeux53d8ux5c0fux5417}
+
+用常数逼近 \([-1,1]\) 上的 \(f(x)=1-|x|\)。在等权与切比雪夫权下分别计算最小二乘解，再比较最大绝对误差。
+
+\textbf{解}　等权平均为 \(1/2\)，它也是值域中点。切比雪夫权下用 \(x=\cos\theta\)，平均为
+
+\[
+\frac1\pi\int_0^\pi (1-|\cos\theta|)\,d\theta=1-\frac2\pi.
+\]
+
+前者的最大误差为 \(1/2\)，后者为 \(2/\pi\)，反而更大。这里端点附近函数值较低，给它们更多权重，使常数向下偏离了值域中点。
+
+\Needspace{6\baselineskip}\subsection{问题 D　只知道一个系数能否排除达标}\label{ux95eeux9898-d-ux53eaux77e5ux9053ux4e00ux4e2aux7cfbux6570ux80fdux5426ux6392ux9664ux8fbeux6807}
+
+设 \(W=\int_a^b w(x)\,dx\)，\(\psi\) 是与 \(P_n\) 正交的单位向量。若 \(|\langle f,\psi\rangle_w|>\varepsilon\sqrt W\)，证明不存在最大绝对误差不超过 \(\varepsilon\) 且次数至多为 \(n\) 的多项式。
+
+\textbf{证明}　对任意 \(q\in P_n\)，由柯西--施瓦茨不等式，
+
+\[
+|\langle f,\psi\rangle_w|
+=|\langle f-q,\psi\rangle_w|
+\le \|f-q\|_{2,w}\le \sqrt W\,\|f-q\|_\infty.
+\]
+
+左端只需计算一次，已经同时排除了整个空间的候选。
+
+\Needspace{6\baselineskip}\section{9.5.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+给出两个误差函数，使它们变号次数相同，而最大误差相差十倍。接着解释，为什么只改有限个点的权重不能改善图 9.4？若把一个新系数算成零，何时还要继续升阶？
+
+回到开篇。先写六个峰谷的带符号读数，再说明为什么你没有漏掉更高的峰。只有这两件事都办到，才能用交错定理确认最佳性。
+
+\end{document}

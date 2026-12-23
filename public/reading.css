@@ -854,12 +854,22 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 @media print{.na-course .na-controls{display:none}}
 
 #minimax-experiment [data-minimax-controls]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:.4em 1.4em;max-width:28em}
-#minimax-experiment input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;margin:0;height:44px;cursor:pointer;--track:4px;background:linear-gradient(var(--selected),var(--selected)) center/100% var(--track) no-repeat}
-#minimax-experiment input[type=range]:is(:active,:focus-visible){--track:6px}
-#minimax-experiment input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:22px;border-radius:11px;background:var(--selected)}
-#minimax-experiment input::-moz-range-thumb{width:36px;height:22px;border:0;border-radius:11px;background:var(--selected)}
-#minimax-experiment .na-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:.6em;margin-block:.5em}
-#minimax-experiment button{padding-inline:.6em}
+:is(#minimax-experiment,#projection-experiment) input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;margin:0;height:44px;cursor:pointer;--track:4px;background:linear-gradient(var(--selected),var(--selected)) center/100% var(--track) no-repeat}
+:is(#minimax-experiment,#projection-experiment) input[type=range]:is(:active,:focus-visible){--track:6px}
+:is(#minimax-experiment,#projection-experiment) input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:22px;border-radius:11px;background:var(--selected)}
+:is(#minimax-experiment,#projection-experiment) input::-moz-range-thumb{width:36px;height:22px;border:0;border-radius:11px;background:var(--selected)}
+:is(#minimax-experiment,#projection-experiment) .na-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:.6em;margin-block:.5em}
+:is(#minimax-experiment,#projection-experiment) button{padding-inline:.6em}
+#projection-experiment .na-controls label{flex:1 1 13em;min-width:0}
+#projection-experiment .na-controls:not([hidden]){align-items:center;max-width:29em}
+#projection-experiment [data-results]{display:grid;grid-template-columns:auto repeat(3,1fr);max-width:30em;font-size:.94em;line-height:1.35;column-gap:.55em;text-align:right}
+#projection-experiment [data-results]>*{border-bottom:1px solid var(--rule-ink);padding-block:.4em;align-self:stretch}
+#projection-experiment [data-results]>:nth-child(4n+1){text-align:left}
+#projection-experiment [data-results]>strong:nth-of-type(2){color:#10136B}
+#projection-experiment [data-results]>strong:nth-of-type(3){text-decoration:underline #D97757 3px;text-underline-offset:4px}
+@media(max-width:460px){
+  #projection-experiment [data-results]{font-size:15px;column-gap:.22em}
+}
 .na-orbits{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .na-orbits select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule-ink);border-radius:var(--corner-radius);min-height:44px;padding:0 .5em}
 .na-orbits [data-trajectory]{display:block;width:100%;max-width:28em;margin:.5em 0}

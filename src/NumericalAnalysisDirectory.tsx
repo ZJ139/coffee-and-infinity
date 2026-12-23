@@ -23,6 +23,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const aliasNote=notes.get('notes/numerical-analysis/ch07-s8.md');
   const bestNote=notes.get('notes/numerical-analysis/ch08-s3.md');
   const chebNote=notes.get('notes/numerical-analysis/ch08-s4.md');
+  const weightNote=notes.get('notes/numerical-analysis/ch09-s1.md');
+  const projectionNote=notes.get('notes/numerical-analysis/ch09-s5.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -398,6 +400,51 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>把端点连线下移三分之二，三处误差等大，符号依次为正、负、正。此时最大绝对误差最小。</noscript>
           <p>参看<a href={entryUrl(bestNote)+'/'}> §8.3 习题 8.9</a>与<a href={entryUrl(chebNote)+'/'}> §8.4 切比雪夫多项式</a>。</p>
           <script defer src="/minimax.js"/>
+        </details>}
+        {weightNote&&projectionNote&&<details className="lecture-toc-chapter na-orbits" id="projection-experiment">
+          <summary>加权投影实验　右边用得多，直线会怎样倾斜？</summary>
+          <p>在区间 [−1, 1] 上用直线代替黑色曲线 y = x²。权函数为 1 + tx。把 t 从 0 调到 1，观察左端读数和两项误差各自怎样变化。</p>
+          <div hidden data-projection-ui="">
+            <svg viewBox="0 0 340 218" data-trajectory="" role="img" aria-labelledby="project-title project-description">
+              <title id="project-title">抛物线与三条最佳直线</title>
+              <desc id="project-description">黑色虚线为一致最佳，深蓝点线为等权投影，橙色实线为随权重改变的投影。各条直线的数值见图下。</desc>
+              <path d="M22 166H318 M170 14V198" stroke="currentColor" strokeWidth=".8" fill="none"/>
+              <path d="M36 34 Q170 298 304 34" stroke="currentColor" strokeWidth="2" fill="none"/>
+              <path d="M36 100H304" stroke="currentColor" strokeWidth="1.7" strokeDasharray="8 5"/>
+              <path d="M36 122H304" stroke="#10136B" strokeWidth="2.5" strokeDasharray="3 3"/>
+              <g stroke="#D97757" strokeWidth="2.8">
+                <line data-fit="" x1="36" x2="304" y1="122" y2="122"/>
+                <circle data-pivot="" fill="#FFFDF9" cx="170" cy="122" r="4"/>
+              </g>
+              <g fill="currentColor" fontSize="15" textAnchor="middle">
+                <text x="36" y="212">−1</text><text x="170" y="212">0</text><text x="304" y="212">1</text>
+                <text x="158" y="38">1</text><text x="325" y="171">x</text>
+              </g>
+            </svg>
+            <div className="na-controls">
+              <label>权重参数 t　<output data-weight-value=""/><input type="range" min="-20" max="20" step="1" defaultValue="0" data-weight="" aria-label="权重参数 t"/></label>
+              <button type="button" data-reverse="">左右互换</button>
+              <button type="button" data-reset="">恢复等权</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <p data-formula=""/>
+              <div data-results="">
+                <div>直线</div><div>左端值</div><div>平方积分</div><div>最大误差</div>
+                <strong>一致最佳</strong><span data-uniform="">0.5000</span><span>0.2333</span><span>0.5000</span>
+                <strong>等权投影</strong><span data-flat="">0.3333</span><span>0.1778</span><span>0.6667</span>
+                <strong>加权投影</strong><span data-left-value=""/><span data-loss=""/><span data-peak=""/>
+              </div>
+              <p data-hint=""/>
+            </div>
+            <details>
+              <summary>图上的空心圆为什么只沿水平线移动？</summary>
+              <p>最佳直线经过平均输入与平均输出构成的点。平均输入为 t 的三分之一，平均输出始终为三分之一。空心圆标出这个点。</p>
+              <p>三行都按当前权函数计算误差平方的积分。总权重为 2，除以 2 才是平均损失。前两条直线的误差平方为偶函数，其中带 tx 的积分恒为零。最大误差取自整个区间，与权值无关。每格改变 0.05，表中数值保留四位小数。</p>
+            </details>
+          </div>
+          <noscript>取 t = 1，加权投影的斜率为 0.4，截距为 0.2。加权平方误差积分降到约 0.1067，左端的绝对误差却升到 1.2。</noscript>
+          <p>参看<a href={entryUrl(weightNote)+'/'}> §9.1 直线的支点</a>与<a href={entryUrl(projectionNote)+'/'}> §9.5 两种逼近的比较</a>。</p>
+          <script defer src="/weighted-projection.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}
