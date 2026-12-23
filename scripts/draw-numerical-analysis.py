@@ -1264,6 +1264,96 @@ def projection_figures():
         save(fig,name)
 
 
+def gauss_figures():
+    chart, save, key = comparison_tools()
+    a, b = .5-1/sqrt(12), .5+1/sqrt(12)
+    x = np.unique(np.r_[np.linspace(0,1,301), a, b])
+    fig, ax = chart()
+    y = (x-.5)**2
+    ax.plot(x,y,color=BLUE,lw=2.4,label=r"$(x-1/2)^2$")
+    ax.axhline(1/12,color=ORANGE,lw=2.1,label=r"$1/12$")
+    for col, where in [(BLUE,y>1/12),(ORANGE,y<1/12)]:
+        ax.fill_between(x,y,1/12,where=where,interpolate=True,color=col,alpha=.16)
+    for u in (a,b):
+        ax.vlines(u,0,1/12,color=INK,lw=.85)
+        dot(ax,u,1/12,ORANGE,9)
+    ax.set(xticks=[0,a,.5,b,1],xticklabels=['0',r'$1/2-1/\sqrt{12}$',r'$1/2$',r'$1/2+1/\sqrt{12}$','1'],
+           ylim=(0,.26),yticks=np.arange(4)/12,yticklabels=['0',r'$1/12$',r'$1/6$',r'$1/4$'])
+    key(ax,2)
+    save(fig,'gauss-1')
+
+    fig, ax = chart()
+    y = 3*(x-b)**2*(x-a)
+    ax.axhline(0,color=INK,lw=.8)
+    ax.plot(x,y,color=BLUE,lw=2.5,label=r'$K_0(x)=3(x-x_1)^2(x-x_0)$')
+    for col, where in [(BLUE,y>=0),(ORANGE,y<=0)]:
+        ax.fill_between(x,y,0,where=where,color=col,alpha=.2)
+    for u in (a,b):
+        dot(ax,u,0,ORANGE,9)
+    ax.set(xticks=[0,a,.5,b,1],xticklabels=['0',r'$x_0$',r'$1/2$',r'$x_1$','1'])
+    key(ax,1)
+    save(fig,'gauss-2')
+
+    fig, ax = chart()
+    ax.axhline(0,color=INK,lw=.9)
+    for u,v,col,legend in [(a,b,BLUE,r'$w(x)=1$'),
+                           ((15-sqrt(106))/42,(15+sqrt(106))/42,ORANGE,r'$w(x)=-\ln x$')]:
+        ax.plot(x,(x-u)*(x-v),color=col,lw=2.4,label=legend)
+        for t in (u,v):
+            dot(ax,t,0,col,9)
+    ax.set(xticks=np.arange(6)/5,ylim=(-.11,.37))
+    key(ax,2)
+    save(fig,'gauss-3')
+
+    fig, ax = chart()
+    y = ((x-a)*(x-b))**2
+    ax.plot(x,y,color=BLUE,lw=2.3,label=r'$(x^2-x+1/6)^2$')
+    ax.fill_between(x,y,0,color=BLUE,alpha=.15)
+    ax.axhline(0,color=INK,lw=.8)
+    for u in (a,b):
+        dot(ax,u,0,ORANGE,9)
+    ax.set(xticks=[0,a,.5,b,1],xticklabels=['0',r'$x_0$',r'$1/2$',r'$x_1$','1'],
+           ylim=(-.0015,.029),yticks=[0,1/144,1/72,1/48,1/36],
+           yticklabels=['0',r'$1/144$',r'$1/72$',r'$1/48$',r'$1/36$'])
+    key(ax,1)
+    save(fig,'gauss-4')
+
+    fig, ax = chart()
+    ax.plot(x,x*x,color=BLUE,lw=2.5,label=r'$f(x)=x^2$')
+    for j in (1,2):
+        ax.axvline(j/3,color=INK,lw=1)
+    for j in range(3):
+        for u in ((j+a)/3,(j+b)/3):
+            ax.vlines(u,0,u*u,color=ORANGE,lw=1.6)
+            dot(ax,u,u*u,ORANGE,8)
+            ax.plot(u,0,marker='|',color=ORANGE,ms=9,mew=2,clip_on=False)
+    ax.set(xticks=np.arange(4)/3,xticklabels=['0',r'$1/3$',r'$2/3$','1'],ylim=(0,1.04))
+    key(ax,1)
+    save(fig,'gauss-5')
+
+    fig, ax = chart()
+    ax.axhline(0,color=INK,lw=.85)
+    ax.plot(x,x*(x-2/3)**2,color=BLUE,lw=2.4,label=r'$x(x-2/3)^2$')
+    ax.plot(x,x*(1-x),color=ORANGE,lw=2.4,label=r'$x(1-x)$')
+    for u in (0,1):
+        dot(ax,u,0,ORANGE,11)
+    for u in (0,2/3):
+        dot(ax,u,0,BLUE,7)
+    ax.set(xticks=[0,1/3,2/3,1],xticklabels=['0',r'$1/3$',r'$2/3$','1'],ylim=(-.014,.265))
+    key(ax,2)
+    save(fig,'gauss-6')
+
+    fig, ax = chart()
+    t = np.linspace(0,7,421)
+    for j,col,legend in [(0,BLUE,r'$e^{-x}$'),(1,ORANGE,r'$xe^{-x}$')]:
+        ax.plot(t,t**j*np.exp(-t),color=col,lw=2.5,label=legend)
+        ax.axvline(j+1,color=col,ls='--',lw=1.45)
+        dot(ax,j+1,(j+1)**j*np.exp(-j-1),col,9)
+    ax.set(xticks=np.arange(8),xlim=(-.03,7.05),ylim=(0,1.04))
+    key(ax,2)
+    save(fig,'gauss-7')
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1290,3 +1380,4 @@ if __name__ == "__main__":
     quadrature_figures()
     minimax_figures()
     projection_figures()
+    gauss_figures()

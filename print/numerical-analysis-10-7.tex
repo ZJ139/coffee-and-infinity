@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第10章　数值积分（二）}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={10.7 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 10.7 注记\par}\vspace{6pt}
+{\large 第10章　数值积分（二）\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　对正半轴上的加权积分 \(\int_0^\infty e^{-x}f(x)\,dx\)，只取一个点时，算准所有一次多项式必须选 \(x=1\)。现在多给一次在原点取值的机会。若要求所有二次多项式都算准，另一个点还能留在 \(1\) 吗？
+
+再想一个逆向问题。若共有 \(n+1\) 个节点，包含原点，且直到 \(2n\) 次都精确，能否不计算其余 \(n\) 个节点就求出原点的权重？
+
+\textbf{教材范围}　第 288 页 §10.7 及第 290 页习题 10.6。原书注记指向第七章书目。以下借习题把第九章的正交投影与本章的求积联系起来，补出半轴上的存在性证明、三点算例和端点权重的极小性质。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{10.7.1 一个额外读数改变了重心}\label{ux4e00ux4e2aux989dux5916ux8bfbux6570ux6539ux53d8ux4e86ux91cdux5fc3}
+
+记 \(I(f)=\int_0^\infty e^{-x}f(x)\,dx\)。分部积分给出 \(I(1)=1\)，对正整数 \(k\) 有 \(I(x^k)=kI(x^{k-1})\)，所以
+
+\[
+I(x^k)=k!,\qquad k=0,1,2,\ldots
+\]
+
+每次求极限都可用 \(x^k e^{-x}\to0\)。特别地，任意多项式乘 \(e^{-x}\) 都绝对可积。
+
+若只读一次，用 \(A f(t)\) 算准 \(1,x\) 得 \(A=1\) 和 \(t=1\)。若再加上一个原点读数，只需把 \(x\) 与 \(x^2\) 代入就能发现矛盾。它们在 \(0,1\) 处的读数完全相同，积分却分别为 \(1,2\)。
+
+为什么新增一次测量会迫使原来的点移动？减去已知的 \(p(0)\) 后，剩下的 \(p(x)-p(0)\) 带有因子 \(x\)。于是要对一次商多项式求积，应当使用新权 \(xe^{-x}\)。两种权的重心分别为
+
+\[
+\frac{I(x)}{I(1)}=1,\qquad
+\frac{I(x^2)}{I(x)}=2.
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/gauss-7.pdf}
+\par\smallskip\small 图 10.7　两条曲线在整个正半轴下的面积都等于一。乘以 \(x\) 减轻了原点附近的权重，增大了 \(x>1\) 部分的权重。图中只画到 \(7\)，两条竖线标记的是完整半轴上的重心。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{10.7.2 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 10.6　拉盖尔多项式与固定原点的求积}\label{ux4e60ux9898-10.6-ux62c9ux76d6ux5c14ux591aux9879ux5f0fux4e0eux56faux5b9aux539fux70b9ux7684ux6c42ux79ef}
+
+设 \(L_j\) 是权 \(e^{-x}\) 下的 \(j\) 次拉盖尔多项式。证明 \(L_j-L_j'\) 在权 \(xe^{-x}\) 下与所有次数低于 \(j\) 的多项式正交。由此确定固定原点的拉道公式的其余节点，并推出两点公式。
+
+\textbf{校注}　原书第 290 页题中所指的拉盖尔多项式构造见\href{https://zj139.github.io/coffee-and-infinity/notes/6e4107d35ea1ae2cf83cd106/\#\%E4\%B9\%A0\%E9\%A2\%98-95-\%E5\%8D\%8A\%E6\%97\%A0\%E7\%A9\%B7\%E5\%8C\%BA\%E9\%97\%B4\%E4\%B8\%8A\%E7\%9A\%84\%E6\%8B\%89\%E7\%9B\%96\%E5\%B0\%94\%E5\%A4\%9A\%E9\%A1\%B9\%E5\%BC\%8F}{习题 9.5}。题面作习题 5.9。以下用 §9.6 中的 \(V_j\) 取 \(L_j=V_j/j!\)，因而 \(L_j(0)=1\)。对每个 \(j\) 改用非零常数倍，不会改变 \(L_j-L_j'\) 的零点。
+
+\textbf{证明}　看到一个多项式减去自身导数，先把旧权乘回来。由乘积求导公式，
+
+\[
+e^{-x}(L_j-L_j')=-\big(e^{-x}L_j\big)'.
+\]
+
+令 \(D_j=L_j-L_j'\)。任取多项式 \(q\)，先在 \([0,R]\) 上积分，再令 \(R\to\infty\)，得
+
+\[
+\begin{aligned}
+I(xD_jq)
+&=-\int_0^\infty xq(x)\big(e^{-x}L_j(x)\big)'\,dx\\
+&=\int_0^\infty e^{-x}L_j(x)\big(q(x)+xq'(x)\big)\,dx.
+\end{aligned}
+\]
+
+边界项在原点因 \(x\) 消失，在无穷远因指数衰减消失。关键在于 \((xq)'\) 的次数不超过 \(q\) 的次数。因此若 \(\deg q<j\)，右端为零。又 \(D_j\) 与 \(L_j\) 的最高次项相同，故 \(D_j\) 正是新权下的 \(j\) 次正交多项式。
+
+\textbf{自由节点确实存在吗？}　无穷区间上要再检查零点。设 \(D_n\) 在 \((0,\infty)\) 内的不同变号点有 \(r\) 个，以这些点为单根作首一多项式 \(s\)。若没有变号点就取 \(s=1\)。乘积 \(D_ns\) 在整个正半轴保持同一符号且不恒为零，故 \(I(xD_ns)\ne0\)。若 \(r<n\) 就与正交性矛盾。因此恰有 \(n\) 个互异正根，记为 \(x_1,\ldots,x_n\)。
+
+若含原点的公式对 \(P_{2n}\) 精确，记它的其余节点为 \(y_1,\ldots,y_n\)。将 \(x\prod_{k=1}^n(x-y_k)q(x)\) 代入，其中 \(q\in P_{n-1}\)，全部读数为零。于是自由节点的首一多项式必须与 \(D_n\) 成比例，\(y_k\) 就是前面求得的 \(x_k\)，次序可以重排。这里用了正交多项式的唯一性，两个首一解的差次数低于 \(n\)，与自身正交，只能为零。
+
+反过来，取 \(D_n\) 的根，在新权下积分它们的拉格朗日基函数，得到 \(n\) 个权重。任意 \(q\in P_{2n-1}\) 除以 \(D_n\)，商和余式都在 \(P_{n-1}\)。整除的部分积分和读数都为零，余式由插值精确积分。故这确实给出新权下的高斯公式。再写 \(p=p(0)+xq\)，便得到原权下精确到 \(2n\) 次的拉道公式 \(R_n\)。所有权重均为正，因为每个节点的拉格朗日基函数的平方都在 \(P_{2n}\) 中。
+
+当 \(n=1\) 时，\(L_1=1-x\)，故 \(D_1=2-x\)。由 \(W_0+W_1=1\) 与 \(2W_1=1\) 得
+
+\[
+I(p)=\frac12p(0)+\frac12p(2),\qquad p\in P_2.
+\]
+
+对 \(x^3\)，右端等于 \(4\)，左端等于 \(6\)，精度到此为止。
+
+\Needspace{6\baselineskip}\section{10.7.3 三个节点的独立复算}\label{ux4e09ux4e2aux8282ux70b9ux7684ux72ecux7acbux590dux7b97}
+
+取 \(n=2\)。从 \(L_2=1-2x+x^2/2\) 得到
+
+\[
+2D_2=x^2-6x+6,\qquad
+u=3-\sqrt3,\qquad v=3+\sqrt3.
+\]
+
+设 \(A,B\) 分别为 \(u,v\) 的权重。先取一次矩与二次矩，便不含原点的未知权重，
+
+\[
+Au+Bv=1,\qquad Au^2+Bv^2=2.
+\]
+
+第二式利用 \(u^2=6u-6\)、\(v^2=6v-6\) 可化为 \(6-6(A+B)=2\)。因此
+
+\[
+W_0=\frac13,\qquad
+A=\frac13+\frac{\sqrt3}{6},\qquad
+B=\frac13-\frac{\sqrt3}{6}.
+\]
+
+还可独立检查高次矩。令 \(s_k=Au^k+Bv^k\)，则 \(s_0=2/3\)，\(s_1=1\)，且
+
+\[
+s_{k+2}=6s_{k+1}-6s_k\qquad(k\ge0).
+\]
+
+从 \(k=1\) 次幂起，原点没有贡献，故求积值依次为
+
+\[
+s_1=1,\quad s_2=2,\quad s_3=6,\quad s_4=24,\quad s_5=108.
+\]
+
+前四项与阶乘一致。第五项比 \(5!\) 少了 \(12\)，问题 B 将解释这个数字。用双精度直接代入较大的幂会夹杂舍入误差，这里全程只需有理数运算。
+
+\Needspace{6\baselineskip}\section{10.7.4 不求根怎样得到原点权重}\label{ux4e0dux6c42ux6839ux600eux6837ux5f97ux5230ux539fux70b9ux6743ux91cd}
+
+两点和三点公式的原点权重依次为 \(1/2,1/3\)。要证明一般规律，先对任意满足 \(p(0)=1\) 的 \(p\in P_n\) 使用精度条件，
+
+\[
+I(p^2)=W_0+\sum_{k=1}^n W_kp(x_k)^2\ge W_0.
+\]
+
+等号要求所有自由节点处的读数为零。取 \(p=D_n/D_n(0)\) 即可达到，所以
+
+\[
+W_0=\min_{\substack{p\in P_n\\p(0)=1}} I(p^2).
+\]
+
+右端已经不含任何节点。由 §9.6 的平方范数公式，\(L_0,\ldots,L_n\) 在旧权下是标准正交基，且每个 \(L_j(0)=1\)。写 \(p=\sum_{j=0}^n c_jL_j\)，则条件与目标化为
+
+\[
+\sum_{j=0}^n c_j=1,\qquad I(p^2)=\sum_{j=0}^n c_j^2.
+\]
+
+柯西不等式给出 \(1\le(n+1)\sum c_j^2\)，等号恰在所有 \(c_j\) 都等于 \(1/(n+1)\) 时成立。于是
+
+\[
+W_0=\frac{1}{n+1},\qquad
+\frac{D_n(x)}{D_n(0)}=\frac1{n+1}\sum_{j=0}^n L_j(x).
+\]
+
+原点权重只由取值条件和内积决定。这个推导还在不求导的情况下给出了全部自由节点所满足的多项式方程。
+
+\Needspace{6\baselineskip}\section{10.7.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　指数衰减变快以后}\label{ux95eeux9898-a-ux6307ux6570ux8870ux51cfux53d8ux5febux4ee5ux540e}
+
+取 \(\beta>0\)。求 \(\int_0^\infty e^{-\beta x}f(x)\,dx\) 的固定原点两点公式，并写出一般 \(n+1\) 点公式的原点权重。
+
+\textbf{解}　令 \(t=\beta x\)，积分变为 \(\beta^{-1}I(f(\,\cdot\,/\beta))\)。节点和权重均除以 \(\beta\)，所以两点公式为
+
+\[
+\frac1{2\beta}\left(f(0)+f\left(\frac2\beta\right)\right).
+\]
+
+代入 \(x^2\) 得 \(2/\beta^3\)，与真值相同。一般情形的原点权重为 \(1/((n+1)\beta)\)。若权函数另乘 \(\beta\) 使总质量为一，只有权重再乘回 \(\beta\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　第一个失准矩少了多少}\label{ux95eeux9898-b-ux7b2cux4e00ux4e2aux5931ux51c6ux77e9ux5c11ux4e86ux591aux5c11}
+
+证明 \(I(x^{2n+1})-R_n(x^{2n+1})=(n+1)(n!)^2\)。
+
+\textbf{证明}　由 §9.6，\(L_n\) 的首项系数为 \((-1)^n/n!\)。故 \(xD_n^2(n!)^2\) 是首一多项式，在全部节点处为零。它与 \(x^{2n+1}\) 的差属于 \(P_{2n}\)，所以误差相同。只需求 \(I(xD_n^2)\)。
+
+将习题 10.6 的分部积分恒等式用于 \(q=D_n\)，得
+
+\[
+I(xD_n^2)=I\big(L_n(D_n+xD_n')\big).
+\]
+
+括号内的首项是 \(L_n\) 首项的 \(n+1\) 倍。减去 \((n+1)L_n\) 后只剩次数低于 \(n\) 的部分，与 \(L_n\) 正交。故右端为 \((n+1)I(L_n^2)=n+1\)。乘回 \((n!)^2\) 即得结论。取 \(n=2\) 正好得到 \(12\)。
+
+\Needspace{19\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 C　不用高阶导数判断求积偏差}\label{ux95eeux9898-c-ux4e0dux7528ux9ad8ux9636ux5bfcux6570ux5224ux65adux6c42ux79efux504fux5dee}
+
+设 \(t>0\)，\(f(x)=1/(1+tx)\)。证明固定原点的拉道公式严格高估 \(I(f)\)。
+
+\textbf{证明}　找一个在节点处与 \(f\) 同值的多项式 \(p\)，同时让 \(f-p\) 保持同号。令 \(H(x)=xD_n(x)^2\)，则 \(H(-1/t)<0\)，因 \(D_n\) 的零点全为正数。取
+
+\[
+p(x)=\frac{1-H(x)/H(-1/t)}{1+tx}.
+\]
+
+分子在 \(-1/t\) 处为零，故 \(p\in P_{2n}\)。所有节点处 \(H=0\)，于是 \(R_n(f)=R_n(p)=I(p)\)。另一方面，
+
+\[
+f(x)-p(x)=\frac{H(x)}{(1+tx)H(-1/t)}\le0
+\]
+
+在正半轴上除有限个点外严格为负。积分即得 \(I(f)<R_n(f)\)。
+
+\Needspace{6\baselineskip}\subsection{问题 D　从另一侧夹住同一个积分}\label{ux95eeux9898-d-ux4eceux53e6ux4e00ux4fa7ux5939ux4f4fux540cux4e00ux4e2aux79efux5206}
+
+沿用问题 C，以旧权下的 \(n\) 点高斯公式 \(G\) 求积，\(n\ge1\)。证明 \(G(f)<I(f)\)。再用两个自由节点的计算结果夹住 \(t=1\) 时的真值。
+
+\textbf{解}　将问题 C 的 \(H\) 换成 \(L_n^2\)。此时 \(H(-1/t)>0\)，所得 \(p\) 的次数至多为 \(2n-1\)，在高斯节点处仍与 \(f\) 同值。故 \(I(f)-G(f)=I(f-p)>0\)。
+
+取 \(n=2\)。由 §9.6 问题 D，高斯节点为 \(2\pm\sqrt2\)。在这两点上，\(x^2-4x+2=0\)，故 \(1/(1+x)=(5-x)/7\)。于是 \(G(f)=4/7\)。在本节的两个拉道内点上，\(x^2-6x+6=0\)，故 \(1/(1+x)=(7-x)/13\)。原点必须另算，得到
+
+\[
+R_2(f)=\frac13+\frac{7\cdot(2/3)-1}{13}=\frac8{13}.
+\]
+
+因此 \(4/7<I(f)<8/13\)。区间两端都由精确代数运算给出，无需求出积分的闭式。
+
+\Needspace{6\baselineskip}\section{10.7.6 闭卷自测与阅读线索}\label{ux95edux5377ux81eaux6d4bux4e0eux9605ux8bfbux7ebfux7d22}
+
+试把以下三个问题连成一条证明。为什么新权是 \(xe^{-x}\)？为什么分部积分以后测试多项式的次数没有增加？为什么原点权重又可以回到旧权下用平方范数求出？
+
+教材 §10.7 建议回看第七章末的数值积分书目。按问题选读时，可从 Davis 与 Rabinowitz 的《数值积分方法》查求积公式，再与 §9.6 所列的正交多项式资料对照。比较表格前先确认权函数、区间和归一化约定。
+
+第十章允许我们移动节点以提高求积精度。实际测量却常常已经结束，只有按时间排好的读数留了下来。如果必须穿过所有数据点，又不想让整条曲线的次数随读数个数增长，可以先在每对相邻点之间各画一条直线。把它们接起来，积分正好是复化梯形公式。下一章将追问，若还要求接合处的斜率连续，需要多大的局部次数，又该补哪些条件？
+
+\end{document}

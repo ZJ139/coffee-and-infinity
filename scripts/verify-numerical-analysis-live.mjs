@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=67);
+assert.ok(entries.length>=74);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -658,6 +658,55 @@ try{
     assert.equal(await slider.inputValue(),'0');
     console.log('Projection: 41 weights, two orthogonality conditions, three graph coordinates, loss, peak, keyboard, reflection and reset verified.');
   }
+  {
+    const lab=page.locator('#gauss-experiment');
+    await page.goto(directory+'#gauss-experiment');
+    await lab.locator('[data-gauss-ui]').waitFor({state:'visible'});
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch10-s1.md'),note(dir+'ch10-s3.md')]);
+    const slider=lab.locator('[data-spacing]');
+    await slider.press('Home');
+    assert.equal(await slider.getAttribute('aria-valuetext'),'30.00 秒、30.00 秒');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.inputValue(),'1');
+    const rows=await lab.evaluate(node=>{
+      const get=k=>node.querySelector('[data-'+k+']');
+      const slider=get('spacing');
+      const values=k=>Array.from(node.querySelectorAll('[data-'+k+']'),cell=>Number(cell.textContent.replace('−','-')));
+      return Array.from({length:61},(_,k)=>{
+        slider.value=String(k);
+        slider.dispatchEvent(new Event('input',{bubbles:true}));
+        const point=name=>['cx','cy'].map(key=>Number(get(name).getAttribute(key)));
+        return {points:[point('first'),point('second')],q:values('estimate'),e:values('difference'),
+          times:get('times').textContent,verdict:get('verdict').textContent};
+      });
+    });
+    for(const [k,row] of rows.entries()){
+      const d=Math.sqrt(k/240),a=.5-d,b=.5+d;
+      assert.equal(row.times,(30-60*d).toFixed(2)+' 秒、'+(30+60*d).toFixed(2)+' 秒');
+      assert.ok(row.verdict.includes(k===20?'精度升到三':'精度为一'));
+      for(const [i,x] of [a,b].entries()){
+        assert.ok(Math.abs(row.points[i][0]-(38+278*x))<1e-10);
+        assert.ok(Math.abs(row.points[i][1]-(166-576*(x-.5)**2))<1e-10);
+      }
+      for(const [j,f] of [x=>x*x,x=>x**3,x=>x**4,Math.exp].entries()){
+        const q=(f(a)+f(b))/2;
+        const integral=j===3?Math.E-1:1/(j+3);
+        assert.ok(Math.abs(row.q[j]-q)<5.0001e-7);
+        assert.ok(Math.abs(row.e[j]-(integral-q))<5.0001e-7);
+      }
+    }
+    await lab.locator('[data-optimal]').click();
+    assert.equal(await slider.inputValue(),'20');
+    assert.equal(await lab.locator('[data-difference="2"]').textContent(),'0.005556');
+    await lab.locator('details summary').click();
+    await layout('gauss-nodes');
+    await lab.locator('[data-middle]').click();
+    assert.equal(await slider.inputValue(),'0');
+    await lab.locator('[data-reset]').click();
+    assert.equal(await slider.inputValue(),'60');
+    console.log('Gauss: 61 node pairs, graph, times, precision, 244 estimates and errors, presets and keyboard verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -717,7 +766,7 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=104);
+      assert.ok(exerciseLinks.size>=113);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

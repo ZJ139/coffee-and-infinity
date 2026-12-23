@@ -25,6 +25,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const chebNote=notes.get('notes/numerical-analysis/ch08-s4.md');
   const weightNote=notes.get('notes/numerical-analysis/ch09-s1.md');
   const projectionNote=notes.get('notes/numerical-analysis/ch09-s5.md');
+  const gaussIntro=notes.get('notes/numerical-analysis/ch10-s1.md');
+  const gaussDirect=notes.get('notes/numerical-analysis/ch10-s3.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -445,6 +447,55 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>取 t = 1，加权投影的斜率为 0.4，截距为 0.2。加权平方误差积分降到约 0.1067，左端的绝对误差却升到 1.2。</noscript>
           <p>参看<a href={entryUrl(weightNote)+'/'}> §9.1 直线的支点</a>与<a href={entryUrl(projectionNote)+'/'}> §9.5 两种逼近的比较</a>。</p>
           <script defer src="/weighted-projection.js"/>
+        </details>}
+        {gaussIntro&&gaussDirect&&<details className="lecture-toc-chapter na-orbits" id="gauss-experiment">
+          <summary>两点求积实验　两次测速应选在哪一秒？</summary>
+          <p>在一分钟内选两个关于第 30 秒对称的时刻，取两次读数的平均。把两点从端点移向中间，试着让二次和三次曲线的误差同时消失。</p>
+          <div hidden data-gauss-ui="">
+            <svg viewBox="0 0 340 199" data-trajectory="" role="img" aria-labelledby="gauss-title gauss-desc">
+              <title id="gauss-title">对称两点的读数与平均高度</title>
+              <desc id="gauss-desc">深蓝曲线是时间偏离中点的平方，时间以分钟计。橙点标出两次读数，虚线为全程平均高度。下方列出时刻与求积误差。</desc>
+              <path d="M38 16V166H316" stroke="currentColor" fill="none" strokeWidth=".8"/>
+              <path d="M38 22Q177 310 316 22" fill="none" stroke="#10136B" strokeWidth="2.6"/>
+              <path d="M38 118H316" stroke="currentColor" strokeWidth="1.4" strokeDasharray="6 4"/>
+              <g fill="currentColor" fontSize="14" textAnchor="middle">
+                <text x="17" y="27">1/4</text><text x="17" y="123">1/12</text>
+                <text x="38" y="187">0</text><text x="177" y="187">30 秒</text><text x="308" y="187">60</text>
+              </g>
+              <g stroke="#D97757" strokeWidth="1.6" fill="none">
+                <path data-guides=""/>
+                <path data-level="" strokeWidth="2.4"/>
+              </g>
+              <g fill="#D97757" stroke="#FFFDF9" strokeWidth="1.25">
+                <circle data-first="" r="5"/><circle data-second="" r="5"/>
+              </g>
+            </svg>
+            <div className="na-controls">
+              <label><output data-times=""/><input type="range" min="0" max="60" step="1" defaultValue="60" data-spacing="" aria-label="选择两个对称的测速时刻"/></label>
+              <div className="na-controls">
+                <button type="button" data-middle="">中点</button>
+                <button type="button" data-optimal="">高斯点</button>
+                <button type="button" data-reset="">两端点</button>
+              </div>
+            </div>
+            <p>半间距的平方为 k / 240，k = <output data-step=""/>。</p>
+            <div aria-live="polite" aria-atomic="true">
+              <p data-verdict=""/>
+              <table aria-label="两点等权求积值及准确积分减去求积值的误差">
+                <thead><tr><th scope="col">函数</th><th scope="col">求积值</th><th scope="col">积分减求积</th></tr></thead>
+                <tbody>{['x²','x³','x⁴',<span>e<sup>x</sup></span>].map((name,i)=><tr key={i}><th scope="row">{name}</th><td data-estimate={i}/><td data-difference={i}/></tr>)}</tbody>
+              </table>
+            </div>
+            <details>
+              <summary>为什么两个误差同时变成零？</summary>
+              <p>横坐标按秒标记。把一分钟记作一个单位，令 x 为经过的分钟数，d 为读数时刻到中点的距离。图中的抛物线是 (x − 1/2)²，橙线高度为 d²，虚线高度为 1/12。用 k 表示滑块读数，每格让 d² 改变 1/240，取 k = 20 时恰好得到高斯点。</p>
+              <p>关于中点的奇次项都相消，常数项总能算准。橙线到达虚线时，二次项也算准了，所以任意三次多项式都能算准。四次项还差 1/180。</p>
+              <p>计算用未舍入的时刻，每点权重均为 1/2。表中积分区间为 [0, 1]，误差为正表示少算。结果保留六位小数。</p>
+            </details>
+          </div>
+          <noscript>两个高斯点约在第 12.68 秒和第 47.32 秒。取精确的两个时刻，三次及以下多项式都能算准，四次单项式的积分会少算 1/180。</noscript>
+          <p>参看<a href={entryUrl(gaussIntro)+'/'}> §10.1 两次测速</a>与<a href={entryUrl(gaussDirect)+'/'}> §10.3 从矩条件求节点</a>。</p>
+          <script defer src="/gauss-nodes.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}
