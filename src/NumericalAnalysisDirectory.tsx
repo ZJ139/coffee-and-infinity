@@ -17,6 +17,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const tangentNote=notes.get('notes/numerical-analysis/ch04-s3.md');
   const secantNote=notes.get('notes/numerical-analysis/ch04-s4.md');
   const rotationNote=notes.get('notes/numerical-analysis/ch05-s3.md');
+  const shiftNote=notes.get('notes/numerical-analysis/ch05-s7.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -231,6 +232,51 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           </div>
           <noscript>第一步甲消去第 2 行第 5 列的 4，乙消去第 1 行第 2 列的 1。平方和从 88 分别降到 56 和 86。完整曲线见 §5.3。</noscript>
           <script defer src="/jacobi-rotation.js"/>
+        </details>}
+        {shiftNote&&<details className="lecture-toc-chapter na-orbits" id="shift-experiment">
+          <summary>QR 移位实验　第一步降得快，是否先收敛？</summary>
+          <p>对同一个二阶对称矩阵，甲每步取右下角的数作移位，乙始终用同一个数。观察副对角元 b 的正负和大小。若只看右下角，能发现两步一循环吗？</p>
+          <div data-shift-ui="" hidden>
+            <label>初始矩阵　<select data-shift-case="" defaultValue="0">
+              <option value="0">习题 5.8　交换矩阵</option>
+              <option value="1">习题 5.9　首行为 13，4</option>
+            </select></label>
+            <p data-shift-start=""/>
+            <div className="na-controls">
+              <button type="button" data-shift-back="">上一步</button>
+              <span data-count="" aria-live="polite"/>
+              <button type="button" data-shift-next="">下一步</button>
+              <button type="button" data-shift-end="">看终点</button>
+              <button type="button" data-shift-reset="" style={{gridColumn:'1 / -1'}}>重置</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 13em),1fr))',gap:'0 .7em'}}>
+              {['甲　末元移位','乙　固定移位'].map((name,i)=>
+                <div key={name} data-shift-side={i} data-left={i?undefined:''} data-right={i?'':undefined}>
+                  <strong>{name}</strong>
+                  <div>本步移位　<output data-mu=""/></div>
+                  <div>副对角元　<output data-off=""/></div>
+                  <div>右下角　<output data-last=""/></div>
+                  <div data-reason=""/>
+                </div>)}
+            </div>
+            <svg viewBox="0 0 360 224" data-trajectory="" aria-hidden="true" style={{marginInline:"auto"}}>
+              {[0,-3,-6,-9,-12].map((v,i)=><g key={v}>
+                <text x="48" y={37+36*i} fontSize="15" textAnchor="end" fill="currentColor">{['1','10⁻³','10⁻⁶','10⁻⁹','10⁻¹²'][i]}</text>
+                <path d={'M56 '+(32+36*i)+'h280'} stroke="currentColor" opacity={i===2?'.65':'.2'}/>
+              </g>)}
+              {[0,2,4,6,8,10,12,14].map(k=><g key={k}>
+                <text x={56+20*k} y="205" fontSize="15" textAnchor="middle" fill="currentColor">{k}</text>
+              </g>)}
+              <polyline fill="none" stroke="#10136B" strokeWidth="2.4"/>
+              <polyline fill="none" stroke="#D97757" strokeWidth="2.4"/>
+              <circle r="4" fill="#10136B"/>
+              <rect width="12" height="12" fill="none" stroke="#D97757" strokeWidth="2.2"/>
+            </svg>
+            <p>横轴为步数，纵轴为 b 的绝对值。蓝色圆点和橙色方框分别标记甲、乙。每下降一格缩小一千倍。按双精度计算，首次低于百万分之一即停，最多走十四步。停止后保留该步读数。</p>
+          </div>
+          <noscript>习题 5.8 的末元移位令副对角元在 1 和 −1 之间交替。改为固定移位 0.5，第十四步便小于百万分之一。习题 5.9 的对比曲线见图 5.5。</noscript>
+          <p>对照<a href={entryUrl(shiftNote)+'/'}> §5.7 的习题 5.8、5.9 和问题 A</a>，用末元移位的精确递推解释两次实验的差别。</p>
+          <script defer src="/qr-shift.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

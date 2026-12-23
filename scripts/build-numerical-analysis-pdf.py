@@ -71,6 +71,9 @@ def build(path):
     opening=text.split('**本节目次**')[0].strip()
     body=text[text.index('\n## '):].strip().rsplit('\n\n',1)[0]
     source=preamble.replace('@CHAPTER@',chapter).replace('@TITLE@',title)
+    # The final short exercise and its proof belong on the same page.
+    if path.stem in ('ch05-s9','ch05-s10'):
+        body=body.replace('\n### 问题 D', '\n\\Needspace{26\\baselineskip}\n\n### 问题 D')
     source+=convert(opening)+'\n\\tableofcontents\n'+convert(body)+'\n\\end{document}\n'
     tex=root/'print'/(stem+'.tex')
     tex.write_text(source)

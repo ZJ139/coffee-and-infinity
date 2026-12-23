@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=36);
+assert.ok(entries.length>=41);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -344,6 +344,67 @@ try{
     }
     console.log('Jacobi experiment: 62 states, pivots, diagonal entries, off-diagonal norms, plot and controls verified.');
   }
+  {
+    const lab=page.locator('#shift-experiment');
+    await page.goto(directory+'#shift-experiment');
+    await lab.locator('[data-shift-ui]').waitFor({state:'visible'});
+    assert.equal(await lab.locator('a').evaluate(a=>a.href),note(dir+'ch05-s7.md'));
+    const ctl=name=>lab.locator('[data-shift-'+name+']');
+    // Independent spectral coordinates: the ratio of the two components of
+    // the first column changes by (low-mu)/(high-mu), or -t^2 for mu=d.
+    for(const [id,a,b,d,mu,cap] of [[0,0,1,0,.5,14],[1,13,4,10,9,12]]){
+      await ctl('case').selectOption(String(id));
+      const gap=Math.hypot(a-d,2*b),low=(a+d-gap)/2,high=low+gap;
+      const initial=b/(a-low);
+      const reference=[true,false].map(dynamic=>{
+        let t=initial;
+        const rows=[];
+        for(let k=0;k<=14;k++){
+          const off=gap*t/(1+t*t),last=low+t*off;
+          rows.push({off,last});
+          if(Math.abs(off)<1e-6)break;
+          t=dynamic?-t*t*t:t*(low-mu)/(high-mu);
+        }
+        return rows;
+      });
+      assert.deepEqual(reference.map(r=>r.length-1),id?[4,12]:[14,14]);
+      for(let k=0;k<=cap;k++){
+        if(k)await ctl('next').click();
+        assert.equal(await lab.locator('[data-count]').innerText(),'第 '+k+' 步');
+        assert.equal(await ctl('back').isDisabled(),k===0);
+        assert.equal(await ctl('next').isDisabled(),k===cap);
+        assert.equal(await ctl('end').isDisabled(),k===cap);
+        const readings=await lab.evaluate(el=>Array.from(el.querySelectorAll('[data-shift-side]'),(box,i)=>{
+          const value=name=>box.querySelector('[data-'+name+']').textContent.replaceAll('−','-');
+          const points=el.querySelectorAll('polyline')[i].points;
+          const point=points[points.length-1];
+          return {mu:value('mu'),off:Number(value('off')),last:Number(value('last')),
+            status:value('reason'),n:points.length,x:point.x,y:point.y};
+        }));
+        assert.equal(readings.length,2);
+        for(const [i,r] of readings.entries()){
+          const j=Math.min(k,reference[i].length-1),{off,last}=reference[i][j];
+          if(!j)assert.equal(r.mu,'—');
+          else assert.ok(Math.abs(Number(r.mu)-(i?mu:reference[i][j-1].last))<6e-9);
+          assert.ok(Math.abs(r.last-last)<6e-9);
+          assert.ok(Math.abs(r.off/off-1)<6e-6);
+          assert.equal(r.n,j+1);
+          assert.ok(Math.abs(r.x-56-20*j)<.0001&&Math.abs(r.y-32+12*Math.log10(Math.abs(off)))<.0001);
+          if(Math.abs(off)<1e-6)assert.equal(r.status,'第 '+j+' 步达标');
+          if(j===14&&!i)assert.equal(r.status,'达到步数上限');
+        }
+      }
+      await layout('shift-experiment-'+id);
+      await ctl('back').click();
+      assert.equal(await lab.locator('[data-count]').innerText(),'第 '+(cap-1)+' 步');
+      await ctl('reset').click();
+      assert.equal(await ctl('case').inputValue(),String(id));
+      assert.ok(await ctl('back').isDisabled());
+      await ctl('end').click();
+      assert.ok(await ctl('next').isDisabled());
+    }
+    console.log('Shifted QR: 56 readings, two shift rules, stopping, cycle, plots and controls verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -401,7 +462,7 @@ try{
     }
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=50);
+      assert.ok(exerciseLinks.size>=57);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }
