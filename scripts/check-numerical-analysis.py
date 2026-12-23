@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–10.7。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–11.7。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1441,6 +1441,97 @@ def gaussian(verify_text):
     print("第十章核对 61 档节点、两种权的四个矩、离散余弦、复化误差表、端点公式与半轴求积。")
 
 
+def splines(verify_text):
+    F = Fraction
+    # Work backwards from the two endpoint accelerations and the difference of secants.
+    for k in range(81):
+        r = F(k,10)
+        M = (18-r)/4
+        v = F(1,4)-M/12
+        first = lambda x: v*x+M*x**3/3
+        mid_speed = v+M/4
+        second = lambda x: F(1,8)+mid_speed*x+M*x*x/2+(r-M)*x**3/3
+        check(first(F(1,2))==F(1,8) and second(F(1,2))==1, "里程插值")
+        check(v==(r-6)/48 and first(F(1,4))==(r-2)/256, "出发速度与四分之一读数")
+        if not k:
+            check(first(F(1,6))==-F(1,72) and second(F(1,4))==F(63,128), "自然样条低谷与第二段中点")
+    # L2 projection: the residual t(1-t)-1/6 is orthogonal to both linear shapes.
+    for j in (0,1):
+        check(F(1,j+2)-F(1,j+3)==F(1,6*(j+1)), "投影的平移量")
+    for n in range(1,8):
+        def S(p,t):
+            return sum((-1)**i*math.comb(p+1,i)*max(t-i,0)**p for i in range(p+2))
+        for j in range(-3,4*(n+2)+4):
+            t=F(j,4)
+            value=S(n,t)
+            check(value==S(n,n+1-t) and (value>0)==(0<t<n+1) and value>=0, "B 样条支撑、对称性与正性")
+            check(S(n+1,t)==t*value+(n+2-t)*S(n,t-1), "升次递推")
+            if n==3:
+                weights=[S(3,t-i+2)/6 for i in range(-3,9)]
+                check(sum(weights)==1 and sum(w*(i*i-F(1,3)) for i,w in enumerate(weights,-3))==t*t,
+                      "三次 B 样条单位分解与二次再现")
+
+    # Example 11.3. Compute local coefficients in powers of z=x-u.
+    h=F(5,3)
+    f=lambda x:1/(1+x*x)
+    p=lambda x:-2*x*f(x)**2
+    X=[i*h for i in range(4)]
+    D=[(f(v)-f(u))/h for u,v in zip(X,X[1:])]
+    b,c=[6*(D[j]-D[j-1])/h for j in (1,2)]
+    sigma=[F(0),(4*b-c)/15,(4*c-b)/15,F(0)]
+    check(sigma[1:3]==[F(35982,120445),-F(18,120445)], "例 11.3 内点二阶导数")
+    rows=[]
+    for i,(u,v) in enumerate(zip(X,X[1:])):
+        d=D[i]
+        A,B=sigma[i:i+2]
+        polynomials=[(d,0,0),
+                     (d-h*(2*A+B)/6,A/2,(B-A)/(6*h)),
+                     (p(u),(3*d-2*p(u)-p(v))/h,(p(u)+p(v)-2*d)/h**2)]
+        row=[]
+        for kind,(l,q,s) in enumerate(polynomials):
+            def error(x):
+                z=x-u
+                return f(x)-f(u)-z*(l+z*(q+s*z))
+            def numerator(x):
+                z=x-u
+                return -2*x-(1+x*x)**2*(l+z*(2*q+3*s*z))
+            check(error(u)==error(v)==0,"端点函数值")
+            # Bernstein coefficients of the derivative numerator, up to positive factors.
+            # Recover coefficients of (1+t)^6 P((u+vt)/(1+t)) by exact interpolation.
+            samples=[(1+j)**6*numerator((u+v*j)/(1+j)) for j in range(7)]
+            coeff=[F(0)]*7
+            basis=[F(1)]
+            for j in range(7):
+                for a,w in enumerate(basis):
+                    coeff[a]+=samples[0]*w
+                samples=[y-x for x,y in zip(samples,samples[1:])]
+                basis=[(x-j*y)/(j+1) for x,y in zip([0]+basis,basis+[0])]
+            signs=[w>0 for w in coeff if w]
+            changes=sum(x!=y for x,y in zip(signs,signs[1:]))
+            check(changes==(2 if i==0 and kind!=2 else 1), "驻点数上界")
+            cuts=[u]+([F(1,2)] if changes==2 else [])+[v]
+            values=[]
+            for left,right in zip(cuts,cuts[1:]):
+                a=left if numerator(left) else left+h/10000
+                z=right if numerator(right) else right-h/10000
+                neg=numerator(a)<0
+                check(numerator(a)*numerator(z)<0, "驻点分离")
+                for _ in range(54):
+                    mid=(a+z)/2
+                    if (numerator(mid)<0)==neg:
+                        a=mid
+                    else:
+                        z=mid
+                values.append(abs(error((a+z)/2)))
+            row.append(f"{float(max(values)):.8f}")
+        rows.append(row)
+    if verify_text:
+        example=(NOTES/'ch11-s5.md').read_text()
+        table=[re.findall(r'0\.\d{8}',line) for line in example.splitlines() if line.startswith('| $[')]
+        check(rows==table, f"例 11.3 误差表应为 {rows}")
+    print("第十一章核对 81 档端点条件、线性投影、七阶以内的基函数，以及例 11.3 的 11 个内部驻点和 9 个最大误差。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1462,6 +1553,7 @@ if __name__ == "__main__":
         minimax(not args.numbers_only)
         mean_square(not args.numbers_only)
         gaussian(not args.numbers_only)
+        splines(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

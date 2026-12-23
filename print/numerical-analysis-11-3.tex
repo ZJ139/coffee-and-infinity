@@ -1,0 +1,257 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第11章　分片多项式逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={11.3 线性样条的基函数},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 11.3 线性样条的基函数\par}\vspace{6pt}
+{\large 第11章　分片多项式逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把 \([0,1]\) 等分成 \(m\) 段，将抛物线 \(y=x^2\) 上各节点依次连接。每一段弦都在抛物线上方。若允许整条折线向下移动，移动多少才能使误差的平方积分最小？
+
+还有一个更强的问题。若允许每个节点的高度独立改变，能否比整体下移做得更好？试想只抬高一个节点时，折线的哪些地方会动。
+
+\textbf{教材范围}　第 297---298 页 §11.3，图 11.2、式 (11.4)，第 308 页习题 11.4、11.5。补充非等距网格上的矩阵、误差的精确值以及局部改动影响远端的例子。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{11.3.1 让一个读数单独变化}\label{ux8ba9ux4e00ux4e2aux8bfbux6570ux5355ux72ecux53d8ux5316}
+
+仍取 \(a=x_0<\cdots<x_m=b\)，记 \(I_i=[x_{i-1},x_i]\)，\(h_i=x_i-x_{i-1}\)。把第 \(k\) 个读数增加一，其余不动。由式 (11.1)，只有以 \(x_k\) 为端点的区间会改变。改动后的折线减去原折线，得到一个与原始数据无关的函数 \(\varphi_k\)。
+
+对于内节点 \(1\le k\le m-1\)，这个函数从左边的零爬升到一，再从一降回右边的零，因而称为\textbf{帽函数}。教材式 (11.4) 的内部部分为
+
+\[
+\varphi_k(x)=
+\begin{cases}
+\dfrac{x-x_{k-1}}{h_k},& x\in I_k,\\[5pt]
+\dfrac{x_{k+1}-x}{h_{k+1}},& x\in I_{k+1},\\[5pt]
+0,& x\notin I_k\cup I_{k+1}.
+\end{cases}
+\]
+
+\Needspace{11\baselineskip}
+
+两种写法在 \(x_k\) 处同为一。端点只有一侧的邻居，故式 (11.4) 的另外两项是半顶帽子，
+
+\[
+\begin{aligned}
+\varphi_0(x)&=\begin{cases}
+\dfrac{x_1-x}{h_1},&x\in I_1,\\[4pt]
+0,&x\notin I_1,
+\end{cases}\\[6pt]
+\varphi_m(x)&=\begin{cases}
+\dfrac{x-x_{m-1}}{h_m},&x\in I_m,\\[4pt]
+0,&x\notin I_m.
+\end{cases}
+\end{aligned}
+\]
+
+\textbf{下标校注}　第 298 页左端帽函数的分母印作 \(h_0\)。按 §11.2 的定义，最左段长为 \(h_1=x_1-x_0\)，代入 \(x_0\) 才给出所需的函数值一。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/spline-3.pdf}
+\par\smallskip\small 图 11.2　按教材的帽函数构造，在节点 \(0,\frac14,\frac34,1\) 上同时画出两顶内帽。\(\varphi_1\) 在左段的斜率为 \(4\)，在中段为 \(-2\)。两翼可以不等长。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{11.3.2 为什么这些帽子构成一组基}\label{ux4e3aux4ec0ux4e48ux8fd9ux4e9bux5e3dux5b50ux6784ux6210ux4e00ux7ec4ux57fa}
+
+记 \(V\) 为在该网格上连续且逐段次数至多为一的全体函数。帽函数满足
+
+\[
+\varphi_k(x_j)=\delta_{jk}
+=\begin{cases}1,&j=k,\\0,&j\ne k.\end{cases}
+\]
+
+若 \(\sum_k c_k\varphi_k\) 恒为零，在 \(x_j\) 处求值就得 \(c_j=0\)，故它们线性无关。反过来，对 \(s\in V\)，函数 \(\sum_k s(x_k)\varphi_k\) 在每个节点与 \(s\) 相符。在任意一段上，两条直线的端值相同，因而整段重合。这证明了张成性，且 \(\dim V=m+1\)。
+
+特别地，线性插值样条可用一个式子写遍全区间，
+
+\[
+s_L(x)=\sum_{k=0}^m f(x_k)\varphi_k(x).
+\]
+
+依次让 \(f\) 取常数一和恒等函数，得到
+
+\[
+\sum_{k=0}^m\varphi_k(x)=1,\qquad
+\sum_{k=0}^m x_k\varphi_k(x)=x.
+\]
+
+第一式和非负性说明，若读数误差是 \(e_k\)，插值折线的最大绝对变化恰等于 \(\max_k|e_k|\)。逐点取凸组合证明上界，回到误差最大的节点又能取到上界。即使节点极不均匀，函数值也有这项稳定性保证。
+
+\Needspace{6\baselineskip}\section{11.3.3 把一段上的积分装进矩阵}\label{ux628aux4e00ux6bb5ux4e0aux7684ux79efux5206ux88c5ux8fdbux77e9ux9635}
+
+若目标改为最小化平方积分，便需要知道两顶帽子重叠了多少。固定 \(I_i\)，令 \(t=(x-x_{i-1})/h_i\)。这一段上只有两顶帽子可能非零，它们分别为 \(1-t\) 和 \(t\)。于是
+
+\[
+\begin{aligned}
+\int_{I_i}\varphi_{i-1}^2\,dx
+&=h_i\int_0^1(1-t)^2\,dt=\frac{h_i}{3},\\
+\int_{I_i}\varphi_{i-1}\varphi_i\,dx
+&=h_i\int_0^1 t(1-t)\,dt=\frac{h_i}{6},\\
+\int_{I_i}\varphi_i^2\,dx
+&=h_i\int_0^1 t^2\,dt=\frac{h_i}{3}.
+\end{aligned}
+\]
+
+由乘积的对称性，把这三个积分排成四个矩阵元，得到第 \(i\) 段的贡献
+
+\[
+\frac{h_i}{6}\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+\]
+
+把它加到总矩阵的第 \(i-1,i\) 两行与同编号的两列交叉处。每个内节点接收左右两段的对角贡献，端点只接收一段。整个过程只需顺着节点走一遍。第十四章构造有限元方程时也会遇到这种逐段计算、按公共节点相加的做法。
+
+\Needspace{6\baselineskip}\section{11.3.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 11.4　从最小二乘到三对角矩阵}\label{ux4e60ux9898-11.4-ux4eceux6700ux5c0fux4e8cux4e58ux5230ux4e09ux5bf9ux89d2ux77e9ux9635}
+
+在 \([0,1]\) 上取 \(f\in L^2(0,1)\)。求 \(s=\sum_{k=0}^m\alpha_k\varphi_k\) 使 \(\|f-s\|_2\) 最小，推导系数方程。若 \(x_k=kh\)，\(h=1/m\) 且 \(m\ge2\)，求出全部非零矩阵元，并说明为何可用 §3.3 的追赶法。
+
+\textbf{解}　任取 \(v\in V\)，改变 \(s\) 为 \(s+\lambda v\)。展开平方，
+
+\[
+\|f-s-\lambda v\|_2^2
+=\|f-s\|_2^2-2\lambda\langle f-s,v\rangle
++\lambda^2\|v\|_2^2.
+\]
+
+要使每个方向都在 \(\lambda=0\) 取最小值，充要条件是 \(\langle f-s,v\rangle=0\)。只需逐一检验基函数，得到 \(A\alpha=b\)，其中
+
+\[
+A_{ij}=\int_0^1\varphi_i(x)\varphi_j(x)\,dx,\qquad
+b_i=\int_0^1 f(x)\varphi_i(x)\,dx.
+\]
+
+\Needspace{10\baselineskip}
+
+对非零向量 \(c\)，连续函数 \(\sum c_k\varphi_k\) 至少有一个非零节点值，所以 \(c^{\mathsf T}Ac=\|\sum c_k\varphi_k\|_2^2>0\)。矩阵对称正定，解唯一。
+
+沿用上一小节的计算，在一般网格上有
+
+\[
+\begin{aligned}
+A_{00}&=\frac{h_1}{3},\qquad A_{mm}=\frac{h_m}{3},\\
+A_{ii}&=\frac{h_i+h_{i+1}}{3} &&(1\le i<m),\\
+A_{i-1,i}&=A_{i,i-1}=\frac{h_i}{6} &&(1\le i\le m).
+\end{aligned}
+\]
+
+其余两顶帽子的支集至多相交于一点，乘积积分为零。等距时，两端对角元为 \(h/3\)，内部对角元为 \(2h/3\)，上下副对角元为 \(h/6\)。每行的对角元都等于该行其余元素绝对值之和的两倍，故严格对角占优。三对角结构与正定性保证追赶法消元无零主元，计算量与 \(m\) 成正比。
+
+\Needspace{6\baselineskip}\subsection{习题 11.5　抛物线的最佳折线要下移多少}\label{ux4e60ux9898-11.5-ux629bux7269ux7ebfux7684ux6700ux4f73ux6298ux7ebfux8981ux4e0bux79fbux591aux5c11}
+
+在习题 11.4 的等距网格上，验证 \(f(x)=x\) 时解为 \(\alpha_k=kh\)。对 \(f(x)=x^2\)，求满足 \(\alpha_k=(kh)^2+Ch^2\) 的常数 \(C\)，并解释节点偏差。
+
+\textbf{解}　恒等函数属于 \(V\)，取 \(\alpha_k=kh\) 就使残差恒为零，当然满足全部方程。
+
+对抛物线，先在任一段写 \(x=x_{i-1}+ht\)。用两端值插出的直线与抛物线之差为
+
+\[
+s_L(x)-x^2=h^2t(1-t).
+\]
+
+所有系数同时增加 \(Ch^2\)，由帽函数之和为一，整条折线也升高 \(Ch^2\)。现在每段上待消去的偏差为 \(h^2q(t)\)，其中 \(q(t)=t(1-t)+C\)。
+
+正交条件要求偏差乘每顶帽子后积分为零。这里可以做到更强，让\textbf{每段对两侧帽子的贡献分别为零}。因为 \(q(1-t)=q(t)\)，故
+
+\[
+\begin{aligned}
+\int_0^1 t q(t)\,dt
+&=\int_0^1(1-t)q(t)\,dt\\
+&=\frac12\int_0^1 q(t)\,dt
+=\frac12\left(\frac16+C\right).
+\end{aligned}
+\]
+
+取 \(C=-\frac16\)，乘回同一个因子 \(h^3\) 后，左右两项仍分别为零。这样连只有一侧贡献的首末两行也同时验证了。由习题 11.4 的唯一性，
+
+\[
+s(x)=s_L(x)-\frac{h^2}{6},\qquad
+s(x_k)=x_k^2-\frac{h^2}{6}.
+\]
+
+这回答了开头的两个问题。即使可以分别调节节点高度，也无法再减小平方积分。最佳折线在每个节点都偏低，在每段中点却偏高 \(h^2/12\)。
+
+\Needspace{13\baselineskip}
+
+\Needspace{6\baselineskip}\section{11.3.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　如何从矩阵中读出求积权重}\label{ux95eeux9898-a-ux5982ux4f55ux4eceux77e9ux9635ux4e2dux8bfbux51faux6c42ux79efux6743ux91cd}
+
+在一般网格上求 \(A\) 的各行之和，并说明它们与复化梯形公式的关系。
+
+\textbf{解}　对第 \(i\) 行求和，利用 \(\sum_j\varphi_j=1\) 得 \(\sum_j A_{ij}=\int_0^1\varphi_i\)。它是三角形面积，首末分别为 \(h_1/2\)、\(h_m/2\)，内部为 \((h_i+h_{i+1})/2\)。以各节点读数乘这些权重相加就是 \(\int_0^1 s_L\)。拆回每一段，得到两端读数的平均值乘段长，恰是复化梯形公式。
+
+\Needspace{6\baselineskip}\subsection{问题 B　一次下移节约了多少误差}\label{ux95eeux9898-b-ux4e00ux6b21ux4e0bux79fbux8282ux7ea6ux4e86ux591aux5c11ux8befux5dee}
+
+对习题 11.5 的抛物线，分别计算插值与最佳逼近的平方误差积分。
+
+\textbf{解}　每段改用 \(t\) 积分，再用 \(mh=1\)，得
+
+\[
+\|s_L-f\|_2^2=h^4\int_0^1t^2(1-t)^2\,dt=\frac{h^4}{30}.
+\]
+
+因 \(s-f\) 与 \(s_L-s\) 正交，由勾股恒等式，
+
+\[
+\|s-f\|_2^2=\frac{h^4}{30}-\left(\frac{h^2}{6}\right)^2
+            =\frac{h^4}{180}.
+\]
+
+平方误差积分只剩原来的六分之一。二范数本身的比值则是 \(1/\sqrt6\)。
+
+\Needspace{6\baselineskip}\subsection{问题 C　等距条件能否删去}\label{ux95eeux9898-c-ux7b49ux8dddux6761ux4ef6ux80fdux5426ux5220ux53bb}
+
+仍逼近 \(x^2\)，允许网格不等距。证明若最佳折线恰由插值折线整体下移 \(\delta\) 得到，则网格必定等距。
+
+\textbf{证明}　第 \(i\) 段对两侧帽子的偏差积分都为 \(r_i=h_i(h_i^2/6-\delta)/2\)。左端帽只接收第一段的贡献，故 \(r_1=0\)。内帽依次给出 \(r_i+r_{i+1}=0\)，从而所有 \(r_i\) 都为零。因每段长为正，必有 \(h_i^2=6\delta\)，所以各段等长。
+
+\Needspace{25\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　基函数只跨两段，投影也只影响两段吗}\label{ux95eeux9898-d-ux57faux51fdux6570ux53eaux8de8ux4e24ux6bb5ux6295ux5f71ux4e5fux53eaux5f71ux54cdux4e24ux6bb5ux5417}
+
+在等距网格上，取只在第一段可能非零的连续函数 \(f\)。能否使最佳平方逼近 \(s\) 在最右端仍有 \(s(1)\ne0\)？
+
+\textbf{解}　设法让右端向量只有第零项非零。在第一段令 \(t=x/h\)，取 \(f(x)=t(1-t)(3-5t)\)，其余各段取零。直接积分得
+
+\[
+\begin{aligned}
+b_1&=h\int_0^1 t^2(1-t)(3-5t)\,dt=0,\\
+b_0&=h\int_0^1 t(1-t)^2(3-5t)\,dt=\frac h{12}.
+\end{aligned}
+\]
+
+其余各项为零。若 \(\alpha_m=s(1)=0\)，由最后一行可得 \(\alpha_{m-1}=0\)。逐行向前推，因副对角元非零，所有系数都只能是零，与 \(b_0\ne0\) 矛盾。帽函数的局部支集使矩阵稀疏，解方程的过程仍能把影响传到远端。
+
+\Needspace{6\baselineskip}\section{11.3.6 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+只给出一段的两个基函数，能否重建整个矩阵并解释首末行的特殊系数？把 \(\varphi_i\) 的积分误当成 \(\varphi_i^2\) 的积分，会漏掉哪一部分？
+
+为什么抛物线整体下移后，逐段的平均偏差为零就足以消去对两顶帽子的积分？换作一般函数，还缺什么条件？
+
+\end{document}

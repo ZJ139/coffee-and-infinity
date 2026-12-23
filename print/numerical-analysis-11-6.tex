@@ -1,0 +1,257 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第11章　分片多项式逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={11.6 三次样条的基函数},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 11.6 三次样条的基函数\par}\vspace{6pt}
+{\large 第11章　分片多项式逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　要把一条水平轨道局部抬高，再接回原轨道。每段等长，只许用至多三次的多项式，接缝处高度、斜率和二阶导数都必须连续。最少需要几段？
+
+若从原点起步，第一段只能形如 \(cx^3\)。第二段想改方向，又不能破坏前三个接合条件，可以在第一段的表达式上加什么？试把问题改成让若干条向右延伸的曲线恰好相消。
+
+\textbf{教材范围}　第 302---306 页 §11.6，定义 11.3、引理 11.1、式 (11.10)、定理 11.5、图 11.5 与图 11.6，第 309 页习题 11.6。有限区间上的基证明、自然边界下的系数方程和最短支撑证明为补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{11.6.1 让新的一段从零开始}\label{ux8ba9ux65b0ux7684ux4e00ux6bb5ux4eceux96f6ux5f00ux59cb}
+
+设两段三次多项式在 \(a\) 处的函数值与前两阶导数相同。相减后，常数项、一次项、二次项在以 \(a\) 为中心的泰勒展开中全部消失。因此右段恰能写成左段加 \(c(x-a)^3\)。若要用一个式子兼顾两边，只需让新增项在左边恒为零。
+
+\textbf{定义 11.3（截断幂）}　设 \(n\ge1\) 为整数，记
+
+\[
+(x-a)_+^n=\begin{cases}
+0,&x<a,\\
+(x-a)^n,&x\ge a.
+\end{cases}
+\]
+
+先取 \(x-a\) 的正部，再取幂。即使 \(n\) 为偶数，左边也取零。直至 \(n-1\) 阶的左右导数都在 \(a\) 处接上，函数值也为零。第 \(n\) 阶导数的左右极限分别为 \(0\) 和 \(n!\)。
+
+有了这个工具，出发很容易，困难在于停下。把 \(x_+^3\) 减去 \((x-h)_+^3\)，在 \(x\ge h\) 时，三次项消掉，却还剩 \(3hx^2-3h^2x+h^3\)。每相减一次，尾部的次数就降低一次。这正是决定所需段数的线索。
+
+\Needspace{6\baselineskip}\section{11.6.2 用差分截去右边的尾巴}\label{ux7528ux5deeux5206ux622aux53bbux53f3ux8fb9ux7684ux5c3eux5df4}
+
+\textbf{引理 11.1（差分降次）}　固定 \(h>0\)。若 \(P\) 恰为 \(n\) 次多项式，记
+
+\[
+Q^{(r)}(x)=\sum_{k=0}^{r}(-1)^k\binom rk P(x-kh).
+\]
+
+则 \(0\le r\le n\) 时，\(Q^{(r)}\) 的次数恰为 \(n-r\)，且 \(Q^{(n+1)}\equiv0\)。这里上标表示差分次数。
+
+\textbf{证明}　记 \(\nabla_h P(x)=P(x)-P(x-h)\)。若 \(P\) 的首项是 \(cx^d\)，\(d\ge1\)，则 \(\nabla_hP\) 的首项是 \(cdhx^{d-1}\)，因为原来低次部分作差后次数至多是 \(d-2\)，常数部分直接消失。
+
+从 \(Q^{(0)}=P\) 出发。把 \(Q^{(r)}(x-h)\) 的求和下标向右移一位，项 \(P(x-kh)\) 的系数相减后成为
+
+\[
+(-1)^k\left[\binom rk+\binom r{k-1}\right]
+=(-1)^k\binom{r+1}k,
+\]
+
+约定越界的二项式系数为零。这就得到式 (11.10)，
+
+\[
+Q^{(r)}(x)-Q^{(r)}(x-h)=Q^{(r+1)}(x).
+\]
+
+反复降次，直到 \(Q^{(n)}=cn!h^n\) 为常数，其中 \(c\) 为 \(P\) 的首项系数。再差分一次即得零。
+
+\textbf{定理 11.5（等距节点上的局部样条）}　取节点 \(kh\)，\(0\le k\le n+1\)。记
+
+\[
+S^{(n)}(x)=\sum_{k=0}^{n+1}(-1)^k
+\binom{n+1}k(x-kh)_+^n.
+\]
+
+它是属于 \(C^{n-1}(\mathbb R)\) 的 \(n\) 次样条，在开区间 \((0,(n+1)h)\) 以外恒为零。
+
+\textbf{证明}　定义 11.3 保证每一项都有所需的分片次数与光滑性。在 \(0<x<h\) 上只有首项 \(x^n\) 留下，故确实达到 \(n\) 次。若 \(x\le0\)，每一项单独为零。若 \(x\ge(n+1)h\)，每项都能去掉正部符号，整个和便是 \(P(x)=x^n\) 的 \(n+1\) 次差分，由引理 11.1 得零。两端取等号时论证仍成立。
+
+\Needspace{6\baselineskip}\section{11.6.3 四段三次曲线的高度}\label{ux56dbux6bb5ux4e09ux6b21ux66f2ux7ebfux7684ux9ad8ux5ea6}
+
+令 \(x_j=a+jh\)。一次情形给出
+
+\[
+S^{(1)}(x)=x_+-2(x-h)_++(x-2h)_+.
+\]
+
+它先升到 \(h\) 再降至零。把峰移到 \(x_k\)，除以 \(h\)，就得到 §11.3 式 (11.4) 的帽函数 \(\varphi_k(x)=S^{(1)}(x-x_{k-1})/h\)。教材第 303 页回指 §11.2，帽函数的基表示实际在 §11.3。
+
+取 \(n=3\)。由二项式系数直接写出
+
+\[
+\begin{aligned}
+S^{(3)}(x)={}&x_+^3-4(x-h)_+^3+6(x-2h)_+^3\\
+&-4(x-3h)_+^3+(x-4h)_+^3.
+\end{aligned}
+\]
+
+\Needspace{13\baselineskip}
+
+中心的高度是 \((2h)^3-4h^3=4h^3\)。为验证中心确是最高点，把峰移到 \(x_k\)，置 \(u=|x-x_k|/h\)，在四个小区间上分别展开，得到
+
+\[
+\psi_k(x)=\frac{S^{(3)}(x-x_{k-2})}{4h^3}
+=\frac14\begin{cases}
+4-6u^2+3u^3,&0\le u\le1,\\
+(2-u)^3,&1<u\le2,\\
+0,&u>2.
+\end{cases}
+\]
+
+内段分子的导数是 \(-3u(4-3u)\)，外段是 \(-3(2-u)^2\)。因此离开中心后高度严格下降，直至距离达到 \(2h\)。这给出一条非负、峰值为一、仅占四段的三次 \textbf{B 样条}。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/spline-6.pdf}
+\par\smallskip\small 图 11.5、11.6　按教材定义合绘。左图中两个函数都从原点起步，三次截断幂还能平滑接上前两阶导数。右图横坐标为 \((x-x_k)/h\)，五个整点的高度依次为 \(0,1/4,1,1/4,0\)。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{11.6.4 有限区间上还缺两个系数}\label{ux6709ux9650ux533aux95f4ux4e0aux8fd8ux7f3aux4e24ux4e2aux7cfbux6570}
+
+取 \(m\) 个小区间，节点从 \(x_0=a\) 到 \(x_m=b\)。靠近边界的 \(\psi_0,\psi_1,\psi_{m-1},\psi_m\) 只在 \([a,b]\) 上使用。若只取中心位于这 \(m+1\) 个节点的函数，还不足以表示任意 \(C^2\) 分片三次函数。第一段有四个自由度，以后每接一段只增加一个，总维数是 \(m+3\)。
+
+\textbf{补证}　把等距网格向外延长，增加中心在 \(x_{-1},x_{m+1}\) 的两个基函数，仍只取它们在原区间上的限制。外延只为写公式，无须在外面采样。设
+
+\[
+s(x)=\sum_{k=-1}^{m+1}c_k\psi_k(x).
+\]
+
+在任意节点 \(x_i\) 处直接求值得
+
+\[
+\begin{aligned}
+4s(x_i)&=c_{i-1}+4c_i+c_{i+1},\\
+4hs'(x_i)&=3(c_{i+1}-c_{i-1}),\\
+2h^2s''(x_i)&=3(c_{i-1}-2c_i+c_{i+1}).
+\end{aligned}
+\]
+
+若 \(s\) 恒为零，在 \(i=0\) 处由后两式得 \(c_{-1}=c_0=c_1\)，再由第一式知三者都为零。令 \(i=1,\ldots,m\)，第一式逐次推出其余系数为零。这 \(m+3\) 个函数线性无关，因而成基。
+
+\Needspace{12\baselineskip}
+
+现在要求插值 \(s(x_i)=f_i=f(x_i)\)，并加上自然条件 \(s''(a)=s''(b)=0\)。在两端把第三式代入第一式，得
+
+\[
+c_0=\frac23 f_0,\qquad c_m=\frac23 f_m.
+\]
+
+在内部解严格对角占优的三对角方程
+
+\[
+c_{i-1}+4c_i+c_{i+1}=4f_i,\qquad 1\le i<m,
+\]
+
+再取 \(c_{-1}=2c_0-c_1\)、\(c_{m+1}=2c_m-c_{m-1}\) 即可。调一个系数只改变附近四段。改一个读数则要重新解方程，其他许多系数也可能随之改变。
+
+\Needspace{6\baselineskip}\section{11.6.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 11.6　从升次公式证明非负性}\label{ux4e60ux9898-11.6-ux4eceux5347ux6b21ux516cux5f0fux8bc1ux660eux975eux8d1fux6027}
+
+从定理 11.5 推导下式，并证明各次基函数都非负，
+
+\[
+S^{(n+1)}(x)=xS^{(n)}(x)+[(n+2)h-x]S^{(n)}(x-h).
+\]
+
+\textbf{证明}　当 \(x<a\) 时两边都为零，当 \(x\ge a\) 时直接相乘，因此恒有 \((x-a)_+^n(x-a)=(x-a)_+^{n+1}\)。要用它，只需把同一个截断点 \(kh\) 的两项合并。
+
+右侧第二个和换下标后，提取 \((-1)^k(x-kh)_+^n\)，余下的系数为
+
+\[
+\begin{aligned}
+&x\binom{n+1}k+[x-(n+2)h]\binom{n+1}{k-1}\\
+&=x\binom{n+2}k-(n+2)h\binom{n+1}{k-1}\\
+&=(x-kh)\binom{n+2}k.
+\end{aligned}
+\]
+
+乘回并从 \(k=0\) 加到 \(n+2\)，即得所求等式。注意归一化之前，每升一次次数，右边也多一个长度因子。
+
+一次情形已由帽函数验证。若 \(S^{(n)}\) 非负，则在 \([0,(n+2)h]\) 上两个乘子均非负，区间外则由定理 11.5 得零。这就完成归纳。进一步，若低次函数在其支撑内部严格为正，两项对应的开区间 \((0,(n+1)h)\) 和 \((h,(n+2)h)\) 覆盖整个新内部，故内部也严格为正。
+
+\Needspace{6\baselineskip}\section{11.6.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　三段是否足够}\label{ux95eeux9898-a-ux4e09ux6bb5ux662fux5426ux8db3ux591f}
+
+全实轴上一条非零的 \(C^2\) 分片三次样条，在有限个连续小区间以外恒为零。证明至少需要四个这样的小区间。节点允许不等距。
+
+\Needspace{10\baselineskip}
+
+\textbf{证明}　设只占 \(q\le3\) 段，端点连同内部节点为 \(a_0<\cdots<a_q\)。由 §11.6.1 的接合条件，从左向右可写成 \(\sum_{j=0}^q b_j(x-a_j)_+^3\)，最后一项负责接回零。右端以外恒为零，展开后逐项比较系数得
+
+\[
+\sum_{j=0}^q b_j a_j^\ell=0,\qquad 0\le\ell\le3.
+\]
+
+取前 \(q+1\) 个等式，系数矩阵为范德蒙德矩阵，行列式为 \(\prod_{i<j}(a_j-a_i)\ne0\)。于是所有 \(b_j\) 都为零，矛盾。等距情形的 \(\psi_k\) 说明四段确实可行。
+
+\Needspace{6\baselineskip}\subsection{问题 B　峰值与单位分解}\label{ux95eeux9898-b-ux5cf0ux503cux4e0eux5355ux4f4dux5206ux89e3}
+
+若把所有系数都设成一，曲线高度是多少？怎样得到和恒为一的基？
+
+\textbf{解}　记 \(t=(x-x_i)/h\in[0,1]\)。在这一段上，将可能非零的四个函数按中心从左到右排列，乘以四，便得到
+
+\[
+(1-t)^3,\quad 4-6t^2+3t^3,\quad
+1+3t+3t^2-3t^3,\quad t^3.
+\]
+
+四项之和为 \(6\)，故 \(\sum_k\psi_k=3/2\)。取 \(B_k=2\psi_k/3\)，则 \(\sum_k B_k=1\)。在全实轴上各峰值都是 \(2/3\)。限制到 \([a,b]\) 后，两端仍须保留外延的两个函数，它们在区间内的最大值各为 \(1/6\)。
+
+\Needspace{6\baselineskip}\subsection{问题 C　给定抛物线怎样填系数}\label{ux95eeux9898-c-ux7ed9ux5b9aux629bux7269ux7ebfux600eux6837ux586bux7cfbux6570}
+
+在问题 B 的基下，把 \(x_k^2\) 作为系数能否得到 \(x^2\)？
+
+\textbf{解}　以 \(x_i\) 为原点，用上题四个多项式乘以对应的 \(k-i=-1,0,1,2\) 或其平方，加和后除以六，得
+
+\[
+\sum_k(k-i)B_k=t,\qquad
+\sum_k(k-i)^2B_k=t^2+\frac13.
+\]
+
+展开 \(x_k=x_i+(k-i)h\)，得到 \(\sum_k x_k^2 B_k=x^2+h^2/3\)。因此每个系数应取 \(x_k^2-h^2/3\)。这样再现的是抛物线本身，端点二阶导数为二，不满足自然条件。
+
+\Needspace{6\baselineskip}\subsection{问题 D　读数误差怎样传到系数}\label{ux95eeux9898-d-ux8bfbux6570ux8befux5deeux600eux6837ux4f20ux5230ux7cfbux6570}
+
+仍用峰值为一的 \(\psi_k\)。自然插值读数逐个改变不超过 \(\varepsilon\)，证明中心在原区间内的系数改变量至多为 \(2\varepsilon\)。
+
+\textbf{证明}　记改变量为 \(d_i\)，\(M=\max_{0\le i\le m}|d_i|\)。若最大值出现在端点，则 \(M\le2\varepsilon/3\)。若出现在内部 \(i\)，由系数方程
+
+\[
+4M\le4\varepsilon+|d_{i-1}|+|d_{i+1}|
+\le4\varepsilon+2M.
+\]
+
+移项即得结论。这里取最大值时刻意排除了两个外延系数，它们由边界关系另算。
+
+\Needspace{6\baselineskip}\section{11.6.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+不看讲义，先写出一条从零起步、最后接回零的四段三次样条。再用节点高度说明为什么插值系数不能直接抄成读数。最后试解释，既然每个基函数只占四段，为什么改变一次测量仍可能影响远处的曲线？
+
+\end{document}

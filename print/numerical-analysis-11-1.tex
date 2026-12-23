@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第11章　分片多项式逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={11.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 11.1 引言\par}\vspace{6pt}
+{\large 第11章　分片多项式逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　小车沿直线向前行驶。把总时间与总路程都取作一个单位，里程表在时刻 \(0,\frac12,1\) 的读数依次是 \(0,\frac18,1\)。连接相邻点，里程一直增加，但速度会在中途突变。若改用两段三次多项式，并让位置、速度和加速度在中点连续，曲线就确定了吗？
+
+再加一条看似温和的要求，让出发和到达时的加速度都为零。画图前先猜一猜，拟合出的里程会一直增加吗？
+
+\textbf{教材范围}　第 292 页 §11.1，第 307 页习题 11.1。小车的例子、插值条件独立性的构造证明和端点实验为补充。全章把相邻两段的接合点和整个区间的两个端点统称为节点。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{11.1.1 三个递增的读数}\label{ux4e09ux4e2aux9012ux589eux7684ux8bfbux6570}
+
+折线的两段斜率分别为 \(\frac14\) 和 \(\frac74\)。沿用第十章末尾的观察，折线下的面积可以直接用复化梯形公式算出。可是这一次，关心的是由里程反推速度。折线在中点给出两个不同的单侧速度。
+
+一条过三点的二次多项式倒是处处可导。写成 \(p(x)=ax^2+bx\)，由 \(a+b=1\) 和 \(a+2b=\frac12\) 得
+
+\[
+p(x)=\frac32x^2-\frac12x,\qquad p'(0)=-\frac12.
+\]
+
+它竟在起点附近给出了负里程。另一方面，\(f(x)=x^3\) 也通过三点，且 \(f'(x)=3x^2\ge0\)。只知道三个读数，无法确定中间经历了怎样的运动。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/spline-1.pdf}
+\par\smallskip\small 图 11.1a（补充）　左图比较三条候选曲线，右图放大出发后的第一段时间。橙色的二次插值曲线先下降，在 \(x=\frac16\) 处达到 \(-\frac1{24}\)。深蓝曲线与折线都保持递增。\end{minipage}\end{center}
+
+再多读几次里程，全区间插值多项式的次数可能随之增加。若只把新读数附近的一个区间拆成两段，能否继续用低次多项式？困难集中在一个点上。新旧两段在这里要吻合到哪一阶，才能既保持光滑，又允许形状改变？
+
+\Needspace{6\baselineskip}\section{11.1.2 两段多项式可以在哪里不同}\label{ux4e24ux6bb5ux591aux9879ux5f0fux53efux4ee5ux5728ux54eaux91ccux4e0dux540c}
+
+取分划 \(a=x_0<x_1<\cdots<x_m=b\)。给定整数 \(n\ge1\) 和 \(0\le k<n\)，记 \(S_n^k\) 为属于 \(C^k[a,b]\)、在每个小区间上都是次数至多为 \(n\) 的多项式的函数全体。称其中的函数为次数至多为 \(n\)、具有 \(k\) 阶连续性的\textbf{样条}。这里允许某段退化成较低次多项式。
+
+设 \(t\) 为内节点，左右两段的多项式分别是 \(p,q\)。把两式都延拓成全实轴上的多项式，考察差 \(q-p\)。在 \(t\) 处直到 \(k\) 阶的导数都相等，当且仅当
+
+\[
+q(x)-p(x)=(x-t)^{k+1}r(x),\qquad \deg r\le n-k-1,
+\]
+
+其中也允许 \(r\) 恒为零。理由是将差按 \(x-t\) 展开，前 \(k+1\) 项的系数恰是各阶导数差除以相应的阶乘。
+
+若再要求直到 \(n\) 阶都连续，次数至多为 \(n\) 的差有至少 \(n+1\) 重的零点，只能恒为零。逐点越过所有内节点，便得到同一个多项式。若只要求到 \(n-1\) 阶，每过一个内节点还可以增加一项 \(c(x-t)^n\)。区间左右各看一次，便知道这一项为何只能从节点右侧开始生效。
+
+第六章的拉格朗日插值和埃尔米特插值、第八章的一致最佳逼近与第九章的正交投影，都曾在全区间上选一个多项式。现在每段的次数固定，增加节点即可扩大可选空间。至于改动一个读数会牵动多少段，还要看确定系数的方法。
+
+\Needspace{13\baselineskip}
+
+\Needspace{6\baselineskip}\section{11.1.3 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 11.1　插值后还缺多少个条件}\label{ux4e60ux9898-11.1-ux63d2ux503cux540eux8fd8ux7f3aux591aux5c11ux4e2aux6761ux4ef6}
+
+在 \(m\) 个小区间上作次数至多为 \(n\) 的插值样条，给出全部节点值，要求到 \(n-1\) 阶导数连续。还要给出多少个独立条件才能唯一确定它？
+
+\textbf{解}　还差 \(n-1\) 个。直接从 \(m(n+1)\) 个系数中减去 \(n(m-1)\) 个拼接条件和 \(m+1\) 个读数，会得到这个数。但仅靠相减，尚未说明各条件彼此独立，也没有说明任意读数都能插值。
+
+把左端的函数值记为 \(y_0\)，先任意指定左端的一阶至 \(n-1\) 阶导数。设已走到 \(x_{i-1}\)，已知此处的值 \(y_{i-1}\) 和相应导数 \(d_1,\ldots,d_{n-1}\)。令 \(d_0=y_{i-1}\)，作
+
+\[
+T_i(x)=\sum_{j=0}^{n-1}\frac{d_j}{j!}(x-x_{i-1})^j.
+\]
+
+这一段仅剩最高次项待定。由于 \(h_i=x_i-x_{i-1}>0\)，右端的读数 \(y_i\) 唯一确定该项，整段为
+
+\[
+p_i(x)=T_i(x)+\frac{y_i-T_i(x_i)}{h_i^n}(x-x_{i-1})^n.
+\]
+
+把 \(p_i\) 在右端的各阶导数传给下一段，就能一直走到 \(b\)。每组初始导数恰对应一条样条。不同的初始导数给出不同的第一段，这就证明了自由度恰为 \(n-1\)。当 \(n=1\) 时没有初始导数要选，构造直接给出折线。
+
+这里说的独立，指新增线性条件在\textbf{所有节点值都为零的样条空间上}线性无关。重复指定一个已有的节点值不会减少自由度。三次时左端的速度和加速度可以同时指定。改为两端各给一个加速度是否可行，须另证相应方程有唯一解，见 \href{https://zj139.github.io/coffee-and-infinity/notes/e0cb2d51206cb70a5582da83/}{§11.4}。
+
+\Needspace{6\baselineskip}\section{11.1.4 改动终点为何会影响出发}\label{ux6539ux52a8ux7ec8ux70b9ux4e3aux4f55ux4f1aux5f71ux54cdux51faux53d1}
+
+回到小车。令 \(s''(0)=0\)，\(s''(1)=r\)，把中点的加速度写成 \(M\)。先看前半段。因为 \(s''\) 在每段上都是一次或常数函数，所以前半段有 \(s''(x)=2Mx\)。积分两次，代入两个读数，得到
+
+\[
+s(x)=\frac M3x^3+\left(\frac14-\frac M{12}\right)x,
+\qquad 0\le x\le\frac12.
+\]
+
+从左边看，中点速度为 \(\frac14+\frac M6\)。从右边看，设中点速度为 \(v\)，经过 \(u\) 个时间单位，加速度为 \(M+2(r-M)u\)。再积分两次，
+
+\[
+s\left(\frac12+u\right)
+=\frac18+vu+\frac M2u^2+\frac{r-M}3u^3.
+\]
+
+代入 \(u=\frac12\)，由终点读数求得 \(v=\frac74-\frac M6-\frac r{12}\)。两边速度相等，故
+
+\[
+4M+r=18,\qquad s'(0)=\frac{r-6}{48}.
+\]
+
+若两端加速度都取零，便得到 §11.4 的自然三次样条。前半段为 \(\frac32x^3-\frac18x\)，出发速度为 \(-\frac18\)。在 \(x=\frac16\) 处里程降到 \(-\frac1{72}\)。它通过了所有读数，却违反了累计里程不能减少的要求。
+
+若取 \(r=6\)，中间的加速度为 \(3\)，两段都还原成 \(x^3\)。试在\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#spline-experiment}{样条端点实验}里缓慢调大 \(r\)。当 \(r=2\) 时，四分之一时刻的里程已回到零，但出发速度仍为负。检查少数时刻的里程，可能漏掉两次检查之间的一段倒退。
+
+\Needspace{6\baselineskip}\section{11.1.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　哪一处可以少接一阶}\label{ux95eeux9898-a-ux54eaux4e00ux5904ux53efux4ee5ux5c11ux63a5ux4e00ux9636}
+
+在 \(m\) 个小区间上取分片三次多项式。指定 \(j\) 个内节点只要求一阶连续，其余内节点要求二阶连续。求空间维数及给定所有节点值后的自由度。
+
+\textbf{解}　第一段有四个系数。过一个二阶连续的接点，左右多项式的差只能有三次项。过一个一阶连续的接点，还能增加二次项。逐段构造得到维数
+
+\[
+4+(m-1-j)+2j=m+3+j.
+\]
+
+给定节点值后，每段都可用最高次项命中右端读数，故节点值条件独立，剩 \(2+j\) 个自由度。当 \(j=m-1\) 时恰剩 \(m+1\) 个，可把每个节点的斜率作为参数。给定两端的值与斜率后，两条候选三次曲线的差有两个二重零点，只能为零。
+
+\Needspace{6\baselineskip}\subsection{问题 B　周期条件何时失效}\label{ux95eeux9898-b-ux5468ux671fux6761ux4ef6ux4f55ux65f6ux5931ux6548}
+
+等分为 \(m\) 段，令 \(y_m=y_0\)。用一阶连续的分片二次多项式插值，再要求两端斜率相同。判断解的存在性与唯一性。
+
+\textbf{解}　设节点斜率为 \(v_i\)，第 \(i\) 段割线斜率为 \(D_i\)。速度在每段上为一次函数，其平均值等于两端值的平均，故
+
+\[
+v_i=2D_i-v_{i-1},\qquad
+v_m=(-1)^m v_0+2\sum_{i=1}^m(-1)^{m-i}D_i.
+\]
+
+当 \(m\) 为奇数，\(v_m=v_0\) 唯一确定 \(v_0\)。当 \(m\) 为偶数，交错和非零则无解，为零则任意 \(v_0\) 都给出解。例如两段的读数 \(0,1,0\) 无解，\(0,0,0\) 却有无穷多解。增加一个条件是否有效，取决于它在剩余自由度上的作用。
+
+\Needspace{6\baselineskip}\subsection{问题 C　一个积分值能否补足二次样条}\label{ux95eeux9898-c-ux4e00ux4e2aux79efux5206ux503cux80fdux5426ux8865ux8db3ux4e8cux6b21ux6837ux6761}
+
+沿用问题 B 的等距分划和一阶连续性，去掉周期要求，改为指定全区间积分。哪一种段数能保证唯一解？
+
+\textbf{解}　改变初始斜率一个单位，两条样条之差记作 \(w\)。所有节点值之差为零，故斜率差依次为 \(1,-1,1,\ldots\)。在第 \(i\) 段取 \(u=x-x_{i-1}\)，则
+
+\[
+w(x)=(-1)^{i-1}u\left(1-\frac uh\right),\qquad
+\int_{x_{i-1}}^{x_i}w(x)\,dx=(-1)^{i-1}\frac{h^2}6.
+\]
+
+奇数段时，积分随初始斜率线性改变，斜率系数为 \(h^2/6\)，任意指定积分均有唯一解。偶数段时，各段贡献两两抵消，积分已由读数决定，额外条件要么矛盾，要么重复。
+
+\Needspace{24\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　恰好在哪些端点条件下不倒退}\label{ux95eeux9898-d-ux6070ux597dux5728ux54eaux4e9bux7aefux70b9ux6761ux4ef6ux4e0bux4e0dux5012ux9000}
+
+在小车实验允许的 \(0\le r\le8\) 内，找出使里程在全程单调不减的全部参数。若只检查 \(s(\frac14)\ge0\)，会漏掉哪些情形？
+
+\textbf{解}　由 \(M=(18-r)/4>0\) 及端点加速度非负，各段线性插值得到 \(s''\ge0\)。最小速度在出发时取得，所以全程单调不减当且仅当 \(r\ge6\)。但
+
+\[
+s\left(\frac14\right)=\frac{r-2}{256},
+\]
+
+因此 \(2\le r<6\) 时，四分之一时刻的检查会放过实际发生倒退的曲线。这里用到了加速度的符号。对任意插值数据，仅查出发速度通常不够。
+
+\Needspace{6\baselineskip}\section{11.1.6 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+合上讲义，试着回答三个问题。为何分片三次多项式若要求三阶连续就只剩一条全局多项式？为何改为二阶连续并给定全部读数后还剩两个自由度？为何出发速度会随终点加速度每增加一个单位而增加 \(\frac1{48}\)？
+
+核对时依次写下左右多项式之差、单段最高次项的系数、两侧中点速度相等的方程。下一节从不留自由度的折线开始，计算误差并说明它使哪个积分最小。
+
+\end{document}

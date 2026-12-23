@@ -135,6 +135,15 @@
 - 七份同源 PDF 依次为 5、6、5、5、6、6、5 页，共 38 页。另有七幅配图各自的 SVG 与 PDF。七节合计 46 个节内目录目标和 1081 组带辅助 MathML 的公式，校注页另有 225 组。逐节核对书签、页码与 113 道教材题的索引。
 - [N12 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51331268867/job/158600863608)已通过。N13 的正式站四档视口、页面、实验与逐份下载散列见标题含“数值分析 N13”的 Publish mathematics website 工作流 verify-live 作业。
 
+## N14 校核记录
+
+- [§11.1 引言](https://zj139.github.io/coffee-and-infinity/notes/f88f67827651023735b01dd8/)、[§11.2 线性插值样条](https://zj139.github.io/coffee-and-infinity/notes/e99b85be97bbee2b5b124a2e/)、[§11.3 线性样条的基函数](https://zj139.github.io/coffee-and-infinity/notes/9505478fa9f20f17dc37a55e/)、[§11.4 三次样条](https://zj139.github.io/coffee-and-infinity/notes/e0cb2d51206cb70a5582da83/)、[§11.5 埃尔米特三次样条](https://zj139.github.io/coffee-and-infinity/notes/079990a235b38eaee4d950e4/)、[§11.6 三次样条的基函数](https://zj139.github.io/coffee-and-infinity/notes/3eb26a40df2f4d8fe0e5e16a/) 与 [§11.7 注记](https://zj139.github.io/coffee-and-infinity/notes/c75c6077cc251f3a26857e01/) 对应第 292—307 页，含定义 11.1—11.3、定理 11.1—11.5、引理 11.1、例 11.1—11.3 及第 307—309 页习题 11.1—11.7 全解。前十一章累计 79 / 106 节、120 道教材题、316 道原创进阶题。N15 从第 310 页 §12.1 开始，进入常微分方程初值问题，计划至 §12.5 龙格–库塔法。
+- [样条端点实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#spline-experiment)固定三个里程读数，只改变终点加速度。用全程最小速度和四分之一时刻的读数分别判断有无倒退。验证脚本逐档检查 81 组参数下的速度、里程、低谷、1053 个曲线位置及三组预设。
+- 构造初始导数证明习题 11.1 中条件的独立性，补证定理 11.3 的极小性与自然边界条件。区分埃尔米特样条与自然样条的反射条件。证明有限区间上三次 B 样条成基，讨论抛物线的二阶误差下界以及端点数据相容时的四阶估计。校注第 293、298、301、303、307 页的下标、边界和节次。
+- 用有理运算核对抛物线的正交投影、七阶以内的基函数及升次递推。对例 11.3 的三种逐段插值，以符号变化数限制驻点个数，用二分法复算 11 个内部驻点处的误差，核对 9 个分段最大绝对误差。
+- 七节同源 PDF 依次为 5、6、6、6、6、5、5 页，共 39 页。七幅配图各有 SVG 与 PDF。逐节核对书签、页码、47 个节内目录目标、965 组公式及辅助 MathML。校注页另有 233 组公式，索引直达 120 道教材题。
+- [N13 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51347717746/job/158649788403)已通过。N14 正式站的四档视口、交互实验与全部下载文件散列见标题含“数值分析 N14”的 Publish mathematics website 工作流 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。
