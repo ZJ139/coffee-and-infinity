@@ -1,5 +1,6 @@
 import {complexFunctionsTitle,complexFunctionsUrl} from './ComplexFunctionsDirectory';
 import React from 'react';
+import {tracks} from './cs/catalog';
 import type {PublicEntry} from './content';
 import {englishStudyCategories,examTranslation,entryUrl,mathSections,sections} from './model';
 import {readingAnswersIndexUrl} from './ReadingAnswersDirectory';
@@ -51,6 +52,13 @@ export function StudyDirectory({items}:{items:PublicEntry[]}) {
       <section className="study-room" aria-labelledby="english-heading">
         <div className="room-heading"><span className="room-number" aria-hidden="true">03</span><h2 id="english-heading"><a href="/english/">英语</a></h2></div>
         <nav className="directory-links english-directory" aria-label="英语入口"><a href="/english/full-exams/"><span>2020—2026 整卷在线作答</span></a>{englishStudyCategories.map(c=><a key={c.id} href={englishCategoryUrl(c.id)}><span>{c.label}</span></a>)}<a href={practiceIndexUrl}><span>考研作文练习</span></a></nav>
+      </section>
+      <section className="study-room" aria-labelledby="cs-heading">
+        <div className="room-heading"><span className="room-number" aria-hidden="true">04</span><h2 id="cs-heading"><a href="/cs/">计算机科学</a></h2></div>
+        <nav className="directory-links" aria-label="计算机科学入口">
+          {tracks.map(track=><a key={track.id} href={track.url}><span>{track.title}</span></a>)}
+          <a href="/cs/lab/"><span>Python 实验室</span></a>
+        </nav>
       </section>
     </div>
   </section>;

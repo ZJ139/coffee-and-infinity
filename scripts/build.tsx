@@ -1,3 +1,5 @@
+import {CsHome,CsCourse,CsLesson,CsLab} from '../src/cs/ComputerScience';
+import {tracks,lessons} from '../src/cs/catalog';
 import {NumericalAnalysisDirectory,numericalAnalysisUrl} from '../src/NumericalAnalysisDirectory';
 import {AbstractAlgebraDirectory,abstractAlgebraUrl} from '../src/AbstractAlgebraDirectory';
 import {DifferentialGeometryDirectory,differentialGeometryUrl} from '../src/DifferentialGeometryDirectory';
@@ -63,9 +65,18 @@ const practiceScript=`writing-practice.${createHash('sha256').update(practiceCod
 const readingScript='reading-practice.'+createHash('sha256').update(await readFile(path.join(root,'public/reading-practice.js'))).digest('hex').slice(0,16)+'.js';
 const reviewScript='word-review.'+createHash('sha256').update(await readFile(path.join(root,'public/word-review.js'))).digest('hex').slice(0,16)+'.js';
 const stylesheets=new Map<string,string>();
+// Only /cs/ loads this client. Keep the interpreter out of ordinary page requests.
+const csAssets=['cs.js','cs-worker.js'];
+const pyAssets=['pyodide.js','pyodide.asm.js','pyodide.asm.wasm','python_stdlib.zip','pyodide-lock.json'];
+const pyPackage=path.join(root,'node_modules/pyodide');
+const csHash=createHash('sha256').update(await readFile(path.join(pyPackage,'package.json')));
+for(const file of csAssets)csHash.update(await readFile(path.join(root,'public',file)));
+const csDir='cs-runtime/'+csHash.digest('hex').slice(0,16);
+
 const prefix=(html:string)=>{
   html=html.replace(/((?:src|href)=")\/math\/([a-f0-9]{64}\.svg)"/g,`$1/${mathDirectory}/$2"`);
   for(const [source,target]of stylesheets)html=html.replace(`href="/${source}"`,`href="/${target}"`);
+  html=html.replace('src="/cs.js"','src="/'+csDir+'/cs.js"');
   return html.replace('src="/word-review.js"',`src="/${reviewScript}"`).replace('src="/reading-practice.js"',`src="/${readingScript}"`).replace('src="/writing-practice.js"',`src="/${practiceScript}"`).replace('src="/site.js"',`src="/${siteScript}"`).replace(/((?:href|src|action)=")\/(?!\/)/g,`$1${base}/`);
 };
 await rm(output,{recursive:true,force:true});
@@ -73,6 +84,12 @@ await mkdir(output,{recursive:true});
 // Retain the inactive timer's source and unit tests, but do not publish its assets.
 const publicDirectory=path.join(root,'public');
 await cp(publicDirectory,output,{recursive:true,filter:source=>!['coffee-time.js','coffee-time.css'].includes(path.relative(publicDirectory,source))});
+await mkdir(path.join(output,csDir),{recursive:true});
+for(const file of csAssets)await rename(path.join(output,file),path.join(output,csDir,file));
+for(const file of pyAssets)await cp(path.join(pyPackage,file),path.join(output,csDir,file));
+for(const file of await readdir(pyPackage)){
+  if(/^license|^notice/i.test(file))await cp(path.join(pyPackage,file),path.join(output,csDir,file));
+}
 // Use the same pinned KaTeX as the Markdown compiler. Reader-only assets
 // are requested on demand. Keep their selectors separate from the TeX SVGs.
 const katexDir=path.join(root,'node_modules/katex');
@@ -99,7 +116,7 @@ const fonts=await readFile(path.join(output,'fonts.css'),'utf8');
 await writeFile(path.join(output,'fonts.css'),fonts.replaceAll('/fonts/',`${base}/fonts/`));
 // New pages must not reuse cached typography or a different renderer's CSS.
 // Keep each stylesheet in its directory so relative font URLs still resolve.
-for(const file of ['fonts.css','reading.css','reader.css','word-review.css','writing-practice.css','reading-practice.css']){
+for(const file of ['fonts.css','reading.css','reader.css','word-review.css','writing-practice.css','reading-practice.css','cs.css']){
   const digest=createHash('sha256').update(await readFile(path.join(output,file))).digest('hex').slice(0,16);
   const fingerprinted=file.replace(/\.css$/,`.${digest}.css`);
   await rename(path.join(output,file),path.join(output,fingerprinted));
@@ -123,6 +140,10 @@ async function redirect(route:string,target:string){
   await writeFile(filename,prefix(html));
 }
 await page('','Study Menu',<Home items={items}/>);
+await page('cs/','计算机科学',<CsHome/>,false,'用 Python 学习编程、算法与数据结构、科学计算。在线运行示例并练习。');
+for(const track of tracks)await page(track.url.slice(1),track.title,<CsCourse track={track}/>,false,track.description);
+for(const lesson of lessons)await page(lesson.url.slice(1),lesson.title+' · '+lesson.track.title,<CsLesson lesson={lesson}/>,false,lesson.summary);
+await page('cs/lab/','Python 实验室',<CsLab/>,false,'直接在浏览器里写 Python，设置标准输入，运行并下载自己的程序。');
 await page('math/','数学',<MathOverview items={items}/>);
 await page(realFunctionsUrl.slice(1),realFunctionsTitle,<RealFunctionsDirectory items={items}/>);
 await page(realFunctionsV1Url.slice(1),realFunctionsV1Title,<RealFunctionsV1Directory items={items}/>);

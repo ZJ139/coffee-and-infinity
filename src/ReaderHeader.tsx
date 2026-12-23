@@ -6,6 +6,7 @@ import config from '../site.config.json';
 const routes = [
   ['/', '首页', 'home'], ['/math/', '数学', 'plane'],
   ['/problems/', '题库与作答', 'checklist'], ['/english/', '英语', 'book'],
+  ['/cs/', '计算机科学', 'code'],
 ] as const;
 const shortcuts = [
   ['/english/translation/', '文章与直译', 'columns'], ['/english/reading-answers/', '真题阅读解答', 'answers'],
@@ -13,6 +14,7 @@ const shortcuts = [
   ['/notes/', '讲义', 'notebook'], ['/essays/', '数学文章', 'lines'], ['/papers/', '论文', 'paper'],
 ] as const;
 const icons = {
+  code: 'm7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
   menu: 'M4 7h16M4 15h10',
   close: 'M5 5l14 14M19 5 5 19',
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',

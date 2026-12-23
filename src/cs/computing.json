@@ -1,0 +1,59 @@
+[
+  {
+    "id": "floating-point",
+    "title": "为什么 0.1 加 0.2 会有误差",
+    "summary": "观察十进制小数的二进制舍入，按允许的绝对误差比较计算结果。",
+    "minutes": 10,
+    "paragraphs": [
+      "在十进制里，三分之一必须用无限循环小数表示。换成二进制，十分之一也会遇到这个问题。有限位二进制小数化成最简分数后，分母只能是 2 的幂，而 10 含有因子 5。",
+      "Python 的 `float` 通常用 64 位二进制浮点数存储。写下 `0.1` 和 `0.2` 时，机器先把它们分别舍入到附近能表示的数，加法结果还要再舍入一次。因此这条计算路径得到的值可能与直接写下 `0.3` 得到的值略有差别。",
+      "运算符 `==` 检查两个数是否精确相等。若问题本身允许误差，可以用 `abs(a - b)` 计算两数之差的绝对值，再与事先选定的容差比较。容差的大小应当来自问题的精度要求。"
+    ],
+    "example": "a = 0.1 + 0.2\nb = 0.3\nprint(a)\nprint(a == b)\nprint(abs(a - b))\nprint(0.25 + 0.5 == 0.75)",
+    "explanation": "第一行显示 `0.30000000000000004`，第二行是 `False`。第三行的 `5.551115123125783e-17` 约为 5.55 乘以 10 的负 17 次方。最后一行是 `True`，因为四分之一、二分之一、四分之三都可以用有限位二进制小数精确表示。",
+    "task": "修改 `near(a, b, tol)`。参数 `a`、`b` 是有限浮点数，`tol` 是非负的绝对容差。两数的绝对差不超过容差时返回 `True`，否则返回 `False`。保留三次调用，每行打印一个布尔值。`1e-12` 表示 10 的负 12 次方。",
+    "starter": "def near(a, b, tol):\n    return a == b\n\ns = 0.1 + 0.2\nprint(near(s, 0.3, 1e-12))\nprint(near(2.0, 2.125, 0.125))\nprint(near(2.0, 2.25, 0.125))",
+    "expected": "True\nTrue\nFalse",
+    "hint": "先写出 `abs(a - b)`。第二个测试的差恰好等于容差，比较时需要把相等的情形包括在内。",
+    "solution": "def near(a, b, tol):\n    return abs(a - b) <= tol\n\ns = 0.1 + 0.2\nprint(near(s, 0.3, 1e-12))\nprint(near(2.0, 2.125, 0.125))\nprint(near(2.0, 2.25, 0.125))",
+    "extension": "把同样的绝对误差 1 分别放在 2 和 100 万附近，判断结果对实际问题的影响。试着用 `abs(a - b) / abs(b)` 衡量相对误差。若参考值 `b` 为零，应当怎样处理？"
+  },
+  {
+    "id": "bisection",
+    "title": "二分法逼近平方根",
+    "summary": "让每次迭代都保留含根区间，用区间长度给出可验证的误差上界。",
+    "minutes": 14,
+    "paragraphs": [
+      "在 1 和 2 之间找一个正数，使它的平方等于 2。平方函数在这一区间上连续且严格递增，两端的平方分别为 1 和 4。由介值定理，区间里有解，严格递增性又保证了解的唯一性。",
+      "记当前左右端点为 `lo`、`hi`，保持 `lo * lo <= 2 <= hi * hi`。如果中点的平方小于 2，就把左端点移到中点。否则把右端点移到中点。即使中点恰好是根，它也会留在闭区间里。",
+      "初始区间长为 1。在精确算术下，每次迭代使长度减半。经过 n 次迭代，最终区间的中点与真根相差至多 `2 ** (-(n + 1))`，这里 `**` 表示乘方。计算机有舍入误差，当中点与端点重合时，继续迭代可能无法再缩短区间。"
+    ],
+    "example": "def sqrt_two(n):\n    lo = 1.0\n    hi = 2.0\n    for i in range(n):\n        mid = (lo + hi) / 2\n        if mid * mid < 2:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2\n\nprint(sqrt_two(4))",
+    "explanation": "程序输出 `1.40625`。依次检查的中点是 1.5、1.25、1.375、1.4375，最后剩下区间 `[1.375, 1.4375]`。返回的是这个新区间的中点，误差至多为 `0.03125`。若直接返回最后一次检查的 `mid`，拿到的是新区间的一个端点。",
+    "task": "把程序改成用二分法求 `a` 的正立方根，其中 `1 <= a <= 8`。函数 `cube_root(a, n)` 从闭区间 `[1, 2]` 出发，恰好迭代非负整数 `n` 次，返回最终区间的中点。保留两次调用，每行打印一个用 `round(数值, 6)` 舍入到小数点后六位的结果。",
+    "starter": "def cube_root(a, n):\n    lo = 1.0\n    hi = 2.0\n    for i in range(n):\n        mid = (lo + hi) / 2\n        if mid * mid < 2:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2\n\nprint(round(cube_root(2, 20), 6))\nprint(round(cube_root(5, 20), 6))",
+    "expected": "1.259921\n1.709976",
+    "hint": "立方函数在这个区间上也严格递增。中点的立方写作 `mid ** 3`，拿它与参数 `a` 比较。保留足够精度做判断，最后打印时再舍入。",
+    "solution": "def cube_root(a, n):\n    lo = 1.0\n    hi = 2.0\n    for i in range(n):\n        mid = (lo + hi) / 2\n        if mid ** 3 < a:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2\n\nprint(round(cube_root(2, 20), 6))\nprint(round(cube_root(5, 20), 6))",
+    "extension": "在精确算术下，若只利用区间长度保证绝对误差不超过 `1e-6`，最少要迭代多少次？再试试 `n = 0`，解释为什么此时函数仍然能返回一个有误差保证的近似值。"
+  },
+  {
+    "id": "midpoint-rule",
+    "title": "取样点怎样影响积分误差",
+    "summary": "比较左端点法与中点法，解释把区间等分数翻倍后误差为何能降至四分之一。",
+    "minutes": 16,
+    "paragraphs": [
+      "用矩形估计平方函数的图像在区间 `[0, 1]` 上与横轴围成的面积。这个积分的精确值是三分之一，因此每次改变算法后，都可以检查近似值离答案有多远。",
+      "把区间等分成 n 段，每个矩形的宽度是 `h = 1 / n`。从 0 开始编号，第 i 段的左端点为 `i * h`。取这里的函数值作矩形高度，所有矩形都不会越过曲线，所以左端点法给出下界。",
+      "若改在每段的中点 m 取样，令 t 表示相对中点的偏移量。把 `(m + t) ** 2` 展开得到 `m ** 2 + 2 * m * t + t ** 2`。在关于零对称的偏移区间上，一次项的积分为零，常数项正好贡献中点矩形的面积。剩下的平方项就是误差来源。"
+    ],
+    "example": "def left(n):\n    h = 1 / n\n    area = 0.0\n    for i in range(n):\n        x = i * h\n        area = area + h * x ** 2\n    return area\n\nprint(left(4))\nprint(left(8))",
+    "explanation": "四等分时取样点为 0、0.25、0.5、0.75。把四个平方值相加再乘以 0.25，得到 `0.21875`。八等分时得到 `0.2734375`。两个结果都小于三分之一。中点法能消掉一次项的贡献，下面只改动取样点，看看差距有多大。",
+    "task": "把 `midpoint(n)` 改成复合中点法，求同一条抛物线下的面积。参数 `n` 为正整数，每段宽度不变，矩形高度改用该段中点处的函数值。保留两次调用，每行打印一个用 `round` 舍入到小数点后六位的结果。",
+    "starter": "def midpoint(n):\n    h = 1 / n\n    area = 0.0\n    for i in range(n):\n        x = i * h\n        area = area + h * x ** 2\n    return area\n\nprint(round(midpoint(4), 6))\nprint(round(midpoint(8), 6))",
+    "expected": "0.328125\n0.332031",
+    "hint": "从第 i 段的左端点再向右走半个步长。四等分时，第一个取样点应当是 0.125，最后一个应当是 0.875。",
+    "solution": "def midpoint(n):\n    h = 1 / n\n    area = 0.0\n    for i in range(n):\n        x = (i + 0.5) * h\n        area = area + h * x ** 2\n    return area\n\nprint(round(midpoint(4), 6))\nprint(round(midpoint(8), 6))",
+    "extension": "把 `t ** 2` 从 `-h / 2` 积到 `h / 2`，得到每段少算的面积 `h ** 3 / 12`。累加后总误差为 `1 / (12 * n ** 2)`。用未经舍入的 `midpoint(4)` 和 `midpoint(8)` 分别计算误差，检验后者是否为前者的四分之一。"
+  }
+]

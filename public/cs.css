@@ -1,0 +1,122 @@
+.cs {
+  --heading-ink:var(--s-navy);
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --wash:#f7f7fb;
+  max-width:1180px;padding-bottom:56px;overflow-wrap:anywhere;
+}
+.cs h1 {font-size:clamp(29px,3.2vw,40px);line-height:1.35;margin:0 0 18px}
+.cs h2 {font-size:clamp(21px,2vw,25px);line-height:1.42;margin:0 0 14px}
+.cs .breadcrumb {padding-block:12px 22px}
+.cs .breadcrumb a,.cs-bottom a,.cs-track h2 a,.cs summary {min-height:44px;align-content:center;display:inline-block}
+.cs .button {min-height:44px;line-height:1.4;padding:9px 17px;white-space:normal;font-size:17px}
+.cs .button.primary:hover {background:#292e86}
+.cs .button:not(.primary):hover {border-color:var(--selected);color:var(--rust)}
+.cs button[aria-pressed=true] {color:var(--s-navy);border-color:var(--s-navy)}
+.cs .cs-note,.cs-warning {font-size:16px;line-height:1.6;margin:18px 0 0}
+.cs-warning {color:var(--rust)}
+.cs-note a,.cs-text p a {text-decoration:underline;text-underline-offset:4px}
+.cs-caption,.cs-meta,.cs-status {color:var(--rust);font-size:16px;font-weight:var(--title-weight)}
+.cs-hero {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,5vw,70px);padding:8px 0 50px}
+.cs-hero h1 {font-size:clamp(36px,4.2vw,54px);letter-spacing:.025em}
+.cs-hero p,.cs-course header>p:first-of-type {font-size:var(--reading-size);line-height:1.65;margin:0}
+.cs-start,.cs-bottom {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.cs-start [data-cs-progress] {font-size:16px}
+.cs-squares {display:grid;grid-template-columns:minmax(96px,40%) 1fr;align-items:center;gap:clamp(16px,2.5vw,32px);margin:0;padding:clamp(20px,2.5vw,32px);background:var(--wash);border-radius:var(--corner-radius)}
+.cs-grid {display:grid;grid-template-columns:repeat(var(--side,4),1fr);gap:3px;aspect-ratio:1}
+.cs-grid i {border-radius:2px;background:var(--s-navy)}
+.cs-grid i.added {background:var(--selected)}
+.cs-squares figcaption {min-width:0}
+.cs-squares p {font-size:17px;margin:4px 0 0}
+.cs-squares output {font:var(--title-weight) clamp(24px,2.65vw,34px)/1.45 var(--book);display:block;color:var(--s-navy);margin:4px 0 10px}
+.cs-squares label {font-size:16px}
+#cs-side {display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
+ background:linear-gradient(var(--selected),var(--selected)) left center/var(--fill) 6px no-repeat,linear-gradient(#d1d0dd,#d1d0dd) center/100% 4px no-repeat}
+#cs-side::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+#cs-side::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+.cs-tracks {display:grid;gap:clamp(24px,3.2vw,44px);grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:36px}
+.cs-track {border-top:3px solid var(--s-navy);padding:16px 0 0}
+.cs-meta {display:flex;align-items:baseline;gap:12px;font-size:16px;color:var(--ink)}
+.cs-meta span {font:var(--title-weight) 22px/1.25 var(--book);color:var(--rust)}
+.cs-track h2 {margin:6px 0}
+.cs-track p {margin-bottom:18px;line-height:1.7}
+.cs-track nav a {display:flex;gap:12px;align-items:baseline;min-height:48px;padding:10px 0;border-top:1px solid var(--line);line-height:1.5}
+.cs-num {font:15px/1.6 var(--mono);color:var(--rust)}
+.cs-status {margin-left:auto;flex:none;font-size:15px}
+.cs-course {max-width:820px}
+.cs-course header {padding:0 0 28px}
+.cs-course .na-line {font-size:var(--reading-size);padding-block:8px;border-top:1px solid var(--line)}
+.cs-course .na-line p {font-size:17px;line-height:1.6;margin:0 0 8px}
+.cs-course .na-line>:last-child {font-size:16px}
+.cs-course .lecture-toc-chapter>summary {font-size:22px;color:var(--s-navy)}
+.cs-bottom {justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}
+.cs-duo {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.96fr);gap:clamp(32px,5vw,64px);align-items:start}
+.cs-text,.cs-more,.cs-studio {min-width:0;font-size:var(--reading-size);line-height:1.65}
+.cs-text h1 {font-size:clamp(26px,3.2vw,36px);margin-block:8px 20px}
+.cs-text p,.cs-studio p,.cs-more p {margin:0 0 calc(.8em * var(--flow));white-space:pre-line}
+.cs-text h2:not(:first-child) {margin:1.25em 0 .5em}
+.cs :is(pre,textarea,code) {font-family:var(--mono);font-variant-ligatures:none;letter-spacing:normal}
+.cs p code {color:var(--s-navy);font-size:.89em;white-space:pre-wrap}
+.cs pre {margin:0;font-size:16px;line-height:1.65;tab-size:4}
+.cs pre.cs-code {padding:16px 18px;background:var(--wash);border-radius:var(--corner-radius);overflow:auto;margin:0 0 14px}
+.cs-code .keyword {color:var(--s-navy);font-weight:bold}
+.cs-code .literal {color:#a64020}
+.cs details summary {display:list-item;padding:8px 0;font-size:18px;color:var(--s-navy)}
+.cs details p {font-size:.95em;margin-top:.4em}
+.cs details pre {margin:0 0 14px}
+.cs-explain {margin-top:12px}
+.cs-studio {padding:20px 0 0;border-top:3px solid var(--s-navy)}
+.cs-studio>p:not(.cs-note) {font-size:clamp(17px,.95em,24px)}
+.cs-toolbar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.cs-toolbar h2 {margin:0}
+#cs-save,.cs-shortcut {font-size:15px;margin-left:auto}
+.cs-pad {border:1px solid #c8c7d3;border-radius:var(--corner-radius);margin-bottom:16px}
+.cs-filename {padding-inline:15px 8px;background:var(--wash);border-radius:calc(var(--corner-radius) - 1px) calc(var(--corner-radius) - 1px) 0 0;gap:0;margin:0}
+.cs-filename label {font:15px/1.6 var(--mono);margin-right:auto;padding-block:10px}
+.cs-filename button {min-width:44px;min-height:44px;padding:0 7px;background:transparent;border:0;border-radius:var(--corner-radius);font-size:16px}
+.cs-filename button:hover {color:var(--rust)}
+.cs-pad textarea,#cs-demo {display:block;width:100%;min-height:100px;resize:vertical;tab-size:4;line-height:1.6;font-size:16px;padding:16px;overflow:auto;border:none;background:white;color:var(--ink);caret-color:var(--s-navy)}
+#cs-demo {border:1px solid var(--line);border-radius:var(--corner-radius);margin-bottom:14px}
+.cs-pad textarea:focus,#cs-demo:focus {outline:2px solid var(--selected);outline-offset:-2px;border-radius:var(--corner-radius)}
+.cs-stdin {padding-inline:16px;border-top:1px solid var(--line)}
+.cs-stdin textarea {padding:8px 0}
+.cs-actions {margin:0;padding:10px 14px;border-top:1px solid var(--line)}
+.cs-result,#cs-example-result {padding:14px 16px;background:var(--wash);border-radius:0 0 calc(var(--corner-radius) - 1px) calc(var(--corner-radius) - 1px)}
+#cs-feedback {font-size:16px;color:var(--s-navy);margin-bottom:6px}
+#cs-output,#cs-example-result {white-space:pre-wrap;max-height:300px;overflow:auto;overflow-wrap:anywhere}
+#cs-example-result {margin-top:10px;border-radius:var(--corner-radius)}
+.cs-help details {border-bottom:1px solid var(--line)}
+.cs-more {margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
+.cs-more p {max-width:45em}
+.cs-lab .cs-duo {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.cs-lab .cs-text {font-size:clamp(17px,.95em,22px)}
+@media(max-width:960px){
+  .cs-hero {grid-template-columns:1fr 1.1fr;gap:24px}
+  .cs-squares {padding:18px;gap:16px}
+  .cs-tracks {gap:22px}
+  .cs-duo,.cs-lab .cs-duo {grid-template-columns:minmax(0,1fr)}
+  .cs-lesson,.cs-lab {max-width:760px}
+}
+@media(max-width:760px){
+  .cs-hero,.cs-tracks {grid-template-columns:minmax(0,1fr)}
+  .cs-hero {padding:0 0 28px}
+  .cs-squares {grid-template-columns:minmax(88px,34%) 1fr;max-width:540px}
+  .cs .breadcrumb {padding-block:8px 12px}
+  .cs-tracks {gap:28px}
+  .cs-shortcut {display:none}
+  .cs-start {gap:8px;margin-top:18px}
+  .cs .button {font-size:16px;padding:9px 12px}
+  .cs-pad textarea,#cs-demo,.cs pre.cs-code {padding-inline:10px}
+  .cs-bottom {gap:8px 16px}
+  .cs-bottom a {font-size:16px}
+}
+@media(max-width:390px){
+  .cs-squares {padding:12px;gap:12px}
+  .cs-grid {gap:2px}
+  .cs-squares output {font-size:22px}
+  .cs-filename label {font-size:14px}
+}
+@media print {
+  .cs button,.cs-start,.cs-bottom,#cs-side,.cs-status,#cs-save {display:none}
+  .cs-hero,.cs-tracks,.cs-duo,.cs-lab .cs-duo {display:block}
+  .cs pre.cs-code {white-space:pre-wrap}
+}
