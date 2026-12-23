@@ -130,9 +130,117 @@
     hour.disabled=false;
     hour.oninput=drawWeather;
     drawWeather();
+  }
+  if(get('report')){
     const openReport=()=>{if(location.hash==='#cs-report')get('report').open=true};
     openReport();
     addEventListener('hashchange',openReport);
+  }
+  const campus=root.querySelector('[data-campus]');
+  if(campus){
+    const edges=JSON.parse(campus.dataset.campus);
+    const origin=get('origin'),goal=get('goal');
+    const choices=[...campus.querySelectorAll('[data-cost]')];
+    const closures=[...campus.querySelectorAll('[data-close]')];
+    const closed=new Set();
+    let mode='metres';
+    // At seven vertices, sorting this short list makes the two frontier rules explicit.
+    function search(weighted){
+      const source=origin.value,target=goal.value;
+      const cost=new Map([[source,0]]),prev=new Map(),pending=[source],trace=[];
+      const unit=weighted?' 米':' 段';
+      while(pending.length){
+        if(weighted)pending.sort((a,b)=>cost.get(a)-cost.get(b)||a.localeCompare(b));
+        const u=pending.shift();
+        const step=(weighted?'确定 ':'取出 ')+u+'（'+cost.get(u)+unit+'）';
+        if(u===target){
+          const path=[u],roads=[];
+          while(prev.has(path[0])){
+            const {from,road}=prev.get(path[0]);
+            path.unshift(from);
+            roads.unshift(road);
+          }
+          trace.push(step+'，到达终点。'+(roads.length?'沿前驱回溯 '+[...path].reverse().join('、')+'。':''));
+          const metres=roads.reduce((sum,r)=>sum+r.length,0);
+          return {path,roads,metres,trace,label:path.join('—')+' · '+roads.length+' 段 · '+metres+' 米'};
+        }
+        const updates=[];
+        for(const road of edges){
+          if(closed.has(road.id))continue;
+          const v=road.a===u?road.b:road.b===u?road.a:null;
+          if(!v)continue;
+          const next=cost.get(u)+(weighted?road.length:1);
+          if(next>=(cost.get(v)??Infinity))continue;
+          if(!cost.has(v))pending.push(v);
+          cost.set(v,next);
+          prev.set(v,{from:u,road});
+          updates.push(v+' '+next+unit);
+        }
+        trace.push(step+(updates.length?(weighted?'，更新至 ':'，入队 ')+updates.join('、'):'，没有新进展')+'。');
+      }
+      trace.push('所有可达地点均已处理，无法到达 '+target+'。');
+      return {path:[],roads:[],trace,label:'不可达'};
+    }
+    function drawMap(){
+      const hops=search(false),metres=search(true);
+      const current=mode==='metres'?metres:hops;
+      for(const option of choices)option.setAttribute('aria-pressed',String(option.dataset.cost===mode));
+      for(const option of closures)option.setAttribute('aria-pressed',String(closed.has(option.dataset.close)));
+      for(const g of campus.querySelectorAll('[data-road]')){
+        g.classList.toggle('closed',closed.has(g.dataset.road));
+        g.classList.toggle('active',current.roads.some(r=>r.id===g.dataset.road));
+      }
+      for(const g of campus.querySelectorAll('[data-place]')){
+        g.classList.toggle('endpoint',[origin.value,goal.value].includes(g.dataset.place));
+      }
+      get('hops').textContent=hops.label;
+      get('metres').textContent=metres.label;
+      let detail;
+      if(!current.path.length)detail='道路不连通。试着重新开放一段路。';
+      else if(!current.roads.length)detail='起终点相同，无需移动。';
+      else{
+        const extra=metres.roads.length-hops.roads.length,saving=hops.metres-metres.metres;
+        detail=current.roads.length===1?'直达，全程 ':current.roads.map(r=>r.length).join(' + ')+' = ';
+        detail+=current.metres+' 米。';
+        if(hops.label===metres.label)detail+='两种方法选中同一条路线。';
+        else detail+='按距离选路，'+(extra?'多走 '+extra+' 段':'段数相同')+'，'+(saving?'少走 '+saving+' 米。':'路长相同。');
+      }
+      get('itinerary').textContent=detail;
+      get('map-desc').textContent=origin.value+' 到 '+goal.value+'，'+current.label+'。'+detail;
+      get('trace-rule').textContent=mode==='metres'?
+        '每次确定暂定距离最小的地点，同距时按字母顺序。只在路程严格缩短时更新前驱。':
+        '每次取出最早入队的地点。第一次遇到邻居时就记录前驱，按下面的路段顺序入队。';
+      get('steps').replaceChildren(...current.trace.map(s=>{
+        const li=document.createElement('li');
+        li.textContent=s;
+        return li;
+      }));
+      get('map-message').textContent='';
+    }
+    origin.disabled=goal.disabled=false;
+    origin.onchange=goal.onchange=drawMap;
+    for(const button of choices)button.onclick=()=>{mode=button.dataset.cost;drawMap()};
+    for(const button of closures)button.onclick=()=>{
+      const id=button.dataset.close;
+      if(closed.has(id))closed.delete(id);else closed.add(id);
+      drawMap();
+    };
+    get('reopen').onclick=()=>{
+      origin.value='A';goal.value='E';mode='metres';closed.clear();
+      drawMap();
+    };
+    get('use-map').onclick=()=>{
+      const params='start, goal = "'+origin.value+'", "'+goal.value+'"\nclosed = '+JSON.stringify([...closed]);
+      const pattern=/^start, goal = "[A-G]", "[A-G]"\nclosed = \[(?:(?:"[A-G]{2}")(?:,\s*"[A-G]{2}")*)?\]$/m;
+      if(editor.readOnly||!pattern.test(editor.value)){
+        get('map-message').textContent=editor.readOnly?'请等程序运行完毕。':'参数格式已修改，保留原稿。可手动填入 '+params;
+        return;
+      }
+      editor.value=editor.value.replace(pattern,params);
+      changed();
+      get('map-message').textContent='已填入 '+origin.value+' 至 '+goal.value+'，'+(closed.size?'封闭 '+[...closed].join('、'):'全部开放')+'。';
+    };
+    drawMap();
   }
   const start=root.querySelector('[data-cs-start]');
   if(start){

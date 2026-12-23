@@ -6,6 +6,7 @@ import python from '../src/cs/python.json' with {type:'json'};
 import algorithms from '../src/cs/algorithms.json' with {type:'json'};
 import computing from '../src/cs/computing.json' with {type:'json'};
 import motion from '../src/cs/motion.json' with {type:'json'};
+import campus from '../src/cs/campus.json' with {type:'json'};
 import weather from '../src/cs/weather.json' with {type:'json'};
 
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -63,7 +64,10 @@ try {
   await locate('[data-entry]:visible a[href*="/cs/"]').first().waitFor();
   await visit('search/?q='+encodeURIComponent('气象站缺测的一小时'));
   await locate('[data-entry]:visible a[href$="/cs/python/parse-readings/"]').first().waitFor();
+  await visit('search/?q='+encodeURIComponent('校园最短路'));
+  await locate('[data-entry]:visible a[href$="/cs/algorithms/dijkstra/"]').first().waitFor();
   await visit('cs/',true);
+  assert.equal(await locate('main a[href$="/cs/campus/"]').count(),1);
   const side=locate('#cs-side');
   assert.equal(await side.getAttribute('max'),'10');
   for(const n of [5,10]){
@@ -153,6 +157,93 @@ try {
   const modified=program.replace('target = 4','target = 9');
   await run(modified,report.replace('4 时估计值 4.0 ℃','9 时超出观测范围'));
   console.log('CS weather report ran, downloaded and refused extrapolation');
+  await visit('cs/campus/',true);
+  assert.deepEqual(await locate('[data-cs-lesson]').evaluateAll(as=>as.map(a=>a.dataset.csLesson)),Object.keys(campus));
+  assert.equal(await locate('#cs-metres').textContent(),'A—C—D—E · 3 段 · 180 米');
+  assert.equal(await locate('#cs-hops').textContent(),'A—B—E · 2 段 · 300 米');
+  const mapCases=await page.evaluate(()=>{
+    // Enumerate all simple paths without importing the map solver. Check the displayed
+    // paths (including their lengths), highlights and closures in both directions.
+    const lengths={AB:150,BE:150,AC:60,CD:60,DE:60,CF:50,DF:50,FG:60};
+    const byId=id=>document.getElementById('cs-'+id);
+    const origin=byId('origin'),goal=byId('goal'),edges=Object.keys(lengths);
+    let cases=0;
+    for(const closed of ['',...edges]){
+      byId('reopen').click();
+      if(closed)document.querySelector('[data-close="'+closed+'"]').click();
+      for(const s of 'ABCDEFG')for(const t of 'ABCDEFG'){
+        origin.value=s;goal.value=t;
+        goal.dispatchEvent(new Event('change'));
+        const options=[];
+        function enumerate(path,used,metres){
+          const u=path.at(-1);
+          if(u===t){options.push({path,used,metres});return}
+          for(const id of edges){
+            if(id===closed||!id.includes(u))continue;
+            const v=id.replace(u,'');
+            if(!path.includes(v))enumerate([...path,v],[...used,id],metres+lengths[id]);
+          }
+        }
+        enumerate([s],[],0);
+        for(const mode of ['hops','metres']){
+          const button=document.querySelector('[data-cost="'+mode+'"]');
+          button.click();
+          const label=byId(mode).textContent;
+          const cost=p=>mode==='hops'?p.used.length:p.metres;
+          const min=Math.min(...options.map(cost));
+          const match=options.find(p=>cost(p)===min&&label===p.path.join('—')+' · '+p.used.length+' 段 · '+p.metres+' 米');
+          const wrong=options.length?!match:label!=='不可达';
+          const mismatch=edges.some(id=>{
+            const cls=document.querySelector('[data-road="'+id+'"]').classList;
+            return cls.contains('closed')!==(closed===id)||cls.contains('active')!==!!match?.used.includes(id);
+          });
+          if(wrong||mismatch||button.getAttribute('aria-pressed')!=='true'||!byId('steps').childElementCount)
+            throw Error([closed,s,t,mode,label].join(' '));
+          cases++;
+        }
+      }
+    }
+    byId('reopen').click();
+    return cases;
+  });
+  assert.equal(mapCases,882);
+  await locate('.cs-trace summary').click();
+  await fit('campus trace',true);
+  await screenshot('campus');
+  await page.setViewportSize({width:390,height:960});
+  const fewest=locate('[data-cost="hops"]');
+  await fewest.click();
+  await fewest.hover();
+  assert.equal(await fewest.evaluate(b=>getComputedStyle(b).color),'rgb(255, 255, 255)');
+  assert.match(await locate('#cs-steps').textContent(),/E、B、A/);
+  await locate('[data-cost="metres"]').click();
+  await locate('[data-close="CD"]').click();
+  assert.equal(await locate('#cs-metres').textContent(),'A—C—F—D—E · 4 段 · 220 米');
+  await screenshot('campus-phone');
+  await locate('#cs-report summary').click();
+  await fit('campus report',true);
+  const campusCode=await editor.inputValue();
+  const routeOutput=['甲 · 路段最少 A—B—E 2 段 300.0 米','绕行比 1.667',
+    '乙 · 距离最短 A—C—D—E 3 段 180.0 米','绕行比 1.0','非共享路段 5 段，差值误差至多 50 米','乙更短'].join('\n');
+  await run(campusCode,routeOutput);
+  await locate('#cs-use-map').click();
+  const reroute=await editor.inputValue();
+  assert.equal(reroute,campusCode.replace('closed = []','closed = ["CD"]'));
+  await run(reroute,routeOutput.replace('A—C—D—E 3 段 180.0','A—C—F—D—E 4 段 220.0')
+    .replace('绕行比 1.0','绕行比 1.222').replace('5 段，差值误差至多 50','6 段，差值误差至多 60'));
+  const pendingFile=page.waitForEvent('download');
+  await locate('#cs-download').click();
+  const routeFile=await pendingFile;
+  assert.equal(routeFile.suggestedFilename(),'campus-route.py');
+  assert.equal(await readFile(await routeFile.path(),'utf8'),reroute);
+  await locate('#cs-goal').selectOption('G');
+  await locate('[data-close="FG"]').click();
+  await locate('#cs-use-map').click();
+  const disconnected=await editor.inputValue();
+  await run(disconnected,'A 到 G 不可达');
+  await locate('#cs-reopen').click();
+  assert.equal(await editor.inputValue(),disconnected);
+  console.log('CS campus verified',mapCases,'map states, route replay, closures, disconnection and Python download');
   for(const [track,lessons] of Object.entries(tracks)){
     const base='cs/'+track+'/';
     await visit(base,true);
@@ -161,7 +252,7 @@ try {
       const path=base+lesson.id+'/';
       assert.ok(links.includes(new URL(path,config.siteUrl).href),path+' missing from directory');
       const first=lesson===python[0];
-      const checks=motion[track+'/'+lesson.id]??weather[track+'/'+lesson.id];
+      const checks=motion[track+'/'+lesson.id]??weather[track+'/'+lesson.id]??campus[track+'/'+lesson.id];
       await visit(path,first||!!checks);
       assert.equal(await editor.inputValue(),lesson.starter,path);
       if(first){
@@ -205,7 +296,12 @@ try {
   assert.match(await locate('[data-cs-progress]').textContent(),/已学完 9 \/ 9 讲/);
   assert.equal(await editor.inputValue(),modified);
   assert.ok(await editor.isVisible());
+  await visit('cs/campus/#cs-report');
+  assert.match(await locate('[data-cs-progress]').textContent(),/已学完 9 \/ 9 讲/);
+  assert.equal(await editor.inputValue(),disconnected);
+  assert.ok(await editor.isVisible());
   await visit('cs/lab/',true);
+  assert.notEqual(await editor.inputValue(),disconnected);
   assert.notEqual(await editor.inputValue(),modified);
   await run('print(6*7)','42');
   await locate('.cs-stdin summary').click();

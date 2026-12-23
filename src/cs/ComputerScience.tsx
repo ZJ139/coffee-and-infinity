@@ -1,7 +1,8 @@
 import React from 'react';
 import {CourseChapter,CourseRow} from '../CourseToc';
-import {tracks,lessons,projects,projectFor,checksFor,motionLessons,motionTitle,weatherLessons,weatherTitle,type Chapter,type Track} from './catalog';
+import {tracks,lessons,projects,projectFor,checksFor,motionLessons,motionTitle,weatherLessons,weatherTitle,campusLessons,campusTitle,type Chapter,type Track} from './catalog';
 import {MotionPlot} from './MotionPlot';
+import {CampusMap,campusProgram} from './CampusMap';
 import {WeatherPlot,weatherProgram} from './WeatherPlot';
 
 export function CsSearchRows() {
@@ -80,7 +81,7 @@ export function CsHome(){
       <summary>入门课程计划 · 已发布 {lessons.length} / 45 讲</summary>
       <p>前两阶段共 18 讲，学习基本语法，再用小车的行程理解差分与累加。接下来的三个项目各有 9 讲。</p>
       <p><strong>CS03　{weatherTitle}</strong>　从原始记录估算缺失的气温，检验插值误差。</p>
-      <p><strong>CS04　校园最短路</strong>　计划用递归、图搜索和距离计算还原一条路线。</p>
+      <p><strong>CS04　{campusTitle}</strong>　用图搜索比较路段最少和距离最短的走法，封路后再检验。</p>
       <p><strong>CS05　受限预算下的最优方案</strong>　计划用动态规划选出方案，再用穷举和数值实验检验。</p>
     </details>
     <p className="cs-note">初学可按顺序阅读。熟悉 Python 函数后，可以任选算法或科学计算。草稿与进度仅保存在当前浏览器。</p>
@@ -169,7 +170,36 @@ export function CsWeather(){
       <details className="cs-report" id="cs-report">
         <summary>综合编程 · 从两份原始记录生成气温报告</summary>
         <p>程序把九讲的函数连起来。第一份记录格式已核对，第二份有一条坏记录，还有一个时刻重复。先运行，再把开头的 <code>target</code> 改成 5 或 9，观察命中观测值和超出范围时的区别。编辑器与上方图表各自独立。</p>
-        <Editor program={weatherProgram}/>
+        <Editor program={{source:weatherProgram,key:"weather-report",title:"气温报告"}}/>
+      </details>
+    </section>
+  </article>;
+}
+
+export function CsCampus(){
+  return <article className="wrap cs cs-motion cs-campus"><Trail page={campusTitle}/><Notice/>
+    <header>
+      <div className="cs-caption">第四阶段 · 综合实验</div>
+      <h1>{campusTitle}</h1>
+      <p>从南门去图书馆，经钟楼只要走两段路。假定步速相同，途中不停留，多走一段、改经花园和食堂，能不能更早到？先看地图猜一猜，再切换两种走法。</p>
+    </header>
+    <CampusMap/>
+    <ProjectRoute units={campusLessons}>先把地图写成 Python 字典，再沿路搜索，记下每个地点是从哪里到达的。最后用坐标复算路长，判断测量误差会不会改变选择。</ProjectRoute>
+    <section className="cs-more">
+      <h2>封闭一段路，试着预判结果</h2>
+      <p>保持南门 A 和图书馆 E 不变。若花园到食堂的 CD 路段正在施工，经过球场和经过钟楼，哪一条更短？再封闭 CF，看看两种算法的答案是否一致。</p>
+      <details><summary>核对三种走法与误差界</summary>
+        <p>经钟楼走 AB、BE，各 150 米，共 300 米。直走 AC、CD、DE 共 180 米。封闭 CD 后，从花园绕球场到食堂要走两个 50 米，前后各走 60 米，共 220 米，仍比经钟楼少 80 米。再封闭 CF 后，从花园无法继续走向食堂，只剩经钟楼这一条不重复经过地点的走法。</p>
+        <p>把路长看作测量值，每段误差至多 10 米。比较直走和绕球场时，AC 和 DE 都用同一份读数，相减时消去。只剩 CD、CF、DF 三项，差值的误差至多 30 米，小于实测的 40 米。即使把误差都往不利的方向推，直走依然至少短 10 米。</p>
+      </details>
+      <details className="cs-report" id="cs-report">
+        <summary>综合编程 · 复算校园路线</summary>
+        <p>初始程序从 A 到 E，输出两条路线、路长和绕行比。点击“填入地图设置”只替换开头的起终点和封路列表，其他代码会保留。回到初始程序，把每段误差上界 <code>eps</code> 改成 24，再运行一次，看看相差 120 米的两条路线还能否分出长短。</p>
+        <div className="cs-toolbar">
+          <button className="button" type="button" id="cs-use-map" disabled>填入地图设置</button>
+          <span id="cs-map-message" role="status"/>
+        </div>
+        <Editor program={{source:campusProgram,key:"campus-route",title:"校园路线"}}/>
       </details>
     </section>
   </article>;
@@ -179,18 +209,18 @@ function rich(text:string){
   return text.split('`').map((part,i)=>i%2?<code key={i}>{part}</code>:part);
 }
 function PythonCode({code}:{code:string}){
-  const tokens=code.split(/("[^"\n]*"|'[^'\n]*'|#[^\n]*|\b(?:def|return|if|elif|else|for|in|while|True|False|None|try|except|ValueError|not|or|and|is|int|float|print|range|len|abs|round)\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g);
+  const tokens=code.split(/("[^"\n]*"|'[^'\n]*'|#[^\n]*|\b(?:def|return|from|import|break|continue|if|elif|else|for|in|while|True|False|None|try|except|ValueError|not|or|and|is|int|float|print|range|len|abs|round)\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g);
   return <pre className="cs-code" tabIndex={0}><code>{tokens.map((s,i)=>i%2?<span key={i} className={/^\d|^["']/.test(s)?'literal':'keyword'}>{s}</span>:s)}</code></pre>;
 }
 const scratch='a, b = 0, 1\nfor i in range(10):\n    print(a)\n    a, b = b, a + b';
 
-function Editor({lesson:l,program}:{lesson?:Chapter;program?:string}){
-  const starter=l?.starter??program??scratch;
-  const programId=program?'weather-report':'lab';
+function Editor({lesson:l,program}:{lesson?:Chapter;program?:{source:string;key:string;title:string}}){
+  const starter=l?.starter??program?.source??scratch;
+  const programId=program?.key??'lab';
   const checks=l&&checksFor(l.key);
   return <section className="cs-studio" data-cs-key={l?.key??programId} aria-labelledby="cs-editor-title">
     <div className="cs-toolbar">
-      <h2 id="cs-editor-title">{l?'动手练习':program?'气温报告':'自由编程'}</h2>
+      <h2 id="cs-editor-title">{l?'动手练习':(program?.title??'自由编程')}</h2>
       <span id="cs-save" role="status"/>
     </div>
     {l&&<p>{rich(l.task)}</p>}
@@ -260,7 +290,7 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
     <section className="cs-more"><h2>再想一想</h2><p>{rich(l.extension)}</p>
       {project&&<nav className="cs-stage-links" aria-label="综合实验">
         <a href={project.url}>{project.title} · {stage+1} / {project.units.length}</a>
-        {project.units===weatherLessons&&!following&&<a href={project.url+'#cs-report'}>运行综合程序</a>}
+        {(project.units===weatherLessons||project.units===campusLessons)&&!following&&<a href={project.url+'#cs-report'}>运行综合程序</a>}
         {following&&following!==next&&<a href={following.url}>接着做实验 · {following.title}</a>}
       </nav>}
     </section>

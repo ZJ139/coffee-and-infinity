@@ -155,5 +155,65 @@
     "hint": "先只用中间记录的时刻 `t`，算出从 `t0` 到 `t` 的时长占整段的比例。完成插值后才能用中间的真实温度 `y`，最后用 `abs` 把低估和高估都换成非负的误差。",
     "solution": "def holdout(rows, i):\n    t0, y0 = rows[i - 1]\n    t, y = rows[i]\n    t1, y1 = rows[i + 1]\n    w = (t - t0) / (t1 - t0)\n    guess = y0 + w * (y1 - y0)\n    return abs(guess - y)\n\nrows = [(0, 2), (2, 6), (5, 3), (8, 9)]\nprint(round(holdout(rows, 1), 6))\nprint(round(holdout(rows, 2), 6))",
     "extension": "把所有温度改成 `2 * t + 1`，时刻保持不变。计算每个内点的留出误差，并说明为什么在精确算术下它们都为零。若再把 2 时的读数提高 1 ℃，为什么连 5 时的留出误差也会改变？"
+  },
+  {
+    "id": "euclidean-distance",
+    "title": "从校园坐标算出路段长度",
+    "summary": "向东 90 米、向北 120 米，沿斜路走多远？用坐标差计算欧氏距离，区分两点的直线距离和路网中的路段长度。",
+    "minutes": 13,
+    "paragraphs": [
+      "把校园南门 A 设为原点，向东为横轴正方向，向北为纵轴正方向，两轴都以米为单位。钟楼 B 的坐标是 `(90, 120)`。如果先向东走 90 米，再向北走 120 米，共走 210 米。地图上却把直达钟楼的斜路 AB 标成了 150 米。两种算法的区别在哪里？",
+      "从起点 `p` 到终点 `q`，横向和纵向的位移分别是 `dx = q[0] - p[0]` 和 `dy = q[1] - p[1]`。以两个差的绝对值为直角边长，连接起终点的线段就是斜边。由勾股定理，两点间的欧氏距离就是 `dx ** 2 + dy ** 2` 的非负平方根。这里 90 的平方加 120 的平方等于 22500，开平方得到 150。",
+      "用 `from math import hypot` 从 Python 的数学模块取出 `hypot` 函数。把两个坐标差传给它，就能直接得到斜边长。交换起点和终点会使两个差同时变号，平方后结果不变，因而同一条直路可以给两个方向赋相同的长度。",
+      "在这张简化的路网里，每条开放的路段都是直线。先从路段表中查出哪些点直接相连，再用坐标算长度。例如南门 A 和图书馆 E 相距 180 米，路段表里却没有 AE 这条边。把它直接加进图里，会让搜索算法走上一条虚构的捷径。"
+    ],
+    "example": "from math import hypot\nC = (60, 0)\nF = (90, -40)\ndx = F[0] - C[0]\ndy = F[1] - C[1]\nprint(dx, dy)\nprint(abs(dx) + abs(dy))\nprint(hypot(dx, dy))",
+    "explanation": "从花园 C 去球场 F，输出的 `30 -40` 表示向东 30 米、向南 40 米。若只能沿坐标轴方向行走，需要走 `70` 米。实际开放的直路 CF 长 `50.0` 米。把球场的纵坐标改成 40，预测哪一行会变，再运行验证。",
+    "task": "编写 `distance(p, q)`，参数是两个平面坐标元组 `(x, y)`，单位均为米。返回以浮点数表示的欧氏距离，不舍入。保留三次调用，分别检查斜路 AB、从球场 F 到食堂 D 的直路和起终点重合的情形。",
+    "starter": "from math import hypot\ndef distance(p, q):\n    dx = q[0] - p[0]\n    dy = q[1] - p[1]\n    return abs(dx) + abs(dy)\n\nprint(distance((0, 0), (90, 120)))\nprint(distance((90, -40), (120, 0)))\nprint(distance((60, 0), (60, 0)))",
+    "expected": "150.0\n50.0\n0.0",
+    "hint": "位移已经算好。把 `dx` 和 `dy` 分别作为 `hypot` 的两个参数传入，不用先平方。两个参数都为零时也能直接计算。",
+    "solution": "from math import hypot\ndef distance(p, q):\n    dx = q[0] - p[0]\n    dy = q[1] - p[1]\n    return hypot(dx, dy)\n\nprint(distance((0, 0), (90, 120)))\nprint(distance((90, -40), (120, 0)))\nprint(distance((60, 0), (60, 0)))",
+    "extension": "把原点搬到花园 C，所有横坐标都减去 60。AB 的长度会变吗？如果一幅图上横向每格代表 10 米，纵向每格代表 5 米，怎样把两点相差的格数转换成 `hypot` 需要的两个参数？"
+  },
+  {
+    "id": "detour",
+    "title": "一条路线比直线多走了多少",
+    "summary": "沿相邻地点累加折线长度，用绕行比例比较两条路线，解释为什么经过的路段少也可能走得远。",
+    "minutes": 16,
+    "paragraphs": [
+      "从南门 A 去图书馆 E，经钟楼 B 只要走两段路。经花园 C 和食堂 D 却要走三段。哪条路更短？先用纸笔把两条路线分别画成折线。A、C、D、E 在同一条直线上，横坐标依次为 0、60、120、180，钟楼 B 位于 `(90, 120)`。",
+      "一条路线有 `m` 个地点，就有 `m - 1` 对相邻地点。给每一对算一次欧氏距离，再相加。经过 B 的路线长 150 加 150，共 300 米。经过 C、D 的路线长 60 加 60 加 60，共 180 米。广度优先搜索让路段数最少，若要按米数选路，就要比较这些长度之和。",
+      "我们把路线总长除以起终点的直线距离，称为绕行比例。它没有单位。南门到图书馆的直线距离是 180 米。经钟楼要走 300 米，绕行比例就是三分之五，约为 1.667。这意味着多走了约 66.7%。经过 C、D 的路线比例恰为 1。",
+      "由三角不等式，把连续两段换成连接两端的直线，长度不会增加。反复这样做，最后只剩起终点的连线。因此在精确算术下，只要首尾不同，折线的绕行比例至少为 1。若首尾重合，分母为零，即使绕了一大圈也无法定义这个比值。"
+    ],
+    "example": "from math import dist\npoints = [(0, 0), (60, 0), (90, -40),\n          (120, 0), (180, 0)]\ntotal = 0.0\nfor i in range(len(points) - 1):\n    step = dist(points[i], points[i + 1])\n    total += step\n    print(step, total)\nprint(round(total / dist(points[0], points[-1]), 3))",
+    "explanation": "假设花园 C 与食堂 D 之间施工，改走球场 F。`dist` 直接接收两个坐标元组，算出的距离与把两个坐标差传给 `hypot` 相同。每行显示本段长度与累计长度。四段分别长 60、50、50、60 米，累计到 220 米。末行显示 `1.222`。绕行多出的 40 米，正好是用两段 50 米替换一段 60 米的差额。",
+    "task": "编写 `detour(points)`。非空列表 `points` 按行走顺序给出二维坐标元组，允许地点重复。若首尾坐标相同，返回 `None`。否则返回路线总长与起终点直线距离之比，保留浮点结果，只在打印时舍入。四次调用依次检查经钟楼、沿直线、绕球场和回到起点。",
+    "starter": "from math import dist\ndef detour(points):\n    direct = dist(points[0], points[-1])\n    if direct == 0:\n        return None\n    total = 0.0\n    for i in range(len(points) - 1):\n        total += dist(points[0], points[i + 1])\n    return total / direct\n\nA, B, E = (0, 0), (90, 120), (180, 0)\nC, D, F = (60, 0), (120, 0), (90, -40)\nprint(round(detour([A, B, E]), 3))\nprint(detour([A, C, D, E]))\nprint(round(detour([A, C, F, D, E]), 3))\nprint(detour([A, B, A]))",
+    "expected": "1.667\n1.0\n1.222\nNone",
+    "hint": "初始代码每次都从第一个地点出发。走到下标 `i + 1` 的地点时，这一段的起点下标应该是多少？不要在累加前对单段距离做舍入。",
+    "solution": "from math import dist\ndef detour(points):\n    direct = dist(points[0], points[-1])\n    if direct == 0:\n        return None\n    total = 0.0\n    for i in range(len(points) - 1):\n        total += dist(points[i], points[i + 1])\n    return total / direct\n\nA, B, E = (0, 0), (90, 120), (180, 0)\nC, D, F = (60, 0), (120, 0), (90, -40)\nprint(round(detour([A, B, E]), 3))\nprint(detour([A, C, D, E]))\nprint(round(detour([A, C, F, D, E]), 3))\nprint(detour([A, B, A]))",
+    "extension": "在直路 AB 的中点加一个路标，把一段拆成两段。绕行比例会变吗？若只考虑几何折线，在 A 到 E 的直线上依次连接 A、D、C、E，所有点仍然共线，比例还等于 1 吗？试着说出取等号时各点的顺序还要满足什么条件。"
+  },
+  {
+    "id": "route-uncertainty",
+    "title": "路段测量有误差，还能确定哪条路更短吗",
+    "summary": "两条路线的长度区间重叠时，先消去共用路段，再看剩余误差会不会改变长短关系。",
+    "minutes": 18,
+    "paragraphs": [
+      "现在把每条道路的长度视为单独测得的步行里程，允许道路弯曲，不再用坐标约束真实长度。甲从南门 A 经花园 C、食堂 D 去图书馆 E，测得 180 米。乙也从南门去图书馆，只在 C 与 D 之间绕道球场 F，全程测得 220 米。如果每段测量的绝对误差至多为 10 米，能保证甲更短吗？",
+      "若分别估计，甲走三段，真实总长可能在 150 至 210 米之间。乙走四段，范围是 180 至 260 米。两个区间重叠了。可是这两条路线都走 AC 和 DE，且同一条路在两条路线中使用同一份测量。若 AC 多测了 5 米，两条路线的总长都会多出 5 米，做差时这 5 米就抵消了。",
+      "把乙的总长减去甲的总长，只剩 CF 和 FD 的长度之和减去 CD 的长度。测得的差为 40 米。最不利时，CF、FD 各比记录短 10 米，CD 比记录长 10 米，差仍有 10 米。因此即使两个总长区间重叠，仍可断定甲更短。",
+      "一般地，设两条简单路径的测得总长为 `a`、`b`，去掉双方共有的无向路段后，两边共剩 `n` 段。每段绝对误差至多为 `eps`。由三角不等式，真实长度差与 `b - a` 相差至多 `n * eps`。只有整个差值区间严格位于零的一侧，这个界才能保证谁更短。区间含零时，判据无法确定严格次序。只要区间还包含非零值，也不能单凭这个界断言两条路等长。"
+    ],
+    "example": "for eps in [10, 14]:\n    short_CF = 50 - eps\n    short_FD = 50 - eps\n    long_CD = 60 + eps\n    gap = short_CF + short_FD - long_CD\n    print(eps, gap)",
+    "explanation": "两行输出为 `10 10` 和 `14 -2`。第一列是每段允许的误差，第二列是让乙尽量短、甲尽量长时的真实差值。上界放宽到 14 米，取 CF、FD 各 36 米，CD 为 74 米，就能使乙短 2 米。而取测量值本身，甲又短 40 米。两组长度都符合误差限制，单看记录便无法判断。",
+    "task": "编写 `compare_routes(a, b, n, eps)`。`a`、`b` 为甲乙两条路线的测得总长，`n` 是抵消共用路段后两边剩余的总段数，`eps` 是每段的绝对误差上界。输入均为非负整数，长度使用同一单位。根据差值区间返回字符串 `甲更短`、`乙更短` 或 `无法确定`。后两次调用改用甲经钟楼、乙经花园和食堂的路线，五段路互不共用。",
+    "starter": "def compare_routes(a, b, n, eps):\n    gap = b - a\n    if gap > 0:\n        return '甲更短'\n    if gap < 0:\n        return '乙更短'\n    return '无法确定'\n\nprint(compare_routes(180, 220, 3, 10))\nprint(compare_routes(180, 220, 3, 14))\nprint(compare_routes(300, 180, 5, 24))\nprint(compare_routes(300, 180, 5, 20))",
+    "expected": "甲更短\n无法确定\n无法确定\n乙更短",
+    "hint": "记 `bound = n * eps`。先看 `gap - bound` 是否仍大于零，再看 `gap + bound` 是否仍小于零。第三次调用中，120 米的差恰好等于误差上界。若两段 150 米的路各短 24 米，三段 60 米的路各长 24 米，两条路线就都长 252 米。",
+    "solution": "def compare_routes(a, b, n, eps):\n    gap = b - a\n    bound = n * eps\n    if gap > bound:\n        return '甲更短'\n    if gap < -bound:\n        return '乙更短'\n    return '无法确定'\n\nprint(compare_routes(180, 220, 3, 10))\nprint(compare_routes(180, 220, 3, 14))\nprint(compare_routes(300, 180, 5, 24))\nprint(compare_routes(300, 180, 5, 20))",
+    "extension": "如果两条路线分别由两位同学实测，连共用路段也各自测了一遍，还能直接消去两份读数吗？回到甲走 CD、乙走 CF 和 FD 的例子。若这三段的误差上界分别是 5、8、12 米，怎样改写长度差的误差界？"
   }
 ]
