@@ -1,5 +1,5 @@
+import {CourseChapter,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
-import {entryUrl} from './model';
 
 export const realFunctionsV1Url = '/math/real-functions-v1/';
 export const realFunctionsV1Title = '实变函数-v1';
@@ -62,24 +62,27 @@ export function RealFunctionsV1Directory({items}:{items:PublicEntry[]}) {
   })));
   const completed=sections.filter(s=>s.note);
   const next=sections.find(s=>!s.note);
-  return <article className="wrap article-shell">
+  return <article className="wrap article-shell" data-page-style="s">
     <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
     <div className="reading-page">
       <header className="article-header"><h1>{realFunctionsV1Title}</h1><p>以《实变函数知识框架》为目次 · 徐森林、薛春华《实变函数论》</p></header>
-      <div className="prose">
+      <div className="prose na-course">
         <p>从集合与点集出发，依次学习测度、可测函数、积分、微分、函数空间与抽象测度。每次按目次推进一个编号小节；每节将定义、证明背后的想法、完整证明、教材精选例题及练习连成可独立阅读的讲义。中文正文与标题采用 Fandol 宋体。数学公式采用 CM bea。</p>
         <p>当前完成 {completed.length} / {sections.length} 节。{next&&<>下一节：<a href={'#section-'+next.number.replace('.','-')}>§{next.number} {next.title}</a>。</>}</p>
         <p><a href="/math/real-functions/">对照原“实变函数”栏目</a>。v1 的编号以七章框架为准，教材原编号在各节正文中注明。</p>
-        <h2>全书目次</h2>
+        <h2>章节目次</h2>
         <nav className="lecture-toc-shortcuts" aria-label="实变函数-v1章节目次">{realFunctionsV1Chapters.map((c,i)=><a key={c.title} href={'#chapter-'+(i+1)}>第{i+1}章</a>)}</nav>
-        {realFunctionsV1Chapters.map((chapter,i)=><section key={chapter.title} id={'chapter-'+(i+1)}>
-          <h2>第{i+1}章 {chapter.title}</h2>
-          {sections.filter(s=>s.chapter===i+1).map(s=><section key={s.number} id={'section-'+s.number.replace('.','-')}>
-            <h3>{s.note?<a href={entryUrl(s.note)+'/'}>§{s.number} {s.title}</a>:<>§{s.number} {s.title}</>}</h3>
-            <p>{s.note?'已完成 · 详细证明、思路与例题':'待编写'}{s.note?.attachmentPath&&<> · <a href={'/files/'+s.note.attachmentPath} download>下载本节 PDF</a></>}</p>
-            <p>{s.topics}。</p>
-          </section>)}
-        </section>)}
+        {realFunctionsV1Chapters.map((chapter,i)=>{
+          const rows=sections.filter(s=>s.chapter===i+1);
+          return <CourseChapter key={chapter.title} id={'chapter-'+(i+1)}
+            title={'第'+(i+1)+'章　'+chapter.title} open={rows.some(s=>s.note)}>
+            {rows.map(s=><CourseSection key={s.number} number={s.number} title={s.title} note={s.note} download/>)}
+            <details className="course-supplement">
+              <summary>各节知识点</summary>
+              {rows.map(s=><p key={s.number}><strong>§{s.number} {s.title}</strong>　{s.topics}。</p>)}
+            </details>
+          </CourseChapter>;
+        })}
       </div>
     </div>
   </article>;

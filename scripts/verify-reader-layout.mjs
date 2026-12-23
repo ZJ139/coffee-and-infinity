@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdir, readFile} from 'node:fs/promises';
 import config from '../site.config.json' with {type:'json'};
 import {verifyReaderMath} from './verify-reader-math.mjs';
+import {verifyCourseDirectories} from './verify-course-directories.mjs';
 
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -96,6 +97,7 @@ try {
   }
   assert.deepEqual(errors, []);
   await verifyReaderMath(browser, config.siteUrl, output);
+  await verifyCourseDirectories(browser, config.siteUrl, output);
   console.log('Reader layout passed:', url, 'sidebar, position, storage, keyboard, print, typography and PDF');
 } catch (error) {
   await capture('failure').catch(() => {});

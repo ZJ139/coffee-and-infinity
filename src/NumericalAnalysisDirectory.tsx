@@ -1,3 +1,4 @@
+import {CourseChapter,CourseRow,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
 import catalog from './numericalAnalysisCatalog.json';
@@ -94,26 +95,19 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <script defer src="/lu-cost.js"/>
         </details>}
         <h2>章节目次</h2>
-        {catalog.chapters.map(c=><details className="lecture-toc-chapter" id={'chapter-'+c.number}
-          key={c.number} open={c.sections.some(s=>notes.has(s.sourcePath))}>
-          <summary>第{c.number}章　{c.title}</summary>
-          {c.sections.map(s=>{
-            const note=notes.get(s.sourcePath);
-            const title='§'+s.number+' '+s.title;
-            return <div key={s.number} id={'section-'+s.number.replace('.','-')} className="na-line">
-              <div>{note?<a href={entryUrl(note)+'/'}>{title}</a>:title}
-                {s.subsections?.map(sub=><div key={sub.number}>§{sub.number} {sub.title}（第 {sub.page} 页）</div>)}
-              </div>
-              <div>{note?.attachmentPath&&<a aria-label={'§'+s.number+' PDF'} href={'/files/'+note.attachmentPath}>PDF</a>}第 {s.page} 页</div>
-            </div>;
-          })}
-          <div className="na-line"><span>本章习题</span><span>第 {c.exercises} 页</span></div>
-        </details>)}
-        <details className="lecture-toc-chapter" id="appendices"><summary>附录与索引</summary>
-          {catalog.appendices.map(a=><div className="na-line" key={a.number}><span>附录 {a.number}　{a.title}</span><span>第 {a.page} 页</span></div>)}
-          <div className="na-line"><span>参考文献</span><span>第 424 页</span></div>
-          <div className="na-line"><span>索引</span><span>第 429 页</span></div>
-        </details>
+        {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}
+          title={'第'+c.number+'章　'+c.title} open={c.sections.some(s=>notes.has(s.sourcePath))}>
+          {c.sections.map(s=><CourseSection key={s.number} number={s.number} title={s.title}
+            page={s.page} note={notes.get(s.sourcePath)}>
+            {s.subsections?.map(sub=><div key={sub.number}>§{sub.number} {sub.title}（第 {sub.page} 页）</div>)}
+          </CourseSection>)}
+          <CourseRow page={c.exercises}>本章习题</CourseRow>
+        </CourseChapter>)}
+        <CourseChapter id="appendices" title="附录与索引">
+          {catalog.appendices.map(a=><CourseRow key={a.number} page={a.page}>附录 {a.number}　{a.title}</CourseRow>)}
+          <CourseRow page={424}>参考文献</CourseRow>
+          <CourseRow page={429}>索引</CourseRow>
+        </CourseChapter>
         <p>节数按两级编号统计，含各章注记。§5.7 下的两个小节随该节学习。导读、章末习题和附录另列。带链接的节次可直接阅读。</p>
       </div>
       <div className="article-end"><a href="/math/">返回数学总览</a></div>

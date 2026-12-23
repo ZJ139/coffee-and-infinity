@@ -114,8 +114,8 @@ try {
   }
   await visit(directory,async()=>{
     assert.match(await article.locator('h1').innerText(),/抽象代数/);
-    assert.equal(await article.locator('section[id^="chapter-"]').count(),catalog.chapters.length);
-    assert.equal(await article.locator('section[id^="section-"]').count(),catalog.total);
+    assert.equal(await article.locator('details.lecture-toc-chapter[id^="chapter-"] > summary').count(),catalog.chapters.length);
+    assert.equal(await article.locator('.na-line[id^="section-"]').count(),catalog.total);
     const summary=await article.textContent();
     assert.ok(summary.includes('正文验收进度 '+accepted.length+' / '+catalog.total+' 节'));
     assert.ok(summary.includes('已提供 '+published.length+' 节'));
@@ -126,12 +126,16 @@ try {
       if (exercises) {
         const section=sectionFor(name);
         assert.ok(section,'Missing section '+name);
-        const entry=article.locator('#section-'+section.number.replace('.','-'));
-        assert.match(await entry.innerText(),section.acceptance==='accepted'?/网页与 PDF 已验收/:/待线上验收/);
-        assert.ok((await entry.locator('h3').textContent()).includes('§'+section.number+' '+section.title));
-        await link(entry.locator('h3'),url(name));
-        await link(entry,route('files/'+pdfPath(pdf)));
-        for (const id of shortcuts(section)) await link(entry,new URL('#'+id,url(name)).href);
+        const slug=section.number.replace('.','-');
+        const chapter=article.locator('#chapter-'+slug.split('-')[0]);
+        const entry=chapter.locator('#section-'+slug);
+        assert.match(await entry.textContent(),section.acceptance==='accepted'?/网页与 PDF 已验收/:/待线上验收/);
+        const title=entry.locator(':scope > :first-child a').first();
+        assert.ok((await title.textContent()).includes('§'+section.number+' '+section.title));
+        assert.equal(await title.evaluate(a=>a.href),url(name));
+        await link(entry.locator(':scope > :last-child'),route('files/'+pdfPath(pdf)));
+        const resources=chapter.locator('#resources-'+slug);
+        for (const id of shortcuts(section)) await link(resources,new URL('#'+id,url(name)).href);
       }
     }
   });
