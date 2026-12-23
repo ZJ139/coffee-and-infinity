@@ -1,5 +1,5 @@
-import {CsHome,CsCourse,CsLesson,CsLab,CsMotion,CsWeather,CsCampus} from '../src/cs/ComputerScience';
-import {tracks,lessons,motionUrl,motionTitle,weatherUrl,weatherTitle,campusUrl,campusTitle} from '../src/cs/catalog';
+import {CsHome,CsCourse,CsLesson,CsLab,CsMotion,CsWeather,CsCampus,CsBudget} from '../src/cs/ComputerScience';
+import {tracks,lessons,motionUrl,motionTitle,weatherUrl,weatherTitle,campusUrl,campusTitle,budgetUrl,budgetTitle} from '../src/cs/catalog';
 import {NumericalAnalysisDirectory,numericalAnalysisUrl} from '../src/NumericalAnalysisDirectory';
 import {AbstractAlgebraDirectory,abstractAlgebraUrl} from '../src/AbstractAlgebraDirectory';
 import {DifferentialGeometryDirectory,differentialGeometryUrl} from '../src/DifferentialGeometryDirectory';
@@ -144,6 +144,7 @@ await page('cs/','计算机科学',<CsHome/>,false,'用 Python 学习编程、�
 await page(motionUrl.slice(1),motionTitle,<CsMotion/>,false,'移动时间窗口，比较路程和净位移。用六讲 Python 实验学习差分、计数、前缀和、滑动窗口、速度估计与梯形积分。');
 await page(weatherUrl.slice(1),weatherTitle,<CsWeather/>,false,'用九讲 Python 实验整理气温记录，寻找缺测时刻两侧的读数，用分段线性插值估计气温，再留出一个实测点核对误差。');
 await page(campusUrl.slice(1),campusTitle,<CsCampus/>,false,'在七个地点之间选路，比较广度优先搜索与 Dijkstra 算法。关闭路段，检查可达性、路径和测量误差。');
+await page(budgetUrl.slice(1),budgetTitle,<CsBudget/>,false,'调整三件器材的成本、收益和预算，比较贪心与 0/1 背包，逐项核对所有最优方案，检验舍入和收益波动的影响。');
 for(const track of tracks)await page(track.url.slice(1),track.title,<CsCourse track={track}/>,false,track.description);
 for(const lesson of lessons)await page(lesson.url.slice(1),lesson.title+' · '+lesson.track.title,<CsLesson lesson={lesson}/>,false,lesson.summary);
 await page('cs/lab/','Python 实验室',<CsLab/>,false,'直接在浏览器里写 Python，设置标准输入，运行并下载自己的程序。');

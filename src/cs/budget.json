@@ -1,0 +1,164 @@
+{
+  "python/plan-totals": [
+    {
+      "call": "totals([(4, 5)], ())",
+      "expected": "(0, 0)"
+    },
+    {
+      "call": "totals([(5, 0), (2, 9)], (0,))",
+      "expected": "(5, 0)"
+    },
+    {
+      "call": "totals([(2, 6), (3, 8), (4, 10)], (0, 2))",
+      "expected": "(6, 16)"
+    },
+    {
+      "call": "totals([(3, 7), (3, 7), (1, 2)], (0, 1, 2))",
+      "expected": "(7, 16)"
+    }
+  ],
+  "python/subsets": [
+    {
+      "call": "list(subsets(0))",
+      "expected": "[()]"
+    },
+    {
+      "call": "list(subsets(1))",
+      "expected": "[(), (0,)]"
+    },
+    {
+      "call": "next(subsets(5))",
+      "expected": "()"
+    },
+    {
+      "call": "list(subsets(3))",
+      "expected": "[(), (0,), (1,), (2,), (0, 1), (0, 2), (1, 2), (0, 1, 2)]"
+    }
+  ],
+  "python/valid-plan": [
+    {
+      "call": "valid_plan([(2, 5), (2, 5)], 4, (0, 1))",
+      "expected": "True"
+    },
+    {
+      "call": "valid_plan([(1, 3)], 5, (0, 0))",
+      "expected": "False"
+    },
+    {
+      "call": "valid_plan([(1, 3), (2, 7)], 5, (1, 0))",
+      "expected": "False"
+    },
+    {
+      "call": "valid_plan([(2, 8), (3, 9)], 4, (0, 1))",
+      "expected": "False"
+    }
+  ],
+  "algorithms/greedy": [
+    {
+      "call": "greedy([(1, 4)], 0)",
+      "expected": "()"
+    },
+    {
+      "call": "greedy([(3, 4), (2, 6), (1, 0)], 4)",
+      "expected": "(1, 2)"
+    },
+    {
+      "call": "greedy([(2, 6), (1, 3), (1, 1)], 2)",
+      "expected": "(0,)"
+    },
+    {
+      "call": "greedy([(1, 9007199254740992), (1, 9007199254740993)], 1)",
+      "expected": "(1,)"
+    }
+  ],
+  "algorithms/knapsack": [
+    {
+      "call": "knapsack([(3, 7)], 0)",
+      "expected": "[0]"
+    },
+    {
+      "call": "knapsack([(5, 8), (2, 3)], 4)",
+      "expected": "[0, 0, 3, 3, 3]"
+    },
+    {
+      "call": "knapsack([(2, 3), (2, 3)], 5)",
+      "expected": "[0, 0, 3, 3, 6, 6]"
+    },
+    {
+      "call": "knapsack([(1, 0), (3, 8), (1, 3)], 4)",
+      "expected": "[0, 3, 3, 8, 11]"
+    }
+  ],
+  "algorithms/optimal-plans": [
+    {
+      "call": "optimal_plans([], 4)",
+      "expected": "[()]"
+    },
+    {
+      "call": "optimal_plans([(2, 5), (2, 5)], 3)",
+      "expected": "[(0,), (1,)]"
+    },
+    {
+      "call": "optimal_plans([(1, 0), (2, 4)], 3)",
+      "expected": "[(0, 1), (1,)]"
+    },
+    {
+      "call": "optimal_plans([(1, 2), (1, 2), (2, 4)], 2)",
+      "expected": "[(0, 1), (2,)]"
+    }
+  ],
+  "computing/budget-units": [
+    {
+      "call": "scale_budget([], 13, 4)",
+      "expected": "([], 3)"
+    },
+    {
+      "call": "scale_budget([1, 4, 5, 8], 9, 4)",
+      "expected": "([1, 1, 2, 2], 2)"
+    },
+    {
+      "call": "scale_budget([9, 11], 2, 5)",
+      "expected": "([2, 3], 0)"
+    },
+    {
+      "call": "scale_budget([2**53 + 1], 2**53, 2)",
+      "expected": "([4503599627370497], 4503599627370496)"
+    }
+  ],
+  "computing/benefit-stability": [
+    {
+      "call": "stable([(1, 8), (1, 9), (1, 5)], (0, 1), (0, 2), 1)",
+      "expected": "True"
+    },
+    {
+      "call": "stable([(2, 20), (1, 7), (1, 7)], (0,), (1, 2), 2)",
+      "expected": "False"
+    },
+    {
+      "call": "stable([(1, 0), (2, 8)], (0, 1), (1,), 0)",
+      "expected": "False"
+    },
+    {
+      "call": "stable([(1, 2), (2, 5)], (), (0,), 0)",
+      "expected": "False"
+    }
+  ],
+  "computing/work-counts": [
+    {
+      "call": "work_counts([2, 3], 0)",
+      "expected": "(4, 0)"
+    },
+    {
+      "call": "work_counts([5, 5, 6, 7], 5)",
+      "expected": "(16, 2)"
+    },
+    {
+      "call": "work_counts([1, 2, 3, 4, 5], 10)",
+      "expected": "(32, 40)"
+    },
+    {
+      "call": "work_counts([1, 10000], 10000)",
+      "expected": "(4, 10001)"
+    }
+  ]
+}

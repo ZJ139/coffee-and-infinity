@@ -218,5 +218,70 @@
     "hint": "前两行可能已经正确。看最后的小图，先登记的 9 米会挡住后来发现的 3 米。把“是否第一次遇到 v”改成“新距离是否更小”。`dist.get(v, float(\"inf\"))` 会在没有旧纪录时给出正无穷。更新时检查距离、前驱和堆里的新项是否指向同一条走法。",
     "solution": "from heapq import heappop, heappush\ndef dijkstra(graph, start, goal):\n    dist = {start: 0}\n    prev = {start: None}\n    heap = [(0, start)]\n    while heap:\n        d, u = heappop(heap)\n        if d != dist[u]:\n            continue\n        if u == goal:\n            path = []\n            while u is not None:\n                path.append(u)\n                u = prev[u]\n            path.reverse()\n            return d, path\n        for v, weight in graph[u]:\n            candidate = d + weight\n            if candidate < dist.get(v, float(\"inf\")):\n                dist[v] = candidate\n                prev[v] = u\n                heappush(heap, (candidate, v))\n    return float(\"inf\"), []\n\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150), (\"E\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60), (\"F\", 50)],\n    \"D\": [(\"C\", 60), (\"E\", 60), (\"F\", 50)],\n    \"E\": [(\"B\", 150), (\"D\", 60)],\n    \"F\": [(\"C\", 50), (\"D\", 50), (\"G\", 60)],\n    \"G\": [(\"F\", 60)]\n}\nprint(dijkstra(graph, \"A\", \"E\"))\nprint(dijkstra(graph, \"G\", \"A\"))\nsmall = {\n    \"X\": [(\"Y\", 9), (\"Z\", 2)],\n    \"Y\": [(\"X\", 9), (\"Z\", 1)],\n    \"Z\": [(\"X\", 2), (\"Y\", 1)]\n}\nprint(dijkstra(small, \"X\", \"Y\"))",
     "extension": "把小图中 Z 与 Y 之间的双向边改成 0 米，此时最短距离是多少？若把严格小于改成小于等于，先在纸上追踪搜索不可达的第四个点时，Y、Z 会怎样反复入堆。再想想，若允许负路长，证明中哪句推理会失去依据？"
+  },
+  {
+    "id": "greedy",
+    "title": "按单位成本挑选，哪里会出错？",
+    "summary": "把一次采购拆成三次选择，用一组确切的数字检验贪心策略。",
+    "minutes": 18,
+    "paragraphs": [
+      "校园社团有 7 个单位的预算。支架 A 花 2、收益 6，话筒 B 花 3、收益 8，录音机 C 花 4、收益 10。收益是社团给器材打的分，假设各项可以直接相加。每种器材至多买一件，钱可以剩下。哪两件最值得买？",
+      "试着按单位成本能换来的收益从高到低排队。为了比较这三个比值，可以把它们都乘以 6。A 得到 18，B 得到 16，C 得到 15，所以顺序是 A、B、C。轮到一件器材时，买得起就买，以后不再撤销。这样每次只依据眼前的标准作决定，叫作贪心策略。",
+      "买完 A、B 还剩 2，买不起 C，收益 14。如果当初放弃排在最前的 A，就能买 B、C，恰好花 7，得到 18。三件一起买要花 9，任取一件顶多得 10，另一对 A、C 得 16。现在才有充分的理由断定 18 是最高分。要推翻贪心总能得到最高分的说法，只要找到比 14 更好的方案就够了。",
+      "如果能按比例购买器材，剩下的 2 可以买半件 C，再得 5 分。为什么此时可以相信密度排序？只要高密度项目还没买足，而低密度项目占用了钱，就能把一笔相同的钱从后者挪到前者，收益不会下降。有余钱就先补足高密度项目，钱用完后每次挪到前者买足或后者退完，按密度从高到低依次处理即可。整件购买时，把 C 的一半换成 A 这笔交易无法实行。",
+      "代码把每件器材写成 `(成本, 收益)`，用原下标标识它。标准库的 `Fraction(收益, 成本)` 用整数保留精确比值。把下标交给 `sorted`，用 `key` 指定比较依据，就能得到购买顺序，又不打乱原清单。Python 的排序是稳定的，设了 `reverse=True`，键相等的下标仍保持原来的先后顺序。"
+    ],
+    "example": "from fractions import Fraction\nitems = [(2, 6), (3, 8), (4, 10)]\nfor i, (cost, value) in enumerate(items):\n    print(i, Fraction(value, cost))\n\nfor choice in [(0, 1), (0, 2), (1, 2)]:\n    spent = sum(items[i][0] for i in choice)\n    score = sum(items[i][1] for i in choice)\n    print(choice, spent, score)",
+    "explanation": "前三行给出下标和收益密度，依次为 `0 3`、`1 8/3`、`2 5/2`。后面三行列出每对器材的下标、总成本和总收益，依次是 `(0, 1) 5 14`、`(0, 2) 6 16`、`(1, 2) 7 18`。按密度最先选中的支架恰好缺席了最优方案。",
+    "task": "修正 `greedy(items, budget)`，按收益密度从高到低各看一次，密度相同先看下标小的。只要剩余预算足够就选，收益为零也遵循这条规则。买不起就跳过，继续看后面。成本为正整数，收益和预算为非负整数。返回按原下标升序排列的元组，什么也没选时返回 `()`。保留三次打印，本题检验你能否准确执行这条策略。",
+    "starter": "from fractions import Fraction\ndef greedy(items, budget):\n    def density(i):\n        cost, value = items[i]\n        return value\n    order = sorted(range(len(items)), key=density, reverse=True)\n    chosen = []\n    for i in order:\n        cost, value = items[i]\n        if cost <= budget:\n            chosen.append(i)\n            budget -= cost\n        else:\n            break\n    return tuple(sorted(chosen))\n\nprint(greedy([(2, 6), (3, 8), (4, 10)], 7))\nprint(greedy([(5, 20), (2, 4), (1, 3)], 3))\nprint(greedy([(2, 4), (3, 6)], 3))",
+    "expected": "(0, 1)\n(1, 2)\n(0,)",
+    "hint": "先看第一行。若按总收益排序，恰好会买到最优的一对，但它不符合指定的购买顺序。再看第二行，成本为 5 的器材密度最高，买不起它时还有两件可以买。检查 `break` 的作用。记录下标后，最后再排一次序，区分购买顺序和返回顺序。",
+    "solution": "from fractions import Fraction\ndef greedy(items, budget):\n    def density(i):\n        cost, value = items[i]\n        return Fraction(value, cost)\n    order = sorted(range(len(items)), key=density, reverse=True)\n    chosen = []\n    for i in order:\n        cost, value = items[i]\n        if cost <= budget:\n            chosen.append(i)\n            budget -= cost\n    return tuple(sorted(chosen))\n\nprint(greedy([(2, 6), (3, 8), (4, 10)], 7))\nprint(greedy([(5, 20), (2, 4), (1, 3)], 3))\nprint(greedy([(2, 4), (3, 6)], 3))",
+    "extension": "如果所有器材成本都相等，密度排序就等同于收益排序。设预算最多买 k 件，试从任意最优方案出发，每次把一件排在前 k 名之外的器材换成一件没选的前 k 名器材。为什么换完仍然买得起？若某些收益为零，能否断言所有最优方案都恰好选了 k 件？"
+  },
+  {
+    "id": "knapsack",
+    "title": "0/1 背包为什么要倒着更新？",
+    "summary": "把整件采购分成选和不选两种情况，沿着数组找出同一件器材被买两次的原因。",
+    "minutes": 24,
+    "paragraphs": [
+      "预算 7，支架 A、话筒 B、录音机 C 的成本和收益依次是 `(2, 6)`、`(3, 8)`、`(4, 10)`。按收益密度先买支架会错过最优方案。要是暂时拿走最后一件 C，剩下的两件要解决几个问题？",
+      "若不买 C，可以把 7 全部留给 A、B，它们合起来得 14。若买 C，就只剩 3 给 A、B，此时最多得 8，连同 C 共得 18。两种情况覆盖了所有方案。尤其在买 C 的情形中，余下的钱必须用到最好，否则换掉其余器材就能提高总收益。每项只有不选、选一次两种可能，这就是 0/1 背包问题。",
+      "把问题写成表。第 i 行第 b 列 `table[i][b]` 表示只看前 i 件、花费不超过 b 时的最大收益。第 0 行全是 0，因为空方案对每个预算都可行。设新器材成本为 c、收益为 v。不买就沿用上一行同一列。买它须有 `b >= c`，可以得到 `table[i - 1][b - c] + v`。在可用的候选值中取最大值。",
+      "上一行若已算对，每个候选值都有实际方案达到，而任何可行方案都不超过所属那一类的候选值。因此新一行也算对。从第 0 行开始，依次填完就得到了每种预算的答案。把重复出现的小问题只算一次，保存答案供后面使用，这里用的就是动态规划。",
+      "每一行只读上一行，可以让两行共用一个数组 `best`。关键是读到哪一行。按预算从大到小写第 b 格时，原来的第 b 格尚未被覆盖。因为成本严格为正，第 `b - c` 格更靠左，也还没动。两次读取都来自上一行。小于 c 的列买不起新器材，原样保留。",
+      "对 n 件器材、预算上限 B，数组只需 B + 1 格。每件器材最多检查 B 个允许购买的预算，另有数组初始化和逐件读取的开销。若把计价单位从元换成分，同一笔预算对应的格数会接近原来的百倍。"
+    ],
+    "example": "for order in (range(2, 5), range(4, 1, -1)):\n    best = [0] * 5\n    for b in order:\n        best[b] = max(best[b], best[b - 2] + 6)\n        print(b, best)",
+    "explanation": "只有一件成本 2、收益 6 的支架。正序先把第 2 格写成 6，到第 4 格又读到这个 6，最后得到 `[0, 0, 6, 6, 12]`。12 分意味着同一件支架买了两次。倒序先写第 4 格，那时第 2 格还是 0，最后得到 `[0, 0, 6, 6, 6]`。两次实验的区别全在读写次序。",
+    "task": "修正 `knapsack(items, budget)`。输入是若干 `(成本, 收益)`，成本为正整数，收益和预算为非负整数。每个下标至多选一次。用一个数组返回从 0 到 `budget` 每个预算上限的最大收益，包含两端。保留三次打印，特别核对恰好买得起、尚有余钱和清单为空的情形。",
+    "starter": "def knapsack(items, budget):\n    best = [0] * (budget + 1)\n    for cost, value in items:\n        for b in range(cost, budget + 1):\n            best[b] = max(best[b], best[b - cost] + value)\n    return best\n\nprint(knapsack([(2, 6), (3, 8), (4, 10)], 7))\nprint(knapsack([(2, 6)], 4))\nprint(knapsack([], 2))",
+    "expected": "[0, 0, 6, 8, 10, 14, 16, 18]\n[0, 0, 6, 6, 6]\n[0, 0, 0]",
+    "hint": "让第二行成为最小的排错例子。在纸上圈出第 4 格要读取的两个原值。改写 `range` 时，起点是最大预算，步长为负一，终点不包含在内。成本恰好等于预算的那一格也要更新。",
+    "solution": "def knapsack(items, budget):\n    best = [0] * (budget + 1)\n    for cost, value in items:\n        for b in range(budget, cost - 1, -1):\n            best[b] = max(best[b], best[b - cost] + value)\n    return best\n\nprint(knapsack([(2, 6), (3, 8), (4, 10)], 7))\nprint(knapsack([(2, 6)], 4))\nprint(knapsack([], 2))",
+    "extension": "把题目改为同种器材可以买任意件。买一件后，剩下的预算仍可以买它。此时应从哪一行的第 `b - c` 列取值？解释为什么刚才出错的正序更新恰好适合这个新问题。再想一想，若要求恰好花光预算，第 0 行还能全部填 0 吗？"
+  },
+  {
+    "id": "optimal-plans",
+    "title": "从最优值还原全部采购方案",
+    "summary": "沿着动态规划表反向寻找所有达到最高分的选择，辨认并列、余款和零收益。",
+    "minutes": 26,
+    "paragraphs": [
+      "录音机 C 的评分从 10 降到 8，预算改成 6。支架 A 和话筒 B 仍是 `(2, 6)`、`(3, 8)`。买 A、B 花 5，买 A、C 花 6，都得 14。若社团希望知道能不能省下一笔钱，只报最高分 14 就不够了。",
+      "把上一讲的每一行都留下。看前 i 件，预算上限 b，目标值是 `table[i][b]`。第 i 件的下标是 `i - 1`。如果上一行同列已经等于目标值，说明存在不买它的最优方案，可以原预算退到上一行。",
+      "还要独立检验买它的可能。若成本 c 不超过 b，且上一行第 `b - c` 列加上这件的收益恰好等于目标值，就记下它的下标，带着剩余预算退到上一行。两个条件可能同时成立，此时两条路都要走。这样从答案倒推所有选择的过程称为回溯。",
+      "沿任意一条路，每买一件就从目标值中扣去那件的收益，退到第 0 行时目标值必为 0，所选收益正好凑成最初的最高分。反过来，任何最优方案在每一行都满足与自己选择相符的等式，否则可以替换前面几件进一步提高收益。两条分支对当前器材的选择相反，所以也不会重复。",
+      "每次只退一行，直到没有器材可看才记录方案。此时允许预算有剩余。即使当前目标值已是 0，也不能停止，可能还有可选可不选的零收益器材。按下标从大到小回溯，把新下标放到元组左端，最后每个方案中的下标就自然递增。",
+      "保存 n + 1 行、每行 B + 1 个值，足以回看每一次比较。列出所有方案还要为输出付出时间和空间。如果每件收益都是 0，且预算买得下全部器材，那么每个子集都最优，n 件就有 2 的 n 次方个答案。以下程序适合在小清单上研究并列。"
+    ],
+    "example": "prev = [0, 0, 6, 8, 8, 14, 14]\ncost, value = 4, 8\nfor b in (5, 6):\n    skip = prev[b]\n    take = prev[b - cost] + value\n    target = max(skip, take)\n    print(b, skip, take)\n    if skip == target:\n        print(\"不买 C，余下预算\", b)\n    if take == target:\n        print(\"买 C，余下预算\", b - cost)",
+    "explanation": "`prev` 给出只看 A、B 时各预算的最高分。先打印 `5 14 8`，只有不买 C 才能得 14。再打印 `6 14 14`，两行选择都会出现。不买 C 就带着 6 回查 A、B，买 C 就只剩 2，恰好可以买 A。多给一个预算单位，最高分没变，最优方案却多了一种。",
+    "task": "修正 `optimal_plans(items, budget)`。成本为正整数，收益和预算为非负整数，每件至多选一次。返回所有最优方案组成的列表，按元组的字典序排序。每个方案用严格递增的下标元组表示，即使成本和收益相同，不同下标也算不同器材。若只有空方案最优，返回 `[()]`。保留三次打印。",
+    "starter": "def optimal_plans(items, budget):\n    table = [[0] * (budget + 1)]\n    for cost, value in items:\n        prev = table[-1]\n        row = prev.copy()\n        for b in range(cost, budget + 1):\n            row[b] = max(prev[b], prev[b - cost] + value)\n        table.append(row)\n    plans = []\n    def visit(i, b, chosen):\n        if i == 0:\n            plans.append(chosen)\n            return\n        cost, value = items[i - 1]\n        target = table[i][b]\n        prev = table[i - 1]\n        if prev[b] == target:\n            visit(i - 1, b, chosen)\n        elif b >= cost and prev[b - cost] + value == target:\n            visit(i - 1, b - cost, (i - 1,) + chosen)\n    visit(len(items), budget, ())\n    return sorted(plans)\n\nprint(optimal_plans([(2, 6), (3, 8), (4, 10)], 7))\nprint(optimal_plans([(2, 6), (3, 8), (4, 8)], 6))\nprint(optimal_plans([(1, 0)], 1))",
+    "expected": "[(1, 2)]\n[(0, 1), (0, 2)]\n[(), (0,)]",
+    "hint": "第二次打印时，两种选择都能达到 14。若前一个条件成立，Python 会检查紧跟的 `elif` 吗？再核对第三次，空方案和买一件都得 0。填表时 `row` 是上一行的副本，两个候选值都从 `prev` 读取，所以这里正序扫描也安全。",
+    "solution": "def optimal_plans(items, budget):\n    table = [[0] * (budget + 1)]\n    for cost, value in items:\n        prev = table[-1]\n        row = prev.copy()\n        for b in range(cost, budget + 1):\n            row[b] = max(prev[b], prev[b - cost] + value)\n        table.append(row)\n    plans = []\n    def visit(i, b, chosen):\n        if i == 0:\n            plans.append(chosen)\n            return\n        cost, value = items[i - 1]\n        target = table[i][b]\n        prev = table[i - 1]\n        if prev[b] == target:\n            visit(i - 1, b, chosen)\n        if b >= cost and prev[b - cost] + value == target:\n            visit(i - 1, b - cost, (i - 1,) + chosen)\n    visit(len(items), budget, ())\n    return sorted(plans)\n\nprint(optimal_plans([(2, 6), (3, 8), (4, 10)], 7))\nprint(optimal_plans([(2, 6), (3, 8), (4, 8)], 6))\nprint(optimal_plans([(1, 0)], 1))",
+    "extension": "如果只需知道有多少种最优方案，试给每格再配一个计数。第 0 行的每个预算都恰好有一个空方案。两个候选值相等时，为什么能把两边的计数相加？用三件成本都是 1、收益都是 0 的器材和预算 2 检验，结果应为 7。"
   }
 ]

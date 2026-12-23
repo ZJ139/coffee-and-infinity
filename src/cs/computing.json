@@ -215,5 +215,65 @@
     "hint": "记 `bound = n * eps`。先看 `gap - bound` 是否仍大于零，再看 `gap + bound` 是否仍小于零。第三次调用中，120 米的差恰好等于误差上界。若两段 150 米的路各短 24 米，三段 60 米的路各长 24 米，两条路线就都长 252 米。",
     "solution": "def compare_routes(a, b, n, eps):\n    gap = b - a\n    bound = n * eps\n    if gap > bound:\n        return '甲更短'\n    if gap < -bound:\n        return '乙更短'\n    return '无法确定'\n\nprint(compare_routes(180, 220, 3, 10))\nprint(compare_routes(180, 220, 3, 14))\nprint(compare_routes(300, 180, 5, 24))\nprint(compare_routes(300, 180, 5, 20))",
     "extension": "如果两条路线分别由两位同学实测，连共用路段也各自测了一遍，还能直接消去两份读数吗？回到甲走 CD、乙走 CF 和 FD 的例子。若这三段的误差上界分别是 5、8、12 米，怎样改写长度差的误差界？"
+  },
+  {
+    "id": "budget-units",
+    "title": "换个记账单位，最优方案会变吗",
+    "summary": "把预算表缩短一半，原来买得起的器材却买不齐了。用整数除法控制舍入方向，找出损失发生在哪里。",
+    "minutes": 16,
+    "paragraphs": [
+      "校园社团有 7 个单位的预算。支架 A、话筒 B、录音机 C 的成本依次是 2、3、4，收益依次是 6、8、10，每件最多买一次。买 B 和 C 恰好花完预算，收益 18。若每 2 个原单位合成一格，背包表只需记录 0 至 3 格。半格怎样处理？",
+      "若一件器材要花一格半，就为它预留两格。逐件把成本向上取整，预算只计完整的格数，向下取整。这样，只要预留的总格数没有超过可用格数，乘回每格的金额后，预留的钱就既够支付实际成本，又没有超过原预算。新表里能买的，在原表里一定买得起。",
+      "反过来就不一定了。A、B、C 现在分别占 1、2、2 格。B 和 C 共需 4 格，超过了手里的 3 格。把 B 换成 A，恰好占 3 格，收益 16，比另一个能装下的组合 A 和 B 多 2。粗略记账使最优收益从 18 降到了 16。",
+      "怎样只用整数算出向上取整的结果？把成本 `c` 除以每格的金额 `unit`。若余数为零，先加上 `unit - 1` 再整除，商仍不变。若有余数，它至少为 1，做同样的加法就会恰好进一格。这样连很大的整数也不用先转成浮点数。"
+    ],
+    "example": "costs = [3, 5]\nbudget, unit = 7, 2\nblocks = [c // unit for c in costs]\nprint(blocks, budget // unit)\nprint(sum(blocks) <= budget // unit)\nprint(sum(costs) <= budget)",
+    "explanation": "试着把两件器材的成本也向下取整。第一行 `[1, 2] 3` 表明两件合计正好占 3 格，于是程序先打印 `True`。实际需要 8 个单位，超过预算 7，末行打印 `False`。两次各忽略半格，合起来就少算了一整格。",
+    "task": "编写 `scale_budget(costs, budget, unit)`，返回元组 `(各件预留格数的列表, 可用格数)`。成本列表中的每一项和每格金额都是正整数，预算是非负整数。保持原列表不变，用整数运算把每件成本向上取整到整格，预算向下取整到整格。分别检验换单位、不换单位、示例中的超支和零预算。",
+    "starter": "def scale_budget(costs, budget, unit):\n    blocks = [c // unit for c in costs]\n    return blocks, budget // unit\n\nprint(scale_budget([2, 3, 4], 7, 2))\nprint(scale_budget([2, 3, 4], 7, 1))\nprint(scale_budget([3, 5], 7, 2))\nprint(scale_budget([1, 4], 0, 3))",
+    "expected": "([1, 2, 2], 3)\n([2, 3, 4], 7)\n([2, 3], 3)\n([1, 2], 0)",
+    "hint": "检查 `3 // 2` 和 `4 // 2`。前者有余数，需要多留一格，后者恰好整除。先把加法用括号括起来，再做整除。预算端保持原来的写法。",
+    "solution": "def scale_budget(costs, budget, unit):\n    blocks = [(c + unit - 1) // unit for c in costs]\n    return blocks, budget // unit\n\nprint(scale_budget([2, 3, 4], 7, 2))\nprint(scale_budget([2, 3, 4], 7, 1))\nprint(scale_budget([3, 5], 7, 2))\nprint(scale_budget([1, 4], 0, 3))",
+    "extension": "把成本改成 `[4, 6, 8]`，预算为 15，每格金额取 2。预算仍会丢掉半格，为什么这一次却不会漏掉任何可行方案？试用所有成本的最大公因数作每格金额，说明原预算中不足一格的钱为什么一定用不上。"
+  },
+  {
+    "id": "benefit-stability",
+    "title": "收益估错多少会改变最优选择",
+    "summary": "两套方案都选了录音机，它的评分误差会改变排名吗？从两两比较推到唯一最优的保证。",
+    "minutes": 18,
+    "paragraphs": [
+      "社团预算为 7，支架 A、话筒 B、录音机 C 的成本依次为 2、3、4，收益评分为 6、8、10。成本已确定，评分还可能改。买 B 和 C 得 18 分，买 A 和 C 得 16 分。若每件评分都可能上下浮动 1 分，领先的 2 分足够吗？",
+      "像比较两条校园路线时消去共用路段一样，两套方案中的 C 使用同一份评分，做差时正好抵消。只看 B 和 A。把 B 降到 7 分，A 升到 7 分，无论给 C 几分，两套方案都打平了。要保证严格胜出，恰好抵消领先优势也算失败。",
+      "一般地，记原来的领先分数为 `gap`，每件评分允许在原值上下 `eps` 的闭区间内独立变化，可以取到两端。只在一方出现的项目组成两个集合的对称差，设其中有 `k` 件。每一件最多使差距缩小 `eps`。把己方独有的都调低，对方独有的都调高，便能同时达到这个界。因此最小差距恰好是 `gap - k * eps`。",
+      "要保证某个方案在所有允许的评分下仍是唯一最优，就要让它对每一个不同的可行方案都保持正的最小差距。只要有一次比较失败，就存在一组评分让对手追平或反超。这里需要的是一个能推翻保证的例子，各个对手最有利的评分不必相同。"
+    ],
+    "example": "scores = [6, 8, 10]\nfor first, second in [({1, 2}, {0, 2}), ({1, 2}, {0, 1})]:\n    only_first = first - second\n    only_second = second - first\n    gap = sum(scores[i] for i in only_first)\n    gap -= sum(scores[i] for i in only_second)\n    k = len(first ^ second)\n    print(gap, k, gap - k)",
+    "explanation": "下标 0、1、2 依次代表 A、B、C。集合相减留下前一方独有的项目，两个集合之间的 `^` 取对称差。每件最多浮动 1 分，程序打印原差距、只在一方出现的项目数和最小差距。第一行 `2 2 0` 说明 A 和 C 可以追平。第二行 `4 2 2` 说明即使作最不利的调整，B 和 C 仍比 A 和 B 至少多 2 分。",
+    "task": "编写 `stable(items, best, other, eps)`。列表 `items` 的每项为 `(成本, 收益评分)`，两套已知可行的方案均为严格递增的下标元组。原评分是非负整数，误差上界 `eps` 可取非负整数或半整数。调整后的评分可取允许区间内的任意实数，不在零处截断。仅当第一套方案在所有允许的调整下都严格胜出时返回 `True`。同一套方案与自身比较时返回 `False`。",
+    "starter": "def stable(items, best, other, eps):\n    a = sum(items[i][1] for i in best)\n    b = sum(items[i][1] for i in other)\n    return a > b\n\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (0, 2), 1))\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (0, 1), 1))\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (0, 1), 2))\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (1, 2), 0))",
+    "expected": "False\nTrue\nFalse\nFalse",
+    "hint": "用 `set(best)` 和 `set(other)` 把下标元组变成集合。两个总分相减已经消去了共有项目。估计误差时也要消去它们，再问最小差距是否严格大于零。",
+    "solution": "def stable(items, best, other, eps):\n    a = sum(items[i][1] for i in best)\n    b = sum(items[i][1] for i in other)\n    k = len(set(best) ^ set(other))\n    return a - b > k * eps\n\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (0, 2), 1))\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (0, 1), 1))\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (0, 1), 2))\nprint(stable([(2, 6), (3, 8), (4, 10)], (1, 2), (1, 2), 0))",
+    "extension": "只和原来排第二的方案比较够吗？取 `items = [(2, 20), (2, 15), (1, 7), (1, 7)]`，预算为 2。原冠军得 20 分，第二名得 15 分，最后两件合选得 14 分。每件最多浮动 2 分。哪一套方案能追平冠军？用对称差的大小解释原因。"
+  },
+  {
+    "id": "work-counts",
+    "title": "枚举和动态规划各要算多少次",
+    "summary": "同一笔预算换个小单位，方案数不变，背包表却会变长。数清内层循环，再估计列出全部答案的代价。",
+    "minutes": 18,
+    "paragraphs": [
+      "社团从支架、话筒和录音机中选购器材，成本依次为 2、3、4，预算为 7。若把每个记账单位细分成 100 份，成本变成 200、300、400，预算变成 700。买得起的组合完全相同。哪一种算法会为这次换算多做工作？",
+      "枚举全部子集时，每添一件器材，原来的每个子集都能分成选它和不选它两种情形。从空集这一种起步，`n` 件共有 `2 ** n` 个子集，超预算的也先算在内。若对每个子集都重新逐件求和，还要另算求和的工作量。",
+      "一维背包表按容量倒序扫描。成本为 `c` 的一件器材，在容量从 `budget` 降到 `c` 的每个位置都尝试更新一次。两个端点都要计入，正好能买时也有一次机会。若成本超过预算，内层循环一次也不执行。即使旧值更大，比较这两个值的工作已经做了。",
+      "以整数加法和比较各算一次基本操作，正预算下，逐件扫描的更新尝试次数至多为 `n * budget`。这个界依赖预算的数值。二进制写下 1024 只需 11 位，直接建表却要 1025 个位置。预算的位数每多一位，可能的预算上限就约翻一倍。因此通常称这种按容量建表的算法为伪多项式时间算法。"
+    ],
+    "example": "for costs, budget in [([2, 3, 4], 7), ([200, 300, 400], 700)]:\n    counts = []\n    for c in costs:\n        visits = 0\n        for b in range(budget, c - 1, -1):\n            visits += 1\n        counts.append(visits)\n    print(counts, sum(counts))",
+    "explanation": "原来三轮分别扫描 6、5、4 个位置，合计 15 次。细分单位后，三轮分别扫描 501、401、301 个位置，合计 1203 次。两次实验都只有 8 个子集。访问一个容量和检验一个完整子集的工作量不同，不能直接用这两个计数的比值预测运行时间。",
+    "task": "编写 `work_counts(costs, budget)`，返回 `(全部子集数, 一维背包表尝试更新的总次数)`。每件成本为正整数，预算为非负整数。成本相同的不同项目分别计数。请逐件用算式统计内层循环的次数，不实际生成子集或建立背包表。空列表也有一种选择。",
+    "starter": "def work_counts(costs, budget):\n    subsets_count = 2 ** len(costs)\n    attempts = len(costs) * budget\n    return subsets_count, attempts\n\nprint(work_counts([2, 3, 4], 7))\nprint(work_counts([200, 300, 400], 700))\nprint(work_counts([1, 7, 8], 7))\nprint(work_counts([], 0))",
+    "expected": "(8, 15)\n(8, 1203)\n(8, 8)\n(1, 0)",
+    "hint": "倒数 7、6、5、4，一共有 4 个数。对每件成本 `c`，先用最高容量减去最低容量，再加 1。用 `max(0, ...)` 处理预算不足的情形。项目数为零时，`2 ** 0` 恰好是 1。",
+    "solution": "def work_counts(costs, budget):\n    subsets_count = 2 ** len(costs)\n    attempts = 0\n    for c in costs:\n        attempts += max(0, budget - c + 1)\n    return subsets_count, attempts\n\nprint(work_counts([2, 3, 4], 7))\nprint(work_counts([200, 300, 400], 700))\nprint(work_counts([1, 7, 8], 7))\nprint(work_counts([], 0))",
+    "extension": "若有 20 件器材，每件成本 1、收益 0，预算为 20，一维表只尝试更新 400 次。现在要求列出所有最优方案。连空集也能拿到最高分，到底要输出多少个方案？每件器材恰好出现在一半的子集中，若把每套方案都写成下标元组，一共要写多少个下标？想想为什么求最优值的时间估计不能直接用在这里。"
   }
 ]

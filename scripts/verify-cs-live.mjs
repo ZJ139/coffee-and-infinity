@@ -6,6 +6,7 @@ import python from '../src/cs/python.json' with {type:'json'};
 import algorithms from '../src/cs/algorithms.json' with {type:'json'};
 import computing from '../src/cs/computing.json' with {type:'json'};
 import motion from '../src/cs/motion.json' with {type:'json'};
+import budget from '../src/cs/budget.json' with {type:'json'};
 import campus from '../src/cs/campus.json' with {type:'json'};
 import weather from '../src/cs/weather.json' with {type:'json'};
 
@@ -66,7 +67,11 @@ try {
   await locate('[data-entry]:visible a[href$="/cs/python/parse-readings/"]').first().waitFor();
   await visit('search/?q='+encodeURIComponent('校园最短路'));
   await locate('[data-entry]:visible a[href$="/cs/algorithms/dijkstra/"]').first().waitFor();
+  await visit('search/?q='+encodeURIComponent('受限预算下的最优方案'));
+  await locate('[data-entry]:visible a[href$="/cs/algorithms/knapsack/"]').first().waitFor();
   await visit('cs/',true);
+  assert.equal(await locate('main a[href$="/cs/budget/"]').count(),1);
+  assert.equal(await locate('[data-cs-lesson]').count(),45);
   assert.equal(await locate('main a[href$="/cs/campus/"]').count(),1);
   const side=locate('#cs-side');
   assert.equal(await side.getAttribute('max'),'10');
@@ -244,6 +249,99 @@ try {
   await locate('#cs-reopen').click();
   assert.equal(await editor.inputValue(),disconnected);
   console.log('CS campus verified',mapCases,'map states, route replay, closures, disconnection and Python download');
+  await visit('cs/budget/',true);
+  assert.deepEqual(await locate('[data-cs-lesson]').evaluateAll(as=>as.map(a=>a.dataset.csLesson)),Object.keys(budget));
+  assert.equal(await locate('#cs-winners').textContent(),'B+C · 成本 7 · 收益 18');
+  assert.equal(await locate('#cs-greedy').textContent(),'贪心方案 A+B · 成本 5 · 收益 14');
+  await locate('#cs-enumerate summary').click();
+  await fit('all eight purchases',true);
+  await screenshot('budget');
+  const budgetCases=await page.evaluate(()=>{
+    const id=k=>document.getElementById('cs-'+k);
+    const slider=id('budget'),fields=[...document.querySelectorAll('[data-gear] select')];
+    const rows=[...document.querySelectorAll('[data-plan]')];
+    let cases=0;
+    // Reconstruct every subset from a bit mask, independently of the displayed table.
+    for(const data of [[2,6,3,8,4,10],[2,6,3,6,4,10],[8,16,8,16,8,16],[1,0,1,0,1,0],
+      [3,9,2,6,4,12],[8,1,2,9,1,2],[4,0,6,9,2,9],[1,16,5,12,2,13]]){
+      fields.forEach((el,i)=>{el.value=String(data[i])});
+      const choices=Array.from({length:8},(_,mask)=>{
+        let cost=0,score=0,name=[];
+        for(let i=0;i<3;i++)if(mask&(1<<i)){
+          cost+=data[2*i];score+=data[2*i+1];name.push('ABC'[i]);
+        }
+        return {key:name.join('+')||'不选',cost,score};
+      });
+      const max=b=>Math.max(...choices.filter(c=>c.cost<=b).map(c=>c.score));
+      for(let b=0;b<=24;b++){
+        slider.value=String(b);
+        slider.dispatchEvent(new Event('input'));
+        const check=(ok,note)=>{if(!ok)throw Error([note,b,...data].join(' '))};
+        const label=c=>c.key+' · 成本 '+c.cost+' · 收益 '+c.score;
+        const best=max(b),winners=choices.filter(c=>c.cost<=b&&c.score===best);
+        check(id('winners').textContent.split('\n').sort().join('|')===winners.map(label).sort().join('|'),'winners');
+        const ratio=i=>data[2*i+1]/data[2*i];
+        let spending=0,mask=0;
+        for(const i of [0,1,2].sort((i,j)=>ratio(j)-ratio(i))){
+          if(spending+data[2*i]<=b){spending+=data[2*i];mask|=1<<i}
+        }
+        check(id('greedy').textContent==='贪心方案 '+label(choices[mask]),'greedy');
+        for(const c of choices){
+          const tr=rows.find(r=>r.dataset.plan===c.key);
+          const state=c.cost>b?'超支':c.score===best?'最优':'可行';
+          check([...tr.cells].map(el=>el.textContent).join('|')===[c.key,c.cost,c.score,state].join('|'),'table');
+          check(tr.classList.contains('best')===(state==='最优'),'highlight');
+        }
+        [...id('near').children].forEach((li,i)=>{
+          const k=b-1+i;
+          check(li.hidden===(k<0),'boundary');
+          if(k<0)return;
+          check(li.children[0].textContent==='预算 '+k&&li.children[2].textContent===max(k)+' 分','neighbors');
+          const width=parseFloat(li.querySelector('i').style.width);
+          check(Math.abs(width-100*max(k)/Math.max(1,max(b+1)))<0.001,'bar');
+        });
+        cases++;
+      }
+    }
+    id('original').click();
+    return cases;
+  });
+  assert.equal(budgetCases,200);
+  await locate('#cs-budget').press('ArrowLeft');
+  assert.equal(await locate('#cs-winners').textContent(),'A+C · 成本 6 · 收益 16');
+  await locate('[data-gear="C"] select').first().selectOption('8');
+  assert.equal(await locate('#cs-winners').textContent(),'A+B · 成本 5 · 收益 14');
+  await locate('#cs-tie').click();
+  assert.equal(await locate('#cs-winners').textContent(),'A+C · 成本 6 · 收益 16\nB+C · 成本 7 · 收益 16');
+  await page.setViewportSize({width:390,height:960});
+  await screenshot('budget-phone');
+  await locate('#cs-report summary').click();
+  await fit('budget program',true);
+  const initialPlan=await editor.inputValue();
+  const planText=['贪心 A+B 成本 5 收益 14','最优 B+C 成本 7 收益 18',
+    '预算 6 最高收益 16','预算 7 最高收益 18','预算 8 最高收益 18',
+    '每项误差至多 1 时，首个方案始终唯一最优 False',
+    '按单位 2 保守取整后的最高收益 16','候选子集 8 背包更新尝试 15'].join('\n');
+  await run(initialPlan,planText);
+  await editor.fill(initialPlan+'\n# 记录并列方案');
+  await locate('#cs-use-budget').click();
+  const tiedPlan=await editor.inputValue();
+  assert.equal(tiedPlan,initialPlan.replace('(3, 8)','(3, 6)')+'\n# 记录并列方案');
+  await run(tiedPlan,/最优 A\+C 成本 6 收益 16\n最优 B\+C 成本 7 收益 16\n预算 6 最高收益 16/);
+  const savingPlan=page.waitForEvent('download');
+  await locate('#cs-download').click();
+  const planFile=await savingPlan;
+  assert.equal(planFile.suggestedFilename(),'budget-plan.py');
+  assert.equal(await readFile(await planFile.path(),'utf8'),tiedPlan);
+  await locate('#cs-original').click();
+  assert.equal(await editor.inputValue(),tiedPlan);
+  const custom=tiedPlan.replace('budget = 7','budget = 3 + 4');
+  await editor.fill(custom);
+  await locate('#cs-use-budget').click();
+  assert.equal(await editor.inputValue(),custom);
+  assert.match(await locate('#cs-budget-message').textContent(),/保留/);
+  await editor.fill(tiedPlan);
+  console.log('CS budget verified',budgetCases,'states, all subsets, keyboard, ties, draft protection and Python download');
   for(const [track,lessons] of Object.entries(tracks)){
     const base='cs/'+track+'/';
     await visit(base,true);
@@ -252,8 +350,8 @@ try {
       const path=base+lesson.id+'/';
       assert.ok(links.includes(new URL(path,config.siteUrl).href),path+' missing from directory');
       const first=lesson===python[0];
-      const checks=motion[track+'/'+lesson.id]??weather[track+'/'+lesson.id]??campus[track+'/'+lesson.id];
-      await visit(path,first||!!checks);
+      const checks=motion[track+'/'+lesson.id]??weather[track+'/'+lesson.id]??campus[track+'/'+lesson.id]??budget[track+'/'+lesson.id];
+      await visit(path,true);
       assert.equal(await editor.inputValue(),lesson.starter,path);
       if(first){
         await screenshot('first-lesson');
@@ -264,7 +362,16 @@ try {
         assert.equal((await locate('#cs-example-result').textContent()).trim(),'21');
         assert.equal(await editor.inputValue(),lesson.starter);
       }
-      if(!checks&&lesson!==lessons[0])continue;
+      if(budget[track+'/'+lesson.id]){
+        await locate('#cs-example').click();
+        await locate('#cs-example:enabled').waitFor({timeout:30000});
+        const example=(await locate('#cs-example-result').textContent()).trim();
+        assert.ok(example&&!/Traceback|运行环境中断|加载失败|自动停止|没有输出/.test(example),path+' example');
+        await locate('.cs-explain summary').click();
+        await locate('.cs-help details:last-child summary').click();
+        await locate('#cs-expected summary').click();
+        await fit(path+' expanded',true);
+      }
       if(checks){
         assert.deepEqual(await locate('[data-cs-call]').allTextContents(),checks.map(c=>c.call));
         if(lesson.id==='differences'){
@@ -300,7 +407,15 @@ try {
   assert.match(await locate('[data-cs-progress]').textContent(),/已学完 9 \/ 9 讲/);
   assert.equal(await editor.inputValue(),disconnected);
   assert.ok(await editor.isVisible());
+  await visit('cs/budget/#cs-report');
+  assert.match(await locate('[data-cs-progress]').textContent(),/已学完 9 \/ 9 讲/);
+  assert.equal(await editor.inputValue(),tiedPlan);
+  assert.ok(await editor.isVisible());
+  await visit('cs/');
+  assert.equal(await locate('[data-cs-progress]').textContent(),'已学完 45 / 45 讲');
+  assert.equal(await locate('[data-cs-start]').textContent(),'从头复习');
   await visit('cs/lab/',true);
+  assert.notEqual(await editor.inputValue(),tiedPlan);
   assert.notEqual(await editor.inputValue(),disconnected);
   assert.notEqual(await editor.inputValue(),modified);
   await run('print(6*7)','42');

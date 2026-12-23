@@ -1,7 +1,8 @@
 import React from 'react';
 import {CourseChapter,CourseRow} from '../CourseToc';
-import {tracks,lessons,projects,projectFor,checksFor,motionLessons,motionTitle,weatherLessons,weatherTitle,campusLessons,campusTitle,type Chapter,type Track} from './catalog';
+import {tracks,lessons,projects,projectFor,checksFor,motionLessons,motionTitle,weatherLessons,weatherTitle,campusLessons,campusTitle,budgetLessons,budgetTitle,type Chapter,type Track} from './catalog';
 import {MotionPlot} from './MotionPlot';
+import {BudgetLab,budgetProgram} from './BudgetLab';
 import {CampusMap,campusProgram} from './CampusMap';
 import {WeatherPlot,weatherProgram} from './WeatherPlot';
 
@@ -78,11 +79,11 @@ export function CsHome(){
           </a>)}</nav>
       </section>)}</div>
     <details id="cs-plan" className="cs-plan">
-      <summary>入门课程计划 · 已发布 {lessons.length} / 45 讲</summary>
-      <p>前两阶段共 18 讲，学习基本语法，再用小车的行程理解差分与累加。接下来的三个项目各有 9 讲。</p>
+      <summary>入门课程 · 已发布 {lessons.length} / 45 讲</summary>
+      <p>沿一门课的目录学习，或按项目交叉阅读。前两阶段共 18 讲，从基本语法到小车行程中的差分与累加。后三个项目各有 9 讲。</p>
       <p><strong>CS03　{weatherTitle}</strong>　从原始记录估算缺失的气温，检验插值误差。</p>
       <p><strong>CS04　{campusTitle}</strong>　用图搜索比较路段最少和距离最短的走法，封路后再检验。</p>
-      <p><strong>CS05　受限预算下的最优方案</strong>　计划用动态规划选出方案，再用穷举和数值实验检验。</p>
+      <p><strong>CS05　{budgetTitle}</strong>　用动态规划选出器材，再用穷举和误差分析检验选择。</p>
     </details>
     <p className="cs-note">初学可按顺序阅读。熟悉 Python 函数后，可以任选算法或科学计算。草稿与进度仅保存在当前浏览器。</p>
   </section>;
@@ -205,11 +206,40 @@ export function CsCampus(){
   </article>;
 }
 
+export function CsBudget(){
+  return <article className="wrap cs cs-motion cs-budget"><Trail page={budgetTitle}/><Notice/>
+    <header>
+      <div className="cs-caption">第五阶段 · 综合实验</div>
+      <h1>{budgetTitle}</h1>
+      <p>校园广播社要买器材。支架每花一个预算单位能换来 3 分，比话筒和录音机都划算。手上有 7 个单位，先买支架一定好吗？</p>
+    </header>
+    <BudgetLab/>
+    <ProjectRoute units={budgetLessons}>把采购方案写成下标元组，先用八种组合检验贪心法，再用 0/1 背包找出所有最优方案。最后改变预算单位和评分，看看结论能否保留。</ProjectRoute>
+    <section className="cs-more">
+      <h2>一次采购，两种误差</h2>
+      <p>恢复初值。预算从 7 增加到 8，并没有多得一分。把预算调回 7。如果每两个预算单位记作一格，或者每件器材的评分可能上下浮动 1 分，原来的最优选择还可靠吗？</p>
+      <details><summary>比较可行性和最优性</summary>
+        <p>若每件的成本向上取整、预算向下取整，三件器材分别占 1、2、2 格，手里只有 3 格。原来刚好买得起的 B+C 要占 4 格，被排除了。此时 A+C 得 16 分，比原来的 18 分少 2 分。这样取整可以保证不超支，却可能错过最优方案。</p>
+        <p>恢复原始成本。比较 B+C 与 A+C 时，共用的 C 恰好抵消。若 B 从 8 分降到 7 分，A 从 6 分升到 7 分，保持 C 为 10 分，两种方案就都得 17 分。再看下方程序，试着把 <code>eps</code> 改成 0.5，检查所有竞争方案。</p>
+      </details>
+      <details className="cs-report" id="cs-report">
+        <summary>综合编程 · 用穷举检验动态规划</summary>
+        <p>程序串起九讲的函数，分别计算最优值和全部最优方案。先运行初值，再点“试试并列最优”和“填入实验设置”，观察输出的方案数。填入只替换开头的器材数据和预算，不改误差设置与函数。</p>
+        <div className="cs-toolbar">
+          <button id="cs-use-budget" className="button" type="button" disabled>填入实验设置</button>
+          <span id="cs-budget-message" role="status"/>
+        </div>
+        <Editor program={{source:budgetProgram,key:"budget-plan",title:"器材采购报告"}}/>
+      </details>
+    </section>
+  </article>;
+}
+
 function rich(text:string){
   return text.split('`').map((part,i)=>i%2?<code key={i}>{part}</code>:part);
 }
 function PythonCode({code}:{code:string}){
-  const tokens=code.split(/("[^"\n]*"|'[^'\n]*'|#[^\n]*|\b(?:def|return|from|import|break|continue|if|elif|else|for|in|while|True|False|None|try|except|ValueError|not|or|and|is|int|float|print|range|len|abs|round)\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g);
+  const tokens=code.split(/("[^"\n]*"|'[^'\n]*'|#[^\n]*|\b(?:def|return|yield|assert|lambda|from|import|break|continue|if|elif|else|for|in|while|True|False|None|try|except|ValueError|not|or|and|is|int|float|print|range|len|abs|round)\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g);
   return <pre className="cs-code" tabIndex={0}><code>{tokens.map((s,i)=>i%2?<span key={i} className={/^\d|^["']/.test(s)?'literal':'keyword'}>{s}</span>:s)}</code></pre>;
 }
 const scratch='a, b = 0, 1\nfor i in range(10):\n    print(a)\n    a, b = b, a + b';
@@ -290,7 +320,7 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
     <section className="cs-more"><h2>再想一想</h2><p>{rich(l.extension)}</p>
       {project&&<nav className="cs-stage-links" aria-label="综合实验">
         <a href={project.url}>{project.title} · {stage+1} / {project.units.length}</a>
-        {(project.units===weatherLessons||project.units===campusLessons)&&!following&&<a href={project.url+'#cs-report'}>运行综合程序</a>}
+        {(project.units===weatherLessons||project.units===campusLessons||project.units===budgetLessons)&&!following&&<a href={project.url+'#cs-report'}>运行综合程序</a>}
         {following&&following!==next&&<a href={following.url}>接着做实验 · {following.title}</a>}
       </nav>}
     </section>
