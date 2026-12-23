@@ -1,0 +1,164 @@
+{
+  "python/adjacency-list": [
+    {
+      "call": "build_graph([], [])",
+      "expected": "{}"
+    },
+    {
+      "call": "build_graph('FG', [])",
+      "expected": "{'F': [], 'G': []}"
+    },
+    {
+      "call": "build_graph(['Y', 'X'], [('X', 'Y', 0)])",
+      "expected": "{'Y': [('X', 0)], 'X': [('Y', 0)]}"
+    },
+    {
+      "call": "build_graph('CDFG', [('C', 'F', 50), ('D', 'F', 50), ('F', 'G', 60)])",
+      "expected": "{'C': [('F', 50)], 'D': [('F', 50)], 'F': [('C', 50), ('D', 50), ('G', 60)], 'G': [('F', 60)]}"
+    }
+  ],
+  "python/first-visits": [
+    {
+      "call": "first_visits('')",
+      "expected": "[]"
+    },
+    {
+      "call": "first_visits('GGG')",
+      "expected": "['G']"
+    },
+    {
+      "call": "first_visits('FDCFDG')",
+      "expected": "['F', 'D', 'C', 'G']"
+    },
+    {
+      "call": "first_visits(['南门', '钟楼', '南门', '花园'])",
+      "expected": "['南门', '钟楼', '花园']"
+    }
+  ],
+  "python/path-sum": [
+    {
+      "call": "path_sum([])",
+      "expected": "0"
+    },
+    {
+      "call": "path_sum([50])",
+      "expected": "50"
+    },
+    {
+      "call": "path_sum([60, 0, 50])",
+      "expected": "110"
+    },
+    {
+      "call": "path_sum([60, 50, 60, 150, 150])",
+      "expected": "470"
+    }
+  ],
+  "algorithms/dfs": [
+    {
+      "call": "reachable({'G': []}, 'G', 'G')",
+      "expected": "True"
+    },
+    {
+      "call": "reachable({'A': [('B', 150), ('C', 60)], 'B': [('A', 150)], 'C': [('A', 60)]}, 'A', 'C')",
+      "expected": "True"
+    },
+    {
+      "call": "reachable({'C': [('D', 60), ('F', 50)], 'D': [('C', 60), ('F', 50)], 'F': [('C', 50), ('D', 50)], 'G': []}, 'F', 'G')",
+      "expected": "False"
+    },
+    {
+      "call": "reachable({'A': [('B', 0)], 'B': [('A', 0), ('C', 1)], 'C': [('B', 1)]}, 'C', 'A')",
+      "expected": "True"
+    }
+  ],
+  "algorithms/bfs": [
+    {
+      "call": "bfs({'A': []}, 'A', 'A')",
+      "expected": "['A']"
+    },
+    {
+      "call": "bfs({'F': [], 'G': []}, 'F', 'G')",
+      "expected": "[]"
+    },
+    {
+      "call": "bfs({'A': [('B', 9), ('C', 1)], 'B': [('A', 9), ('C', 1)], 'C': [('A', 1), ('B', 1)]}, 'A', 'B')",
+      "expected": "['A', 'B']"
+    },
+    {
+      "call": "bfs({'A': [('C', 1), ('B', 1)], 'B': [('A', 1), ('D', 1)], 'C': [('A', 1), ('D', 1)], 'D': [('B', 1), ('C', 1)]}, 'A', 'D')",
+      "expected": "['A', 'C', 'D']"
+    }
+  ],
+  "algorithms/dijkstra": [
+    {
+      "call": "dijkstra({'G': []}, 'G', 'G')",
+      "expected": "(0, ['G'])"
+    },
+    {
+      "call": "dijkstra({'A': [], 'B': []}, 'A', 'B')",
+      "expected": "(inf, [])"
+    },
+    {
+      "call": "dijkstra({'A': [('B', 8), ('C', 0)], 'B': [('A', 8), ('C', 1)], 'C': [('A', 0), ('B', 1)]}, 'A', 'B')",
+      "expected": "(1, ['A', 'C', 'B'])"
+    },
+    {
+      "call": "dijkstra({'A': [('C', 2), ('B', 2)], 'B': [('A', 2), ('D', 3)], 'C': [('A', 2), ('D', 3)], 'D': [('C', 3), ('B', 3)]}, 'A', 'D')",
+      "expected": "(5, ['A', 'B', 'D'])"
+    }
+  ],
+  "computing/euclidean-distance": [
+    {
+      "call": "distance((90, -40), (90, -100))",
+      "expected": "60.0"
+    },
+    {
+      "call": "distance((15, 9), (3, 4))",
+      "expected": "13.0"
+    },
+    {
+      "call": "distance((-1.5, 2), (0, 0))",
+      "expected": "2.5"
+    },
+    {
+      "call": "distance((-3, -7), (-3, -7))",
+      "expected": "0.0"
+    }
+  ],
+  "computing/detour": [
+    {
+      "call": "detour([(4, 2)])",
+      "expected": "None"
+    },
+    {
+      "call": "detour([(0, 0), (4, 0), (1, 0), (6, 0)])",
+      "expected": "2.0"
+    },
+    {
+      "call": "detour([(0, 0), (0, 0), (3, 0), (3, 4)])",
+      "expected": "1.4"
+    },
+    {
+      "call": "detour([(-2, 3), (1, 7), (-2, 3)])",
+      "expected": "None"
+    }
+  ],
+  "computing/route-uncertainty": [
+    {
+      "call": "compare_routes(51, 66, 3, 5)",
+      "expected": "'无法确定'"
+    },
+    {
+      "call": "compare_routes(71, 56, 4, 4)",
+      "expected": "'无法确定'"
+    },
+    {
+      "call": "compare_routes(18, 25, 3, 2)",
+      "expected": "'甲更短'"
+    },
+    {
+      "call": "compare_routes(50, 49, 3, 0)",
+      "expected": "'乙更短'"
+    }
+  ]
+}

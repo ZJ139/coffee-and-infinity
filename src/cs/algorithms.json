@@ -154,5 +154,69 @@
     "hint": "中间时刻恰好等于 t 时，应该把它留在右段。结束后先排除 `lo == len(rows)`，再访问 `rows[lo]`。若 `lo == 0`，可能是目标早于首项，也可能恰好命中首项，先检查相等才能区分。",
     "solution": "def bracket(rows, t):\n    lo = 0\n    hi = len(rows)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if rows[mid][0] < t:\n            lo = mid + 1\n        else:\n            hi = mid\n    if lo == len(rows):\n        return None\n    if rows[lo][0] == t:\n        return (lo, lo)\n    if lo == 0:\n        return None\n    return (lo - 1, lo)\n\nrows = [(0, 2), (2, 6), (5, 3), (8, 9)]\nprint(bracket(rows, 3))\nprint(bracket(rows, 0))\nprint(bracket(rows, 8))\nprint(bracket(rows, 9))",
     "extension": "表里只剩 `[(5, 3)]` 时，分别查询 4.5、5、5.5 时。再看原表，若将温度全部改成负数，返回的下标会改变吗？试着说明为什么用指向同一条记录的两个下标直接做线性插值会遇到除零问题。"
+  },
+  {
+    "id": "dfs",
+    "title": "深度优先搜索与连通性",
+    "summary": "先沿一条路走到底。遇到死路，怎样退回岔口继续找？",
+    "minutes": 19,
+    "paragraphs": [
+      "从南门 A 出发，先上钟楼 B，发现通往图书馆 E 的路封了。此时能断定图书馆去不了吗？回到南门，经过花园 C 和食堂 D，仍能走到 E。要判断两点是否连通，必须分清“一条路走不通”和“所有路都走不通”。",
+      "把地点叫作顶点，路段叫作边。邻接表 `graph[u]` 逐项给出邻点和路长。深度优先搜索（DFS）从当前顶点挑一个未到过的邻点，先把那边探完，再接着看原来的邻点。递归调用会记住每个尚未看完的岔口，以及循环停在了哪里。",
+      "道路是双向的。如果进了 B 却忘记已到过 A，就可能在 A、B 之间反复递归。因此一进入顶点就把它记入集合 `seen`，整次搜索共用这个集合。下面把 `visit` 定义在外层函数里，让各次递归都能使用同一个 `seen`。每次从头开始搜索，外层函数又会新建一个空集合。",
+      "沿边从起点走到的顶点都可达。反过来，若搜索全部结束后还有一条路通往未访问的顶点，沿它找第一个漏掉的点。它的前一个点已访问，扫描邻接表时就该发现它，产生矛盾。于是要确认可达，找到一次即可。要确认不可达，得等起点的搜索全部结束。",
+      "设有 n 个顶点、m 条无向边。每个顶点最多进入一次，每条边最多从两端各检查一次。按集合和字典操作平均用时为常数计算，搜索用时 O(n + m)，集合和递归栈共用 O(n) 额外空间。过长的单链可能超出 Python 的递归深度限制，这时可改用显式的栈。"
+    ],
+    "example": "def explore(graph, start):\n    seen = set()\n    def visit(u):\n        seen.add(u)\n        print(\"到达\", u)\n        for v, weight in graph[u]:\n            if v not in seen:\n                visit(v)\n        print(\"离开\", u)\n    visit(start)\n\nroads = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60)],\n    \"D\": [(\"C\", 60)]\n}\nexplore(roads, \"A\")",
+    "explanation": "依次打印 `到达 A`、`到达 B`、`离开 B`、`到达 C`、`到达 D`、`离开 D`、`离开 C`、`离开 A`。B 唯一的邻点 A 已经在集合里，便结束这次调用。此时 A 的循环还记得下一个邻点 C。打印的“离开”表示一次函数调用结束，连续两次“到达”的地点之间未必有路。",
+    "task": "修正 `reachable(graph, start, goal)`，用深度优先搜索判断两点是否连通，返回布尔值。无向图的顶点用字符串表示，孤立点也在表中，起终点都有效。路长不影响连通性。保留三次打印，分别检查需要退回岔口、目标被隔离和原地不动的情形。",
+    "starter": "def reachable(graph, start, goal):\n    seen = set()\n    def visit(u):\n        seen.add(u)\n        if u == goal:\n            return True\n        for v, weight in graph[u]:\n            if v not in seen:\n                return visit(v)\n        return False\n    return visit(start)\n\n# 钟楼到图书馆、球场到宿舍的路暂时封闭\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60), (\"F\", 50)],\n    \"D\": [(\"C\", 60), (\"E\", 60), (\"F\", 50)],\n    \"E\": [(\"D\", 60)],\n    \"F\": [(\"C\", 50), (\"D\", 50)],\n    \"G\": []\n}\nprint(reachable(graph, \"A\", \"E\"))\nprint(reachable(graph, \"A\", \"G\"))\nprint(reachable(graph, \"G\", \"G\"))",
+    "expected": "True\nFalse\nTrue",
+    "hint": "初始程序在 B 返回 `False` 时也立即结束了 A 的搜索。只在子调用找到终点时提前返回 `True`。没有找到时，让循环继续。检查最后一个 `return False` 的缩进，它应当等所有邻点都试过才执行。",
+    "solution": "def reachable(graph, start, goal):\n    seen = set()\n    def visit(u):\n        seen.add(u)\n        if u == goal:\n            return True\n        for v, weight in graph[u]:\n            if v not in seen:\n                if visit(v):\n                    return True\n        return False\n    return visit(start)\n\n# 钟楼到图书馆、球场到宿舍的路暂时封闭\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60), (\"F\", 50)],\n    \"D\": [(\"C\", 60), (\"E\", 60), (\"F\", 50)],\n    \"E\": [(\"D\", 60)],\n    \"F\": [(\"C\", 50), (\"D\", 50)],\n    \"G\": []\n}\nprint(reachable(graph, \"A\", \"E\"))\nprint(reachable(graph, \"A\", \"G\"))\nprint(reachable(graph, \"G\", \"G\"))",
+    "extension": "保留两处封路。把所有顶点依次当作候选起点，每遇到一个尚未访问过的点，就完整探索它所在的区域。若不同起点共用一个集合，外层会发起几次探索？这与路网中彼此隔离的区域数有什么关系？"
+  },
+  {
+    "id": "bfs",
+    "title": "广度优先搜索与路径还原",
+    "summary": "用队列从近到远逐层搜索，再沿前驱找回路段最少的走法。",
+    "minutes": 21,
+    "paragraphs": [
+      "校园道路全部开放。南门 A 经钟楼 B 到图书馆 E，只走两段。经花园 C、食堂 D 到 E 要走三段。如果深度优先搜索先看 C，就可能先找到三段的走法。怎样保证第一次找到终点时，经过的路段已经最少？",
+      "把起点放在第 0 层。走一段就能到的新地点放在第 1 层，再从第 1 层出发寻找第 2 层。广度优先搜索（BFS）用先进先出的队列实现这个顺序。取出一个点时，把它尚未发现的邻点依次放到队尾。处理第 k 层时，新增的点排在这一层剩余的点之后，下一层不会抢先出队。",
+      "设从第 k 层的 u 首次发现 v。沿当前走法能用 k + 1 段到达 v。若还有至多 k 段的走法，按层数归纳，那条路上 v 的前一个点早已在更浅的一层出队，应该更早发现 v。由此，每个点首次被发现时，最少路段数就确定了。",
+      "要交出完整路线，只需在 v 入队时用 `prev[v] = u` 记住它从哪里来。这个 u 叫作前驱。字典里已有的点不再入队，前驱也不再改写。从终点回查，每次都退回一层，直到起点的前驱 `None`。将列表原地翻转，就得到了从起点到终点的路线。",
+      "每个点最多入队一次。有 n 个点、m 条边时，按字典查询和写入平均用时为常数计算，整个搜索用时 O(n + m)。队列、前驱表和还原的路径共占 O(n) 空间。若入队时复制整条路径，光是一条长链上的反复复制就可能耗费平方量级的时间。"
+    ],
+    "example": "from collections import deque\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150), (\"E\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60)],\n    \"D\": [(\"C\", 60), (\"E\", 60)],\n    \"E\": [(\"B\", 150), (\"D\", 60)]\n}\nqueue = deque([\"A\"])\nlevel = {\"A\": 0}\nwhile queue:\n    u = queue.popleft()\n    print(u, level[u])\n    for v, weight in graph[u]:\n        if v not in level:\n            level[v] = level[u] + 1\n            queue.append(v)",
+    "explanation": "依次输出 `A 0`、`B 1`、`C 1`、`E 2`、`D 2`。处理 B 时发现 E，但队首还有更早入队的 C。处理 C 后，队列为 E、D。虽然 D 和 E 相邻，它们已在同一层被发现，谁也不需要再把对方放进队列。",
+    "task": "修正 `bfs(graph, start, goal)`，返回从起点到终点、经过路段最少的顶点列表，包含两端。无向邻接表的每项为邻点与路长，起终点是表中已有的字符串。依照邻接表的顺序入队，并列时保留首次发现的路径。不可达返回 `[]`，起终点相同返回 `[start]`。保留三次打印。",
+    "starter": "from collections import deque\ndef bfs(graph, start, goal):\n    queue = deque([start])\n    prev = {start: None}\n    while queue:\n        u = queue.pop()\n        if u == goal:\n            path = []\n            while u is not None:\n                path.append(u)\n                u = prev[u]\n            return path\n        for v, weight in graph[u]:\n            if v not in prev:\n                prev[v] = u\n                queue.append(v)\n    return []\n\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150), (\"E\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60), (\"F\", 50)],\n    \"D\": [(\"C\", 60), (\"E\", 60), (\"F\", 50)],\n    \"E\": [(\"B\", 150), (\"D\", 60)],\n    \"F\": [(\"C\", 50), (\"D\", 50), (\"G\", 60)],\n    \"G\": [(\"F\", 60)]\n}\nprint(bfs(graph, \"A\", \"E\"))\nprint(bfs(graph, \"B\", \"F\"))\nprint(bfs(graph, \"G\", \"G\"))",
+    "expected": "['A', 'B', 'E']\n['B', 'A', 'C', 'F']\n['G']",
+    "hint": "初始程序从右端放入又从右端取出。A 的两个邻点中，谁会先被取出？试着只把取出操作换成 `popleft()`。再观察沿前驱得到的列表，应该在哪一行之前调用 `path.reverse()`？这个方法会直接修改列表，返回值是 `None`。",
+    "solution": "from collections import deque\ndef bfs(graph, start, goal):\n    queue = deque([start])\n    prev = {start: None}\n    while queue:\n        u = queue.popleft()\n        if u == goal:\n            path = []\n            while u is not None:\n                path.append(u)\n                u = prev[u]\n            path.reverse()\n            return path\n        for v, weight in graph[u]:\n            if v not in prev:\n                prev[v] = u\n                queue.append(v)\n    return []\n\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150), (\"E\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60), (\"F\", 50)],\n    \"D\": [(\"C\", 60), (\"E\", 60), (\"F\", 50)],\n    \"E\": [(\"B\", 150), (\"D\", 60)],\n    \"F\": [(\"C\", 50), (\"D\", 50), (\"G\", 60)],\n    \"G\": [(\"F\", 60)]\n}\nprint(bfs(graph, \"A\", \"E\"))\nprint(bfs(graph, \"B\", \"F\"))\nprint(bfs(graph, \"G\", \"G\"))",
+    "extension": "从钟楼 B 去球场 F，经过 A、C 或经过 E、D 都只需三段。把 B 的两项邻接记录交换次序，预测第二行的输出。再算一算从 A 到 E 的两段路比三段路多走了多少米。"
+  },
+  {
+    "id": "dijkstra",
+    "title": "Dijkstra 算法与最短距离",
+    "summary": "路长各不相同，何时才能确定一条走法已经最短？",
+    "minutes": 25,
+    "paragraphs": [
+      "从南门 A 经钟楼 B 到图书馆 E，两段各 150 米，共 300 米。经花园 C 和食堂 D 走三段，每段 60 米，只走 180 米。现在要把路长加起来比较。即使先找到一条通往终点的路，也可能还有更短的走法。",
+      "用 `dist[v]` 保存目前找到的最短走法的长度。没去过的地方先当作无穷远。若已走 d 米到 u，又能走 w 米到 v，就用 `d + w` 与原纪录比较。严格变短时，同时更新距离和前驱，这个操作叫作松弛。即使路长可以为零，等长时也不改写前驱。",
+      "Dijkstra 算法每次从尚未确定的顶点中选出暂记距离最小的 u。为什么此时可以确定它？假设此前选出的点都已得到最短距离。沿任意一条从起点到 u 的路，取第一个尚未确定的点 x。它的前一个点被选出时已尝试过通向 x 的边，所以 x 的暂记距离至多是这条路走到 x 的长度。若 x 是起点，则暂记距离为 0。",
+      "u 的暂记距离不超过 x 的，而余下路段非负，走完全程只会更长或等长。因此没有哪条路能比 u 的纪录短。这个纪录本身来自一条实际路线，所以它就是最短距离。只有轮到终点被选出时，才可以据此提前结束。",
+      "用最小堆存放 `(距离, 顶点)`。`heappush` 加入一项，`heappop` 取出最小项。元组先比较距离，相同时按编号的字母顺序比较。每次改进只加入新项。旧项以后弹出时，若与当前纪录不同，就用 `continue` 跳过这一轮。",
+      "在有 n 个顶点、m 条边的简单图中，每条边最多从两端各扫描一次，入堆总次数至多为 2m + 1。一次堆操作的时间至多随堆大小的对数增长。按字典操作平均用时为常数计算，总时间为 O((n + m) log(n + 1))，包括过期项在内的额外空间为 O(n + m)。"
+    ],
+    "example": "from heapq import heappop, heappush\nheap = []\nheappush(heap, (9, \"Y\"))\nheappush(heap, (2, \"Z\"))\nd, u = heappop(heap)\nprint(d, u)\nbest_y = d + 1\nheappush(heap, (best_y, \"Y\"))\nwhile heap:\n    d, u = heappop(heap)\n    print(d, u, d == best_y)",
+    "explanation": "另取三个点 X、Y、Z。X 到 Y 直达需 9 米，X 到 Z 只需 2 米，Z 到 Y 还要 1 米。先打印 `2 Z`，再经 Z 把 Y 的纪录改为 3。堆中留下两条有关 Y 的记录，依次打印 `3 Y True` 和 `9 Y False`。第一次把 Y 放进堆就结束，会错过 3 米的走法。",
+    "task": "修正 `dijkstra(graph, start, goal)`，返回 `(最短距离, 路径列表)`。起终点是无向邻接表中已有的字符串，边权为非负整数。用最小堆，距离相同时先取字母靠前的顶点，只有严格改进时才更换前驱。不可达返回 `(float(\"inf\"), [])`，原地不动返回 `(0, [start])`。保留三次打印。",
+    "starter": "from heapq import heappop, heappush\ndef dijkstra(graph, start, goal):\n    dist = {start: 0}\n    prev = {start: None}\n    heap = [(0, start)]\n    while heap:\n        d, u = heappop(heap)\n        if d != dist[u]:\n            continue\n        if u == goal:\n            path = []\n            while u is not None:\n                path.append(u)\n                u = prev[u]\n            path.reverse()\n            return d, path\n        for v, weight in graph[u]:\n            candidate = d + weight\n            if v not in dist:\n                dist[v] = candidate\n                prev[v] = u\n                heappush(heap, (candidate, v))\n    return float(\"inf\"), []\n\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150), (\"E\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60), (\"F\", 50)],\n    \"D\": [(\"C\", 60), (\"E\", 60), (\"F\", 50)],\n    \"E\": [(\"B\", 150), (\"D\", 60)],\n    \"F\": [(\"C\", 50), (\"D\", 50), (\"G\", 60)],\n    \"G\": [(\"F\", 60)]\n}\nprint(dijkstra(graph, \"A\", \"E\"))\nprint(dijkstra(graph, \"G\", \"A\"))\nsmall = {\n    \"X\": [(\"Y\", 9), (\"Z\", 2)],\n    \"Y\": [(\"X\", 9), (\"Z\", 1)],\n    \"Z\": [(\"X\", 2), (\"Y\", 1)]\n}\nprint(dijkstra(small, \"X\", \"Y\"))",
+    "expected": "(180, ['A', 'C', 'D', 'E'])\n(170, ['G', 'F', 'C', 'A'])\n(3, ['X', 'Z', 'Y'])",
+    "hint": "前两行可能已经正确。看最后的小图，先登记的 9 米会挡住后来发现的 3 米。把“是否第一次遇到 v”改成“新距离是否更小”。`dist.get(v, float(\"inf\"))` 会在没有旧纪录时给出正无穷。更新时检查距离、前驱和堆里的新项是否指向同一条走法。",
+    "solution": "from heapq import heappop, heappush\ndef dijkstra(graph, start, goal):\n    dist = {start: 0}\n    prev = {start: None}\n    heap = [(0, start)]\n    while heap:\n        d, u = heappop(heap)\n        if d != dist[u]:\n            continue\n        if u == goal:\n            path = []\n            while u is not None:\n                path.append(u)\n                u = prev[u]\n            path.reverse()\n            return d, path\n        for v, weight in graph[u]:\n            candidate = d + weight\n            if candidate < dist.get(v, float(\"inf\")):\n                dist[v] = candidate\n                prev[v] = u\n                heappush(heap, (candidate, v))\n    return float(\"inf\"), []\n\ngraph = {\n    \"A\": [(\"B\", 150), (\"C\", 60)],\n    \"B\": [(\"A\", 150), (\"E\", 150)],\n    \"C\": [(\"A\", 60), (\"D\", 60), (\"F\", 50)],\n    \"D\": [(\"C\", 60), (\"E\", 60), (\"F\", 50)],\n    \"E\": [(\"B\", 150), (\"D\", 60)],\n    \"F\": [(\"C\", 50), (\"D\", 50), (\"G\", 60)],\n    \"G\": [(\"F\", 60)]\n}\nprint(dijkstra(graph, \"A\", \"E\"))\nprint(dijkstra(graph, \"G\", \"A\"))\nsmall = {\n    \"X\": [(\"Y\", 9), (\"Z\", 2)],\n    \"Y\": [(\"X\", 9), (\"Z\", 1)],\n    \"Z\": [(\"X\", 2), (\"Y\", 1)]\n}\nprint(dijkstra(small, \"X\", \"Y\"))",
+    "extension": "把小图中 Z 与 Y 之间的双向边改成 0 米，此时最短距离是多少？若把严格小于改成小于等于，先在纸上追踪搜索不可达的第四个点时，Y、Z 会怎样反复入堆。再想想，若允许负路长，证明中哪句推理会失去依据？"
   }
 ]

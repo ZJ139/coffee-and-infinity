@@ -187,3 +187,41 @@
   .cs-observations {gap:6px}
   .cs-observations .button {padding-inline:7px;font-size:15px;flex:1 0 auto}
 }
+
+/* Campus routes. The two costs are visible together, including without scripts. */
+.cs-campus-map {grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:clamp(20px,4vw,46px)}
+.cs-campus-map svg {max-width:448px;margin:auto;text-anchor:middle;font:700 21px var(--book)}
+.cs-campus-map [data-road] line {stroke:var(--s-navy);stroke-width:3;stroke-linecap:round}
+.cs-campus-map [data-road].active line {stroke:var(--selected);stroke-width:7}
+.cs-campus-map [data-road] path {display:none}
+.cs-campus-map [data-road].closed path {display:block;stroke:var(--rust);stroke-width:4}
+.cs-campus-map [data-road].closed line {stroke:#b3adc0;stroke-width:2}
+.cs-campus-map [data-place] circle {fill:white;stroke:var(--s-navy);stroke-width:2.5}
+.cs-campus-map [data-place] text {fill:var(--s-navy)}
+.cs-campus-map [data-place].endpoint circle {fill:var(--s-navy)}
+.cs-campus-map .endpoint circle+text {fill:white}
+.cs-places,.cs-choices,.cs-closures {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cs-places label {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:16px}
+.cs-places select {min-height:44px;font-size:17px;border:1px solid #c8c7d3;background:var(--paper);padding:6px 8px;width:100%}
+.cs-choices {grid-template-columns:minmax(0,1fr);margin-block:18px 10px}
+.cs-choices .button {display:grid;gap:4px;text-align:left;justify-content:stretch;padding:12px 16px}
+.cs-choices strong {font-size:18px}
+.cs .cs-campus-map button.button[aria-pressed=true] {background:var(--s-navy);color:white}
+#cs-itinerary,.cs-trace ol,.cs-road-heading,#cs-map-message {font-size:17px;line-height:1.65}
+#cs-itinerary {display:block;min-height:3.3em}
+.cs-campus-map .cs-trace summary {font-size:17px}
+.cs-trace ol {padding-left:1.6em}
+.cs-trace p {margin:0}
+.cs-road-heading {border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cs-road-heading .button {padding:7px 10px;font-size:16px}
+.cs-closures {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.cs-closures .button {padding-inline:4px}
+@media(max-width:760px){
+  .cs-campus-map {grid-template-columns:minmax(0,1fr)}
+  .cs-campus-map svg {max-width:365px}
+  .cs-choices .button {padding:10px 12px}
+}
+@media(max-width:390px){
+  .cs-campus-map svg {font-size:22px}
+  .cs-places select {font-size:16px;padding-inline:3px}
+}

@@ -209,5 +209,62 @@
     "hint": "准备两个空字典 `totals` 和 `counts`。一个累加气温，一个累加次数。最后用 `for hour in totals:` 逐个取出时刻，用 `/` 求均温，即使整除也会得到浮点数。只有出现过的时刻才会进入循环，因此分母至少为 1。",
     "solution": "def group_means(rows):\n    totals = {}\n    counts = {}\n    for hour, temp in rows:\n        totals[hour] = totals.get(hour, 0) + temp\n        counts[hour] = counts.get(hour, 0) + 1\n    means = {}\n    for hour in totals:\n        means[hour] = totals[hour] / counts[hour]\n    return means\n\nrows = [(5, 3), (0, 2), (2, 5),\n        (8, 9), (2, 7)]\nprint(group_means(rows))\nprint(group_means([(1, -2), (1, 1)]))\nprint(group_means([]))",
     "extension": "同一时刻测得 3、6、9 ℃。若先求前两个数的平均值，再把它与 9 平均，结果是多少？分别算出三个读数在最终结果中的权重。再试试 `list(group_means(rows).items())`，想一想在查找 3 时前后的两条观测前，怎样把这些元组按时刻排好。"
+  },
+  {
+    "id": "adjacency-list",
+    "title": "从南门能直接走到哪里？",
+    "summary": "把双向道路写成邻接表，用字典找到地点，再用列表逐一读出邻居和距离。",
+    "minutes": 14,
+    "paragraphs": [
+      "从南门 A 出发，走 150 米能到钟楼 B，走 60 米能到花园 C。钟楼和图书馆 E 之间还有一条 150 米的路。若只想知道从南门出发的选择，每次都要把全校的道路读一遍吗？",
+      "把地点叫作顶点，把连接两个地点的路叫作边。以地点编号为字典的键，每个键对应一张列表，列出从这里能沿一条边到达的邻居。这就是邻接表。每个邻居还带着路长，例如 `(\"C\", 60)`。这样，字典里装列表，列表里装元组。",
+      "一条双向路在地图上只画一次，在邻接表里却要登记两次。从 A 能查到 B，从 B 也应能查到 A。下面只填写了南门一侧。先猜最后一行会输出什么。"
+    ],
+    "example": "graph = {\"A\": [], \"B\": [], \"C\": []}\ngraph[\"A\"].append((\"B\", 150))\ngraph[\"A\"].append((\"C\", 60))\nprint(graph[\"A\"])\nprint(graph[\"A\"][1][0])\nprint(graph[\"B\"])",
+    "explanation": "第一行输出 `[('B', 150), ('C', 60)]`。从左往右读第二次打印时的取值过程，`graph[\"A\"]` 给出整张列表，`[1]` 取第二个元组，`[0]` 再取出编号，打印 `C`。最后输出 `[]`。向 A 的列表添加一项，B 的列表不会跟着改变。",
+    "task": "补全 `build_graph(nodes, edges)`。依次读入互不重复的地点编号，再读入双向路的列表。每条路写成 `(u, v, w)`，两端是已给出的不同地点，路长为非负整数米。返回邻接表，按输入顺序建立键，并在两个端点的列表中按读入顺序追加 `(邻居, 路长)`。没有可走道路的地点也要保留，值为 `[]`。样例只开放三条路，保留三次打印。",
+    "starter": "def build_graph(nodes, edges):\n    graph = {}\n    for node in nodes:\n        graph[node] = []\n    for u, v, w in edges:\n        graph[u].append((v, w))\n    return graph\n\nedges = [(\"A\", \"B\", 150), (\"B\", \"E\", 150),\n         (\"A\", \"C\", 60)]\ngraph = build_graph(\"ABCEG\", edges)\nprint(graph[\"A\"])\nprint(graph[\"B\"])\nprint(graph[\"G\"])",
+    "expected": "[('B', 150), ('C', 60)]\n[('A', 150), ('E', 150)]\n[]",
+    "hint": "遍历字符串 `\"ABCEG\"` 会依次得到五个编号。初始化循环每轮都新建一个空列表。读到 `(\"A\", \"B\", 150)` 时，程序已给 A 记下邻居 B，还要给 B 记下邻居 A。把这次登记也写到第二个循环里。",
+    "solution": "def build_graph(nodes, edges):\n    graph = {}\n    for node in nodes:\n        graph[node] = []\n    for u, v, w in edges:\n        graph[u].append((v, w))\n        graph[v].append((u, w))\n    return graph\n\nedges = [(\"A\", \"B\", 150), (\"B\", \"E\", 150),\n         (\"A\", \"C\", 60)]\ngraph = build_graph(\"ABCEG\", edges)\nprint(graph[\"A\"])\nprint(graph[\"B\"])\nprint(graph[\"G\"])",
+    "extension": "在第一个循环前加上 `shared = []`，把循环里的赋值改成 `graph[node] = shared`。再运行一次，宿舍 G 的列表里为什么也有了路？试着只对 A 的列表调用一次 `append`，看看哪些地点的记录一起变了。"
+  },
+  {
+    "id": "first-visits",
+    "title": "同一地点只排一次队",
+    "summary": "用集合记住已发现的地点，用队列保留发现顺序，区分已经排过队和还在队里。",
+    "minutes": 15,
+    "paragraphs": [
+      "从南门 A 开始查路。先查钟楼 B 再查花园 C。查完 B 时，图书馆 E 已经在等候。现在从 C 又看到了 A、食堂 D 和球场 F。A 早就查过，E 还没轮到。接下来应该先查谁？",
+      "用集合 `seen` 记住所有已经发现的地点。非空集合可以写成 `{\"A\", \"B\"}`。空集合要写成 `set()`，因为 `{}` 表示空字典。用 `node not in seen` 检查编号是否尚未出现，`seen.add(node)` 记下新编号。集合能回答某个地点有没有出现过，却不能保证按发现顺序逐个给出编号。",
+      "从标准库 `collections` 导入双端队列 `deque`。这里约定用 `append` 把新编号加到右端，用 `popleft` 从左端取走最早加入的编号，这就实现了先进先出。编号离开队列后依然留在集合里。"
+    ],
+    "example": "from collections import deque\n\nqueue = deque([\"E\"])\nseen = {\"A\", \"B\", \"C\", \"E\"}\nfor node in [\"A\", \"D\", \"F\"]:\n    if node not in seen:\n        seen.add(node)\n        queue.append(node)\n\nprint(list(queue))\nprint(queue.popleft())\nprint(list(queue))",
+    "explanation": "第一行输出 `['E', 'D', 'F']`。A 在集合中，所以跳过。D 和 F 是新发现的，都排在 E 后面。`list(queue)` 给出此刻的排队次序，队列本身保持原状。第二行从左端取走并打印 `E`，第三行只剩 `['D', 'F']`。",
+    "task": "补全 `first_visits(items)`。输入是一串依次发现的地点编号，可以是由单字母编号组成的字符串，也可以是字符串列表。用集合和队列让每个编号只排一次队，再按先进先出的顺序取出，返回由不同编号组成的列表。顺序以每个编号第一次出现为准。空输入返回 `[]`。保留三次调用。",
+    "starter": "from collections import deque\ndef first_visits(items):\n    seen = set()\n    queue = deque()\n    for node in items:\n        if node not in seen:\n            queue.append(node)\n    order = []\n    while queue:\n        order.append(queue.pop())\n    return order\n\nprint(first_visits(\"ABCAEADF\"))\nprint(first_visits([\"F\", \"F\", \"G\", \"F\"]))\nprint(first_visits([]))",
+    "expected": "['A', 'B', 'C', 'E', 'D', 'F']\n['F', 'G']\n[]",
+    "hint": "现有程序有两处问题。只看前两个 F，第一次让 F 入队时，有没有把它记进集合？再试两个不同的编号 F、G。`pop()` 从右端取出 G，要先取 F 应该从哪一端取？`while queue:` 表示只要队列非空，就继续执行缩进的语句。",
+    "solution": "from collections import deque\ndef first_visits(items):\n    seen = set()\n    queue = deque()\n    for node in items:\n        if node not in seen:\n            seen.add(node)\n            queue.append(node)\n    order = []\n    while queue:\n        order.append(queue.popleft())\n    return order\n\nprint(first_visits(\"ABCAEADF\"))\nprint(first_visits([\"F\", \"F\", \"G\", \"F\"]))\nprint(first_visits([]))",
+    "extension": "这次已经给出了完整的发现顺序，直接把新编号追加到结果列表也能完成任务。查路时，后面的编号要等取出队首、查看邻居后才知道。假如把登记编号的时机推迟到出队时，队列里只剩食堂 D 和球场 F。取出 D，沿路又发现 F。此时检查集合，能看出 F 正在排队吗？"
+  },
+  {
+    "id": "path-sum",
+    "title": "递归怎样走到终点？",
+    "summary": "把一条路线拆成当前路段和余下的路，追踪函数何时停止、怎样逐层返回总长。",
+    "minutes": 16,
+    "paragraphs": [
+      "从南门 A 经钟楼 B 到图书馆 E，走两段，每段 150 米。经花园 C 和食堂 D 则要走三段，每段 60 米。路段少的路线反而更长。同一张路段表，怎样分别算出段数和米数？",
+      "先数段数。从下标 `i` 开始还有几段？如果已经走完所有路段，答案是 0，这就是递归的终止条件。否则，数上眼前这一段，再加上从 `i + 1` 开始的段数。这两个问题的问法完全一样，只是后一个问题少了一段。",
+      "在函数里面再定义一个函数 `remaining(i)`，它能直接读取外层的 `lengths`。它在计算中调用自己，这叫递归。每次调用都有自己的下标。外层从下标 0 发起计算，遇到下一次调用时，当前这一层先等它返回，再完成加法。"
+    ],
+    "example": "def count_segments(lengths):\n    def remaining(i):\n        print(\"进入\", i)\n        if i == len(lengths):\n            return 0\n        n = 1 + remaining(i + 1)\n        print(\"返回\", i, n)\n        return n\n    return remaining(0)\n\nprint(count_segments([60, 50]))",
+    "explanation": "南门到花园、花园到球场的两段路长是 60 米和 50 米。程序依次打印 `进入 0`、`进入 1`、`进入 2`。下标 2 已等于列表长度，这一层直接返回 0。下标 1 那层算出 1，打印 `返回 1 1`。下标 0 那层算出 2，打印 `返回 0 2`。最后一行才是调用者打印的段数 `2`。",
+    "task": "把统计段数的程序改成递归求路长的 `path_sum(lengths)`。输入是一条短路线各段的非负整数米数，按行走顺序列出。返回整条路线的总米数，原地不动时空列表的总长为 0。保留四次调用，比较经过钟楼、经过花园和食堂、再绕行球场这三条路的长度。",
+    "starter": "def path_sum(lengths):\n    def remaining(i):\n        if i == len(lengths):\n            return 0\n        return 1 + remaining(i + 1)\n    return remaining(0)\n\nprint(path_sum([150, 150]))\nprint(path_sum([60, 60, 60]))\nprint(path_sum([60, 50, 50, 60]))\nprint(path_sum([]))",
+    "expected": "300\n180\n220\n0",
+    "hint": "函数每次把下标增加 1，剩余段数就减少 1，即使这一段长 0 米也会前进。先检查下标是否等于列表长度，再读取当前段。数段数时这一段贡献 1，求总长时这一段应贡献多少米？",
+    "solution": "def path_sum(lengths):\n    def remaining(i):\n        if i == len(lengths):\n            return 0\n        return lengths[i] + remaining(i + 1)\n    return remaining(0)\n\nprint(path_sum([150, 150]))\nprint(path_sum([60, 60, 60]))\nprint(path_sum([60, 50, 50, 60]))\nprint(path_sum([]))",
+    "extension": "也可以把去掉首项的切片 `lengths[1:]` 交给下一层，但列表切片会复制元素的引用。四段路要依次复制 3、2、1、0 项，换成一百段呢？传下标省去了这些复制，每一层等待返回时仍会占用空间。很长的路线可能触发 `RecursionError`。试用一个循环累加，想想它需要同时保留多少个部分和。"
   }
 ]
