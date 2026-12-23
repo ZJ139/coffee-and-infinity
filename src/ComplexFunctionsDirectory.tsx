@@ -1,6 +1,5 @@
+import {CourseChapter,TextbookRows} from './CourseToc';
 import type {PublicEntry} from './content';
-import {entryUrl} from './model';
-import Markdown from './Markdown';
 
 export const complexFunctionsUrl = '/math/complex-functions/';
 export const complexFunctionsTitle = '复变函数';
@@ -21,40 +20,37 @@ export const complexChapters: Chapter[] = [
 export function ComplexFunctionsDirectory({items}:{items:PublicEntry[]}) {
   const notes = new Map(items.filter(e=>e.sourcePath.startsWith('notes/complex-functions/')).map(e=>[e.sourcePath,e]));
   const lectureCount = [...notes.keys()].filter(p=>/ch\d{2}-s\d+\.md$/.test(p)).length;
-  return <article className="wrap article-shell">
+  return <article className="wrap article-shell" data-page-style="s">
     <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
     <div className="reading-page">
       <header className="article-header"><h1>{complexFunctionsTitle}</h1><p>史济怀、刘太顺《复变函数》</p></header>
-      <div className="prose">
+      <div className="prose na-course">
         <p>沿教材九章、四十八节建立讲义。以理解结构、重建证明和独立解决综合题为目标；沿用教材符号，保留定义、定理、性质、推论，定理和性质均给出证明。习题按原节次、原题号归入各章，只列原题；本书没有独立的章末复习题。页码均为上传教材的印刷页。</p>
         <p>全书以 Cauchy 的积分理论、Weierstrass 的级数理论和 Riemann 的几何理论为主线，同时保留教材的一维非齐次 Cauchy–Riemann 方程、次调和函数和多复变内容。各节说明关键构造、适用条件及与前后内容的联系。</p>
         <p>当前已编 {lectureCount} / 48 节讲义，各章附原题页与可下载 PDF。</p>
+        <h2>章节目次</h2>
         <nav className="lecture-toc-shortcuts" aria-label="全书章节">{complexChapters.map((c,i)=><a key={c.title} href={'#chapter-'+(i+1)}>第 {i+1} 章</a>)}</nav>
         {complexChapters.map((c,i)=>{
           const n=i+1,prefix='notes/complex-functions/ch'+String(n).padStart(2,'0');
           const count=c.sections.filter((_,j)=>notes.has(prefix+'-s'+(j+1)+'.md')).length;
-          const practice=notes.get(prefix+'-practice.md');
-          const pdf=notes.get(prefix+'-s1.md')?.attachmentPath;
-          return <section key={n} id={'chapter-'+n}>
-            <h2>第 {n} 章　{c.title}</h2>
-            <p>教材第 {c.pages} 页 · {count ? count+' / '+c.sections.length+' 节讲义已编' : '教材目录，讲义待编'}。</p>
-            <p>{c.description}</p>
-            <Markdown body={c.sections.map(([title,page],j)=>{
-              const note=notes.get(prefix+'-s'+(j+1)+'.md');
-              const label='§'+n+'.'+(j+1)+'　'+title;
-              return '- '+(note?'['+label+']('+entryUrl(note)+'/)' : label)+'（第 '+page+' 页）';
-            }).join('\n')}/>
-            {practice&&<p><a href={entryUrl(practice)+'/'}>{practice.title}</a>{pdf&&<> · <a href={'/files/'+pdf} download>下载第 {n} 章讲义与习题 PDF</a></>}</p>}
-            {n===9&&count>0&&<p>第九章含六节讲义、36 个教材编号条目与 24 道原题，附可点击定理索引、章节导航及 CM bea 公式 PDF。补证 Hartogs 分别全纯定理，严格处理 Reinhardt 展开与延拓条件；通过 Cartan 刚性与球自同构构造完成 Poincaré 定理，原题疑义另列校注。</p>}
-            {n===8&&count>0&&<p>第八章含四节讲义、19 个教材编号条目与 43 道原题，附定理索引、相邻导航和 PDF。完整串联平均值、Poisson 积分、Dirichlet 唯一性与次调和函数；补齐一般上半连续情形的证明，独立列出原题反例和条件校注。</p>}
-            {n===7&&count>0&&<p>第七章含四节讲义、19 个教材编号条目和 25 道原题，附可点击定理索引、章节导航及 PDF。完整串联正规族、Riemann 映射、Jordan 边界对应与 Schwarz–Christoffel 公式；逐项说明退化极限、无穷远端、积分分支及原题疑义。</p>}
-            {n===6&&count>0&&<p>第六章含三节讲义、19 个教材编号条目、28 道原题及九幅教材图，附逐节索引、导航和 PDF。补全可求长曲线拼接、单叶反射的同侧条件、圆环分类与单值性证明；Picard 小定理的两种证明在已发布前六章内闭合。</p>}
-            {n===5&&count>0&&<p>第五章含七节讲义、54 个教材编号条目与 58 道原题，另含 31 个积分小题及教材围道图。补证 Picard 大定理，明确主值、分支、一般域与单连通域的区别，以及按围道分组的收敛顺序；附逐节索引和 PDF。</p>}
-            {n===4&&count>0&&<p>第四章含五节讲义、47 个教材编号条目和 91 道原题，附定理索引、逐节导航及 PDF。由局部一致收敛建立 Taylor 理论、零点计数和 Schwarz–Pick 估计；全部定理与性质附证明，原题疑义独立校注。</p>}
-            {n===3&&count>0&&<p>第三章含七节讲义与 49 道教材原题，附可点击定理索引、逐节导航和 PDF。完整证明积分表示及其推论，补证一般可求长边界与非齐次方程的整体存在性；原书积分收敛条件和数值疑义另列校勘。</p>}
-            {n===2&&count>0&&<p>第二章含五节讲义与 74 道教材原题，附定理索引、逐节导航及可下载 PDF。讲义补足 Cauchy–Riemann 判据的正则性、全纯高阶可导的证明、分支条件与广义圆的定向；习题保留原题，疑义另列校勘。</p>}
-            {n===1&&count>0&&<p>第一章含七节讲义与 63 道习题。一般 Jordan 曲线定理的补充证明放在 §1.6，并明确列出奇异同调与 Mayer–Vietoris 正合列的前置依赖；其余本章结论在实分析基础上直接证明。</p>}
-          </section>;
+          return <CourseChapter key={n} id={'chapter-'+n} title={'第'+n+'章　'+c.title} open={count>0}>
+            <TextbookRows chapter={n} sections={c.sections} notes={notes} prefix={prefix}
+              pdfLabel={'下载第 '+n+' 章讲义与习题 PDF'}/>
+            <details className="course-supplement">
+              <summary>本章导读</summary>
+              <p>教材第 {c.pages} 页 · {count ? count+' / '+c.sections.length+' 节讲义已编' : '教材目录，讲义待编'}。</p>
+              <p>{c.description}</p>
+              {n===9&&count>0&&<p>第九章含六节讲义、36 个教材编号条目与 24 道原题，附可点击定理索引、章节导航及 CM bea 公式 PDF。补证 Hartogs 分别全纯定理，严格处理 Reinhardt 展开与延拓条件；通过 Cartan 刚性与球自同构构造完成 Poincaré 定理，原题疑义另列校注。</p>}
+              {n===8&&count>0&&<p>第八章含四节讲义、19 个教材编号条目与 43 道原题，附定理索引、相邻导航和 PDF。完整串联平均值、Poisson 积分、Dirichlet 唯一性与次调和函数；补齐一般上半连续情形的证明，独立列出原题反例和条件校注。</p>}
+              {n===7&&count>0&&<p>第七章含四节讲义、19 个教材编号条目和 25 道原题，附可点击定理索引、章节导航及 PDF。完整串联正规族、Riemann 映射、Jordan 边界对应与 Schwarz–Christoffel 公式；逐项说明退化极限、无穷远端、积分分支及原题疑义。</p>}
+              {n===6&&count>0&&<p>第六章含三节讲义、19 个教材编号条目、28 道原题及九幅教材图，附逐节索引、导航和 PDF。补全可求长曲线拼接、单叶反射的同侧条件、圆环分类与单值性证明；Picard 小定理的两种证明在已发布前六章内闭合。</p>}
+              {n===5&&count>0&&<p>第五章含七节讲义、54 个教材编号条目与 58 道原题，另含 31 个积分小题及教材围道图。补证 Picard 大定理，明确主值、分支、一般域与单连通域的区别，以及按围道分组的收敛顺序；附逐节索引和 PDF。</p>}
+              {n===4&&count>0&&<p>第四章含五节讲义、47 个教材编号条目和 91 道原题，附定理索引、逐节导航及 PDF。由局部一致收敛建立 Taylor 理论、零点计数和 Schwarz–Pick 估计；全部定理与性质附证明，原题疑义独立校注。</p>}
+              {n===3&&count>0&&<p>第三章含七节讲义与 49 道教材原题，附可点击定理索引、逐节导航和 PDF。完整证明积分表示及其推论，补证一般可求长边界与非齐次方程的整体存在性；原书积分收敛条件和数值疑义另列校勘。</p>}
+              {n===2&&count>0&&<p>第二章含五节讲义与 74 道教材原题，附定理索引、逐节导航及可下载 PDF。讲义补足 Cauchy–Riemann 判据的正则性、全纯高阶可导的证明、分支条件与广义圆的定向；习题保留原题，疑义另列校勘。</p>}
+              {n===1&&count>0&&<p>第一章含七节讲义与 63 道习题。一般 Jordan 曲线定理的补充证明放在 §1.6，并明确列出奇异同调与 Mayer–Vietoris 正合列的前置依赖；其余本章结论在实分析基础上直接证明。</p>}
+            </details>
+          </CourseChapter>;
         })}
       </div>
     </div>

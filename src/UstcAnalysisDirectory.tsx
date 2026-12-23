@@ -1,3 +1,4 @@
+import {CourseChapter,CourseRow} from './CourseToc';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
 import {exerciseChapters} from './ustcExerciseChapters';
@@ -20,7 +21,7 @@ const ustcLevels = [
 ];
 
 function ExerciseLinks({chapters}: {chapters: number[]}) {
-  return <details className="ustc-exercises">
+  return <details className="ustc-exercises course-supplement">
     <summary>按原节打开配套习题</summary>
     {chapters.map(number => {
       const {title, sections} = exerciseChapters[number];
@@ -28,11 +29,13 @@ function ExerciseLinks({chapters}: {chapters: number[]}) {
       const file = number < 10 ? '科大数分习题-v1.pdf' : '科大数分习题-v2(2).pdf';
       return <div key={number}>
         <h4>{volume} · 第 {number} 章　{title}</h4>
-        <ul className="toc-list" role="list">{sections.map(([label, page], i) => <li key={i}>
-          <a href={'/files/problems/' + encodeURIComponent(file) + '#page=' + page}>
-            §{number}.{i + 1}　{label}
-          </a>
-        </li>)}</ul>
+        {sections.map(([label,page],i)=>{
+          const section=number+'.'+(i+1);
+          return <CourseRow key={section} id={'exercise-'+number+'-'+(i+1)} page={page}
+            resource={<a aria-label={'§'+section+' 习题 PDF'} href={'/files/problems/'+encodeURIComponent(file)+'#page='+page}>PDF</a>}>
+            §{section} {label}
+          </CourseRow>;
+        })}
       </div>;
     })}
   </details>;
@@ -41,21 +44,24 @@ function ExerciseLinks({chapters}: {chapters: number[]}) {
 export function UstcAnalysisDirectory({items}: {items: PublicEntry[]}) {
   const notes = items.filter(entry => entry.section === 'notes' && entry.category.startsWith('ustc-analysis/'))
     .sort((a, b) => a.sourcePath.localeCompare(b.sourcePath));
-  return <article className="wrap article-shell">
+  return <article className="wrap article-shell" data-page-style="s">
     <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
     <div className="reading-page">
       <header className="article-header"><h1>{ustcAnalysisTitle}</h1>
         <p>常庚哲、史济怀《数学分析教程》第四版</p></header>
-      <nav className="prose" aria-label="科大数学分析专题">
-        {ustcLevels.map(level => <section key={level.title}><h2>{level.title}</h2>
-          {level.topics.map(topic => {
-            const chapters = notes.filter(entry => entry.category === 'ustc-analysis/' + topic.id);
-            return <section key={topic.id} id={topic.id}><h3>{topic.title}</h3>
-              {chapters.length ? <ol className="toc-list" role="list">{chapters.map(entry => <li key={entry.id}>
-                <a href={entryUrl(entry) + '/'}>{entry.title}</a>
-              </li>)}</ol> : <p className="muted">知识讲义待编入</p>}
+      <nav className="prose na-course" aria-label="科大数学分析专题">
+        <h2>章节目次</h2>
+        <p>讲义按三个层次、五个专题编排。配套习题保留教材原章、节编号，页码对应上下册习题 PDF。</p>
+        {ustcLevels.map(level=><section key={level.title}><h3>{level.title}</h3>
+          {level.topics.map(topic=>{
+            const chapters=notes.filter(entry=>entry.category==='ustc-analysis/'+topic.id);
+            return <CourseChapter key={topic.id} id={topic.id} title={topic.title} open={chapters.length>0}>
+              {chapters.length?chapters.map(entry=><CourseRow key={entry.id}
+                resource={entry.attachmentPath&&<a aria-label={entry.title+' PDF'} href={'/files/'+entry.attachmentPath}>PDF</a>}>
+                <a href={entryUrl(entry)+'/'}>{entry.title}</a>
+              </CourseRow>):<p>知识讲义待编入</p>}
               <ExerciseLinks chapters={topic.exercises}/>
-            </section>;
+            </CourseChapter>;
           })}
         </section>)}
       </nav>

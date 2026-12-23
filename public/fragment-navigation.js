@@ -9,6 +9,8 @@ function markFragment(target = findFragment(location.hash)) {
   fragmentTarget?.removeAttribute('data-fragment-target');
   fragmentTarget = target;
   fragmentTarget?.setAttribute('data-fragment-target', '');
+  // A chapter shortcut targets the disclosure itself, even after it was folded.
+  if (target?.matches?.('.na-course details.lecture-toc-chapter')) target.open = true;
   for (let parent = target?.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === 'DETAILS') parent.open = true;
   }

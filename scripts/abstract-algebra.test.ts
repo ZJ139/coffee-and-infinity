@@ -104,10 +104,14 @@ test('§1.2 follows §1.1 in both directions and covers all mapping exercises',a
   assert.ok(pair.includes('正文验收进度 '+(status==='accepted'?2:1)+' / 30'));
   assert.ok(pair.includes('已提供 2 节'));
   assert.ok(pair.includes('下一节 §1.3 等价关系与集合分类'));
-  const row=pair.split('id="section-1-2"')[1].split('</section>')[0];
+  const row=pair.split('id="section-1-2"')[1].split('id="section-1-3"')[0];
   assert.ok(row.includes('§1.2 映射及其性质'));
-  assert.ok(row.includes('习题一第 8–10 题'));
+  assert.ok(row.includes('href="/files/'+second.attachmentPath+'"'));
   assert.ok(row.includes(status==='accepted'?'网页与 PDF 已验收':'待线上验收'));
+  const resources=pair.split('id="resources-1-2"')[1].split('</details>')[0];
+  assert.ok(resources.includes('习题一第 8–10 题'));
+  assert.ok(resources.includes('href="'+entryUrl(second)+'/#'+sections[1].exerciseAnchor+'"'));
+  assert.ok(resources.includes('href="'+entryUrl(second)+'/#'+sections[1].challengeAnchor+'"'));
 });
 
 test('A01 links neighboring notes and covers all of chapter one and exercises 1–24 of chapter two once',async()=>{

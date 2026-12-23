@@ -825,13 +825,23 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 /* Screen-only alternatives are never printed alongside the original SVG. */
 .prose .katex>.reader-tex {display:none}
 
-/* Numerical analysis course directory */
-.na-course .lecture-toc-chapter>summary{cursor:pointer;min-height:44px;line-height:1.55;padding:7px 0;font-weight:700}
+/* Course directories share the numerical analysis layout. A long title
+   wraps within its own column. Large text can move the whole resource
+   group to the next line without separating a PDF from its page number. */
+.na-course :is(.lecture-toc-chapter,.course-supplement)>summary{cursor:pointer;min-height:44px;line-height:1.55;padding:7px 0}
+.na-course .lecture-toc-chapter>summary{font-weight:700}
+.na-course .course-supplement>summary{color:var(--s-navy);font-size:.95em}
+.na-course .course-supplement>p{margin-block:.4em}
 .na-course .na-line,.na-controls:not([hidden]){display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
-.na-course .na-line{margin:.22em 0;font-size:.95em}
-.na-line>:last-child{white-space:nowrap;margin-left:auto}
-.na-line a,.na-course .lecture-toc-shortcuts a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.24em}
-.na-line a[aria-label]{margin-right:1em}
+.na-course .na-line{margin:.22em 0;font-size:.95em;gap:0 .65em}
+.na-line>:first-child{flex:1 1 7.5em;min-width:0;overflow-wrap:anywhere}
+.na-line>:last-child{display:flex;align-items:baseline;column-gap:.8em;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.na-line>:last-child:empty{display:none}
+.na-line a,.na-course .lecture-toc-shortcuts a{display:inline-block;max-width:100%;min-height:44px;padding-block:max(0px,22px - .5lh);text-decoration:underline;text-underline-offset:.24em}
+.na-line>:last-child>a{min-width:44px;text-align:center}
+.article-shell .na-course .na-line .prose,.article-shell .na-course .na-line .prose>p{margin:0;padding:0;text-indent:0;font-size:inherit;line-height:inherit}
+
+/* Numerical analysis experiments */
 .na-demo{padding:1em 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
 .na-course .na-demo h2{margin:0 0 .7em;text-align:left}
 .na-controls:not([hidden]){max-width:22em;align-items:center;margin:1em 0}

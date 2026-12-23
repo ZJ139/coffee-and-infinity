@@ -93,13 +93,13 @@ try {
   const hasLink = (root, destination) => root.locator('a').evaluateAll((links, dest)=>links.some(a=>a.href===dest),destination);
   const directory = route('math/differential-geometry/');
   await visit(directory,async () => {
-    const entry = page.locator('#section-'+slug);
-    assert.ok(await hasLink(entry.locator('h3'),url), 'Missing lecture in directory');
-    assert.ok(await hasLink(entry,route('files/'+pdf)), 'Missing PDF in directory');
+    const entry = page.locator('#chapter-'+slug.split('-')[0]+' .na-line#section-'+slug);
+    assert.ok(await hasLink(entry.locator(':scope > :first-child'),url), 'Missing lecture in directory');
+    assert.ok(await hasLink(entry.locator(':scope > :last-child'),route('files/'+pdf)), 'Missing PDF in directory');
     if (item.acceptance === 'accepted') {
       const progress = '正文验收进度：'+accepted.length+' / '+catalog.total+' 节';
       assert.ok((await page.locator('article').innerText()).includes(progress), progress);
-      const registered = await page.locator('section[id^="section-"]').evaluateAll(rows =>
+      const registered = await page.locator('.na-line[id^="section-"]').evaluateAll(rows =>
         rows.filter(row => row.textContent.includes('网页与 PDF 已验收')).map(row => row.id));
       assert.deepEqual(registered, accepted.map(s => 'section-'+s.number.replace('.', '-')));
       console.log('DG register verified',progress,registered.at(-1));
