@@ -302,6 +302,89 @@ def solve_cost():
     export(fig,"solve-cost")
 
 
+def sensitivity():
+    # Use the same scale on the two axes and across both panels.
+    fig = plt.figure(figsize=(7.4, 3.38), facecolor='white')
+    t = np.linspace(0, 2*np.pi, 501)
+    for k, b in enumerate([1, .25]):
+        ax = fig.add_axes([.008 + .55*k, .025, .434, .95], aspect='equal',
+                          xlim=(-1.32, 1.40), ylim=(-1.32, 1.40))
+        ax.set_axis_off()
+        style = dict(arrowstyle="-|>", color=INK, lw=.95, mutation_scale=11)
+        ax.annotate("", (1.32,0), (-1.25,0), arrowprops=style)
+        ax.annotate("", (0,1.34), (0,-1.25), arrowprops=style)
+        line(ax, np.cos(t), b*np.sin(t), BLUE, 1.85)
+        for x,y,color in [(1,0,BLUE),(0,b,ORANGE)]:
+            line(ax,[0,x],[0,y],color,2.3,5)
+            dot(ax,x,y,color,8)
+        label(ax,1.04,-.22,'1',BLUE,16)
+        label(ax,.15,b+.12 if not k else b+.21,'1' if not k else r'\frac{1}{4}',ORANGE,17,'left')
+        label(ax,-.085,-.075,'0',INK,13,'right','top')
+        label(ax,-1.15,1.15,r'Ax' if k else 'x',INK,18,'left')
+    ax.annotate('', xy=(.542,.525), xytext=(.458,.525), xycoords='figure fraction',
+                arrowprops=dict(arrowstyle='->', lw=1.4, color=INK, mutation_scale=17))
+    fig.text(.5,.612,r'$A$',ha='center',va='center',fontsize=17,color=INK)
+    export(fig,'sensitivity')
+
+
+def hilbert():
+    """Compute the two largest eigenvalues using a positive, explicit inverse."""
+    from math import comb
+    n_values = np.arange(2, 13)
+    logs = []
+    for n in n_values.tolist():
+        i = np.arange(n)
+        h = 1.0 / (i[:, None]+i[None, :]+1)
+        c = np.array([(n-j)*comb(n+j,j)*comb(n,j) for j in range(n)], dtype=float)
+        inv = h*np.outer(c,c)
+        logs.append(np.log10(np.linalg.eigvalsh(h)[-1] * np.linalg.eigvalsh(inv)[-1]))
+    assert logs[0] < 2 and logs[-2] < 15 < logs[-1]
+    fig,ax = plt.subplots(figsize=(6.45,3.85),facecolor='white')
+    ax.set_position([.135,.135,.82,.82])
+    ax.set(xlim=(1.8,12.85),ylim=(0,18),xticks=n_values,yticks=np.arange(0,19,3))
+    ax.set_yticklabels([r'$10^{'+str(i)+'}$' for i in range(0,19,3)])
+    ax.set_xticklabels([f'${i}$' for i in n_values])
+    ax.tick_params(labelsize=14,colors=INK,length=3.5)
+    ax.spines[['top','right']].set_visible(False)
+    ax.spines['bottom'].set_bounds(1.8,12.4)
+    ax.spines['left'].set_bounds(0,18)
+    ax.set_axisbelow(True)
+    ax.grid(axis='y',lw=.5,alpha=.17,color=INK)
+    line(ax,[1.82,12.4],[15,15],ORANGE,1.35)
+    line(ax,n_values,logs,BLUE,1.85,3)
+    for n,y in zip(n_values,logs):
+        dot(ax,n,y,BLUE,6.6)
+    label(ax,2.21,16.57,r'\kappa_2(H_n)',BLUE,17,'left')
+    label(ax,2.21,13.64,r'10^{15}',ORANGE,15,'left')
+    label(ax,12.66,-.99,'n',size=16)
+    label(ax,8.7,3.5,r'\kappa_2(H_{12})\approx 1.71\times10^{16}',INK,15)
+    export(fig,'hilbert')
+
+
+def projection():
+    """Right triangle in the affine plane through the data and two fits."""
+    fig, ax = plt.subplots(figsize=(6.5, 3.25))
+    ax.set_position([0, 0, 1, 1])
+    ax.set(xlim=(0, 7.2), ylim=(-.85, 2.75), aspect='equal')
+    ax.axis("off")
+    u, v, h = 1.88, 5.79, 2.22
+    line(ax, [.22, 6.98], [0, 0], INK, 1.05)
+    line(ax, [u, v], [0, 0], BLUE, 2.5)
+    line(ax, [u, u], [0, h], ORANGE, 2.5)
+    line(ax, [u, v], [h, 0], INK, 1.65)
+    line(ax, [u, u+.20, u+.20], [.20, .20, 0], INK, .95)
+    dot(ax, u, 0, BLUE, 8)
+    dot(ax, u, h, ORANGE, 8)
+    dot(ax, v, 0, BLUE, 8)
+    label(ax, u, h+.27, r"b", INK, 18)
+    label(ax, u-.21, h/2, r"\|b_r\|_2", ORANGE, 17, "right")
+    label(ax, u-.27, -.33, r"b_q=Ax_\ast", BLUE, 17)
+    label(ax, v+.03, -.33, r"Ay", BLUE, 17)
+    label(ax, (u+v)/2+.09, -.33, r"\|A(y-x_\ast)\|_2", BLUE, 16)
+    label(ax, (u+v)/2+.78, h/2+.24, r"\|Ay-b\|_2", INK, 17)
+    export(fig, "projection")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -312,3 +395,6 @@ if __name__ == "__main__":
     triangular_factors()
     row_swap()
     solve_cost()
+    sensitivity()
+    hilbert()
+    projection()

@@ -12,6 +12,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const review=notes.get('notes/numerical-analysis/review.md');
   const globalNote=notes.get('notes/numerical-analysis/ch01-s7.md');
   const costNote=notes.get('notes/numerical-analysis/ch02-s6.md');
+  const conditionNote=notes.get('notes/numerical-analysis/ch02-s7.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -93,6 +94,43 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           </div>
           <noscript>三阶矩阵、两列右端项时，复用分解需 43 次，逐次分解需 56 次，先求逆再乘需 78 次。详见 §2.6。</noscript>
           <script defer src="/lu-cost.js"/>
+        </details>}
+        {conditionNote&&<details className="lecture-toc-chapter na-orbits" id="condition-experiment">
+          <summary>残差实验　同样的偏差，解会差多少？</summary>
+          <p>在<a href={entryUrl(conditionNote)+'/'}> §2.7 的方程组</a>中，第一行是 x₁ = 1，第二行是 t x₂ = 0。把一个右端项增加 δ。甲只改第一行，乙只改第二行。两人的解代回原方程，相对残差都是 δ。</p>
+          <div hidden data-condition-ui="">
+            <div className="na-controls" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 9em),1fr))"}}>
+              <label>系数 t　<select data-scale="" defaultValue="6">
+                {['1','10⁻²','10⁻⁴','10⁻⁶','10⁻⁸'].map((v,i)=><option key={i} value={2*i}>{v}</option>)}
+              </select></label>
+              <label>偏差 δ　<select data-noise="" defaultValue="6">
+                {['10⁻²','10⁻⁴','10⁻⁶','10⁻⁸','10⁻¹⁰'].map((v,i)=><option key={i} value={2*i+2}>{v}</option>)}
+              </select></label>
+              <button type="button" data-reset-condition="">重置</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <div data-left="">甲　相对误差 <span data-first-error=""/></div>
+              <div data-right="">乙　相对误差 <span data-second-error=""/></div>
+              <div>二范数条件数　<span data-condition=""/></div>
+              <p data-explanation=""/>
+            </div>
+            <svg viewBox="0 0 354 112" data-trajectory="" aria-hidden="true">
+              {['10⁻¹⁰','10⁻⁶','10⁻²','10²','10⁶'].map((v,i)=><g key={v}>
+                <path d={'M'+(44+70*i)+' 12v70'} stroke="currentColor" opacity=".25"/>
+                <text x={44+70*i} y="104" fontSize="16" textAnchor="middle" fill="currentColor">{v}</text>
+              </g>)}
+              <path d="M219 12v70" stroke="currentColor" strokeWidth="1.2"/>
+              <text x="219" y="104" textAnchor="middle" fontSize="16" fill="currentColor">1</text>
+              {['甲','乙'].map((v,i)=><g key={v}>
+                <text x="4" y={35+i*36} fontSize="17" fill="currentColor">{v}</text>
+                <path d={'M44 '+(29+i*36)+'h280'} stroke="currentColor" opacity=".55"/>
+                <circle data-point="" cy={29+i*36} r="6" fill={i?'#D97757':'#10136B'}/>
+              </g>)}
+            </svg>
+            <p>横轴为相对误差，每向右一大格增大一万倍。竖线处的误差恰好等于真解的长度。先固定 δ，逐次减小 t，再试试让两者一起减小。</p>
+          </div>
+          <noscript>当 t 和 δ 都是百万分之一时，甲的相对误差是百万分之一，乙的相对误差是 1。见 §2.7。</noscript>
+          <script defer src="/condition-number.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

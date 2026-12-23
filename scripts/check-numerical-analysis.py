@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–2.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–2.10。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -396,11 +396,150 @@ def linear_systems():
             check(99*triangular < factor <= 100*triangular, "§2.6 问题 A")
 
 
+def hilbert_bounds(n):
+    """整数矩阵的逐分量商界。H 的公分母和 H 逆的符号变换均精确。"""
+    F = Fraction
+    scale = math.lcm(*range(1, 2*n))
+    d = [(n-k) * math.comb(n+k, k) * math.comb(n, k) for k in range(n)]
+    h = [[scale//(i+j+1) for j in range(n)] for i in range(n)]
+    u = [[d[i]*d[j]//(i+j+1) for j in range(n)] for i in range(n)]
+    check(all(sum((-1)**(k+j)*h[i][k]*u[k][j] for k in range(n)) == scale*(i == j)
+              for i in range(n) for j in range(n)), f"希尔伯特逆矩阵 n={n}")
+
+    def enclosure(a):
+        x = [1]*n
+        for _ in range(65):
+            y = [sum(s*t for s,t in zip(row, x)) for row in a]
+            ratios = list(map(F, y, x))
+            lo, hi = min(ratios), max(ratios)
+            if (hi-lo)*10**11 < lo:
+                return lo, hi
+            x = y
+        raise AssertionError(f"谱半径界仍太宽 n={n}")
+    a,b = enclosure(h)
+    c,d = enclosure(u)
+    return [(a/scale,b/scale), (1/d,1/c), (a*c/scale,b*d/scale)]
+
+
+def hilbert_rounding(n):
+    """15 位十进制部分选主元消元。消元后才以前代求解，再以有理数重算残差。"""
+    from decimal import ROUND_HALF_EVEN
+    F = Fraction
+    h = [[F(1,i+j+1) for j in range(n)] for i in range(n)]
+    x = list(range(1,n+1))
+    def mv(z):
+        return [sum(a*b for a,b in zip(row,z)) for row in h]
+    def dec(t):
+        return D(t.numerator)/t.denominator
+    b = mv(x)
+    with localcontext() as ctx:
+        ctx.prec = 15
+        ctx.rounding = ROUND_HALF_EVEN
+        a = [list(map(dec,row)) for row in h]
+        y = list(map(dec,b))
+        for k in range(n):
+            p = max(range(k,n), key=lambda i: abs(a[i][k]))
+            a[k], a[p] = a[p], a[k]
+            y[k], y[p] = y[p], y[k]
+            check(a[k][k] != 0, f"第 {k+1} 个主元为零 n={n}")
+            for i in range(k+1,n):
+                a[i][k] /= a[k][k]
+                for j in range(k+1,n):
+                    a[i][j] -= a[i][k]*a[k][j]
+        for i in range(n):
+            for j in range(i):
+                y[i] -= a[i][j]*y[j]
+        for i in reversed(range(n)):
+            for j in range(i+1,n):
+                y[i] -= a[i][j]*y[j]
+            y[i] /= a[i][i]
+    error = [F(v)-w for v,w in zip(y,x)]
+    def square(z):
+        return sum(t*t for t in z)
+    return dec(square(mv(error))/square(b)).sqrt(), dec(square(error)/square(x)).sqrt()
+
+
+def hilbert_tables(numbers_only):
+    """校验教材表 2.1、表 2.2 的误差界及独立的定精度实验。"""
+    def rounded(q, digits):
+        return sig(D(q.numerator)/q.denominator,digits)
+    for n in range(2,13):
+        low,high = hilbert_bounds(n)[-1]
+        check(high < 10**15 if n <= 11 else low > 10**15, f"图 2.5 的精度线 n={n}")
+        if n==12:
+            check(rounded(low,3)==rounded(high,3)==D("1.71e16") and
+                  rounded(1/high,3)==rounded(1/low,3)==D("5.84e-17"), "图 2.5 与问题 B")
+    a = [[9,36,30],[36,192,180],[30,180,180]]
+    x = [1,1,1]
+    for lo,hi in [(75,408),(D('360.84'),D('374.08')),(D('371.90'),D('372.17'))]:
+        y = [sum(u*v for u,v in zip(row,x)) for row in a]
+        check(all(lo<=Fraction(v,u)<=hi for u,v in zip(x,y)), "三阶矩阵的分量比")
+        x = y
+    original = [('1.2e-15','8.5e-11'),('1.7e-15','1.3e-3'),('2.8e-15','4.1'),
+                ('6.3e-15','8.7'),('1.9e-13','5.5e2')]
+    table1,table2,extra = [],[],[]
+    for n,(res,err) in zip(range(5,26,5),original):
+        bounds = hilbert_bounds(n)
+        check(all(rounded(a,2)==rounded(b,2) for a,b in bounds), f"表 2.1 舍入 n={n}")
+        table1.append((n,*(rounded(a,2) for a,b in bounds)))
+        cap = table1[-1][-1]*D(res)
+        check(D(err) < cap, f"表 2.2 的定理 2.11 估计 n={n}")
+        table2.append((n,D(res),D(err),cap))
+        r,e = hilbert_rounding(n)
+        check(e/r < bounds[-1][0], f"定精度消元误差界 n={n}")
+        extra.append((n,sig(r,3),sig(e,3)))
+    if not numbers_only:
+        path = NOTES/'ch02-s8.md'
+        rows = [tuple(map(cell,s.strip().strip('|').split('|')))
+                for s in path.read_text(encoding='utf-8').splitlines() if re.match(r'^\|\s*\$?\d',s)]
+        check(rows==table1+table2+extra, "§2.8 三张表中的数值与复核结果不符")
+    print('§2.8 已核对五组极端特征值、教材的五组误差界和十五位十进制消元结果。')
+    return table1, table2, extra
+
+
+def least_squares():
+    F = Fraction
+    def mv(a,x):
+        return [sum(u*v for u,v in zip(row,x)) for row in a]
+    def residual(a,x,b):
+        r = [i-j for i,j in zip(mv(a,x),b)]
+        check(not any(mv(zip(*a),r)), "残差须与每列正交")
+        return r
+    a = [[3,1],[1,1],[4,2]]
+    check(residual(a,[F(1,2),-F(1,6)],[1,0,2]) == [F(1,3),F(1,3),-F(1,3)], "三条观测")
+    a = [[9,-6],[12,-8],[0,20]]
+    q = [[F(3,5),0],[F(4,5),0],[0,1]]
+    b = [300,600,900]
+    for i,col in enumerate(zip(*a)):
+        z = [15,0] if i==0 else [-10,20]
+        check(mv(q,z) == list(col), "习题 2.15 的 QR 分解")
+        check(mv(zip(*q),[row[i] for row in q]) == [int(i==j) for j in range(2)], "正交列")
+    check(mv(zip(*q),b)==[660,900], "投影坐标")
+    r = residual(a,[74,45],b)
+    check(r==[96,-72,0] and sum(t*t for t in r)==120**2, "习题 2.15 的残差")
+    check(1.0+(2.0**-27)**2==1.0 and F(1)+F(1,2**54)>1, "正规方程丢秩")
+    a = [[1,1],[1,1]]
+    x = mv([[F(1,4)]*2]*2,[2,4])
+    check(x==[F(3,2)]*2 and residual(a,x,[2,4])==[1,-1], "秩一拟合")
+    check(mv([[1,0,1],[0,1,1]],[0,1,1]) == [1,2] and
+          mv([[-1,-1,1]],[0,1,1])==[0], "欠定方程最短解")
+    for k in range(0,9,2):
+        t = F(1,10**k)
+        for j in range(2,11,2):
+            d = F(1,10**j)
+            for y,err in [([1+d,0],d),([1,d/t],d*10**k)]:
+                r = mv([[1,0],[0,t]],y)
+                check((r[0]-1)**2+r[1]**2==d*d and (y[0]-1)**2+y[1]**2==err*err, "残差实验")
+    print("§2.7、§2.9、§2.10 残差实验、正交投影、正规方程与最短解已复核。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
     args = parser.parse_args()
     linear_systems()
+    least_squares()
+    hilbert_tables(args.numbers_only)
     print("§2.1–2.6 子式计数、矩阵恒等式、两列解与三种计算量已复算。")
     with localcontext() as context:
         context.prec = 96

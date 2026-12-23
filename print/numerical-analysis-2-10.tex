@@ -1,0 +1,313 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第2章　线性方程组的求解}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={2.10 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 2.10 注记\par}\vspace{6pt}
+{\large 第2章　线性方程组的求解\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　两台仪器测量同一个总量 \(x_1+x_2\)，读数分别是 \(2\) 和 \(4\)。哪一组 \((x_1,x_2)\) 能使两个偏差的平方和最小？如果只能交出一组解，你能给出一条让选择唯一的数学理由吗？这样的选择能说明两个分量在物理上相等吗？
+
+\textbf{教材范围}　第 79---82 页的历史与文献注记、完整与简化的 QR 分解、定理 2.14 及 Moore--Penrose 广义逆。下文补出定理的构造证明，说明矩阵尺寸的限制，推导广义逆如何同时处理不相容与解不唯一这两个困难。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{2.10.1 能测出的和与测不出的差}\label{ux80fdux6d4bux51faux7684ux548cux4e0eux6d4bux4e0dux51faux7684ux5dee}
+
+先把能观测到的量单独取名为 \(s=x_1+x_2\)。平方和恰好可以配成
+
+\[
+(s-2)^2+(s-4)^2=2(s-3)^2+2.
+\]
+
+于是最好的预测是两台仪器都读出 \(3\)，最小残差的平方为 \(2\)。到这里，关于观测值的问题已经解决。关于未知量的问题还剩下整条直线 \(x_1+x_2=3\)。
+
+把差记为 \(d=x_1-x_2\)，便有
+
+\[
+x_1=\frac{s+d}{2},\qquad x_2=\frac{s-d}{2},
+\qquad \|x\|_2^2=\frac{s^2+d^2}{2}.
+\]
+
+在所有最优拟合中再要求欧氏范数最小，就必须取 \(d=0\)。唯一得到的向量为 \((\frac32,\frac32)^{\mathsf T}\)。两个分量相等来自我们附加的选择准则。若实际分量为 \(1\) 与 \(2\)，仪器同样测到总量 \(3\)。
+
+写成矩阵形式，两个不同的障碍就分别落在输出空间和输入空间中，
+
+\[
+A=\begin{pmatrix}1&1\\1&1\end{pmatrix},
+\quad b=\begin{pmatrix}2\\4\end{pmatrix},
+\quad
+b=\begin{pmatrix}3\\3\end{pmatrix}
+ +\begin{pmatrix}-1\\1\end{pmatrix}.
+\]
+
+右边最后一项垂直于 \(A\) 的每一列。无论怎样调节 \(x\)，都消不掉这部分误差。另一方面，给 \(x\) 加上 \((1,-1)^{\mathsf T}\) 的任意倍，预测完全不变。前一个现象由 \(\ker A^{\mathsf T}\) 描述，后一个现象由 \(\ker A\) 描述。矩阵换成长方形以后，这两个空间的维数还可能不同。
+
+\Needspace{6\baselineskip}\section{2.10.2 正交变换把残差放在哪里}\label{ux6b63ux4ea4ux53d8ux6362ux628aux6b8bux5deeux653eux5728ux54eaux91cc}
+
+\textbf{从观测到分解}　原书以彗星轨道的确定说明最小二乘法的来历。观测次数可以不断增加，模型参数的数目却固定。Legendre 在关于彗星轨道的著作附录中公开了最小二乘法，Gauss 在 1809 年的《天体运动论》中也给出这一方法，并称自己更早就在使用它。公开发表的先后和早期实际使用的时间是两个不同的史料问题。
+
+以 §2.9 的列满秩矩阵 \(A\in\mathbb R^{m\times n}\) 为例，\(m\ge n\)。简化分解写成 \(A=\widehat Q\widehat R\)，其中 \(\widehat Q\) 的 \(n\) 列构成列空间的一组标准正交基。把它补成整个 \(\mathbb R^m\) 的标准正交基，就得到完整分解
+
+\[
+Q=(\widehat Q\ \ Q_\perp),\qquad
+R=\begin{pmatrix}\widehat R\\0\end{pmatrix},
+\qquad A=QR.
+\]
+
+这里 \(Q\) 是 \(m\) 阶正交阵，\(R\) 为 \(m\times n\) 矩阵。左乘 \(Q^{\mathsf T}\) 不改变长度。把右端项作同样的变换，令 \(c=\widehat Q^{\mathsf T}b\)，\(d=Q_\perp^{\mathsf T}b\)，便得到
+
+\[
+\begin{aligned}
+\|Ax-b\|_2^2
+&=\|Q^{\mathsf T}(Ax-b)\|_2^2\\
+&=\|\widehat R x-c\|_2^2+\|d\|_2^2.
+\end{aligned}
+\]
+
+上面的 \(n\) 行可以通过回代全部满足，下面的 \(m-n\) 行给出无法消除的偏差。求解时只保存简化分解就已足够。若 \(m=n\)，第二项按零处理。开头的例子虽然也是方阵，却不满足列满秩条件，三角因子中会出现零主元。
+
+\textbf{本章的另一条线索}　《九章算术》的方程术已经使用消元思想。原书追溯了 Gauss 处理正定方程组、Jacobi 推广消元以及 Dwyer 在 1944 年用矩阵分解解释消元的工作。把消元保存成因子，才使 §2.5 中反复更换右端项的计算变得直接。
+
+读到这里还可以追问，消元中产生的舍入误差相当于把原始数据改了多少？Wilkinson 关于直接法误差的分析与此有关。Turing 在 1948 年讨论的条件数则衡量数据改变后解有多敏感。若想沿这两条线继续读，原书推荐 Higham 的《数值算法的精度与稳定性》和 Golub、Van Loan 的《矩阵计算》。关于正交分解可参阅 Trefethen 与 Bau 的《数值线性代数》，最小二乘问题可参阅 Björck 的专著。
+
+\Needspace{6\baselineskip}\section{2.10.3 沿哪些方向可以单独作除法}\label{ux6cbfux54eaux4e9bux65b9ux5411ux53efux4ee5ux5355ux72ecux4f5cux9664ux6cd5}
+
+三角方程仍须依次回代。我们希望在输出端改变坐标的同时，也给输入端选择一组标准正交基，使第 \(i\) 个坐标只影响第 \(i\) 个输出。怎样找到这样的方向？
+
+若 \(v_i,v_j\) 是两个输入方向，它们的像满足
+
+\[
+\langle Av_i,Av_j\rangle
+=\langle v_i,A^{\mathsf T}A v_j\rangle.
+\]
+
+右边提供了一个可行的选择。只要 \(v_j\) 是 \(A^{\mathsf T}A\) 的特征向量，所有与它正交的向量的像就同 \(Av_j\) 正交。
+
+\textbf{定理 2.14}　设 \(A\in\mathbb R^{m\times n}\) 的秩为 \(r\)。存在正交阵 \(U\in\mathbb R^{m\times m}\)、\(V\in\mathbb R^{n\times n}\) 和 \(m\times n\) 的矩形对角矩阵 \(\Sigma\)，使
+
+\[
+A=U\Sigma V^{\mathsf T},\qquad
+\sigma_1\ge\cdots\ge\sigma_r>0.
+\]
+
+这里 \(\Sigma\) 的前 \(r\) 个对角元为上述正奇异值，其余元素均为零。正奇异值是 \(A^{\mathsf T}A\) 的正特征值的平方根，重数照计。秩为零时正奇异值列表为空。
+
+\textbf{证明}　实对称阵 \(A^{\mathsf T}A\) 满足
+
+\[
+v^{\mathsf T}A^{\mathsf T}Av=\|Av\|_2^2\ge0.
+\]
+
+故它半正定，且 \(\ker(A^{\mathsf T}A)=\ker A\)。由实对称矩阵的谱定理和秩零化度定理，可取标准正交特征基 \(v_1,\ldots,v_n\)，相应特征值依次为 \(\sigma_1^2,\ldots,\sigma_r^2\) 和 \(n-r\) 个零。对前 \(r\) 个向量，规定
+
+\[
+u_i=\frac{Av_i}{\sigma_i}.
+\]
+
+这一定义先保证 \(Av_i=\sigma_i u_i\)。还要核实新向量构成标准正交组。对 \(1\le i,j\le r\)，
+
+\[
+\begin{aligned}
+u_i^{\mathsf T}u_j
+&=\frac{v_i^{\mathsf T}A^{\mathsf T}A v_j}{\sigma_i\sigma_j}\\
+&=\frac{\sigma_j}{\sigma_i}v_i^{\mathsf T}v_j
+=\begin{cases}1,&i=j,\\0,&i\ne j.\end{cases}
+\end{aligned}
+\]
+
+把它们补成 \(\mathbb R^m\) 的标准正交基，以这些基向量为列分别构成 \(U,V\)。对 \(j>r\)，有 \(Av_j=0\)，这里无需也不能除以零。于是 \(AV\) 与 \(U\Sigma\) 每一列都相同，右乘 \(V^{\mathsf T}\) 即得结论。
+
+\textbf{尺寸校注}　第 82 页的写法要求 \(U\) 有 \(m\) 行 \(n\) 列且 \(U^{\mathsf T}U=I_n\)。这需要 \(m\ge n\)，此时只取上面 \(U\) 的前 \(n\) 列和 \(\Sigma\) 的前 \(n\) 行即可。若 \(A\) 有两行三列，\(\mathbb R^2\) 中放不下三个两两正交的单位向量。完整分解使用二阶 \(U\) 和三阶 \(V\)，并把 \(\Sigma\) 写成两行三列，就没有这个限制。
+
+去掉所有与零因子相乘的项，还可以写成
+
+\[
+A=\sum_{i=1}^r \sigma_i u_i v_i^{\mathsf T}.
+\]
+
+这条展开式只使用真正传递信息的方向。构造证明用了 \(A^{\mathsf T}A\)。实际浮点计算中，形成这个矩阵会把非零奇异值的比值平方，可能掩盖最小的几个方向。因此证明给出的途径并非计算奇异值时的通用推荐算法。
+
+\Needspace{6\baselineskip}\section{2.10.4 两次最小化与广义逆}\label{ux4e24ux6b21ux6700ux5c0fux5316ux4e0eux5e7fux4e49ux9006}
+
+令 \(\beta_i=u_i^{\mathsf T}b\)，\(z_j=v_j^{\mathsf T}x\)。沿刚才的两组基展开，残差的平方就分离为
+
+\[
+\|Ax-b\|_2^2
+=\sum_{i=1}^r(\sigma_i z_i-\beta_i)^2
+ +\sum_{i=r+1}^m\beta_i^2.
+\]
+
+第一项总能降到零。此时 \(z_i=\frac{\beta_i}{\sigma_i}\) 对 \(i\le r\) 唯一确定，其余 \(n-r\) 个坐标仍然自由。再看输入的长度，
+
+\[
+\|x\|_2^2=\sum_{i=1}^r\frac{\beta_i^2}{\sigma_i^2}
++\sum_{j=r+1}^n z_j^2.
+\]
+
+要在所有最小二乘解中取得最小范数，唯一的办法是把自由坐标全部置零。这就解释了广义逆中对零奇异值的处理。
+
+\textbf{定义} 令 \(\Sigma^+\) 是 \(n\times m\) 矩阵，将 \(\Sigma\) 转置后仅把非零对角元换成倒数。矩阵 \(A\) 的 Moore--Penrose 广义逆为
+
+\[
+A^+=V\Sigma^+U^{\mathsf T}
+=\sum_{i=1}^r\frac1{\sigma_i}v_i u_i^{\mathsf T}.
+\]
+
+由前面的两次最小化，最短的最小二乘解为 \(x_*=A^+b\)，全部最小二乘解为 \(x_*+\ker A\)。即使重奇异值对应的基有多种选法，所得 \(A^+\) 对每个 \(b\) 的作用都唯一，所以广义逆与选基无关。
+
+当 \(A\) 为可逆方阵时，\(A^+b\) 必须是方程的唯一解，于是 \(A^+=A^{-1}\)。当 \(A=0\) 时，所有向量都取得同样的残差，最短者为零，因此 \(A^+=0\)。两种极端都与定义一致。
+
+\textbf{两个投影}　把 \(A\) 和 \(A^+\) 按两种次序相乘，利用正交性得到
+
+\[
+AA^+=\sum_{i=1}^r u_i u_i^{\mathsf T},
+\qquad
+A^+A=\sum_{i=1}^r v_i v_i^{\mathsf T}.
+\]
+
+前者把观测投影到 \(\operatorname{im}A\)，后者把输入投影到 \((\ker A)^\perp\)。两者都对称，且分别保持 \(A\) 和 \(A^+\) 的所有列，故 \(AA^+A=A\)，\(A^+AA^+=A^+\)。这也验证了广义逆的四个 Penrose 条件。
+
+回到开头，取 \(u_1=v_1=\frac1{\sqrt2}(1,1)^{\mathsf T}\)，有 \(\sigma_1=2\)。因此
+
+\[
+A^+=\frac14\begin{pmatrix}1&1\\1&1\end{pmatrix},
+\quad
+A^+b=\begin{pmatrix}\frac32\\\frac32\end{pmatrix},
+\quad
+AA^+b=\begin{pmatrix}3\\3\end{pmatrix}.
+\]
+
+从读数中消去两台仪器无法一致解释的部分，得到最后一列。把这一列拉回输入空间，又消去无法观测的差，才得到中间一列。
+
+\Needspace{6\baselineskip}\section{2.10.5 很小的奇异值与零有多远}\label{ux5f88ux5c0fux7684ux5947ux5f02ux503cux4e0eux96f6ux6709ux591aux8fdc}
+
+把 §2.7 开头的例子写成含参数的形式。设 \(0<t\le1\)，真实输入为 \(e_1\)，第二个读数受到大小为 \(\delta>0\) 的干扰，
+
+\[
+A_t=\begin{pmatrix}1&0\\0&t\end{pmatrix},
+\qquad b_\delta=\begin{pmatrix}1\\\delta\end{pmatrix}.
+\]
+
+保留两个方向，解为 \((1,\frac{\delta}{t})^{\mathsf T}\)。它对观测数据的残差为零，与真实输入的距离却是 \(\frac{\delta}{t}\)。取 \(t=\delta=10^{-6}\)，这段距离等于 \(1\)。
+
+若把第二个奇异值截成零，改用 \(A_0^+b_\delta=e_1\)，则对原方程的残差大小为 \(\delta\)，恰好恢复了这里的真实输入。能否由此断定较小的奇异值都该舍去？
+
+设真实输入换成 \((1,h)^{\mathsf T}\)，第二个读数就变成 \(th+\delta\)。保留该方向的误差仍为 \(\frac{\delta}{t}\)，舍去的误差是 \(|h|\)。只有预先知道信号在这一方向的大小或噪声的尺度，才有依据作比较。单看残差，永远会偏向把观测值完全拟合的解。
+
+\textbf{条件数的适用范围}　由奇异值展开，对 \(r>0\) 的矩阵有
+
+\[
+\|A\|_2=\sigma_1,\qquad \|A^+\|_2=\frac1{\sigma_r}.
+\]
+
+事实上，正交坐标下各分量分别伸缩，最大伸长率就是对角元绝对值的最大者，沿相应坐标轴取到。定义 2.12 脚注的乘积衡量的是把 \(A\) 限制在 \((\ker A)^\perp\) 上、以 \(\operatorname{im} A\) 为值域时的可逆映射的条件数。
+
+例如 \(t>0\) 时这个乘积为 \(\frac1t\)，在 \(t=0\) 处按广义逆的乘积计算却为 \(1\)。原因是有效的输入空间已经从平面缩为一条直线。它不能保证在允许秩发生改变的扰动下，广义逆仍连续。若讨论的是在整个平面上恢复唯一输入，\(A_0\) 根本不可逆。
+
+\Needspace{6\baselineskip}\section{2.10.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　用一次内积写出秩一矩阵的广义逆}\label{ux95eeux9898-a-ux7528ux4e00ux6b21ux5185ux79efux5199ux51faux79e9ux4e00ux77e9ux9635ux7684ux5e7fux4e49ux9006}
+
+设 \(a\in\mathbb R^m\)、\(c\in\mathbb R^n\) 均非零，\(A=ac^{\mathsf T}\)。不用求特征多项式，求 \(A^+\)，并说明 \(b\perp a\) 时的最小二乘解集。
+
+\textbf{解}　把 \(a,c\) 各自的长度提出来，剩下两个单位向量。正奇异值只有 \(\|a\|_2\|c\|_2\)，交换两个单位向量的位置并取奇异值的倒数，得
+
+\[
+A^+=\frac{ca^{\mathsf T}}{\|a\|_2^2\|c\|_2^2}.
+\]
+
+若 \(b\perp a\)，则它在列空间的投影为零。因此所有满足 \(c^{\mathsf T}x=0\) 的向量恰为最小二乘解，其中最短的是零向量。
+
+\Needspace{6\baselineskip}\subsection{问题 B　欠定系统中哪一个解最短}\label{ux95eeux9898-b-ux6b20ux5b9aux7cfbux7edfux4e2dux54eaux4e00ux4e2aux89e3ux6700ux77ed}
+
+设
+
+\[
+A=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix},
+\qquad b=\begin{pmatrix}1\\2\end{pmatrix}.
+\]
+
+先直接求最短解，再证明一般的行满秩矩阵满足 \(A^+=A^{\mathsf T}(AA^{\mathsf T})^{-1}\)。
+
+\textbf{解}　令 \(x_3=s\)，则 \(x=(1-s,2-s,s)^{\mathsf T}\)，长度的平方为 \(3(s-1)^2+2\)，故最短解为 \((0,1,1)^{\mathsf T}\)。
+
+一般地，行满秩给出 \(\ker A^{\mathsf T}=\{0\}\)。对 \(y\ne0\) 有 \(y^{\mathsf T}AA^{\mathsf T}y=\|A^{\mathsf T}y\|_2^2>0\)，故逆矩阵存在。向量 \(A^{\mathsf T}(AA^{\mathsf T})^{-1}b\) 代回得到 \(b\)，且与 \(\ker A\) 正交。加上任何非零核向量都会使长度的平方严格增加。由最短解的唯一性，所求公式成立。
+
+\Needspace{6\baselineskip}\subsection{问题 C　小残差能否保证接近指定的解}\label{ux95eeux9898-c-ux5c0fux6b8bux5deeux80fdux5426ux4fddux8bc1ux63a5ux8fd1ux6307ux5b9aux7684ux89e3}
+
+已知 \(Ax_0=b\)，\(A\) 的秩 \(r\) 满足 \(0<r<n\)。能否找到有限常数 \(C\)，使每个 \(x\) 都满足 \(\|x-x_0\|_2\le C\|Ax-b\|_2\)？若将左端改为 \(x\) 到解集的距离，最好的常数是多少？
+
+\textbf{解}　取 \(0\ne v\in\ker A\)，令 \(x=x_0+v\)。右端为零而左端为正，故原不等式不能成立。把 \(x-x_0\) 正交分解为 \(w+v\)，其中 \(w\perp\ker A\)，\(v\in\ker A\)。对任一核向量 \(z\)，
+
+\[
+\|x-(x_0+z)\|_2^2=\|w\|_2^2+\|v-z\|_2^2.
+\]
+
+故距离恰为 \(\|w\|_2\)。向量 \(w\) 只含前 \(r\) 个右奇异方向，因而 \(\|Ax-b\|_2=\|Aw\|_2\ge\sigma_r\|w\|_2\)。取 \(w=v_r\) 达到等号，最佳常数为 \(\frac1{\sigma_r}\)。
+
+\Needspace{6\baselineskip}\subsection{问题 D　能否少放大一些噪声}\label{ux95eeux9898-d-ux80fdux5426ux5c11ux653eux5927ux4e00ux4e9bux566aux58f0}
+
+沿 §2.10.5 的思路，既想保留小奇异值方向上的信息，又担心直接取倒数会把噪声放大。对固定的 \(\lambda>0\)，改求
+
+\[
+J_\lambda(x)=\|Ax-b\|_2^2+\lambda\|x\|_2^2
+\]
+
+的最小点 \(x_\lambda\)。证明它唯一，求出当 \(\lambda\downarrow0\) 时的极限，并给出固定 \(\lambda\) 时与矩阵无关的噪声放大上界。
+
+\textbf{解}　仍用 §2.10.4 的正交坐标。对 \(i\le r\)，只需把与 \(z_i\) 有关的两项配方，
+
+\[
+\begin{aligned}
+&(\sigma_i z_i-\beta_i)^2+\lambda z_i^2\\
+&=(\sigma_i^2+\lambda)
+\left(z_i-\frac{\sigma_i\beta_i}{\sigma_i^2+\lambda}\right)^2
++\frac{\lambda\beta_i^2}{\sigma_i^2+\lambda}.
+\end{aligned}
+\]
+
+其余输入坐标各自只贡献 \(\lambda z_j^2\)。所有平方项的系数都严格为正，故唯一最小点及其极限为
+
+\[
+x_\lambda=\sum_{i=1}^r\frac{\sigma_i\beta_i}{\sigma_i^2+\lambda}v_i
+\longrightarrow A^+b.
+\]
+
+当 \(b\) 改变 \(\Delta b\) 时，把上式中的 \(\beta_i\) 换成 \(u_i^{\mathsf T}\Delta b\) 就得到解的改变量。由 \((\sigma_i-\sqrt\lambda)^2\ge0\)，
+
+\[
+\frac{\sigma_i}{\sigma_i^2+\lambda}\le\frac1{2\sqrt\lambda}.
+\]
+
+平方后按正交方向求和，得到 \(\|\Delta x_\lambda\|_2\le\frac1{2\sqrt\lambda}\|\Delta b\|_2\)。一阶矩阵 \(A=(\sqrt\lambda)\) 使它取等。即使输入没有噪声，这种处理也会将原来可恢复的第 \(i\) 个分量乘以 \(\frac{\sigma_i^2}{\sigma_i^2+\lambda}\)。限制噪声放大的代价，正是同时削弱了信号。这种方法称为蒂霍诺夫正则化。
+
+第二章从消去未知量开始，最后把解的可靠性归结为矩阵沿不同方向的伸缩。下一章将利用矩阵的特殊结构。首先要问，若 \(A\) 实对称正定，消去第一个未知量后，余下的方程组还能保留这个性质吗？
+
+\end{document}
