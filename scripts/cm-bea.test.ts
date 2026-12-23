@@ -164,7 +164,8 @@ test('CM bea remains the default except explicit per-article choices',async()=>{
     'notes/differential-geometry/ch06-s3.md','notes/differential-geometry/ch06-s4.md',
     'notes/differential-geometry/ch06-s5.md','notes/differential-geometry/ch06-s6.md',
     'notes/differential-geometry/ch06-s7.md','notes/differential-geometry/ch06-s8.md',
-    'notes/differential-geometry/ch06-s9.md');
+    'notes/differential-geometry/ch06-s9.md','notes/differential-geometry/ch07-s1.md',
+    'notes/differential-geometry/ch07-s2.md');
   amsPaths.push(...['introduction','ch01-s1','ch01-s2','ch01-s3','ch01-s4','review'].map(id=>`notes/numerical-analysis/${id}.md`));
   amsPaths.push(...dailyEntries.map(e=>e.sourcePath));
   amsPaths.sort();
