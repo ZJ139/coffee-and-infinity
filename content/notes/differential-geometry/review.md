@@ -229,7 +229,7 @@ updated_at: "2026-12-23"
 
 ## 发布验收记录
 
-绪论和正文至 §7.2 已完成正式网页与 PDF 验收。正文进度为 **38/42**，绪论单独记录。G15（§7.3—7.4）待正式验收。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论和正文至 §7.4 已完成正式网页与 PDF 验收。正文进度为 **40/42**，绪论单独记录。下一批为 G16（§7.5—7.6）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -698,3 +698,17 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 | 303—304（306—307） | 习题 7.4 第 1—5 题 | §7.4.7 全解，第 1、2 题各三问，第 5 题给出原式矛盾和相容修订。DG-192—193 |
 
 两节均无教材编号图。平面两副标架和球面区域与参数矩形均为本讲补图。书末提示止于第 364 页的 §6.5。两节各有七分钟思考题、四道原创进阶题及全解、换条件的闭卷自测与核对。附录仅作交叉核对，单独记录。
+
+### G15 正式发布与验收
+
+[讲义与配图 #284](https://github.com/ZJ139/coffee-and-infinity/pull/284) 已合并至 [735371d](https://github.com/ZJ139/coffee-and-infinity/commit/735371d91ce917a00d1aa57951807387c0092fb0)。首次构建发现数值分析第二章六个新文件缺少 CM ams 路径登记，未触发部署。[修复 #285](https://github.com/ZJ139/coffee-and-infinity/pull/285) 仅补全测试中的六个路径，保留字体与校验条件。[38fe0a1 的全站构建和部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51224814155) 通过 232 项测试，预编译 53473 个去重公式，生成 1301 个页面，核查 1318 份 HTML 和 282559 个站内链接及资源。
+
+[正式站微分几何逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51224814155/job/158232141199) 第 9 项已通过。课程目录、§7.2 与 §7.3、§7.3 与 §7.4 的双向导航、题数、插图及公式与辅助 MathML 均已核对。在 Chromium 的 320、360、375、390、430、768、820、1024、1100、1440 像素模拟视口中，目次定位正确，整页无横向溢出。未使用实体手机或平板。两份正式 PDF 的 SHA-256 与校对稿一致。
+
+本次工作流的构建与部署均成功。微分几何验收之后，独立的数值分析校审页在 320 像素视口测得 324 像素，导致该轮总状态为失败。此处仅登记已通过的微分几何两节。
+
+- [§7.3 三维欧氏空间中的标架族](https://zj139.github.io/coffee-and-infinity/notes/a17e6776a73fb2044b79cb7a/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-3)。351 处公式及对应 MathML、306 个去重公式图像、1 幅插图、8 个目录目标。教材 4 题，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-3.pdf) 共 13 页，325034 字节，SHA-256 为 `358d89137f1bca4d57a3b9a27cf493b7414d4f94d1107937c6d0c06c8d5ca947`。
+
+- [§7.4 曲面上的正交标架场](https://zj139.github.io/coffee-and-infinity/notes/90006e4019e2456a182b4058/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-4)。478 处公式及对应 MathML、392 个去重公式图像、1 幅插图、9 个目录目标。教材 5 题，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-4.pdf) 共 14 页，374351 字节，SHA-256 为 `bd95c1687e1e291f210b5282cc3a1834641d870510922085d44bc0ee79b7ae31`。
+
+正文累计验收 **40/42**。绪论单列，附录仍为 0/3。下一批为 **G16，§7.5 曲面上的曲线、§7.6 应用举例**，从印刷第 304 页（PDF 第 307 页）起。以沿曲线的适配标架重算测地曲率，再比较平行曲面的主曲率和正则性，核对 Bäcklund 定理及负常曲率曲面的例子。

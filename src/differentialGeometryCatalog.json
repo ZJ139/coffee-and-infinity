@@ -314,7 +314,7 @@
           "title": "三维欧氏空间中的标架族",
           "page": 278,
           "sourcePath": "notes/differential-geometry/ch07-s3.md",
-          "acceptance": "pending",
+          "acceptance": "accepted",
           "textbookTitle": "E³ 中的标架族"
         },
         {
@@ -322,7 +322,7 @@
           "title": "曲面上的正交标架场",
           "page": 287,
           "sourcePath": "notes/differential-geometry/ch07-s4.md",
-          "acceptance": "pending"
+          "acceptance": "accepted"
         },
         {
           "number": "7.5",
