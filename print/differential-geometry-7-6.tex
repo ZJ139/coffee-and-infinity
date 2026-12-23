@@ -1,0 +1,479 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={7.6 应用举例},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第七章：活动标架和外微分法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 7.6 应用举例\par}\vspace{6pt}
+{第七章\quad 活动标架和外微分法\par}\end{center}
+在圆柱上画一个水平圆。上一节沿圆走，把切向量的变化分解到切平面和法线上。这次让圆上的每一点都沿法线走相同的距离。圆可以缩成一点，也可以穿过轴线，重新长成一个圆。穿过轴线以后，手上那支一直没有转动的法向箭头，为什么变成了向内的？
+
+\textbf{七分钟独立思考}　原圆柱半径为 \(2\)，法向向外，沿法向移动的有符号距离为 \(a\)。不求第二基本形式，先画出 \(a=1,-2,-3\) 时的横截面。盯住同一条母线上的点，比较移动前后周向切向量的长短和方向。能不能从这一个比值读出新曲率？
+
+\textbf{首读主线}　读 §7.6.1---2，用圆柱把正则性、面积、曲率的符号一一核清。再读 §7.6.3，把连接两对应点的线段改放到切平面内，看哪一个微分式能立刻消去。
+
+\textbf{深入推导}　读 §7.6.4---6。先问主曲率的乘积固定后还剩几个未知函数，再问两张基本形式能否由一个角恢复。最后把所得曲面写成显式参数式，独立验算一次。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 313---317 页，例 1---3、式 (6.1)---(6.28) 及例 3 留证的逆命题。本节无独立教材习题，书末无本节提示。附录第 346、348、350 页的参数式与度量计算用于复核。以下均取足够光滑的定向正则曲面片，形算子为 \(S=-d\mathbf n\)，\(2H=\operatorname{tr}S\)，\(K=\det S\)。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}7.6.1 沿法线移动时的两个伸缩因子]{7.6.1 沿法线移动时的两个伸缩因子}\label{ux6cbfux6cd5ux7ebfux79fbux52a8ux65f6ux7684ux4e24ux4e2aux4f38ux7f29ux56e0ux5b50}
+
+\textbf{例 1（教材第 313---314 页）}　对常数 \(a\)，置 \(\mathbf r_a=\mathbf r+a\mathbf n\)，求平行曲面的主曲率、平均曲率与 Gauss 曲率。先确定这些量在哪些点有意义。
+
+解　想象一条曲面曲线通过 \(p\)，初速度为 \(X\)。把它逐点移动后，初速度多了一项 \(a\,d\mathbf n(X)\)。在主方向上，这一项恰与 \(X\) 共线。于是，选主方向作标架，就能把求两张基本形式的问题化成求两个数。
+
+在原曲面与平行曲面的对应点之间，用空间中的平移比较切向量。记 \(L_a\) 为对应的微分，则\nopagebreak[4]
+
+\begin{equation*}
+L_a X=X+a\,d\mathbf n(X)=(\mathrm{Id}-aS)X.
+\end{equation*}
+
+由形算子的自伴性，在所考察的一点取单位正交主向量 \(\mathbf e_1,\mathbf e_2\)，使 \(\mathbf e_1\times\mathbf e_2=\mathbf n\)。记主曲率为 \(\kappa_1,\kappa_2\)，并把 \(\mathbf e_i\) 方向上的位移分量记作 \(\omega^i\)。教材式 (6.1)---(6.5) 即\nopagebreak[4]
+
+\begin{align*}
+I&=(\omega^1)^2+(\omega^2)^2,\qquad
+II=\kappa_1(\omega^1)^2+\kappa_2(\omega^2)^2,\\
+d\mathbf n&=-\kappa_1\omega^1\mathbf e_1-\kappa_2\omega^2\mathbf e_2,\\
+d\mathbf r_a&=\lambda_1\omega^1\mathbf e_1+\lambda_2\omega^2\mathbf e_2,
+\qquad \lambda_i=1-a\kappa_i.
+\end{align*}
+
+这里没有对主向量场求导。即使在脐点附近不能光滑选取主方向，逐点的论证仍然适用。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 7.6.1（平行曲面的正则性）}\par
+平行参数曲面在该点正则的充要条件是\nopagebreak[4]
+
+\begin{equation*}
+J_a=\det L_a=(1-a\kappa_1)(1-a\kappa_2)=1-2aH+a^2K\ne0.
+\end{equation*}
+
+零主曲率对应的因子恒为 \(1\)。恰有一个因子为零时微分秩为 \(1\)，两个均为零时秩为 \(0\)。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　两条主方向上的像为 \(\lambda_i\mathbf e_i\)，秩等于非零因子的个数。由于 \(d\mathbf r\) 满秩，复合微分 \(L_a\,d\mathbf r\) 的秩与 \(L_a\) 相同。这是局部判别，不能排除两个远处的点移动后相遇。
+
+在正则点，新旧切平面平行。沿用原法向 \(\mathbf n_a=\mathbf n\)，由位移的两个分量直接得到教材式 (6.6)---(6.7)，\nopagebreak[4]
+
+\begin{align*}
+I_a&=\lambda_1^2(\omega^1)^2+\lambda_2^2(\omega^2)^2,\\
+\omega_a^1\wedge\omega_a^2&=J_a\,\omega^1\wedge\omega^2,\qquad
+dA_a=|J_a|\,dA.
+\end{align*}
+
+左边第二行的外积记录定向，右边的面积记录大小。也可直接对任意正向参数求叉积，\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_{a,u}\times\mathbf r_{a,v}=J_a(\mathbf r_u\times\mathbf r_v).
+\end{equation*}
+
+因此当 \(J_a<0\) 时，按原有参数次序取叉积得到的单位法向，恰好与沿用的法向相反。
+
+\textbf{为何主曲率要除以伸缩因子}　沿同一条参数曲线，法向的变化量没有变，走过的切向位移却变了。把等式 \(\mathbf n_a\circ\mathbf r_a=\mathbf n\circ\mathbf r\) 理解为两边都在参数域取值，对它用链式法则，得\nopagebreak[4]
+
+\begin{equation*}
+S_aL_a=S,\qquad S_a=S(\mathrm{Id}-aS)^{-1}.
+\end{equation*}
+
+将 \(\mathbf e_i\) 代入，便得到教材式 (6.8)---(6.11)，\nopagebreak[4]
+
+\begin{align*}
+\kappa_{i,a}&=\frac{\kappa_i}{1-a\kappa_i},\\
+H_a&=\frac{\kappa_1(1-a\kappa_2)+\kappa_2(1-a\kappa_1)}{2J_a}
+=\frac{H-aK}{J_a},\\
+K_a&=\frac{\kappa_1\kappa_2}{J_a}=\frac{K}{J_a}.
+\end{align*}
+
+还可从 \(II_a=-d\mathbf r_a\cdot d\mathbf n\) 复算。第 \(i\) 个平方项的系数为 \(\kappa_i\lambda_i\)，除以 \(I_a\) 中的 \(\lambda_i^2\)，恰好得到同一个结果。改取相反法向时，两主曲率与 \(H_a\) 变号，\(K_a\) 保持不变。
+
+\Needspace{12\baselineskip}\section[\S{}7.6.2 穿过圆柱轴线以后]{7.6.2 穿过圆柱轴线以后}\label{ux7a7fux8fc7ux5706ux67f1ux8f74ux7ebfux4ee5ux540e}
+
+把附录第 346 页的圆柱参数中的轴向参数改成实际高度。半径为 \(R>0\)，按 \(\theta,z\) 的次序取参数，\nopagebreak[4]
+
+\begin{align*}
+\mathbf r(\theta,z)&=(R\cos\theta,R\sin\theta,z),\\
+\mathbf n&=(\cos\theta,\sin\theta,0),\qquad
+\mathbf t=(-\sin\theta,\cos\theta,0).
+\end{align*}
+
+沿周向，\(d\mathbf n=\mathbf t\,d\theta\)，而 \(d\mathbf r=R\mathbf t\,d\theta\)。沿母线，法向不变。因此两主曲率为 \(-\frac1R,0\)，伸缩因子是 \(\frac{R+a}{R},1\)。半径取 \(2\) 时，七分钟问题的三个周向因子依次是 \(\frac32,0,-\frac12\)。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/parallel-cylinder.pdf}\end{center}
+
+\textbf{图 7.6.1}　垂直于轴的截面。\(P\) 固定在原圆上，\(P_a\) 是它的像。蓝箭头指向原法向，橙箭头表示参数 \(\theta\) 增大的方向。中图整个截圆压到轴上，右图对应点已到轴的另一侧。
+
+\textbf{直接参数验算}　令 \(\rho=R+a\)。在移动后的圆柱上，\nopagebreak[4]
+
+\begin{align*}
+\mathbf r_a&=(\rho\cos\theta,\rho\sin\theta,z),\\
+\mathbf r_{a,\theta}&=\rho\mathbf t,\qquad
+\mathbf r_{a,\theta}\times\mathbf r_{a,z}=\rho\mathbf n,\\
+I_a&=\rho^2d\theta^2+dz^2,\qquad II_a=-\rho\,d\theta^2.
+\end{align*}
+
+故 \(\rho\ne0\) 时，沿用 \(\mathbf n\) 所得两主曲率为 \(-\frac1\rho,0\)。在 \(R=2,\ a=-3\) 的情形，几何半径为 \(1\)，沿用的法向指向轴，周向主曲率为 \(+1\)。若把法向改成新圆柱的外法向，周向主曲率就为 \(-1\)。在 \(\rho=0\) 处，像是一条直线，不能把公式里的无穷大当作轴上的主曲率。
+
+回到 §7.5 的水平圆。正则时沿弧长求导，单位切向量的导数为 \(-\frac1\rho\mathbf n\)，全部落在法线方向上。因而圆的空间曲率为 \(\frac1{|\rho|}\)，测地曲率仍为零。一个量随半径改变，另一个量始终为零。
+
+\Needspace{12\baselineskip}\section[\S{}7.6.3 公切线怎样决定两张曲面的曲率]{7.6.3 公切线怎样决定两张曲面的曲率}\label{ux516cux5207ux7ebfux600eux6837ux51b3ux5b9aux4e24ux5f20ux66f2ux9762ux7684ux66f2ux7387}
+
+\textbf{例 2 的构造}　平行曲面把两对应点的连线放在法线上。若改成公切线，原来的主方向一般就没有特殊地位了。沿连线取 \(\mathbf e_1\)，正好能把「线段长度恒定」写成只含一个标架向量的等式。另一端的法向与 \(\mathbf e_1\) 正交，只剩一个角度需要描述。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.6.2（Bäcklund 定理，教材例 2）}\par
+设两张正则曲面之间有光滑的局部微分同胚。若对应点的连线段在两端均相切，长为常数 \(\ell>0\)，且两端的单位法向夹角为常数，法向不平行，则两曲面具有相同的负常 Gauss 曲率。记两单位法向的夹角为 \(\tau\)，则\nopagebreak[4]
+
+\begin{equation*}
+\widetilde K=K=-\frac{\sin^2\tau}{\ell^2}.
+\end{equation*}
+
+教材称这样的公切线族为伪球线汇。此处角度按法向量平移到同一点后比较。
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　沿用 §7.4 的记号，写 \(\mathbf e_3=\mathbf n\)，\(\mathbf e_2=\mathbf n\times\mathbf e_1\)。令 \(\alpha=\omega_1^2,\ \beta=\omega_1^3,\ \gamma=\omega_2^3\)，于是\nopagebreak[4]
+
+\begin{equation*}
+d\mathbf e_1=\alpha\mathbf e_2+\beta\mathbf n,\qquad
+d\mathbf n=-\beta\mathbf e_1-\gamma\mathbf e_2.
+\end{equation*}
+
+把第二张曲面的量都拉回第一张曲面的参数域。在一个连通的小片上选择有向角 \(\tau\)，使\nopagebreak[4]
+
+\begin{equation*}
+\widetilde{\mathbf r}=\mathbf r+\ell\mathbf e_1,\qquad
+\widetilde{\mathbf n}=\sin\tau\,\mathbf e_2+\cos\tau\,\mathbf n.
+\end{equation*}
+
+有向角的正负由第二个等式确定。由于法向不平行，\(\sin\tau\) 不过零，局部可取常值。对位移式微分，再用新曲面的切向条件，便得到教材式 (6.12)---(6.15)，\nopagebreak[4]
+
+\begin{align*}
+d\widetilde{\mathbf r}
+&=\omega^1\mathbf e_1+(\omega^2+\ell\alpha)\mathbf e_2+\ell\beta\mathbf n,\\
+0&=\sin\tau\,(\omega^2+\ell\alpha)+\ell\cos\tau\,\beta,\\
+\alpha&=-\frac1\ell\,\omega^2-\cot\tau\,\beta.
+\end{align*}
+
+\textbf{为什么要对最后一式求外微分}　右端只剩位移和法向弯曲两种分量，左端的 \(d\alpha\) 却直接给出 \(K\)。设 \(\Omega=\omega^1\wedge\omega^2\)，\(c=\cot\tau\)。代入结构方程 \(d\omega^2=\omega^1\wedge\alpha\) 与 \(d\beta=\alpha\wedge\gamma\)，得\nopagebreak[4]
+
+\begin{align*}
+d\alpha
+&=-\frac1\ell\omega^1\wedge\alpha-c\,\alpha\wedge\gamma\\
+&=\frac1{\ell^2}\Omega+
+\frac c\ell(\omega^1\wedge\beta+\omega^2\wedge\gamma)
++c^2\beta\wedge\gamma.
+\end{align*}
+
+若 \(\beta=h_{11}\omega^1+h_{12}\omega^2\)，\(\gamma=h_{12}\omega^1+h_{22}\omega^2\)，括号内两项恰为 \(h_{12}\Omega\) 与 \(-h_{12}\Omega\)。抵消的理由是第二基本形式的对称性。又 \(\beta\wedge\gamma=K\Omega\)，故\nopagebreak[4]
+
+\begin{equation*}
+-K\Omega=d\alpha=\left(\frac1{\ell^2}+c^2K\right)\Omega.
+\end{equation*}
+
+由正则性 \(\Omega\ne0\)，得 \(K(1+\cot^2\tau)=-\frac1{\ell^2}\)，即教材式 (6.16)。对逆对应，公切线方向相反，长度和夹角的正弦平方不变，同一证明给出 \(\widetilde K=K\)。证毕。
+
+\textbf{退化条件}　若两法向平行，切向条件只能给出 \(\beta=0\)，从而 \(K=0\)。例如，在平面内取\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=(u,v,0),\qquad
+\widetilde{\mathbf r}=(u+\ell\cos u,v+\ell\sin u,0).
+\end{equation*}
+
+对应的平面雅可比为 \(1-\ell\sin u\)，在 \(u=0\) 附近不为零。连线的方向角为 \(u\)，到原点的有符号距离可取 \(v\cos u-u\sin u\)，二者对 \((u,v)\) 的雅可比为 \(\cos u\)。即使连线确有两个独立参数，允许平行法向也不能推出严格负曲率。
+
+教材第 316 页随后提到满足 \(K-2mH+m^2+\ell^2=0\) 的曲面与 Darboux 线汇。这个关系也可写成 \((\kappa_1-m)(\kappa_2-m)=-\ell^2\)。这是进一步研究的线索，下面回到已经证明的负常曲率情形。
+
+\Needspace{12\baselineskip}\section[\S{}7.6.4 用渐近方向的夹角选坐标]{7.6.4 用渐近方向的夹角选坐标}\label{ux7528ux6e10ux8fd1ux65b9ux5411ux7684ux5939ux89d2ux9009ux5750ux6807}
+
+\textbf{例 3（教材第 316---317 页）}　设 \(K=-k^2\)，\(k>0\) 为常数。两条主曲率异号，乘积已知。只要知道一条，另一条就随之确定。把这个自由度换成渐近方向的夹角，能否连度量也一并写出？
+
+取 \(\kappa_1>0>\kappa_2\)。由于没有脐点，两条主方向线场局部光滑且横截。各自的积分曲线给出曲率线网，以两族曲线的局部第一积分为坐标。将参数方向选成正向，写\nopagebreak[4]
+
+\begin{align*}
+I&=A^2du^2+B^2dv^2,\qquad A,B>0,\\
+II&=\kappa_1 A^2du^2+\kappa_2 B^2dv^2,\\
+\omega^1&=A\,du,\qquad \omega^2=B\,dv,\\
+\beta&=\kappa_1 A\,du,\qquad \gamma=\kappa_2 B\,dv.
+\end{align*}
+
+\textbf{从渐近方向猜出半角}　设单位向量与 \(\mathbf e_1\) 成角 \(t\)。沿它的法曲率为零等价于\nopagebreak[4]
+
+\begin{equation*}
+\kappa_1\cos^2t+\kappa_2\sin^2t=0,\qquad
+\tan^2t=-\frac{\kappa_1}{\kappa_2}=\frac{\kappa_1^2}{k^2}.
+\end{equation*}
+
+在指向 \(\mathbf e_1\) 一侧的两个渐近射线中，取正角 \(t\in(0,\frac\pi2)\) 的那条，令 \(\varphi=2t\)。两射线的夹角便是 \(\varphi\in(0,\pi)\)，未必是两条无向直线所成的锐角。记 \(C=\cos\frac\varphi2,\ D=\sin\frac\varphi2\)。由上式得到教材式 (6.23)---(6.24)，\nopagebreak[4]
+
+\begin{equation*}
+\kappa_1=k\frac DC,\qquad
+\kappa_2=-k\frac CD,\qquad
+\kappa_1-\kappa_2=\frac{k}{CD}.
+\end{equation*}
+
+\textbf{用 Codazzi 方程消去度量中的自由度}　从 \(d\omega^1=\alpha\wedge\omega^2\) 与 \(d\omega^2=\omega^1\wedge\alpha\)，比较 \(du\wedge dv\) 的系数，得\nopagebreak[4]
+
+\begin{equation*}
+\alpha=-\frac{A_v}{B}\,du+\frac{B_u}{A}\,dv.
+\end{equation*}
+
+再分别计算 \(d\beta=\alpha\wedge\gamma\) 和 \(d\gamma=-\alpha\wedge\beta\)。教材式 (6.19)---(6.22) 中关键的两个等式为\nopagebreak[4]
+
+\begin{align*}
+-(\kappa_1 A)_v&=-\kappa_2 A_v,&
+(\kappa_2 B)_u&=\kappa_1 B_u,\\
+\frac{A_v}{A}&=-\frac{(\kappa_1)_v}{\kappa_1-\kappa_2},&
+\frac{B_u}{B}&=\frac{(\kappa_2)_u}{\kappa_1-\kappa_2}.
+\end{align*}
+
+因为 \((\kappa_1)_v=\frac{k\varphi_v}{2C^2}\)，\((\kappa_2)_u=\frac{k\varphi_u}{2D^2}\)，所以\nopagebreak[4]
+
+\begin{align*}
+(\log A)_v&=-\frac{D}{2C}\varphi_v=(\log C)_v,\\
+(\log B)_u&=\frac{C}{2D}\varphi_u=(\log D)_u.
+\end{align*}
+
+在小矩形内，\(\frac AC\) 只依赖 \(u\)，\(\frac BD\) 只依赖 \(v\)。因此 \(A=C\,a(u),\ B=D\,b(v)\)，其中 \(a,b\) 为正函数。这两个单变量因子只改变沿各族坐标线的刻度。取\nopagebreak[4]
+
+\begin{equation*}
+\bar u=k\int_{u_0}^u a(x)\,dx,\qquad
+\bar v=k\int_{v_0}^v b(y)\,dy.
+\end{equation*}
+
+雅可比为 \(k^2a(u)b(v)>0\)，故这是合法的局部坐标变换。去掉横线，教材式 (6.25)---(6.26) 就把两种基本形式化成了式 (6.17)，\nopagebreak[4]
+
+\begin{equation*}
+I=\frac1{k^2}(C^2du^2+D^2dv^2),\qquad
+II=\frac{CD}{k}(du^2-dv^2).
+\end{equation*}
+
+沿 \(du=\pm dv\) 有 \(II=0\)，两条正向射线的单位向量为 \(C\mathbf e_1\pm D\mathbf e_2\)，内积等于 \(C^2-D^2=\cos\varphi\)。从新坐标读回的角，恰好就是起初选定的角。
+
+\Needspace{12\baselineskip}\section[\S{}7.6.5 从一个角函数重建曲面]{7.6.5 从一个角函数重建曲面}\label{ux4eceux4e00ux4e2aux89d2ux51fdux6570ux91cdux5efaux66f2ux9762}
+
+代回联络与法向分量的公式，得教材式 (6.27)---(6.28)，\nopagebreak[4]
+
+\begin{align*}
+\omega^1&=\frac Ck\,du,\qquad \omega^2=\frac Dk\,dv,\qquad \omega^3=0,\\
+\alpha&=\frac12(\varphi_v\,du+\varphi_u\,dv),\\
+\beta&=D\,du,\qquad \gamma=-C\,dv.
+\end{align*}
+
+注意 \(\alpha\) 的两个偏导数是交叉放置的。对第一项求外微分要交换 \(dv,du\) 的次序，Gauss 方程因而给出\nopagebreak[4]
+
+\begin{align*}
+d\alpha&=\frac12(\varphi_{uu}-\varphi_{vv})\,du\wedge dv,\\
+-\beta\wedge\gamma&=CD\,du\wedge dv.
+\end{align*}
+
+由 \(2CD=\sin\varphi\)，两行相等恰好就是教材式 (6.18)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.6.3（负常曲率与正弦--Gordon 方程）}\par
+对任意 \(k>0\)，曲率 \(K=-k^2\) 的正则曲面在每一点附近可取上述坐标，此时渐近射线的夹角满足\nopagebreak[4]
+
+\begin{equation*}
+\varphi_{uu}-\varphi_{vv}=\sin\varphi.
+\end{equation*}
+
+反之，给定一个取值在 \((0,\pi)\) 内的光滑解，式 (6.17) 局部确定一张这样的曲面。给定初始点与正向正交标架后解唯一。
+
+\end{minipage}\par
+
+\textbf{逆命题的证明（教材留证）}　现在只知道一个函数 \(\varphi\)，还没有曲面。不能以「它们是曲面的形式」为由断言结构方程成立。用式 (6.27)---(6.28) 及上面的余标架定义这五个一形式，记 \(\Delta=du\wedge dv\)。先验位移的三个相容条件，\nopagebreak[4]
+
+\begin{align*}
+d\omega^1&=\frac{D\varphi_v}{2k}\Delta=\alpha\wedge\omega^2,\\
+d\omega^2&=\frac{C\varphi_u}{2k}\Delta=\omega^1\wedge\alpha,\\
+\omega^1\wedge\beta+\omega^2\wedge\gamma&=0.
+\end{align*}
+
+再验两个法向分量的相容条件，\nopagebreak[4]
+
+\begin{align*}
+d\beta&=-\frac{C\varphi_v}{2}\Delta=\alpha\wedge\gamma,\\
+d\gamma&=\frac{D\varphi_u}{2}\Delta=-\alpha\wedge\beta.
+\end{align*}
+
+到这里没有使用偏微分方程。余下的 \(d\alpha=-\beta\wedge\gamma\) 恰由已知方程保证。这就逐一验证了 §7.3 正交标架存在定理要求的两组结构方程。
+
+在充分小的参数矩形上，由该定理，以指定的点和正向正交标架为初值，可积出 \(\mathbf r,\mathbf e_1,\mathbf e_2,\mathbf n\)。具体地，先由 \(\alpha,\beta,\gamma\) 积出标架，再对闭的向量值一形式 \(\omega^1\mathbf e_1+\omega^2\mathbf e_2\) 积分。前一组相容条件保证它闭，矩形单连通保证积分与路径无关。并且\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r_u\times\mathbf r_v=\frac{CD}{k^2}\mathbf n\ne0.
+\end{equation*}
+
+因此所得映射为浸入。由 \(d\mathbf r\cdot d\mathbf r\) 及 \(-d\mathbf r\cdot d\mathbf n\) 得到式 (6.17)，主曲率之积为 \(-k^2\)。改变初始点与正向标架只相差一个保向刚体运动。证毕。
+
+\textbf{为什么要限制解的取值}　式 (6.17) 的度量行列式为 \(\frac{\sin^2\varphi}{4k^4}\)。常解 \(\varphi=0\) 满足微分方程，却让 \(dv^2\) 的系数处处消失。一般解在 \(\sin\varphi\ne0\) 的点附近可取 \(\pm\varphi+2j\pi\) 落入 \((0,\pi)\)，这仍是同一方程的解。在零点处，上述坐标构造失效。仅凭这一事实无法判定曲面能否换一种表示继续延拓。
+
+\Needspace{12\baselineskip}\section[\S{}7.6.6 用旋转曲面检验逆命题]{7.6.6 用旋转曲面检验逆命题}\label{ux7528ux65cbux8f6cux66f2ux9762ux68c0ux9a8cux9006ux547dux9898}
+
+\textbf{补例}　若角度只随 \(u\) 变化，方程只剩 \(\varphi''=\sin\varphi\)。两边乘 \(\varphi'\)，积分一次得 \(\frac12(\varphi')^2+\cos\varphi=c_0\)。取常数为 \(1\)，在递增的一支上，\nopagebreak[4]
+
+\begin{equation*}
+\varphi'=2\sin\frac\varphi2,\qquad
+\frac{d}{du}\log\tan\frac\varphi4=1.
+\end{equation*}
+
+平移 \(u\) 的原点，可取 \(\varphi=4\arctan e^u\)。将范围限制在 \(u<0\)，便有\nopagebreak[4]
+
+\begin{equation*}
+C=-\tanh u>0,\qquad D=\frac1{\cosh u}>0,\qquad C'=-D^2,\quad D'=CD.
+\end{equation*}
+
+\textbf{怎样猜出空间中的曲面}　度量不含 \(v\)，可以试把 \(v\) 当作绕轴的角度。由 \(\|\mathbf r_v\|=\frac Dk\)，纬圆半径只能是 \(\frac Dk\)。若高度为 \(z(u)\)，则\nopagebreak[4]
+
+\begin{equation*}
+(z')^2=\frac{C^2}{k^2}-\frac{(D')^2}{k^2}
+=\frac{C^4}{k^2}.
+\end{equation*}
+
+选 \(z'=-\frac{C^2}{k}\)，积分得 \(z=\frac{\tanh u-u}{k}\)，略去平移常数。记 \(\mathbf p=(\cos v,\sin v,0)\)，\(\mathbf q=\mathbf p_v\)，\(\mathbf b=(0,0,1)\)，于是\nopagebreak[4]
+
+\begin{align*}
+\mathbf r&=\frac1k\bigl(D\mathbf p+(\tanh u-u)\mathbf b\bigr),\\
+\mathbf r_u&=\frac Ck(D\mathbf p-C\mathbf b),\qquad
+\mathbf r_v=\frac Dk\mathbf q,\\
+\mathbf n&=C\mathbf p+D\mathbf b,\qquad
+\mathbf r_u\times\mathbf r_v=\frac{CD}{k^2}\mathbf n.
+\end{align*}
+
+因 \(\mathbf n_u=-D(D\mathbf p-C\mathbf b)\)，\(\mathbf n_v=C\mathbf q\)，两主曲率确为 \(k\frac DC\) 与 \(-k\frac CD\)。它们分别随 \(u\) 改变，乘积却恒为 \(-k^2\)。到 \(u=0\) 时，\(C=0\)，\(\mathbf r_u\) 消失。这条边界具体展示了逆构造里正则性条件的作用。
+
+\Needspace{12\baselineskip}\section[\S{}7.6.7 原创进阶问题]{7.6.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+以下四题均为本讲补充。每题先判断原来的构造还能保留哪一步，再动笔计算。
+
+\Needspace{8\baselineskip}\subsection{问题 A　从平行曲面的面积恢复曲率}\label{ux95eeux9898-a-ux4eceux5e73ux884cux66f2ux9762ux7684ux9762ux79efux6062ux590dux66f2ux7387}
+
+在已知正则点附近，测得距离为 \(t\) 与 \(-t\) 的两张平行曲面的无向面积相对原曲面的局部倍率分别为 \(m_+,m_-\)，其中 \(t>0\)。若整个区间 \([-t,t]\) 内都不失去正则性，求 \(H,K\)。若只知道两个端点正则，结论还成立吗？
+
+解　因为 \(J_0=1\)，在整个区间内 \(J_a\) 连续且不为零，故 \(m_\pm=1\mp2tH+t^2K\)。取差与和分别得\nopagebreak[4]
+
+\begin{equation*}
+H=\frac{m_--m_+}{4t},\qquad K=\frac{m_++m_--2}{2t^2}.
+\end{equation*}
+
+只看端点会丢掉符号。例如 \(t=1\)，主曲率为 \(0,0\) 的平面有 \(m_+=m_-=1\)。原点处向上定向的图面 \(z=\frac{x^2-y^2}{\sqrt2}\)，梯度为零，主曲率为 \(\sqrt2,-\sqrt2\)，从而 \(J_a=1-2a^2\)。两个端点同样给出 \(1,1\)，但此时 \(K=-2\)。区间内部曾发生两次退化。
+
+\Needspace{8\baselineskip}\subsection{问题 B　能否沿法线走到极小曲面}\label{ux95eeux9898-b-ux80fdux5426ux6cbfux6cd5ux7ebfux8d70ux5230ux6781ux5c0fux66f2ux9762}
+
+假设一张曲面上 \(K\ne0\)，且 \(\frac HK\) 为常数 \(a\)。证明平移距离 \(a\) 后，恰在原曲面的非脐点处得到正则极小曲面。说明脐点处发生了什么。
+
+\Needspace{8\baselineskip}
+证明　由 \(H=aK\)，若 \(J_a\ne0\)，则 \(H_a=0\)。将 \(a\) 代回行列式，\nopagebreak[4]
+
+\begin{equation*}
+J_a=1-\frac{H^2}{K}
+=-\frac{(\kappa_1-\kappa_2)^2}{4K}.
+\end{equation*}
+
+故正则性恰好等价于两主曲率不同。在脐点，两主曲率等于某个非零的 \(\kappa\)，此时 \(a=\frac1\kappa\)，两个伸缩因子同时为零。非脐点处还可验算\nopagebreak[4]
+
+\begin{equation*}
+K_a=-\frac{4K^2}{(\kappa_1-\kappa_2)^2}<0,
+\end{equation*}
+
+与非平坦极小曲面两主曲率互为相反数一致。
+
+\Needspace{8\baselineskip}\subsection{问题 C　公切线长不变而法向夹角改变}\label{ux95eeux9898-c-ux516cux5207ux7ebfux957fux4e0dux53d8ux800cux6cd5ux5411ux5939ux89d2ux6539ux53d8}
+
+保留例 2 的公切条件与固定长度，允许角 \(\tau\) 随点改变，仍要求 \(\sin\tau\ne0\)。设 \(d\tau\wedge\beta=f\Omega\)，求 \(K\)。在哪种条件下仍能保留原来的逐点公式？
+
+解　由切向条件仍有 \(\alpha=-\frac1\ell\omega^2-\cot\tau\,\beta\)。求外微分时必须保留\nopagebreak[4]
+
+\begin{equation*}
+-d(\cot\tau)\wedge\beta=\frac{f}{\sin^2\tau}\Omega.
+\end{equation*}
+
+其余各项的抵消不依赖角为常数。于是\nopagebreak[4]
+
+\begin{equation*}
+-K=\frac1{\ell^2}+\cot^2\tau\,K+\frac{f}{\sin^2\tau},
+\qquad
+K=-\frac{\sin^2\tau}{\ell^2}-f.
+\end{equation*}
+
+故原来的逐点公式成立当且仅当 \(d\tau\wedge\beta=0\)。在 \(\beta\ne0\) 处，这等价于 \(d\tau\) 与 \(\beta\) 成比例。即使额外项消失，若 \(\sin^2\tau\) 在变化，也不能推出常曲率。
+
+\Needspace{21\baselineskip}\subsection{问题 D　回到上一节的等长坐标网}\label{ux95eeux9898-d-ux56deux5230ux4e0aux4e00ux8282ux7684ux7b49ux957fux5750ux6807ux7f51}
+
+在例 3 的规范坐标中，沿两族渐近线重新选取弧长参数，使第一基本形式成为 §7.5 习题 1 的形式。用那道题的曲率公式重新推导正弦--Gordon 方程。
+
+解　渐近曲线满足 \(du=\pm dv\)，故取 \(u=k(x+y),\ v=k(x-y)\)。参数变换行列式为 \(-2k^2\)，新坐标次序反向，仍沿用原法向。展开得到\nopagebreak[4]
+
+\begin{align*}
+I&=C^2(dx+dy)^2+D^2(dx-dy)^2\\
+&=dx^2+2\cos\varphi\,dx\,dy+dy^2,\\
+II&=4kCD\,dx\,dy=2k\sin\varphi\,dx\,dy.
+\end{align*}
+
+两族参数线速度均为 \(1\)，且各自的法曲率为零。由 §7.5 习题 1 的内蕴曲率公式和链式法则，\nopagebreak[4]
+
+\begin{equation*}
+-k^2=-\frac{\varphi_{xy}}{\sin\varphi},\qquad
+\varphi_{xy}=k^2(\varphi_{uu}-\varphi_{vv}).
+\end{equation*}
+
+消去 \(k^2\) 即得所求方程。主方向坐标中两种基本形式同时对角化，渐近坐标中两族曲线都以弧长为参数。同一个角在两种坐标中承担了不同的计算任务。
+
+\Needspace{12\baselineskip}\section[\S{}7.6.8 方法回顾与教材校审]{7.6.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{活动标架究竟省掉了哪些计算？}　沿曲线取第一轴为切向，测地曲率直接成为联络在该方向的值。沿平行曲面选主方向，两条伸缩因子代替了重新求解特征方程。沿公切线选第一轴，另一个曲面的切向条件直接给出联络。到了负常曲率曲面，先让第二基本形式对角化，Codazzi 方程就能消去两个单变量因子，最后只需解一个角函数的方程。
+
+\textbf{教材校审}　第 314 页式 (6.7) 的外积给出有向面积，计算通常面积须取绝对值。第 315 页式 (6.15) 用到公切线长非零和两法向不平行。第 316 页例 3 的逆命题在非退化开片上成立，第 317 页的留证见 §7.6.5。图 7.6.1 为本讲补图。
+
+\textbf{附录计算复核}　印刷第 350 页的正交坐标曲率程序末尾将根号因子写作相乘。对 \(I=A^2du^2+B^2dv^2\)，由 §7.6.4 的 \(\alpha\) 及 \(d\alpha=-KAB\,du\wedge dv\) 应得\nopagebreak[4]
+
+\begin{equation*}
+K=-\frac1{AB}\left[
+\frac{\partial}{\partial u}\left(\frac{B_u}{A}\right)
++\frac{\partial}{\partial v}\left(\frac{A_v}{B}\right)\right].
+\end{equation*}
+
+故应除以 \(AB=\sqrt{EG}\)。在单位球面用经度 \(u\)、纬度 \(v\)，取 \(A=\cos v,\ B=1\)。上式给出 \(K=1\)，若改成乘法，在 \(v=\frac\pi3\) 处将得到 \(\frac14\)。
+
+\textbf{合书自测}　先用参数法与标架法各算一次外法向圆柱在 \(a=-R\) 处的微分秩。再把圆柱换成半径为 \(R\) 的球面，仍取外法向。相同的距离会把它压成什么？在 \(a<-R\) 时，沿用原法向、按原参数叉积取法向、按新曲面取外法向，这三者分别指向哪里？
+
+\textbf{核对}　圆柱的 \(\mathbf r_{a,\theta}=0\)，\(\mathbf r_{a,z}\) 为轴向单位向量，伸缩因子为 \(0,1\)，两法都给出秩 \(1\)。球面写成 \(\mathbf r=R\mathbf p\)，其中 \(\|\mathbf p\|=1\)，则 \(\mathbf r_a=(R+a)\mathbf p\)。两主曲率原为 \(-\frac1R\)，故两个因子均为 \(\frac{R+a}{R}\)。在 \(a=-R\) 时秩为零，像是球心。穿过球心后两个因子同时变号，\(J_a\) 仍为正，故原来正向的参数叉积与沿用的 \(\mathbf p\) 同向，都指向新球心。新的外法向却是 \(-\mathbf p\)。这正是球面与圆柱的不同之处。
+
+\end{document}

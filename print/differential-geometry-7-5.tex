@@ -1,0 +1,577 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={7.5 曲面上的曲线},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第七章：活动标架和外微分法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 7.5 曲面上的曲线\par}\vspace{6pt}
+{第七章\quad 活动标架和外微分法\par}\end{center}
+把一张纸卷成圆柱，让纸上一条水平直线的两端恰好接上。手指沿这条线走一圈，在空间中始终转弯。可是把纸摊开，指尖走过的是一条直线。这两种观察分别量到了曲率向量的哪一部分？
+
+\textbf{七分钟独立思考}　取半径为 \(R\) 的圆柱和外法向。沿水平圆向前走，先用环向和轴向作两根切轴，再让这两根轴在切平面内随路程 \(s\) 转过 \(\frac{s}{R}\)。同一条曲线相对第二副轴转了整整一圈。写出两次测得的角速度，猜一猜应该加上什么，才能得到同一个测地曲率。
+
+\textbf{首读主线}　先看 §7.5.1 的水平圆，再看 §7.5.3---4。把一根轴选在行进方向上，就可以略去求方向角的运算。习题 3 把这件事用在一根弯管上。
+
+\textbf{深入推导}　在 §7.5.2 固定曲面上的一点，只转动切方向，解释主方向为何出现。到 §7.5.5 把方向角的微分沿闭曲线积分，检查一个容易忽略的整数。
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 304---312 页，式 (5.1)---(5.28)、例 1---3、习题 1---3。书末无本节提示。除另有说明，曲面光滑且已定向，曲线正则并至少二次连续可微，\(s\) 为沿指定方向增加的弧长。形算子取 \(-d\mathbf n\)。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}7.5.1 一条曲线与两副标架]{7.5.1 一条曲线与两副标架}\label{ux4e00ux6761ux66f2ux7ebfux4e0eux4e24ux526fux6807ux67b6}
+
+回到 §6.1。沿曲线取单位切向量 \(T\)，再令 \(P=\mathbf n\times T\)。在切平面内，\(P\) 指向行进者的左侧。记撇号为对 \(s\) 求导。因为 \(T\) 是单位向量，\(T'\) 只有沿 \(P\) 和沿 \(\mathbf n\) 的两个分量。直接求导可以算出它们，却不容易看清哪些数据只用第一基本形式就能得到。
+
+\textbf{先在曲面上选轴。}　设 \((\mathbf e_1,\mathbf e_2,\mathbf n)\) 是 §7.4 的正向单位正交标架。沿用 \(\alpha=\omega_1^2,\ \beta=\omega_1^3,\ \gamma=\omega_2^3\)，则\nopagebreak[4]
+
+\begin{align*}
+d\mathbf r&=\omega^1\mathbf e_1+\omega^2\mathbf e_2,\\
+d\mathbf e_1&=\alpha\mathbf e_2+\beta\mathbf n,\qquad
+d\mathbf e_2=-\alpha\mathbf e_1+\gamma\mathbf n,\\
+d\mathbf n&=-\beta\mathbf e_1-\gamma\mathbf e_2.
+\end{align*}
+
+一形式沿曲线限制后只有一个系数。例如 \(\alpha=p\,du+q\,dv\) 在曲线上的限制是 \((pu'+qv')\,ds\)。教材的 \(\frac{\alpha}{ds}\) 就是 \(\alpha(T)=pu'+qv'\)。于是式 (5.1)---(5.4) 可以写成\nopagebreak[4]
+
+\begin{align*}
+x&=\omega^1(T)=\cos\theta,\qquad y=\omega^2(T)=\sin\theta,\\
+T&=x\mathbf e_1+y\mathbf e_2,\qquad
+P=-y\mathbf e_1+x\mathbf e_2.
+\end{align*}
+
+这里 \(x^2+y^2=1\) 保证可以沿参数区间连续选取从 \(\mathbf e_1\) 转到 \(T\) 的有向角 \(\theta\)。为免在 \(x=0\) 时遇到反正切的分支问题，可以直接用 \(\theta'=xy'-yx'\)。
+
+\textbf{再让第一根轴跟着曲线走。}　对 \(T\) 求导，先微分系数，再微分基向量，\nopagebreak[4]
+
+\begin{align*}
+T'&=\theta' P+x\mathbf e_1'+y\mathbf e_2'\\
+&=\bigl(\theta'+\alpha(T)\bigr)P+
+\bigl(x\beta(T)+y\gamma(T)\bigr)\mathbf n.
+\end{align*}
+
+同样由 \(P=-y\mathbf e_1+x\mathbf e_2\) 得\nopagebreak[4]
+
+\begin{equation*}
+P'=-\bigl(\theta'+\alpha(T)\bigr)T+
+\bigl(x\gamma(T)-y\beta(T)\bigr)\mathbf n.
+\end{equation*}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 7.5.1（教材式 (5.5)---(5.10)）}\par
+测地曲率、法曲率与测地挠率分别为\nopagebreak[4]
+
+\begin{align*}
+\kappa_g&=\theta'+\alpha(T),\\
+\kappa_n&=x\beta(T)+y\gamma(T),\\
+\tau_g&=x\gamma(T)-y\beta(T).
+\end{align*}
+
+特别地，沿曲线有 \(\kappa_g\,ds=d\theta+\alpha\)。
+
+\end{minipage}\par
+
+事实上，\(T'\) 在切平面内的投影是 \(\frac{DT}{ds}=\kappa_gP\)，而 \(\mathbf n'\) 的两个分量由正交关系决定。于是重得 §6.1 的运动公式\nopagebreak[4]
+
+\begin{align*}
+T'&=\kappa_g P+\kappa_n\mathbf n,\\
+P'&=-\kappa_g T+\tau_g\mathbf n,\\
+\mathbf n'&=-\kappa_n T-\tau_g P.
+\end{align*}
+
+若把切轴正向转过 \(\psi\)，由 §7.4.5，联络变成 \(\alpha+d\psi\)。同一根 \(T\) 对新轴的角度变成 \(\theta-\psi\)，两个修正项相消。正因为 \(\alpha\) 能由度量和所选的正交余标架求出，\(\kappa_g\) 可以只用曲面内的测量算出。
+
+\textbf{七分钟题的解}　取 \(\mathbf r(u,v)=(R\cos u,R\sin u,v)\)，沿 \(v=0\) 向 \(u\) 增大的方向走。外法向与两根切轴可写成\nopagebreak[4]
+
+\begin{equation*}
+\mathbf n=(\cos u,\sin u,0),\quad
+\mathbf e_1=(-\sin u,\cos u,0),\quad
+\mathbf e_2=(0,0,1).
+\end{equation*}
+
+因为 \(d\mathbf e_1=-\mathbf n\,du\)，有 \(\alpha=0\)。又 \(T=\mathbf e_1\)，所以 \(\theta'=0\)。换到第二副轴后，\(\widetilde\theta'=-\frac1R\)，\(\widetilde\alpha(T)=\frac1R\)，相加仍为零。直接求导则得 \(T'=-\frac1R\mathbf n\)。空间曲率为 \(\frac1R\)，全部来自法向，故 \(\kappa_n=-\frac1R,\ \kappa_g=\tau_g=0\)。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/curve-cylinder.pdf}\end{center}
+
+\textbf{图 7.5.1}　左图画出水平圆可见的前半圈。沿圆前进时，蓝色切向量在空间中转动，橙色的 \(P\) 始终竖直向上。右图沿一条母线剪开，以 \(x=Ru\) 展开。度量 \(R^2du^2+dv^2\) 变为 \(dx^2+dv^2\)，纸面上的切向量保持向右。
+
+\Needspace{12\baselineskip}\section[\S{}7.5.2 转动切方向寻找主曲率]{7.5.2 转动切方向寻找主曲率}\label{ux8f6cux52a8ux5207ux65b9ux5411ux5bfbux627eux4e3bux66f2ux7387}
+
+在一点固定标架，令 \(\beta=a\omega^1+b\omega^2,\ \gamma=b\omega^1+c\omega^2\)。代入命题 7.5.1，\nopagebreak[4]
+
+\begin{align*}
+\kappa_n&=ax^2+2bxy+cy^2,\\
+\tau_g&=b(x^2-y^2)+(c-a)xy.
+\end{align*}
+
+这里 \(x,y\) 是单位切向量的分量。沿任意正则参数曲线，以上两式也可分别写为\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n=\frac{\omega^1\beta+\omega^2\gamma}{ds^2},
+\qquad
+\tau_g=\frac{\omega^1\gamma-\omega^2\beta}{ds^2}.
+\end{equation*}
+
+分子是二次型，先把两个因子都作用在同一速度向量上，再除以速度的平方。若误用外积，两个式子在曲线上都会恒为零。
+
+\textbf{为什么要看倍角？}　切向量反向不改变这两个量，转过 \(\pi\) 就回到相同的值。用二倍角公式，记\nopagebreak[4]
+
+\begin{equation*}
+H=\frac{a+c}{2},\qquad A=\frac{a-c}{2},\qquad
+\rho=\sqrt{A^2+b^2}.
+\end{equation*}
+
+则\nopagebreak[4]
+
+\begin{align*}
+\kappa_n-H&=A\cos 2\theta+b\sin 2\theta,\\
+\tau_g&=b\cos 2\theta-A\sin 2\theta.
+\end{align*}
+
+若 \(\rho=0\)，则 \(a=c,\ b=0\)，形算子是数乘，所有方向都是主方向。若 \(\rho>0\)，令 \(\cos 2\theta_0=\frac{A}{\rho},\ \sin 2\theta_0=\frac b\rho\)，同时指定正弦和余弦以确定象限。令 \(\delta=\theta-\theta_0\)，得\nopagebreak[4]
+
+\begin{equation*}
+\kappa_n=H+\rho\cos 2\delta,\qquad
+\tau_g=-\rho\sin 2\delta.
+\end{equation*}
+
+这给出教材式 (5.11)---(5.15)。最大值和最小值分别在 \(\delta=0\) 和 \(\delta=\frac{\pi}{2}\) 模 \(\pi\) 时取得，故相应的两条主方向互相垂直，且\nopagebreak[4]
+
+\begin{align*}
+\kappa_1&=H+\rho,\qquad \kappa_2=H-\rho,\\
+\kappa_1+\kappa_2&=a+c,\qquad
+K=\kappa_1\kappa_2=H^2-\rho^2=ac-b^2.
+\end{align*}
+
+将 \(H\) 乘以 \(\cos^2\delta+\sin^2\delta\)，再合并同类项，便得 Euler 公式和测地挠率的表达式 (5.16)---(5.18)，\nopagebreak[4]
+
+\begin{align*}
+\kappa_n&=\kappa_1\cos^2\delta+\kappa_2\sin^2\delta,\\
+\tau_g&=\frac{\kappa_2-\kappa_1}{2}\sin 2\delta.
+\end{align*}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{推论 7.5.2（教材式 (5.19)---(5.20)）}\par
+固定基点时，\(\frac{\partial\kappa_n}{\partial\theta}=2\tau_g\)。在非脐点处，两族曲率线的微分方程为\nopagebreak[4]
+
+\begin{equation*}
+\omega^1\gamma-\omega^2\beta=0.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　固定基点，\(H,\rho,\theta_0\) 都是常数，微分上式即得导数关系。在脐点两端同为零。还可以直接对 \(\kappa_n=\langle ST,T\rangle\) 微分，\(S=-d\mathbf n\) 自共轭，\(\partial_\theta T=P\)，所以导数等于 \(2\langle ST,P\rangle\)。由 \(\mathbf n'\) 的分解，\(ST=\kappa_nT+\tau_g P\)，故 \(\tau_g=0\) 恰好表示 \(T\) 是主方向。这里取的是方向角的偏导，沿曲线前进时基点也在变，通常不能把它换成弧长导数。
+
+\textbf{二阶标架。}　在非脐点附近，\(\rho>0\)，角 \(\theta_0\) 可以局部光滑选取。令第一轴沿较大主曲率的方向，第二轴取其正向直角旋转，就得到教材所称的二阶标架。此时 \(b=0,\ \theta_0=0\)，式 (5.17)、(5.21)---(5.22) 成为\nopagebreak[4]
+
+\begin{align*}
+\beta&=\kappa_1\omega^1,\qquad \gamma=\kappa_2\omega^2,\\
+\mathrm{I}&=(\omega^1)^2+(\omega^2)^2,\\
+\mathrm{II}&=\kappa_1(\omega^1)^2+\kappa_2(\omega^2)^2,\\
+\kappa_n&=\kappa_1\cos^2\theta+\kappa_2\sin^2\theta.
+\end{align*}
+
+在圆柱上，前面选的两根轴已经沿主方向，但先环向、后轴向，所对应的数依次为 \(-\frac1R,0\)。若按从大到小排列，第一轴应沿轴向，第二轴取原环向的反向以保持定向。到脐点时，任一正交切标架都能在该点对角化，邻近的主方向却未必连续延伸到该点。
+
+\Needspace{12\baselineskip}\section[\S{}7.5.3 正交坐标下的测地曲率]{7.5.3 正交坐标下的测地曲率}\label{ux6b63ux4ea4ux5750ux6807ux4e0bux7684ux6d4bux5730ux66f2ux7387}
+
+\textbf{例 1（Liouville 公式，教材式 (5.23)）}　若 \(\mathrm I=E\,du^2+G\,dv^2\)，\(E,G>0\)，求曲线 \((u(s),v(s))\) 的测地曲率。以下按 \(\mathbf r_u\times\mathbf r_v\) 定向。
+
+\textbf{解}　置 \(A=\sqrt E,\ B=\sqrt G\)，取 \(\omega^1=A\,du,\ \omega^2=B\,dv\)。因\nopagebreak[4]
+
+\begin{equation*}
+d\omega^1=-A_v\,du\wedge dv,\qquad
+d\omega^2=B_u\,du\wedge dv,
+\end{equation*}
+
+由 §7.4 的两条结构方程 \(d\omega^1=\alpha\wedge\omega^2,\ d\omega^2=\omega^1\wedge\alpha\) 得\nopagebreak[4]
+
+\begin{equation*}
+\alpha=-\frac{A_v}{B}\,du+\frac{B_u}{A}\,dv.
+\end{equation*}
+
+从正向 \(u\) 坐标线量起方向角，便有 \(Au'=\cos\theta,\ Bv'=\sin\theta\)。所以\nopagebreak[4]
+
+\begin{align*}
+\kappa_g
+&=\theta'-\frac{A_v}{B}u'+\frac{B_u}{A}v'\\
+&=\theta'-\frac{A_v}{AB}\cos\theta+\frac{B_u}{AB}\sin\theta\\
+&=\theta'-\frac{\partial_v\log E}{2\sqrt G}\cos\theta
++\frac{\partial_u\log G}{2\sqrt E}\sin\theta.
+\end{align*}
+
+怎样检验两个符号？平面极坐标给出 \(A=1,\ B=u>0\)。沿逆时针圆周，\(\theta=\frac{\pi}{2}\)，上式给出 \(\frac1u\)。沿径向向外走，\(\theta=0\)，得零。若用圆柱上的环向角和高度作参数，\(A=R,\ B=1\)，水平圆的测地曲率又回到零。
+
+\textbf{什么时候连角度也不必求？}　若能让 \(\mathbf e_1\) 沿曲线恰好等于 \(T\)，就有 \(\theta=0\)，只需求 \(\alpha(T)\)。在一条局部嵌入的正则小弧附近，可取参数 \((\xi,\eta)\) 把它写成 \(\eta=0\)，再将 \(\mathbf r_\xi\) 单位化作第一轴。另一根轴由定向确定。这不要求 \(\mathbf r_\xi\) 和 \(\mathbf r_\eta\) 垂直。若曲线自交，同一点处的不同切向须分支处理。
+
+\Needspace{12\baselineskip}\section[\S{}7.5.4 把坐标线选在曲线上]{7.5.4 把坐标线选在曲线上}\label{ux628aux5750ux6807ux7ebfux9009ux5728ux66f2ux7ebfux4e0a}
+
+\textbf{例 2（教材第 308---310 页）}　设 \(\mathrm I=du^2+(u^2+a^2)\,dv^2\)，求 \(u+v=0\) 沿 \(u\) 增大方向的测地曲率。
+
+\textbf{解}　写 \(f=\sqrt{u^2+a^2},\ W=\sqrt{1+f^2}\)，只在 \(f>0\) 的地方讨论。为使曲线成为一条坐标线，取\nopagebreak[4]
+
+\begin{equation*}
+\xi=\frac{u-v}{2},\qquad \eta=\frac{u+v}{2}.
+\end{equation*}
+
+于是 \(u=\xi+\eta,\ v=-\xi+\eta\)，且 \(du\wedge dv=2\,d\xi\wedge d\eta\)，定向不变。代入并对 \(d\xi\) 配方，\nopagebreak[4]
+
+\begin{align*}
+\mathrm I
+&=W^2\,d\xi^2+2(1-f^2)\,d\xi\,d\eta+W^2\,d\eta^2\\
+&=\left(W\,d\xi+\frac{1-f^2}{W}\,d\eta\right)^2
++\left(\frac{2f}{W}\,d\eta\right)^2.
+\end{align*}
+
+依次取两括号为 \(\omega^1,\omega^2\)。沿 \(\eta=0\)，\(\omega^2(T)=0\)，\(\omega^1(T)=1\)。故若 \(\alpha=p\,d\xi+q\,d\eta\)，则 \(\kappa_g=\frac pW\)。只求 \(p\)，只用第一条结构方程就够了。
+
+由于 \(\frac{1-f^2}{W}=\frac2W-W\)，且 \(W_\xi=W_\eta=\frac uW\)，有\nopagebreak[4]
+
+\begin{align*}
+d\omega^1
+&=\left[\partial_\xi\left(\frac2W-W\right)-W_\eta\right]d\xi\wedge d\eta\\
+&=-\frac{2u(2+f^2)}{W^3}\,d\xi\wedge d\eta,\\
+\alpha\wedge\omega^2&=\frac{2fp}{W}\,d\xi\wedge d\eta.
+\end{align*}
+
+比较系数，得 \(p=-\frac{u(2+f^2)}{fW^2}\)，故\nopagebreak[4]
+
+\begin{equation*}
+\kappa_g=-\frac{u(2+a^2+u^2)}
+{\sqrt{a^2+u^2}\,(1+a^2+u^2)^{3/2}}.
+\end{equation*}
+
+\textbf{换一种算法核对。}　在原正交坐标中，\(\alpha=f_u\,dv\)。因为 \(u'=\frac1W,\ v'=-\frac1W\)，所以 \(\cos\theta=\frac1W,\ \sin\theta=-\frac fW\)。可选 \(\theta=-\arctan f\)，从而\nopagebreak[4]
+
+\begin{equation*}
+\theta'=-\frac{f_u}{W^3},\qquad
+\alpha(T)=-\frac{f_u}{W},\qquad f_u=\frac uf.
+\end{equation*}
+
+相加与上式相同。若反向走，\(\kappa_g\) 变号。若 \(a=0\)，在 \(u=0\) 度量退化，不能把该点代入结论。
+
+\Needspace{12\baselineskip}\section[\S{}7.5.5 沿边界走完一圈]{7.5.5 沿边界走完一圈}\label{ux6cbfux8fb9ux754cux8d70ux5b8cux4e00ux5708}
+
+\textbf{例 3（用活动标架证明 Gauss--Bonnet 公式）}　设 \(D\) 是有向曲面上的紧圆盘区域，边界 \(C\) 正向，即沿 \(C\) 行进时 \(D\) 在左侧。先设边界光滑。要证\nopagebreak[4]
+
+\begin{equation*}
+\oint_C\kappa_g\,ds+\iint_D K\,dA=2\pi.
+\end{equation*}
+
+\textbf{证明}　取一副在整个 \(D\) 上光滑的正向单位正交标架。可把标准闭圆盘的坐标向量借助保向圆盘参数化送到 \(D\) 上，再依次正交化。这里用到了光滑圆盘的参数化。教材假设紧区域单连通且只有一条光滑边界，按带边紧曲面的分类，它正是圆盘。切向量在这副轴下的两个分量给出从边界到单位圆的映射。将边界从一点剪开，沿 \([0,L]\) 从给定初角连续选取角度。相邻小区间上的角相差 \(2\pi\) 的整数倍，逐段调整即可接上。两端的切向量相同，因而\nopagebreak[4]
+
+\begin{equation*}
+\theta(L)-\theta(0)=2\pi m,\qquad m\in\mathbb Z.
+\end{equation*}
+
+沿闭曲线，\(d\theta\) 单值，实值角本身未必单值。用式 (5.24)---(5.25)、Stokes 公式及 \(d\alpha=-K\,dA\)，得到\nopagebreak[4]
+
+\begin{align*}
+2\pi m&=\oint_C d\theta
+=\oint_C\kappa_g\,ds-\oint_C\alpha\\
+&=\oint_C\kappa_g\,ds-\iint_D d\alpha\\
+&=\oint_C\kappa_g\,ds+\iint_D K\,dA.
+\end{align*}
+
+\textbf{为什么恰好转一圈？}　以参数圆盘的原点在 \(D\) 中的像为中心，取一个小测地圆盘 \(D_\varepsilon\)，记其正向边界为 \(C_\varepsilon\)。挖去它以后，环域 \(U\) 的有向边界是 \(C-C_\varepsilon\)。对原来的标架，式 (5.26) 给出\nopagebreak[4]
+
+\begin{equation*}
+\oint_C d\theta-\oint_{C_\varepsilon}d\theta
+=\int_{\partial U}\kappa_g\,ds+\iint_U K\,dA.
+\end{equation*}
+
+右边不依赖标架。我们可以在环域上另选一副轴，使第一根轴在两条边上都沿圆周方向。为看清这个构造，将问题放回刚才的单位圆盘参数图。
+
+在这张图里，小测地圆是以原点为中心的星形曲线。事实上，令 \(F\) 表示从正向法坐标到圆盘参数的变换，\(F(0)=0\)，记 \(e(t)=(\cos t,\sin t)\)。小圆的像 \(z(t)=F(\varepsilon e(t))\) 满足\nopagebreak[4]
+
+\begin{equation*}
+\det(z(t),z'(t))=\varepsilon^2\det DF(0)+O(\varepsilon^3)>0.
+\end{equation*}
+
+这由 \(F\) 的一阶展开及其导数的连续可微性得到，余项在一周内一致。故极角严格增加。把 \(z(t)\) 除以 \(\varepsilon\)，当 \(\varepsilon\) 趋于零时一致趋近正向椭圆 \(DF(0)e(t)\)，两条曲线可用不经过原点的直线段逐点相连，故都绕原点一次。于是小圆写成极坐标图像 \(r=r_0(\varphi)\)，且 \(0<r_0<1\)。让\nopagebreak[4]
+
+\begin{equation*}
+r=(1-\lambda)r_0(\varphi)+\lambda,\qquad 0\le\lambda\le1.
+\end{equation*}
+
+\Needspace{10\baselineskip}
+固定 \(\lambda\)，沿 \(\varphi\) 增大的方向取单位切向量。因 \(r>0\)，切向量从不为零，且 \(r\) 对 \(\lambda\) 严格递增，故这副轴在整个环域上定义良好。沿外圈取 \(\theta=0\)，沿环域边界方向走内圈取 \(\theta=\pi\)。两圈上角度均为常数，故右边为零。换回原标架，便得到式 (5.27)---(5.28)，\nopagebreak[4]
+
+\begin{equation*}
+\int_{\partial U}\kappa_g\,ds+\iint_U K\,dA=0,\qquad
+\oint_C d\theta=\oint_{C_\varepsilon}d\theta.
+\end{equation*}
+
+回到圆心处的正向法坐标。小圆写成 \((\varepsilon\cos t,\varepsilon\sin t)\)，\(0\le t\le2\pi\)。设 \(M(z)\) 把坐标分量变为原正交标架下的分量，则 \(\det M(z)>0\)，小圆的切方向由\nopagebreak[4]
+
+\begin{equation*}
+M(\varepsilon\cos t,\varepsilon\sin t)
+\binom{-\sin t}{\cos t}
+\end{equation*}
+
+给出。把矩阵自变量中的 \(\varepsilon\) 连续缩到零，全程向量都非零。转角除以 \(2\pi\) 是随变形连续变化的整数，所以不变。最后只剩常矩阵 \(M(0)\)，它把单位圆变成正向椭圆，绕原点一次。故 \(m=1\)，结论成立。
+
+\textbf{有角点时。}　若边界分段 \(C^2\)，在每个角点补上从入射切向到出射切向的有向外角 \(\lambda_i\in(-\pi,\pi)\)，排除两侧切向正好相反的情形。把角点在局部坐标里磨圆，用与两侧相切的短弧连接，两侧切向在短弧上按外角的方向过渡。因局部可选在角点正交归一的坐标，所补短弧的切向转角趋于 \(\lambda_i\)，而联络光滑有界，短弧长趋于零，故该弧上 \(\int\alpha\) 趋于零。所改区域的面积也趋于零。对磨圆后的边界取极限，就得 §6.9 定理 9.1，\nopagebreak[4]
+
+\begin{equation*}
+\int_C\kappa_g\,ds+\sum_i\lambda_i+\iint_D K\,dA=2\pi.
+\end{equation*}
+
+圆柱上的水平圆给出了一个条件检验。它的测地曲率为零，圆柱的 \(K\) 也处处为零。这样的闭曲线在圆柱上不围出圆盘。在展开图里，走完一周的两个端点相距 \(2\pi R\)。
+
+\Needspace{12\baselineskip}\section[\S{}7.5.6 教材习题全解]{7.5.6 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　两族坐标线和它们的二等分线}\label{ux4e60ux9898-1-ux4e24ux65cfux5750ux6807ux7ebfux548cux5b83ux4eecux7684ux4e8cux7b49ux5206ux7ebf}
+
+设 \(\mathrm I=du^2+2\cos\psi\,du\,dv+dv^2\)，\(\psi\) 是两条正向坐标线的夹角。求（1）Gauss 曲率，（2）两族坐标线的测地曲率，（3）两族二等分角线的测地曲率。按参数次序定向。
+
+\textbf{解}　（1）度量行列式为 \(\sin^2\psi\)，故取 \(0<\psi<\pi\)。两条坐标切向量都是单位向量。把第一根轴放在 \(\mathbf r_u\) 上，\(\mathbf r_v\) 的方向角正好是 \(\psi\)，所以\nopagebreak[4]
+
+\begin{equation*}
+\omega^1=du+\cos\psi\,dv,\qquad
+\omega^2=\sin\psi\,dv.
+\end{equation*}
+
+微分后 \(d\omega^1,d\omega^2\) 对 \(du\wedge dv\) 的系数分别是 \(-\sin\psi\,\psi_u,\ \cos\psi\,\psi_u\)。由第一组结构方程解得 \(\alpha=-\psi_u\,du\)。于是\nopagebreak[4]
+
+\begin{align*}
+d\alpha&=\psi_{uv}\,du\wedge dv,\\
+dA&=\sin\psi\,du\wedge dv,\qquad
+K=-\frac{\psi_{uv}}{\sin\psi}.
+\end{align*}
+
+\textbf{（2）}　沿 \(u\) 增大的坐标线，\(\theta=0,\ ds=du\)。沿 \(v\) 增大的坐标线，\(\theta=\psi,\ ds=dv\)。代入 \(\kappa_g\,ds=d\theta-\psi_u\,du\) 即得\nopagebreak[4]
+
+\begin{equation*}
+\kappa_g^{(u)}=-\psi_u,\qquad
+\kappa_g^{(v)}=\psi_v.
+\end{equation*}
+
+\textbf{（3）}　令 \(h=\frac{\psi}{2}\)。两根单位向量之和沿内角平分线，差沿外角平分线。先取 \(\mathbf r_u+\mathbf r_v\) 的方向，即 \(dv=du>0\)，其方向角为 \(h\)，速率为 \(2\cos h\)。沿该线\nopagebreak[4]
+
+\begin{align*}
+d\theta+\alpha
+&=\frac12(\psi_u+\psi_v)\,du-\psi_u\,du\\
+&=\frac{\psi_v-\psi_u}{2}\,du,\qquad
+ds=2\cos h\,du.
+\end{align*}
+
+再取 \(\mathbf r_u-\mathbf r_v\) 的方向，即 \(dv=-du,\ du>0\)。因 \((1-\cos\psi,-\sin\psi)=2\sin h\,(\sin h,-\cos h)\)，其方向角为 \(h-\frac{\pi}{2}\)，故\nopagebreak[4]
+
+\begin{align*}
+d\theta+\alpha
+&=\frac12(\psi_u-\psi_v)\,du-\psi_u\,du\\
+&=-\frac{\psi_u+\psi_v}{2}\,du,\qquad
+ds=2\sin h\,du.
+\end{align*}
+
+因此按以上两种走向，\nopagebreak[4]
+
+\begin{equation*}
+\kappa_g^{(+)}=\frac{\psi_v-\psi_u}{4\cos h},\qquad
+\kappa_g^{(-)}=-\frac{\psi_u+\psi_v}{4\sin h}.
+\end{equation*}
+
+若将外角平分线取为 \(\mathbf r_v-\mathbf r_u\) 的方向，第二个答案要变号。若 \(\psi\) 为常数，四族直线的测地曲率全为零，与平面上的斜坐标相符。
+
+\Needspace{8\baselineskip}\subsection{习题 2　半平面上斜率固定的直线}\label{ux4e60ux9898-2-ux534aux5e73ux9762ux4e0aux659cux7387ux56faux5b9aux7684ux76f4ux7ebf}
+
+给定 \(\mathrm I=\frac{a^2}{v^2}(du^2+dv^2)\)，求直线 \(u=kv+b\) 的测地曲率，其中 \(k,b\) 为常数。
+
+\textbf{解}　要求 \(a\ne0,\ v\ne0\)，在一个连通半平面上按参数次序定向。取 \(\lambda=\frac{|a|}{|v|}\)，则 \(\lambda_v=-\frac{\lambda}{v}\)。对 \(\omega^1=\lambda\,du,\ \omega^2=\lambda\,dv\) 用例 1，得 \(\alpha=\frac{du}{v}\)。沿 \(v\) 增大的方向，\nopagebreak[4]
+
+\begin{equation*}
+(\cos\theta,\sin\theta)=\frac{(k,1)}{\sqrt{1+k^2}},\qquad
+ds=\lambda\sqrt{1+k^2}\,dv.
+\end{equation*}
+
+角度不变，测地曲率全部来自联络。因此\nopagebreak[4]
+
+\begin{equation*}
+\kappa_g=\frac{k}{v\lambda\sqrt{1+k^2}}
+=\frac{\operatorname{sgn}(v)\,k}{|a|\sqrt{1+k^2}}.
+\end{equation*}
+
+在上半平面且 \(a>0\) 时，结果为 \(\frac{k}{a\sqrt{1+k^2}}\)。当 \(k=0\) 时得到竖直测地线。当 \(k\) 趋于正无穷时，上半平面内的测地曲率趋于 \(\frac1{|a|}\)。这是向右的水平线的测地曲率，可以用 \(\alpha=\frac{du}{v}\) 直接验证。
+
+\Needspace{16\baselineskip}\subsection{习题 3　管状曲面的标架和主方向}\label{ux4e60ux9898-3-ux7ba1ux72b6ux66f2ux9762ux7684ux6807ux67b6ux548cux4e3bux65b9ux5411}
+
+设空间曲线 \(C\) 的曲率处处非零。以曲线上每一点为圆心，在它的法平面内作半径为 \(a>0\) 的圆，得到管状曲面 \(S_a\)。建立一阶标架，求第一、第二基本形式、主方向和主曲率。
+
+\textbf{解}　取中心线 \(\mathbf c(s)\) 的弧长参数与 Frenet 标架 \((\mathbf t,\mathbf N,\mathbf B)\)，曲率和挠率记为 \(\kappa,\tau\)。在每个法平面内让 \(\varphi\) 从 \(\mathbf N\) 转向 \(\mathbf B\)，置\nopagebreak[4]
+
+\begin{align*}
+\mathbf n&=\cos\varphi\,\mathbf N+\sin\varphi\,\mathbf B,\\
+U&=-\sin\varphi\,\mathbf N+\cos\varphi\,\mathbf B,\\
+X(s,\varphi)&=\mathbf c(s)+a\mathbf n.
+\end{align*}
+
+先固定 \(\varphi\) 求导。由 \(\mathbf N'=-\kappa\mathbf t+\tau\mathbf B,\ \mathbf B'=-\tau\mathbf N\)，\nopagebreak[4]
+
+\begin{equation*}
+\mathbf n_s=-\kappa\cos\varphi\,\mathbf t+\tau U,\qquad
+\mathbf n_\varphi=U.
+\end{equation*}
+
+角度变动和法平面标架自身的旋转都沿 \(U\)，自然合成同一个一形式。记\nopagebreak[4]
+
+\begin{equation*}
+q=1-a\kappa\cos\varphi,\qquad \sigma=d\varphi+\tau\,ds.
+\end{equation*}
+
+则\nopagebreak[4]
+
+\begin{align*}
+dX&=q\,ds\,\mathbf t+a\sigma U,\\
+d\mathbf n&=-\kappa\cos\varphi\,ds\,\mathbf t+\sigma U.
+\end{align*}
+
+\textbf{正则性与标架。}　因为 \(\mathbf t\times U=-\mathbf n\)，有 \(X_s\times X_\varphi=-aq\mathbf n\)。仅在 \(q\ne0\) 处讨论。取从中心线指向管壁的径向 \(\mathbf n\) 为单位法向，故一副正向标架是 \((\mathbf e_1,\mathbf e_2,\mathbf n)=(\mathbf t,-U,\mathbf n)\)。这与参数次序诱导的法向在 \(q>0\) 时相反。比较 \(dX,d\mathbf n\) 的分量，并用 \(d\mathbf t=\kappa\mathbf N\,ds\)，得到\nopagebreak[4]
+
+\begin{align*}
+\omega^1&=q\,ds,\qquad \omega^2=-a\sigma,\\
+\alpha&=\kappa\sin\varphi\,ds,\qquad
+\beta=\kappa\cos\varphi\,ds,\qquad \gamma=\sigma.
+\end{align*}
+
+\textbf{基本形式与主曲率。}　由点积，\nopagebreak[4]
+
+\begin{align*}
+\mathrm I&=q^2\,ds^2+a^2\sigma^2,\\
+\mathrm{II}&=-\langle dX,d\mathbf n\rangle
+=q\kappa\cos\varphi\,ds^2-a\sigma^2.
+\end{align*}
+
+两式在同一副余标架下已经对角化。对应于 \(\mathbf t\) 和 \(U\) 的主曲率依次为\nopagebreak[4]
+
+\begin{equation*}
+\kappa_{\parallel}=\frac{\kappa\cos\varphi}{1-a\kappa\cos\varphi},
+\qquad \kappa_{\circ}=-\frac1a.
+\end{equation*}
+
+两者之差为 \(\frac1{aq}\)，在正则点不会相等。横截圆 \(s\) 为常数，切向为 \(U\)。另一族曲率线应消去 \(U\) 分量，即\nopagebreak[4]
+
+\begin{equation*}
+d\varphi+\tau\,ds=0,\qquad
+\varphi(s)=\varphi(s_0)-\int_{s_0}^s\tau(t)\,dt.
+\end{equation*}
+
+这解释了为什么固定 \(\varphi\) 沿管壁前进，通常不会沿主方向走。若中心线是一段平面圆弧，\(\tau=0\)，此时固定 \(\varphi\) 才正合要求。
+
+\textbf{核验。}　由 \(X_{\varphi\varphi}=-a\mathbf n\) 可独立读出横截圆的法曲率 \(-\frac1a\)。若中心线趋于直线并选取平行的法平面标架，两个主曲率趋于 \(0,-\frac1a\)，与前面的圆柱一致。条件 \(a\kappa<1\) 可以保证各处浸入，但远处两段管壁仍可能相交。
+
+\Needspace{12\baselineskip}\section[\S{}7.5.7 原创进阶问题]{7.5.7 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　不量主方向能否恢复主曲率}\label{ux95eeux9898-a-ux4e0dux91cfux4e3bux65b9ux5411ux80fdux5426ux6062ux590dux4e3bux66f2ux7387}
+
+在同一点沿三个方向测量法曲率。相对一副正向正交切标架，方向角 \(0,\frac{\pi}{2},\frac{\pi}{4}\) 对应的数依次为 \(2,-2,1\)。求主曲率和测地挠率绝对值最大的方向。一般地，当单位切向转动时，点 \((\kappa_n,\tau_g)\) 描出什么曲线？
+
+\textbf{解}　前两次数值给出 \(a=2,\ c=-2\)。第三次量到的是 \(\frac{a+c}{2}+b\)，所以 \(b=1\)。于是 \(H=0,\ \rho=\sqrt5\)，主曲率是 \(\sqrt5\) 与 \(-\sqrt5\)。取 \(2\theta_0=\arctan\frac12\)，由 \(\tau_g=-\sqrt5\sin 2(\theta-\theta_0)\) 知最大绝对值为 \(\sqrt5\)，出现在\nopagebreak[4]
+
+\begin{equation*}
+\theta=\theta_0+\frac{\pi}{4}+j\frac{\pi}{2},\qquad j\in\mathbb Z.
+\end{equation*}
+
+一般地，将 §7.5.2 的两个倍角式平方相加，得\nopagebreak[4]
+
+\begin{equation*}
+(\kappa_n-H)^2+\tau_g^2=H^2-K.
+\end{equation*}
+
+非脐点处，方向角增加 \(\pi\)，右侧对应的圆周恰好沿顺时针描完一遍。若是脐点，轨迹缩成 \((H,0)\)。这也表明，测地挠率绝对值最大的两条直线平分两条主方向的夹角。
+
+\Needspace{8\baselineskip}\subsection{问题 B　球冠的边界为何少转了一些}\label{ux95eeux9898-b-ux7403ux51a0ux7684ux8fb9ux754cux4e3aux4f55ux5c11ux8f6cux4e86ux4e00ux4e9b}
+
+半径为 \(R\) 的球面取外法向。余纬为 \(u_0\) 的纬线围住北极，\(0<u_0<\pi\)。沿球冠正向边界走一圈，分别计算测地曲率积分和曲率面积分。为何在纬线上取方向角为常数，不会推翻例 3 的结论？
+
+\textbf{解}　以余纬 \(u\)、经度 \(v\) 为参数，取 \(\omega^1=R\,du,\ \omega^2=R\sin u\,dv\)。联络为 \(\alpha=\cos u\,dv\)。沿 \(v\) 增大的方向，左侧朝向北极，\(\theta=\frac{\pi}{2}\)。故\nopagebreak[4]
+
+\begin{equation*}
+\kappa_g=\frac{\cos u_0}{R\sin u_0},\qquad
+\oint_C\kappa_g\,ds=2\pi\cos u_0.
+\end{equation*}
+
+另一方面，\(K=\frac1{R^2}\)，所以\nopagebreak[4]
+
+\begin{equation*}
+\iint_D K\,dA
+=\int_0^{2\pi}\int_0^{u_0}\sin u\,du\,dv
+=2\pi(1-\cos u_0).
+\end{equation*}
+
+和为 \(2\pi\)，越过赤道后第一项为负，第二项超过 \(2\pi\)。经纬标架在北极没有连续的极限，不能用它把边界上的 \(\oint_C\alpha\) 直接换成整个球冠上的 \(\iint_D d\alpha\)。例 3 里标架能延伸到圆盘内部，这正是两次计算的差别。
+
+\Needspace{8\baselineskip}\subsection{问题 C　一根闭管上的曲率线何时闭合}\label{ux95eeux9898-c-ux4e00ux6839ux95edux7ba1ux4e0aux7684ux66f2ux7387ux7ebfux4f55ux65f6ux95edux5408}
+
+习题 3 中，设中心线是光滑闭曲线，长为 \(L\)，\(\kappa>0\)，管面嵌入且 \(a\kappa<1\)。沿非横截圆的那族曲率线前进，绕中心线一周后回到原来的横截圆。何时第一次就回到出发点？何时经过有限圈能回来？
+
+\textbf{解}　中心线及各阶导数按 \(L\) 周期重复，且曲率非零，因而 Frenet 标架也按 \(L\) 重复。回到同一个横截圆时可以直接比较前后的角度。记 \(\Theta=\int_0^L\tau(s)\,ds\)，由习题 3，\nopagebreak[4]
+
+\begin{equation*}
+\varphi(mL)-\varphi(0)=-m\Theta.
+\end{equation*}
+
+第一圈闭合当且仅当 \(\Theta\in2\pi\mathbb Z\)。经过有限圈闭合当且仅当 \(\frac{\Theta}{2\pi}\) 为有理数。写成既约分数 \(\frac pq\)，\(q>0\)，则最少走 \(q\) 圈。由于管面嵌入，不同横截圆没有公共点，故不会在尚未回到原横截圆时提前闭合。
+
+\Needspace{8\baselineskip}\subsection{问题 D　边界上的适配标架能否铺满圆盘}\label{ux95eeux9898-d-ux8fb9ux754cux4e0aux7684ux9002ux914dux6807ux67b6ux80fdux5426ux94faux6ee1ux5706ux76d8}
+
+设 \(D\) 为光滑有向圆盘，边界正向单位切向为 \(T\)。试证，无法在整个圆盘上选取光滑单位切向量场，使它在边界上处处等于 \(T\)。若只要求该向量与 \(T\) 处处内积为正，结论如何？若挖去内部一个小圆盘呢？
+
+\textbf{证明}　若存在这样的单位向量场 \(X\)，就用 \(X,\mathbf n\times X\) 作整个圆盘上的标架。当边界上 \(X=T\)，方向角恒为零。即使只要求 \(\langle X,T\rangle>0\)，也能把角始终取在 \(\left(-\frac{\pi}{2},\frac{\pi}{2}\right)\) 中，走完一周仍回到原角。因此两种情形都给出\nopagebreak[4]
+
+\begin{equation*}
+\oint_C d\theta=0.
+\end{equation*}
+
+而例 3 已证，对任何延伸到整个圆盘的正向标架，这个积分必为 \(2\pi\)，矛盾。挖孔后，圆环坐标的环向单位切向量能在外圈满足要求。若连内圈也要求与环域诱导的边界切向相同，只要让这副标架从外圈到内圈光滑地多转半圈，便能在两圈上同时满足要求。
+
+\Needspace{29\baselineskip}\section[\S{}7.5.8 方法回顾与教材校审]{7.5.8 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+\textbf{活动标架省掉了哪些计算？}　例 2 选择 \(\omega^2(T)=0\)，求测地曲率时省去了方向角和联络的另一个系数。习题 3 把法平面的旋转和圆周角的变化合在 \(\sigma\) 中，两种基本形式同时对角化，省去了展开行列式求特征根。下一节还会用到同一件事。圆柱的环向单位向量与轴向单位向量在沿法线平移时各自伸缩，哪一个方向会先缩到零？
+
+\textbf{教材校审}　第 304 页只求切向量时一次连续可微已足够，使用经典曲率公式时补上二次可微性。第 307 页式 (5.18) 后的逆命题在非脐点包括两条主方向，脐点处所有方向的测地挠率都为零。第 311 页例 3 所指为第 244 页的第六章定理 9.1，原文写作定理 6.1。方向角沿剪开的参数区间提升，不能仅凭紧性断言有整体实值角。第 312 页小圆的转数已用法坐标核对。图 7.5.1 为本讲补图。
+
+\textbf{合书自测}　把水平圆换成圆柱上的曲线 \(\mathbf c(u)=(R\cos u,R\sin u,h(u))\)，仍取外法向并沿 \(u\) 增大的方向。求 \(\kappa_g,\kappa_n,\tau_g\)。若它既是测地线又是曲率线，\(h\) 能否随 \(u\) 改变？再把曲面法向反过来，三个量怎样变？
+
+\textbf{核对}　下面的导数对 \(u\) 而言。令 \(w=\sqrt{R^2+(h')^2}\)，则 \(ds=w\,du\)。沿环向和轴向取标架，\(\alpha=0,\ \theta=\arctan\frac{h'}R\)。形算子在这两根轴上的特征值依次为 \(-\frac1R,0\)，故\nopagebreak[4]
+
+\begin{align*}
+\kappa_g&=\frac1w\frac{d\theta}{du}=\frac{Rh''}{w^3},\\
+\kappa_n&=-\frac1R\left(\frac Rw\right)^2=-\frac R{w^2},\\
+\tau_g&=\frac1R\frac Rw\frac{h'}w=\frac{h'}{w^2}.
+\end{align*}
+
+展开后得到平面曲线 \((Ru,h(u))\)，其有向曲率也是 \(\frac{Rh''}{w^3}\)。测地线只要求 \(h\) 为一次函数或常数，再要求 \(\tau_g=0\) 就只剩水平圆。法向反转时 \(T\) 不变，\(P\) 和 \(\mathbf n\) 同时反向，故 \(\kappa_g,\kappa_n\) 变号，\(\tau_g\) 不变。
+
+\end{document}
