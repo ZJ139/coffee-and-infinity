@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=47);
+assert.ok(entries.length>=55);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -477,6 +477,77 @@ try{
     assert.equal(await lab.locator('[data-sample]').last().innerText(),'0.000000');
     console.log('Runge interpolation: 72 readings, peak locations, 24 curve points, grid controls and reset verified.');
   }
+  {
+    const lab=page.locator('#romberg-experiment');
+    await page.goto(directory+'#romberg-experiment');
+    await lab.locator('[data-romberg-ui]').waitFor({state:'visible'});
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch07-s7.md'),note(dir+'ch07-s8.md')]);
+    const less=lab.locator('[data-coarser]'),more=lab.locator('[data-finer]');
+    const select=lab.locator('[data-integrand]');
+    const initial=async()=>{
+      assert.equal(await select.inputValue(),'wave');
+      assert.equal(await lab.locator('[data-count]').innerText(),'64 段 · 65 个节点');
+      assert.equal(await lab.locator('[data-result]').innerText(),'1.000000000');
+      assert.equal(await lab.locator('[data-result-error]').innerText(),'1.0000e+0');
+    };
+    await initial();
+    await lab.locator('details summary').click();
+    await layout('romberg-wave');
+    for(let k=0;k<4;k++)await less.click();
+    // On every grid sum panels from scratch. Compare the whole diagonal
+    // with Lagrange evaluation at h² = 0, independently of both recursions.
+    const cases=[
+      ['wave',x=>Math.cos(128*Math.PI*x),0],
+      ['smooth',x=>Math.exp(-2*x)/(1+4*x),.2204582193583175],
+      ['root',Math.cbrt,.75],['cubic',t=>3*t**3,.75]
+    ];
+    let count=0;
+    for(let n=4;n<=512;n*=2){
+      if(n>4)await more.click();
+      assert.equal(await less.isDisabled(),n===4);
+      assert.equal(await more.isDisabled(),n===512);
+      for(const [key,f,exact] of cases){
+        await select.selectOption(key);
+        const state=await lab.evaluate(el=>{
+          const read=k=>el.querySelector('[data-'+k+']').textContent;
+          return {count:read('count'),trap:+read('trap'),result:+read('result'),
+            errT:+read('trap-error'),errR:+read('result-error'),ratio:read('ratio'),
+            values:[...el.querySelectorAll('[data-diagonal] li')].map(li=>Number(li.textContent.split('=')[1]))};
+        });
+        const column=[];
+        for(let m=n;m>=4;m/=2){
+          let t=0;
+          for(let j=0;j<m;j++)t+=(f(j/m)+f((j+1)/m))/(2*m);
+          column.push({value:t,z:1/(m*m)});
+        }
+        const diagonal=column.map((_,k)=>{
+          const pts=column.slice(0,k+1);
+          return pts.reduce((sum,p)=>sum+p.value*pts.reduce((w,q)=>q===p?w:w*q.z/(q.z-p.z),1),0);
+        });
+        const msg=JSON.stringify({key,n,state,diagonal});
+        assert.equal(state.count,n+' 段 · '+(n+1)+' 个节点');
+        assert.equal(state.values.length,diagonal.length);
+        for(const [j,v] of diagonal.entries())assert.ok(Math.abs(v-state.values[j])<=5.01e-10,msg);
+        for(const [v,t,e] of [[diagonal[0],state.trap,state.errT],[diagonal.at(-1),state.result,state.errR]]){
+          assert.ok(Math.abs(v-t)<=5.01e-10,msg);
+          assert.ok(Math.abs(Math.abs(v-exact)-e)<5.1e-5*e+1e-13,msg);
+        }
+        if(n<16)assert.ok(state.ratio.endsWith('至少需要三层网格'));
+        else{
+          const [a,b,c]=column.map(u=>u.value);
+          if(Math.abs(a-b)<1e-13)assert.ok(state.ratio.endsWith('分母为零或太小'),msg);
+          else assert.ok(Math.abs(Number(state.ratio.split('　').at(-1))-(c-b)/(b-a))<5.1e-7,msg);
+        }
+        count+=diagonal.length;
+      }
+    }
+    assert.equal(count,144);
+    await layout('romberg-cubic');
+    await lab.locator('[data-reset]').click();
+    await initial();
+    console.log('Romberg: 32 states, 144 entries, errors, ratios, lesson links and reset verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -533,9 +604,10 @@ try{
       exerciseLinks.add(href+'#'+fragment);
     }
     if(id==='ch06-s5')assert.ok(await link(url('cs/computing/central-difference/')));
+    if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=69);
+      assert.ok(exerciseLinks.size>=82);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

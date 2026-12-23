@@ -19,6 +19,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const rotationNote=notes.get('notes/numerical-analysis/ch05-s3.md');
   const shiftNote=notes.get('notes/numerical-analysis/ch05-s7.md');
   const rungeNote=notes.get('notes/numerical-analysis/ch06-s3.md');
+  const rombergNote=notes.get('notes/numerical-analysis/ch07-s7.md');
+  const aliasNote=notes.get('notes/numerical-analysis/ch07-s8.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -319,6 +321,41 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>次数为 20 时，21 个等距检查点就是全部等距插值节点，抽查误差为零。两点之间的误差却能达到 59.822309。</noscript>
           <p>见<a href={entryUrl(rungeNote)+'/'}> §6.3 收敛性</a>，从零点推导误差乘积，复算教材表 6.1。</p>
           <script defer src="/runge-nodes.js"/>
+        </details>}
+        {rombergNote&&aliasNote&&<details className="lecture-toc-chapter na-orbits" id="romberg-experiment">
+          <summary>外推实验　五次求积都得 1，真值是多少？</summary>
+          <p>在区间 [0, 1] 上依次加密网格。先看每秒振荡 64 次的余弦波，猜猜把 64 段加到 128 段时会发生什么。</p>
+          <div hidden data-romberg-ui="">
+            <label>被积函数　<select data-integrand="" defaultValue="wave" style={{maxWidth:'100%'}}>
+              <option value="wave">余弦波 · 64 个周期</option>
+              <option value="smooth">表 7.3 · 光滑函数</option>
+              <option value="root">表 7.4 · 立方根</option>
+              <option value="cubic">立方根 · 换元后</option>
+            </select></label>
+            <div className="na-controls">
+              <button type="button" data-coarser="">减半</button>
+              <span data-count=""/>
+              <button type="button" data-finer="">加倍</button>
+              <button type="button" data-reset="">重置</button>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <div data-function=""/>
+              <div data-sampling=""/>
+              <div data-left="">复化梯形　<output data-trap=""/><br/>绝对误差　<output data-trap-error=""/></div>
+              <div data-right="">龙贝格外推　<output data-result=""/><br/>绝对误差　<output data-result-error=""/></div>
+              <div data-ratio=""/>
+              <p data-reason=""/>
+            </div>
+            <details>
+              <summary>逐列查看同一批读数的结果</summary>
+              <p>每行给出用到当前最细网格的一格，从梯形值向右上方读。括号中的数为起始段数。</p>
+              <ol data-diagonal="" start={0} style={{fontVariantNumeric:'tabular-nums'}}/>
+            </details>
+            <p>从 4 段开始，每次只补中点，按式 (7.21) 用双精度递推。求积值保留九位小数，误差用未舍入的结果与参照值比较。显示为零时仍需检查采样位置。</p>
+          </div>
+          <noscript>前五层网格全部采在波峰，求积值恒为 1。加到 128 段后，新点全是波谷，梯形值回到 0，外推却还会使用此前的错误读数。</noscript>
+          <p>参看<a href={entryUrl(rombergNote)+'/'}> §7.7 外推法</a>与<a href={entryUrl(aliasNote)+'/'}> §7.8 采样反例</a>。</p>
+          <script defer src="/romberg.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

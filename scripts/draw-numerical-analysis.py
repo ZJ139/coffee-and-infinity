@@ -908,6 +908,139 @@ def interpolation_figures():
     save(fig,"contour-domains")
 
 
+def quadrature_figures():
+    from fractions import Fraction as F
+
+    def save(fig, name):
+        export(fig, name)
+        path = WEB / (name + ".svg")
+        path.write_text("".join(line.rstrip() + "\n" for line in path.read_text().splitlines()))
+
+    def chart(rows=1, cols=1, h=3.8, w=7.2, **kwargs):
+        fig, plots = plt.subplots(rows, cols, figsize=(w,h), layout="constrained", **kwargs)
+        for ax in np.ravel(plots):
+            ax.spines[['top','right']].set_visible(False)
+            ax.tick_params(colors=INK, labelsize=12)
+            ax.set_axisbelow(True)
+            ax.grid(axis="y", color=INK, alpha=.13, lw=.7)
+        return fig, plots
+
+    # Integrate the cardinal polynomials exactly on [0,n], then normalize.
+    def weights(n):
+        for i in range(n+1):
+            c = [F(1)]
+            for j in range(n+1):
+                if i == j:
+                    continue
+                c = [(a-b*j)/(i-j) for a,b in zip([F(0)]+c, c+[F(0)])]
+            yield sum(x*n**k/(k+1) for k,x in enumerate(c))
+
+    fig, plots = chart(1,2,3.3,7.5,sharey=True)
+    for ax,n in zip(plots,[2,8]):
+        w = np.array(list(weights(n)),float)
+        x = np.linspace(-1,1,n+1)
+        ax.axhline(0,color=INK,lw=1)
+        ax.bar(x,w,width=.13,color=[ORANGE if t<0 else BLUE for t in w])
+        ax.set(xticks=[-1,-.5,0,.5,1],ylim=(-.21,.72),xlim=(-1.16,1.16))
+        ax.set_title(r"$n="+str(n)+r"$",fontsize=16)
+    plots[0].set_ylabel(r"$w_k/2$")
+    save(fig,"cotes-weights")
+
+    x = np.linspace(-1,1,301)
+    fig,(a,b) = chart(2,1,5,7.2,sharex=True)
+    for ax in (a,b):
+        ax.axhline(0,color=INK,lw=.85)
+        ax.set(xlim=(-1,1),xticks=[-1,-.5,0,.5,1])
+    a.plot(x,x**4-x**2,color=BLUE,lw=2.2,label=r"$x^4-x^2$")
+    a.plot(x,x**3-x,"--",color=ORANGE,lw=2.2,label=r"$x^3-x$")
+    a.legend(frameon=False,fontsize=14,loc="upper right")
+    a.set(yticks=[-.4,-.2,0,.2,.4],ylim=(-.46,.48))
+    y = -(1-np.abs(x))**3*(1+3*np.abs(x))/72
+    b.fill_between(x,y,0,color=BLUE,alpha=.09)
+    b.plot(x,y,color=BLUE,lw=2.2)
+    b.set(ylim=(-.016,.0015),yticks=[-.015,-.01,-.005,0])
+    label(b,0,-.004,r"K(t)",BLUE)
+    save(fig,"simpson-kernel")
+
+    fig, ax = chart(h=4)
+    ns = np.arange(1,16)
+    values = [float(sum(10*w/(1+F(10*i-5*n,n)**2)
+                  for i,w in enumerate(weights(n)))) for n in range(1,16)]
+    trap = [10/n*(1/26+sum(1/(1+(10*i/n-5)**2) for i in range(1,n))) for n in ns]
+    ax.axhline(2*np.arctan(5),ls="--",color=INK,lw=1.1,label=r"$2\arctan 5$")
+    ax.axhline(0,color=INK,lw=.8)
+    ax.plot(ns,values,"o-",color=ORANGE,lw=2,label=r"$I_n$")
+    ax.plot(ns,trap,"s-",mfc="white",color=BLUE,lw=1.8,label=r"$T(n)$")
+    ax.set(xlim=(.6,15.5),ylim=(-.85,8.5),xticks=ns,yticks=[0,2,4,6,8])
+    ax.legend(ncol=3,loc="upper center",frameon=False,fontsize=14)
+    label(ax,9.85,-.43,r"-0.31294",ORANGE,13)
+    save(fig,"runge-integral")
+
+    fig, plots = chart(2,1,5.15,7.3,sharex=True)
+    f = lambda x:1/(1+x*x)
+    t = np.linspace(0,1,201)
+    for k,ax in enumerate(plots):
+        ax.set(xlim=(-.03,1.03),ylim=(.365,1.085),xticks=np.arange(5)/4,yticks=[.5,.75,1])
+        for i in range(4):
+            left,right = i/4,(i+1)/4
+            xx = left+t/4
+            y = (1-t)*f(left)+t*f(right)
+            if k:
+                y += 4*t*(1-t)*(f((left+right)/2)-(f(left)+f(right))/2)
+            ax.plot(xx,y,color=ORANGE,lw=3)
+        for a in np.arange(5)/4:
+            ax.plot([a,a],[.47 if k else .365,f(a)],color=INK,lw=.8,alpha=.55)
+        ax.plot(t,f(t),color=BLUE,lw=1.3)
+        xs = np.linspace(0,1,9 if k else 5)
+        ax.scatter(xs,f(xs),s=35,c=ORANGE,edgecolor="white",lw=.6,zorder=5)
+        label(ax,.85,.97,"S(8)" if k else "T(4)",INK,16)
+        if k:
+            for i,w in enumerate([1,4,2,4,2,4,2,4,1]):
+                label(ax,i/8,.422,str(w),INK,13)
+    save(fig,"composite-panels")
+
+    fig, plots = chart(2,2,4.85,7.5)
+    q = [-x,1/6-x*x/2,(x-x**3)/6,-x**4/24+x*x/12-7/360]
+    for i,(ax,y) in enumerate(zip(plots.ravel(),q),1):
+        ax.axhline(0,color=INK,lw=.8)
+        ax.axvline(0,color=INK,lw=.65)
+        ax.set(xticks=[-1,0,1],xlim=(-1.08,1.08))
+        col = BLUE if i%2 else ORANGE
+        ax.plot(x,y,color=col,lw=2.1)
+        ax.scatter([-1,1],y[[0,-1]],s=32,color=col,zorder=4)
+        ax.set_title(r"$q_"+str(i)+"(t)$",color=col,fontsize=15,pad=2)
+    save(fig,"euler-polynomials")
+
+    # Compare the final entry in each column at the same budget (65 samples).
+    fig, ax = chart(h=3.85)
+    for f,I,c,symbol,name in [
+            (lambda x:np.exp(-2*x)/(1+4*x),.2204582193583175,BLUE,"o",r"$e^{-2x}/(1+4x)$"),
+            (np.cbrt,.75,ORANGE,"s",r"$x^{1/3}$")]:
+        v = []
+        for m in [4,8,16,32,64]:
+            y = f(np.linspace(0,1,m+1))
+            v.append(((y[0]+y[-1])/2+sum(y[1:-1]))/m)
+        errs = [abs(v[-1]-I)]
+        for k in range(1,5):
+            v = [(4**k*b-a)/(4**k-1) for a,b in zip(v,v[1:])]
+            errs.append(abs(v[-1]-I))
+        ax.semilogy(range(5),errs,marker=symbol,color=c,lw=2,label=name)
+    ax.set(xticks=range(5),xlabel=r"$k$",ylabel=r"$|I-T_k(64/2^k)|$",
+           yticks=[10.**i for i in range(-10,-1,2)],ylim=(1e-10,7e-3))
+    ax.legend(frameon=False,fontsize=14,loc="lower left")
+    save(fig,"romberg-error")
+
+    fig,ax = chart(h=3.35)
+    x = np.linspace(0,1,801)
+    ax.plot(x,np.cos(16*np.pi*x),lw=1.7,color=BLUE)
+    for d,y,col,marker in [(0,1,ORANGE,"o"),(.5,-1,BLUE,"s")]:
+        nodes = (np.arange(8 if d else 9)+d)/8
+        ax.scatter(nodes,np.full_like(nodes,y),s=50,zorder=5,c=col,marker=marker)
+    ax.axhline(0,color=INK,lw=.8)
+    ax.set(xlim=(-.025,1.025),ylim=(-1.3,1.3),yticks=[-1,0,1],xticks=np.arange(5)/4)
+    save(fig,"aliasing-grid")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -931,3 +1064,4 @@ if __name__ == "__main__":
     spectral_figures()
     spectral_accuracy()
     interpolation_figures()
+    quadrature_figures()

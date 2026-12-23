@@ -99,6 +99,15 @@
 - 六份 PDF 依次为 5、8、7、8、7、6 页，共 41 页。网页与印刷版共用五幅矢量图的绘图程序。网页有 43 个节内目录目标及 1317 组配对公式，校注页另有 157 组。
 - [N08 原发布](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51281458288/job/158435022097)已构建和部署，正式站校验未等到该次提交的版本号。其后 [#296 的正式站核验](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51285207498/job/158432697755)未执行本课专项。两批逐篇与逐份 PDF 核验均见含“数值分析 N09”的发布工作流 verify-live 作业。
 
+## N10 校核记录
+
+- [§7.1 引言](https://zj139.github.io/coffee-and-infinity/notes/e597ca41d8d60e90475e5bcc/)、[§7.2 牛顿–柯特斯公式](https://zj139.github.io/coffee-and-infinity/notes/32db4932ce38233e56eedf0c/)、[§7.3 误差估计](https://zj139.github.io/coffee-and-infinity/notes/67787e8f8bcaefc7b61ca3b4/)、[§7.4 再看龙格现象](https://zj139.github.io/coffee-and-infinity/notes/b36129423911679f9b1fa5a0/)、[§7.5 复化求积公式](https://zj139.github.io/coffee-and-infinity/notes/a61939e2d7cb6ea13a05c8e0/)、[§7.6 欧拉–麦克劳林展开](https://zj139.github.io/coffee-and-infinity/notes/7f878e3b0856e3947d4685c0/)、[§7.7 外推法](https://zj139.github.io/coffee-and-infinity/notes/9677572bfb1cb85c609df1da/)、[§7.8 注记](https://zj139.github.io/coffee-and-infinity/notes/0ede8e425f19f8bee0cc9aae/)对应第 200—220 页。含定义 7.1—7.3、定理 7.1—7.4、注 7.1、第 220—223 页习题 7.1—7.13 全解与 32 道原创题。前七章累计 53 / 106 节、82 道教材题与 212 道原创题。下一批 N11 从第 224 页 §8.1 开始，进入无穷范数下的多项式逼近。
+- §7.1 从两次测速确定节点，复核第 201 页长复合函数的积分。§7.2—7.4 对照三次罗尔定理与皮亚诺核的证明，校正式 (7.7) 的绝对值积分，辨析习题 7.5 的等号。按矩条件用分数消元，复算表 7.1 的十五行。第八次已有负权，第九次又全为正。通过比较相邻网格的乘积，补证龙格函数求积误差的绝对值趋于无穷。
+- §7.5 连接[复合梯形法 Python 实验](https://zj139.github.io/coffee-and-infinity/cs/computing/trapezoid/)，核对习题 7.13 在负半周期起点的相位。§7.6 递推六个系数，用平方积分判定符号。§7.7 以步长平方为变量，独立插值核对两表的 30 格与 6 行增量比。用有理数上下和以及辛普森误差界复核六位小数。补明习题 7.9、7.10 的非零首项，证明立方根的分数阶。§7.8 由正权重过渡到一致逼近和正交多项式。
+- [外推实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#romberg-experiment)选取光滑函数、立方根、换元后的三次函数与 64 周期余弦波。从 4 段到 512 段，独立按整段累加与拉格朗日插值核对 32 种状态、144 个求积结果、绝对误差及增量比。正式站脚本另查折叠、链接、重置和四档布局。
+- 八份 PDF 依次为 5、6、8、6、7、8、7、5 页，共 52 页，含七幅矢量图。新讲义有 56 个节内目录目标和 1451 组公式，校注页另有 176 组。核对逐页页码、书签、网页 SVG 与 MathML、82 个教材题入口。印刷脚本将正文中的站内课程和实验链接展开为正式网址。
+- [N09 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51292190525/job/158472461832)通过，覆盖 N08 与 N09。N10 的发布与逐份 PDF、正式页面核验见提交标题含“数值分析 N10”的 Publish mathematics website 工作流。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。
