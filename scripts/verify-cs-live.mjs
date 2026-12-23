@@ -5,13 +5,14 @@ import config from '../site.config.json' with {type:'json'};
 import python from '../src/cs/python.json' with {type:'json'};
 import algorithms from '../src/cs/algorithms.json' with {type:'json'};
 import computing from '../src/cs/computing.json' with {type:'json'};
+import motion from '../src/cs/motion.json' with {type:'json'};
 
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const tracks={python,algorithms,computing};
 const reports='artifacts/daily-live/cs';
 await mkdir(reports,{recursive:true});
 const browser=await chromium.launch({headless:true});
-const deadline=setTimeout(()=>{console.error('CS verification exceeded two minutes'); void browser.close()},120000);
+const deadline=setTimeout(()=>{console.error('CS verification exceeded four minutes'); void browser.close()},240000);
 try {
   const page=await browser.newPage({reducedMotion:'reduce'});
   page.setDefaultTimeout(8000);
@@ -19,6 +20,16 @@ try {
   page.on('pageerror',error=>errors.push(page.url()+' '+error.message));
   const locate=selector=>page.locator(selector);
   const screenshot=name=>page.screenshot({path:reports+'/'+name+'.png',fullPage:true});
+  async function fit(href,allWidths){
+    for(const width of allWidths?[320,390,820,1440]:[390]){
+      await page.setViewportSize({width,height:960});
+      const measured=await page.evaluate(async()=>{
+        await document.fonts.ready;
+        return document.documentElement.scrollWidth;
+      });
+      assert.ok(measured<=width+1,href+' width '+measured+' at '+width);
+    }
+  }
   async function visit(path,allWidths=false){
     const href=new URL(path,config.siteUrl).href;
     console.log('CS check',href);
@@ -31,14 +42,7 @@ try {
         await delay(1200*(attempt+1));
       }
     }
-    for(const width of allWidths?[320,390,820,1440]:[390]){
-      await page.setViewportSize({width,height:960});
-      const measured=await page.evaluate(async()=>{
-        await document.fonts.ready;
-        return document.documentElement.scrollWidth;
-      });
-      assert.ok(measured<=width+1,href+' width '+measured+' at '+width);
-    }
+    await fit(href,allWidths);
   }
   const editor=locate('textarea#cs-editor');
   async function run(code,expected){
@@ -64,15 +68,39 @@ try {
     assert.match(await locate('#cs-difference').textContent(),new RegExp('(^|[^0-9])'+(2*n+1)+'([^0-9]|$)'));
   }
   await screenshot('overview');
+  assert.equal(await locate('main a[href$="/cs/motion/"]').count(),1);
+  await visit('cs/motion/',true);
+  assert.deepEqual(await locate('[data-cs-lesson]').evaluateAll(as=>as.map(a=>a.dataset.csLesson)),Object.keys(motion));
+  const widthControl=locate('#cs-width'),fromControl=locate('#cs-from');
+  const steps=[3,2,-1,4,2];
+  for(let k=1;k<=steps.length;k++){
+    await widthControl.fill(String(k));
+    assert.equal(await fromControl.isDisabled(),k===steps.length);
+    let max=-Infinity,pick=0;
+    for(let i=0;i+k<=steps.length;i++){
+      if(k<steps.length)await fromControl.fill(String(i));
+      const part=steps.slice(i,i+k);
+      const net=part.reduce((s,v)=>s+v,0),distance=part.reduce((s,v)=>s+Math.abs(v),0);
+      if(net>max){max=net;pick=i}
+      assert.equal(await locate('#cs-net').textContent(),'净位移 '+String(net).replace('-','−')+' 米 · 路程 '+distance+' 米');
+      assert.deepEqual(await locate('[data-segment]').evaluateAll(as=>as.map(a=>a.classList.contains('active'))),
+        steps.map((_,s)=>i<=s&&s<i+k));
+    }
+    await locate('#cs-best').click();
+    assert.equal(await fromControl.inputValue(),String(pick));
+    if(k===2)await screenshot('motion');
+  }
+  console.log('CS motion verified 15 windows and 5 maxima');
   for(const [track,lessons] of Object.entries(tracks)){
     const base='cs/'+track+'/';
-    await visit(base);
+    await visit(base,true);
     const links=await locate('main a').evaluateAll(as=>as.map(a=>a.href));
     for(const lesson of lessons){
       const path=base+lesson.id+'/';
       assert.ok(links.includes(new URL(path,config.siteUrl).href),path+' missing from directory');
       const first=lesson===python[0];
-      await visit(path,first);
+      const checks=motion[track+'/'+lesson.id];
+      await visit(path,first||!!checks);
       assert.equal(await editor.inputValue(),lesson.starter,path);
       if(first){
         await screenshot('first-lesson');
@@ -83,9 +111,23 @@ try {
         assert.equal((await locate('#cs-example-result').textContent()).trim(),'21');
         assert.equal(await editor.inputValue(),lesson.starter);
       }
-      if(lesson!==lessons[0])continue;
+      if(!checks&&lesson!==lessons[0])continue;
+      if(checks){
+        assert.deepEqual(await locate('[data-cs-call]').allTextContents(),checks.map(c=>c.call));
+        if(lesson.id==='differences'){
+          await run('print('+JSON.stringify(lesson.expected)+')',lesson.expected);
+          assert.match(await locate('#cs-feedback').textContent(),/函数检查 0 \/ 4/);
+          assert.match(await locate('[data-cs-actual]').first().textContent(),/NameError/);
+        }
+      }
       await run(lesson.solution,lesson.expected);
       assert.match(await locate('#cs-feedback').textContent(),/样例通过/);
+      if(checks){
+        assert.equal(await locate('[data-cs-actual][data-pass=true]').count(),checks.length);
+        await locate('#cs-checks summary').click();
+        await fit(path,true);
+        console.log('CS function checks passed',path,checks.length);
+      }
       const done=locate('#cs-complete');
       if(await done.getAttribute('aria-pressed')!=='true')await done.click();
       await page.reload({waitUntil:'domcontentloaded'});
@@ -95,6 +137,8 @@ try {
     }
   }
 
+  await visit('cs/motion/');
+  assert.match(await locate('[data-cs-progress]').textContent(),/已学完 6 \/ 6 讲/);
   await visit('cs/lab/',true);
   await run('print(6*7)','42');
   await locate('.cs-stdin summary').click();

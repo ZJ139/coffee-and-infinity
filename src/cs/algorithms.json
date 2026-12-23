@@ -55,5 +55,44 @@
     "hint": "在 `if` 和 `else` 之间补一个 `elif`，专门处理左方括号。`elif` 只在前面的条件不成立时再检查一个条件。读完 `([` 后，栈应为 `[\")\", \"]\"]`，下一次必须先匹配 `]`。",
     "solution": "def balanced(s):\n    stack = []\n    for c in s:\n        if c == \"(\":\n            stack.append(\")\")\n        elif c == \"[\":\n            stack.append(\"]\")\n        else:\n            if not stack:\n                return False\n            if stack.pop() != c:\n                return False\n    return not stack\n\nprint(balanced(\"([])\"))\nprint(balanced(\"([)]\"))\nprint(balanced(\"[](\"))\nprint(balanced(\"]\"))\nprint(balanced(\"\"))",
     "extension": "再加入一对花括号，并试着返回出错的第一个下标。若读完仍有未闭合的左括号，可约定返回 `len(s)`。"
+  },
+  {
+    "id": "prefix-sums",
+    "title": "用前缀和查询区间位移",
+    "summary": "只记录每秒的位移，怎样用一次减法还原任意一段时间内的净位移？",
+    "minutes": 13,
+    "paragraphs": [
+      "小车沿直线运动，记录仪每秒只报出这一秒内的位移，单位为米。读数依次为 `[3, 2, -1, 4, 2]`，负号表示向反方向移动。从第 1 秒末到第 4 秒末，净位移为 `2 + (-1) + 4`，共 5 米。换两个时刻，还要从头加一遍吗？",
+      "假如知道两个时刻的位置，直接相减就行。怎样从读数恢复位置？把起点选作原点，令 `p[0] = 0`。每读入一个数，就把它加到上一个位置上，将新位置追加到表中。读完 i 个数时，表的末项 `p[i]` 恰好等于前 i 个读数之和，称为前缀和。n 个读数对应 n + 1 个位置记录。",
+      "把 `p[4]` 和 `p[1]` 展开，前者比后者多出的正是下标 1、2、3 的三项。所以要累加半开区间 `[left, right)` 中的读数，只需算 `p[right] - p[left]`。两端相等时结果为 0，右端取 n 时正好用到表的最后一项。",
+      "建表花费 O(n) 时间和 O(n) 额外空间。此后每次查询只读两项，花费 O(1) 时间。对于一批固定的读数，查询次数越多，越能省去重复的加法。"
+    ],
+    "example": "steps = [3, 2, -1, 4, 2]\ntotal = 0\nprint(total)\nfor d in steps:\n    total = total + d\n    print(total)",
+    "explanation": "程序逐行输出 `0`、`3`、`5`、`4`、`8`、`10`。读到负数时，小车从 5 米处退回 4 米处。用第 4 秒末的 8 减去第 1 秒末的 3，恰好得到手算的 5。变量 `total` 只记住了最新的位置，要随时查询以前的区间，还得把每个位置留下来。",
+    "task": "补全两个函数。`prefix(steps)` 接受整数列表，返回以 0 开头的前缀和表，空列表也应返回 `[0]`。`interval(p, left, right)` 接受已建好的表和整数端点，满足 `0 <= left <= right < len(p)`，用一次减法返回区间净位移。保留四次打印，依次检查整张表、跨三秒的位移、反向移动和空区间。",
+    "starter": "def prefix(steps):\n    p = [0]\n    for d in steps:\n        p.append(d)\n    return p\n\ndef interval(p, left, right):\n    return p[right]\n\nsteps = [3, 2, -1, 4, 2]\np = prefix(steps)\nprint(p)\nprint(interval(p, 1, 4))\nprint(interval(p, 2, 3))\nprint(interval(p, 5, 5))",
+    "expected": "[0, 3, 5, 4, 8, 10]\n5\n-1\n0",
+    "hint": "每次调用 `p.append(...)` 前，`p[-1]` 就是最新的累计值。读到第二个数 2 时，应当追加 5。查询时想一想，到右端为止的总和里，多算了哪一段？",
+    "solution": "def prefix(steps):\n    p = [0]\n    for d in steps:\n        p.append(p[-1] + d)\n    return p\n\ndef interval(p, left, right):\n    return p[right] - p[left]\n\nsteps = [3, 2, -1, 4, 2]\np = prefix(steps)\nprint(p)\nprint(interval(p, 1, 4))\nprint(interval(p, 2, 3))\nprint(interval(p, 5, 5))",
+    "extension": "若记录仪给出的第一个数增加 1，表中哪些项会改变？为什么 `interval(p, 1, 4)` 仍旧等于 5？再试着说出修改任意一个读数后，哪些区间的答案需要改变。"
+  },
+  {
+    "id": "sliding-window",
+    "title": "滑动窗口与最大净位移",
+    "summary": "让一段固定长度的时间向右移动，每次只更新移出和移入的两项。",
+    "minutes": 16,
+    "paragraphs": [
+      "小车每秒的位移依次为 `[3, 2, -1, 4, 2]` 米。从哪个整秒时刻出发，接下来两秒的净位移最大？把开头两项框起来，得到 5 米。把框向右移一格，第二项仍在框内，第一项移出，第三项移入。新和为 `5 - 3 + (-1)`，即 1 米。",
+      "这个框叫滑动窗口。设列表共有 n 项，窗口固定包含 k 项，下一个进入窗口的下标是 i。移动前，`total` 等于 `[i - k, i)` 各项之和。减去 `steps[i - k]`，再加上 `steps[i]`，就得到新区间 `[i - k + 1, i + 1)` 的和。只要第一个窗口算对了，每次移动都能保持这个关系。",
+      "前缀和也能快速求出各段的和。如果只按顺序考察固定长度的窗口，就可以省去整张表。先累加 k 项，再移动 n − k 次，共用 O(n) 时间，除输入列表外只需 O(1) 空间。对照下面逐段重新求和的写法，找一找哪几项被加了两次。"
+    ],
+    "example": "steps = [3, 2, -1, 4, 2]\nk = 2\nfor start in range(len(steps) - k + 1):\n    total = 0\n    for i in range(start, start + k):\n        total = total + steps[i]\n    print(start, total)",
+    "explanation": "每行先输出起点，再输出窗口和，依次为 `0 5`、`1 1`、`2 3`、`3 6`。最后一段占用下标 3 和 4，起点为 3。一般地，最后的起点为 `len(steps) - k`，所以外层 `range` 的终点还要加 1。内层循环对每个窗口都做 k 次加法，合计 `k * (len(steps) - k + 1)` 次。",
+    "task": "修改 `best_start(steps, k)`。给定非空整数列表和满足 `1 <= k <= len(steps)` 的整数 k，用滑动窗口返回连续 k 项之和最大时的起始下标。若有并列，返回最早的起点。保留三次调用，每行打印一个整数，依次检验末段胜出、所有位移均为负和并列最大。",
+    "starter": "def best_start(steps, k):\n    total = 0\n    for i in range(k):\n        total = total + steps[i]\n    best = 0\n    start = 0\n    for i in range(k, len(steps)):\n        total = total + steps[i]\n        if total >= best:\n            best = total\n            start = i\n    return start\n\nsteps = [3, 2, -1, 4, 2]\nprint(best_start(steps, 2))\nprint(best_start([-5, -2, -1], 2))\nprint(best_start([4, 1, 4], 2))",
+    "expected": "3\n1\n0",
+    "hint": "第一个窗口已经算完，直接用它的和初始化 `best`。若所有窗口和都为负，有窗口能超过初值 0 吗？移动时，i 是刚进入的下标，先找到离开的下标，再想想新窗口从哪里开始。只有严格超过纪录时才换起点。",
+    "solution": "def best_start(steps, k):\n    total = 0\n    for i in range(k):\n        total = total + steps[i]\n    best = total\n    start = 0\n    for i in range(k, len(steps)):\n        total = total - steps[i - k] + steps[i]\n        if total > best:\n            best = total\n            start = i - k + 1\n    return start\n\nsteps = [3, 2, -1, 4, 2]\nprint(best_start(steps, 2))\nprint(best_start([-5, -2, -1], 2))\nprint(best_start([4, 1, 4], 2))",
+    "extension": "取 k 为 1 时，这个问题等价于查找什么？取 k 为整个列表的长度时，哪个循环会跳过？再用前缀和为每个起点算一次窗口和，与滑动窗口逐项对照。若希望并列时保留最晚的起点，需要改哪个比较符号？"
   }
 ]

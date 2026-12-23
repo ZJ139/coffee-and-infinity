@@ -1,0 +1,110 @@
+{
+  "python/differences": [
+    {
+      "call": "differences([])",
+      "expected": "[]"
+    },
+    {
+      "call": "differences([-7])",
+      "expected": "[]"
+    },
+    {
+      "call": "differences([9, 4, 4, 11])",
+      "expected": "[-5, 0, 7]"
+    },
+    {
+      "call": "differences([-2, 3, -1, -8])",
+      "expected": "[5, -4, -7]"
+    }
+  ],
+  "python/frequencies": [
+    {
+      "call": "frequencies([])",
+      "expected": "{}"
+    },
+    {
+      "call": "frequencies([0, 0, 0])",
+      "expected": "{0: 3}"
+    },
+    {
+      "call": "frequencies([-3, 3, -3, 0, 3])",
+      "expected": "{-3: 2, 3: 2, 0: 1}"
+    },
+    {
+      "call": "frequencies([7, -1, 7, 7, -1])",
+      "expected": "{7: 3, -1: 2}"
+    }
+  ],
+  "algorithms/prefix-sums": [
+    {
+      "call": "prefix([])",
+      "expected": "[0]"
+    },
+    {
+      "call": "interval([0, -4, -1, -6], 0, 3)",
+      "expected": "-6"
+    },
+    {
+      "call": "interval([0, 8, 2, 9], 1, 1)",
+      "expected": "0"
+    },
+    {
+      "call": "interval(prefix([5, -7, 1, 6]), 1, 3)",
+      "expected": "-6"
+    }
+  ],
+  "algorithms/sliding-window": [
+    {
+      "call": "best_start([2, 8, 8, 3], 1)",
+      "expected": "1"
+    },
+    {
+      "call": "best_start([-8, -3, -1, -2], 2)",
+      "expected": "2"
+    },
+    {
+      "call": "best_start([4, -7, 5], 3)",
+      "expected": "0"
+    },
+    {
+      "call": "best_start([6, 2, -3, 7, 1], 2)",
+      "expected": "0"
+    }
+  ],
+  "computing/central-difference": [
+    {
+      "call": "central([7, 2, -1], 1, 0.5)",
+      "expected": "-8.0"
+    },
+    {
+      "call": "central([3, 6, 3], 1, 2)",
+      "expected": "0.0"
+    },
+    {
+      "call": "central([3, 5, 4, 8, 10], 3, 2)",
+      "expected": "1.5"
+    },
+    {
+      "call": "central([0, 1, 3, 5, 8], 2, 0.25)",
+      "expected": "8.0"
+    }
+  ],
+  "computing/trapezoid": [
+    {
+      "call": "trapezoid([-3], 0.5)",
+      "expected": "0.0"
+    },
+    {
+      "call": "trapezoid([3, -1], 0.25)",
+      "expected": "0.25"
+    },
+    {
+      "call": "trapezoid([-2, -2, -2], 2)",
+      "expected": "-8.0"
+    },
+    {
+      "call": "trapezoid([1, 4, -2, 1], 0.5)",
+      "expected": "1.5"
+    }
+  ]
+}
