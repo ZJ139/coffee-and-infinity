@@ -236,7 +236,7 @@ updated_at: "2026-12-23"
 
 ## 发布验收记录
 
-绪论和正文至 §7.4 已完成正式网页与 PDF 验收。正文进度为 **40/42**，绪论单独记录。G16（§7.5—7.6）待正式网页与 PDF 验收。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+七章正文 **42/42** 节均已完成正式网页与 PDF 验收。绪论单独验收，附录独立验收 0/3。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -736,3 +736,15 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 | 346、348、350（349、351、353） | 附录 C 的参数式与度量程序 | §7.6.2、§7.6.8，圆柱及单位球验算。DG-202 |
 
 两节均无教材编号图。圆柱的展开与平行截面是按参数式绘制的两幅补图。§7.6 无独立教材习题，例 3 的逆命题已补证。书末提示止于印刷第 364 页的 §6.5。两节各有七分钟思考题、四道原创进阶题及解答、改变条件的闭卷自测与核对。
+
+### G16 正式发布与验收
+
+[讲义与配图 #289](https://github.com/ZJ139/coffee-and-infinity/pull/289) 已合并至 [f20137c](https://github.com/ZJ139/coffee-and-infinity/commit/f20137cd733ec83d78b9c37cb83f4fb87fd0c6a7)。[全站构建、部署与正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51236424336) 均通过。全站 233 项测试通过，预编译 53843 个去重公式，核查 1320 份 HTML 和 283913 个站内链接及资源。
+
+[正式域名逐节检查](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51236424336/job/158274149571) 的第 8、9 项核对了七章目录、§7.4 至 §7.6 的双向导航、下载入口、插图、题数、目次定位、公式图像与辅助 MathML。Chromium 模拟视口宽度为 320、360、375、390、430、768、820、1024、1100、1440 像素。§7.6 在 360 像素时文档宽 361 像素，符合原有 1 像素容差，其余各档均与视口等宽。未使用实体手机或平板。两份正式 PDF 的 SHA-256 均与逐页校对稿一致。
+
+- [§7.5 曲面上的曲线](https://zj139.github.io/coffee-and-infinity/notes/730c53ecb8a58d45f26546ca/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-5)。376 处公式和对应 MathML、297 个去重公式图像、1 幅插图、8 个目次目标。教材 3 题全解，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-5.pdf) 共 13 页，338613 字节，SHA-256 为 `967edab957277e0ceadfdffa8a717276c9056c04aabf06ca2fe19b23ca383724`。
+
+- [§7.6 应用举例](https://zj139.github.io/coffee-and-infinity/notes/251c63e22d396f16dd9f73a4/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-6)。277 处公式和对应 MathML、238 个去重公式图像、1 幅插图、8 个目次目标。教材无独立习题，例 3 的逆命题已补证，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-6.pdf) 共 10 页，315227 字节，SHA-256 为 `9d75eed9abf51390232dad5185f874416eec7cb13492eef183777c00b0703712`。
+
+七章正文 **42/42** 节已正式验收，G01—G16 全部完成。绪论另计，已验收。附录 A、B、C 另计，独立验收 0/3。复习可从 §7.5 习题 1 和 §7.6 问题 D 开始，用渐近线网重新推出正弦–Gordon 方程。
