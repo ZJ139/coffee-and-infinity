@@ -18,7 +18,7 @@ for (const engine of ['webkit','chromium']) {
       await eq.scrollIntoViewIfNeeded();
       await page.waitForTimeout(800);
       for (const style of (mode === "lm"? ["old","reset","nowrap","reset-webkit"]:["old"])) {
-      const overrides={old:'',reset:'.reader-native mtable mtd:nth-child(n){text-align:center!important}',nowrap:'.reader-native mtd *{text-align:initial!important;overflow-wrap:normal;white-space:nowrap}',"reset-webkit":'.reader-native mtable mtd:nth-child(n){text-align:center!important}.reader-native mtd *{text-align:initial!important;overflow-wrap:normal;white-space:nowrap}'};
+      const overrides={old:'/* original */',reset:'.reader-native mtable mtd:nth-child(n){text-align:center!important}',nowrap:'.reader-native mtd *{text-align:initial!important;overflow-wrap:normal;white-space:nowrap}',"reset-webkit":'.reader-native mtable mtd:nth-child(n){text-align:center!important}.reader-native mtd *{text-align:initial!important;overflow-wrap:normal;white-space:nowrap}'};
       const sheet=await page.addStyleTag({content:overrides[style]});
       console.log(engine,mode,style,JSON.stringify(await eq.evaluate(async el=>{
         await document.fonts.ready;
