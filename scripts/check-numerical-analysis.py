@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–5.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–5.11。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -58,8 +58,8 @@ def cell(text):
     return D(re.sub(r"\\times10\^\{(-?\d+)\}", r"e\1", text))
 
 
-def compare(section, expected):
-    path = NOTES / f"ch01-s{section}.md"
+def compare(section, expected, chapter=1):
+    path = NOTES / f"ch{chapter:02d}-s{section}.md"
     rows = [(n, line) for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
             if re.match(r"^\|\s*\$?[-−]?\d", line)]
     check(len(rows) == len(expected), f"{path.name}：{len(rows)} 行数据，应为 {len(expected)} 行")
@@ -857,6 +857,175 @@ def jacobi_table(verify_text):
     print("例 5.3 已用高精度正交乘积核对五行数表和第三轮第一列的残差。")
 
 
+def shifted_spectra(verify_text):
+    # 从例 5.6 的精确数据出发。按列恢复 Q，使反迭代可以在原坐标独立复核。
+    A=[[4,1,2,1,2],[1,3,0,-3,4],[2,0,1,2,2],[1,-3,2,4,1],[2,4,2,1,1]]
+    a=[D(4),D(53)/10,D(97)/1710,D(20485)/3933,-D(36)/23]
+    b=[-D(10).sqrt(),-3*D(19).sqrt()/10,26*D(230).sqrt()/171,-18*D(19).sqrt()/23]
+    T=[[a[i] if i==j else b[min(i,j)] if abs(i-j)==1 else D(0)
+        for j in range(5)] for i in range(5)]
+    def dot(x,y):
+        return sum(s*t for s,t in zip(x,y))
+    def apply(M,x):
+        return [dot(row,x) for row in M]
+    def length(x):
+        return dot(x,x).sqrt()
+    def residual(M,x,mu):
+        return length([s-mu*t for s,t in zip(apply(M,x),x)])
+    def quotient(M,x):
+        return dot(apply(M,x),x)/dot(x,x)
+    columns=[[D(i==0) for i in range(5)]]
+    for j in range(4):
+        q=columns[j]
+        old=columns[j-1] if j else [D(0)]*5
+        columns.append([(v-a[j]*u-b[j-1]*w)/b[j]
+                        for v,u,w in zip(apply(A,q),q,old)])
+    Q=list(zip(*columns))
+    check(all(abs(dot(x,y)-(i==j))<D('1e-85') and abs(dot(x,apply(A,y))-T[i][j])<D('1e-85')
+              for i,x in enumerate(columns) for j,y in enumerate(columns)),"例 5.6 正交基与三对角化")
+
+    # 在整个移位矩阵上旋转各行和各列，不假设第二条上副对角线为零。
+    def step(M):
+        n=len(M)
+        mu=M[-1][-1]
+        R=[[v-mu*(i==j) for j,v in enumerate(row)] for i,row in enumerate(M)]
+        rotations=[]
+        for p in range(n-1):
+            x,y=R[p][p],R[p+1][p]
+            r=length([x,y])
+            c,s=(x/r,y/r) if r else (D(1),D(0))
+            rotations.append((c,s))
+            for j in range(n):
+                x,y=R[p][j],R[p+1][j]
+                R[p][j],R[p+1][j]=c*x+s*y,c*y-s*x
+        for p,(c,s) in enumerate(rotations):
+            for row in R:
+                x,y=row[p],row[p+1]
+                row[p],row[p+1]=c*x+s*y,c*y-s*x
+        for i in range(n):
+            R[i][i]+=mu
+        check(all(abs(R[i][j]-R[j][i])<D("1e-85") and
+                  (abs(i-j)<=1 or abs(R[i][j])<D("1e-85"))
+                  for i in range(n) for j in range(n)),"例 5.9 换序后的对称性与带宽")
+        return R
+    M,rows,values,total=T,[],[],D(0)
+    for n,steps in [(5,6),(4,1),(3,2)]:
+        for k in range(steps+1):
+            d,e=M[-1][-1],M[-1][-2]
+            rows.append((n,k,fixed(d,12),fixed(e,12)))
+            check((abs(e)<D('1e-7'))==(k==steps),f"例 5.9 第 {n} 阶块第 {k} 步分块判据")
+            if k<steps:
+                M=step(M)
+        values.append(d)
+        total+=abs(e)
+        M=[row[:-1] for row in M[:-1]]
+    center=(M[0][0]+M[1][1])/2
+    radius=length([M[0][0]-center,M[0][1]])
+    values.extend((center-radius,center+radius))
+    check(total<D("5.36e-8") and [fixed(x,6) for x in values]==
+          list(map(D,["-3.282417","-0.671121","1.689573","7.170259","8.093705"])),
+          "例 5.9 分块扰动与五个特征值")
+    if verify_text:
+        compare(7,rows,5)
+
+    # 例 5.10：先检查印出的两组坐标究竟满足哪个特征方程。
+    u=[D(x)/10000 for x in (-249,-5952,-1920,-2885,7246)]
+    v=[D(x)/10000 for x in (-249,-574,-3164,4256,8455)]
+    theta=D("8.094")
+    check(fixed(length([x-y for x,y in zip(apply(Q,v),u)]),6)==D("0.000033"),
+          "例 5.10 两组教材坐标的变换")
+    for M,x,large,small,rho in [(A,u,"11.37656","0.000504","-3.28241665"),
+                                (T,v,"11.37658","0.000270","-3.28241667")]:
+        check(fixed(residual(M,x,theta),5)==D(large) and
+              fixed(residual(M,x,D("-3.2824")),6)==D(small) and fixed(quotient(M,x),8)==D(rho),
+              "例 5.10 教材向量的两个残差与实际瑞利商")
+
+    # 分解固定的移位三对角矩阵，反复对不同的右端项做前代与回代。
+    pivots=[a[0]-theta]
+    factors=[]
+    for d,e in zip(a[1:],b):
+        factors.append(e/pivots[-1])
+        pivots.append(d-theta-e*factors[-1])
+    v=[1/D(5).sqrt()]*5
+    rows=[]
+    for k in range(1,5):
+        w=v[:]
+        for i,m in enumerate(factors):
+            w[i+1]-=m*w[i]
+        w[-1]/=pivots[-1]
+        for i in reversed(range(4)):
+            w[i]=(w[i]-b[i]*w[i+1])/pivots[i]
+        scale=length(w)
+        v=[x/scale for x in w]
+        rho=quotient(T,v)
+        eta=residual(T,v,rho)
+        rows.append((k,fixed(v[0],8),fixed(rho,12),sig(eta,4)))
+        check((eta<D("1e-12"))==(k==4) and abs(residual(A,apply(Q,v),rho)-eta)<D("1e-85"),
+              f"例 5.10 第 {k} 步的停止准则与原坐标残差")
+    check([fixed(t,8) for t in v+apply(Q,v)]==list(map(D,[
+          ".57239722","-.74099292",".19885502",".27287343","-.09637270",
+          ".57239722",".50276580",".33594382",".06972006",".54942591"]))
+          and fixed(residual(A,apply(Q,v),theta),6)==D("0.000295"),"例 5.10 第四步的两组向量")
+    if verify_text:
+        compare(8,rows,5)
+    print("例 5.9、5.10 已复算 12 行移位 QR、4 行反迭代和两组教材坐标的误配。")
+
+
+def spectral_errors(verify_text):
+    # 例 5.11：直接按行列式展开，高精度二分后另用分数隔离每个舍入区间。
+    def determinant(x,r):
+        one=type(x)(1)
+        return (x-1)*((x-r)*(x-one/5)-one/16)-(x-one/5)/4-r/4-r*r*(x-r)
+    def spectrum(r,places):
+        r0=D(r.numerator)/r.denominator
+        roots=[]
+        for i,(lo,hi,p) in enumerate(zip(["0","0.01","1"],["0.01","1","2"],places)):
+            z=root(lambda x: determinant(x,r0),lo,hi)
+            mid=Fraction(fixed(z,p))
+            h=Fraction(1,2*10**p)
+            check(Fraction(lo)<mid-h<mid+h<Fraction(hi) and
+                  (-1)**i*determinant(mid-h,r)<0<(-1)**i*determinant(mid+h,r),
+                  f"例 5.11 第 {i+1} 个根的有理数隔离")
+            roots.append(z)
+        return roots
+    L=spectrum(Fraction(1,3),[12]*3)
+    U=spectrum(Fraction("0.3333"),[12]*3)
+    places=[12,10,9]
+    V=spectrum(Fraction("0.33333333"),places)
+    check([fixed(z,p) for z,p in zip(V,places)]==
+          list(map(D,[".002687338072",".1223270673","1.408318925"])),"例 5.11 教材的八位小数输入")
+    delta=[x-y for x,y in zip(L,U)]
+    check(max(map(abs,delta))<D("3.3e-5")<D(1)/30000<D("3.34e-5") and
+          [fixed(z*10**5,5) for z in delta]==list(map(D,["2.28464","-1.43874","2.48743"])) and
+          fixed(100*delta[0]/L[0],3)==D(".850") and fixed(100*delta[2]/L[2],5)==D(".00177"),
+          "例 5.11 扰动上界、绝对与相对变化")
+    if verify_text:
+        compare(10,[(i,fixed(x,12),fixed(y,12)) for i,(x,y) in enumerate(zip(L,U),1)],5)
+
+    # 习题 5.10：正数归一化不改变方向与瑞利商。
+    x,y=Fraction(1),Fraction(1)
+    for k,(a,b) in enumerate([(2,5),(10,19)],1):
+        x,y=y/2,(2*x+3*y)/4
+        check(x>0 and x*b==y*a,f"习题 5.10 第 {k} 步的方向")
+    u,v=2*x+2*y,2*x+5*y
+    rho=(x*u+y*v)/(x*x+y*y)
+    eta=abs(x*v-y*u)/(x*x+y*y)
+    norm=(D((x*x+y*y).numerator)/(x*x+y*y).denominator).sqrt()
+    components=[D(z.numerator)/z.denominator/norm for z in (x,y)]
+    errors=[100*abs(z*D(5).sqrt()/j-1) for j,z in enumerate(components,1)]
+    check([fixed(z,6) for z in components]==[D(".465746"),D(".884918")] and
+          [fixed(z,2) for z in errors]==[D("4.14"),D("1.06")] and
+          (2*x-y)/(x+2*y)==Fraction(1,48),"习题 5.10 单位向量分量误差与夹角")
+    check(rho==Fraction(2765,461) and (6-rho)/6==Fraction(1,2766) and
+          eta==Fraction(48,461) and eta**2/(rho-1)==6-rho,"习题 5.10 与 §5.11.4 误差等号")
+    K,t=D(1000),D("1e-4")
+    d=root(lambda z:z*(z+1)-K*t,0,1)
+    gamma=K/(1+K*K).sqrt()
+    check(fixed(d,6)==D(".091608") and fixed(d/t,0)==916 and
+          d<=t*((1+gamma)/(1-gamma)).sqrt()<=D(".20000005"),"§5.11 非对称扰动与条件数")
+    print("例 5.11 已验证 9 个有理数隔离区间，核对习题 5.10 与 §5.11 的放大倍数及等号。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -871,6 +1040,8 @@ if __name__ == "__main__":
         rounded_roots(not args.numbers_only)
         symmetric_spectra(not args.numbers_only)
         jacobi_table(not args.numbers_only)
+        shifted_spectra(not args.numbers_only)
+        spectral_errors(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

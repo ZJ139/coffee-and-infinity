@@ -31,7 +31,7 @@ test('numerical analysis only links real notes and attachments, with a connected
   const sections=catalog.chapters.flatMap(c=>c.sections).filter(s=>notes.some(n=>n.sourcePath===s.sourcePath));
   const sequence=['notes/numerical-analysis/introduction.md',...sections.map(s=>s.sourcePath)];
   assert.ok(html.includes('已发布 '+sections.length+' / 106 节'));
-  assert.ok(sections.length>=34);
+  assert.ok(sections.length>=39);
   const get=(path:string)=>{const e=notes.find(n=>n.sourcePath===path);assert.ok(e,path);return e};
   const lectures=sequence.map(get);
   lectures.forEach((e,i)=>{
@@ -73,16 +73,22 @@ test('numerical analysis only links real notes and attachments, with a connected
     const pattern=new RegExp('^\\*\\*'+kind+' 4\\.(\\d+)(?=（|\\*\\*)','gm');
     assert.deepEqual([...fourth.matchAll(pattern)].map(m=>Number(m[1])),Array.from({length:n},(_,i)=>i+1));
   }
-  const spectral=lectures.slice(29,35);
-  assert.deepEqual(spectral.map(e=>e.sourcePath),catalog.chapters[4].sections.slice(0,6).map(s=>s.sourcePath));
+  const spectral=lectures.slice(29,40);
+  assert.deepEqual(spectral.map(e=>e.sourcePath),catalog.chapters[4].sections.map(s=>s.sourcePath));
   const fifth=spectral.map(e=>e.body).join('\n');
-  const covered=['5.1','5.2','5.3','5.4','5.12','5.13'];
+  const covered=Array.from({length:13},(_,i)=>'5.'+(i+1));
   assert.deepEqual([...fifth.matchAll(/^### 习题 (5\.\d+)/gm)].map(m=>m[1]).sort((a,b)=>a.length-b.length||a.localeCompare(b)),covered);
-  assert.deepEqual([...review.matchAll(/^- \[习题 (5\.\d+)/gm)].map(m=>m[1]).filter(n=>covered.includes(n)),covered);
-  for(const [kind,n] of [['引理',4],['定义',6],['例',8],['定理',9]] as const){
+  assert.deepEqual([...review.matchAll(/^- \[习题 (5\.\d+)/gm)].map(m=>m[1]),covered);
+  for(const [kind,n] of [['引理',4],['定义',7],['例',11],['定理',16]] as const){
     const pattern=new RegExp('^\\*\\*'+kind+' 5\\.(\\d+)(?=（|\\*\\*)','gm');
     assert.deepEqual([...fifth.matchAll(pattern)].map(m=>Number(m[1])),Array.from({length:n},(_,i)=>i+1));
   }
+  const qr=spectral[6];
+  for(const sub of catalog.chapters[4].sections[6].subsections??[]){
+    assert.ok(qr.body.includes('## '+sub.number+' '+sub.title));
+  }
+  assert.match(html,/id="shift-experiment"/);
+  assert.ok(html.includes('/qr-shift.js'));
   assert.match(html,/id="jacobi-experiment"/);
   assert.ok(html.includes('/jacobi-rotation.js'));
   assert.match(html,/id="circle-experiment"/);

@@ -700,6 +700,96 @@ def spectral_figures():
     export(fig,"sturm-count")
 
 
+
+def spectral_accuracy():
+    """Chapter 5 supplements. Use the QR rotation, never rounded table entries."""
+    def graph(xrange, yrange, ticks, vertical):
+        fig, ax = plt.subplots(figsize=(6.4,3.65))
+        fig.subplots_adjust(.155,.16,.967,.93)
+        ax.set_xlim(*xrange)
+        ax.set_ylim(*yrange)
+        ax.set_xticks(ticks)
+        ax.set_yticks(vertical)
+        ax.tick_params(labelsize=13,colors=INK,length=3)
+        ax.spines[["top","right"]].set_visible(False)
+        ax.grid(axis="y",lw=.65,color=INK,alpha=.18)
+        return fig,ax
+
+    fig,ax=graph((-.2,12.35),(-12.6,1.1),range(0,13,2),[0,-3,-6,-9,-12])
+    ax.set_yticklabels([r"$1$",*[rf"$10^{{-{k}}}$" for k in (3,6,9,12)]])
+    for dynamic,color,mark in [(False,ORANGE,"s"),(True,BLUE,"o")]:
+        T=np.array([[13.,4.],[4.,10.]])
+        offsets=[]
+        for k in range(13):
+            offsets.append(abs(T[1,0]))
+            if offsets[-1]<1e-6:
+                break
+            mu=T[1,1] if dynamic else 9.
+            c,s=T[0,0]-mu,T[1,0]
+            Q=np.array([[c,-s],[s,c]])/np.hypot(c,s)
+            T=Q.T@T@Q
+        ax.plot(range(len(offsets)),np.log10(offsets),lw=2.1,color=color,
+                marker=mark,ms=6,mec="white",mew=.6)
+    label(ax,8.8,-2.5,r"\mu=9",ORANGE)
+    label(ax,6.1,-9.9,r"\mu_k=d_k",BLUE)
+    label(ax,11.45,-11.5,"k")
+    export(fig,"qr-shift")
+
+    fig,ax=graph((0,np.pi/2),(1.87,5.25),np.arange(5)*np.pi/8,[2,3,4,5])
+    ax.set_xticklabels([r"$0$",r"$\pi/8$",r"$\pi/4$",r"$3\pi/8$",r"$\pi/2$"])
+    x=np.linspace(0,np.pi/2,301)
+    line(ax,x,2+3*np.sin(x)**2,BLUE,2.5)
+    t=np.pi/6
+    line(ax,[0,t,t],[2.75,2.75,2],ORANGE,1.65)
+    dot(ax,t,2.75,ORANGE,8)
+    label(ax,.33,3.22,r"R=2.75",ORANGE)
+    label(ax,.62,4.58,r"2+3\sin^2\varphi",BLUE)
+    label(ax,1.47,2.29,r"\varphi")
+    export(fig,"rayleigh-angle")
+
+    fig,ax=graph((0,1),(-.025,.47),[0,.25,.5,.75,1],[0,np.pi/16,np.pi/8])
+    ax.set_yticklabels([r"$0$",r"$\pi/16$",r"$\pi/8$"])
+    h=np.linspace(0,1,301)
+    line(ax,h,.5*np.arctan(h),BLUE,2.45)
+    line(ax,[0,1],[np.pi/8,np.pi/8],ORANGE,2.45)
+    ax.plot(0,np.pi/8,"o",mfc="white",mec=ORANGE,mew=1.65,ms=7,clip_on=False,zorder=4)
+    ax.plot(1,np.pi/8,"o",mfc=BLUE,mec="white",ms=8,clip_on=False,zorder=5)
+    label(ax,.24,.318,r"\gamma=2h",ORANGE)
+    label(ax,.72,.19,r"\gamma=2",BLUE)
+    label(ax,.94,.024,"h")
+    export(fig,"gap-angle")
+
+    fig,axs=plt.subplots(1,2,figsize=(7.8,3.2),gridspec_kw={"width_ratios":[1,1.65]})
+    fig.subplots_adjust(.015,.025,.985,.975,wspace=.08)
+    for a in axs:
+        a.set_aspect("equal")
+        a.set_axis_off()
+    def arrow(a,p,q,color):
+        a.annotate("",q,p,arrowprops=dict(arrowstyle="-|>",lw=2.3,color=color,
+                   mutation_scale=15,shrinkA=0,shrinkB=0))
+    a=axs[0]
+    a.set_xlim(-.18,1.28)
+    a.set_ylim(-.45,.93)
+    t=np.linspace(0,np.pi/2,150)
+    line(a,np.cos(t),np.sin(t),INK,.8)
+    arrow(a,(0,0),(1,0),BLUE)
+    arrow(a,(0,0),(3/sqrt(10),1/sqrt(10)),ORANGE)
+    label(a,1.066,-.12,"x_1",BLUE)
+    label(a,1.066,.396,"x_2",ORANGE)
+    label(a,-.055,-.114,"O")
+    a=axs[1]
+    a.set_xlim(-3.4,.72)
+    a.set_ylim(-.75,1.65)
+    arrow(a,(0,0),(-3,0),BLUE)
+    arrow(a,(-3,0),(0,1),ORANGE)
+    arrow(a,(0,0),(0,1),INK)
+    label(a,-1.5,-.28,"-3x_1",BLUE)
+    label(a,-1.79,.86,r"\sqrt{10}\,x_2",ORANGE)
+    label(a,.26,.61,"e_2")
+    label(a,.095,-.23,"O")
+    export(fig,"skew-basis")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -721,3 +811,4 @@ if __name__ == "__main__":
     newton_projection()
     exponential_atlas()
     spectral_figures()
+    spectral_accuracy()

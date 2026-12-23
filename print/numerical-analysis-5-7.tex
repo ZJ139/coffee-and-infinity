@@ -1,0 +1,399 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第5章　对称矩阵的特征值与特征向量}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={5.7 QR 算法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 5.7 QR 算法\par}\vspace{6pt}
+{\large 第5章　对称矩阵的特征值与特征向量\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　设 \(A\) 为实对称矩阵。假如猜中了它的一个特征值 \(\mu\)，把 \(A-\mu I\) 用正交行变换化成上三角矩阵 \(R\)，并且最后一行全为零。若把刚才的行变换从右边逆着乘回去，最后一行会怎样？怎样才能让最后一列也只剩一个对角元？
+
+\textbf{教材范围}　第 162---166 页 §5.7.1、§5.7.2，式 (5.33)---(5.35) 与例 5.9。第 177 页习题 5.7---5.9。下文补出中间矩阵的带宽、奇异移位时的分解约定、分块的误差界与二阶情形的收敛证明。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{5.7.1 再看 QR 分解}\label{ux518dux770b-qr-ux5206ux89e3}
+
+§5.6 可以指定一个名次，再把相应的特征值夹在越来越短的区间内。若要全部特征值，还有另一种思路。把矩阵看作同一个线性变换在一组正交基下的表示。每换一次基，让其中一个基向量更接近特征向量。一旦它成为特征向量，对称性便使其正交补也成为不变子空间，问题随即降低一阶。
+
+怎样用很少的运算换一次基？§2.9 用矩形矩阵的列向量构造了简化 QR 分解。现在先按 §5.5 把实对称矩阵化成三对角矩阵。每列在对角线下至多只有一个数要消去，转动相邻两行就够了。
+
+设 \(M\) 为当前矩阵，\(G_p\) 为定义 5.2 中作用于第 \(p,p+1\) 个坐标的平面旋转，在这两个坐标上的矩阵为
+
+\[
+\begin{pmatrix}c&s\\-s&c\end{pmatrix},
+\qquad c^2+s^2=1.
+\]
+
+在式 (5.33) 的左乘 \(B=G_pM\) 中，记 \(x=m_{pp}\)，\(y=m_{p+1,p}\)。我们希望 \(-sx+cy=0\)。若 \((x,y)\ne(0,0)\)，令
+
+\[
+\rho=\sqrt{x^2+y^2},\qquad
+c=\frac{x}{\rho},\qquad s=\frac{y}{\rho}.
+\]
+
+这就是式 (5.34)。只要把第一行的方向取为 \((x,y)\) 的方向，第二行便与它垂直，于是
+
+\[
+\begin{pmatrix}c&s\\-s&c\end{pmatrix}
+\begin{pmatrix}x\\y\end{pmatrix}
+=\begin{pmatrix}\rho\\0\end{pmatrix}.
+\]
+
+若 \(x=0\) 而 \(y\ne0\)，直接取 \(c=0\)，\(s\) 为 \(y\) 的符号。若两数全为零，取 \(c=1,s=0\)。实际求长度时可先除以两者绝对值中的较大者，求出缩放后的长度再乘回来，以免平方时上溢或下溢。
+
+\textbf{旋转还改变了哪里？} 两行中的每一列都受同一个旋转作用。取
+
+\[
+M=\begin{pmatrix}3&4&0\\4&2&5\\0&5&1\end{pmatrix}.
+\]
+
+第一列用 \(c=\frac35\)，\(s=\frac45\)，所得矩阵为
+
+\[
+G_1 M=\begin{pmatrix}
+5&4&4\\
+0&-2&3\\
+0&5&1
+\end{pmatrix}.
+\]
+
+第一行第三列由 \(0\) 变成了 \(4\)。第二次旋转只动后两行，因而这个 \(4\) 一直留在最终的 \(R\) 中。
+
+一般地，令 \(M_0=A\)，依次取 \(p=1,\ldots,n-1\)，用 \(M_{p-1}\) 当前第 \(p\) 列的两个数选取 \(G_p\)，再令 \(M_p=G_pM_{p-1}\)。在第 \(p\) 次旋转之前，第 \(p\) 行与第 \(p+1\) 行的前 \(p-1\) 个元素都已为零。前者刚经过上一次消元，后者尚未动过。两行在第 \(p+2\) 列以右也都为零。因此只需处理第 \(p\) 到第 \(\min(p+2,n)\) 列。做完这次旋转，第 \(p\) 行就定下来了。
+
+把这 \(n-1\) 次左乘连起来，得式 (5.35) 及所求分解，
+
+\[
+\begin{aligned}
+R&=G_{n-1}\cdots G_2G_1 A,\\
+Q&=G_1^T G_2^T\cdots G_{n-1}^T,\\
+A&=QR.
+\end{aligned}
+\]
+
+\textbf{教材校注}　第 163---164 页只列出了两行在主对角附近四个位置的变化。实际上，中间矩阵可以出现第二条上副对角线。\(R\) 满足 \(r_{ij}=0\) 当 \(j<i\) 或 \(j>i+2\)，一般有三条可能非零的对角线。下文将证明，做完一次完整的迭代，对称三对角结构又会恢复。
+
+\Needspace{6\baselineskip}\section{5.7.2 QR 算法的定义}\label{qr-ux7b97ux6cd5ux7684ux5b9aux4e49}
+
+回到开头的问题。任何矩阵的零行在右乘后仍是零行。若把左乘的正交矩阵记为 \(Q^T\)，要保持对称性，恰好应该在右边乘 \(Q\)。算完以后再把减去的 \(\mu I\) 加回来，最后一个对角元就成了 \(\mu\)。
+
+即使只猜到一个近似值，也可照样做。置 \(A^{(0)}=A\)。给定实对称三对角矩阵 \(A^{(k)}\)，选实数 \(\mu_k\)，用刚才的相邻旋转计算
+
+\[
+\begin{aligned}
+A^{(k)}-\mu_k I&=Q^{(k)}R^{(k)},\\
+A^{(k+1)}&=R^{(k)}Q^{(k)}+\mu_k I.
+\end{aligned}
+\]
+
+为看清构造，暂记 \(A^{(k)}=T\)，\(A^{(k+1)}=B\)，省略各因子的上标。因为 \(Q^TQ=I\)，
+
+\[
+\begin{aligned}
+B&=RQ+\mu I\\
+&=Q^T(T-\mu I)Q+\mu I\\
+&=Q^TTQ.
+\end{aligned}
+\]
+
+所以 \(B\) 实对称，且与 \(T\) 有相同的特征值。整个推导只用到了 \(Q\) 的正交性，即使 \(T-\mu I\) 奇异也成立。习题 5.7 将证明 \(B\) 仍是三对角矩阵。
+
+\textbf{从末行读出移位的作用}　先把次对角元为零的地方断开，考察一个 \(n\) 阶且次对角元均非零的块。消去第 \(p\) 列时，\(y=t_{p+1,p}\ne0\)，故 \(r_{pp}=\rho_p>0\)。前 \(n-1\) 个主元都不可能为零。又每个旋转的行列式都为 \(1\)，于是
+
+\[
+r_{nn}=\frac{\det(T-\mu I)}{r_{11}\cdots r_{n-1,n-1}}.
+\]
+
+若猜中一个特征值，零主元必定出现在最后。若只猜得接近，前面各主元随 \(\mu\) 连续变化且在该特征值处非零，故 \(r_{nn}\) 趋于零。具体地，\(Q\) 的末行为
+
+\[
+e_n^TQ=s_{n-1}e_{n-1}^T+c_{n-1}e_n^T.
+\]
+
+用 \(R\) 的末行去乘它，得到
+
+\[
+b_{n,n-1}=r_{nn}s_{n-1},\qquad
+b_{nn}=\mu+r_{nn}c_{n-1}.
+\]
+
+这说明移位能把一个特征值从其余部分分离出来。至于下一个移位怎样选，最省事的办法是就取当前的末元 \(\mu_k=a_{nn}^{(k)}\)。当最后一个坐标方向已接近特征向量时，这个数正是一个好估计。习题 5.8 会说明，若最初这个方向恰好同等地含有两个特征方向，迭代可能原地打转。
+
+\textbf{运算量}　左乘时记下每个旋转的 \(c_p,s_p\)。右乘时，从 \(R\) 起依次在列上施行 \(G_1^T,\ldots,G_{n-1}^T\)。第 \(p\) 次右乘只需处理第 \(\max(1,p-1)\) 到第 \(p+1\) 行。更靠下的行在这两列中还全为零。更靠上的行为什么也不用动？由习题 5.7 知，最后的结果中这些行从第 \(p\) 列起全为零。而从本次开始，所有余下的右乘只对第 \(p\) 列起的列组作正交变换，保留每一行在这组列上的长度。末了长度为零，当前就已经为零。
+
+因此，若只求特征值，存储所需空间与一次迭代的运算量都是 \(O(n)\)。若把历次正交变换积累在一个稠密矩阵中以恢复全部特征向量，每次迭代还需约 \(n-1\) 次整列对的旋转，增加 \(O(n^2)\) 的运算量。
+
+\Needspace{6\baselineskip}\section{5.7.3 什么时候可以删去一行一列}\label{ux4ec0ux4e48ux65f6ux5019ux53efux4ee5ux5220ux53bbux4e00ux884cux4e00ux5217}
+
+写出当前矩阵的末列，
+
+\[
+T=\begin{pmatrix}C&be_{n-1}\\be_{n-1}^T&d\end{pmatrix},
+\]
+
+其中 \(e_{n-1}\) 是 \(\mathbb R^{n-1}\) 中的最后一个坐标向量。若 \(b=0\)，就可记下特征值 \(d\)，接着只处理 \(C\)。若某个内部的次对角元为零，可以把两侧的块分别处理。
+
+若 \(b\) 很小，把它和对称位置上的数一同置零，究竟改动了多少？记置零后的矩阵为 \(\widehat T\)。差矩阵只在末两个坐标上有非零作用，对应的二阶块为
+
+\[
+\begin{pmatrix}0&b\\b&0\end{pmatrix}.
+\]
+
+它把两个坐标互换并同时乘以 \(b\)，因此 \(\|T-\widehat T\|_2=|b|\)。这给出两种读法。
+
+\begin{itemize}
+\tightlist
+\item
+  用习题 5.13，\(d\) 与当前矩阵的某个特征值相距至多 \(|b|\)。若此前已做过近似分块，还要计入先前置零的误差。
+\item
+  保留所有已经分出的块，把余下变换在这些块上延拓为恒等变换。由于正交变换保持矩阵的二范数，所有置零造成的总扰动范数至多是历次所删次对角元绝对值之和。这给出了一个与原矩阵相近、且经正交变换后恰好分块的矩阵。
+\end{itemize}
+
+给定绝对误差预算，可以把它分配到各次切分。若按元素大小决定何时切分，常把 \(|b|\) 与 \(\tau(|t_{n-1,n-1}|+|d|)\) 比较，并另设很小的绝对阈值处理两个对角元同时接近零的情形。这样的局部判据不能直接保证每个小特征值都有同样的相对精度。
+
+若只求指定的几个特征值，§5.6 的二分法可以一开始就选准名次。QR 算法分离出的次序则由矩阵和移位决定。第 165 页建议在所求个数超过约 \(\frac n4\) 时考虑 QR 算法。这个经验分界随算法实现、精度和谱的分布而变。
+
+\Needspace{6\baselineskip}\section{5.7.4 五阶矩阵怎样逐次降阶}\label{ux4e94ux9636ux77e9ux9635ux600eux6837ux9010ux6b21ux964dux9636}
+
+\textbf{例 5.9}　对例 5.6 所得的三对角矩阵 (5.31) 施行末元移位，求原矩阵 (5.16) 的全部特征值。
+
+\textbf{解}　沿用 §5.5 末尾的精确数据。主对角线与次对角线分别是
+
+\[
+\begin{aligned}
+a&=\left(4,\frac{53}{10},\frac{97}{1710},
+\frac{20485}{3933},-\frac{36}{23}\right),\\
+b&=\left(-\sqrt{10},-\frac{3\sqrt{19}}{10},
+\frac{26\sqrt{230}}{171},-\frac{18\sqrt{19}}{23}\right).
+\end{aligned}
+\]
+
+取 \(\mu_0=-\frac{36}{23}\)。首个旋转用 \(x=4+\frac{36}{23}\)，\(y=-\sqrt{10}\)。后面三次旋转依次用上一轮更新的对角元和原次对角元。再按原次序将四个旋转的转置乘到右边，加回移位，得
+
+\[
+A^{(1)}\approx
+\begin{pmatrix}
+7.034&-2.271&0&0&0\\
+-2.271&2.707&-0.744&0&0\\
+0&-0.744&5.804&3.202&0\\
+0&0&3.202&-0.464&1.419\\
+0&0&0&1.419&-2.082
+\end{pmatrix}.
+\]
+
+以下用 \(75\) 位十进制工作精度复算，表中保留十二位小数。每个 \(m\) 阶块都从 \(k=0\) 重新计数，取当前块的末元作移位，前 \(m-1\) 个主元取正，末主元保留计算所得的符号。为复现教材的降阶顺序，本例在末次对角元的绝对值小于 \(10^{-7}\) 时切分，降到二阶直接解二次方程。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+\(m\) & \(k\) & \(a_{mm}^{(k)}\) & \(a_{m,m-1}^{(k)}\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(5\) & \(0\) & \(-1.565217391304\) & \(-3.411312216684\) \\
+\(5\) & \(1\) & \(-2.081507615213\) & \(1.419187211217\) \\
+\(5\) & \(2\) & \(-2.323523990897\) & \(-1.262229581242\) \\
+\(5\) & \(3\) & \(-2.856456838280\) & \(0.964975978585\) \\
+\(5\) & \(4\) & \(-3.263225374155\) & \(-0.223043736928\) \\
+\(5\) & \(5\) & \(-3.282415617831\) & \(0.001663519620\) \\
+\(5\) & \(6\) & \(-3.282416677558\) & \(-0.000000000675\) \\
+\(4\) & \(0\) & \(-0.671102148563\) & \(0.006709099238\) \\
+\(4\) & \(1\) & \(-0.671120922730\) & \(-0.000000052821\) \\
+\(3\) & \(0\) & \(1.700677630285\) & \(-0.247228282054\) \\
+\(3\) & \(1\) & \(1.689573302752\) & \(0.000499985982\) \\
+\(3\) & \(2\) & \(1.689573257352\) & \(-0.000000000004\) \\
+\end{longtable}
+
+五阶块用了六次迭代。降到四阶时，初始的末次对角元已约为 \(0.00671\)。此前的旋转在分离第一个特征值的同时，也改变了剩下的块，所以这次只用了一步。三阶块又用了两步，可见每次降阶所需步数未必单调减少。
+
+\textbf{教材校注}　第 165---166 页描述了两次接近零的读数。按上述初值与旋转约定，五阶第六次的末次对角元约为 \(-6.7509\times10^{-10}\)，四阶第一次约为 \(-5.2821\times10^{-8}\)。它们分别舍入到小数点后十位与七位时仍不为零。本例的切分有明确的阈值，三次置零的总扰动范数小于 \(5.36\times10^{-8}\)，这里略去高精度运算本身的舍入误差。
+
+剩下的矩阵约为
+
+\[
+\begin{pmatrix}
+8.071645388&-0.141011438\\
+-0.141011438&7.192318955
+\end{pmatrix}.
+\]
+
+设二阶块对角元为 \(u,v\)，副对角元为 \(w\)。把特征方程配方，得两根 \(\frac{u+v}{2}\pm\sqrt{\left(\frac{u-v}{2}\right)^2+w^2}\)。与前三个分出的末元合在一起，由小到大保留六位小数为
+
+\[
+-3.282417,\quad-0.671121,\quad1.689573,\quad
+7.170259,\quad8.093705.
+\]
+
+要独立核对这些末位，可用 §5.6 的精确系数。以每个读数 \(z\) 为中心，在 \(z-\frac12\times10^{-6}\) 与 \(z+\frac12\times10^{-6}\) 处分别计算严格大于计数。按上面的次序，所得数对依次为 \((5,4),(4,3),(3,2),(2,1),(1,0)\)，十个端点均非根。故五个舍入区间各含原矩阵的一个特征值。
+
+\Needspace{6\baselineskip}\section{5.7.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 5.7　换序以后为什么仍是三对角矩阵}\label{ux4e60ux9898-5.7-ux6362ux5e8fux4ee5ux540eux4e3aux4ec0ux4e48ux4ecdux662fux4e09ux5bf9ux89d2ux77e9ux9635}
+
+设 \(A\) 为实对称三对角矩阵，按 §5.7.1 作 \(A-\mu I=QR\)，令 \(B=RQ+\mu I\)。证明 \(B\) 与 \(A\) 正交相似，并且仍为实对称三对角矩阵。
+
+\textbf{证明}　由 \(R=Q^T(A-\mu I)\) 知 \(B=Q^TAQ\)，所以 \(B^T=B\)。只须证明第 \(j\) 列在第 \(j+1\) 行以下全为零。
+
+看 \(Qe_j=G_1^T\cdots G_{n-1}^Te_j\)。从右向左依次作用，所有下标大于 \(j\) 的因子都不动 \(e_j\)。若 \(j<n\)，\(G_j^T\) 至多增添一个第 \(j+1\) 分量，余下的因子都只混合前 \(j\) 个分量。因此 \(q_{\ell j}=0\) 当 \(\ell>j+1\)。这种形状称为上赫森伯格形。由于 \(R\) 上三角，当 \(i>j+1\) 时，
+
+\[
+b_{ij}=\sum_{\ell=i}^n r_{i\ell}q_{\ell j}=0.
+\]
+
+再由对称性得到上方对应的零元。证毕。证明只需 \(R\) 上三角，无须第 177 页题面给出的更强带宽假设。
+
+\textbf{为什么要指定旋转顺序？} 仅说 \(Q\) 是若干平面旋转之积，在奇异移位时还不够。取 \(\mu=0\) 及
+
+\[
+A=\begin{pmatrix}0&0&0\\0&0&1\\0&1&0\end{pmatrix},
+\quad Q=(e_3,e_1,e_2),
+\quad R=\begin{pmatrix}0&1&0\\0&0&0\\0&0&1\end{pmatrix}.
+\]
+
+这里 \(Q\) 可由两次直角旋转得到，具体为 \(G_2^TG_1^T\)，两次均取 \(c=0,s=-1\)。直接验得 \(QR=A\)，且 \(R\) 甚至是上双对角矩阵。但 \((RQ)_{31}=1\)。依本节算法先在零对上取恒等旋转，就不会出现这种任意选取正交补的情形。
+
+\Needspace{6\baselineskip}\subsection{习题 5.8　末元移位的两周期}\label{ux4e60ux9898-5.8-ux672bux5143ux79fbux4f4dux7684ux4e24ux5468ux671f}
+
+设 \(A=\begin{pmatrix}0&1\\1&0\end{pmatrix}\)。每步取末元作移位。求第一步，并说明此法为何失效。
+
+\textbf{解}　\(\mu=0\)，第一列给出 \(c=0\)，\(s=1\)。于是
+
+\[
+Q=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+\qquad R=\begin{pmatrix}1&0\\0&-1\end{pmatrix},
+\qquad RQ=-A.
+\]
+
+下一步移位仍为零，这次 \(s=-1\)，又得到 \(A\)。末元始终为零，副对角元的绝对值始终为 \(1\)。若换用不同的列符号约定，矩阵本身可能保持不动，仍然不能分块。两个特征值为 \(\pm1\)，末元与它们恰好等距。若改取 \(\mu=1\)，则首列为 \((-1,1)^T\)，末主元为零，一步得到对角元 \(-1,1\)。
+
+\Needspace{6\baselineskip}\subsection{习题 5.9　手算一次移位}\label{ux4e60ux9898-5.9-ux624bux7b97ux4e00ux6b21ux79fbux4f4d}
+
+设 \(A=\begin{pmatrix}13&4\\4&10\end{pmatrix}\)，求以 \(\mu=10\) 为移位的一步 QR 迭代。
+
+\textbf{解}　移位后的首列为 \((3,4)^T\)，故 \(c=\frac35\)，\(s=\frac45\)。于是
+
+\[
+\begin{aligned}
+Q&=\frac15\begin{pmatrix}3&-4\\4&3\end{pmatrix},\\
+R&=Q^T\begin{pmatrix}3&4\\4&0\end{pmatrix}
+=\frac15\begin{pmatrix}25&12\\0&-16\end{pmatrix},\\
+B&=RQ+10I
+=\frac1{25}\begin{pmatrix}373&-64\\-64&202\end{pmatrix}.
+\end{aligned}
+\]
+
+检验得 \(\operatorname{tr} B=23\)，\(\det B=114\)，与原矩阵相同。副对角元的绝对值从 \(4\) 减至 \(2.56\)。两根为 \(\frac{23\pm\sqrt{73}}2\)，新的末元 \(8.08\) 已向较小的根靠近。
+
+\Needspace{6\baselineskip}\section{5.7.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+下面四题可分别独立思考七分钟。前两题解释相似的初值为什么会有不同的结局，后两题把迭代的末列与特征向量联系起来。
+
+\Needspace{6\baselineskip}\subsection{问题 A　二阶情形的精确递推}\label{ux95eeux9898-a-ux4e8cux9636ux60c5ux5f62ux7684ux7cbeux786eux9012ux63a8}
+
+设 \(T=\begin{pmatrix}a&b\\b&d\end{pmatrix}\)，\(b\ne0\)。令 \(\delta=a-d\)。用末元移位后，求新的副对角元 \(b'\) 和对角元之差 \(\delta'\)。若 \(\delta\ne0\)，证明迭代收敛到对角矩阵，并求 \(|b'|\) 与 \(|b|^3\) 的比值的极限。
+
+\textbf{解}　令 \(\rho=\sqrt{\delta^2+b^2}\)。首列给出 \(c=\frac\delta\rho\)，\(s=\frac b\rho\)。移位后第二列为 \((b,0)^T\)，所以 \(r_{22}=-sb\)。用末行公式和迹不变性得
+
+\[
+\begin{aligned}
+b'&=-\frac{b^3}{\delta^2+b^2},\\
+d'&=d-\frac{\delta b^2}{\delta^2+b^2},\\
+\delta'&=\delta\left(1+\frac{2b^2}{\delta^2+b^2}\right).
+\end{aligned}
+\]
+
+因此 \(|\delta|\) 单调增大，\(|b|\) 单调减小。若初值为 \(\delta_0,b_0\)，则每一步都有
+
+\[
+\frac{|b'|}{|b|}
+\le\frac{b_0^2}{\delta_0^2+b_0^2}<1.
+\]
+
+于是 \(b\) 趋于零。特征值之差的平方 \(\delta^2+4b^2\) 恒为 \(\delta_0^2+4b_0^2\)，且 \(\delta\) 符号不变。结合迹不变性，两对角元各自收敛。最后
+
+\[
+\lim\frac{|b'|}{|b|^3}=\frac1{\delta_0^2+4b_0^2}.
+\]
+
+这给出二阶情形的三次收敛。若 \(\delta_0=0\)，递推反而给出 \(b'=-b\)，恰好回到习题 5.8 的现象。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/qr-shift.pdf}
+\par\smallskip\small 图 5.5　回到习题 5.9。横轴为迭代步数，纵轴为 \(|b_k|\)，每下降一格缩小一千倍。蓝线每步用当前末元 \(d_k\) 移位，橙线固定取 \(9\)。以 \(|b_k|<10^{-6}\) 为停止标准，两者分别用四步和十二步。橙线第一步下降得更快，第二步就被蓝线赶过。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\subsection{问题 B　哪个特征值会先落在末端}\label{ux95eeux9898-b-ux54eaux4e2aux7279ux5f81ux503cux4f1aux5148ux843dux5728ux672bux7aef}
+
+若不想用末元本身作移位，可取末尾二阶主子矩阵中较靠近末元 \(d\) 的那个特征值。仍记该块为问题 A 中的 \(T\)，设 \(b\ne0\)。请给出避免近数相减的计算式，并说明 \(a=d\) 时怎样处理。
+
+\textbf{解}　令 \(h=\frac{a-d}{2}\)。两根为 \(d+h\pm\sqrt{h^2+b^2}\)。当 \(h>0\) 时取较小的根，当 \(h<0\) 时取较大的根。把较小的修正量有理化，得威尔金森移位
+
+\[
+\mu=d-\frac{\sigma b^2}{|h|+\sqrt{h^2+b^2}},
+\qquad
+\sigma=\begin{cases}1,&h\ge0,\\-1,&h<0.\end{cases}
+\]
+
+在 \(h=0\) 时两根与 \(d\) 等距，这里约定取 \(d-|b|\)。若整个矩阵就是二阶，这一选择直接命中特征值，一步分块。若矩阵更大，末尾二阶块的根通常只是估计，不能据此断言一步分块。
+
+\Needspace{6\baselineskip}\subsection{问题 C　一次换序暗含哪一个线性方程组}\label{ux95eeux9898-c-ux4e00ux6b21ux6362ux5e8fux6697ux542bux54eaux4e00ux4e2aux7ebfux6027ux65b9ux7a0bux7ec4}
+
+设 \(T\) 实对称，\(\mu\) 不是它的特征值，\(T-\mu I=QR\)。证明 \(Q\) 的最后一列与方程组 \((T-\mu I)w=e_n\) 的解平行。若 \(\mu\) 趋向单特征值 \(\lambda\)，还需要什么条件才能保证这个方向趋向相应的特征方向？
+
+\textbf{证明}　令 \(q_n=Qe_n\)。转置分解式并利用对称性，
+
+\[
+(T-\mu I)q_n=R^TQ^TQe_n=R^Te_n=r_{nn}e_n.
+\]
+
+由于 \(r_{nn}\ne0\)，故 \(q_n=r_{nn}w\)。设 \(v_j\) 为单位正交特征向量，\(\lambda=\lambda_i\)。则
+
+\[
+w=\sum_j\frac{v_j^Te_n}{\lambda_j-\mu}v_j.
+\]
+
+需要 \(v_i^Te_n\ne0\)。这时只有第 \(i\) 项的系数绝对值趋于无穷，其他项有界，故归一化后的方向趋向 \(v_i\) 所在的直线。若该投影为零，解始终与 \(v_i\) 正交。对次对角元均非零的三对角矩阵，由最后一行向上递推可知，非零特征向量的末分量不可能为零。
+
+\Needspace{6\baselineskip}\subsection{问题 D　如何带回原矩阵的特征向量}\label{ux95eeux9898-d-ux5982ux4f55ux5e26ux56deux539fux77e9ux9635ux7684ux7279ux5f81ux5411ux91cf}
+
+设 \(A^{(0)}=U^TAU\)，\(U\) 为正交矩阵。没有做过近似分块。第 \(k\) 步后末元为 \(d\)，末次对角元为 \(b\)。怎样给原矩阵构造一个单位向量 \(v\)，使 \(\|Av-dv\|_2=|b|\)？若只记下了历次旋转，应先对向量作用哪一次？
+
+\textbf{解}　逐次代入正交相似关系，得
+
+\[
+V_k=UQ^{(0)}\cdots Q^{(k-1)},\qquad A^{(k)}=V_k^TAV_k.
+\]
+
+取 \(v=V_ke_n\)，则 \(\|v\|_2=1\)，且
+
+\[
+Av-dv=V_k(A^{(k)}-dI)e_n=bV_ke_{n-1}.
+\]
+
+故残差的长度正是 \(|b|\)。从 \(e_n\) 起，应先用最后一轮的 \(Q^{(k-1)}\)，再逐轮倒推，最后施行 \(U\)。每轮内部也先作用最右边的 \(G_{n-1}^T\)。保存所有旋转要占用空间。如果手头只留下了一个特征值近似，问题 C 给出了另一条路，这就是下一节的反迭代。
+
+\end{document}
