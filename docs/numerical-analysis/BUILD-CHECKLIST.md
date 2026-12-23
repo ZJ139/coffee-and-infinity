@@ -108,6 +108,15 @@
 - 八份 PDF 依次为 5、6、8、6、7、8、7、5 页，共 52 页，含七幅矢量图。新讲义有 56 个节内目录目标和 1451 组公式，校注页另有 176 组。核对逐页页码、书签、网页 SVG 与 MathML、82 个教材题入口。印刷脚本将正文中的站内课程和实验链接展开为正式网址。
 - [N09 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51292190525/job/158472461832)通过，覆盖 N08 与 N09。N10 的发布与逐份 PDF、正式页面核验见提交标题含“数值分析 N10”的 Publish mathematics website 工作流。
 
+## N11 校核记录
+
+- [§8.1 引言](https://zj139.github.io/coffee-and-infinity/notes/36ee68b6ad977d1f1648cd9e/)、[§8.2 赋范线性空间](https://zj139.github.io/coffee-and-infinity/notes/65a148d8f704494fc14b4d96/)、[§8.3 无穷范数下的最佳逼近](https://zj139.github.io/coffee-and-infinity/notes/958cd03a711fff20f4a9ab70/)、[§8.4 切比雪夫多项式](https://zj139.github.io/coffee-and-infinity/notes/155735bb967ecfa518041db9/)、[§8.5 插值](https://zj139.github.io/coffee-and-infinity/notes/d8b84be02f8baad47a47e80f/) 与 [§8.6 注记](https://zj139.github.io/coffee-and-infinity/notes/db63ec36d17c48db400833c2/) 对应第 224—248 页。含定义 8.1—8.2、例 8.1—8.3、引理 8.1—8.2、定理 8.1—8.7、推论 8.1、表 8.1 与第 248—251 页习题 8.1—8.12 全解。前八章累计 59 / 106 节、94 道教材题与 236 道原创进阶题。下一批 N12 从第 252 页 §9.1 开始，进入二范数下的逼近。
+- §8.1 比较抛物线的端点插值、最佳一致逼近与最小二乘。§8.2、8.6 分别由折线和伯恩斯坦多项式证明魏尔斯特拉斯定理。§8.3 补证系数有界，用满幅点的同号分组构造扰动，处理交错定理的必要性。习题 8.4 在正弦函数和平方的余弦上应用对称性与交错判据。
+- §8.4 校正推论 8.1 的负号。§8.5 区分给定函数的最佳逼近和一类函数的最坏插值误差。用差商独立复核图 8.5 的插值结果，用有理数上下界和四个驻点区间核对指数函数的最佳四次误差。习题 8.6 保留印作重复节点的解，另算按等距节点补成右端点的解。
+- [最佳直线实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#minimax-experiment)对应习题 8.9。斜率 13 档，截距 25 档。计算以十二分之一为单位。正式站脚本将 325 种状态分别与含折点的 97 个检查值比较，核对三个位置的误差、图上坐标、键盘操作、配平和重置。
+- 逐节 PDF 为 5、8、11、6、7、6 页，共 43 页。网页与印刷版共用八幅矢量图的绘图程序。六节合计 44 个节内目录目标、1305 组带辅助 MathML 的公式，校注页另有 192 组。索引直达 94 道教材习题。
+- [N10 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51304117422/job/158511196662)通过。N11 的发布、页面、交互与下载散列验收见提交标题含“数值分析 N11”的 Publish mathematics website 工作流 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。

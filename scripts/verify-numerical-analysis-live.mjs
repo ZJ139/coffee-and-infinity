@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=55);
+assert.ok(entries.length>=61);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -548,6 +548,69 @@ try{
     await initial();
     console.log('Romberg: 32 states, 144 entries, errors, ratios, lesson links and reset verified.');
   }
+  {
+    const lab=page.locator('#minimax-experiment');
+    await page.goto(directory+'#minimax-experiment');
+    await lab.locator('[data-minimax-ui]').waitFor({state:'visible'});
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch08-s3.md'),note(dir+'ch08-s4.md')]);
+    const slope=lab.locator('[data-slope]'),intercept=lab.locator('[data-intercept]');
+    assert.equal(await slope.inputValue(),'2');
+    assert.equal(await intercept.inputValue(),'16');
+    await layout('minimax-chord');
+    await slope.press('ArrowRight');
+    assert.equal(await lab.locator('[data-a]').innerText(),'0.5000');
+    // Compare all slider positions with the actual line on a grid containing
+    // the kink. Each component is linear on either side of zero.
+    const states=await lab.evaluate(node=>{
+      const el=k=>node.querySelector('[data-'+k+']');
+      const set=(k,v)=>{el(k).value=String(v);el(k).dispatchEvent(new Event('input',{bubbles:true}))};
+      const read=k=>Number(el(k).textContent.replace('−','-'));
+      const rows=[];
+      for(let i=-6;i<=6;i++){
+        set('slope',i);
+        for(let j=0;j<=24;j++){
+          set('intercept',j);
+          rows.push({i,j,a:read('a'),b:read('b'),norm:read('maximum'),
+            errors:el('errors').textContent.replaceAll('−','-').split('　').map(Number),
+            points:Array.from(el('curve').points).map(p=>[p.x,p.y]),
+            dots:[...node.querySelectorAll('circle')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy')])});
+        }
+        el('center').click();
+        rows.at(-1).balanced=+el('intercept').value;
+      }
+      return rows;
+    });
+    assert.equal(states.length,325);
+    const optimal=[];
+    for(const {i,j,a,b,norm,errors,points,dots,balanced} of states){
+      const error=x=>Math.abs(x)-(i*x/6+j/12);
+      const values=Array.from({length:97},(_,k)=>error(k/32-1));
+      const close=(u,v)=>Math.abs(u-v)<.00005001;
+      assert.ok(close(a,i/6)&&close(b,j/12)&&close(norm,Math.max(...values.map(Math.abs))));
+      assert.deepEqual(points,dots);
+      assert.equal(points.length,3);
+      for(const [k,x] of [-1,0,2].entries()){
+        assert.ok(close(errors[k],error(x)));
+        assert.equal(points[k][0],143+x*101);
+        assert.ok(close(points[k][1],160-34.5*error(x)));
+      }
+      if(j===24)assert.equal(balanced,Math.round(j+6*(Math.max(...values)+Math.min(...values))));
+      if(close(norm,2/3))optimal.push([i,j]);
+    }
+    assert.deepEqual(optimal,[[2,8]]);
+    await lab.locator('[data-equalize]').click();
+    await lab.locator('[data-center]').click();
+    assert.equal(await slope.inputValue(),'2');
+    assert.equal(await intercept.inputValue(),'8');
+    assert.equal(await lab.locator('[data-errors]').innerText(),'0.6667　−0.6667　0.6667');
+    await lab.locator('details summary').click();
+    await layout('minimax-optimum');
+    await lab.locator('[data-reset]').click();
+    assert.equal(await lab.locator('[data-maximum]').innerText(),'1.3333');
+    assert.equal(await intercept.inputValue(),'16');
+    console.log('Minimax: 325 lines, three extrema and chart positions, centering, keyboard and reset verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -607,7 +670,7 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=82);
+      assert.ok(exerciseLinks.size>=94);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

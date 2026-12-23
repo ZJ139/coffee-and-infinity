@@ -853,6 +853,13 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 .na-demo [data-error]{margin-top:.4em}
 @media print{.na-course .na-controls{display:none}}
 
+#minimax-experiment [data-minimax-controls]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:.4em 1.4em;max-width:28em}
+#minimax-experiment input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;margin:0;height:44px;cursor:pointer;--track:4px;background:linear-gradient(var(--selected),var(--selected)) center/100% var(--track) no-repeat}
+#minimax-experiment input[type=range]:is(:active,:focus-visible){--track:6px}
+#minimax-experiment input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:22px;border-radius:11px;background:var(--selected)}
+#minimax-experiment input::-moz-range-thumb{width:36px;height:22px;border:0;border-radius:11px;background:var(--selected)}
+#minimax-experiment .na-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:.6em;margin-block:.5em}
+#minimax-experiment button{padding-inline:.6em}
 .na-orbits{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .na-orbits select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule-ink);border-radius:var(--corner-radius);min-height:44px;padding:0 .5em}
 .na-orbits [data-trajectory]{display:block;width:100%;max-width:28em;margin:.5em 0}
