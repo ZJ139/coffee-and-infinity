@@ -117,6 +117,15 @@
 - 逐节 PDF 为 5、8、11、6、7、6 页，共 43 页。网页与印刷版共用八幅矢量图的绘图程序。六节合计 44 个节内目录目标、1305 组带辅助 MathML 的公式，校注页另有 192 组。索引直达 94 道教材习题。
 - [N10 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51304117422/job/158511196662)通过。N11 的发布、页面、交互与下载散列验收见提交标题含“数值分析 N11”的 Publish mathematics website 工作流 verify-live 作业。
 
+## N12 校核记录
+
+- [§9.1 引言](https://zj139.github.io/coffee-and-infinity/notes/0a614f7a861891afa37b22ba/)、[§9.2 内积空间](https://zj139.github.io/coffee-and-infinity/notes/805a9850586086214ab53a8c/)、[§9.3 二范数下的最佳逼近](https://zj139.github.io/coffee-and-infinity/notes/84064ab247bef51a61cf3362/)、[§9.4 正交多项式](https://zj139.github.io/coffee-and-infinity/notes/f9ef89d92ee6bf6c8453bd38/)、[§9.5 两种逼近的比较](https://zj139.github.io/coffee-and-infinity/notes/ba977f38d389dd96400d71f1/) 与 [§9.6 注记](https://zj139.github.io/coffee-and-infinity/notes/6e4107d35ea1ae2cf83cd106/) 对应第 252—273 页，含定义 9.1—9.4、引理 9.1、定理 9.1—9.5、例 9.1—9.8 和第 273—276 页习题 9.1—9.10 全解。前九章累计 65 / 106 节、104 道教材题、260 道原创进阶题。N13 从第 277 页 §10.1 开始，进入第十章数值积分（二）。
+- [加权投影实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#projection-experiment)改变输入分布，同时显示拟合直线、平均输入处的支点、左端读数、平方误差积分与最大绝对误差。用有理数核对 41 组矩条件，另以三点高斯公式复核两项正交条件和五次被积多项式。
+- 例 9.7 单列常数多项式的范数。对例 9.8 分别用能量差、泰勒残差直接积分和有理数包围复核，误差保留六位小数为 0.005276。补证连续误差有零区间时的变号结论，修正习题 9.6 的次数上界。
+- 图 9.4、9.5 以两种正交基计算。复核脚本改由幂矩解正规方程，逐个检查两图中投影误差的端点值、内点位置与极值。以两组分部积分推导正交性和平方范数，接入下一章的高斯求积。
+- 六节同源 PDF 依次为 6、7、6、9、7、6 页，共 41 页。六幅配图各有 SVG 与 PDF。正文共 43 个节内目录目标、1149 组带辅助 MathML 的公式，校注页另有 207 组。索引直达 104 道教材题。
+- [N11 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51320203083/job/158565175694)已通过。N12 的正式页面、四档视口、实验与逐节下载散列见标题含“数值分析 N12”的 Publish mathematics website 工作流 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。

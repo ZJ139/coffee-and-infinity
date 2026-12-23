@@ -1,0 +1,433 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第9章　二范数下的逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={9.4 正交多项式},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 9.4 正交多项式\par}\vspace{6pt}
+{\large 第9章　二范数下的逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　在 \((0,1)\) 上取单位权。有人已经求出了 \(f\) 的最佳直线 \(p_1\)，现在允许再添一个二次项。若直接加上 \(cx^2\)，误差的积分会改变多少？能不能先从 \(x^2\) 里减去一条直线，使得不管新系数 \(c\) 怎么取，误差的积分和一阶矩都保留原值？
+
+先把满足条件的首一二次式写出来，再想一想，若已有最佳九次逼近，能否只求一个系数就得到最佳十次逼近？
+
+\textbf{教材范围}　第 259---270 页 §9.4，定义 9.4、例 9.5---9.8、定理 9.2---9.4、注 9.1、图 9.2、9.3 及式 (9.8)---(9.16)，第 274---275 页习题 9.6、9.7。补充例 9.7 的常数项，复核例 9.8 的误差。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{9.4.1 保留旧系数的修正项}\label{ux4fddux7559ux65e7ux7cfbux6570ux7684ux4feeux6b63ux9879}
+
+设 \(a<b\) 有限，权 \(w\) 在 \((a,b)\) 上正、连续且可积。以后写
+
+\[
+\langle g,h\rangle=\int_a^b w(x)g(x)h(x)\,dx,
+\qquad \|g\|_2^2=\langle g,g\rangle.
+\]
+
+\(P_n\) 表示次数至多为 \(n\) 的实多项式全体。上一讲的希尔伯特矩阵有一个直接的来源。在 \((0,1)\) 上取 \(w=1\) 时，每两个幂函数的内积都大于零。因此，调节一个系数会影响正规方程中的\textbf{每一行}。
+
+例如，若记 \(r=f-p_1\)，将 \(p_1\) 改为 \(p_1+cx^2\)，则
+
+\[
+\langle r-cx^2,1\rangle=\langle r,1\rangle-\frac c3,
+\qquad
+\langle r-cx^2,x\rangle=\langle r,x\rangle-\frac c4.
+\]
+
+若把 \(x^2\) 换成一个与 \(1,x\) 同时正交的二次式，两处改变量就都为零。推广到任意次数，选取 \(P_n\) 的一组基 \(\varphi_0,\ldots,\varphi_n\)，设 \(p_n=\sum_{k=0}^n\gamma_k\varphi_k\)。用 \(\varphi_j\) 逐个检验残差，得到
+
+\[
+\sum_{k=0}^n\langle\varphi_k,\varphi_j\rangle\gamma_k
+=\langle f,\varphi_j\rangle,\qquad 0\le j\le n.
+\]
+
+只要各个基函数两两正交，左边每一行就只剩一个未知量。若按次数递增安排这组基，还可以逐次添加新方向。
+
+\textbf{定义 9.4（正交多项式系）}　若每个 \(\varphi_j\) 的次数恰为 \(j\)，并且
+
+\[
+\langle\varphi_j,\varphi_k\rangle=0\quad(j\ne k),
+\qquad h_j=\langle\varphi_j,\varphi_j\rangle>0,
+\]
+
+就称 \(\{\varphi_j\}_{j\ge0}\) 为 \((a,b)\) 上关于权 \(w\) 的正交多项式系。
+
+由于次数各不相同，\(\varphi_0,\ldots,\varphi_n\) 线性无关，恰好构成 \(P_n\) 的一组基。因此 \(\varphi_{n+1}\) 与它们分别正交，等价于它与\textbf{每个次数更低的多项式}正交。
+
+\textbf{构造}　从 \(\varphi_0=1\) 开始。假设已有前 \(n+1\) 项，要在 \(x^{n+1}\) 上减去低次部分，便令
+
+\[
+u=x^{n+1}-\sum_{j=0}^n a_j\varphi_j.
+\]
+
+把两边与 \(\varphi_k\) 作内积。正交性使右边和式中只有第 \(k\) 项留下来，故
+
+\[
+\langle u,\varphi_k\rangle
+=\langle x^{n+1},\varphi_k\rangle-a_k h_k.
+\]
+
+取 \(a_k=\langle x^{n+1},\varphi_k\rangle/h_k\)，就满足所有要求。\(u\) 仍是首一的 \(n+1\) 次多项式，且非零。可取 \(\varphi_{n+1}=u\)，也可乘任意非零常数。这就是对 \(1,x,x^2,\ldots\) 施行格拉姆--施密特正交化。
+
+若要求首一，则每个次数的答案唯一。两个 \(n+1\) 次候选之差次数至多为 \(n\)，又与 \(P_n\) 正交，特别与自身正交，只能为零。
+
+\textbf{例 9.5（单位区间的前三个方向）}　回到开篇的 \((0,1)\) 和单位权。取 \(\varphi_0=1\)，从 \(x\) 中减去均值，得到
+
+\[
+\varphi_1=x-\frac12,\qquad
+h_1=\frac13-\frac12+\frac14=\frac1{12}.
+\]
+
+再求 \(x^2\) 在这两个方向上的分量。常数方向的系数为 \(\frac13\)，另一个系数为
+
+\[
+\frac{\langle x^2,\varphi_1\rangle}{h_1}
+=12\left(\frac14-\frac16\right)=1.
+\]
+
+因此式 (9.8) 给出的修正项恰为
+
+\[
+\varphi_2=x^2-\varphi_1-\frac13=x^2-x+\frac16.
+\]
+
+检验时只需算 \(\int_0^1\varphi_2\,dx\) 和 \(\int_0^1 x\varphi_2\,dx\)，二者都为零。利用已经消去的两项，还能少算一次平方展开，
+
+\[
+h_2=\langle x^2,\varphi_2\rangle
+=\frac15-\frac14+\frac1{18}=\frac1{180}.
+\]
+
+再升一次，\(x^3\) 对 \(\varphi_0,\varphi_1,\varphi_2\) 的投影系数依次为 \(\frac14,\frac9{10},\frac32\)。整理得
+
+\[
+\varphi_3=x^3-\frac32x^2+\frac35x-\frac1{20}.
+\]
+
+\Needspace{6\baselineskip}\section{9.4.2 区间和权怎样决定基底}\label{ux533aux95f4ux548cux6743ux600eux6837ux51b3ux5b9aux57faux5e95}
+
+\textbf{例 9.6（勒让德多项式）}　把 \((0,1)\) 上的单位权改放到 \((-1,1)\) 上。用 \(t=(x+1)/2\) 代入例 9.5 的各个多项式，则
+
+\[
+\int_{-1}^1\varphi_j\left(\frac{x+1}2\right)
+\varphi_k\left(\frac{x+1}2\right)\,dx
+=2\int_0^1\varphi_j(t)\varphi_k(t)\,dt.
+\]
+
+不同次数的内积仍为零。再分别除以 \(\varphi_j(1)\)，就得到在右端点取值为一的勒让德多项式。为区别于空间 \(P_n\)，这里用 \(L_j\) 记它们，
+
+\[
+L_0=1,\qquad L_1=x,\qquad
+L_2=\frac{3x^2-1}{2},\qquad L_3=\frac{5x^3-3x}{2}.
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/legendre-first.pdf}
+\par\smallskip\small 图 9.2　按例 9.6 重绘。\(L_3\) 的三个零点依次为 \(-\sqrt{3/5},0,\sqrt{3/5}\)，相邻两点之间各有一个 \(L_2\) 的零点。\end{minipage}\end{center}
+
+右端点取值为一与二范数为一是两种归一化。例如 \(\|L_1\|_2^2=\frac23\)，要得到单位向量，还得把 \(L_1\) 乘以 \(\sqrt{3/2}\)。
+
+\textbf{例 9.7（切比雪夫多项式）}　仍在 \((-1,1)\) 上，改取 \(w(x)=(1-x^2)^{-1/2}\)。端点附近的权虽无界，却恰能抵消 \(x=\cos t\) 带来的因子 \(\sin t\)。于是第八章的 \(T_j\) 在这里自然出现，
+
+\[
+\begin{aligned}
+\langle T_m,T_n\rangle
+&=\int_0^\pi\cos(mt)\cos(nt)\,dt\\
+&=\frac12\int_0^\pi
+  \bigl[\cos((m-n)t)+\cos((m+n)t)\bigr]\,dt\\
+&=\begin{cases}
+0,&m\ne n,\\
+\pi/2,&m=n\ge1,\\
+\pi,&m=n=0.
+\end{cases}
+\end{aligned}
+\]
+
+\textbf{校注}　教材第 264 页在 \(m=n\) 时统一写成 \(\pi/2\)，漏掉了常数项。\(m=n=0\) 时上式中的两个余弦同时为一。如果给常数方向使用 \(\pi/2\) 作分母，甚至会把常函数 \(1\) 投影成 \(2\)。
+
+\Needspace{6\baselineskip}\section{9.4.3 最佳逼近为何就是正交投影}\label{ux6700ux4f73ux903cux8fd1ux4e3aux4f55ux5c31ux662fux6b63ux4ea4ux6295ux5f71}
+
+前面已经构造了使方程对角化的基。还需要说明，这组方程求出的解确实在所有候选之中使误差最小。
+
+\textbf{定理 9.2（存在性与唯一性）}　对任意 \(f\in L_w^2(a,b)\) 和整数 \(n\ge0\)，存在唯一的 \(p_n\in P_n\) 使
+
+\[
+\|f-p_n\|_2=\min_{q\in P_n}\|f-q\|_2.
+\]
+
+\textbf{证明}　把每个 \(\varphi_j\) 除以 \(\sqrt{h_j}\)，得到标准正交基 \(\psi_j\)。任给 \(q=\sum_{j=0}^n b_j\psi_j\)。记 \(d_j=\langle f,\psi_j\rangle\)。由于 \(\langle\psi_j,\psi_k\rangle\) 在 \(j\ne k\) 时为零，在 \(j=k\) 时为一，展开再配方得到
+
+\[
+\begin{aligned}
+\|f-q\|_2^2
+&=\|f\|_2^2-2\sum_{j=0}^n b_jd_j+\sum_{j=0}^n b_j^2\\
+&=\|f\|_2^2-\sum_{j=0}^n d_j^2+\sum_{j=0}^n(b_j-d_j)^2.
+\end{aligned}
+\]
+
+只有最后一项随 \(q\) 改变。令每个 \(b_j=d_j\)，这些平方就同时为零，且只有这一种取法。因此最小值能够达到，唯一的最佳者是 \(p_n=\sum_{j=0}^n d_j\psi_j\)。
+
+\textbf{注 9.1（贝塞尔不等式）} 最小平方误差非负，所以
+
+\[
+\sum_{j=0}^n|\langle f,\psi_j\rangle|^2\le\|f\|_2^2.
+\]
+
+对于固定的 \(n\)，等号成立当且仅当 \(f=p_n\) 几乎处处成立。若多加一个方向，平方误差恰好减去 \(|d_{n+1}|^2\)。这个数可能为零，此时最佳逼近仍是原来的 \(p_n\)。
+
+\textbf{定理 9.3（正交判据）}　对 \(p_n\in P_n\)，它是 \(f\) 的最佳二范数逼近当且仅当式 (9.9) 成立，即
+
+\[
+\langle f-p_n,q\rangle=0\qquad(q\in P_n).
+\]
+
+\textbf{证明}　若 \(p_n\) 最优，按定理 9.2 和式 (9.10)、(9.11)，它在 \(\psi_j\) 方向的系数为 \(d_j\)。故 \(\langle f-p_n,\psi_j\rangle=d_j-d_j=0\)。由线性性，残差与整个 \(P_n\) 正交。
+
+反过来，若判据成立，对任何 \(q\in P_n\)，把 \(f-q\) 拆成 \(f-p_n\) 和 \(p_n-q\)。后一项属于 \(P_n\)，两项的内积为零，因而
+
+\[
+\|f-q\|_2^2=\|f-p_n\|_2^2+\|p_n-q\|_2^2.
+\]
+
+这就给出了最优性。即使 \(f\) 本来就属于 \(P_n\)，上式也无须除以可能为零的误差范数。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/projection-triangle.pdf}
+\par\smallskip\small 图 9.3　把 \(P_n\) 示意为一个平面。只要沿平面从垂足 \(p_n\) 移到 \(q\)，平方误差就增加 \(\|p_n-q\|_2^2\)。图中的点代表整个函数，\(0\) 代表零函数。\end{minipage}\end{center}
+
+把 \(\psi_j\) 换回 \(\varphi_j\)，一个 \(\sqrt{h_j}\) 来自内积，另一个来自基函数，合起来就是式 (9.12)、(9.13) 的分母，
+
+\[
+p_n=\sum_{j=0}^n\gamma_j\varphi_j,\qquad
+\gamma_j=\frac{\langle f,\varphi_j\rangle}{h_j}.
+\]
+
+因此只要区间、权与各阶基函数固定，升次时原有的 \(\gamma_j\) 全部不变。开篇的问题现在有了答案。最佳九次逼近加上 \(\gamma_{10}\varphi_{10}\) 就给出最佳十次逼近。若把结果重新展开成幂函数，低次项系数仍可能改变。
+
+\Needspace{6\baselineskip}\section{9.4.4 指数函数的最佳二次逼近}\label{ux6307ux6570ux51fdux6570ux7684ux6700ux4f73ux4e8cux6b21ux903cux8fd1}
+
+\textbf{例 9.8}　在 \((0,1)\) 上取 \(w=1\)，求 \(f(x)=e^x\) 在 \(P_2\) 中的最佳二范数逼近，并计算误差。
+
+\textbf{解}　沿用例 9.5 的三个方向，按式 (9.14) 写 \(p_2=\gamma_0\varphi_0+\gamma_1\varphi_1+\gamma_2\varphi_2\)。先求三个矩。令 \(I_k=\int_0^1 x^ke^x\,dx\)，分部积分给出
+
+\[
+I_0=e-1,\qquad I_k=e-kI_{k-1}\quad(k\ge1).
+\]
+
+因此 \(I_1=1\)，\(I_2=e-2\)。把它们逐项代入，得到式 (9.15)，
+
+\[
+\begin{aligned}
+\gamma_0&=I_0=e-1,\\
+\gamma_1&=12\left(I_1-\frac12I_0\right)=18-6e,\\
+\gamma_2&=180\left(I_2-I_1+\frac16I_0\right)=210e-570.
+\end{aligned}
+\]
+
+将三项合并得到
+
+\[
+p_2(x)=(210e-570)x^2+(588-216e)x+39e-105.
+\]
+
+\Needspace{9\baselineskip}
+
+误差可由定理 9.2 的配方直接得到。因为 \(\varphi_j\) 没有归一化，每个 \(\gamma_j^2\) 还须乘上 \(h_j\)，
+
+\[
+\begin{aligned}
+\|f-p_2\|_2^2
+&=\frac{e^2-1}{2}-\gamma_0^2-\frac{\gamma_1^2}{12}
+   -\frac{\gamma_2^2}{180}\\
+&=\frac{-497e^2+2700e-3667}{2}\\
+&\approx 0.00002783544448627.
+\end{aligned}
+\]
+
+\textbf{校注与复算}　教材第 269 页的多项式正确，但二范数误差印为 \(0.005431\)。上式含有几个相近大数的相减。为了排除过早舍入的影响，记
+
+\[
+S(z)=\frac{-497z^2+2700z-3667}{2},\quad
+l=\sum_{k=0}^{16}\frac1{k!},\quad u=l+\frac1{16\cdot16!}.
+\]
+
+从 \(\frac1{16!}\) 起，把相邻两项的比值统一估为不超过 \(\frac1{17}\)，求几何级数得 \(l<e<u\)。由于 \(S'(l)=1350-497l<0\)，\(S\) 在 \([l,u]\) 上递减。将两个有理数代入并通分即可核对
+
+\[
+(0.005275930674)^2<S(u)<S(e)<S(l)<(0.005275930676)^2.
+\]
+
+故保留六位小数应为 \(0.005276\)。另一种核对方法是把上面的 \(p_2\) 原样代入 \(\int_0^1(e^x-p_2(x))^2\,dx\)，先展开，用 \(I_0,I_1,I_2\) 算交叉项，最后再开方。实际编程时若所求误差很小，可直接对残差平方作高精度求积，避免从总平方范数中扣除几乎同样大的投影平方范数。
+
+\Needspace{6\baselineskip}\section{9.4.5 用变号点找出全部零点}\label{ux7528ux53d8ux53f7ux70b9ux627eux51faux5168ux90e8ux96f6ux70b9}
+
+例 9.6 中的 \(L_3\) 有三个互异的内点零点。若把权换成不对称的函数，根可能会移动。能否有两个根碰在一起，再变成一对共轭复根？
+
+\textbf{定理 9.4（零点的数目和位置）}　若 \(\{\varphi_j\}\) 为定义 9.4 中的正交多项式系，\(j\ge1\)，则 \(\varphi_j\) 的全部 \(j\) 个零点都实、互异，且位于 \((a,b)\) 内。
+
+\textbf{证明}　要利用正交性，最好找到一个低次多项式，使它与 \(\varphi_j\) 的乘积始终同号。这个多项式只需要跟着 \(\varphi_j\) 变号，无须记下那些接触横轴后又折回的零点。
+
+设 \(\xi_1,\ldots,\xi_k\) 为 \(\varphi_j\) 在开区间内所有变号点，按式 (9.16) 令
+
+\[
+\pi_k(x)=\prod_{i=1}^k(x-\xi_i).
+\]
+
+若没有变号点，约定空积为一。每过一个变号点，两因子都变号，故 \(\varphi_j\pi_k\) 在整个区间上不变号。它是非零多项式，在某个小区间上严格为正或严格为负。结合 \(w>0\) 得
+
+\[
+\langle\varphi_j,\pi_k\rangle\ne0.
+\]
+
+若 \(k<j\)，正交性却要求这个内积为零。因此 \(k\ge j\)。次数为 \(j\) 的多项式最多有 \(j\) 个不同的根，故 \(k=j\)。这 \(j\) 个根已经用尽全部次数，每个只能是单根，也没有余地再容纳端点根、区间外的根或非实根。
+
+这个证明只用到了对全部低次多项式的正交性。下一章用这 \(j\) 个根作积分节点，正是为了使含有因子 \(\varphi_j\) 的一整批余项积分为零。
+
+\Needspace{6\baselineskip}\section{9.4.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 9.6　升一次再减去低次项}\label{ux4e60ux9898-9.6-ux5347ux4e00ux6b21ux518dux51cfux53bbux4f4eux6b21ux9879}
+
+给定正交多项式系 \(\{\varphi_j\}\)，选取 \(C_j\) 使 \(\varphi_{j+1}-C_jx\varphi_j\) 可以在 \(\varphi_0,\ldots,\varphi_j\) 下展开。证明展开式只可能保留最后两个方向，写出三项递推式。
+
+\textbf{解}　设 \(\varphi_j\) 的首项系数为 \(c_j\)。为消去 \(x^{j+1}\) 的系数，必须且只需取 \(C_j=c_{j+1}/c_j\)。于是
+
+\[
+\varphi_{j+1}-C_jx\varphi_j=\sum_{k=0}^j\alpha_{jk}\varphi_k.
+\]
+
+降次后次数\textbf{至多}为 \(j\)。例如 \(L_2-\frac32 xL_1=-\frac12\)，此处 \(j=1\)，结果却是常数。
+
+若 \(k\le j-2\)，把乘子 \(x\) 移到内积另一边，得到
+
+\[
+\alpha_{jk}h_k=-C_j\langle x\varphi_j,\varphi_k\rangle
+=-C_j\langle\varphi_j,x\varphi_k\rangle=0.
+\]
+
+最后一个等号用到了 \(\deg(x\varphi_k)=k+1<j\)。因此写 \(D_j=\alpha_{jj}\)，\(E_j=-\alpha_{j,j-1}\)，便有
+
+\[
+\varphi_{j+1}=(C_jx+D_j)\varphi_j-E_j\varphi_{j-1},
+\qquad j\ge1.
+\]
+
+再取与 \(\varphi_j\) 及 \(\varphi_{j-1}\) 的内积，得到可计算的公式
+
+\[
+D_j=-C_j\frac{\langle x\varphi_j,\varphi_j\rangle}{h_j},
+\qquad E_j=C_j\frac{\langle x\varphi_{j-1},\varphi_j\rangle}{h_{j-1}}.
+\]
+
+当 \(j=0\) 时，只有 \(\varphi_1=(C_0x+D_0)\varphi_0\)。取首一多项式时各 \(C_j=1\)。这样只需保留最近两项就能逐点递推求值，无须把各次幂全部展开。
+
+\Needspace{6\baselineskip}\subsection{习题 9.7　递推系数与零点交错}\label{ux4e60ux9898-9.7-ux9012ux63a8ux7cfbux6570ux4e0eux96f6ux70b9ux4ea4ux9519}
+
+若各首项系数均为正，证明 \(C_j>0\)，\(E_j>0\)（后者取 \(j\ge1\)），并证明相邻次数的零点严格交错。
+
+\textbf{证明}　由 \(C_j=c_{j+1}/c_j\) 立即得到 \(C_j>0\)。又因 \(\varphi_j-C_{j-1}x\varphi_{j-1}\in P_{j-1}\)，把它与 \(\varphi_j\) 作内积得
+
+\[
+\langle x\varphi_{j-1},\varphi_j\rangle=\frac{h_j}{C_{j-1}}>0,
+\qquad E_j=\frac{C_jh_j}{C_{j-1}h_{j-1}}>0.
+\]
+
+设 \(\varphi_j\) 的根为 \(a<r_1<\cdots<r_j<b\)。归纳假设 \(\varphi_{j-1}\) 在每个 \((r_i,r_{i+1})\) 中恰有一个根。\(j=1\) 时，\(\varphi_0\) 是正常数，不需要任何内部根，归纳起点成立。
+
+在这些 \(r_i\) 处，三项递推退化成
+
+\[
+\varphi_{j+1}(r_i)=-E_j\varphi_{j-1}(r_i).
+\]
+
+右端各值非零且符号交替。因此 \(\varphi_{j+1}\) 至少已有 \(j-1\) 个根，分别在相邻的 \(r_i\) 之间。还少两个根，要检查两侧。
+
+由于首项系数为正，且全部根都在开区间内，\(\varphi_{j+1}(b)>0\)，而 \(\varphi_{j-1}(r_j)>0\) 给出 \(\varphi_{j+1}(r_j)<0\)。故 \((r_j,b)\) 内有根。左端同理，\(\varphi_{j+1}(a)\) 的符号是 \((-1)^{j+1}\)，\(\varphi_{j-1}(r_1)\) 的符号是 \((-1)^{j-1}\)，从而 \(\varphi_{j+1}(r_1)\) 的符号是 \((-1)^j\)。故 \((a,r_1)\) 内也有根。
+
+这 \(j+1\) 个互不相交的区间各有一根，次数决定每个区间恰有一根。归纳完成。
+
+\Needspace{6\baselineskip}\section{9.4.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　哪一个系数最怕舍入}\label{ux95eeux9898-a-ux54eaux4e00ux4e2aux7cfbux6570ux6700ux6015ux820dux5165}
+
+在例 9.5 的基下，若把最佳二次逼近的系数 \(\gamma_0,\gamma_1,\gamma_2\) 分别改动 \(\delta_0,\delta_1,\delta_2\)，平方误差会增加多少？三个系数的绝对改动量相同且非零时，哪个影响最大？
+
+\textbf{解}　记改动后的多项式为 \(q\)。由定理 9.3 和基的正交性，
+
+\[
+\|f-q\|_2^2-\|f-p_2\|_2^2
+=\|q-p_2\|_2^2
+=\delta_0^2+\frac{\delta_1^2}{12}+\frac{\delta_2^2}{180}.
+\]
+
+在这组基下，相同的绝对改动以常数项影响最大。若换成标准正交基，三个平方项前的因子全为一。所以比较系数偏差时，必须说明选用的基和归一化方式。
+
+\Needspace{6\baselineskip}\subsection{问题 B　只改权就能改变最佳直线吗}\label{ux95eeux9898-b-ux53eaux6539ux6743ux5c31ux80fdux6539ux53d8ux6700ux4f73ux76f4ux7ebfux5417}
+
+在 \((-1,1)\) 上分别取单位权和例 9.7 的权，求 \(x^2\) 的最佳一次逼近。解释为什么第二个答案又恰好是 \([-1,1]\) 上的一致最佳一次逼近。
+
+\textbf{解}　由 \(L_2=(3x^2-1)/2\) 和 \(T_2=2x^2-1\)，
+
+\[
+x^2=\frac13+\frac23L_2=\frac12+\frac12T_2.
+\]
+
+两个二次方向各自与相应权下的 \(P_1\) 正交，故最佳者分别为 \(\frac13\) 和 \(\frac12\)。后一情形下，误差在 \(-1,0,1\) 依次为 \(\frac12,-\frac12,\frac12\)，由交错定理也得到一致最优。若要观察权失去对称性之后斜率怎样改变，可在\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#projection-experiment}{投影实验}中改变一次权的系数。
+
+\Needspace{6\baselineskip}\subsection{问题 C　钉住右端点的最短多项式}\label{ux95eeux9898-c-ux9489ux4f4fux53f3ux7aefux70b9ux7684ux6700ux77edux591aux9879ux5f0f}
+
+在 \((-1,1)\) 上取单位权。在所有满足 \(q(1)=1\) 的 \(q\in P_2\) 中求二范数最小者。
+
+\textbf{解}　写 \(q=a_0L_0+a_1L_1+a_2L_2\)。条件变成 \(a_0+a_1+a_2=1\)。由例 9.6 直接积分，三个平方范数依次为 \(2,\frac23,\frac25\)。用柯西--施瓦茨不等式，
+
+\[
+1\le\left(2a_0^2+\frac23a_1^2+\frac25a_2^2\right)
+\left(\frac12+\frac32+\frac52\right)=\frac92\|q\|_2^2.
+\]
+
+等号要求 \(a_0:a_1:a_2=1:3:5\)，与端点条件合并得 \(q=(L_0+3L_1+5L_2)/9\)，最小范数为 \(\sqrt2/3\)。
+
+\Needspace{20\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　从递推式读出一个对称矩阵}\label{ux95eeux9898-d-ux4eceux9012ux63a8ux5f0fux8bfbux51faux4e00ux4e2aux5bf9ux79f0ux77e9ux9635}
+
+设 \(\varphi_j\) 均首一，令 \(A_j=-D_j\)，\(B_j=E_j\)。对任意整数 \(m\ge1\)，构造一个 \(m\) 阶实对称三对角矩阵，使其特征多项式恰为 \(\varphi_m\)。
+
+\textbf{解}　所求递推式是 \(\varphi_{j+1}=(x-A_j)\varphi_j-B_j\varphi_{j-1}\)。由习题 9.7，\(B_j>0\)。选矩阵 \(J_m\) 的主对角线为 \(A_0,\ldots,A_{m-1}\)，上下副对角线都为 \(\sqrt{B_1},\ldots,\sqrt{B_{m-1}}\)。记 \(J_j\) 为前 \(j\) 阶顺序主子矩阵，\(F_j(x)=\det(xI_j-J_j)\)。沿末行展开，
+
+\[
+F_0=1,\qquad F_1=x-A_0,\qquad
+F_{j+1}=(x-A_j)F_j-B_jF_{j-1}.
+\]
+
+起始值和递推式逐项吻合，故 \(F_m=\varphi_m\)。这就把找正交多项式零点的问题转成了第五章的对称三对角特征值问题。
+
+\Needspace{6\baselineskip}\section{9.4.8 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+在 \((0,1)\) 上取单位权，先写出 \(x^2\) 的最佳直线，再只用一个内积求出从这条直线升到最佳二次逼近时，平方误差减少了多少。若已知一个三次多项式与 \(1\) 和 \(x\) 正交，能否断定它有三个互异的内点零点？指出定理 9.4 的证明在哪里还需要检验二次多项式。
+
+下一讲考察一般连续函数的最佳逼近。只要残差不恒为零，正交性就能迫使它变号，但它还可能有许多额外的零点。由此可以再从插值的角度理解二范数逼近。
+
+\end{document}

@@ -1,0 +1,305 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第9章　二范数下的逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={9.3 二范数下的最佳逼近},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 9.3 二范数下的最佳逼近\par}\vspace{6pt}
+{\large 第9章　二范数下的逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　一台仪器在开启之后的一秒内，读数为 \(f(x)=1-e^{-100x}\)。如果这一秒只能记下一个数，选 \(0.50\) 还是 \(0.99\)？先画出两条水平线，分别估计最坏时刻的误差，再考察整秒内误差平方的积分。
+
+若仪器可以记下一条斜线，怎样只凭两个积分判断它还能否改进？试着把线稍稍上移，再绕原点转动，观察哪两项决定误差增减。
+
+\textbf{教材范围}　第 256---259 页 §9.3，问题 (B)、例 9.4、图 9.1、式 (9.6)、(9.7) 及第 275 页习题 9.8。补证正规方程的正定性，区分投影误差与幂基系数的敏感性。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{9.3.1 从一个常数看误差的权重}\label{ux4eceux4e00ux4e2aux5e38ux6570ux770bux8befux5deeux7684ux6743ux91cd}
+
+给定有界区间 \((a,b)\) 和正、连续、可积的权函数 \(w\)。沿用上一讲的内积，记
+
+\[
+\langle u,v\rangle=\int_a^b w(x)u(x)v(x)\,dx,\qquad
+\|u\|_2^2=\langle u,u\rangle.
+\]
+
+设 \(f\in L_w^2(a,b)\)，\(P_n\) 表示次数至多为 \(n\) 的实多项式空间，\(n\ge0\)。教材的问题 (B) 要求找出 \(p_n\in P_n\)，使
+
+\[
+\|f-p_n\|_2=\inf_{q\in P_n}\|f-q\|_2.
+\]
+
+下确界总存在，因为零多项式给出了有限的上界，范数又非负。能否达到它，要看能否找到一个具体的多项式经得起所有其他多项式的比较。
+
+\Needspace{9\baselineskip}
+
+从 \(n=0\) 开始。常数函数 \(1\) 的范数平方为 \(W=\int_a^b w(x)\,dx>0\)。由柯西不等式，\(|\langle f,1\rangle|\le\|f\|_2\sqrt W\)，所以即使 \(f\) 无界，也可以定义它的加权平均
+
+\[
+\bar f=\frac{\langle f,1\rangle}{W}.
+\]
+
+试把 \(f-c\) 写成 \((f-\bar f)+(\bar f-c)\)。平方积分时，交叉项含有 \(\langle f-\bar f,1\rangle=0\)。于是
+
+\[
+\|f-c\|_2^2
+=\|f-\bar f\|_2^2+W(c-\bar f)^2.
+\]
+
+这就同时求出了唯一的最佳常数和偏离它的代价。若误差取最大值，\href{https://zj139.github.io/coffee-and-infinity/notes/958cd03a711fff20f4a9ab70/}{例 8.3}只看最高与最低两个读数。这里每段时间占多少权重，都会影响答案。
+
+\textbf{例 9.4（窄边界层）}　设 \(\varepsilon>0\)，在 \([0,1]\) 上取 \(f(x)=1-e^{-x/\varepsilon}\)，权函数恒为 \(1\)。求两种准则下的最佳常数。
+
+\textbf{解}　记 \(r=e^{-1/\varepsilon}\)。函数严格递增，两个端点的读数为 \(0\) 和 \(1-r\)。故两种水平线的高度分别为
+
+\[
+\begin{aligned}
+c_\infty&=\frac{1-r}{2},\\
+c_2&=\int_0^1(1-e^{-x/\varepsilon})\,dx\\
+&=1-\varepsilon(1-r).
+\end{aligned}
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/boundary-layer.pdf}
+\par\smallskip\small 图 9.1　取 \(\varepsilon=0.01\)。深蓝曲线是仪器读数，橙色虚线和实线分别表示 \(c_\infty\) 与 \(c_2\)。右图放大开始的 \(0.06\) 秒。\end{minipage}\end{center}
+
+在这个例子里，\(e^{-100}<4\times10^{-44}\)，所以 \(c_\infty\) 和 \(c_2\) 保留两位小数分别是 \(0.50\) 和 \(0.99\)。曲线与 \(c_2\) 相交的时刻为
+
+\[
+x_*=-\varepsilon\log\big(\varepsilon(1-r)\big)\approx0.04605.
+\]
+
+在此之前，曲线与水平线之间的面积恰好抵消此后约 \(0.954\) 秒内的面积。两边持续的时间差得很远，只因开始时的误差大得多。
+
+\Needspace{6\baselineskip}\section{9.3.2 再把起点处的偏差放大}\label{ux518dux628aux8d77ux70b9ux5904ux7684ux504fux5deeux653eux5927}
+
+误差平方的积分到底改善了多少？将曲线推广为 \(f_A(x)=1-Ae^{-x/\varepsilon}\)，其中 \(A>0\)。现在
+
+\[
+c_2=1-A\varepsilon(1-r),\qquad
+c_\infty=1-\frac A2(1+r).
+\]
+
+误差中只剩指数函数及其均值。由配方公式，
+
+\[
+\begin{aligned}
+\|f_A-c_2\|_2^2
+&=A^2\left[\int_0^1 e^{-2x/\varepsilon}\,dx
+-\left(\int_0^1 e^{-x/\varepsilon}\,dx\right)^2\right]\\
+&=A^2\left[\frac{\varepsilon}{2}(1-r^2)
+-\varepsilon^2(1-r)^2\right].
+\end{aligned}
+\]
+
+回到开篇，\(A=1\) 时，取 \(c_2\) 的误差平方积分约为 \(0.0049\)。取 \(c_\infty\) 则多付出 \((c_\infty-c_2)^2\approx0.2401\)，合计约为 \(0.2450\)。与此同时，最大误差却从约 \(0.99\) 降到约 \(0.50\)。选择前应先问，瞬时的偏差会不会造成不可接受的后果。
+
+教材接着取 \(A=\varepsilon^{-1/2}\)。当 \(\varepsilon\to0^+\) 时，
+
+\[
+c_2\longrightarrow1,\qquad
+c_\infty\longrightarrow-\infty,\qquad
+\|f_A-c_2\|_2^2\longrightarrow\frac12.
+\]
+
+这里藏着一个容易忽略的区别。最佳常数越来越接近 \(1\)，最佳误差却不趋于零。起点附近宽度约为 \(\varepsilon\) 的一段，把高度约为 \(\varepsilon^{-1/2}\) 的偏差平方后积分，留下了有限且非零的贡献。
+
+\Needspace{6\baselineskip}\section{9.3.3 每多一个系数就多一个矩条件}\label{ux6bcfux591aux4e00ux4e2aux7cfbux6570ux5c31ux591aux4e00ux4e2aux77e9ux6761ux4ef6}
+
+常数逼近时，正负面积抵消就够了。若允许斜率改变，右端同样大小的一块面积，对绕原点的转动影响更大。要把这种杠杆效应也算进去。
+
+任取 \(p\in P_n\)，记 \(e=f-p\)。先只把 \(x^j\) 的系数增加 \(t\)。目标函数的变化完全由下面的二次式给出，
+
+\[
+\|e-tx^j\|_2^2-\|e\|_2^2
+=-2t\langle e,x^j\rangle+t^2\|x^j\|_2^2.
+\]
+
+如果 \(\langle e,x^j\rangle\ne0\)，取 \(t=\langle e,x^j\rangle/\|x^j\|_2^2\) 就能严格改善。故最佳多项式 \(p_n\) 必须使误差的前 \(n+1\) 个加权矩都为零，
+
+\[
+\int_a^b w(x)(f(x)-p_n(x))x^j\,dx=0,\qquad 0\le j\le n.
+\]
+
+写 \(p_n(x)=\sum_{k=0}^n c_kx^k\)，便得到教材式 (9.6)、(9.7) 的带权形式，
+
+\[
+\begin{aligned}
+\sum_{k=0}^n M_{jk}c_k&=b_j,\qquad 0\le j\le n,\\
+M_{jk}&=\langle x^k,x^j\rangle,\qquad
+b_j=\langle f,x^j\rangle .
+\end{aligned}
+\]
+
+这是连续最小二乘的\textbf{正规方程}。与\href{https://zj139.github.io/coffee-and-infinity/notes/9bbc2f4abb33ddf1f312f944/}{第二章的离散最小二乘}对照，数据列的内积在这里成了两个函数乘积的加权积分。
+
+\textbf{为何一定有解？} 矩阵 \(M\) 对称。取非零向量 \(d=(d_0,\ldots,d_n)^{\mathsf T}\)，相应的多项式 \(h(x)=\sum_{k=0}^n d_kx^k\) 至多有有限个零点，故
+
+\[
+d^{\mathsf T}Md=\int_a^b w(x)h(x)^2\,dx>0.
+\]
+
+所以 \(M\) 正定，方程有唯一解 \(c\)。再用任意 \(d\) 同时扰动所有系数。由于每个矩都已为零，\(\langle f-p_n,h\rangle=0\)，故
+
+\[
+\|f-p_n-h\|_2^2-\|f-p_n\|_2^2=d^{\mathsf T}Md.
+\]
+
+右端对所有非零扰动严格为正。于是下确界确实达到，且解唯一。这也给出了下一讲定理 9.2 的一种证明。
+
+\Needspace{6\baselineskip}\section{9.3.4 正定的系统也会放大误差}\label{ux6b63ux5b9aux7684ux7cfbux7edfux4e5fux4f1aux653eux5927ux8befux5dee}
+
+在 \((0,1)\) 上取 \(w=1\)。由 \(M_{jk}=\int_0^1 x^{j+k}\,dx=1/(j+k+1)\)，正规方程的系数矩阵恰好是\href{https://zj139.github.io/coffee-and-infinity/notes/b84a37ffe1716cf53175ad8a/}{希尔伯特矩阵}。
+
+先用一条直线逼近 \(x^2\)。代入 \(n=1\) 得
+
+\[
+\begin{pmatrix}
+1&\tfrac12\\
+\tfrac12&\tfrac13
+\end{pmatrix}
+\begin{pmatrix}c_0\\c_1\end{pmatrix}
+=\begin{pmatrix}\tfrac13\\\tfrac14\end{pmatrix}.
+\]
+
+第二行减去第一行的一半，得 \(c_1/12=1/12\)，故 \(p_1(x)=x-1/6\)。代回检查，误差 \(e=x^2-x+1/6\) 满足 \(\int_0^1 e=\int_0^1 xe=0\)。这两个等式还省去了一次平方展开，
+
+\[
+\begin{aligned}
+\|e\|_2^2
+&=\langle e,x^2-p_1\rangle=\langle e,x^2\rangle\\
+&=\frac15-\frac14+\frac1{18}=\frac1{180}.
+\end{aligned}
+\]
+
+现在允许二次项。假设右端的三个矩中只有最后一个多算了 \(\delta\)。利用刚才的三个积分，误差多项式 \(e\) 恰好给出了新旧解之差，
+
+\[
+\Delta p=180\delta e
+=30\delta-180\delta x+180\delta x^2.
+\]
+
+确实，\(\Delta p\) 的零阶和一阶矩都为零，二阶矩为 \(\delta\)。系数中已经出现 \(180\) 倍的放大，函数的二范数变化则是 \(\sqrt{180}\,|\delta|\)。系数之间会相互抵消，不能只看其中一个来判断曲线偏了多少。
+
+随着次数升高，幂基越来越难区分相邻的高次项。若把基换成彼此正交的多项式，\(M\) 的非对角元将全为零。刚才的 \(e\) 同时垂直于 \(1,x\)，又恰为二次，这已经提示了如何找到这样的基。
+
+\Needspace{12\baselineskip}
+
+\Needspace{6\baselineskip}\section{9.3.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 9.8　把最高次项留在误差里}\label{ux4e60ux9898-9.8-ux628aux6700ux9ad8ux6b21ux9879ux7559ux5728ux8befux5deeux91cc}
+
+设 \(\varphi_j\) 是关于 \(w\) 的一列正交多项式，\(\deg\varphi_j=j\)。求 \(x^{n+1}\) 在 \(P_n\) 中的最佳二范数逼近和误差。再在 \((-1,1)\) 上取 \(w=1\)，用次数至多为二的多项式逼近 \(x^3\)。
+
+\textbf{解}　和\href{https://zj139.github.io/coffee-and-infinity/notes/155735bb967ecfa518041db9/}{定理 8.6}一样，先看所有允许的误差。无论减去哪一个 \(q\in P_n\)，\(x^{n+1}-q\) 都是首一的 \(n+1\) 次多项式。现在还要求它与 \(P_n\) 正交。
+
+设 \(\kappa_{n+1}\) 是 \(\varphi_{n+1}\) 的最高次项系数。因 \(\varphi_0,\ldots,\varphi_n\) 次数各异，它们构成 \(P_n\) 的一组基。故 \(\varphi_{n+1}/\kappa_{n+1}\) 恰好同时满足这两个条件。于是
+
+\[
+\begin{aligned}
+p_n(x)&=x^{n+1}-\frac{\varphi_{n+1}(x)}{\kappa_{n+1}},\\
+\|x^{n+1}-p_n\|_2^2
+&=\frac1{\kappa_{n+1}^2}\int_a^b w(x)\varphi_{n+1}(x)^2\,dx .
+\end{aligned}
+\]
+
+这个解不依赖 \(\varphi_{n+1}\) 的归一化，因为分子分母会一起缩放。
+
+具体到 \(x^3\)，试取奇误差 \(e=x^3-\lambda x\)，它自动与 \(1,x^2\) 正交。剩下的条件为
+
+\[
+0=\int_{-1}^1 xe(x)\,dx=\frac25-\frac{2\lambda}{3}.
+\]
+
+所以 \(p_2(x)=3x/5\)，实际次数只有一。最后计算的是范数，须记得开方，
+
+\[
+\|e\|_2^2=\langle e,x^3\rangle=\frac27-\frac6{25}
+=\frac8{175},\qquad
+\|e\|_2=\sqrt{\frac8{175}}.
+\]
+
+若改成一致逼近，首一误差应选 \(T_3/4=x^3-3x/4\)。同一幂函数降次，两种准则给出了不同的斜率。
+
+\Needspace{6\baselineskip}\section{9.3.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　读数越晚越重要}\label{ux95eeux9898-a-ux8bfbux6570ux8d8aux665aux8d8aux91cdux8981}
+
+在 \((0,1)\) 上改取 \(w(x)=2x\)。求 \(x^2\) 的最佳直线，并与等权答案比较。
+
+\textbf{解}　此时第 \(k\) 阶矩为 \(2/(k+2)\)。设直线为 \(u+vx\)，则
+
+\[
+u+\frac23v=\frac12,\qquad
+\frac23u+\frac12v=\frac25.
+\]
+
+解得 \(v=6/5\)，\(u=-3/10\)。在 \(x=1\) 处的误差由 \(1/6\) 缩小到 \(1/10\)，在 \(x=0\) 处则由 \(1/6\) 增大到 \(3/10\)。加权误差平方为
+
+\[
+\frac13-\frac u2-\frac{2v}5=\frac1{300}.
+\]
+
+\Needspace{6\baselineskip}\subsection{问题 B　固定起点需要付出多少代价}\label{ux95eeux9898-b-ux56faux5b9aux8d77ux70b9ux9700ux8981ux4ed8ux51faux591aux5c11ux4ee3ux4ef7}
+
+仍在 \((0,1)\) 上等权逼近 \(x^2\)，要求直线通过原点。此时误差的积分还为零吗？
+
+\textbf{解}　只剩 \(vx\) 这一种选择，故只要求 \(\int_0^1(x^2-vx)x\,dx=0\)，解得 \(v=3/4\)。误差积分为 \(1/3-3/8=-1/24\)。误差平方积分为 \(1/5-3/16=1/80\)，比允许平移时增加 \(1/80-1/180=1/144\)。
+
+\Needspace{6\baselineskip}\subsection{问题 C　怎样核查一个近似解}\label{ux95eeux9898-c-ux600eux6837ux6838ux67e5ux4e00ux4e2aux8fd1ux4f3cux89e3}
+
+设 \(\widetilde p\in P_n\) 的系数向量为 \(\widetilde c\)，矩方程的残差为 \(r=b-M\widetilde c\)。只用 \(M\) 和 \(r\) 表示它比最优解多出的误差平方。
+
+\textbf{解}　令 \(d=c-\widetilde c\)，则 \(Md=r\)。用 §9.3.3 的目标函数增量公式，
+
+\[
+\|f-\widetilde p\|_2^2-\|f-p_n\|_2^2
+=d^{\mathsf T}Md=r^{\mathsf T}M^{-1}r.
+\]
+
+实际计算可解 \(Md=r\) 后取 \(r^{\mathsf T}d\)。若 \(M\) 有很小的特征值，沿相应方向的残差要特别留意。
+
+\Needspace{6\baselineskip}\subsection{问题 D　投影本身会放大输入误差吗}\label{ux95eeux9898-d-ux6295ux5f71ux672cux8eabux4f1aux653eux5927ux8f93ux5165ux8befux5deeux5417}
+
+记 \(\Pi_n f\) 为 \(f\) 的最佳二范数逼近。对同一个权函数，证明 \(\|\Pi_n f-\Pi_n g\|_2\le\|f-g\|_2\)，并写出等号条件。
+
+\textbf{证明}　对 \(f,g\) 分别写出矩条件后相减，知 \(h=(f-g)-(\Pi_n f-\Pi_n g)\) 与 \(P_n\) 正交。于是
+
+\[
+\|f-g\|_2^2=\|\Pi_n f-\Pi_n g\|_2^2+\|h\|_2^2.
+\]
+
+等号恰在 \(f-g\) 几乎处处等于某个 \(P_n\) 中的多项式时成立。这里衡量的是输入与输出函数的距离。§9.3.4 中受扰动的量是分别计算的矩，二者的衡量方式不同。
+
+\Needspace{6\baselineskip}\section{9.3.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+合上讲义，试用一句话说明为什么最佳水平线配平正负面积，最佳斜线还要配平一次矩。若一个候选多项式有某个矩条件不成立，怎样立刻写出一个更好的多项式？若只知道系数矩阵正定，能保证它的条件数小吗？
+
+在\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#projection-experiment}{投影实验}中，先将权函数调回常数，再逐渐偏向右端。预测直线会往哪个方向倾斜，然后用两个矩条件验证。下一讲从 \(x^2-x+1/6\) 出发，把这种构造推广到任意次数。
+
+\end{document}

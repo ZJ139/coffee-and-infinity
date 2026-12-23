@@ -1041,7 +1041,7 @@ def quadrature_figures():
     save(fig,"aliasing-grid")
 
 
-def minimax_figures():
+def comparison_tools():
     def chart(two=False):
         fig, plots = plt.subplots(1, 2 if two else 1, figsize=(7.5 if two else 6.9, 3.65),
                                   layout="constrained", sharey=True)
@@ -1062,6 +1062,11 @@ def minimax_figures():
                   frameon=False, fontsize=14, columnspacing=1.1, handlelength=1.6,
                   borderaxespad=.05, handletextpad=.38)
 
+    return chart, save, key
+
+
+def minimax_figures():
+    chart, save, key = comparison_tools()
     x = np.linspace(-1, 1, 321)
     fig, ax = chart()
     ax.plot(x, x*x-1, color=ORANGE, lw=2.1, label=r"$x^2-1$")
@@ -1178,6 +1183,87 @@ def minimax_figures():
     save(fig,"bernstein-cusp")
 
 
+def projection_figures():
+    chart, save, key = comparison_tools()
+    x = np.linspace(-1,1,401)
+    fig,ax = chart()
+    ax.plot(x,x*x,color=INK,lw=2.3,label=r"$x^2$")
+    ax.axhline(.5,color=INK,lw=1.4,ls="--",label=r"$1/2$")
+    ax.axhline(1/3,color=BLUE,lw=2.3,label=r"$1/3$")
+    ax.plot(x,(1+2*x)/5,color=ORANGE,lw=2.5,label=r"$(1+2x)/5$")
+    ax.set(xticks=[-1,-.5,0,.5,1],yticks=[-.2,0,.2,.4,.6,.8,1])
+    key(ax,4)
+    save(fig,"weighted-line")
+
+    fig,plots = chart(True)
+    c = 1+np.expm1(-100)/100
+    for ax,end in zip(plots,[1,.06]):
+        t = np.linspace(0,end,601)
+        ax.plot(t,-np.expm1(-100*t),color=BLUE,lw=2.4,label=r"$f$")
+        ax.axhline(c,color=ORANGE,lw=1.6,label=r"$c_2$")
+        ax.axhline(.5,color=ORANGE,ls="--",lw=1.8,label=r"$c_\infty$")
+        ax.set(xlim=(-.02*end,1.025*end),xticks=np.linspace(0,end,4 if end<1 else 5),
+               yticks=[0,.25,.5,.75,1],ylim=(-.03,1.06))
+        key(ax,3)
+    for h in (c,.5):
+        dot(plots[1],-np.log1p(-h)/100,h,ORANGE,7)
+    save(fig,"boundary-layer")
+
+    fig,ax = chart()
+    for k,col,style in [(0,INK,":"),(1,INK,"--"),(2,BLUE,"-"),(3,ORANGE,"-")]:
+        ax.plot(x,np.polynomial.legendre.legval(x,[0]*k+[1]),color=col,
+                lw=1.65 if k<2 else 2.3,ls=style,label=rf"$L_{k}$")
+    ax.axhline(0,color=INK,lw=.8)
+    for r in (-1,1):
+        dot(ax,r/sqrt(3),0,BLUE,8)
+        dot(ax,r*sqrt(.6),0,ORANGE,8)
+    dot(ax,0,0,ORANGE,8)
+    ax.set(xticks=[-1,-.5,0,.5,1],yticks=[-1,-.5,0,.5,1],ylim=(-1.08,1.08))
+    key(ax,4)
+    save(fig,"legendre-first")
+
+    fig,ax = panel((-.4,6.1),(-.45,3.55))
+    xy = np.array([[.6,.75],[2.4,.75],[4.75,.75],[2.4,3]])
+    ax.fill([-.2,4.95,5.9,.75],[-.1,-.1,1.52,1.52],color=BLUE,alpha=.045)
+    line(ax,[-.2,4.95,5.9,.75,-.2],[-.1,-.1,1.52,1.52,-.1],BLUE,1.2)
+    # The in-plane segment p_n q and the residual are perpendicular.
+    line(ax,[.6,2.4],[.75,.75],INK,1.5)
+    line(ax,[2.4,4.75],[.75,.75],BLUE,2.2)
+    line(ax,[2.4,2.4],[.75,3],ORANGE,2.4)
+    line(ax,[2.4,4.75],[3,.75],INK,1.8)
+    line(ax,[2.4,2.61,2.61],[.97,.97,.75],INK,1.25)
+    for (u,v),name in zip(xy,["0","p_n","q","f"]):
+        dot(ax,u,v,INK,7)
+        label(ax,u,v+(.28 if name=="f" else -.33),name)
+    label(ax,1.76,2.08,r"f-p_n",ORANGE,19)
+    label(ax,4.12,2.17,r"f-q",INK,18)
+    label(ax,5.32,1.19,r"P_n",BLUE,19)
+    save(fig,"projection-triangle")
+
+    # Use independent quadrature in the orthogonal bases. The minimax
+    # comparison curve uses the certified coefficients in section 8.5.
+    t = np.linspace(0,1,501)
+    coeff = [1.001485996604684,1.930266986262560,2.519655884907139,
+             .015726975663928,1.920434258887655]
+    best = np.polynomial.polynomial.polyval(t,coeff)
+    for kind,scale,name in [(np.polynomial.legendre,3.55,"legendre-error"),
+                            (np.polynomial.chebyshev,1.85,"chebyshev-weight")]:
+        leg = kind is np.polynomial.legendre
+        nodes,weights = (kind.leggauss if leg else kind.chebgauss)(48)
+        basis = kind.legvander if leg else kind.chebvander
+        v = basis(nodes,4)
+        gamma = (v.T @ (weights*np.exp(1+nodes))) / ((v*v).T @ weights)
+        proj = basis(2*t-1,4) @ gamma
+        fig,ax = chart()
+        ax.plot(t,1000*(np.exp(2*t)-best),color=BLUE,lw=2.2,label=r"$10^3(f-p_4^*)$")
+        ax.plot(t,1000*(np.exp(2*t)-proj),color=ORANGE,lw=2.3,ls=(0,(4,2)),
+                label=r"$10^3(f-p_4)$" if leg else r"$10^3(f-p_{4,w})$")
+        ax.axhline(0,color=INK,lw=.8)
+        ax.set(xticks=np.arange(6)/5,ylim=(-scale,scale))
+        key(ax,2)
+        save(fig,name)
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1203,3 +1289,4 @@ if __name__ == "__main__":
     interpolation_figures()
     quadrature_figures()
     minimax_figures()
+    projection_figures()

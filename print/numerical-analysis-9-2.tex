@@ -1,0 +1,333 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第9章　二范数下的逼近}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={9.2 内积空间},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 9.2 内积空间\par}\vspace{6pt}
+{\large 第9章　二范数下的逼近\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　在 \([-1,1]\) 上有两条误差曲线。第一条为 \(r(x)=x^2-\frac13\)。第二条 \(s\) 仅在 \(x=0\) 处取值 \(1\)，其余各处都取零。
+
+两条曲线的积分都等于零。若把 \(\int_{-1}^1 f(x)g(x)\,dx\) 当作内积，它们都与常数函数正交。哪一条还与自己正交？一个向量能否既非零又与自己正交？试指出问题出在哪里。
+
+\textbf{教材范围}　第 253---256 页 §9.2，定义 9.1---9.3、例 9.1---9.3、引理 9.1、定理 9.1、式 (9.1)---(9.5)，以及第 273 页习题 9.2、9.3。补充等号条件、平行四边形恒等式，并展开第 256 页脚注中关于零测集的约定。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{9.2.1 从误差中的交叉项到内积}\label{ux4eceux8befux5deeux4e2dux7684ux4ea4ux53c9ux9879ux5230ux5185ux79ef}
+
+上一讲考察直线的改动 \(p\mapsto p+tq\)。在误差平方积分中，决定小改动是否有利的项是
+
+\[
+-2t\int_a^b w(x)e(x)q(x)\,dx.
+\]
+
+把 \(e\) 和 \(q\) 放在一起，得到一个数。固定其中一个，另一个加倍，这个数也加倍。若把改动分成两部分，各部分的贡献还可以相加。这些计算与向量的数量积具有相同的结构。
+
+\Needspace{11\baselineskip}
+
+\textbf{定义 9.1（实内积空间）}　设 \(V\) 是实线性空间。若映射 \(\langle\cdot,\cdot\rangle:V\times V\to\mathbb R\) 满足下面四条性质，就称它为 \(V\) 上的内积，配备这个内积的 \(V\) 称为内积空间。对任意 \(f,g,h\in V\) 和 \(\lambda\in\mathbb R\)，要求
+
+\[
+\begin{aligned}
+\langle f+g,h\rangle&=\langle f,h\rangle+\langle g,h\rangle,\\
+\langle\lambda f,g\rangle&=\lambda\langle f,g\rangle,\\
+\langle f,g\rangle&=\langle g,f\rangle,\\
+\langle f,f\rangle&>0\qquad(f\ne0).
+\end{aligned}
+\]
+
+前两条合起来说，固定第二个位置时，第一个位置是线性的。利用对称性，交换位置再展开，第二个位置也有线性性。取 \(\lambda=0\) 得 \(\langle0,g\rangle=0\)。因此最后一条正定性还可以写成
+
+\[
+\langle f,f\rangle\ge0,\qquad
+\langle f,f\rangle=0\iff f=0.
+\]
+
+\textbf{例 9.1（欧氏空间）}　对 \(\mathbb R^n\) 中的列向量 \(x,y\)，取
+
+\[
+\langle x,y\rangle=x^{\mathsf T}y=\sum_{j=1}^n x_jy_j.
+\]
+
+实数乘法的分配律和交换律给出前三条性质。若 \(x\ne0\)，至少一个 \(x_j^2>0\)，其余各项非负，故 \(\langle x,x\rangle>0\)。
+
+\Needspace{6\baselineskip}\section{9.2.2 从夹角到正交}\label{ux4eceux5939ux89d2ux5230ux6b63ux4ea4}
+
+\textbf{定义 9.2（正交）}　若 \(\langle f,g\rangle=0\)，称 \(f\) 与 \(g\) 正交，记为 \(f\perp g\)。由对称性可知 \(g\perp f\)。零向量与每个向量都正交，而正定性保证只有零向量能与自己正交。
+
+\textbf{例 9.2（平面中的垂直关系）}　对两个非零向量 \(y,z\in\mathbb R^2\)，设它们从第一坐标轴正向逆时针量起的方位角分别为 \(\alpha,\beta\in[0,2\pi)\)。按各自的欧氏长度写出坐标，就有
+
+\[
+\begin{aligned}
+y^{\mathsf T}z
+&=\|y\|_2\|z\|_2(\cos\alpha\cos\beta+\sin\alpha\sin\beta)\\
+&=\|y\|_2\|z\|_2\cos(\alpha-\beta).
+\end{aligned}
+\]
+
+教材以 \(|\alpha-\beta|\) 量两方位角的差，因而垂直时可得 \(\frac\pi2\) 或 \(\frac{3\pi}2\)。若按通常约定取 \([0,\pi]\) 内的夹角 \(\theta\)，就令
+
+\[
+\theta=\min\{|\alpha-\beta|,\,2\pi-|\alpha-\beta|\}.
+\]
+
+这两种写法的余弦相同。因长度都非零，\(y^{\mathsf T}z=0\) 当且仅当 \(\theta=\frac\pi2\)。遇到零向量时没有确定的方位角，仍可直接使用定义 9.2。
+
+内积的另一个用途是测量长度。把两个向量取成同一个，欧氏空间中便有 \(\langle y,y\rangle=\|y\|_2^2\)。这一关系在一般空间里可以反过来用。
+
+\Needspace{11\baselineskip}
+
+\Needspace{6\baselineskip}\section{9.2.3 一次配方证明长度满足三角不等式}\label{ux4e00ux6b21ux914dux65b9ux8bc1ux660eux957fux5ea6ux6ee1ux8db3ux4e09ux89d2ux4e0dux7b49ux5f0f}
+
+\textbf{定义 9.3（诱导范数）}　对实内积空间 \(V\)，按式 (9.1) 令
+
+\[
+\|f\|=\sqrt{\langle f,f\rangle}.
+\]
+
+正定性保证根号有意义。不过要把它称为范数，还需检验三角不等式。展开 \(\|f+g\|^2\) 后，困难集中在交叉项 \(2\langle f,g\rangle\)。如何只用两个长度来估计它？
+
+\textbf{引理 9.1（柯西--施瓦茨不等式）} 对 \(f,g\in V\)，式 (9.2) 成立，即
+
+\[
+|\langle f,g\rangle|\le\|f\|\,\|g\|.
+\]
+
+等号成立当且仅当 \(f,g\) 线性相关。
+
+\textbf{证明}　若 \(f=0\)，两边都为零。设 \(f\ne0\)，把 \(g\) 沿 \(f\) 方向移动任意距离。由双线性和对称性，对任意实数 \(\lambda\) 都有式 (9.3)
+
+\[
+0\le\|\lambda f+g\|^2
+=\lambda^2\|f\|^2+2\lambda\langle f,g\rangle+\|g\|^2.
+\]
+
+二次项系数严格为正，取使右边最小的 \(\lambda_*=-\frac{\langle f,g\rangle}{\|f\|^2}\)，得
+
+\[
+0\le\|\lambda_* f+g\|^2
+=\|g\|^2-\frac{\langle f,g\rangle^2}{\|f\|^2}.
+\]
+
+移项开方即得结论。等号要求 \(\lambda_* f+g=0\)，即 \(g\) 是 \(f\) 的倍数，反向代入也成立。
+
+这个证明同时找到了 \(g\) 到直线 \(\{tf:t\in\mathbb R\}\) 的最近点 \(-\lambda_* f\)。将误差 \(\lambda_* f+g\) 与 \(f\) 作内积，恰好得到零。上一讲选斜率时出现的商正来自这一次配方。
+
+\textbf{定理 9.1（内积诱导范数）}　实内积空间在式 (9.1) 给出的长度下构成实赋范线性空间。
+
+\textbf{证明}　非负性与零向量的判别已由正定性给出。由双线性，
+
+\[
+\|\lambda f\|^2=\lambda^2\|f\|^2,
+\]
+
+取非负平方根得到 \(\|\lambda f\|=|\lambda|\,\|f\|\)。再由引理 9.1，
+
+\[
+\begin{aligned}
+\|f+g\|^2
+&=\|f\|^2+2\langle f,g\rangle+\|g\|^2\\
+&\le\|f\|^2+2\|f\|\,\|g\|+\|g\|^2\\
+&=(\|f\|+\|g\|)^2.
+\end{aligned}
+\]
+
+两边开方即得三角不等式。若两向量均非零，等号还要求 \(\langle f,g\rangle\) 取正的上界，故此时一个向量须为另一个的正倍数。
+
+特别地，展开式也给出勾股恒等式的双向判据
+
+\[
+f\perp g\iff \|f+g\|^2=\|f\|^2+\|g\|^2.
+\]
+
+对实内积，这两句话只相差一个交叉项。后面要用它精确算出偏离最佳解的代价。
+
+\Needspace{12\baselineskip}
+
+\Needspace{6\baselineskip}\section{9.2.4 在连续函数空间中验证正定性}\label{ux5728ux8fdeux7eedux51fdux6570ux7a7aux95f4ux4e2dux9a8cux8bc1ux6b63ux5b9aux6027}
+
+\textbf{例 9.3（带权积分内积）}　设 \(a<b\)，\(w\) 在 \((a,b)\) 上连续、严格为正且可积。在 \(C[a,b]\) 上，式 (9.4) 和 (9.5) 分别给出
+
+\[
+\begin{aligned}
+\langle f,g\rangle_w&=\int_a^b w(x)f(x)g(x)\,dx,\\
+\|f\|_2&=\left(\int_a^b w(x)|f(x)|^2\,dx\right)^{1/2}.
+\end{aligned}
+\]
+
+由于 \(|f g|\le\|f\|_\infty\|g\|_\infty\)，即使 \(w\) 在端点附近无界，第一行的积分也绝对收敛。积分的线性与乘法交换律给出定义 9.1 的前三条性质。
+
+有限维时有一个非零分量就足够了，积分却不记录单独一点的贡献。这里能从一点走到一段，靠的是连续性。若 \(f\) 在某一点非零，哪怕那一点是端点，也能在 \((a,b)\) 内找到长度为正的闭子区间 \(I\) 和常数 \(c>0\)，使 \(|f|\ge c\) 在 \(I\) 上成立。于是
+
+\[
+\langle f,f\rangle_w\ge c^2 |I|\min_{x\in I}w(x)>0.
+\]
+
+至此才有了正定性。第八章例 8.2 的二范数正是这个内积的诱导范数。本章固定权函数时常省略下标 \(w\)。
+
+回到开篇，在 \([-1,1]\) 上取 \(w=1\)。对 \(r=x^2-\frac13\)，有
+
+\[
+\langle r,1\rangle=0,\qquad
+\langle r,x\rangle=0,\qquad
+\langle r,r\rangle=\frac8{45}.
+\]
+
+第一个等式来自正负面积相抵，第二个来自奇偶性，第三个说明正交于所有直线的误差仍可能相当大。
+
+\Needspace{6\baselineskip}\section{9.2.5 只改一点为何不影响长度}\label{ux53eaux6539ux4e00ux70b9ux4e3aux4f55ux4e0dux5f71ux54cdux957fux5ea6}
+
+开篇的 \(s\) 虽然在原点取值 \(1\)，但 \(\int_{-1}^1 s^2\,dx=0\)。例 9.3 没有矛盾，\(s\) 在原点不连续，根本不属于该例的空间。若想把这类函数也纳入考虑，就必须说清什么叫两个向量相等。
+
+按教材第 256 页脚注，用勒贝格积分定义 \(L_w^2(a,b)\)。先收集 \((a,b)\) 上满足
+
+\[
+\int_a^b w(x)|f(x)|^2\,dx<\infty
+\]
+
+的实值可测函数，再把只在零测集上不同的函数视作同一元素。也就是说，向量是函数的等价类，写作 \(f\) 时，通常选了其中一个代表。若 \(w=1\)，就记为 \(L^2(a,b)\)。
+
+为什么这样做恰好够用？首先，两个代表各自改变零测集上的值，乘积也只在这两个零测集的并集上可能改变，所以积分不变。其次，由
+
+\[
+2|fg|\le |f|^2+|g|^2,\qquad
+|f+g|^2\le2|f|^2+2|g|^2
+\]
+
+可知内积积分绝对收敛，且空间对加法封闭。数乘也保持平方可积性。最后，若非负函数 \(w|f|^2\) 的积分为零，则它几乎处处为零。事实上，对每个正整数 \(n\)，集合
+
+\[
+B_n=\{x:w(x)|f(x)|^2\ge 1/n\}
+\]
+
+的测度至多是积分的 \(n\) 倍，故为零。正值集合为这些集合的可数并，仍是零测集。由 \(w>0\) 得 \(f\) 几乎处处为零。这在新空间里就表示 \(f=0\)，正定性得以恢复。开篇的 \(s\) 代表的正是零向量。
+
+连续函数通过限制到开区间、再取等价类，嵌入 \(L_w^2(a,b)\)。若两个连续函数几乎处处相等，由例 9.3 对其差所作的论证，它们在整个闭区间上相等。这个嵌入不会混淆不同的连续函数。
+
+\textbf{为什么是真包含？}　取 \(m=\frac{a+b}2\)，考虑 \(\operatorname{sgn}(x-m)\)。它的模几乎处处为一，故平方积分有限。假如有一个连续代表，在 \(m\) 左侧它就必须处处等于 \(-1\)，在右侧必须处处等于 \(1\)，与 \(m\) 处的连续性矛盾。改变跳点处的一个值无法消掉整个跳跃。
+
+\Needspace{6\baselineskip}\section{9.2.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+下面两题只用到正交多项式的含义。各多项式 \(\phi_j\) 的次数恰为 \(j\)，不同下标的多项式相互正交。
+
+\Needspace{6\baselineskip}\subsection{习题 9.2　从标准区间移到任意区间}\label{ux4e60ux9898-9.2-ux4eceux6807ux51c6ux533aux95f4ux79fbux5230ux4efbux610fux533aux95f4}
+
+设 \(\{\phi_j\}\) 在 \((-1,1)\) 上关于常权 \(1\) 正交。把区间改为 \((a,b)\)，其中 \(a<b\)，怎样保留正交性？再由例 9.6 的勒让德多项式恢复例 9.5 的结果。
+
+\textbf{解}　令 \(t=\frac{2x-a-b}{b-a}\)，并取 \(\psi_j(x)=\phi_j(t)\)。这个仿射变换的斜率非零，故每个次数不变。换元得
+
+\[
+\int_a^b\psi_j(x)\psi_k(x)\,dx
+=\frac{b-a}2\int_{-1}^1\phi_j(t)\phi_k(t)\,dt.
+\]
+
+因子恒正，故不同下标的内积仍为零，同一多项式的平方积分仍为正。
+
+在 \((0,1)\) 上取 \(t=2x-1\)。将它代入前四个勒让德多项式 \(1,t,\frac12(3t^2-1),\frac12(5t^3-3t)\)，依次得
+
+\[
+1,\quad 2x-1,\quad 6x^2-6x+1,\quad
+20x^3-30x^2+12x-1.
+\]
+
+再分别除以首项系数 \(1,2,6,20\)，就得到例 9.5 中首一的多项式
+
+\[
+1,\quad x-\frac12,\quad x^2-x+\frac16,\quad
+x^3-\frac32x^2+\frac35x-\frac1{20}.
+\]
+
+换元保留了正交性，最后一次缩放才使两处的归一化约定相符。
+
+\Needspace{6\baselineskip}\subsection{习题 9.3　幂权下的区间伸缩}\label{ux4e60ux9898-9.3-ux5e42ux6743ux4e0bux7684ux533aux95f4ux4f38ux7f29}
+
+设 \(\alpha>0\)，\(\{\phi_j\}\) 在 \((0,1)\) 上关于 \(x^\alpha\) 正交。在 \((0,b)\) 上取同一幂权，其中 \(b>0\)，构造相应的正交多项式。
+
+\textbf{解}　取 \(\psi_j(x)=\phi_j(\frac xb)\)，次数仍为 \(j\)。令 \(x=bt\)，则
+
+\[
+\int_0^b x^\alpha\psi_j(x)\psi_k(x)\,dx
+=b^{\alpha+1}\int_0^1t^\alpha\phi_j(t)\phi_k(t)\,dt.
+\]
+
+权函数贡献 \(b^\alpha\)，微分贡献 \(b\)，两个因子都与积分变量无关，故正交性保留。若原系已正交归一，再将每个 \(\psi_j\) 乘以 \(b^{-(\alpha+1)/2}\) 就能保持单位长度。一般权函数经过伸缩会变成 \(w(bt)\)，未必能提出这样的公共因子。
+
+\Needspace{6\baselineskip}\section{9.2.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　最大范数能由内积诱导吗}\label{ux95eeux9898-a-ux6700ux5927ux8303ux6570ux80fdux7531ux5185ux79efux8bf1ux5bfcux5417}
+
+证明任何实内积诱导的范数都满足
+
+\[
+\|f+g\|^2+\|f-g\|^2=2\|f\|^2+2\|g\|^2.
+\]
+
+据此判断 \(C[-1,1]\) 上的最大范数能否由某个内积诱导。
+
+\textbf{证明}　分别展开左边两项，交叉项符号相反，求和即得平行四边形恒等式。取 \(f(x)=1\)，\(g(x)=x\)，则两者的最大范数均为一，而 \(1+x\) 和 \(1-x\) 的最大范数均为二。左边为 \(8\)，右边为 \(4\)，故不存在这样的内积。
+
+\Needspace{6\baselineskip}\subsection{问题 B　多少个采样点能定义内积}\label{ux95eeux9898-b-ux591aux5c11ux4e2aux91c7ux6837ux70b9ux80fdux5b9aux4e49ux5185ux79ef}
+
+在次数至多为 \(n\) 的实多项式空间 \(P_n\) 上，给定 \(m\) 个互异实点 \(x_i\) 及正数 \(a_i\)。问何时
+
+\[
+\langle p,q\rangle_d=\sum_{i=1}^m a_i p(x_i)q(x_i)
+\]
+
+构成内积？
+
+\textbf{解}　仅需判定正定性。若 \(m\ge n+1\)，平方和为零要求 \(p\) 在所有采样点为零，由根的个数知 \(p=0\)。若 \(m\le n\)，非零多项式 \(\prod_{i=1}^m(x-x_i)\) 属于 \(P_n\)，却与自己内积为零。因此充要条件为 \(m\ge n+1\)。
+
+\Needspace{6\baselineskip}\subsection{问题 C　积分存在与平方可积相差多远}\label{ux95eeux9898-c-ux79efux5206ux5b58ux5728ux4e0eux5e73ux65b9ux53efux79efux76f8ux5deeux591aux8fdc}
+
+在 \((0,1)\) 上令 \(w(x)=x^\alpha\)，\(\alpha>-1\)，\(f(x)=x^{-\beta}\)。分别求使 \(\int_0^1w|f|\,dx\) 有限和使 \(f\in L_w^2(0,1)\) 的 \(\beta\) 范围。
+
+\textbf{解}　两个积分中的幂次分别为 \(\alpha-\beta\) 和 \(\alpha-2\beta\)。由幂函数反常积分判别法，前者要求 \(\beta<\alpha+1\)，后者要求 \(\beta<\frac{\alpha+1}2\)。达到各自临界值时都是对数发散。例如 \(x^{-1/2}\) 在 \((0,1)\) 上可积，却不属于无权的 \(L^2(0,1)\)。
+
+\Needspace{23\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　邻域平均能否代替点值}\label{ux95eeux9898-d-ux90bbux57dfux5e73ux5747ux80fdux5426ux4ee3ux66ffux70b9ux503c}
+
+在 \(L^2(-1,1)\) 中给定 \(0<h<1\)，定义 \(A_h(f)=\frac1{2h}\int_{-h}^h f(x)\,dx\)。求使 \(|A_h(f)|\le C_h\|f\|_2\) 对一切 \(f\) 成立的最小常数。能否使它与 \(h\) 无关？
+
+\textbf{解}　令 \(\chi_h\) 在 \((-h,h)\) 内取一，其他地方取零。平均值等于 \(\frac1{2h}\langle f,\chi_h\rangle\)。由引理 9.1，
+
+\[
+|A_h(f)|\le\frac{\|f\|_2\sqrt{2h}}{2h}
+=\frac{\|f\|_2}{\sqrt{2h}}.
+\]
+
+取 \(f=\chi_h\) 得到等号，故 \(C_h=\frac1{\sqrt{2h}}\)，当 \(h\to0+\) 时无界。每个固定邻域的平均都不受代表元选择影响，单点的值却可以随代表元改变。
+
+\Needspace{6\baselineskip}\section{9.2.8 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+从式 (9.3) 出发，一次配方同时说出柯西--施瓦茨不等式、等号条件与直线上最近点的公式。证明三角不等式时，为什么还要检查内积的符号才能判断等号？
+
+再回想开篇的两条误差曲线。哪一个结论需要连续性，哪一个只需要选定几乎处处相等的约定？下一讲将用 \(1,x,\ldots,x^n\) 逐一检验误差，看看最近点问题会产生怎样的线性方程组。
+
+\end{document}

@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–8.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–9.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1295,6 +1295,75 @@ def minimax(verify_text):
     print("第八章核对表 8.1、图 8.5 的六对峰谷、最佳误差上下界及习题 8.4、8.6。")
 
 
+def mean_square(verify_text):
+    # Work in the monomial basis to check the orthogonal expansions independently.
+    F = Fraction
+    def inner(a,b,m):
+        return sum(x*y*m[i+j] for i,x in enumerate(a) for j,y in enumerate(b))
+
+    for k in range(-20,21):
+        t = F(k,20)
+        m = [F(2,i+1) if i%2==0 else 2*t/(i+2) for i in range(5)]
+        r = [(3*t*t-5)/(15-5*t*t),-4*t/(15-5*t*t),1]
+        check(all(inner(r,p,m)==0 for p in [[1],[0,1]]),"偏权直线残差")
+        check(inner(r,r,m)>0,"偏权直线误差")
+
+    m = [F(1,(j+1)**2) for j in range(5)]
+    polynomials = [[1],[-F(1,4),1],[F(17,252),-F(5,7),1]]
+    for j,p in enumerate(polynomials):
+        check(all(inner(p,q,m)==0 for q in polynomials[:j]),"习题 9.1 的对数矩")
+    check(inner(p,p,m)==F(647,226800),"对数权范数")
+    m = [F(2,i+1) if i%2==0 else F(0) for i in range(7)]
+    r = [0,-F(3,5),0,1]
+    check(inner(r,r,m)==F(8,175),"习题 9.8")
+    check(2*(1-F(3,2)+F(3,4))==F(1,2),"习题 9.10")
+
+    def solve(m,b):
+        rows = [m[i:i+len(b)]+[v] for i,v in enumerate(b)]
+        for i,row in enumerate(rows):
+            scale = row[i]
+            check(scale>0,"正定矩阵主元")
+            row[:] = [x/scale for x in row]
+            for j,other in enumerate(rows):
+                if i!=j:
+                    other[:] = [x-other[i]*y for x,y in zip(other,row)]
+        return [row[-1] for row in rows]
+
+    e = D(1).exp()
+    unif = [D(1)/(j+1) for j in range(9)]
+    # Example 9.8, from the mixed moments of exp(x) and the energy identity.
+    rhs = [e-1,D(1),e-2]
+    p = solve(unif,rhs)
+    norm = ((e*e-1)/2-inner(p,p,unif)).sqrt()
+    check(fixed(norm,15)==D("0.005275930674892"),"例 9.8 范数")
+    # Also integrate the square of the degree-32 Taylor residual over [0,1].
+    r = [D(1)/math.factorial(i) for i in range(33)]
+    for j,c in enumerate(p):
+        r[j] -= c
+    check(abs(inner(r,r,[D(1)/(j+1) for j in range(65)]).sqrt()-norm)<D(3)/math.factorial(33),
+          "例 9.8 直接积分")
+    print("例 9.8",fixed(norm,16))
+
+    extrema=[]
+    for weighted in (False,True):
+        # Moments normalised to total mass 1. Taylor remainder <= 8*2^100/100!.
+        m = [D(math.comb(2*j,j))/4**j if weighted else D(1)/(j+1) for j in range(104)]
+        b = [sum(D(2)**i*m[i+j]/math.factorial(i) for i in range(100)) for j in range(5)]
+        p = solve(m,b)
+        check(max(abs(inner(p,[0]*j+[1],m)-b[j]) for j in range(5))<D('1e-90'),"四次投影矩")
+        def err(x):
+            return (2*x).exp()-sum(c*(x**j if j else 1) for j,c in enumerate(p))
+        def deriv(x):
+            return 2*(2*x).exp()-sum(j*p[j]*x**(j-1) for j in range(1,5))
+        xs = [D(0)]+[root(deriv,D(a)/100,D(b)/100) for a,b in [(1,20),(21,49),(51,79),(80,99)]]+[D(1)]
+        extrema.append([(fixed(x,9),fixed(err(x),9)) for x in xs])
+        print("图",weighted,[fixed(c,15) for c in p],extrema[-1])
+    if verify_text:
+        check(str(fixed(norm,6)) in (NOTES/'ch09-s4.md').read_text(),"例 9.8 勘误")
+        compare(5,[(*a,*b) for a,b in zip(*extrema)],chapter=9)
+    print("第九章核对 41 组偏权投影、例 9.8、图 9.4 和 9.5 的十二个极值及习题。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1314,6 +1383,7 @@ if __name__ == "__main__":
         interpolation(not args.numbers_only)
         quadrature(not args.numbers_only)
         minimax(not args.numbers_only)
+        mean_square(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)
