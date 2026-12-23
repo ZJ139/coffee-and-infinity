@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第4章　非线性方程组}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={4.5 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 4.5 注记\par}\vspace{6pt}
+{\large 第4章　非线性方程组\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　在闭圆盘内把每个点绕原点旋转直角。这个连续映射将圆盘映到自身，而且只有一个不动点。若只准反复使用这个映射，你能从任意初值求到不动点吗？再想一想，将每次的新位置改成原位置与旋转后位置的中点，结论会怎样变化？
+
+\textbf{教材范围}　第 124---126 页 §4.5、定理 4.5 与第 129 页习题 4.9。教材将高维不动点定理的证明留给参考文献。这里补一条从有限计数出发的证明，可在读完其余部分后回看。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{4.5.1 找得到解和走得到解}\label{ux627eux5f97ux5230ux89e3ux548cux8d70ux5f97ux5230ux89e3}
+
+设 \(g:[a,b]\to[a,b]\) 连续。在左端有 \(g(a)-a\ge0\)，在右端有 \(g(b)-b\le0\)。若某端取等，已经找到了不动点。否则由介值定理，区间内有 \(g(t)=t\)。整个论证中没有要求 \(g\) 缩短距离。
+
+怎样把这件事推广到多元？集合 \(D\) 称为凸集，是指任取 \(x,y\in D\) 及 \(0\le t\le1\)，都有 \((1-t)x+ty\in D\)。例如任意范数的闭球都是凸的。这是因为两点相对于球心的偏差作凸组合后，由三角不等式，长度仍不超过半径。
+
+\textbf{定理 4.5（布劳威尔不动点定理）}　设 \(D\subset\mathbb R^n\) 非空、闭、有界且凸，\(g:D\to D\) 连续，则至少存在一点 \(\xi\in D\) 满足 \(g(\xi)=\xi\)。
+
+先回答开头的问题。取 \(R(x,y)=(-y,x)\)。解 \(R(x,y)=(x,y)\) 只有原点，但 \(R^4=I\)，非零初值每四步回到原处。若改用 \(T=\frac12(I+R)\)，不动点不变，而 \(v\) 与 \(Rv\) 正交且等长，所以
+
+\[
+\|Tv\|_2^2
+=\frac14\bigl(\|v\|_2^2+\|Rv\|_2^2\bigr)
+=\frac12\|v\|_2^2.
+\]
+
+对任意两点的差应用这个恒等式，便得到压缩常数 \(\frac1{\sqrt2}\)。这次不仅能求出极限，还能预报精度。
+
+\textbf{与定理 4.1 对照}　布劳威尔定理能在紧凸集上给出存在性。要再推出唯一性和从任意初值收敛，可以补上压缩条件。§4.2 中定理 4.1 的集合只要求非空且闭，可能无界，也可能不凸。用柯西列的证明不必再对集合形状提出要求。例如全空间上的 \(g(x)=\frac12x+b\) 就可直接应用定理 4.1。
+
+\Needspace{6\baselineskip}\section{4.5.2 选读　从一条变色的边开始}\label{ux9009ux8bfb-ux4eceux4e00ux6761ux53d8ux8272ux7684ux8fb9ux5f00ux59cb}
+
+用 \(n+1\) 个非负数表示一个点，并规定它们的和为 \(1\)。这些点组成标准单纯形
+
+\[
+\Delta_n=\left\{x\in\mathbb R^{n+1}:x_i\ge0,\quad
+\sum_{i=0}^n x_i=1\right\}.
+\]
+
+\(n=1\) 时它是线段，\(n=2\) 时它是三角形。把它剖分成有限个小单纯形，要求任意两个相交时，交集都是双方的公共面。每个剖分顶点 \(v\) 只选一个标号 \(i\in\{0,\ldots,n\}\)，且规定 \(v_i=0\) 时禁止标 \(i\)。因此原来的顶点 \(e_i\) 被迫标 \(i\)，一条原边上的点只能选该边两端的标号。
+
+\textbf{斯佩纳引理} 按上述规则标号后，恰含全部 \(n+1\) 个标号的小单纯形有奇数个。
+
+\textbf{证明}　在线段上，从标号 \(0\) 走到标号 \(1\)，改变标号的次数一定是奇数。升到三角形时，沿着一条两端分别标 \(0\) 和 \(1\) 的小边数相邻的小三角形。内边算两次，外边算一次。问题因此归结为两遍数同一批相邻关系。
+
+一般地，设对维数 \(n-1\) 已证。将标号恰为 \(0,\ldots,n-1\) 的小余维一面称为合格面。数所有由一个小 \(n\) 维单纯形及其一个合格面组成的对。内部的合格面各贡献两对。边界上的合格面只能落在原来的 \(x_n=0\) 面上，因为若落在 \(x_i=0\) 且 \(i<n\) 的面上，就不可能带标号 \(i\)。由归纳假设，边界上有奇数个合格面，故总对数为奇数。
+
+再按小单纯形数。缺少 \(0,\ldots,n-1\) 中任一标号的，贡献零对。集齐这 \(n\) 个标号却缺 \(n\) 的，必有一个标号重复，两种删法各给出一个合格面，贡献两对。全标号的只可删去标 \(n\) 的顶点，贡献一对。故全标号的小单纯形个数为奇数。归纳完毕。
+
+\Needspace{6\baselineskip}\section{4.5.3 选读　把有限标号变成精确等式}\label{ux9009ux8bfb-ux628aux6709ux9650ux6807ux53f7ux53d8ux6210ux7cbeux786eux7b49ux5f0f}
+
+\textbf{定理 4.5 的证明}　先设 \(g:\Delta_n\to\Delta_n\) 连续。若某个剖分顶点 \(v\) 已有 \(g(v)=v\) 就结束。否则 \(v_i-g_i(v)\) 的总和为零，各项又不全为零，故可挑一个正项，把对应的 \(i\) 标在 \(v\) 上。由于 \(g_i(v)\ge0\)，此时 \(v_i>0\)，标号合法。
+
+我们要让剖分中最长的边趋于零。可以在每个面上取其顶点的平均值，即重心。先剖分边界各面，再把剖分所得的小面与整块的重心连接。相邻两块在公共面上采用同一剖分。从重心沿射线走到边界，便知所得小块覆盖整个单纯形且内部互不相交。
+
+一次这样的重心剖分后，同一小块的顶点来自一串依次包含的面。若较小面有 \(p\) 个顶点、较大面有 \(q\) 个顶点，\(p<q\)，则大面的重心是小面重心与新增顶点重心的凸组合，权重分别是 \(\frac pq\) 和 \(1-\frac pq\)。两重心的距离至多为
+
+\[
+\left(1-\frac pq\right)\operatorname{diam}(\Delta_n)
+\le\frac{n}{n+1}\operatorname{diam}(\Delta_n).
+\]
+
+单纯形的直径就是最长边长，因为任意两点之差可以写成各顶点之差的凸组合。因此反复剖分足以使最大直径趋于零。
+
+由斯佩纳引理，每一轮都选得一个全标号小块。记第 \(k\) 轮其中标 \(i\) 的顶点为 \(v^{(k,i)}\)。紧性保证标 \(0\) 的点列有收敛子列，设极限为 \(\xi\)。小块的直径趋于零，所以沿同一子列，其余各标号顶点也趋于 \(\xi\)。把每个标号的正项不等式传到极限，连续性给出
+
+\[
+\xi_i-g_i(\xi)\ge0,\qquad i=0,\ldots,n.
+\]
+
+这 \(n+1\) 个数相加为零，只能逐个为零。于是 \(g(\xi)=\xi\)。经仿射坐标变换，结论对任何 \(n\) 维单纯形成立。
+
+最后取一个大单纯形 \(S\) 包住一般的 \(D\)。例如先令 \(D\subset[-M,M]^n\)，\(M>0\)，再取满足 \(x_i\ge-M\) 和 \(\sum_i x_i\le nM\) 的点组成的单纯形。把 \(x\in S\) 送到 \(D\) 中离它最近的点 \(P(x)\)，这里用欧氏距离。最近点因紧性存在。若有两个不同的最近点，其中点仍在 \(D\)，由平方距离的中点恒等式，它会更近，矛盾。
+
+若 \(x_j\to x\)，由 \(\|x_j-P(x_j)\|_2\le\|x_j-y\|_2\) 对所有 \(y\in D\) 成立，取子列极限可知 \(P(x_j)\) 的任一聚点都是 \(x\) 的最近点。唯一性和紧性遂给出 \(P(x_j)\to P(x)\)。故 \(g\circ P:S\to S\) 连续，有不动点 \(\xi\)。由 \(\xi=g(P(\xi))\in D\) 知 \(P(\xi)=\xi\)，从而 \(g(\xi)=\xi\)。证毕。
+
+\Needspace{6\baselineskip}\section{4.5.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 4.9　远处的非实根偏离多少}\label{ux4e60ux9898-4.9-ux8fdcux5904ux7684ux975eux5b9eux6839ux504fux79bbux591aux5c11}
+
+求 \(e^z=z+2\) 在上半平面中第 \(m\) 个非实根的渐近位置，\(m\) 为正整数。按 §4.4 的编号，令
+
+\[
+T=\left(2m+\frac12\right)\pi,\qquad
+A=\ln T+2,\qquad z=\ln T+\mathrm i T+\eta.
+\]
+
+说明 \(\eta\) 满足的对数方程，并证明 \(\eta=O(\frac{\ln m}m)\)。
+
+\textbf{思路}　\(e^{\mathrm iT}=\mathrm i\) 让左端的主项恰为 \(\mathrm iT\)。大项消掉后出现复对数。要从指数等式恢复 \(\eta\)，必须知道它在哪一条带内。这里用小圆盘上的压缩映射直接构造所需分支，同时回答这一根为什么存在。
+
+\textbf{解}　代入并除以 \(\mathrm iT\)，得
+
+\[
+e^\eta=1-\frac{\mathrm i(A+\eta)}{T}.
+\]
+
+由 §4.4 的计数，所取根的虚部在 \((2m\pi,T)\)，故 \(-\frac\pi2<\operatorname{Im}\eta<0\)。取主值对数 \(\operatorname{Log}\) 可得
+
+\[
+\eta=\Phi(\eta),\qquad
+\Phi(w)=\operatorname{Log}\left(1-\frac{\mathrm i(A+w)}T\right).
+\]
+
+\textbf{校注}　若不指定是哪一个根，就可能差一个 \(2\pi\mathrm i\) 的整数倍。第 129 页提示中的实数不等式也不能直接套在复数 \(A+\eta\) 上。
+
+为得到量级，设 \(r=\frac{2A}T\)。当 \(m\) 充分大时，\(T\ge8\) 且 \(\frac{A+r}T\le\frac14\)。在 \(|w|\le r\) 上，对数的自变量位于以 \(1\) 为中心、半径 \(\frac14\) 的闭圆盘内。沿线段积分得到
+
+\[
+\operatorname{Log}(1+u)=\int_0^1\frac{u}{1+tu}\,dt,\qquad
+|\operatorname{Log}(1+u)|\le\frac{|u|}{1-|u|}
+\quad (|u|<1).
+\]
+
+因此在 \(|w|\le r\) 上
+
+\[
+|\Phi(w)|\le\frac43\frac{A+r}{T}
+\le\frac{5A}{3T}<r,\qquad
+|\Phi'(w)|\le\frac4{3T}<1.
+\]
+
+用习题 4.3 的线段积分估计可知 \(\Phi\) 是压缩映射。复平面配备通常模长时完备，故存在唯一圆盘内不动点 \(\eta_\ast\)。此时 \(A+\operatorname{Re}\eta_\ast>0\)，所以对数自变量的虚部为负、实部为正。于是 \(-\frac\pi2<\operatorname{Im}\eta_\ast<0\)。代回得到的根位于第 \(m\) 个区间，由该区间的唯一性，正是所求的根。现在有
+
+\[
+|\eta|\le\frac{2(\ln T+2)}{T}
+=O\left(\frac{\ln m}{m}\right).
+\]
+
+\textbf{数值核对}　用 §4.4 的单调函数 \(H\) 在 \((2m\pi,T)\) 内二分求 \(y\)，再由实部公式求 \(x\)。最后一列检验 \(\frac AT\) 是否已抓住首项大小。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+\(m\) & \(x\) & \(y\) & \(\frac{T\lvert\eta\rvert}{A}\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(1\) & \(2.13107546\) & \(7.34143509\) & \(1.000477\) \\
+\(2\) & \(2.67977419\) & \(13.81045299\) & \(0.998000\) \\
+\(3\) & \(3.03468852\) & \(20.17580574\) & \(0.998194\) \\
+\(10\) & \(4.16824802\) & \(64.30702322\) & \(0.999456\) \\
+\(100\) & \(6.44561273\) & \(629.87591947\) & \(0.999983\) \\
+\end{longtable}
+
+\Needspace{6\baselineskip}\section{4.5.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　非凸的闭集可能怎样}\label{ux95eeux9898-a-ux975eux51f8ux7684ux95edux96c6ux53efux80fdux600eux6837}
+
+在平面上找一个非空、有界、闭而不凸的集合，并给出一个连续自映射，没有不动点。
+
+\textbf{解}　取单位圆周和 \(g(x)=-x\)。若 \(g(x)=x\)，只能有 \(x=0\)，而原点不在圆周上。若把圆周连同内部一起取入，原点就成为不动点。最近点证明在圆周上也恰好暴露出问题，原点到整条圆周的距离都一样。
+
+\Needspace{6\baselineskip}\subsection{问题 B　怎样从旋转中选出最快的平均}\label{ux95eeux9898-b-ux600eux6837ux4eceux65cbux8f6cux4e2dux9009ux51faux6700ux5febux7684ux5e73ux5747}
+
+对开头的直角旋转，令 \(T_\lambda=(1-\lambda)I+\lambda R\)，\(0\le\lambda\le1\)。求使欧氏压缩因子最小的参数。
+
+\textbf{解}　正交性给出 \(\|T_\lambda v\|_2^2=((1-\lambda)^2+\lambda^2)\|v\|_2^2\)。系数为 \(2(\lambda-\frac12)^2+\frac12\)，在 \(\lambda=\frac12\) 时唯一最小。若改用无穷范数，两个绝对行和却始终等于 \(1\)。这正是单看行和会漏掉的收敛。
+
+\Needspace{6\baselineskip}\subsection{问题 C　怎样证明数表最后一列趋于一}\label{ux95eeux9898-c-ux600eux6837ux8bc1ux660eux6570ux8868ux6700ux540eux4e00ux5217ux8d8bux4e8eux4e00}
+
+进一步证明习题 4.9 中 \(\eta=-\mathrm i \frac AT+O(\frac{A^2}{T^2})\)。
+
+\textbf{证明}　对上面的积分式减去 \(u\)，在 \(|u|\le\frac14\) 时有
+
+\[
+|\operatorname{Log}(1+u)-u|
+\le\int_0^1\frac{t|u|^2}{1-t|u|}\,dt
+\le\frac23|u|^2.
+\]
+
+令 \(u=-\mathrm i\frac{A+\eta}T\)。已知 \(\eta=O(\frac AT)\)，故 \(u=-\mathrm i \frac AT+O(\frac{A}{T^2})\)。代回即得结论。两边乘 \(\frac TA\) 再取模，便得最后一列趋于 \(1\)。修正量首先向下移动虚部，与 §4.4 的区间定位相符。
+
+\Needspace{6\baselineskip}\subsection{问题 D　迭代没逃出去就能下结论吗}\label{ux95eeux9898-d-ux8fedux4ee3ux6ca1ux9003ux51faux53bbux5c31ux80fdux4e0bux7ed3ux8bbaux5417}
+
+对复参数 \(c\)，从 \(z_0=0\) 出发作 \(z_{k+1}=z_k^2+c\)。证明若某一步 \(|z_k|>2\)，轨道必趋于无穷大。反过来，前 \(N\) 步都未超过 \(2\) 能否说明以后一直有界？
+
+\textbf{证明}　若 \(|c|\le2\) 且某步模长为 \(r>2\)，下一步模长至少为 \(r^2-2\)。它比 \(r\) 大 \((r-2)(r+1)>0\)，以后每一步至少增加同样多。若 \(|c|>2\)，从第一步起 \(r\ge|c|\)，于是下一步模长至少为 \(r(r-1)\)，增长因子始终大于或等于 \(|c|-1>1\)。
+
+有限次未逃出不能作相反断言。实参数 \(c=\frac14\) 时，轨道留在 \([0,\frac12]\)。任给 \(N\)，前 \(N\) 项都是 \(c\) 的多项式，故可将 \(c\) 略微增大，使这些项仍小于 \(2\)。但此时 \(z_{k+1}-z_k=(z_k-\frac12)^2+c-\frac14\ge c-\frac14>0\)，终将越过 \(2\)。
+
+\Needspace{6\baselineskip}\section{4.5.6 本章回看与阅读线索}\label{ux672cux7ae0ux56deux770bux4e0eux9605ux8bfbux7ebfux7d22}
+
+教材第 125---126 页用 \(z_0=c\) 开始二次迭代，相当于略去问题 D 中的初始零。使轨道有界的参数组成曼德勃罗集。这里每换一个像素，参数 \(c\) 就变了。§4.4 的图固定同一个牛顿映射，每换一个像素只改变初值。读图前先问横纵坐标代表哪一个变量。
+
+关于拓扑背景，可查 Rudin《数学分析原理》。关于不动点定理，教材另指向 Milnor 的《从微分观点看拓扑》。关于多元迭代的收敛性，可继续读 Ortega 与 Rheinboldt 的《多元非线性方程的迭代解法》，以及 Kantorovich 与 Akilov 的《泛函分析》。
+
+回到例 4.4，导数矩阵的绝对行和控制了最坏的一步。可是沿同一方向反复作用时，矩阵的幂究竟会怎样？第五章将从实对称矩阵开始，把方向和相应的伸缩倍数分开来研究。
+
+\end{document}

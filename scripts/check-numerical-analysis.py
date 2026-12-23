@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–3.5。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–4.5。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -617,6 +617,99 @@ def special_matrices():
     print("§3.1–3.5 已核对点载荷、平方根分解、舍入、带内填充与 3–32 阶的主元、计数、逆和条件数。")
 
 
+def nonlinear_systems(verify_text):
+    # 独立地按两步闭式求平方坐标。奇、偶两列都从有理数出发。
+    def coordinate(k, y0=Fraction(3,10)):
+        t = Fraction(5,21)**(k//2)
+        u = Fraction(3,4) - t/2
+        v = Fraction(1,4) + (y0*y0-Fraction(1,4))*t
+        if k%2:
+            u,v = 1-v,(9-5*u)/21
+        return tuple((D(a.numerator)/a.denominator).sqrt() for a in (u,v))
+
+    def table(section, expected):
+        if not verify_text:
+            return
+        lines = (NOTES/f"ch04-s{section}.md").read_text(encoding="utf-8").splitlines()
+        actual = [tuple(map(cell,line.strip().strip("|").split("|"))) for line in lines
+                  if re.match(r"^\|\s*\$?\d",line)]
+        check(actual==expected,f"§4.{section} 数表与独立复算结果不符：{actual}，预期 {expected}")
+
+    points = [coordinate(k) for k in range(51)]
+    table(2,[(k, fixed(x,15),fixed(y,15)) for k,(x,y) in enumerate(points[:16])])
+    check(points[1][1]>D("0.6") and fixed(points[15][1],5)==D("0.50001"),"例 4.4 越界及舍入")
+    exact = (D(3).sqrt()/2,D("0.5"))
+    rounded = lambda pair: tuple(fixed(c,15) for c in pair)
+    check(rounded(points[48])!=rounded(exact) and rounded(points[49])==rounded(exact),
+          "表 4.1 第 48、49 步的舍入区间")
+    for start,q,n in [(0,D(3).sqrt()/2,249),(2,D("0.75"),119)]:
+        d = max(abs(x-y) for x,y in zip(points[start+1],points[start]))
+        bound = q**(n-start)*d/(1-q)
+        check(bound<D("1e-15")<=bound/q,"式 (4.6) 对应步数")
+    altered = [coordinate(k,Fraction(5033165,16777216)) for k in range(16)]
+    check(fixed(altered[1][0],15)==D("0.953939197667987") and
+          all(pts[k%2]==altered[k][k%2] for k,pts in enumerate(points[:16])),
+          "表 4.1 初值舍入后扰动传播的方向")
+    # 沿虚轴分区二分，与迭代吸引域着色的算法无关。
+    rows = []
+    for m in (1,2,3,10,100):
+        T = (2*m+.5)*math.pi
+        a,b = 2*m*math.pi,T
+        for _ in range(60):
+            y = (a+b)/2
+            if y/math.tan(y)-math.log(y/math.sin(y))-2>0:
+                a = y
+            else:
+                b = y
+        x = math.log(y/math.sin(y))
+        check(abs(math.exp(x)*math.cos(y)-x-2)<1.e-9,"非实根的实部方程")
+        eta = math.hypot(x-math.log(T),y-T)
+        rows.append((m,fixed(D(str(x)),8),fixed(D(str(y)),8),
+                     fixed(D(str(T*eta/(math.log(T)+2))),6)))
+    table(5,rows)
+    print("第四章已核对例 4.4 的 16 行数表、步数与初值舍入，及习题 4.9 的五个非实根。")
+
+
+def example45(verify_text):
+    # 例 4.5：先消去 x 方向的增量，用有理数解二维方程，回代检验原三行。
+    def f(x,y,z):
+        return x*x+y*y+z*z-1, 2*x*x+y*y-4*z, 3*x*x-4*y+z*z
+
+    def decimal(u):
+        return D(u.numerator)/u.denominator
+
+    x = y = z = Fraction(1,2)
+    rows = []
+    for k in range(6):
+        r,s,t = f(x,y,z)
+        rows.append((k, *(fixed(decimal(u),9) for u in (x,y,z)),
+                     sig(decimal(max(map(abs,(r,s,t)))),4)))
+        if k == 5:
+            break
+        a,b,c,d = 2*y,4*z+4,6*y+4,4*z
+        h,j = s-2*r,t-3*r
+        dy,dz = (d*h-b*j)/(a*d-b*c),(a*j-c*h)/(a*d-b*c)
+        dx = (-r-2*y*dy-2*z*dz)/(2*x)
+        check(2*x*dx+2*y*dy+2*z*dz == -r and
+              4*x*dx+2*y*dy-4*dz == -s and
+              6*x*dx-4*dy+2*z*dz == -t, f"例 4.5 第 {k+1} 次增量")
+        x,y,z = x+dx,y+dy,z+dz
+    printed = f(*map(D,("0.78521","0.49662","0.36992")))
+    check(tuple(a*10**5 for a in printed) == tuple(map(D,("2.69749","6.09126","2.50387"))),
+          "例 4.5 教材第 123 页印出坐标的残差")
+    for y,sign in [(Fraction("0.49661139"),-1),(Fraction("0.49661140"),1)]:
+        z = (2*y*y+4*y-1)/4
+        check(sign*(y*y+2*z*z+4*z-2)>0 and Fraction("0.36992282")<z<Fraction("0.36992285")
+              and Fraction("0.78519692")**2<1-y*y-z*z<Fraction("0.78519694")**2,
+              "例 4.5 一元消去后的根区间")
+    if verify_text:
+        data = (NOTES/"ch04-s3.md").read_text(encoding="utf-8").splitlines()
+        actual = [tuple(map(cell, line.strip().strip("|").split("|"))) for line in data
+                  if re.match(r"^\|\s*\$?\d",line)]
+        check(actual==rows,f"例 4.5：数表为 {actual}，有理数复算为 {rows}")
+    print("例 4.5 已复算 6 行数值、投影根区间与教材第 123 页残差。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -628,6 +721,8 @@ if __name__ == "__main__":
     print("§2.1–2.6 子式计数、矩阵恒等式、两列解与三种计算量已复算。")
     with localcontext() as context:
         context.prec = 96
+        nonlinear_systems(not args.numbers_only)
+        example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)
         sections = [introduction(), simple_iteration(), design(alpha, beta), newton(alpha, beta),
                     secant(beta), bisection(), global_behaviour(), synthesis()]

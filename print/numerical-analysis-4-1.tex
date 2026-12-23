@@ -1,0 +1,209 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第4章　非线性方程组}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={4.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 4.1 引言\par}\vspace{6pt}
+{\large 第4章　非线性方程组\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　两台仪器各有一个读数，每轮都把当前读数与目标值取平均。从 \((0,0)\) 开始，目标为 \((1,0)\)。如果仪器只接受两坐标都严格小于 \(1\) 且严格大于 \(-1\) 的读数，那么每次更新都合法。能否据此断言它们在允许范围内有一个不再改变的状态？若把``严格小于''换成``小于等于''，证明中哪一句才会成立？
+
+\textbf{教材范围}　第 104---106 页，引理 4.1、4.2，式 (4.1)、(4.2) 与第 126 页习题 4.1。为比较不同范数，提前使用下一节的式 (4.4)、(4.5)。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{4.1.1 未知解还没有出现时}\label{ux672aux77e5ux89e3ux8fd8ux6ca1ux6709ux51faux73b0ux65f6}
+
+第一章用切线求一个方程的根，第二、三章解线性方程组。现在把两件事接起来。若 \(f=(f_1,\ldots,f_n)^{\mathsf T}\)，要求 \(f(x)=0\)，可以在当前点 \(x\) 用仿射函数近似 \(f\)。使近似值为零的修正量 \(s\) 满足
+
+\[
+J_f(x)s=-f(x),\qquad x_{\mathrm{new}}=x+s.
+\]
+
+这里 \(J_f\) 是各分量的一阶偏导数排成的矩阵。即使每一步的线性方程都能解，仍要问新点会走到哪里。若还没有证明存在根 \(\xi\)，便不能一开始就靠逐次计算 \(\|x^{(k)}-\xi\|\) 证明存在性。
+
+能从计算中直接读到的是两次输出之差。假设在某个范数下，相邻两步的距离满足
+
+\[
+\|x^{(j+1)}-x^{(j)}\|\le Cq^j,
+\qquad C\ge0,\quad 0<q<1.
+\]
+
+对 \(m>k\)，将所有中间步加回来，三角不等式给出
+
+\[
+\begin{aligned}
+\|x^{(m)}-x^{(k)}\|
+&\le\sum_{j=k}^{m-1}\|x^{(j+1)}-x^{(j)}\|\\
+&\le Cq^k\frac{1-q^{m-k}}{1-q}\\
+&\le\frac{Cq^k}{1-q}.
+\end{aligned}
+\]
+
+最后一个界与未来的轮数 \(m\) 无关。这正是从有限次计算走向极限的关键。本节要弄清楚它能给出哪几条结论，每一条还需要什么条件。
+
+\Needspace{6\baselineskip}\section{4.1.2 一只球怎样同时约束所有坐标}\label{ux4e00ux53eaux7403ux600eux6837ux540cux65f6ux7ea6ux675fux6240ux6709ux5750ux6807}
+
+约定上标括号记录轮数，下标记录分量。取 \(\xi\in\mathbb R^n\)，定义
+
+\[
+\|x\|_\infty=\max_{1\le i\le n}|x_i|,\qquad
+B_r(\xi)=\{x:\|x-\xi\|_\infty<r\},\quad r>0.
+\]
+
+开球是每个坐标都落在开区间 \((\xi_i-r,\xi_i+r)\) 的点组成的集合。把每个开区间换成闭区间就得到闭球 \(\overline B_r(\xi)\)。例如在平面上，要求两个坐标的绝对误差各不超过 \(0.01\)，就是要求近似点落在边长 \(0.02\) 的闭正方形内。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/norm-balls.pdf}
+\par\smallskip\small 图 4.1　同样的误差限 \(r\)，若限制误差绝对值之和，可用的区域缩到黑色菱形。正方形顶点到中心的欧氏距离是 \(\sqrt2\,r\)。\end{minipage}\end{center}
+
+若 \(D\) 的每一点 \(\xi\) 都能找到某个 \(r=r(\xi)>0\) 使 \(B_r(\xi)\subset D\)，就称 \(D\) 为开集。按教材约定，含 \(\xi\) 的开集称为它的邻域。补集为开集时，称 \(D\) 为闭集。
+
+例如 \(x\in B_r(\xi)\) 时，留出的余量 \(\delta=r-\|x-\xi\|_\infty\) 为正。若 \(\|y-x\|_\infty<\delta\)，则 \(\|y-\xi\|_\infty<r\)，故开球确实是开集。反过来，在闭球外取一点，用 \(\|x-\xi\|_\infty-r\) 作半径，反三角不等式保证整个开球都在外面。这样也就证明了闭球的闭性。
+
+\Needspace{6\baselineskip}\section{4.1.3 极限存在和极限留在原处}\label{ux6781ux9650ux5b58ux5728ux548cux6781ux9650ux7559ux5728ux539fux5904}
+
+称 \((x^{(k)})\) 为柯西列，是说对任意 \(\varepsilon>0\)，存在 \(k_0\)，当 \(k,m\ge k_0\) 时均有 \(\|x^{(k)}-x^{(m)}\|_\infty<\varepsilon\)。开头的几何级数上界就给出这样的 \(k_0\)。这里只比较已经构造出的点。
+
+为什么在 \(\mathbb R^n\) 中一定能找到极限？对每个 \(i\)，
+
+\[
+|x_i^{(k)}-x_i^{(m)}|
+\le\|x^{(k)}-x^{(m)}\|_\infty.
+\]
+
+所以各坐标都是实数柯西列。由实数的完备性，它们各自收敛到某个 \(\xi_i\)。给定 \(\varepsilon>0\)，设从第 \(k_i\) 项起第 \(i\) 个误差小于 \(\varepsilon\)。取有限个指标的最大值，从这一项起所有误差同时合格。这就得到教材式 (4.1)
+
+\[
+\lim_{k\to\infty}\|x^{(k)}-\xi\|_\infty=0,
+\qquad \xi=(\xi_1,\ldots,\xi_n)^{\mathsf T}.
+\]
+
+\textbf{引理 4.1} 设 \(D\) 是 \(\mathbb R^n\) 的非空闭子集，\((x^{(k)})\) 是取值于 \(D\) 的柯西列，则它收敛且极限属于 \(D\)。
+
+\textbf{证明}　极限 \(\xi\) 的存在性刚刚证毕。假如 \(\xi\notin D\)，由于补集开，有一个以 \(\xi\) 为中心的开球与 \(D\) 不交。收敛却要求从某一项起所有点都在这个球内，矛盾。故 \(\xi\in D\)。
+
+回到开头的仪器。直接递推得 \(x^{(k)}=(1-2^{-k},0)\)，极限为 \((1,0)\)，原来的取值范围把它排除了。若只把上界放宽到可以取等号，此例的极限就合法了，但整个允许集仍可能缺少下边界。若希望对任意这样的柯西列作保证，可以把两端都闭合。
+
+\Needspace{6\baselineskip}\section{4.1.4 怎样把极限代回方程}\label{ux600eux6837ux628aux6781ux9650ux4ee3ux56deux65b9ux7a0b}
+
+设 \(f:D\to\mathbb R^n\)，\(\xi\in D\)。在 \(\xi\) 连续是指任给 \(\varepsilon>0\)，存在 \(\delta>0\)，使
+
+\[
+x\in D,\quad\|x-\xi\|_\infty<\delta
+\quad\Longrightarrow\quad
+\|f(x)-f(\xi)\|_\infty<\varepsilon.
+\]
+
+这就是式 (4.2) 所用的估计。注意 \(x\) 只在 \(D\) 内取值，在边界处也能谈连续性。
+
+\textbf{引理 4.2} 若 \(f\) 在 \(D\) 上连续，\(x^{(k)}\in D\) 且 \(x^{(k)}\to\xi\in D\)，则 \(f(x^{(k)})\to f(\xi)\)。实际上只须 \(f\) 在 \(\xi\) 连续。
+
+\textbf{证明}　给定输出容差 \(\varepsilon\)，用连续性选出输入容差 \(\delta\)。由收敛性，存在 \(k_0\) 使 \(k\ge k_0\) 时输入误差小于 \(\delta\)。再代入上式，输出误差即小于 \(\varepsilon\)。
+
+现在设 \(x^{(k+1)}=g(x^{(k)})\)。若 \(g\) 将非空闭集 \(D\) 映入自身，初值在 \(D\) 内，且已有开头的距离估计，则引理 4.1 给出 \(\xi\in D\)。到这里才可以对连续的 \(g\) 应用引理 4.2，得到
+
+\[
+g(\xi)=\lim_{k\to\infty}g(x^{(k)})
+=\lim_{k\to\infty}x^{(k+1)}=\xi.
+\]
+
+若 \(g(x)=x-\lambda f(x)\) 且 \(\lambda\ne0\)，就得到 \(f(\xi)=0\)。此时再让开头估计里的 \(m\to\infty\)，还能得到误差界 \(\frac{Cq^k}{1-q}\)。
+
+\textbf{一项可以执行的判停计算}　假设已证 \(C=3\)，\(q=\frac12\)，要求每个坐标的绝对误差都不超过 \(10^{-4}\)。从第 \(k\) 步往后尚可能移动的总量至多为
+
+\[
+3\sum_{j=k}^\infty 2^{-j}=6\cdot 2^{-k}.
+\]
+
+解 \(2^k\ge60000\)，由 \(2^{15}=32768\)、\(2^{16}=65536\)，知做完第 \(16\) 步便有保证。第 \(15\) 步可能已经足够准确，单凭这个上界还无法断定。特别要留意，若计算中只观察到前几步大约减半，尚未证明后续都满足该估计，就不能据此给出同样的保证。
+
+\Needspace{6\baselineskip}\section{4.1.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 4.1　换了范数还是压缩吗}\label{ux4e60ux9898-4.1-ux6362ux4e86ux8303ux6570ux8fd8ux662fux538bux7f29ux5417}
+
+设 \(1\le p<\infty\)。若对 \(D\) 内任意两点都有 \(\|g(x)-g(y)\|_\infty\le L\|x-y\|_\infty\)，且 \(0\le L<n^{-\frac1p}\)，证明 \(g\) 在 \(p\) 范数下也是压缩映射。
+
+\textbf{解}　令 \(M=\max_i|w_i|\)。和式 \(\sum_i|w_i|^p\) 至少含有一项 \(M^p\)，又不超过 \(nM^p\)。开 \(p\) 次方便得到式 (4.4)。先放大输出，再把输入换回所求范数，
+
+\[
+\begin{aligned}
+\|g(x)-g(y)\|_p
+&\le n^{\frac1p}\|g(x)-g(y)\|_\infty\\
+&\le n^{\frac1p}L\|x-y\|_\infty\\
+&\le n^{\frac1p}L\|x-y\|_p.
+\end{aligned}
+\]
+
+最后的系数严格小于 \(1\)，结论成立。固定维数下，两个范数给出相同的收敛序列；而一次迭代能将任意两点间距缩短多少，则取决于所选范数。
+
+\Needspace{6\baselineskip}\section{4.1.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　这个维数因子能去掉吗}\label{ux95eeux9898-a-ux8fd9ux4e2aux7ef4ux6570ux56e0ux5b50ux80fdux53bbux6389ux5417}
+
+只知道无穷范数下的最优常数为 \(L\)。能否将上一题中的 \(n^{\frac1p}\) 统一换成更小的数？
+
+\textbf{解}　令 \(g(x)=Lx_1(1,\ldots,1)^{\mathsf T}\)，定义在全空间。它在无穷范数下的最优常数为 \(L\)。令 \(x-y\) 为第一个标准基向量，输出差的 \(p\) 范数恰为 \(Ln^{\frac1p}\)，故不能统一减小。对特定映射可以改善，例如 \(g(x)=Lx\) 在每种范数下的最优常数都是 \(L\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　步长趋零够不够}\label{ux95eeux9898-b-ux6b65ux957fux8d8bux96f6ux591fux4e0dux591f}
+
+构造一个始终在闭正方形 \([0,1]^2\) 中、步长趋于零却不收敛的序列。
+
+\textbf{解}　沿底边来回走。第 \(j\) 趟把整条边等分为 \(j\) 段，每次走一段，奇数趟从左向右，偶数趟从右向左。步长趋于零，而左右端点均被无限次访问。开头的证明用到了未来步长总和的上界趋于零，单步变小无法代替这一条件。
+
+\Needspace{6\baselineskip}\subsection{问题 C　闭性和自映性都在还缺什么}\label{ux95eeux9898-c-ux95edux6027ux548cux81eaux6620ux6027ux90fdux5728ux8fd8ux7f3aux4ec0ux4e48}
+
+在 \(D=[0,1]\) 上令 \(g(0)=1\)，\(x>0\) 时 \(g(x)=\frac12x\)。从 \(1\) 出发会发生什么？
+
+\textbf{解}　轨道是 \(2^{-k}\)，收敛于 \(0\in D\)。但 \(g(0)=1\)，极限并非不动点。失效的是引理 4.2 的连续性假设。若从本题的相邻步长估计推出整个 \(D\) 上的两点压缩估计，也会出错。取 \(x=0\) 和趋于零的正数 \(y\) 就能看出原因。
+
+\Needspace{6\baselineskip}\subsection{问题 D　分量分别收敛为何要强调维数有限}\label{ux95eeux9898-d-ux5206ux91cfux5206ux522bux6536ux655bux4e3aux4f55ux8981ux5f3aux8c03ux7ef4ux6570ux6709ux9650}
+
+把向量换成有界实数列，用所有坐标绝对值的上确界作范数。构造一列这样的向量，每个固定坐标都趋于零，无穷范数却恒等于 \(1\)。再给出一个能补回范数收敛的条件。
+
+\textbf{解}　令 \(x^{(k)}\) 仅第 \(k\) 个分量为 \(1\)，其余全为 \(0\)。对每个固定的 \(i\)，只要 \(k>i\) 就有 \(x_i^{(k)}=0\)。但每一步都有新的分量等于 \(1\)，无法像有限维那样取所有起始指标的最大值。
+
+若补充条件为尾部一致小，即任给 \(\varepsilon>0\)，都能选定一个与 \(k\) 无关的 \(N\)，使
+
+\[
+\sup_{k\ge1}\sup_{i>N}|x_i^{(k)}|\le\frac{\varepsilon}{2},
+\]
+
+则只需再控制前 \(N\) 个分量。由逐坐标收敛，充分大的 \(k\) 会使这些分量的绝对值同时小于 \(\frac{\varepsilon}{2}\)，于是 \(\|x^{(k)}\|_\infty<\varepsilon\)。这里统一控制尾部与统一控制所有未来步长，用到的是同一种思路。
+
+\textbf{再问一步}　若各个坐标都有显式界 \(|x_i^{(k)}|\le\min\{\frac{i}{k},\frac1i\}\)，怎样选 \(N\)？对前 \(N\) 个坐标用第一项，尾部用第二项，得到
+
+\[
+\|x^{(k)}\|_\infty
+\le\max\left\{\frac Nk,\frac1{N+1}\right\}.
+\]
+
+让两项大小接近。取 \(N=\lfloor\sqrt k\rfloor\)，两项均不超过 \(\frac1{\sqrt k}\)。于是从逐坐标估计中还读出了统一的收敛速度。这个界在 \(k\) 为完全平方数时可以达到，只要让第 \(\sqrt k\) 个分量取 \(\frac1{\sqrt k}\)，其余分量都取零。
+
+下一节回到二维，考察一个圆和一个椭圆的交点，并检验所选区域能否容纳每一步。
+
+\end{document}

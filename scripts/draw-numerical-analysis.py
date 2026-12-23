@@ -445,6 +445,161 @@ def green_column():
     export(fig, "green-column")
 
 
+def norm_balls():
+    fig, ax = panel((-1.85, 3.85), (-1.62, 1.62))
+    ax.set_aspect("equal")
+    theta = np.linspace(0, 2*np.pi, 401)
+    line(ax, [-1,1,1,-1,-1], [-1,-1,1,1,-1], BLUE, 2)
+    line(ax, np.cos(theta), np.sin(theta), ORANGE, 2)
+    line(ax, [0,1,0,-1,0], [1,0,-1,0,1], INK, 1.4)
+    for x,y in ((-1,0),(1,0),(0,1),(0,-1)):
+        dot(ax,x,y,INK)
+    dot(ax, 0, 0, INK)
+    label(ax, 0, -.23, r"\xi")
+    label(ax, -.93, 1.3, r"\xi+(-r,r)", BLUE, 14)
+    label(ax, 1.15, -1.29, r"\xi+(r,-r)", BLUE, 14)
+    for y,n,c in ((.67,r"\infty",BLUE),(0,"2",ORANGE),(-.67,"1",INK)):
+        line(ax,[1.45,1.82],[y,y],c,2)
+        label(ax, 1.99, y, r"\|x-\xi\|_{"+n+"}=r",c,16,"left")
+    export(fig, "norm-balls")
+
+
+# Each pixel samples the centre of one cell in the stated rectangle.
+def exponential_basins(bounds, width=384):
+    a,b,c,d = bounds
+    height = int(round(width*(d-c)/(b-a)))
+    x = a+(np.arange(width)+.5)*(b-a)/width
+    y = c+(np.arange(height)+.5)*(d-c)/height
+    z = (x[None,:]+1j*y[:,None]).ravel()
+    active = np.arange(z.size)
+    # Unresolved, two real roots, then three classes of conjugate pairs.
+    palette = np.array([[20,20,19],[255,253,249],[16,19,107],
+                        [217,119,87],[84,156,154],[162,179,229]],dtype=np.uint8)
+    outcome = np.zeros(z.size,dtype=int)
+    with np.errstate(over="ignore",invalid="ignore",divide="ignore"):
+        for k in range(81):
+            if not active.size:
+                break
+            w = z[active]
+            right = w.real > 0
+            t = np.exp(np.where(right,-w,w))
+            f = np.where(right,1-(w+2)*t,t-w-2)
+            df = np.where(right,1-t,t-1)
+            ok = np.abs(f) <= 1.e-10*np.where(right,np.abs(t),1)
+            roots = w[ok]
+            m = np.floor(np.abs(roots.imag)/(2*np.pi)).astype(int)
+            outcome[active[ok]] = np.where(m==0,1+(roots.real>0),3+(m-1)%3)
+            if k==80:
+                break
+            good = ~ok & (np.abs(df)>1.e-14)
+            moved = w[good]-f[good]/df[good]
+            finite = np.isfinite(moved) & (np.abs(moved)<1.e6)
+            active = active[good][finite]
+            z[active] = moved[finite]
+    return palette[outcome.reshape(height,width)]
+
+
+def exponential_atlas():
+    from matplotlib.patches import Rectangle
+    windows = [(-5,15,-4,24), (2,3,1.6,2.6), (2.4,2.55,2.1,2.25),
+               (2.4825,2.4975,2.2075,2.2225), (2.493,2.496,2.21,2.213),
+               (2.493645,2.493665,2.21073,2.21075)]
+    for j,name in enumerate(["exponential-basins","exponential-zoom"]):
+        fig,axes3 = plt.subplots(1,3,figsize=(8.4,3.22))
+        fig.subplots_adjust(left=.016,right=.984,bottom=.05,top=.86,wspace=.085)
+        for i,ax in enumerate(axes3,3*j):
+            box = windows[i]
+            ax.imshow(exponential_basins(box),extent=box,origin="lower",interpolation="none")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.set_title("$"+"ABCDEF"[i]+"$",fontsize=19,color=BLUE,pad=6)
+            if i<5:
+                a,b,c,d=windows[i+1]
+                for color,lw in [("white",2.3),(INK,1.1)]:
+                    ax.add_patch(Rectangle((a,c),b-a,d-c,ec=color,lw=lw,fill=False))
+            for spine in ax.spines.values():
+                spine.set_color(INK)
+                spine.set_linewidth(.6)
+        export(fig, name)
+
+
+def circle_ellipse():
+    """The four intersections and the upper edge crossed by the first iterate."""
+    fig = plt.figure(figsize=(8.5, 3.95), facecolor="white")
+    ax = fig.add_axes((.01, .012, .484, .976), xlim=(-1.59, 1.79), ylim=(-1.40, 1.47))
+    ax.set_aspect("equal")
+    ax.set_axis_off()
+    axes(ax, -1.54, 1.44, -1.18, 1.19)
+    ax.texts[-1].set_text("$x_2$")
+    ax.texts[-2].set_text("$x_1$")
+    t = np.linspace(0, 2*np.pi, 481)
+    line(ax, np.cos(t), np.sin(t), BLUE, 2.0)
+    line(ax, 3*np.cos(t)/sqrt(5), sqrt(3/7)*np.sin(t), ORANGE, 2.0)
+    for i, sx, sy in ((1,-1,1), (2,1,1), (3,-1,-1), (4,1,-1)):
+        dot(ax, sx*sqrt(3)/2, sy/2, INK)
+        label(ax, sx*1.075, sy*.725, r"\xi_"+str(i), size=16)
+    label(ax, -.5, -1.12, "f_1=0", BLUE, 15, "right")
+    label(ax, .28, -.43, "f_2=0", ORANGE, 15, "left")
+
+    ax = fig.add_axes((.509, .012, .48, .976), xlim=(-.236, .817), ylim=(.511, .695))
+    ax.set_axis_off()
+    axes(ax, 0, .686, .55, .678, 0, .55)
+    ax.texts[-1].set_text("$g_2$")
+    ax.texts[-2].set_text("$x_1$")
+    u = np.linspace(0, .68, 200)
+    cap = sqrt(3/7)
+    g = np.sqrt((9-5*u*u)/21)
+    v = sqrt(31/84)
+    line(ax, [0,.68], [cap,cap], BLUE, 1.15)
+    line(ax, [0,.68], [.6,.6], ORANGE, 1.15)
+    line(ax, [.5,.5], [.55,v], width=.85)
+    line(ax, u, g, INK, 2.1)
+    dot(ax, .5, v, ORANGE, 8)
+    label(ax, -.02, cap, r"\sqrt{\frac{3}{7}}", BLUE, 15, "right")
+    label(ax, -.02, .6, r"0.6", ORANGE, 15, "right")
+    label(ax, -.02, .55, r"0.55", INK, 14, "right")
+    label(ax, 0, .534, r"0", size=14)
+    label(ax, .5, .534, r"0.5", size=14)
+    label(ax, .47, .574, r"0.60749\ldots", INK, 15, "right")
+    line(ax, [.35,.48], [.582,v-.001], width=.85)
+    export(fig, "circle-ellipse")
+
+
+def newton_projection():
+    """Example 4.5. Clip both projected curves to the first octant."""
+    fig, ax = panel((-.17, 2.04), (-.13, 1.14))
+    ax.set_aspect('equal')
+    axes(ax, 0, 1.08, 0, 1.08)
+    for t in ax.texts:
+        if t.get_text():
+            t.set_text("$y$" if t.get_text()=="$x$" else "$z$")
+    for value in (.5, 1):
+        line(ax, [value,value], [-.016,0])
+        label(ax, value, -.061, str(value), size=15)
+        line(ax, [-.016,0], [value,value])
+        label(ax, -.047, value, str(value), size=15, ha='right')
+    label(ax, -.051, -.054, "0", size=15)
+    t = np.linspace(0, np.pi/2, 201)
+    line(ax, np.cos(t), np.sin(t), INK, .8)
+    t = np.linspace(0, sqrt(4*sqrt(5)-8), 201)
+    line(ax, t, np.sqrt(2-t*t/2)-1, BLUE, 2.25)
+    line(ax, (np.sqrt(13-6*t*t)-2)/3, t, ORANGE, 2.25)
+    y, z = .4966113929446564, .36992283074587236
+    assert abs(y*y+2*z*z+4*z-2)<1.e-14
+    assert abs(3*y*y+4*y+2*z*z-3)<1.e-14
+    dot(ax, y, z, INK, 8)
+    label(ax, y+.072, z+.093, "P", size=17)
+    line(ax, [1.04,1.21],[.90,.90], BLUE, 2.25)
+    label(ax, 1.29,.90, "C_1", BLUE, 17, ha="left")
+    label(ax, 1.04,.74, r"y^2+2z^2+4z=2", BLUE, 15, ha="left")
+    line(ax, [1.04,1.21],[.56,.56], ORANGE, 2.25)
+    label(ax, 1.29,.56, "C_2", ORANGE, 17, ha="left")
+    label(ax, 1.04,.40, r"3y^2+4y+2z^2=3", ORANGE, 15, ha="left")
+    label(ax, 1.26,.16, r"y^2+z^2=1", size=15, ha="left")
+    line(ax, [.996,1.19],[.089,.159], INK, .85)
+    export(fig, "newton-projection")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -461,3 +616,7 @@ if __name__ == "__main__":
     schur_minimum()
     band_pattern()
     green_column()
+    norm_balls()
+    circle_ellipse()
+    newton_projection()
+    exponential_atlas()
