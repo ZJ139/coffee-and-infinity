@@ -10,7 +10,7 @@
 - S样式使用共享 `assets/tex/s-style-boxes.sty`；CM bea使用共享 `assets/tex/cm-bea.sty`，即Beamer数学字体在A4文章版面中的配置。Fandol宋体与粗宋体；背景FAF9F5、正文141413、橙D97757、深蓝10136B。
 - 每节依次经历：稿件完成、PR已提交、PR已合并、部署成功、正式网页与PDF已验收。只有最后状态计入正文完成进度。
 - 每次继续先读取最新 main、本文件、catalog、校审页和未完成的发布。按最早未全部验收的主题批次续接，逐节编写、发布和验收。已上线的先验收，保留已完成的正文及学习记录。
-- 已正式验收至 §7.2，正文 38/42。G15（§7.3—7.4）已完成正文与本地校审，待正式验收。
+- 已正式验收至 §7.4，正文 40/42。下一批为 G16（§7.5—7.6），从印刷第 304 页（PDF 第 307 页）起。
 
 ## 本次记录
 
@@ -903,3 +903,17 @@
 | --- | ---: | ---: | ---: | --- |
 | §7.3 | 13 | 8 / 16 | 325034 | `358d89137f1bca4d57a3b9a27cf493b7414d4f94d1107937c6d0c06c8d5ca947` |
 | §7.4 | 14 | 9 / 18 | 374351 | `bd95c1687e1e291f210b5282cc3a1834641d870510922085d44bc0ee79b7ae31` |
+
+### G15 正式发布与验收
+
+[讲义与配图 #284](https://github.com/ZJ139/coffee-and-infinity/pull/284) 已合并至 [735371d](https://github.com/ZJ139/coffee-and-infinity/commit/735371d91ce917a00d1aa57951807387c0092fb0)。首次构建发现数值分析第二章六个新文件缺少 CM ams 路径登记，未触发部署。[修复 #285](https://github.com/ZJ139/coffee-and-infinity/pull/285) 仅补全测试中的六个路径，保留字体与校验条件。[38fe0a1 的全站构建和部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51224814155) 通过 232 项测试，预编译 53473 个去重公式，生成 1301 个页面，核查 1318 份 HTML 和 282559 个站内链接及资源。
+
+[正式站微分几何逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51224814155/job/158232141199) 第 9 项已通过。课程目录、§7.2 与 §7.3、§7.3 与 §7.4 的双向导航、题数、插图及公式与辅助 MathML 均已核对。在 Chromium 的 320、360、375、390、430、768、820、1024、1100、1440 像素模拟视口中，目次定位正确，整页无横向溢出。未使用实体手机或平板。两份正式 PDF 的 SHA-256 与校对稿一致。
+
+本次工作流的构建与部署均成功。微分几何验收之后，独立的数值分析校审页在 320 像素视口测得 324 像素，导致该轮总状态为失败。此处仅登记已通过的微分几何两节。
+
+- [§7.3 三维欧氏空间中的标架族](https://zj139.github.io/coffee-and-infinity/notes/a17e6776a73fb2044b79cb7a/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-3)。351 处公式及对应 MathML、306 个去重公式图像、1 幅插图、8 个目录目标。教材 4 题，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-3.pdf) 共 13 页，325034 字节，SHA-256 为 `358d89137f1bca4d57a3b9a27cf493b7414d4f94d1107937c6d0c06c8d5ca947`。
+
+- [§7.4 曲面上的正交标架场](https://zj139.github.io/coffee-and-infinity/notes/90006e4019e2456a182b4058/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-4)。478 处公式及对应 MathML、392 个去重公式图像、1 幅插图、9 个目录目标。教材 5 题，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-4.pdf) 共 14 页，374351 字节，SHA-256 为 `bd95c1687e1e291f210b5282cc3a1834641d870510922085d44bc0ee79b7ae31`。
+
+正文累计验收 **40/42**。绪论单列，附录仍为 0/3。下一批为 **G16，§7.5 曲面上的曲线、§7.6 应用举例**，从印刷第 304 页（PDF 第 307 页）起。以沿曲线的适配标架重算测地曲率，再比较平行曲面的主曲率和正则性，核对 Bäcklund 定理及负常曲率曲面的例子。
