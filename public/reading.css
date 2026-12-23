@@ -829,6 +829,7 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
    wraps within its own column. Large text can move the whole resource
    group to the next line without separating a PDF from its page number. */
 .na-course :is(.lecture-toc-chapter,.course-supplement)>summary{cursor:pointer;min-height:44px;line-height:1.55;padding:7px 0}
+.na-course .lecture-toc-chapter>summary{font-weight:700}
 .na-course .course-supplement>summary{color:var(--s-navy);font-size:.95em}
 .na-course .course-supplement>p{margin-block:.4em}
 .na-course .na-line,.na-controls:not([hidden]){display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
