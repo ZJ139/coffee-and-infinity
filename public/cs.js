@@ -33,6 +33,43 @@
     side.oninput=draw;
     draw();
   }
+  const plot=root.querySelector('[data-positions]');
+  if(plot){
+    const xs=JSON.parse(plot.dataset.positions);
+    const width=get('width'),from=get('from'),best=get('best');
+    const segments=plot.querySelectorAll('[data-segment]');
+    const signed=x=>x<0?'−'+Math.abs(x):String(x);
+    function show(){
+      const k=Number(width.value),last=xs.length-1-k;
+      from.max=String(last);
+      if(Number(from.value)>last)from.value=String(last);
+      from.disabled=last===0;
+      const i=Number(from.value),j=i+k;
+      const steps=xs.slice(i+1,j+1).map((v,r)=>v-xs[i+r]);
+      const distance=steps.reduce((sum,d)=>sum+Math.abs(d),0);
+      segments.forEach((line,s)=>line.classList.toggle('active',s>=i&&s<j));
+      width.style.setProperty('--fill',100*(k-1)/(xs.length-2)+'%');
+      from.style.setProperty('--fill',(last?100*i/last:0)+'%');
+      get('width-label').textContent=k+' 秒';
+      get('from-label').textContent='第 '+i+' 秒';
+      get('span').textContent='第 '+i+' 秒至第 '+j+' 秒';
+      get('net').textContent='净位移 '+signed(xs[j]-xs[i])+' 米 · 路程 '+distance+' 米';
+      get('work').textContent=xs[j]+' − '+xs[i]+' = '+signed(xs[j]-xs[i])+' 米。逐秒位移为 '+steps.map(signed).join('、')+' 米。';
+    }
+    width.disabled=best.disabled=false;
+    width.oninput=from.oninput=show;
+    best.onclick=()=>{
+      const k=Number(width.value);
+      let pick=0;
+      for(let i=1;i+k<xs.length;i++){
+        if(xs[i+k]-xs[i]>xs[pick+k]-xs[pick])pick=i;
+      }
+      from.value=String(pick);
+      show();
+      get('span').textContent+=' · 最大净位移';
+    };
+    show();
+  }
   const start=root.querySelector('[data-cs-start]');
   if(start){
     const links=[...root.querySelectorAll('[data-cs-lesson]')];
@@ -61,6 +98,18 @@
   const demoEditor=get('demo'),editDemo=get('edit-example');
   const complete=get('complete'),output=get('output'),feedback=get('feedback');
   const expected=get('expected')?.querySelector('pre').textContent;
+  const checks=get('checks');
+  const cases=[...root.querySelectorAll('#cs-checks li')].map(row=>({
+    call:row.querySelector('[data-cs-call]').textContent,
+    expected:row.querySelector('[data-cs-want]').textContent
+  }));
+  const actuals=[...root.querySelectorAll('[data-cs-actual]')];
+  function clearChecks(){
+    for(const node of actuals){
+      node.hidden=true;
+      node.textContent='';
+    }
+  }
   const starter=editor.defaultValue;
   editor.value=read('draft:'+id)??starter;
   if(stdin)stdin.value=read('input:'+id)??'';
@@ -79,6 +128,7 @@
   }
   for(const b of root.querySelectorAll('button'))b.disabled=false;
   function changed(){
+    clearChecks();
     let saved=save('draft:'+id,editor.value);
     if(stdin)saved=save('input:'+id,stdin.value)&&saved;
     get('save').textContent=saved?'已保存至本机':'未保存';
@@ -132,7 +182,7 @@
     const target=demo?get('example-result'):output;
     target.hidden=false;
     target.textContent='正在加载 Python…';
-    if(!demo)feedback.textContent='输出';
+    if(!demo){feedback.textContent='输出';clearChecks()}
     const source=demo?example:run;
     let worker,timer,running=false;
     run.disabled=true;
@@ -173,6 +223,20 @@
               const pass=stdout===expected;
               feedback.textContent=pass?'样例通过':'输出与样例不同';
               get('expected').open=!pass;
+              if(checks){
+                let count=0;
+                actuals.forEach((node,i)=>{
+                  const result=data.results?.[i];
+                  const ok=result?.pass===true;
+                  if(ok)count++;
+                  node.dataset.pass=String(ok);
+                  node.textContent=ok?'通过':result?.error?'调用出错 · '+result.error:
+                    result?'实际返回 '+result.value:'未执行，请检查程序是否提前退出。';
+                  node.hidden=false;
+                });
+                checks.open=count!==cases.length;
+                feedback.textContent+=' · 函数检查 '+count+' / '+cases.length;
+              }
             }
           }
           const tips={
@@ -180,6 +244,7 @@
             SyntaxError:'检查括号、引号是否成对，分支和循环的行末是否缺少英文冒号。',
             NameError:'检查变量的拼写，以及使用之前是否已经赋值。',
             IndexError:'检查列表的长度。第一个元素的下标是 0。',
+            KeyError:'检查字典中是否已有这个键。第一次计数可以用 get(d, 0) 读取初值。',
             ZeroDivisionError:'检查分母，除数不能为零。',
             TypeError:'检查参与运算的数据类型和函数的参数个数。',
             EOFError:'可在 Python 实验室的“标准输入”中预填所需数据。'
@@ -188,7 +253,7 @@
           end([stdout,data.error,tips[kind]].filter(Boolean).join('\n')||'没有输出。可用 print() 显示结果。');
         }else failed();
       };
-      worker.postMessage({code,input:stdin?.value??''});
+      worker.postMessage({code,input:stdin?.value??'',checks:demo?[]:cases});
     }catch{failed()}
   }
   run.onclick=()=>execute(false);

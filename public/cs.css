@@ -29,10 +29,10 @@
 .cs-squares p {font-size:17px;margin:4px 0 0}
 .cs-squares output {font:var(--title-weight) clamp(24px,2.65vw,34px)/1.45 var(--book);display:block;color:var(--s-navy);margin:4px 0 10px}
 .cs-squares label {font-size:16px}
-#cs-side {display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
+:is(#cs-side,#cs-width,#cs-from){display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
  background:linear-gradient(var(--selected),var(--selected)) left center/var(--fill) 6px no-repeat,linear-gradient(#d1d0dd,#d1d0dd) center/100% 4px no-repeat}
-#cs-side::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
-#cs-side::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from)::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from)::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
 .cs-tracks {display:grid;gap:clamp(24px,3.2vw,44px);grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:36px}
 .cs-track {border-top:3px solid var(--s-navy);padding:16px 0 0}
 .cs-meta {display:flex;align-items:baseline;gap:12px;font-size:16px;color:var(--ink)}
@@ -119,4 +119,48 @@
   .cs button,.cs-start,.cs-bottom,#cs-side,.cs-status,#cs-save {display:none}
   .cs-hero,.cs-tracks,.cs-duo,.cs-lab .cs-duo {display:block}
   .cs pre.cs-code {white-space:pre-wrap}
+}
+
+/* Motion project and public function checks */
+.cs-project-link,.cs-stage-links a,.cs-motion .cs-more a {color:var(--s-navy);text-decoration:underline;text-underline-offset:5px}
+.cs-project-link,.cs-stage-links a {display:inline-flex;align-items:center;min-height:44px;line-height:1.5;padding-block:7px}
+.cs-project-link {margin-top:12px;font-size:18px}
+.cs-stage-links {display:flex;flex-wrap:wrap;gap:4px 24px;font-size:17px}
+.cs-motion header p,.cs-route>p {font-size:var(--reading-size);line-height:1.65;max-width:43em}
+.cs-motion h1 {margin-top:6px}
+.cs-plot {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,62px);align-items:center;
+ padding:clamp(18px,3vw,36px);margin:28px 0 38px;border:1px solid var(--line);border-radius:var(--corner-radius)}
+.cs-plot svg {display:block;width:100%;height:auto;fill:var(--ink);font:16px var(--book)}
+.cs-plot .cs-position {fill:var(--s-navy);font-weight:700;font-size:18px}
+.cs-plot [data-segment] {stroke:var(--s-navy);stroke-width:3;stroke-linecap:round}
+.cs-plot [data-segment].active {stroke:var(--selected);stroke-width:6}
+.cs-plot p {font-size:16px;line-height:1.6;margin:14px 0 0}
+.cs-plot label {display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.cs-plot label span {font-weight:var(--title-weight);color:var(--s-navy)}
+.cs-plot input:disabled {opacity:.45}
+#cs-window {display:grid;background:var(--wash);gap:4px;margin:10px 0 16px;padding:14px 16px;
+ border-inline-start:3px solid var(--selected);border-radius:var(--corner-radius);font-size:17px}
+#cs-net {color:var(--s-navy);font-size:clamp(19px,2vw,24px);font-weight:var(--title-weight)}
+.cs-route .cs-tracks {margin-top:28px}
+#cs-checks ol {margin:0 0 16px;padding:0;list-style:none}
+#cs-checks li {padding:12px 14px;line-height:1.55;background:var(--wash);border-radius:var(--corner-radius);font-size:16px}
+#cs-checks li+li {margin-top:10px}
+#cs-checks code {font-size:15px}
+[data-cs-call] {display:block;color:var(--s-navy);margin-bottom:4px}
+[data-cs-actual] {white-space:pre-wrap;font-weight:var(--title-weight);color:var(--s-navy)}
+[data-cs-actual][data-pass=false] {color:var(--rust)}
+@media(max-width:760px){
+  .cs-plot {grid-template-columns:minmax(0,1fr);gap:22px;padding:16px}
+  .cs-plot svg {font-size:18px}
+  .cs-plot .cs-position {font-size:20px}
+  #cs-window {padding:10px 12px}
+}
+@media(max-width:390px){
+  .cs-plot {padding:12px}
+  .cs-plot svg {font-size:20px}
+  .cs-plot .button {padding-inline:8px}
+}
+@media print {
+  .cs-plot input,.cs-plot label,.cs-plot figcaption>p {display:none}
+  .cs-plot {break-inside:avoid}
 }

@@ -1,22 +1,23 @@
 import React from 'react';
 import {CourseChapter,CourseRow} from '../CourseToc';
-import {tracks,lessons,type Chapter,type Track} from './catalog';
+import {tracks,lessons,motionLessons,motionChecks,motionUrl,motionTitle,type Chapter,type Track} from './catalog';
+import {MotionPlot} from './MotionPlot';
 
 export function CsSearchRows() {
   return <div className="entry-list">{lessons.map(l=>
     <article className="entry-row" key={l.key} data-entry="" data-entry-id={'cs/'+l.key}
       data-category={'cs/'+l.track.id} data-reading-topics="[]"
-      data-search={['计算机科学 Python 编程',l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.extension].join(' ').toLowerCase()}>
+      data-search={['计算机科学 Python 编程',motionChecks.has(l.key)?motionTitle+' 第二阶段':'',l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.extension].join(' ').toLowerCase()}>
       <div className="entry-meta"><span>计算机科学</span><span>{l.track.title}</span></div>
       <h2><a href={l.url}>{l.title}</a></h2><p>{l.summary}</p>
     </article>)}</div>;
 }
 
-function Trail({track,lab=false}:{track?:Track;lab?:boolean}){
+function Trail({track,page}:{track?:Track;page?:string}){
   return <nav className="breadcrumb" aria-label="当前位置"><a href="/">首页</a><span>/</span>
-    {track||lab?<a href="/cs/">计算机科学</a>:<span>计算机科学</span>}
+    {track||page?<a href="/cs/">计算机科学</a>:<span>计算机科学</span>}
     {track&&<><span>/</span><a href={track.url}>{track.title}</a></>}
-    {lab&&<><span>/</span><span>Python 实验室</span></>}
+    {page&&<><span>/</span><span>{page}</span></>}
   </nav>;
 }
 
@@ -56,7 +57,8 @@ export function CsHome(){
     <header className="cs-hero">
       <div><h1>计算机科学</h1>
         <p>用 Python 做数学实验。先猜一猜结果，再改几行代码，看看你的判断能否经得住检验。</p>
-        <Start/></div>
+        <Start/>
+        <a className="cs-project-link" href={motionUrl}>第二阶段 · {motionTitle}（{motionLessons.length} 讲）</a></div>
       <Squares/>
     </header>
     <Notice/>
@@ -92,10 +94,46 @@ export function CsCourse({track:t}:{track:Track}){
       </CourseChapter>
     </nav>
     <nav className="cs-bottom" aria-label="相关课程">
+      <a href={motionUrl}>综合实验 · {motionTitle}</a>
       {tracks.filter(course=>course!==t).map(other=><a key={other.id} href={other.url}>{other.title}</a>)}
       {t.id==='computing'&&<a href="/math/numerical-analysis/">数值分析讲义</a>}
     </nav>
   </section>;
+}
+
+export function CsMotion(){
+  const minutes=motionLessons.reduce((total,l)=>total+l.minutes,0);
+  return <article className="wrap cs cs-motion"><Trail page={motionTitle}/><Notice/>
+    <header>
+      <div className="cs-caption">第二阶段 · 综合实验</div>
+      <h1>{motionTitle}</h1>
+      <p>小车沿直线开了五秒，中途倒退了一米。选出连续两秒，怎样让它向右的净位移最大？</p>
+    </header>
+    <MotionPlot/>
+    <section className="cs-route">
+      <h2>用 Python 检验你的判断</h2>
+      <p>会写函数就可以开始。前五讲用同一组位置记录，最后一讲换用测速仪的读数，反过来估计位移。</p>
+      <div className="cs-start">
+        <a className="button primary" href={motionLessons[0].url} data-cs-start="">开始实验</a>
+        <span>{motionLessons.length} 讲 · 约 {minutes} 分钟</span><span data-cs-progress="" hidden/>
+      </div>
+      <nav className="cs-tracks" aria-label="实验路线">{tracks.map(t=>
+        <section className="cs-track" key={t.id}>
+          <h2><a href={t.url}>{t.title}</a></h2>
+          <nav aria-label={t.title}>{motionLessons.filter(l=>l.track===t).map(l=>
+            <a key={l.key} href={l.url} data-cs-lesson={l.key}>
+              <span className="cs-num">0{motionLessons.indexOf(l)+1}</span>
+              <span>{l.title}</span><Status id={l.key}/>
+            </a>)}</nav>
+        </section>)}</nav>
+    </section>
+    <section className="cs-more"><h2>再做一次实验</h2>
+      <p>把记录仪的零点挪到出发点左边 7 米，六个读数都加 7。先预测哪些结果会变，再去 <a href="/cs/lab/">Python 实验室</a> 把差分、前缀和和滑动窗口三个函数连起来检验。</p>
+      <details><summary>核对推理</summary>
+        <p>相邻两次读数都增加 7，相减时正好抵消。因此逐秒位移和次数表不变，任意窗口的净位移、最优起点和中心差分也不变。从 0 累加位移得到的是相对出发点的位置。要恢复新读数，得给每个前缀和加上新的初始位置 7。</p>
+      </details>
+    </section>
+  </article>;
 }
 
 function rich(text:string){
@@ -109,6 +147,7 @@ const scratch='a, b = 0, 1\nfor i in range(10):\n    print(a)\n    a, b = b, a +
 
 function Editor({lesson:l}:{lesson?:Chapter}){
   const starter=l?.starter??scratch;
+  const checks=l&&motionChecks.get(l.key);
   return <section className="cs-studio" data-cs-key={l?.key??'lab'} aria-labelledby="cs-editor-title">
     <div className="cs-toolbar">
       <h2 id="cs-editor-title">{l?'动手练习':'自由编程'}</h2>
@@ -138,16 +177,26 @@ function Editor({lesson:l}:{lesson?:Chapter}){
       </div>
     </div>
     {l&&<div className="cs-help">
+      {checks&&<details id="cs-checks">
+        <summary>函数检查 · {checks.length} 组</summary>
+        <p>运行代码后再逐项调用你的函数。对照返回值，检查换一组输入后是否仍然成立。</p>
+        <ol>{checks.map(c=><li key={c.call}>
+          <code data-cs-call="">{c.call}</code>
+          <div>预期返回 <code data-cs-want="">{c.expected}</code></div>
+          <div data-cs-actual="" hidden/>
+        </li>)}</ol>
+      </details>}
       <details id="cs-expected"><summary>预期输出</summary><pre>{l.expected}</pre></details>
       <details><summary>提示</summary><p>{rich(l.hint)}</p></details>
       <details><summary>参考解法</summary><PythonCode code={l.solution}/></details>
     </div>}
-    <p className="cs-note">首次运行需加载 Python。仅运行你信任的代码。{l?'样例只核对给定输入的输出。':'标准输入与代码仅在本浏览器保存。'}</p>
+    <p className="cs-note">首次运行需加载 Python。仅运行你信任的代码。{!l?'标准输入与代码仅在本浏览器保存。':checks?'样例核对打印输出，函数检查另用四组输入核对返回值。':'样例只核对给定输入的输出。'}</p>
   </section>;
 }
 
 export function CsLesson({lesson:l}:{lesson:Chapter}){
   const i=lessons.indexOf(l),prev=lessons[i-1],next=lessons[i+1];
+  const stage=motionLessons.indexOf(l),following=motionLessons[stage+1];
   return <article className="wrap cs cs-lesson"><Trail track={l.track}/>
     <Notice/>
     <div className="cs-duo">
@@ -168,7 +217,12 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
       </section>
       <Editor lesson={l}/>
     </div>
-    <section className="cs-more"><h2>再想一想</h2><p>{rich(l.extension)}</p></section>
+    <section className="cs-more"><h2>再想一想</h2><p>{rich(l.extension)}</p>
+      {stage>=0&&<nav className="cs-stage-links" aria-label="综合实验">
+        <a href={motionUrl}>{motionTitle} · {stage+1} / {motionLessons.length}</a>
+        {following&&following!==next&&<a href={following.url}>接着做实验 · {following.title}</a>}
+      </nav>}
+    </section>
     <nav className="cs-bottom" aria-label="课程进度">
       <a href={prev?.url??l.track.url}>{prev?'上一讲':'课程目录'}</a>
       <button id="cs-complete" className="button" aria-pressed="false" disabled>标记学完</button>
@@ -178,7 +232,7 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
 }
 
 export function CsLab(){
-  return <section className="wrap cs cs-lab"><Trail lab/>
+  return <section className="wrap cs cs-lab"><Trail page="Python 实验室"/>
     <h1>Python 实验室</h1><Notice/>
     <div className="cs-duo">
       <Editor/>

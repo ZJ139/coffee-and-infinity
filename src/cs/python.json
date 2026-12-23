@@ -112,5 +112,45 @@
     "hint": "沿用找最小值的循环，把当前距离 `abs(x - t)` 记为 `d`，只在它严格小于 `abs(best - t)` 时更新坐标。让 `return` 和 `for` 左对齐，否则可能只看了第一个点就结束调用。",
     "solution": "def nearest(xs, t):\n    best = xs[0]\n    for x in xs:\n        d = abs(x - t)\n        if d < abs(best - t):\n            best = x\n    return best\n\nxs = [9, 2, 6, -1]\nprint(nearest(xs, 5))\nprint(nearest(xs, 4))",
     "extension": "把严格小于 `<` 改成小于等于 `<=`。当目标为 4 时，2 和 6 到它的距离相同。预测哪一个会被保留，再交换它们在列表里的位置做一次验证。"
+  },
+  {
+    "id": "differences",
+    "title": "从位置记录算出逐秒位移",
+    "summary": "用相邻两次读数做差，保留运动方向，理解六个位置为何只产生五个位移。",
+    "minutes": 12,
+    "paragraphs": [
+      "小车沿数轴行驶，规定向右为正。从第 0 秒到第 5 秒，每隔一秒记录一次位置，得到 `[0, 3, 5, 4, 8, 10]`，单位是米。第 3 秒末，小车在原点右侧 4 米处。它比一秒前偏向哪边？相差几米？",
+      "用末位置减去初位置，得到这一秒的位移 `4 - 5`，即 −1 米。负号说明小车比一秒前靠左。若这一秒内没有掉头，路程就是 1 米。若它先向右开再折返，路程可以更长。单凭两次读数只能确定净位移。",
+      "怎样一次取出相邻的两个位置？`len(xs)` 给出位置个数。对于六条记录，`range(1, len(xs))` 依次取下标 1 到 5。当循环走到 `i` 时，用 `xs[i - 1]` 取出这一秒的起点，用 `xs[i]` 取出终点。",
+      "把每秒的结果依次放进同一个列表。用 `[]` 建立空列表，调用 `xs.append(x)` 就能在列表末尾添上一个值。它直接修改 `xs`，因此这一行不需要再给 `xs` 赋值。",
+      "先反过来试一次。已知小车从 5 米处出发，接下来三秒的位移依次为 −2、0、4 米。把起点也记下来，下面的程序会留下几个位置？"
+    ],
+    "example": "def positions(start, steps):\n    xs = [start]\n    x = start\n    for d in steps:\n        x = x + d\n        xs.append(x)\n    return xs\n\nprint(positions(5, [-2, 0, 4]))\nprint(positions(5, []))",
+    "explanation": "第一行输出 `[5, 3, 3, 7]`。第二秒的位移为 0，仍要把 3 再记一次，否则会丢掉一个时刻。第二行输出 `[5]`，因为循环一次也没有执行，列表里只有出发时的位置。",
+    "task": "补全 `differences(xs)`。给定按时间排列的整数位置列表，返回一个新列表，按顺序记录每一秒的位移。空列表或仅有一个位置时返回 `[]`。保留三次调用，每行打印一个列表。",
+    "starter": "def differences(xs):\n    steps = []\n    for i in range(1, len(xs)):\n        steps.append(xs[i])\n    return steps\n\nprint(differences([0, 3, 5, 4, 8, 10]))\nprint(differences([5, 3, 3, 7]))\nprint(differences([5]))",
+    "expected": "[3, 2, -1, 4, 2]\n[-2, 0, 4]\n[]",
+    "hint": "当 `i = 3` 时，现有程序直接记下了 4。要得到 −1，还需要减去上一条记录的 5。想一想应当把 `append` 括号里的 `xs[i]` 换成什么算式。当位置不足两个时，这个循环一次也不会执行。",
+    "solution": "def differences(xs):\n    steps = []\n    for i in range(1, len(xs)):\n        steps.append(xs[i] - xs[i - 1])\n    return steps\n\nprint(differences([0, 3, 5, 4, 8, 10]))\nprint(differences([5, 3, 3, 7]))\nprint(differences([5]))",
+    "extension": "把每个位置都加上 100，再做一次差分。为什么位移列表完全没变？把示例和练习中的两个函数放在一起。对任意非空整数位置列表 `xs`，试着解释为何 `positions(xs[0], differences(xs))` 总能还原最初的记录。"
+  },
+  {
+    "id": "frequencies",
+    "title": "用字典统计位移出现的次数",
+    "summary": "用位移作键，逐个更新计数，分清某个位移最后出现的时刻和出现的次数。",
+    "minutes": 12,
+    "paragraphs": [
+      "小车连续五秒的位移是 `[3, 2, -1, 4, 2]`，单位是米。位移 2 米出现在第 2 秒和第 5 秒。若问最后一次出现在哪一秒，答案是 5。若问一共出现几次，答案是 2。怎样让程序记住我们关心的那个数？",
+      "列表按下标取值，字典按键取值。用 `last = {}` 创建空字典，再写 `last[2] = 5`，就把键 2 和值 5 联系起来。给同一个键重新赋值会覆盖旧值。这里的 `-1` 也可以直接作键，代表向左的位移。",
+      "如果字典中没有键 `d`，直接读 `last[d]` 会引发 `KeyError`。用 `last.get(d, 0)` 查询，有这个键就返回对应的值，没有就返回约定的 0，字典本身保持不变。这五段时间从 1 开始编号，0 可以表示从未出现。"
+    ],
+    "example": "steps = [3, 2, -1, 4, 2]\nlast = {}\nfor i in range(len(steps)):\n    d = steps[i]\n    last[d] = i + 1\n\nprint(last)\nprint(last.get(2, 0))\nprint(last.get(-2, 0))",
+    "explanation": "`range(len(steps))` 从下标 0 开始，所以第几秒要用 `i + 1`。第二轮写入 `last[2] = 2`，第五轮把这个值改成 5。第一行输出 `{3: 1, 2: 5, -1: 3, 4: 4}`。字典按键首次插入的顺序显示，更新旧键不会改变它的位置。后两行依次输出 `5` 和 `0`。",
+    "task": "补全 `frequencies(steps)`。给定整数位移列表，返回一个字典，键为出现过的位移，值为各自的出现次数。按第一次遇到的顺序插入键，正负位移分别统计，空列表返回 `{}`。保留三次调用，每行打印一个字典。",
+    "starter": "def frequencies(steps):\n    counts = {}\n    for d in steps:\n        counts[d] = 1\n    return counts\n\nprint(frequencies([3, 2, -1, 4, 2]))\nprint(frequencies([2, -2, 0, -2]))\nprint(frequencies([]))",
+    "expected": "{3: 1, 2: 2, -1: 1, 4: 1}\n{2: 1, -2: 2, 0: 1}\n{}",
+    "hint": "第一次遇到 2 时，旧次数是 0。第二次遇到它时，旧次数是 1。先用 `counts.get(d, 0)` 读出旧次数，把它加一后再写回同一个键。每轮结束时，字典应准确记录到这一刻为止各个位移出现的次数。",
+    "solution": "def frequencies(steps):\n    counts = {}\n    for d in steps:\n        counts[d] = counts.get(d, 0) + 1\n    return counts\n\nprint(frequencies([3, 2, -1, 4, 2]))\nprint(frequencies([2, -2, 0, -2]))\nprint(frequencies([]))",
+    "extension": "交换第一秒和第三秒的位移。每种位移的次数都没变，第一秒末小车的位置却变了。只用次数表和起点，能否算出终点？试着把每个位移乘以它出现的次数，再把这些乘积加起来。用 `for d in counts:` 可以逐个读出字典的键。"
   }
 ]
