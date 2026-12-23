@@ -1,0 +1,164 @@
+{
+  "python/parse-readings": [
+    {
+      "call": "parse_readings('0,2\\n2,6')",
+      "expected": "[(0, 2), (2, 6)]"
+    },
+    {
+      "call": "parse_readings(' 8 , -2 \\r\\n5, 0\\r\\n')",
+      "expected": "[(8, -2), (5, 0)]"
+    },
+    {
+      "call": "parse_readings('6,4\\n1,0\\n6,-3')",
+      "expected": "[(6, 4), (1, 0), (6, -3)]"
+    },
+    {
+      "call": "parse_readings('')",
+      "expected": "[]"
+    }
+  ],
+  "python/validate-readings": [
+    {
+      "call": "read_one(' 8, -12 ')",
+      "expected": "(8, -12)"
+    },
+    {
+      "call": "read_one('-1,5')",
+      "expected": "None"
+    },
+    {
+      "call": "read_one('2,3.5')",
+      "expected": "None"
+    },
+    {
+      "call": "read_one('7')",
+      "expected": "None"
+    }
+  ],
+  "python/group-readings": [
+    {
+      "call": "group_means([(8, 2), (3, 0), (8, -3)])",
+      "expected": "{8: -0.5, 3: 0.0}"
+    },
+    {
+      "call": "group_means([(2, 3), (2, 6), (2, 9)])",
+      "expected": "{2: 6.0}"
+    },
+    {
+      "call": "group_means([(0, -8)])",
+      "expected": "{0: -8.0}"
+    },
+    {
+      "call": "group_means([])",
+      "expected": "{}"
+    }
+  ],
+  "algorithms/insertion-sort": [
+    {
+      "call": "sort_readings([])",
+      "expected": "[]"
+    },
+    {
+      "call": "sort_readings([(3, -2)])",
+      "expected": "[(3, -2)]"
+    },
+    {
+      "call": "sort_readings([(8, 9), (5, 3), (2, 6), (0, 2)])",
+      "expected": "[(0, 2), (2, 6), (5, 3), (8, 9)]"
+    },
+    {
+      "call": "sort_readings([(5, 8), (2, 4), (5, 2), (2, 1)])",
+      "expected": "[(2, 4), (2, 1), (5, 8), (5, 2)]"
+    }
+  ],
+  "algorithms/merge-readings": [
+    {
+      "call": "merge_readings([], [])",
+      "expected": "[]"
+    },
+    {
+      "call": "merge_readings([(0, -1), (8, 2)], [])",
+      "expected": "[(0, -1), (8, 2)]"
+    },
+    {
+      "call": "merge_readings([(2, -3), (5, 2)], [(0, 1)])",
+      "expected": "[(0, 1), (2, -3), (5, 2)]"
+    },
+    {
+      "call": "merge_readings([(2, 6), (2, 5)], [(2, 1), (2, 1)])",
+      "expected": "[(2, 6), (2, 5), (2, 1), (2, 1)]"
+    }
+  ],
+  "algorithms/bracket-time": [
+    {
+      "call": "bracket([], 2)",
+      "expected": "None"
+    },
+    {
+      "call": "bracket([(5, -3)], 5)",
+      "expected": "(0, 0)"
+    },
+    {
+      "call": "bracket([(2, 6), (5, 3)], 1.5)",
+      "expected": "None"
+    },
+    {
+      "call": "bracket([(0, 2), (2, 6), (5, 3), (8, 9)], 6.5)",
+      "expected": "(2, 3)"
+    }
+  ],
+  "computing/linear-interpolation": [
+    {
+      "call": "interpolate((1, -2), (5, 4), 1)",
+      "expected": "-2.0"
+    },
+    {
+      "call": "interpolate((1, -2), (5, 4), 5)",
+      "expected": "4.0"
+    },
+    {
+      "call": "interpolate((2, 8), (10, -4), 8)",
+      "expected": "-1.0"
+    },
+    {
+      "call": "interpolate((6, 3), (8, 5), 6.5)",
+      "expected": "3.5"
+    }
+  ],
+  "computing/time-average": [
+    {
+      "call": "time_mean([(2, -4), (6, 1)])",
+      "expected": "-1.5"
+    },
+    {
+      "call": "time_mean([(1, 0), (2, 4), (5, 8)])",
+      "expected": "5.0"
+    },
+    {
+      "call": "time_mean([(2, 3), (5, 3), (6, 3)])",
+      "expected": "3.0"
+    },
+    {
+      "call": "time_mean([(0, 1), (2, 3), (3, -3), (4, -1)])",
+      "expected": "0.5"
+    }
+  ],
+  "computing/holdout-error": [
+    {
+      "call": "holdout([(1, -2), (2, 0), (5, 6)], 1)",
+      "expected": "0.0"
+    },
+    {
+      "call": "holdout([(0, 0), (1, 5), (4, 2)], 1)",
+      "expected": "4.5"
+    },
+    {
+      "call": "holdout([(0, 2), (2, 3), (5, -2), (6, 1)], 2)",
+      "expected": "3.5"
+    },
+    {
+      "call": "holdout([(0, -4), (1, -1), (2, -2), (3, 4)], 1)",
+      "expected": "2.0"
+    }
+  ]
+}

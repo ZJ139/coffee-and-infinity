@@ -152,5 +152,62 @@
     "hint": "第一次遇到 2 时，旧次数是 0。第二次遇到它时，旧次数是 1。先用 `counts.get(d, 0)` 读出旧次数，把它加一后再写回同一个键。每轮结束时，字典应准确记录到这一刻为止各个位移出现的次数。",
     "solution": "def frequencies(steps):\n    counts = {}\n    for d in steps:\n        counts[d] = counts.get(d, 0) + 1\n    return counts\n\nprint(frequencies([3, 2, -1, 4, 2]))\nprint(frequencies([2, -2, 0, -2]))\nprint(frequencies([]))",
     "extension": "交换第一秒和第三秒的位移。每种位移的次数都没变，第一秒末小车的位置却变了。只用次数表和起点，能否算出终点？试着把每个位移乘以它出现的次数，再把这些乘积加起来。用 `for d in counts:` 可以逐个读出字典的键。"
+  },
+  {
+    "id": "parse-readings",
+    "title": "把气象站的文本读成数据",
+    "summary": "逐行拆分时刻和气温，把两列文字转成一对整数，保留记录的到达顺序。",
+    "minutes": 12,
+    "paragraphs": [
+      "气象站发来四行观测记录，第一行是 `5,3`，表示 5 时气温为 3 ℃。随后收到的三行依次是 `0,2`、`8,9`、`2,6`。记录到达的顺序和观测的先后顺序不同。先把时刻和气温配好对，排时间顺序时就能把它们一起移动。",
+      "在 Python 字符串中，`\\n` 表示换行。调用 `text.splitlines()`，就得到按原顺序排列的各行文字，换行符已经去掉。再对每一行调用 `line.split(\",\")`，按英文逗号拆成两列。试想一下，拆出的 `\"3\"` 加上 `\"2\"` 会得到多少？",
+      "引号里的数字仍然是字符串。用 `int(\" 3 \")` 可以把它转为整数 3，首尾空格不影响转换。把两个整数写成 `(hour, temp)` 就组成了一个二元组。和列表一样，可以用下标 0 和 1 读取它的两个元素，但不能单独给其中一项重新赋值。"
+    ],
+    "example": "text = \"5,3\\n0,2\"\nlines = text.splitlines()\na = lines[0].split(\",\")\nb = lines[1].split(\",\")\nprint(a)\nprint(a[1] + b[1])\nprint(int(a[1]) + int(b[1]))",
+    "explanation": "第一行输出 `['5', '3']`。两条记录的气温都在下标 1 处。第二行直接把两段文字接起来，输出 `32`。第三行先把它们转成整数，再相加得到 `5`。单独打印字符串时，外面的引号不会显示，所以屏幕上的数字未必能直接参加算术运算。",
+    "task": "补全 `parse_readings(text)`。约定输入为空字符串，或每行恰有两个用英文逗号隔开的整数，数字两侧可有空格，末行可带换行符，没有空白行。依读入顺序返回由 `(时刻, 气温)` 整数对组成的列表。保留重复时刻，空字符串返回 `[]`。保留三次调用，每行打印一个列表。",
+    "starter": "def parse_readings(text):\n    rows = []\n    for line in text.splitlines():\n        parts = line.split(\",\")\n        rows.append(parts)\n    return rows\n\ntext = \"5,3\\n0,2\\n8,9\\n2,6\"\nprint(parse_readings(text))\nprint(parse_readings(\" 2, -3 \\n2,1\\n\"))\nprint(parse_readings(\"\"))",
+    "expected": "[(5, 3), (0, 2), (8, 9), (2, 6)]\n[(2, -3), (2, 1)]\n[]",
+    "hint": "分别把 `parts[0]`、`parts[1]` 转为整数，存进 `hour` 和 `temp`。每行只向列表添加一个元素，因此先把这一对数放进同一个元组，再交给 `append`。空字符串的 `splitlines()` 结果是空列表。",
+    "solution": "def parse_readings(text):\n    rows = []\n    for line in text.splitlines():\n        parts = line.split(\",\")\n        hour = int(parts[0])\n        temp = int(parts[1])\n        rows.append((hour, temp))\n    return rows\n\ntext = \"5,3\\n0,2\\n8,9\\n2,6\"\nprint(parse_readings(text))\nprint(parse_readings(\" 2, -3 \\n2,1\\n\"))\nprint(parse_readings(\"\"))",
+    "extension": "在参考解法中把 `2,6` 改成 `2,`，再改成 `2`。先猜每次拆出了几列，再运行程序。温度一栏留空与整列缺失，分别会在哪一次操作中出错？"
+  },
+  {
+    "id": "validate-readings",
+    "title": "怎样识别一条坏记录？",
+    "summary": "先检查列数，再处理整数转换失败和时刻越界，用 None 区分缺测与零度。",
+    "minutes": 14,
+    "paragraphs": [
+      "若气象站发来 `2,0`、`3,` 两行，2 时有一次真实的零度观测，3 时的气温却是空白。若把缺测也记为 0，后来求平均时就会多算一条观测。Python 有一个专门的值 `None`，这里用它表示没有取得有效记录。",
+      "先把一行按逗号拆开，用 `len(parts) != 2` 判断列数是否有误。恰有两列仍可能读不到整数。例如 `int(\"\")` 和 `int(\"雨\")` 都会引发 `ValueError`，表示传入的值不符合转换要求。",
+      "把可能转换失败的语句缩进到 `try` 下方。一旦发生 `ValueError`，就跳过这个 `try` 块中余下的语句，转到 `except ValueError` 下方。若转换成功，则跳过这个异常处理分支。下面先只处理气温一栏，看看哪几项会留下来。"
+    ],
+    "example": "def temperature(field):\n    try:\n        value = int(field)\n    except ValueError:\n        return None\n    return value\n\nfor field in [\"0\", \"\", \"雨\", \"-3\"]:\n    t = temperature(field)\n    if t is not None:\n        print(t)",
+    "explanation": "输出两行，依次为 `0` 和 `-3`。空字符串和雨字都使转换失败，函数返回 `None`，循环仍会继续。判断 `t is not None` 可以保留整数 0。若改写为 `if t:`，0 和 `None` 在条件判断中都会被当成假，零度观测便丢了。",
+    "task": "补全 `read_one(line)`。输入是单行字符串。按英文逗号拆分后必须恰有两列，且两列都能用 `int` 转为整数。时刻须在 0 到 8 之间，含两端，气温可以为负。有效时返回整数对 `(hour, temp)`，其余情形一律返回 `None`。保留循环，每行打印一次判断结果。",
+    "starter": "def read_one(line):\n    parts = line.split(\",\")\n    if len(parts) != 2:\n        return None\n    return None\n\nfor line in [\"0,0\", \"2,\", \"8,-3\",\n             \"9,1\", \"5,3,1\", \"雨,6\"]:\n    print(read_one(line))",
+    "expected": "(0, 0)\nNone\n(8, -3)\nNone\nNone\nNone",
+    "hint": "在列数检查之后，把两次 `int` 转换放进同一个 `try` 块，任一失败就返回 `None`。成功后，用 `hour < 0 or hour > 8` 检查时刻，其中 `or` 表示两个条件只要有一个成立就进入分支。只有有效记录能走到最后一行。",
+    "solution": "def read_one(line):\n    parts = line.split(\",\")\n    if len(parts) != 2:\n        return None\n    try:\n        hour = int(parts[0])\n        temp = int(parts[1])\n    except ValueError:\n        return None\n    if hour < 0 or hour > 8:\n        return None\n    return (hour, temp)\n\nfor line in [\"0,0\", \"2,\", \"8,-3\",\n             \"9,1\", \"5,3,1\", \"雨,6\"]:\n    print(read_one(line))",
+    "extension": "把上一讲的逐行循环和 `read_one` 合在一起。试着读取 `\"5,3\\n3,\\n0,2\\n8,9\\n2,6\"`，把有效记录放进一个列表，把坏记录所在的行号放进另一个列表。若整段文本都没有提到 4 时，坏记录的行号能告诉你 4 时也缺测了吗？"
+  },
+  {
+    "id": "group-readings",
+    "title": "同一时刻的多次观测怎样合并？",
+    "summary": "用元组解包取出时刻和气温，按时刻分别累加总和与次数，最后求出各组均温。",
+    "minutes": 15,
+    "paragraphs": [
+      "两支温度计在 2 时分别测到 5 ℃ 和 7 ℃，这两条记录中间还夹着一条 5 时的观测。若用时刻作键，每次都直接写入当前气温，第二条 2 时的记录就会覆盖第一条。为了让两支温度计的读数各占一半，应该保留哪些信息？",
+      "写下 `hour, temp = (2, 5)`，Python 会按顺序把 2 赋给 `hour`，把 5 赋给 `temp`。这叫元组解包。写成 `for hour, temp in rows:`，每轮循环都会自动拆开当前的一对数。",
+      "沿用统计位移次数的办法，准备两个以时刻为键的字典。每次读到这个时刻，就把新气温加进这一组的总和，再让这一组的次数增加 1。读完所有记录才做除法，这样每次观测的权重都相同。先用下面的程序检查各时刻的总和。"
+    ],
+    "example": "rows = [(2, 5), (5, 3), (2, 7)]\ntotals = {}\nfor hour, temp in rows:\n    old = totals.get(hour, 0)\n    totals[hour] = old + temp\n\nprint(totals)\nprint(list(totals.items()))",
+    "explanation": "第一行输出 `{2: 12, 5: 3}`。读到最后一条时，时刻 2 原有的 5 与新读到的 7 相加得到 12。第二行输出 `[(2, 12), (5, 3)]`。`items()` 提供字典中的键值对，用 `list` 就能把它们收集成元组列表。12 是两次读数的和，均温还要除以 2。",
+    "task": "补全 `group_means(rows)`。输入是已经通过检查的 `(时刻, 气温)` 整数对列表。同一时刻的每条记录权重相同。返回以时刻为键、均温为浮点数的字典，按各时刻首次出现的顺序插入键。只保留有观测的时刻，空列表返回 `{}`。保留三次调用，每行打印一个字典。",
+    "starter": "def group_means(rows):\n    means = {}\n    for hour, temp in rows:\n        means[hour] = temp\n    return means\n\nrows = [(5, 3), (0, 2), (2, 5),\n        (8, 9), (2, 7)]\nprint(group_means(rows))\nprint(group_means([(1, -2), (1, 1)]))\nprint(group_means([]))",
+    "expected": "{5: 3.0, 0: 2.0, 2: 6.0, 8: 9.0}\n{1: -0.5}\n{}",
+    "hint": "准备两个空字典 `totals` 和 `counts`。一个累加气温，一个累加次数。最后用 `for hour in totals:` 逐个取出时刻，用 `/` 求均温，即使整除也会得到浮点数。只有出现过的时刻才会进入循环，因此分母至少为 1。",
+    "solution": "def group_means(rows):\n    totals = {}\n    counts = {}\n    for hour, temp in rows:\n        totals[hour] = totals.get(hour, 0) + temp\n        counts[hour] = counts.get(hour, 0) + 1\n    means = {}\n    for hour in totals:\n        means[hour] = totals[hour] / counts[hour]\n    return means\n\nrows = [(5, 3), (0, 2), (2, 5),\n        (8, 9), (2, 7)]\nprint(group_means(rows))\nprint(group_means([(1, -2), (1, 1)]))\nprint(group_means([]))",
+    "extension": "同一时刻测得 3、6、9 ℃。若先求前两个数的平均值，再把它与 9 平均，结果是多少？分别算出三个读数在最终结果中的权重。再试试 `list(group_means(rows).items())`，想一想在查找 3 时前后的两条观测前，怎样把这些元组按时刻排好。"
   }
 ]

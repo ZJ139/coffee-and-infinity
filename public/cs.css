@@ -29,10 +29,10 @@
 .cs-squares p {font-size:17px;margin:4px 0 0}
 .cs-squares output {font:var(--title-weight) clamp(24px,2.65vw,34px)/1.45 var(--book);display:block;color:var(--s-navy);margin:4px 0 10px}
 .cs-squares label {font-size:16px}
-:is(#cs-side,#cs-width,#cs-from){display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
+:is(#cs-side,#cs-width,#cs-from,#cs-hour){display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
  background:linear-gradient(var(--selected),var(--selected)) left center/var(--fill) 6px no-repeat,linear-gradient(#d1d0dd,#d1d0dd) center/100% 4px no-repeat}
-:is(#cs-side,#cs-width,#cs-from)::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
-:is(#cs-side,#cs-width,#cs-from)::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from,#cs-hour)::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from,#cs-hour)::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
 .cs-tracks {display:grid;gap:clamp(24px,3.2vw,44px);grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:36px}
 .cs-track {border-top:3px solid var(--s-navy);padding:16px 0 0}
 .cs-meta {display:flex;align-items:baseline;gap:12px;font-size:16px;color:var(--ink)}
@@ -138,9 +138,9 @@
 .cs-plot label {display:flex;justify-content:space-between;align-items:center;font-size:18px}
 .cs-plot label span {font-weight:var(--title-weight);color:var(--s-navy)}
 .cs-plot input:disabled {opacity:.45}
-#cs-window {display:grid;background:var(--wash);gap:4px;margin:10px 0 16px;padding:14px 16px;
+#cs-window,#cs-estimate {display:grid;background:var(--wash);gap:4px;margin:10px 0 16px;padding:14px 16px;
  border-inline-start:3px solid var(--selected);border-radius:var(--corner-radius);font-size:17px}
-#cs-net {color:var(--s-navy);font-size:clamp(19px,2vw,24px);font-weight:var(--title-weight)}
+#cs-net,#cs-temperature {color:var(--s-navy);font-size:clamp(19px,2vw,24px);font-weight:var(--title-weight)}
 .cs-route .cs-tracks {margin-top:28px}
 #cs-checks ol {margin:0 0 16px;padding:0;list-style:none}
 #cs-checks li {padding:12px 14px;line-height:1.55;background:var(--wash);border-radius:var(--corner-radius);font-size:16px}
@@ -153,7 +153,7 @@
   .cs-plot {grid-template-columns:minmax(0,1fr);gap:22px;padding:16px}
   .cs-plot svg {font-size:18px}
   .cs-plot .cs-position {font-size:20px}
-  #cs-window {padding:10px 12px}
+  #cs-window,#cs-estimate {padding:10px 12px}
 }
 @media(max-width:390px){
   .cs-plot {padding:12px}
@@ -163,4 +163,26 @@
 @media print {
   .cs-plot input,.cs-plot label,.cs-plot figcaption>p {display:none}
   .cs-plot {break-inside:avoid}
+}
+
+/* Project links, syllabus and the weather station */
+.cs-projects {display:flex;flex-direction:column;align-items:flex-start;margin-top:12px}
+.cs-projects .cs-project-link {margin-top:0}
+.cs-plan {border-block:1px solid var(--line);padding:8px 0}
+.cs-plan p {max-width:43em;line-height:1.7}
+.cs-observations {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cs-observations .button {padding-inline:12px;font-size:16px}
+.cs-observations button[aria-pressed=true] {background:var(--s-navy);color:white}
+.cs-weather-plot [data-observation] circle {fill:var(--s-navy);stroke:white}
+.cs-weather-plot [data-observation].omitted circle {fill:white;stroke:var(--rust)}
+.cs-weather-plot [data-observation].omitted text {fill:var(--rust)}
+.cs-weather-plot #cs-area {fill:var(--s-navy);fill-opacity:.055}
+#cs-error {color:var(--rust)}
+#cs-mean {padding-top:8px;margin-top:6px;border-top:1px solid var(--line)}
+.cs-report {margin-top:10px;scroll-margin-top:30px}
+.cs-report .cs-studio {max-width:860px;margin-top:18px}
+.cs-report #cs-editor {min-height:320px}
+@media(max-width:470px){
+  .cs-observations {gap:6px}
+  .cs-observations .button {padding-inline:7px;font-size:15px;flex:1 0 auto}
 }

@@ -94,5 +94,65 @@
     "hint": "第一个窗口已经算完，直接用它的和初始化 `best`。若所有窗口和都为负，有窗口能超过初值 0 吗？移动时，i 是刚进入的下标，先找到离开的下标，再想想新窗口从哪里开始。只有严格超过纪录时才换起点。",
     "solution": "def best_start(steps, k):\n    total = 0\n    for i in range(k):\n        total = total + steps[i]\n    best = total\n    start = 0\n    for i in range(k, len(steps)):\n        total = total - steps[i - k] + steps[i]\n        if total > best:\n            best = total\n            start = i - k + 1\n    return start\n\nsteps = [3, 2, -1, 4, 2]\nprint(best_start(steps, 2))\nprint(best_start([-5, -2, -1], 2))\nprint(best_start([4, 1, 4], 2))",
     "extension": "取 k 为 1 时，这个问题等价于查找什么？取 k 为整个列表的长度时，哪个循环会跳过？再用前缀和为每个起点算一次窗口和，与滑动窗口逐项对照。若希望并列时保留最晚的起点，需要改哪个比较符号？"
+  },
+  {
+    "id": "insertion-sort",
+    "title": "按时刻做稳定插入排序",
+    "summary": "把迟到的气温记录插入有序列表，同一时刻的读数保留接收顺序。",
+    "minutes": 16,
+    "paragraphs": [
+      "气象站按接收顺序留下四条记录 `[(5, 3), (0, 2), (8, 9), (2, 6)]`。每个元组先记整点时刻，再记摄氏温度。假如前面三条已经按时刻排成 0、5、8，最后收到的 2 时记录应当放在哪里？",
+      "从末尾向前看，8 时和 5 时都比 2 时晚，各向右移一格。遇到 0 时就停，把整条 `(2, 6)` 填进空位。每次接收一条记录都这样做，便是插入排序。每处理完一条，就能保证到目前为止收到的记录都在表里，并且已经按时刻排好。",
+      "再收到一条 `(2, 4)`，它应排在先收到的 `(2, 6)` 后面。排序前后，键相同的记录保持原有的相对顺序，这叫稳定性。这里排序的键是时刻，只比较 `row[0]`。直接比较整个元组，时刻相等时 Python 还会比较温度。",
+      "从末尾向前找时，若输入已排好，每条新记录都能直接留在末尾，总时间为 O(n)。若时刻严格递减，第 i 条要使前面的 i − 1 条都右移，总时间为 O(n²)。另建结果列表要用 O(n) 空间。先看从左向右找插入位置的写法。"
+    ],
+    "example": "rows = [(0, 2), (5, 3), (8, 9)]\nnew = (2, 6)\ni = 0\nwhile i < len(rows) and rows[i][0] <= new[0]:\n    i = i + 1\nrows.insert(i, new)\nprint(i)\nprint(rows)",
+    "explanation": "程序先打印 `1`，再打印 `[(0, 2), (2, 6), (5, 3), (8, 9)]`。`rows[i][0]` 先取第 i 号记录，再取它的时刻。`and` 左侧为假时会跳过右侧，因而走到表尾也不会越界。`insert(i, new)` 把新记录放到下标 i 处，原来从这里起的元素整体右移一格。",
+    "task": "补全 `sort_readings(rows)`，用插入排序把任意顺序的记录按时刻从早到晚排好，时刻相同的保留原顺序。返回一个新列表，保持输入不变，空表也适用。沿用框架中的 `append`，自己写出从右向左挪动记录的循环。保留三次打印，检查结果、原表和同一时刻的先后次序。",
+    "starter": "def sort_readings(rows):\n    out = []\n    for row in rows:\n        i = len(out)\n        out.append(row)\n        # 把时刻更晚的记录逐个右移\n        out[i] = row\n    return out\n\nrows = [(5, 3), (0, 2), (8, 9), (2, 6)]\nprint(sort_readings(rows))\nprint(rows)\nprint(sort_readings([(2, 6), (0, 2), (2, 4)]))",
+    "expected": "[(0, 2), (2, 6), (5, 3), (8, 9)]\n[(5, 3), (0, 2), (8, 9), (2, 6)]\n[(0, 2), (2, 6), (2, 4)]",
+    "hint": "追加一项后，用 i 标记可以覆盖的位置。只要 `i > 0` 且左邻的时刻严格较晚，就执行 `out[i] = out[i - 1]`，再把 i 减 1。新记录还保存在 `row` 中，不会因覆盖末项而丢失。",
+    "solution": "def sort_readings(rows):\n    out = []\n    for row in rows:\n        i = len(out)\n        out.append(row)\n        while i > 0 and out[i - 1][0] > row[0]:\n            out[i] = out[i - 1]\n            i = i - 1\n        out[i] = row\n    return out\n\nrows = [(5, 3), (0, 2), (8, 9), (2, 6)]\nprint(sort_readings(rows))\nprint(rows)\nprint(sort_readings([(2, 6), (0, 2), (2, 4)]))",
+    "extension": "若用二分查找找插入位置，遇到相同时刻应往哪边继续找？即使比较次数减少了，对严格递减的输入，列表元素一共还要右移多少次？"
+  },
+  {
+    "id": "merge-readings",
+    "title": "用双指针合并观测记录",
+    "summary": "每次只看两张有序表中尚未处理的第一条记录，在线性时间内完成归并。",
+    "minutes": 15,
+    "paragraphs": [
+      "两台记录仪各自按时刻交来一张表。左表记录 0、5 时，右表记录 2、8 时。将右表直接接到左表后面，会把 2 时放在 5 时之后。已有的两段顺序可以怎样利用？",
+      "用两个下标 i 和 j 分别指向两表尚未处理的第一条记录。最早的记录一定在这两个位置之一。先取左表的 0 时，左表下标增加 1。再比较 5 时和 2 时，取右表的 2 时。每次取走一条，只移动对应的下标。这就是双指针归并。",
+      "每一轮开始时，结果表恰好收录了左表的前 i 条和右表的前 j 条，并且它们正是最终顺序的前 `i + j` 条。时刻相等时约定先取左表，右表那条留待下一轮。一张表用完后，另一张表的剩余记录可以按原顺序全部接上。",
+      "两表长度分别为 m 和 n，每条记录只进入结果一次，时间和结果表所占空间都是 O(m + n)。下面先用相同的两个下标完成另一件事，找出两台记录仪最早同时观测的时刻。"
+    ],
+    "example": "a = [(0, 2), (5, 3), (8, 9)]\nb = [(2, 6), (5, 4)]\ni = 0\nj = 0\nwhile i < len(a) and j < len(b):\n    x = a[i][0]\n    y = b[j][0]\n    if x < y:\n        i = i + 1\n    elif x > y:\n        j = j + 1\n    else:\n        print(x)\n        break",
+    "explanation": "比较的时刻依次是 0 与 2、5 与 2、5 与 5。前两次各跳过较早的一条，因为另一张表余下的时刻都比它晚。第三次打印 `5`，`break` 使程序立即跳出循环。若两表没有共同的时刻，程序不会打印任何内容。归并时，刚才跳过的记录都要保留下来。",
+    "task": "修改 `merge_readings(a, b)`。两张表均按时刻非递减排列，返回一张新的有序表，不改动输入。保留所有记录，包括重复项。相同时刻先放左表的记录，各表内部的顺序保持不变。只顺序扫描一次。保留三次打印，依次检验两表交错、时刻相同和左表为空。",
+    "starter": "def merge_readings(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i][0] < b[j][0]:\n            out.append(a[i])\n            i = i + 1\n        else:\n            out.append(b[j])\n            j = j + 1\n    return out\n\na = [(0, 2), (5, 3)]\nb = [(2, 6), (8, 9)]\nprint(merge_readings(a, b))\nprint(merge_readings(a, [(5, 1)]))\nprint(merge_readings([], b))",
+    "expected": "[(0, 2), (2, 6), (5, 3), (8, 9)]\n[(0, 2), (5, 3), (5, 1)]\n[(2, 6), (8, 9)]",
+    "hint": "若时刻相等也要取左表，比较时应包含等号。循环结束后，切片 `a[i:]` 取出从下标 i 到末尾的记录。`out.extend(a[i:])` 将它们逐条追加到结果中。对右表也做一次，空切片不会添加任何元素。",
+    "solution": "def merge_readings(a, b):\n    out = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i][0] <= b[j][0]:\n            out.append(a[i])\n            i = i + 1\n        else:\n            out.append(b[j])\n            j = j + 1\n    out.extend(a[i:])\n    out.extend(b[j:])\n    return out\n\na = [(0, 2), (5, 3)]\nb = [(2, 6), (8, 9)]\nprint(merge_readings(a, b))\nprint(merge_readings(a, [(5, 1)]))\nprint(merge_readings([], b))",
+    "extension": "取两张各有两条 5 时记录的表，给四条记录填上不同的温度，预测合并次序。若相等时把 i、j 同时加 1，却只追加一条记录，会丢掉哪些数据？"
+  },
+  {
+    "id": "bracket-time",
+    "title": "二分查找缺测时刻的前后记录",
+    "summary": "查找夹住目标时刻的两条记录，单独处理恰好命中和超出观测范围的情况。",
+    "minutes": 16,
+    "paragraphs": [
+      "现在只有 0、2、5、8 时四个观测值。要估计 3 时的气温，先找时间上紧邻它的两次观测。2 时和 5 时对应下标 1 和 2。若问的恰好是 5 时，直接取下标 2 就够了。若问 9 时，又缺了哪一侧的观测？",
+      "这里假设记录按时刻严格递增，同一时刻的多条读数已经另行处理。沿用二分查找的思路，找出第一个时刻不小于目标 t 的下标。比较的是 `rows[mid][0]`，气温本身不必有序。",
+      "每轮都保持两条判断。下标小于 `lo` 的记录都早于 t，下标不小于 `hi` 的记录都不早于 t。若中间时刻早于 t，左端移到中点的下一格。否则令 `hi = mid`，把中点划入右段。未知区间 `[lo, hi)` 每轮至少缩小一半，查找用时 O(log(n + 1))，额外空间为 O(1)。",
+      "两端相遇时，若右段为空，就没有不早于 t 的记录。否则先检查右段首项是否恰好命中。只有在它严格晚于 t 且左段非空时，才需要取分界两侧的下标。"
+    ],
+    "example": "rows = [(0, 2), (2, 6), (5, 3), (8, 9)]\nt = 3\nlo = 0\nhi = len(rows)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    print(lo, hi, rows[mid][0])\n    if rows[mid][0] < t:\n        lo = mid + 1\n    else:\n        hi = mid\nprint(lo)",
+    "explanation": "第一行 `0 4 5` 表示当前区间为 `[0, 4)`，中间记录是 5 时。接着输出 `0 2 2`，中间记录是 2 时。最后输出下标 `2`。该处是 5 时，比 3 时晚，前一条恰好是 2 时，所以要返回的下标对为 `(1, 2)`。",
+    "task": "修正 `bracket(rows, t)`，用二分查找处理按时刻严格递增的记录。目标 t 可以是小数。恰好命中下标 i 时返回 `(i, i)`，介于相邻两次观测之间时返回 `(i, i + 1)`。空表或超出观测范围时返回表示无结果的 `None`。保留四次打印，检查中间缺测、首项、末项和越界。",
+    "starter": "def bracket(rows, t):\n    lo = 0\n    hi = len(rows)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if rows[mid][0] <= t:\n            lo = mid + 1\n        else:\n            hi = mid\n    if lo == 0 or lo == len(rows):\n        return None\n    return (lo - 1, lo)\n\nrows = [(0, 2), (2, 6), (5, 3), (8, 9)]\nprint(bracket(rows, 3))\nprint(bracket(rows, 0))\nprint(bracket(rows, 8))\nprint(bracket(rows, 9))",
+    "expected": "(1, 2)\n(0, 0)\n(3, 3)\nNone",
+    "hint": "中间时刻恰好等于 t 时，应该把它留在右段。结束后先排除 `lo == len(rows)`，再访问 `rows[lo]`。若 `lo == 0`，可能是目标早于首项，也可能恰好命中首项，先检查相等才能区分。",
+    "solution": "def bracket(rows, t):\n    lo = 0\n    hi = len(rows)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if rows[mid][0] < t:\n            lo = mid + 1\n        else:\n            hi = mid\n    if lo == len(rows):\n        return None\n    if rows[lo][0] == t:\n        return (lo, lo)\n    if lo == 0:\n        return None\n    return (lo - 1, lo)\n\nrows = [(0, 2), (2, 6), (5, 3), (8, 9)]\nprint(bracket(rows, 3))\nprint(bracket(rows, 0))\nprint(bracket(rows, 8))\nprint(bracket(rows, 9))",
+    "extension": "表里只剩 `[(5, 3)]` 时，分别查询 4.5、5、5.5 时。再看原表，若将温度全部改成负数，返回的下标会改变吗？试着说明为什么用指向同一条记录的两个下标直接做线性插值会遇到除零问题。"
   }
 ]
