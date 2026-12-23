@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, subprocess, shutil, sys, os
 R=Path(__file__).resolve().parents[1]
-which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7','ch06-s8','ch06-s9','ch07-s1','ch07-s2','ch07-s3','ch07-s4']
+which=sys.argv[1:] or ['introduction','ch01-s1','ch01-s2','ch02-s1','ch02-s2','ch02-s3','ch02-s4','ch02-s5','ch02-s6','ch02-s7','ch02-s8','ch03-s1','ch03-s2','ch03-s3','ch03-s4','ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7','ch06-s8','ch06-s9','ch07-s1','ch07-s2','ch07-s3','ch07-s4','ch07-s5','ch07-s6']
 chapters={'01':'第一章：预备知识','02':'第二章：曲线论','03':'第三章：曲面的第一基本形式','04':'第四章：曲面的第二基本形式','05':'第五章：曲面论基本定理','06':'第六章：测地曲率和测地线','07':'第七章：活动标架和外微分法'}
 for name in which:
  raw=(R/f'content/notes/differential-geometry/{name}.md').read_text()
@@ -77,7 +77,7 @@ for name in which:
   }
   for token,lines in leads.get(name,[]):
    latex=latex.replace(token,r'\Needspace{'+str(lines)+r'\baselineskip}'+'\n'+token)
-  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7','ch06-s8','ch06-s9','ch07-s1','ch07-s2','ch07-s3','ch07-s4'):
+  if name in ('ch03-s5','ch03-s6','ch04-s1','ch04-s2','ch04-s3','ch04-s4','ch04-s5','ch04-s6','ch05-s1','ch05-s2','ch05-s3','ch05-s4','ch05-s5','ch06-s1','ch06-s2','ch06-s3','ch06-s4','ch06-s5','ch06-s6','ch06-s7','ch06-s8','ch06-s9','ch07-s1','ch07-s2','ch07-s3','ch07-s4','ch07-s5','ch07-s6'):
    # Pandoc separates display math into a new paragraph. Keep the preceding
    # sentence with the display while preserving the course's paragraph skips.
    latex=re.sub(r'(?<!\})\n\n(?=\\begin\{(?:equation|align)\*\})',
@@ -94,6 +94,14 @@ for name in which:
    # Keep the determinant argument together and leave room for the local rotation.
    latex=latex.replace(r'\textbf{例 8（',r'\Needspace{12\baselineskip}'+'\n'+r'\textbf{例 8（')
    latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}7.4.8',r'\Needspace{18\baselineskip}\section[\S{}7.4.8')
+  if name=='ch07-s5':
+   # Keep the annulus argument, the tube's Frenet frame and the final self-test together.
+   latex=latex.replace(r'固定 \(\lambda\)，沿',r'\Needspace{10\baselineskip}'+'\n'+r'固定 \(\lambda\)，沿')
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{习题 3　',r'\Needspace{16\baselineskip}\subsection{习题 3　')
+   latex=latex.replace(r'\Needspace{8\baselineskip}\section[\S{}7.5.8',r'\Needspace{29\baselineskip}\section[\S{}7.5.8')
+  if name=='ch07-s6':
+   # Keep both coordinate systems and their curvature comparison on one page.
+   latex=latex.replace(r'\Needspace{8\baselineskip}\subsection{问题 D　',r'\Needspace{21\baselineskip}\subsection{问题 D　')
   if name=='ch07-s1':
    # Keep the dual-frame and Cartan applications with their proofs.
    for key,lines in (('问题 B　',16),('问题 D　',23)):

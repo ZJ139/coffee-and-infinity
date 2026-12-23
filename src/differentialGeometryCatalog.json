@@ -329,14 +329,14 @@
           "title": "曲面上的曲线",
           "page": 304,
           "sourcePath": "notes/differential-geometry/ch07-s5.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending"
         },
         {
           "number": "7.6",
           "title": "应用举例",
           "page": 313,
           "sourcePath": "notes/differential-geometry/ch07-s6.md",
-          "acceptance": "unpublished"
+          "acceptance": "pending"
         }
       ]
     }
