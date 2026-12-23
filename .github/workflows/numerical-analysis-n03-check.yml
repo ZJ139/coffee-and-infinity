@@ -1,0 +1,58 @@
+name: Diagnose numerical analysis index on small screens
+on:
+  push:
+    branches: ['course/numerical-analysis-n03-20261223']
+    paths: ['.github/workflows/numerical-analysis-n03-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the production browser check runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pages-browser" --no-package-lock --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/pages-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Measure layout of the published exercise index
+        run: |
+          cd "$RUNNER_TEMP/pages-browser"
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:320,height:940}});
+          const target='https://zj139.github.io/coffee-and-infinity/notes/f22c773fbdd0db22f62514b9/';
+          await page.goto(target,{waitUntil:'domcontentloaded'});
+          await page.evaluate(()=>document.fonts.ready);
+          for(const width of [320,321,330,350,375,390,414,480]){
+            await page.setViewportSize({width,height:940});
+            const result=await page.evaluate(()=>{
+              const w=document.documentElement.clientWidth;
+              const items=[...document.body.querySelectorAll('*')].filter(e=>!e.closest('math,svg,.katex-mathml'));
+              return [w,document.documentElement.scrollWidth,items.filter(e=>e.getBoundingClientRect().right>w+0.2||e.scrollWidth>e.clientWidth+3&&e.clientWidth>0&&getComputedStyle(e).overflowX==='visible').slice(0,25).map(e=>[e.tagName,e.className,e.textContent.trim().slice(0,72),Math.round(e.getBoundingClientRect().right),e.clientWidth,e.scrollWidth])];
+            });
+            console.log('LAYOUT',JSON.stringify(result));
+          }
+          await page.setViewportSize({width:320,height:960});
+          for(const tag of ['.prose > p','.prose > ul','.prose h2','.article-header','.article-end','.prose li','.prose strong','.prose .katex']){
+           const result=await page.evaluate(tag=>{
+            const ans=[];
+            const orig=document.documentElement.scrollWidth;
+            for(const el of document.querySelectorAll(tag)){
+              const old=el.style.display;
+              el.style.display='none';
+              const sw=document.documentElement.scrollWidth;
+              if(sw<orig)ans.push([el.textContent.slice(0,145),sw]);
+              el.style.display=old;
+            }
+            return ans;
+           },tag);if(result.length) console.log('REFLOW',tag,JSON.stringify(result));
+          }
+          await browser.close();
+          JS
