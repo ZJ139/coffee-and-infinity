@@ -9,6 +9,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const notes=new Map(items.filter(e=>e.sourcePath.startsWith('notes/numerical-analysis/')).map(e=>[e.sourcePath,e]));
   const intro=notes.get('notes/numerical-analysis/introduction.md');
   const review=notes.get('notes/numerical-analysis/review.md');
+  const globalNote=notes.get('notes/numerical-analysis/ch01-s7.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -45,6 +46,29 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>甲在 1 和 2 之间来回跳动，乙经过三步得到 1.414215686…。推导见 §1.1。</noscript>
         </section>
         <script defer src="/numerical-analysis.js"/>
+        {globalNote&&<details className="lecture-toc-chapter na-orbits" id="newton-experiment">
+          <summary>牛顿法实验　初值只差 0.0000005</summary>
+          <p>用<a href={entryUrl(globalNote)+'/'}> §1.7 的方程</a>比较表 1.4 中相邻的两个起点。观察两条轨道何时分开，试着预测它们会到达哪个根。</p>
+          <div hidden data-orbit-ui="">
+            <label>甲的起点　<select data-start="" defaultValue="3">
+              {Array.from({length:12},(_,i)=><option key={i} value={i}>{((4457840+i*5)/1e7).toFixed(7)}</option>)}
+            </select></label>
+            <div className="na-controls">
+              <button type="button" data-prev-step="">上一步</button>
+              <span data-count=""></span>
+              <button type="button" data-next-step="">下一步</button>
+              <button type="button" data-finish="">看结果</button>
+            </div>
+            <svg viewBox="0 0 360 160" aria-hidden="true" data-trajectory=""></svg>
+            <div aria-live="polite" aria-atomic="true">
+              <div data-left=""></div>
+              <div data-right=""></div>
+            </div>
+            <p>乙的起点比甲大 0.0000005。横向为步数，纵向为迭代值。每条轨道在距根不超过 0.01 或绝对值达到 5 时停止记录。判据的证明见 §1.7.5。</p>
+          </div>
+          <noscript>从 0.4457855 和 0.4457860 出发，九步后分别进入根 0 和 1 的邻域。详见 §1.7 表 1.4。</noscript>
+          <script defer src="/newton-orbits.js"/>
+        </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><details className="lecture-toc-chapter" id={'chapter-'+c.number}
           key={c.number} open={c.sections.some(s=>notes.has(s.sourcePath))}>

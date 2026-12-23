@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–1.4。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–1.8。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -51,6 +51,7 @@ def root(f, lo, hi):
 def cell(text):
     """仅识别本批表格中用到的整数、小数、分数和科学记数法。"""
     text = text.strip(" $").replace("−", "-").replace(" ", "")
+    text = text.replace(r"\infty", "Infinity")
     if text.startswith(r"\frac"):
         p, q = re.findall(r"\{(\d+)\}|(\d)", text)
         return Fraction(int("".join(p)), int("".join(q)))
@@ -197,6 +198,156 @@ def newton(alpha, beta):
     return rows
 
 
+def secant(beta):
+    x = [D(1), D(3)]
+    for _ in range(9):
+        u, v = x[-2:]
+        fu, fv = f(u), f(v)
+        x.append((u*fv - v*fu)/(fv-fu))
+        check(abs(x[-1] - (v-fv*(v-u)/(fv-fu))) < D("1e-88"), "割线公式的两种写法")
+    y = orbit(lambda t: t - f(t)/(t.exp()-1), 1, 7)
+    check(fixed(x[5], 12) == D("1.145754740708"), "表 1.3 第五项校注")
+    u, v = fixed(x[3], 6), fixed(x[4], 6)
+    check(fixed((u*f(v)-v*f(u))/(f(v)-f(u)), 6) == D("1.145755"), "表 1.3 用舍入值复核")
+    check(abs(f(x[7]))/(D(1).exp()-1) < D("9.15e-10"), "割线第七项残差界")
+    check([next(i for i,t in enumerate(z) if abs(t-beta) < TOL) for z in (x,y)] == [7,3],
+          "割线法与牛顿法实际达标的首个下标")
+    q = (1+D(5).sqrt())/2
+    constant = (beta+2)/(2*(beta+1))
+    error = [abs(t-beta) for t in x]
+    check(fixed(constant**(1/q), 6) == D(".825313"), "割线法渐近常数")
+    check(fixed(error[8]/(error[7]*error[6]), 6) == fixed(constant, 6), "割线法乘积系数")
+    check(fixed(D(2).ln()/q.ln()-1, 4) == D(".4404"), "求导代价临界值")
+    for r in (-1, 1):
+        for delta in (Fraction(1,10000), Fraction(-1,10000)):
+            z = [-r+delta, r+delta]
+            for _ in range(4):
+                a, b = z[-2:]
+                z.append((a*b+1)/(a+b))
+            check(z[2] == delta/2 and all(abs(t-v) < 3*delta**2
+                  for t,v in zip(z[3:], (r-delta,r+delta,r))), "习题 1.9 交换初值")
+    return [(k, fixed(x[k], 6), fixed(y[k], 6)) for k in range(8)]
+
+
+def bisection():
+    """用有理数的指数级数界认证每次符号判断，独立于十进制指数函数。"""
+    a, b = Fraction(1), Fraction(2)
+    left, right = Fraction(11461925, 10**7), Fraction(11461935, 10**7)
+    rows = []
+    for k in range(23):
+        x = (a+b)/2
+        term = total = Fraction(1)
+        for i in range(1, 21):
+            term = term*x/i
+            total += term
+        low = total-x-2
+        high = low + Fraction(8*2**21, math.factorial(21))
+        check(low > 0 or high < 0, f"二分法第 {k} 次符号")
+        check((b-a)/2 == Fraction(1, 2**(k+1)), f"二分法第 {k} 次半径")
+        check(((b-a)/2 <= TOL) == (k >= 20), "半径判停步数")
+        check((left < a < b < right) == (k >= 22), "六位小数舍入区间")
+        if k < 6 or k >= 19:
+            c = D(x.numerator)/x.denominator
+            check(sig(D(low.numerator)/low.denominator, 4) ==
+                  sig(D(high.numerator)/high.denominator, 4) == sig(f(c), 4),
+                  f"二分法第 {k} 次残差")
+            rows.append((k, x*2**(k+1), fixed(c, 9), sig(f(c), 4)))
+        if low > 0:
+            b = x
+        else:
+            a = x
+    print("二分法 23 次中点符号与残差通过有理数界复算，半径与六位小数舍入分别在第 20、22 次折半后达标。")
+    return rows
+
+
+def global_behaviour():
+    """§1.7。定点整数控制 Logistic 轨道误差，有理区间包围牛顿轨道。"""
+    F = Fraction
+    left, right, bound = F(".5008"), F(".5010"), F(1)
+    for _ in range(4):
+        check((2*left-1)*(2*right-1) > 0, "四周期区间跨越顶点")
+        bound *= max(abs(7*(1-2*t)/2) for t in (left, right))
+        left, right = sorted(7*t*(1-t)/2 for t in (left, right))
+    check(F(".500880") < left < right < F(".500887") and bound < F(".035"), "吸引四周期")
+
+    scale = 10**540
+    check(4**813 * 10**50 < scale, "定点截断总误差界")
+    y, sensitivity, hits, rows = 3*scale//4, D(1), [], []
+    for k in range(1, 814):
+        check(abs(scale-2*y)*250 > scale, "轨道太靠近临界点")
+        sensitivity *= D("3.99")*(scale-2*y)/scale
+        z = 399*y*(scale-y)//(100*scale)
+        check(min(abs(100*z-70*scale), abs(100*z-71*scale))*10**48 > scale, "命中判别有歧义")
+        if 70*scale < 100*z < 71*scale:
+            hits.append(k)
+            def rounded(v):
+                value = fixed(D(v)/scale, 10)
+                check(abs(D(v)/scale-value) < D("5e-11")-D("1e-50"), "十位小数舍入有歧义")
+                return value
+            rows.append((k-1, rounded(y), k, rounded(z)))
+        if k == 812:
+            check(fixed(abs(sensitivity).log10(), 4) == D("228.4333"), "式 (1.36) 的初值灵敏度")
+        y = z
+    check(hits == [17, 165, 455, 802, 813], "式 (1.36) 的命中下标")
+
+    roots = (-1, 0, 1, 3)
+    def h(x):
+        return 1-x+sum(1/(x-r) for r in roots)
+    def step(x):
+        return x-1/h(x)
+
+    a, b = F(".4457855"), F(".4457860")
+    check(h(a) > h(b) > 0 and F("-.328") < a-1/h(b) < b-1/h(a) < F("-.327")
+          and h(F("-.328")) < 0, "二步牛顿映射的定义域")
+    check(step(step(a))-a < F("-.000009") and step(step(b))-b > F(".000007"), "二周期存在性")
+
+    unit = 10**60
+    for i in range(13):
+        x0 = D(".4457840")+i*D(".0000005")
+        lo = hi = F(x0)
+        for k in range(40):
+            target = next((r for r in roots if max(abs(lo-r), abs(hi-r)) <= F(1,100)), None)
+            if lo >= 5 or hi <= -5:
+                target = D("Infinity") if lo >= 5 else D("-Infinity")
+            if target is not None:
+                mid = fixed(D(lo.numerator)/lo.denominator, 6)
+                check(max(abs(t-F(mid)) for t in (lo, hi)) < F(1, 2000000), "牛顿表末位舍入")
+                rows.append((x0, k, mid, target))
+                break
+            check(lo > -5 and hi < 5 and all(hi < r-F(1,100) or lo > r+F(1,100) for r in roots),
+                  "判定区间可能已经命中")
+            check(h(lo)*h(hi) > 0, "牛顿步可能无定义")
+            # H 递减且不变号，故 1/H 递增。每一步向外保留 60 位小数。
+            lo, hi = F((lo-1/h(hi))*unit//1, unit), F(-((1/h(lo)-hi)*unit//1), unit)
+        else:
+            raise AssertionError(f"表 1.4 仍未分类：{x0}")
+    print("§1.7 复核了四周期、五次区间命中、灵敏度与表 1.4 全部 13 条轨道。")
+    return rows
+
+
+def synthesis():
+    """独立用分数计算三次方程的两次折半和四次牛顿步。"""
+    F = Fraction
+    p = lambda x: x**3-2*x+2
+    step = lambda x: x-p(x)/(3*x*x-2)
+    check(step(F(0)) == 1 and step(F(1)) == 0, "三次方程二周期")
+    x = F(-3, 2)
+    check(p(-2) < 0 < p(x) and p(-1) == 3 and p(x) == F(13,8), "两次折半")
+    check(step(x) == F(-35,19), "右端切线未越界")
+    rows = []
+    for j in range(5):
+        bound = abs(p(x))*4/19
+        b = D(bound.numerator)/bound.denominator
+        upper = b.quantize(D(1).scaleb(b.adjusted()-2), rounding=ROUND_CEILING)
+        check(F(upper) >= bound, "误差界向上取整")
+        rows.append((j, fixed(D(x.numerator)/x.denominator, 12), upper))
+        x = step(x)
+    z = F(rows[-1][1])
+    check(-F(43,10**11)<p(z)<0 and F("-1.769292355")<z<z+F(1,10**10)<F("-1.769292345"),
+          "三次方程八位小数舍入")
+    return rows
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -204,8 +355,9 @@ if __name__ == "__main__":
     with localcontext() as context:
         context.prec = 96
         alpha, beta = root(f, -2, -1), root(f, 1, 2)
-        sections = [introduction(), simple_iteration(), design(alpha, beta), newton(alpha, beta)]
+        sections = [introduction(), simple_iteration(), design(alpha, beta), newton(alpha, beta),
+                    secant(beta), bisection(), global_behaviour(), synthesis()]
         if not args.numbers_only:
             for section, rows in enumerate(sections, 1):
                 compare(section, rows)
-            print(f"§1.1–1.4 共 {sum(map(len, sections))} 行数表与 96 位十进制及有理数复算结果一致。")
+            print(f"§1.1–1.8 共 {sum(map(len, sections))} 行数表与高精度十进制、定点整数及有理数复算结果一致。")

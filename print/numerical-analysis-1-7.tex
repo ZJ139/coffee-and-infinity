@@ -1,0 +1,355 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第1章　用迭代法求方程的根}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={1.7 迭代的全局行为},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 1.7 迭代的全局行为\par}\vspace{6pt}
+{\large 第1章　用迭代法求方程的根\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　连续两次计算牛顿步，从 \(0.4457855\) 出发会先到 \(-0.3274626\) 附近，再回到 \(0.4457761\) 附近。第二步几乎回到起点。怎样区分正在逼近一个二周期、刚从二周期附近离开和正在逼近一个根？
+
+\textbf{教材范围}　第 29---32 页，式 (1.33)---(1.37)，以及第 33 页表 1.4、第 38 页习题 1.12。教材用两个实验说明全局行为。本节补充周期判据、误差控制和可验证的反例。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{1.7.1 为什么要隔一步观察}\label{ux4e3aux4ec0ux4e48ux8981ux9694ux4e00ux6b65ux89c2ux5bdf}
+
+§1.6 的二分法每次都保留一个含根区间。牛顿法只保留当前位置，局部定理又只告诉我们进了某个小区间以后会怎样。要追问从外面能不能进去，不妨先记下每一步所在的位置。
+
+设 \(x_{k+1}=g(x_k)\)。若 \(x_{2k}\) 接近 \(u\)，\(x_{2k+1}\) 接近另一个数 \(v\)，取极限时连续性将给出 \(g(u)=v\)、\(g(v)=u\)。把偶数项单独抽出来看，
+
+\[
+x_{2k+2}=h(x_{2k}),qquad h=g\circ g.
+\]
+
+于是一次迭代中来回跳动的两个点，在两步映射 \(h\) 下都静止了。求二周期时，先解 \(h(x)=x\)，再删去 \(g(x)=x\) 的解。判断吸引性时，要看走完一圈误差放大了多少。链式法则给出
+
+\[
+h'(u)=g'(v)g'(u)=h'(v).
+\]
+
+称这一乘积为二周期的乘子。即使有一步把误差放大，只要另一步缩小得足够多，合起来仍可吸引。习题 1.12 将给出证明。
+
+\Needspace{6\baselineskip}\section{1.7.2 从不动点到二周期}\label{ux4eceux4e0dux52a8ux70b9ux5230ux4e8cux5468ux671f}
+
+考虑教材的 Logistic 映射
+
+\[
+g(x)=ax(1-x),\qquad 0<a\le4.
+\]
+
+对 \(0\le x\le1\)，有 \(0\le g(x)\le\frac a4\le1\)。这保证了轨道永远留在区间内，却没有规定它在区间内怎样运动。
+
+解 \(g(x)=x\) 得 \(0\) 和 \(p=1-\frac1a\)。当 \(a<1\) 时 \(p\) 在区间外，当 \(a=1\) 时两点重合。由 \(g'(0)=a\)、\(g'(p)=2-a\)，在 \(0<a<1\) 时原点吸引，在 \(1<a<3\) 时 \(p\) 吸引。到了 \(a=3\)，导数等于 \(-1\)，线性项只能告诉我们误差大致反号。问题 A 将算出下一项。
+
+当 \(a>3\)，两个不动点都局部排斥。为了找到往返的两点，将已经知道的根从四次方程中提出，得到
+
+\[
+\begin{aligned}
+h(x)-x&=(g(x)-x)Q(x),\\
+Q(x)&=a^2x^2-a(a+1)x+a+1.
+\end{aligned}
+\]
+
+判别式为 \(a^2(a+1)(a-3)\)。余下的两个根是
+
+\[
+u_\pm=\frac{a+1\pm\sqrt{(a+1)(a-3)}}{2a}.
+\]
+
+两根都在 \((0,1)\)，因为 \(\sqrt{(a+1)(a-3)}<a-1\)。又 \(Q(0)=a+1\)，\(Q(p)=3-a\)，故它们都不固定。由于 \(h(g(u_\pm))=g(u_\pm)\)，且 \(g(u_\pm)\) 若固定就会等于 \(u_\pm\)，只剩下互换这一种可能。
+
+求乘子无需把根式代回去。由韦达定理，
+
+\[
+\begin{aligned}
+h'(u_-)
+&=a^2\bigl[1-2(u_-+u_+)+4u_-u_+\bigr]\\
+&=4+2a-a^2.
+\end{aligned}
+\]
+
+故在 \(3<a<1+\sqrt6\) 时，二周期吸引。取 \(a=3.4\)，两点约为 \(0.451963\) 和 \(0.842154\)，两步乘子为 \(-0.76\)。负号还告诉我们，充分靠近以后，偶数项会在它的极限两侧交替逼近。
+
+当 \(a>1+\sqrt6\) 时，这一对点仍然存在，只是两步乘子的绝对值超过了 \(1\)。取 \(a=3.5\)，可看到约为 \(0.50,0.87,0.38,0.83\) 的四周期。问题 B 将把这一观察变成存在性证明。
+
+\textbf{初值的例外}　教材第 30 页用所有初值概括典型实验。事实上，取 \(x_0=0\) 或 \(p\) 就会停在不动点，取 \(x_0=1\) 也会一步到 \(0\)。排斥指邻近的非零误差会被放大，已经为零的误差无从放大。
+
+\Needspace{6\baselineskip}\section{1.7.3 相隔八百步的误差怎样传递}\label{ux76f8ux9694ux516bux767eux6b65ux7684ux8befux5deeux600eux6837ux4f20ux9012}
+
+取 \(a=3.99\)，\(x_0=0.75\)。把 \(b=\frac a4\) 和 \(c=g(b)\) 算出来，得到 \(b=0.9975\)，\(c=0.0099500625\)。因为 \(g\) 是凹函数，\(g(c)>c\) 且 \(g(b)=c\)，故 \([c,b]\) 映入自身。这解释了教材所列区间的端点。要证明一条特定轨道稠密，还需证明它访问其中每个非空开区间。有限次计算达不到这个目的。
+
+先做一件可以检验的事。从 \(x_0\) 开始，记录前 \(813\) 步中每次进入 \((0.70,0.71)\) 的位置，同时记下前一项。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+\(k\) & \(x_k\) & \(k+1\) & \(x_{k+1}\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(16\) & \(0.2300705754\) & \(17\) & \(0.7067810419\) \\
+\(164\) & \(0.7687786932\) & \(165\) & \(0.7092544761\) \\
+\(454\) & \(0.2270867475\) & \(455\) & \(0.7003182428\) \\
+\(801\) & \(0.2310755792\) & \(802\) & \(0.7089418271\) \\
+\(812\) & \(0.2274381004\) & \(813\) & \(0.7010829434\) \\
+\end{longtable}
+
+\textbf{式 (1.36) 校核}　按教材写出的 \(x_0=0.75\) 编号，原列下标恰好是表的第一列。真正落在区间内的是第三列。只算到第 \(17\) 步就能发现第一个差别，后面几百步则必须控制舍入。
+
+\Needspace{6\baselineskip}\subsection{为什么普通精度很快失效}\label{ux4e3aux4ec0ux4e48ux666eux901aux7cbeux5ea6ux5f88ux5febux5931ux6548}
+
+让另一条轨道从 \(x_0+d_0\) 出发，逐项相减得到精确等式
+
+\[
+d_{k+1}=a(1-2x_k)d_k-ad_k^2.
+\]
+
+固定步数，对初值求导。记 \(s_k=\frac{\partial x_k}{\partial x_0}\)，则
+
+\[
+s_0=1,\qquad s_{k+1}=a(1-2x_k)s_k.
+\]
+
+这就是沿途每一点的导数连乘。用上表的轨道复算得到 \(\log_{10}|s_{812}|\approx228.4333\)。教材第 31 页给出的粗估为 \(10^{231}\)，按上述初值及递推，实际乘积的绝对值约为 \(2.71\times10^{228}\)。两者都提示我们可能损失两百多位精度。这里估计的是微小初值扰动的一阶影响。若已经分离到相距很远，二次项就不能忽略，两条轨道的距离也始终不会超过 \(1\)。
+
+\Needspace{6\baselineskip}\subsection{怎样保证下标没有算错}\label{ux600eux6837ux4fddux8bc1ux4e0bux6807ux6ca1ux6709ux7b97ux9519}
+
+取 \(S=10^{540}\)，令 \(Y_0=\frac34 S\)，用整数除法计算
+
+\[
+Y_{k+1}=\left\lfloor\frac{399Y_k(S-Y_k)}{100S}\right\rfloor.
+\]
+
+这样每一步只引入小于 \(\frac1S\) 的新误差。记 \(E_k=|x_k-\frac{Y_k}{S}|\)。由 \(|g'|\le4\) 和中值定理，
+
+\[
+E_{k+1}\le4E_k+\frac1S,\qquad
+E_k\le\frac{4^k-1}{3S}<10^{-50}\quad(0\le k\le813).
+\]
+
+逐项检查发现近似值离 \(0.70\) 和 \(0.71\) 两个端点都超过 \(10^{-50}\)，所以入选和落选都可判定。复核乘子时，各因子中的 \(|1-\frac{2Y_k}{S}|\) 均大于 \(0.004\)，故单因子的相对变化不超过 \(5\times10^{-48}\)。这个保守的精度选择便于给出统一误差界，并不表示每次计算都需这么多位。
+
+\Needspace{6\baselineskip}\section{1.7.4 牛顿法会选中最近的根吗}\label{ux725bux987fux6cd5ux4f1aux9009ux4e2dux6700ux8fd1ux7684ux6839ux5417}
+
+回到本节开头的初值。教材式 (1.37) 的函数为
+
+\[
+f(x)=x(x^2-1)(x-3)\exp\left(-\frac{(x-1)^2}{2}\right).
+\]
+
+四个单根组成集合 \(R=\{-1,0,1,3\}\)。在远离原点处，指数因子可能小到被机器当成零。为避免在牛顿商中同时计算两个极小量，先把公共因子消去。对 \(x\notin R\) 求 \(\log|f(x)|\) 的导数，得
+
+\[
+H(x)=\frac{f'(x)}{f(x)}=1-x+\sum_{r\in R}\frac1{x-r}.
+\]
+
+于是 \(N(x)=x-\frac1{H(x)}\)。命中根就停止，讨论动力学时约定 \(N(r)=r\)。若在非根处有 \(H(x)=0\)，切线水平，牛顿步无定义。
+
+把所有最终收敛到同一根 \(r\) 的初值合起来，称为 \(r\) 的吸引域。为什么同一个吸引域会出现在彼此分开的地方？先在 \(0\) 附近取一个保证收敛的开区间 \(U\)。如果某点 \(t\) 满足 \(N(t)=0\)，则在 \(t\) 处的切线经过原点。由 \(N\) 在 \(t\) 处连续，附近一整段初值都在一步后进入 \(U\)。继续寻找两步、三步后进入 \(U\) 的点，就能逐渐看清远处的结构。
+
+例如 \(N(t)=0\) 且 \(t\notin R\) 等价于
+
+\[
+1-t+\frac1{t+1}+\frac1{t-1}+\frac1{t-3}=0.
+\]
+
+左边在每个连续区间严格递减。在 \((-2,-1)\)、\((1,2)\)、\((3,4)\) 上分别由正变负，所以三处都有切线把远处的点直接送到 \(0\)。中间一个区间内，\(1\) 明明比 \(0\) 更近。问题 D 将追问是否还有一处。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/basins.pdf}
+\par\smallskip\small 图 1.8　上条在 \([-2,4]\) 取样，下条放大 \([0.445784,0.445790]\)。颜色表示迭代所到的根或逃逸方向。每条色带只反映有限采样的结果，不能借此断定带内所有点的极限，也不能从图上推出所有吸引域具有相同的边界。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{1.7.5 给每条轨道一个可以复核的结论}\label{ux7ed9ux6bcfux6761ux8f68ux9053ux4e00ux4e2aux53efux4ee5ux590dux6838ux7684ux7ed3ux8bba}
+
+怎样判定一条有限记录以后的无穷多步？只需给出几个区域，一旦进入就不再需要跟踪。
+
+\textbf{靠近根时}　写 \(x=r+d\)，\(0<|d|\le0.01\)。在 \(H\) 中单独取出 \(\frac1d\)，把其余项记为 \(B(x)\)。由于不同根至少相距 \(1\)，
+
+\[
+|B(x)|\le2.01+\frac3{0.99}<6.
+\]
+
+代入一步得到
+
+\[
+|N(x)-r|
+=\left|\frac{d^2B(x)}{1+dB(x)}\right|
+\le\frac{6|d|^2}{1-6|d|}<0.064|d|.
+\]
+
+于是半径 \(0.01\) 的小区间一旦进入就不再离开，且误差趋于零。
+
+\textbf{远离所有根时}　当 \(x\ge5\)，有 \(H(x)\le1-x+\frac4{x-3}\le-2\)，故 \(N(x)>x\)。若这条递增轨道有有限上界，它就有有限极限，而在此处 \(N\) 连续且没有不动点，矛盾。故轨道趋于 \(+\infty\)。当 \(x\le-5\) 时同理，由 \(H(x)\ge1-x-\frac4{-1-x}>0\) 得到轨道趋于 \(-\infty\)。这两种逃逸都伴随 \(f(x_k)\to0\)，单看残差会误报成功。
+
+\textbf{表 1.4 复核}　下表 \(k\) 是首次进入上述任一区域的步数，\(x_k\) 显示六位小数。最后一列由所进入的区域判定。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+\(x_0\) & \(k\) & \(x_k\) & 极限 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(0.4457840\) & \(9\) & \(0.000272\) & \(0\) \\
+\(0.4457845\) & \(9\) & \(0.000877\) & \(0\) \\
+\(0.4457850\) & \(9\) & \(0.002825\) & \(0\) \\
+\(0.4457855\) & \(9\) & \(-0.001592\) & \(0\) \\
+\(0.4457860\) & \(9\) & \(1.000191\) & \(1\) \\
+\(0.4457865\) & \(16\) & \(-5.068910\) & \(-\infty\) \\
+\(0.4457870\) & \(9\) & \(-0.999863\) & \(-1\) \\
+\(0.4457875\) & \(9\) & \(-0.999601\) & \(-1\) \\
+\(0.4457880\) & \(16\) & \(-5.107036\) & \(-\infty\) \\
+\(0.4457885\) & \(7\) & \(-29.443914\) & \(-\infty\) \\
+\(0.4457890\) & \(9\) & \(5.196205\) & \(+\infty\) \\
+\(0.4457895\) & \(11\) & \(2.998462\) & \(3\) \\
+\(0.4457900\) & \(10\) & \(1.001005\) & \(1\) \\
+\end{longtable}
+
+复核时从精确小数 \(L=U=x_0\) 起步。若 \([L,U]\) 不含根，且 \(H(L),H(U)\) 同号，由
+
+\[
+H'(x)=-1-\sum_{r\in R}\frac1{(x-r)^2}<0
+\]
+
+可知 \(\frac1H\) 在该段递增。故下一步落在
+
+\[
+\left[L-\frac1{H(U)},\ U-\frac1{H(L)}\right].
+\]
+
+每次用有理数计算两个端点，下端向下、上端向上保留 \(60\) 位小数，直至整个区间都进入同一判定区域。这就把初值相隔 \(5\times10^{-7}\) 的十三条轨道逐一分开了。
+
+开头的初值最终走到了 \(0\)，只增加 \(0.0000005\) 就走到了 \(1\)。在二者之间，还存在永远在两个非根之间往返的初值。问题 C 将用介值定理证明这一点。
+
+\Needspace{6\baselineskip}\section{1.7.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 1.12　二周期的稳定性}\label{ux4e60ux9898-1.12-ux4e8cux5468ux671fux7684ux7a33ux5b9aux6027}
+
+设 \(a\ne b\)，\(g(a)=b\)，\(g(b)=a\)。用两步映射定义二周期的稳定性，分别讨论 \(|g'(a)g'(b)|\) 小于或大于 \(1\) 的情形。给出牛顿法二周期稳定的充分条件，并求 \(f(x)=x(x^2-1)\) 的牛顿法中形如 \(a,-a\) 的二周期，判断它是否稳定。
+
+\textbf{解}　令 \(h=g\circ g\)。局部渐近稳定要求从充分接近 \(a\) 的点出发，偶数项保持在 \(a\) 附近并趋于 \(a\)，奇数项保持在 \(b\) 附近并趋于 \(b\)。从 \(b\) 附近出发则相位互换。这里的保持是指给定任意小的容许邻域，均可将初始邻域缩小到使各项留在相应邻域内。等价地，在 \(g\) 连续且迭代局部有定义时，要求 \(a,b\) 都是 \(h\) 的局部渐近稳定不动点。
+
+由链式法则，\(h'(a)=h'(b)=g'(a)g'(b)\)。若乘子的绝对值小于 \(1\)，取介于它与 \(1\) 之间的 \(q\)。由导数定义，在 \(a\) 的充分小邻域有
+
+\[
+|h(x)-a|\le q|x-a|.
+\]
+
+故偶数项以几何上界收敛到 \(a\)，奇数项由 \(g\) 的连续性收敛到 \(b\)。缩小初始邻域还能把所有奇数项限制在指定的 \(b\) 的邻域。交换 \(a,b\) 即得另一半。
+
+若乘子的绝对值大于 \(1\)，同理可取 \(q>1\)，在 \(a\) 附近有 \(|h(x)-a|\ge q|x-a|\)。任何不等于 \(a\) 的近点都将在有限次两步迭代后离开这个小邻域，否则误差至少按 \(q^k\) 增长。因此二周期不稳定。这个结论允许个别轨道离开后恰好返回。
+
+\textbf{与定义 1.3 的关系}　若只要求所有近点最终收敛，在连续区间自映射的情形也能排除这种可能。考虑 \(T=h\circ h\)，则 \(T'(a)>1\)。任取充分接近 \(a\) 的右侧点 \(y\)，有 \(T(y)>y\)。若其轨道不一直严格递增，取首次出现 \(T(z)\le z\) 的轨道点 \(z=T^m(y)\)。由介值定理，\([y,z]\) 中存在 \(T\) 的不动点 \(w\)。又 \(T^m\) 把 \([a,y]\) 的两端送到 \(a,z\)，所以有初值在 \((a,y]\) 内经 \(m\) 步到达 \(w\)，此后不趋于 \(a\)。若一直严格递增，\(y\) 本身就不趋于 \(a\)。只有左侧可用时作对称论证。对有极点的映射，应先确认所用区间的连续性。
+
+对牛顿法，设 \(f\) 在两点附近二阶连续可微，且 \(f'(a)f'(b)\ne0\)。由商法则，
+
+\[
+N'(x)=\frac{f(x)f''(x)}{f'(x)^2}.
+\]
+
+因此只要 \(|f(a)f(b)f''(a)f''(b)|<[f'(a)f'(b)]^2\)，二周期就局部渐近稳定。
+
+最后，对 \(f(x)=x^3-x\)，牛顿映射是奇函数
+
+\[
+N(x)=\frac{2x^3}{3x^2-1}.
+\]
+
+只需解 \(N(a)=-a\) 且 \(a\ne0\)，即 \(5a^2=1\)。两点为 \(\pm\frac1{\sqrt5}\)，分母均不为零。代入
+
+\[
+N'(x)=\frac{6x^2(x^2-1)}{(3x^2-1)^2}
+\]
+
+得两点处导数都为 \(-6\)，两步乘子为 \(36\)，所以这一二周期排斥。与 §1.4 问题 B 中乘子为零的例子对照，两种牛顿迭代都能产生二周期，受扰动后的行为却完全不同。
+
+\Needspace{6\baselineskip}\section{1.7.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对证明。
+
+\Needspace{6\baselineskip}\subsection{问题 A　乘子恰好等于负一}\label{ux95eeux9898-a-ux4e58ux5b50ux6070ux597dux7b49ux4e8eux8d1fux4e00}
+
+取 \(a=3\)，判断 Logistic 映射的非零不动点是否吸引。
+
+\textbf{解}　令 \(p=\frac23\)，则 \(g(p+t)-p=-t-3t^2\)。再代一次，二次项恰好抵消，
+
+\[
+h(p+t)-p=t-18t^3-27t^4=t\bigl[1-9t^2(2+3t)\bigr].
+\]
+
+当 \(0<|t|\le\frac1{10}\) 时，方括号严格介于 \(0\) 与 \(1\) 之间。故偶数项的误差保持同号且绝对值递减。由连续性，极限只能是该范围内的零误差。奇数项也趋于 \(p\)。然而一步误差的绝对值之比趋于 \(1\)，没有固定的小于 \(1\) 的渐近收缩因子。
+
+\Needspace{6\baselineskip}\subsection{问题 B　四个小数能证明四周期吗}\label{ux95eeux9898-b-ux56dbux4e2aux5c0fux6570ux80fdux8bc1ux660eux56dbux5468ux671fux5417}
+
+取 \(a=3.5\)，从 \(I=[0.5008,0.5010]\) 出发，证明存在吸引的四周期。
+
+\textbf{证明}　记 \(I_j=g^j(I)\)，其中上标表示复合次数。每次得到的区间都不跨越顶点，逐次代入两个精确端点再向外取整，可得
+
+\[
+\begin{aligned}
+I_1&\subset[0.874996,0.874998],\\
+I_2&\subset[0.382818,0.382822],\\
+I_3&\subset[0.826939,0.826943],\\
+I_4&\subset[0.500880,0.500887]\subset I.
+\end{aligned}
+\]
+
+前四个区间 \(I,I_1,I_2,I_3\) 两两不交。在它们上面，\(|g'|\) 依次不超过 \(0.007,2.625,0.821,2.289\)，故 \(|(g^4)'|<0.035\)。由压缩映射定理，\(g^4\) 在 \(I\) 中有唯一吸引不动点。其前三次迭代分别落在另外三个区间，周期恰为四。
+
+\Needspace{6\baselineskip}\subsection{问题 C　表中相邻两行之间藏着什么}\label{ux95eeux9898-c-ux8868ux4e2dux76f8ux90bbux4e24ux884cux4e4bux95f4ux85cfux7740ux4ec0ux4e48}
+
+对式 (1.37)，证明存在 \(t\in(0.4457855,0.4457860)\)，使 \(N(N(t))=t\) 而 \(N(t)\ne t\)。
+
+\textbf{证明}　记两端为 \(l,u\)。首先要排除两步中途遇到水平切线的可能。按 §1.7.5 的区间公式直接代入有理端点，得到 \(H(l)>H(u)>0\)，且
+
+\[
+-0.328<l-\frac1{H(u)}
+\le N(x)\le u-\frac1{H(l)}<-0.327.
+\]
+
+在 \([-0.328,-0.327]\) 上，\(H\) 递减且 \(H(-0.328)<0\)。故 \(F(x)=N(N(x))-x\) 在 \([l,u]\) 上连续。用有理数计算，得到
+
+\[
+F(l)<-9\times10^{-6},\qquad F(u)>7\times10^{-6}.
+\]
+
+由介值定理存在内点 \(t\) 使 \(F(t)=0\)。又 \(N(t)<0<t\)，两点不同，确为二周期。这给出了教材第 32 页数值观察的一个例外。即使每一步都有定义，也不能断言任意初值都收敛到某个根或逃向无穷远。
+
+\Needspace{6\baselineskip}\subsection{问题 D　还有一条过原点的切线吗}\label{ux95eeux9898-d-ux8fd8ux6709ux4e00ux6761ux8fc7ux539fux70b9ux7684ux5207ux7ebfux5417}
+
+在 §1.7.4 中找到了三个非零切点。判断是否遗漏了别的非零切点。
+
+\textbf{解}　记那里的左端函数为 \(J(t)\)。已考察的三个区间分别位于 \((-\infty,-1)\)、\((1,3)\) 和 \((3,+\infty)\) 内，严格递减性排除了这三段内的其他解。剩下 \((-1,1)\)。因为
+
+\[
+J(0)=\frac23>0,\qquad J\left(\frac14\right)<0,
+\]
+
+故还有唯一一个切点的横坐标位于 \((0,\frac14)\)。它已在原点附近，不会像前三个切点那样揭示远处的吸引域。求解时把 \(\frac1t\) 约掉之前须先排除 \(t=0\)，原点本身的切线也经过原点。
+
+\end{document}

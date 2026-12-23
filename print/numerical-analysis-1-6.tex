@@ -1,0 +1,260 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第1章　用迭代法求方程的根}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={1.6 二分法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 1.6 二分法\par}\vspace{6pt}
+{\large 第1章　用迭代法求方程的根\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　有人把含根区间对半分了二十次，报出中点作近似解。他说每次折半都让答案离根更近。试找一个一次函数检验这句话。即使他说错了，你还能从记录中保证多少精度？
+
+\textbf{教材范围}　第 28---29 页，式 (1.31)、(1.32) 与图 1.7。习题 1.11 见第 38 页。舍入实验、误差比反例和带保护的割线选点为补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{1.6.1 每次只问一个符号}\label{ux6bcfux6b21ux53eaux95eeux4e00ux4e2aux7b26ux53f7}
+
+割线法把最近两次函数值都用来估计斜率。现在换个问题。假定只知道两个函数值一正一负，下一次去哪里看符号，才能让最坏情形下留下的区间尽量短？
+
+设 \(f\) 在 \([a_0,b_0]\) 上连续，\(a_0<b_0\)。若端点已是根，立即返回该端点。以下设两端函数值严格异号。由介值定理，开区间内至少有一根。在内点 \(t\) 试算，若没有命中根，\(f(t)\) 一定与某个端点的函数值同号。用 \(t\) 换掉这个端点，余下的两个端点仍然异号。
+
+试算之前不知道会留下哪一侧。当前区间记为 \([a,b]\)，则
+
+\[
+\max\{t-a,b-t\}\ge\frac{(t-a)+(b-t)}2=\frac{b-a}2.
+\]
+
+两段等长时且仅在此时取等号。因此只凭一次符号判断，选择中点可以把最坏情形控制得最好。
+
+\textbf{二分法}　记 \(I_k=[a_k,b_k]\)，取教材式 (1.31) 的中点 \(c_k=\frac{a_k+b_k}{2}\)。若 \(f(c_k)=0\)，计算结束。否则按式 (1.32) 更新，
+
+\[
+I_{k+1}=
+\begin{cases}
+[a_k,c_k],&f(c_k)f(b_k)>0,\\
+[c_k,b_k],&f(c_k)f(b_k)<0.
+\end{cases}
+\]
+
+保存未替换端点的函数值，以后每折半一次只需新求一次函数值。实现时可直接比较两个非零值的符号，避免乘积上溢或下溢。若舍入误差足以改变符号，就应提高精度或改用可靠的函数值区间。把计算得到的浮点零直接当成精确零，也可能提前停算。
+
+\Needspace{6\baselineskip}\section{1.6.2 哪个误差每次减半}\label{ux54eaux4e2aux8befux5deeux6bcfux6b21ux51cfux534a}
+
+\textbf{命题}　若没有有限步命中根，在精确运算下存在唯一的点 \(\xi\) 属于全部 \(I_k\)，且 \(f(\xi)=0\)。令 \(L=b_0-a_0\)，则
+
+\[
+b_k-a_k=\frac{L}{2^k},\qquad
+|c_k-\xi|\le r_k=\frac{L}{2^{k+1}}.
+\]
+
+\textbf{证明}　由选取规则，闭区间逐层嵌套，长度每次减半。由闭区间套定理，存在唯一公共点 \(\xi\)，并且 \(a_k,b_k\) 都趋于它。若 \(f(\xi)>0\)，连续性保证在 \(\xi\) 附近 \(f\) 恒正，于是充分靠后的两个端点均取正值，与异号矛盾。负值情形同理，故 \(f(\xi)=0\)。从中点到本区间任一点的距离至多为半径，误差界随之成立。
+
+这里的唯一性针对全部区间的交。对最初的区间，根的个数仍然未知。证明用到了连续性，完全没有要求可导。若丢掉连续性，例如在 \(x<0\) 时取值 \(-1\)，在 \(x\ge0\) 时取值 \(1\)，从 \([-1,1]\) 开始仍然能不断折半，最后却只能找到跳跃点。
+
+\Needspace{6\baselineskip}\subsection{中点反而离根更远}\label{ux4e2dux70b9ux53cdux800cux79bbux6839ux66f4ux8fdc}
+
+在 \([0,1]\) 上求 \(f(x)=x-\frac15\) 的零点。前五个中点和绝对误差分别为
+
+\[
+\begin{aligned}
+c_k&:\quad \frac12,\quad\frac14,\quad\frac18,\quad\frac3{16},\quad\frac7{32},\\
+|c_k-\xi|&:\quad \frac3{10},\quad\frac1{20},\quad\frac3{40},\quad\frac1{80},\quad\frac3{160}.
+\end{aligned}
+\]
+
+从 \(c_1\) 到 \(c_2\)，误差扩大到原来的 \(\frac32\)。这会反复发生。把 \(I_k\) 线性缩放到 \([0,1]\)，根在其中的相对位置记为 \(t_k=\frac{\xi-a_k}{b_k-a_k}\)。每次保留左半段时，位置变为 \(2t_k\)，保留右半段时变为 \(2t_k-1\)。因此位置依次为
+
+\[
+\frac15,\quad\frac25,\quad\frac45,\quad\frac35,\quad\frac15,\quad\ldots
+\]
+
+由 \(|c_k-\xi|=2^{-k}|t_k-\frac12|\) 可见，相邻真实误差之比在 \(\frac16\) 和 \(\frac32\) 之间交替，没有极限。
+
+\textbf{教材校注}　第 28 页将收敛速率记作 \(\log_{10}2\)。精确减半的是区间长度与半径。依 §1.2 定义 1.4，用 \(r_k\) 控制中点误差可保证至少线性收敛，每步保证的十进制精度增量为 \(\log_{10}2\)。若要求中点真实误差的比值趋于 \(\frac12\)，上例已给出反例。
+
+\Needspace{6\baselineskip}\section{1.6.3 六位小数究竟要算几步}\label{ux516dux4f4dux5c0fux6570ux7a76ux7adfux8981ux7b97ux51e0ux6b65}
+
+设要求绝对误差不超过 \(\varepsilon>0\)。完成 \(k\) 次区间更新后，直接返回当前中点 \(c_k\)。要由半径作保证，只需
+
+\[
+k\ge\max\left\{0,\left\lceil\log_2\frac{L}{2\varepsilon}\right\rceil\right\}.
+\]
+
+初始中点是 \(c_0\)。若端点符号已知，为得到 \(I_k\) 只需求 \(c_0\) 到 \(c_{k-1}\) 处的函数值。返回 \(c_k\) 本身无需再求一次函数值。若还要报告它的残差，才需加算一次。若机器上中点已经舍入为某个端点，而半径仍未达标，应保留当前区间并报告精度不足，或提高精度后继续。
+
+\Needspace{6\baselineskip}\subsection{用同一个方程检验两种停算条件}\label{ux7528ux540cux4e00ux4e2aux65b9ux7a0bux68c0ux9a8cux4e24ux79cdux505cux7b97ux6761ux4ef6}
+
+仍取 \(f(x)=e^x-x-2\)，在 \([1,2]\) 上端点异号且 \(f'>0\)。置 \(\varepsilon=5\times10^{-7}\)。因 \(2^{19}<10^6<2^{20}\)，半径第一次达标是在折半 \(20\) 次后。此时把 \(c_{20}\) 写到小数点后六位，能保证末位正确吗？
+
+下表用奇整数 \(p_k\) 记录精确中点 \(c_k=\frac{p_k}{2^{k+1}}\)。中点小数列为九位小数近似，残差由精确中点计算，保留四位有效数字。符号可用 §1.3 的指数级数余项界逐行验证。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+\(k\) & \(p_k\) & \(c_k\) & \(f(c_k)\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(0\) & \(3\) & \(1.500000000\) & \(0.9817\) \\
+\(1\) & \(5\) & \(1.250000000\) & \(0.2403\) \\
+\(2\) & \(9\) & \(1.125000000\) & \(-0.04478\) \\
+\(3\) & \(19\) & \(1.187500000\) & \(0.09137\) \\
+\(4\) & \(37\) & \(1.156250000\) & \(0.02174\) \\
+\(5\) & \(73\) & \(1.140625000\) & \(-0.01190\) \\
+\(19\) & \(1201871\) & \(1.146193504\) & \(6.089\times10^{-7}\) \\
+\(20\) & \(2403741\) & \(1.146193027\) & \(-4.145\times10^{-7}\) \\
+\(21\) & \(4807483\) & \(1.146193266\) & \(9.721\times10^{-8}\) \\
+\(22\) & \(9614965\) & \(1.146193147\) & \(-1.586\times10^{-7}\) \\
+\end{longtable}
+
+关键在右端点。虽然 \(r_{20}<5\times10^{-7}\)，但 \(b_{20}=c_{19}>1.1461935\)。这个区间跨过了 \(1.146193\) 与 \(1.146194\) 之间的舍入分界。\(f(c_{20})<0\) 只会替换左端点，直到 \(f(c_{21})>0\) 才换掉右端点。此时
+
+\[
+1.1461925<c_{20}<\xi<c_{21}<1.1461935.
+\]
+
+因此 \(I_{22}=[c_{20},c_{21}]\) 中的每个数都舍入为 \(1.146193\)。单用区间作证，绝对误差达标用了 \(20\) 次折半，确认六位小数用了 \(22\) 次。表中最后一行只供复算，确认舍入时无需计算这一行。若根恰在舍入分界上，还须另行判定等号并说明舍入规则。
+
+\Needspace{6\baselineskip}\section{1.6.4 三个根中留下哪一个}\label{ux4e09ux4e2aux6839ux4e2dux7559ux4e0bux54eaux4e00ux4e2a}
+
+保留异号端点能保住一个根，却可能一次舍弃两个根。取 \(f(x)=x(x-1)(x+1)\)，固定左端点 \(-2\)，只移动右端点。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/bisect.pdf}
+\par\smallskip\small 图 1.7　用三次多项式重画教材的选根现象。两次试算的左端点相同，中点落在零点 \(0\) 的两侧，保留的半区间也随之改变。\end{minipage}\end{center}
+
+取 \(b_0=\frac32\) 时，中点 \(-\frac14\) 处函数值为正，留下 \([-2,-\frac14]\)，其中只有根 \(-1\)。取 \(b_0=3\) 时，中点 \(\frac12\) 处函数值为负，留下 \([\frac12,3]\)，其中只有根 \(1\)。若恰取 \(b_0=2\)，初始中点就命中了根 \(0\)。
+
+若目标是指定的一个根，最好先隔离它。若目标是所有根，只搜索变号区间也会漏解，例如 \((x-1)^2\) 在根的左右都为正。下面再看一种同样保留异号端点、却可能一直无法缩短到任意小区间的算法。
+
+\Needspace{6\baselineskip}\section{1.6.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 1.11　假位法为何会固定一个端点}\label{ux4e60ux9898-1.11-ux5047ux4f4dux6cd5ux4e3aux4f55ux4f1aux56faux5b9aux4e00ux4e2aux7aefux70b9}
+
+设 \(u_0<v_0\)，两端函数值异号。每次取割线与横轴的交点
+
+\[
+w_k=\frac{u_k f(v_k)-v_k f(u_k)}{f(v_k)-f(u_k)}.
+\]
+
+若未命中根，就用 \(w_k\) 替换与它函数值同号的端点，保留另一端。设 \(f\) 在初始闭区间上二阶连续可微，且从某个 \(K\) 起，\(f''\) 在 \([u_K,v_K]\) 上不变号。说明哪一端会固定，给出收敛的含义和渐近速率，并与定义 1.8 的割线法比较。
+
+\textbf{解}　设迭代没有有限步终止。先看 \(f''\ge0\) 的情形。因为两端异号，割线的零点严格落在两端之间。凸函数的图像位于弦的下方，故 \(f(w_k)\le0\)。排除命中根后，必有 \(f(w_k)<0\)。因此从 \(K\) 起，函数值为正的端点始终不动。若 \(f''\le0\)，对 \(-f\) 使用同一论证，割线零点不变，固定的则是原来函数值为负的端点。
+
+\Needspace{6\baselineskip}\subsection{收敛的是哪一列}\label{ux6536ux655bux7684ux662fux54eaux4e00ux5217}
+
+把固定端记为 \(d\)，活动端记为 \(x_k\)。必要时把函数乘以 \(-1\) 并反射横坐标。这样只需研究凸函数满足 \(x_K<d\) 且 \(f(x_K)<0<f(d)\) 的情形。此时 \(x_{k+1}=w_k=T(x_k)\)，其中
+
+\[
+T(x)=x-\frac{(d-x)f(x)}{f(d)-f(x)}.
+\]
+
+每步都向右移动，且 \(x_k<d\)，故 \(x_k\) 有极限 \(\xi\)。由连续性 \(f(\xi)\le0\)，从而 \(\xi<d\)，分母在极限处仍为正。令 \(k\to\infty\) 得 \(\xi=T(\xi)\)，所以 \(f(\xi)=0\)。凸性还说明 \(x_K\) 与 \(\xi\) 之间函数值严格为负，而过根之后的割线斜率至少为 \(\frac{-f(x_K)}{\xi-x_K}>0\)，故根唯一。
+
+因此割线交点和活动端都收敛到根。区间长度却趋向 \(d-\xi>0\)，甚至区间中点也趋向 \(\frac{d+\xi}2\)。把二分法的半径判停规则直接搬到这里，有可能永远停不下来。
+
+\Needspace{6\baselineskip}\subsection{一条割线留下多少误差}\label{ux4e00ux6761ux5272ux7ebfux7559ux4e0bux591aux5c11ux8befux5dee}
+
+从迭代公式中减去 \(\xi\)，再除以 \(x_k-\xi\)，得到
+
+\[
+\begin{aligned}
+\frac{x_{k+1}-\xi}{x_k-\xi}
+&=1-\frac{d-x_k}{f(d)-f(x_k)}\frac{f(x_k)-f(\xi)}{x_k-\xi}\\
+&\longrightarrow 1-\frac{(d-\xi)f'(\xi)}{f(d)}=\mu.
+\end{aligned}
+\]
+
+凸函数的左割线斜率不超过切线斜率，右割线斜率不小于切线斜率。因此
+
+\[
+0<\frac{-f(x_K)}{\xi-x_K}\le f'(\xi)\le\frac{f(d)}{d-\xi}.
+\]
+
+若 \(f''\) 严格为正，最后一个不等号严格成立，故 \(0<\mu<1\)。按定义 1.4，收敛为线性，渐近速率为 \(\rho=-\log_{10}\mu\)。恢复原坐标和函数符号时，式中 \(\frac{(d-\xi)f'(\xi)}{f(d)}\) 不变，所以只需认准固定端 \(d\)，同一公式适用于另外几种情形。
+
+\textbf{条件补充}　若``不变号''允许二阶导数为零，则只能统一断言 \(0\le\mu<1\)。例如在 \([-\frac12,1]\) 上，令 \(f(x)=x+x^4\) 当 \(x<0\)，令 \(f(x)=x\) 当 \(x\ge0\)。它二阶连续可微且凸，固定端是 \(1\)。对负的活动端有
+
+\[
+T(x)=-\frac{x^4}{1-x-x^4}<0.
+\]
+
+它始终不会命中根 \(0\)，却有 \(\mu=0\)，实际达到四阶收敛。若整段函数都是仿射的，第一次取割线就会命中根。
+
+\textbf{与割线法比较}　两种方法都能复用一个函数值。假位法保留异号区间，试算点不会跳出原区间，异号还保证分母非零。普通割线法保留最近两点，可能失去夹根保证，却能让两点同时靠近单根，使差商趋于切线斜率。假位法留住远端，极限斜率通常仍是从根到远端的弦斜率。这正是误差中一次项没有消失的原因。
+
+\Needspace{6\baselineskip}\section{1.6.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　最坏情形下能否少问一次}\label{ux95eeux9898-a-ux6700ux574fux60c5ux5f62ux4e0bux80fdux5426ux5c11ux95eeux4e00ux6b21}
+
+已知 \(f\) 连续且严格递增，在 \([a,b]\) 两端异号。算法每次可以根据已有答案自选一点，但只能获知函数值的符号。证明问完 \(n\) 次后，任何确定性算法的最坏绝对误差（取上确界）都至少为 \(\frac{b-a}{2^{n+1}}\)。
+
+\textbf{证明}　只考察函数族 \(f_t(x)=x-t\)，其中 \(a<t<b\)。每次查询把仍可能的 \(t\) 所在区间分成两段。回答者总能保留较长的开区间，并给出与之相容的非零符号。若查询点在当前区间外或端点上，全部候选值都可保留。经过 \(n\) 次回答，剩余区间长度至少为 \(\frac{b-a}{2^n}\)。对同一串回答，算法只能报出同一个数，它到两端中较远一端的距离至少为区间长度的一半。令 \(t\) 从内部趋向该端，误差的上确界就不低于题给界。二分法恰能达到这一最坏误差界。
+
+\Needspace{6\baselineskip}\subsection{问题 B　测量值靠近零时怎样继续}\label{ux95eeux9898-b-ux6d4bux91cfux503cux9760ux8fd1ux96f6ux65f6ux600eux6837ux7ee7ux7eed}
+
+设 \(f\) 在夹根区间上可微且 \(f'\ge m>0\)，测得的 \(y\) 满足 \(|y-f(c)|\le\eta\)。当 \(|y|\le\eta\) 时无法确定中点符号，怎样继续缩小根的可能范围？
+
+\textbf{解}　由三角不等式 \(|f(c)|\le|y|+\eta\)，再由中值定理，
+
+\[
+|c-\xi|\le\frac{|y|+\eta}{m}\le\frac{2\eta}{m}.
+\]
+
+把原区间与以 \(c\) 为中心、半径为 \(\frac{|y|+\eta}{m}\) 的闭区间取交即可。若新界还不及原半径，保留原区间并提高测量精度。若 \(|y|>\eta\)，则 \(y\) 与 \(f(c)\) 必同号，可以照常折半。
+
+\Needspace{6\baselineskip}\subsection{问题 C　假位法可以慢到什么程度}\label{ux95eeux9898-c-ux5047ux4f4dux6cd5ux53efux4ee5ux6162ux5230ux4ec0ux4e48ux7a0bux5ea6}
+
+对 \(f(x)=x^2-1\)，从 \([0,B]\) 起算，\(B>1\)。求使假位法的渐近误差因子超过 \(0.99\) 的全部 \(B\)，并给出活动端误差的精确表达式。
+
+\textbf{解}　固定右端 \(B\)，活动端从 \(x_0=0\) 出发。化简割线公式并把根 \(1\) 与另一个根 \(-1\) 同时引入，得
+
+\[
+x_{k+1}=\frac{Bx_k+1}{B+x_k},\qquad
+\frac{1-x_{k+1}}{1+x_{k+1}}
+=\frac{B-1}{B+1}\frac{1-x_k}{1+x_k}.
+\]
+
+置 \(q=\frac{B-1}{B+1}\)，则 \(1-x_k=\frac{2q^k}{1+q^k}\)。误差比趋于 \(q\)，解 \(q>0.99\) 得 \(B>199\)。只把固定端移远，就能使一个二次方程的求根过程任意缓慢。
+
+\Needspace{6\baselineskip}\subsection{问题 D　如何给割线选点加上保护}\label{ux95eeux9898-d-ux5982ux4f55ux7ed9ux5272ux7ebfux9009ux70b9ux52a0ux4e0aux4fddux62a4}
+
+设 \(0<\theta\le\frac12\)。在异号区间 \([a,b]\) 内先算割线截点 \(w\)。若它到任一端的距离都至少是区间长度的 \(\theta\) 倍，便试算 \(w\)，否则改试中点。证明该方法对连续函数仍有收敛保证，并比较每步的函数求值次数。
+
+\textbf{证明}　记当前长度为 \(L\)。无论选哪一点，两侧长度都至少为 \(\theta L\)，所以也都至多为 \((1-\theta)L\)。若未命中根，保留异号区间，归纳得到
+
+\[
+b_k-a_k\le(1-\theta)^k(b_0-a_0).
+\]
+
+区间嵌套且长度趋零，前面的连续性论证仍适用。以保留区间的中点作近似，误差至多为右端上界的一半。计算 \(w\) 只用已存的两个端点值，是否接受它只看横坐标。因此每次更新仍只需一次新的函数求值。取 \(\theta=\frac12\) 就回到二分法。
+
+在图 1.7 中，移动一个端点就足以改变最后找到的根。若连异号区间也撤去，仅从单个初值出发，哪些初值会走向同一个极限？下一节考察这些初值在实轴上的分布。
+
+\end{document}

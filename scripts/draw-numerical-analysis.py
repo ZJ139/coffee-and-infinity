@@ -136,7 +136,116 @@ def tangent():
     export(fig, "tangent")
 
 
+
+def secant():
+    """Show the first two straight-line models on a common scale, then zoom."""
+    fig = plt.figure(figsize=(6.5, 4.4), facecolor="white")
+    ax = fig.add_axes((.01, .36, .98, .63), xlim=(.55,3.38), ylim=(-2.6,17.9))
+    ax.set_axis_off()
+    f = lambda t: np.exp(t)-t-2
+    m, d = (f(3)-f(1))/2, exp(1)-1
+    chord, newton = 1-f(1)/m, 1-f(1)/d
+    root = 1.1461932206205825
+    assert 1 < chord < root < newton
+    line(ax, [.74,3.26], [0,0], INK, .9)
+    x = np.linspace(.88,3.065,201)
+    line(ax, x, f(x), BLUE, 2.15)
+    line(ax, [.89,3], f(1)+m*(np.array([.89,3])-1), ORANGE, 2.05)
+    line(ax, [.88,2.59], f(1)+d*(np.array([.88,2.59])-1), INK, 1.35)
+    for x in [1,3]:
+        line(ax, [x,x], [0,f(x)], INK,.65)
+        dot(ax,x,f(x),BLUE,7)
+        label(ax,x,-1.98,"x_"+str(int(x==3))+"="+str(x),size=15)
+    label(ax, 2.83,16, "Q", BLUE)
+    label(ax, .82,1.24,"P", BLUE)
+    label(ax,.755,15.5,"f(x)=e^x-x-2",BLUE,17,ha="left")
+    label(ax,1.81,9.4,"PQ",ORANGE,16)
+    label(ax,2.04,5.62,"f",BLUE,17)
+    ax = fig.add_axes((.01, .01, .98, .37), xlim=(.965,1.208), ylim=(-.40,.48))
+    ax.set_axis_off()
+    line(ax,[.982,1.197],[0,0],INK,.8)
+    x = np.linspace(.997,1.193,151)
+    line(ax,x,f(x),BLUE,2.3)
+    line(ax,[1,1.084], [f(1),f(1)+.084*m],ORANGE,2.1)
+    line(ax,[1,1.195], [f(1),f(1)+.195*d],INK,1.4)
+    dot(ax,1,f(1),BLUE,6)
+    label(ax,.989,-.26,"P",BLUE,14)
+    for t, tx, ty, name, color in [(chord,1.035,.31,r"x_2",ORANGE),
+        (root,1.129,.31,r"\xi",BLUE),(newton,1.163,-.235,r"N(1)",INK)]:
+        line(ax,[t,tx],[0,.65*ty],color,.75)
+        dot(ax,t,0,color,6.8)
+        label(ax,tx,ty,name,color)
+    export(fig,"secant")
+
+
+def bisect():
+    fig, ax = panel((-2.46,3.40),(-.25,3.47))
+    for y, right, keep_left in [(2.53,1.5,True),(.88,3.,False)]:
+        a, b = -2, right
+        c = (a+b)/2
+        lo, hi = (a,c) if keep_left else (c,b)
+        f = lambda x:x*(x-1)*(x+1)
+        assert f(lo)*f(hi)<0
+        line(ax,[a,b],[y,y],INK,1.2)
+        line(ax,[lo,hi],[y,y],ORANGE,4.7)
+        for x in (-1,0,1):
+            dot(ax,x,y,BLUE,9)
+            label(ax,x,y-.28,str(x),BLUE,16)
+        for x, name in [(a,"-2"),(c,"-0.25" if keep_left else "0.5"),(b,"1.5" if keep_left else "3")]:
+            line(ax,[x,x],[y-.08,y+.09],INK,1.25)
+            label(ax,x,y+.29,name,INK,16)
+            label(ax,x,y+.645, "+" if f(x)>0 else "-",INK,17)
+        label(ax,(lo+hi)/2,y-.69,r"\xi=-1" if keep_left else r"\xi=1",ORANGE,17)
+    export(fig,"bisect")
+
+
+def basins():
+    """A bar is a sample of one starting value per column, not an interval proof."""
+    colors = ["#6D3F27","#2E7771",BLUE,ORANGE,"#8764A8","#D5B05C","#eeeeee"]
+    names = [r"-\infty","-1","0","1","3",r"+\infty"]
+    fig = plt.figure(figsize=(7.2,3.35),facecolor="white")
+    axis = fig.add_axes((0,0,1,1),xlim=(0,1),ylim=(0,1))
+    axis.set_axis_off()
+    for i,name in enumerate(names):
+        left=.047+i*.16
+        line(axis,[left,left+.049],[.915,.915],colors[i],6)
+        label(axis,left+.064,.915,name,INK,15,ha="left")
+    for y, a, b in [(.596,-2.,4.),(.176,.445784,.445790)]:
+        n = 1500
+        x = a + (np.arange(n)+.5)*(b-a)/n
+        state = np.full(n,6,dtype=int)
+        for _ in range(120):
+            state[x<=-5]=0
+            state[x>=5]=5
+            for i,t in enumerate([-1,0,1,3],1):
+                state[abs(x-t)<=.01]=i
+            active = state==6
+            if not active.any():
+                break
+            z = x[active]
+            p = z*(z*z-1)*(z-3)
+            dp = ((4*z-9)*z-2)*z+3
+            x[active] -= p/(dp-(z-1)*p)
+        assert (state!=6).all()
+        bounds = np.r_[0,np.flatnonzero(np.diff(state))+1,n]
+        for i,j in zip(bounds,bounds[1:]):
+            axis.add_patch(mpl.patches.Rectangle((.067+.866*i/n,y),.866*(j-i)/n,.18,
+                           color=colors[state[i]],lw=0))
+        for i in range(7):
+            u = .067+.866*i/6
+            if a>0 and i%2: continue
+            line(axis,[u,u],[y-.029,y],INK,.9)
+            label(axis,u,y-.083, "%.6f"%(a+i*1e-6) if a>0 else str(i-2),INK,14)
+    u = .067+.866*(.445787+2)/6
+    line(axis,[.067,u,.933],[.372,.456,.372],INK,.7)
+    dot(axis,u,.456,INK,5)
+    export(fig,"basins")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
     tangent()
+    secant()
+    bisect()
+    basins()
