@@ -45,7 +45,8 @@ await Promise.all(['webkit','chromium','firefox'].map(async engine=>{
         const state=await eq.evaluate(async el=>{
           await document.fonts.ready;
           await new Promise(requestAnimationFrame);
-          const xs=[...el.querySelectorAll('mtr>mtd:nth-child(2) mo,.reader-tex .col-align-l .mrel')].filter(a=>a.getBoundingClientRect().width>1&&a.textContent==='<').map(a=>a.getBoundingClientRect().left);
+          const isNative=el.classList.contains('reader-native');
+          const xs=Array.from(el.querySelectorAll(isNative?'mtable>mtr>mtd:nth-child(2)':'.reader-tex .mtable>.col-align-l>.vlist-t>.vlist-r:first-child>.vlist>span'),cell=>cell.querySelector(isNative?'mo':'.mrel')).filter(a=>a?.textContent==='<'&&a.getBoundingClientRect().width>1).map(a=>a.getBoundingClientRect().left);
           const active=[...el.children].filter(e=>e.getBoundingClientRect().width>1);
           const view=el.parentElement;
           view.scrollLeft=0;
