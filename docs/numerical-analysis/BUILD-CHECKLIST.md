@@ -33,6 +33,14 @@
 - 网页源稿、独立 TeX 与逐节 A4 PDF 同步生成。导读、四节正文依次为 3、4、9、5、11 页。印刷版按指定傅里叶反演参考文档，正文使用 Fandol 宋体，标题加粗宋体，标准 Computer Modern 数学字形。
 - 本地检查了 8 张数表 39 行、3 幅矢量图、33 个节内目录目标、8 个跨页习题目标。导读、正文、校注页共 1284 组公式图与 MathML。正式验收查对应提交的 Publish mathematics website 工作流中 verify-live 作业，逐一核对规范网址和 PDF 散列值。
 
+## N02 校核记录
+
+- [§1.5 割线法](https://zj139.github.io/coffee-and-infinity/notes/e97c9cfb90b51b593da5302e/)、[§1.6 二分法](https://zj139.github.io/coffee-and-infinity/notes/2cd3d319a0f1eb320d864ef2/)、[§1.7 迭代的全局行为](https://zj139.github.io/coffee-and-infinity/notes/15917346fc3318ce6d9cfbd4/)、[§1.8 注记](https://zj139.github.io/coffee-and-infinity/notes/ca284b822ed8425289112d1a/) 对应第 25—35 页，包含注 1.3、定义 1.8、定理 1.10、表 1.3、表 1.4 以及第 37—38 页习题 1.9—1.12。第一章 8 节、12 道教材题及 32 道原创题齐全。下一批 N03 从第 39 页 §2.1 开始。
+- 本批 4 份逐节 PDF 依次为 6、6、8、5 页，沿用 N01 的版式和字体。含 3 幅同源矢量图。新讲义和修订后的索引合计 1029 组 SVG 与 MathML，新讲义有 24 个节内目录目标。索引直达全部 12 道章末题。
+- 新增 5 张数表 41 行，第一章共 80 行。独立复算割线法第 5 项、二分法折半次数、Logistic 轨道前 813 步与灵敏度，用有理数区间复核表 1.4 的 13 行，另用精确分数核对章末三次方程的八位小数。教材式 (1.36) 的五个下标按给定初值各需加一。
+- [牛顿法初值实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#newton-experiment) 比较表 1.4 的 12 对相邻初值。网页以双精度演示，严格的判定区间见 §1.7 与复算脚本。正式站验收会逐对检查终点，验证前进、后退和重置，并比对习题索引与正文标题。
+- N01 的正式验收见[窄屏修正后的发布记录](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51130044474)。各次验收结果以相应发布工作流的 verify-live 作业为准。
+
 ## 复核与重建
 
 ```sh

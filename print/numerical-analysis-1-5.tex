@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第1章　用迭代法求方程的根}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={1.5 割线法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 1.5 割线法\par}\vspace{6pt}
+{\large 第1章　用迭代法求方程的根\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　某个方程的函数值要靠一次耗时的实验取得。你已经测了两次，每轮只允许再测一次。怎样选下一点？如果把最初两次测量的次序对调，第三次会改变吗？第四次呢？
+
+\textbf{教材范围}　第 25---28 页，注 1.3、定义 1.8、定理 1.10、表 1.3。习题 1.9、1.10 见第 37---38 页。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{1.5.1 用两次函数值估计斜率}\label{ux7528ux4e24ux6b21ux51fdux6570ux503cux4f30ux8ba1ux659cux7387}
+
+上一节用切线斜率把纵向残差换成横向位移。若手里只有 \(f(x_{k-1})\) 和 \(f(x_k)\)，也能画出一条直线。记其斜率为
+
+\[
+f[u,v]=\frac{f(u)-f(v)}{u-v},\qquad u\ne v.
+\]
+
+经过 \((x_k,f(x_k))\) 的这条直线在横坐标 \(t\) 处的高度为 \(f(x_k)+f[x_k,x_{k-1}](t-x_k)\)。令高度等于零，就把下一次测量安排在了割线与横轴的交点。
+
+\textbf{定义 1.8（割线法）}　给定不同的初值 \(x_0,x_1\)。若已有点使函数值为零，取该点为解。否则在 \(f(x_k)\ne f(x_{k-1})\) 时，按式 (1.25) 取
+
+\[
+x_{k+1}=x_k-f(x_k)\frac{x_k-x_{k-1}}{f(x_k)-f(x_{k-1})},
+\qquad k\ge1.
+\]
+
+算出新点后，保留 \(x_k\) 和 \(f(x_k)\)，只须再求一次 \(f(x_{k+1})\)。若两次函数值相等且非零，割线平行于横轴，公式失效。即使两点各自都靠近某个根，这个困难也可能发生。例如对 \(f(x)=x^2-1\) 取 \(x_0=-1.01\)、\(x_1=1.01\)。
+
+\textbf{注 1.3}　把迭代写为 \(x_{k+1}=g(x_k,x_{k-1},\ldots,x_{k-\ell})\)，便允许下一步利用固定长度的历史。割线法对应 \(\ell=1\)。交换起点不会改变第一条直线，却会改变此后留下的旧点。习题 1.9 将算出这一差别如何决定所得的根。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/secant.pdf}
+\par\smallskip\small 图 1.6　对 \(f(x)=e^x-x-2\)，过横坐标 \(1,3\) 两点的割线截距约为 \(1.036665\)，在 \(1\) 处的切线截距约为 \(1.163953\)。前者斜率更大，从 \(1\) 向右移动的距离反而更小。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{1.5.2 两个点怎样一起留在根附近}\label{ux4e24ux4e2aux70b9ux600eux6837ux4e00ux8d77ux7559ux5728ux6839ux9644ux8fd1}
+
+\textbf{定理 1.10（割线法的局部收敛）}　设 \(f\) 在 \(I=[\xi-h,\xi+h]\) 上连续可微，\(h>0\)，且 \(f(\xi)=0\)、\(f'(\xi)\ne0\)。若两个不同的起点都充分靠近 \(\xi\)，则割线法或者有限步命中根，或者至少线性收敛到 \(\xi\)。
+
+\textbf{证明}　写 \(e_k=x_k-\xi\)。公式中已经有一条割线，其斜率用来修正位置。为了衡量这次修正的误差，再画一条从当前点连向真根的割线。两条割线斜率相同就会一步到根。代数上，这一比较正是
+
+\[
+\begin{aligned}
+e_{k+1}
+&=e_k-\frac{f(x_k)-f(\xi)}{f[x_k,x_{k-1}]}\\
+&=e_k\left(1-\frac{f[x_k,\xi]}{f[x_k,x_{k-1}]}\right).
+\end{aligned}
+\]
+
+用 \(-f\) 代替 \(f\) 不改变迭代，故可设 \(\alpha=f'(\xi)>0\)。由连续性，取 \(0<\delta\le h\)，使 \(I_\delta=[\xi-\delta,\xi+\delta]\) 上有
+
+\[
+\frac{3\alpha}{4}<f'(x)<\frac{5\alpha}{4}.
+\]
+
+设 \(x_{k-1},x_k\) 是这个区间中两个不同的非根点。严格单调性保证分母非零。对两个差商分别用中值定理，得到 \(f'(\theta_k)\) 和 \(f'(\eta_k)\)，其中 \(\theta_k\) 介于 \(x_k\) 与 \(\xi\) 之间，\(\eta_k\) 介于 \(x_k\) 与 \(x_{k-1}\) 之间。因而
+
+\[
+\frac35\le\frac{f'(\theta_k)}{f'(\eta_k)}\le\frac53,
+\qquad |e_{k+1}|\le\frac23|e_k|.
+\]
+
+新点仍在区间内。又因 \(f(x_k)\ne0\)，修正量非零，故 \(x_{k+1}\ne x_k\)。现在新的一对点符合相同条件，除非已经找到根。归纳得到 \(|e_k|\le(\frac23)^{k-1}|e_1|\)，\(k\ge1\)。这给出了教材中至少为 \(\log_{10}\frac32\) 的十进制衰减速率，证毕。
+
+\textbf{补充}　现在已知两个旧点都趋于 \(\xi\)。于是 \(\theta_k,\eta_k\to\xi\)，两条割线的斜率趋于同一个非零数。对没有提前终止的轨道，
+
+\[
+\lim_{k\to\infty}\frac{|e_{k+1}|}{|e_k|}
+=\lim_{k\to\infty}\left|1-\frac{f'(\theta_k)}{f'(\eta_k)}\right|=0.
+\]
+
+这叫超线性收敛。要进一步确定式 (1.30) 的精确阶数，还要掌握两条斜率之差趋于零的速度。习题 1.10 会说明为什么二阶导数在这里出现。
+
+\Needspace{6\baselineskip}\section{1.5.3 迭代步数与函数计算次数}\label{ux8fedux4ee3ux6b65ux6570ux4e0eux51fdux6570ux8ba1ux7b97ux6b21ux6570}
+
+用 \(f(x)=e^x-x-2\) 求正根 \(\beta\)。割线法取 \(x_0=1,x_1=3\)，牛顿法取 \(x_0=1\)。只在列出数值时舍入到六位小数。表中最后三行的牛顿值是为便于对照补算的。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+\(k\) & 割线法 & 牛顿法 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(0\) & \(1.000000\) & \(1.000000\) \\
+\(1\) & \(3.000000\) & \(1.163953\) \\
+\(2\) & \(1.036665\) & \(1.146421\) \\
+\(3\) & \(1.064489\) & \(1.146193\) \\
+\(4\) & \(1.153299\) & \(1.146193\) \\
+\(5\) & \(1.145755\) & \(1.146193\) \\
+\(6\) & \(1.146191\) & \(1.146193\) \\
+\(7\) & \(1.146193\) & \(1.146193\) \\
+\end{longtable}
+
+\textbf{表 1.3 校注}　教材第 27 页割线列的 \(x_5\) 印为 \(1.145745\)。用未舍入的两项递推得到 \(x_5\approx1.145754740708\)，应列为 \(1.145755\)。即使只把表中的 \(1.064489\) 与 \(1.153299\) 代回公式，结果舍入到六位小数也相同。
+
+如何判断第一次达标的下标？以 \(5\times10^{-7}\) 为绝对误差限，用独立二分法定位真根作对照，割线法首次达标在 \(k=7\)，牛顿法在 \(k=3\)。实际计算时可免去参照根。以割线法为例，\(x_7\) 与 \(\beta\) 都在 \([1,2]\)，故用未舍入值复核有
+
+\[
+|x_7-\beta|\le\frac{|f(x_7)|}{e-1}<9.15\times10^{-10}.
+\]
+
+若交给读者的只有表中六位小数，就应对 \(1.146193\) 本身验算。上一节给出的界为 \(2.76\times10^{-7}\)，已足以确认舍入结果。
+
+再算成本。得到割线法的 \(x_7\) 要用 \(f(x_0),\ldots,f(x_6)\) 共七次函数值，另验残差再用一次。牛顿法得到 \(x_3\) 要三次函数值和三次导数值，另验残差也再用一次。本例的 \(f\) 与 \(f'\) 共用 \(e^x\)，一次指数计算就能同时得到二者。若求导需要另做一组实验，优劣又取决于实验代价，见问题 D。
+
+\Needspace{6\baselineskip}\section{1.5.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 1.9　交换初值为什么换了根}\label{ux4e60ux9898-1.9-ux4ea4ux6362ux521dux503cux4e3aux4ec0ux4e48ux6362ux4e86ux6839}
+
+对 \(x^2-1=0\)，取 \(x_0=1+\varepsilon\)、\(x_1=-1+\varepsilon\)。求 \(x_2,x_3,x_4,x_5\) 到一阶，并证明当 \(\varepsilon\) 充分小时迭代趋于 \(-1\)。交换两个初值，重算并判定极限。
+
+\textbf{解}　设 \(0<|\varepsilon|\ll1\)。用 \(r\) 表示第二个起点所靠近的根，即 \(x_0=-r+\varepsilon\)、\(x_1=r+\varepsilon\)，\(r=\pm1\)。因 \(u^2-v^2=(u-v)(u+v)\)，当 \(u\ne v\) 且 \(u+v\ne0\) 时，割线截距为
+
+\[
+S(u,v)=\frac{uv+1}{u+v}.
+\]
+
+代入初值得 \(x_2=\frac{\varepsilon^2}{2\varepsilon}=\frac12\varepsilon\)，两种次序完全相同。随后要用到 \(x_1\)。为保留它所带的符号，先从公式中减去 \(r\)，借助 \(r^2=1\) 得
+
+\[
+S(u,v)-r=\frac{(u-r)(v-r)}{u+v}.
+\]
+
+于是
+
+\[
+\begin{aligned}
+x_3-r
+&=\varepsilon\frac{-r+\frac12\varepsilon}{r+\frac32\varepsilon}
+=-\varepsilon+O(\varepsilon^2),\\
+x_4-r
+&=(x_3-r)\frac{x_2-r}{x_3+x_2}
+=\varepsilon+O(\varepsilon^2),\\
+x_5-r
+&=\frac{(x_4-r)(x_3-r)}{x_4+x_3}
+=-\frac{r}{2}\varepsilon^2+O(\varepsilon^3).
+\end{aligned}
+\]
+
+三个分母依次趋于 \(r,r,2r\)，均不会在足够小的非零扰动下消失。相邻点的差也由上面的首项可知非零。原次序下 \(r=-1\)，故 \(x_3,x_4,x_5\) 到一阶依次为 \(-1-\varepsilon,-1+\varepsilon,-1\)。交换后 \(r=1\)，依次为 \(1-\varepsilon,1+\varepsilon,1\)。
+
+单凭这几项展开不能断定无限次迭代的极限。关键是 \(x_3,x_4\) 已同时靠近同一个单根 \(r\)，两者之差为 \(2\varepsilon+O(\varepsilon^2)\)。当 \(|\varepsilon|\) 足够小时，这一对可以直接作为定理 1.10 的初值，极限就是 \(r\)。若 \(\varepsilon=0\)，两个初值已是根，应在作割线以前停止。
+
+\Needspace{6\baselineskip}\subsection{习题 1.10　从两个误差的乘积求收敛阶}\label{ux4e60ux9898-1.10-ux4eceux4e24ux4e2aux8befux5deeux7684ux4e58ux79efux6c42ux6536ux655bux9636}
+
+设 \(f\in C^2\) 于根 \(\xi\) 的邻域，且 \(f'(\xi)>0\)、\(f''(\xi)>0\)。把割线法写成对称形式。记 \(u=x_k\)、\(v=x_{k-1}\)，令
+
+\[
+\phi(u,v)=\frac{S(u,v)-\xi}{(u-\xi)(v-\xi)}.
+\]
+
+先求 \(\psi(v)=\lim_{u\to\xi}\phi(u,v)\) 和 \(\lim_{v\to\xi}\psi(v)\)，再求联合极限。假设沿着收敛但未终止的轨道，\(\frac{|e_{k+1}|}{|e_k|^q}\to A\in(0,\infty)\)，求 \(q>1\) 与 \(A\)。
+
+\textbf{解}　通分得到
+
+\[
+S(u,v)=\frac{u f(v)-v f(u)}{f(v)-f(u)}.
+\]
+
+从分子中扣去 \(\xi(f(v)-f(u))\) 后，恰好可以把 \(f\) 在根处的一次因子提出来。令 \(F(t)=\frac{f(t)}{t-\xi}\)，并补定 \(F(\xi)=f'(\xi)\)。于是对邻域内互异且均不等于根的 \(u,v\)，
+
+\[
+\begin{aligned}
+\phi(u,v)
+&=\frac{F(v)-F(u)}{f(v)-f(u)},\\
+\psi(v)
+&=\frac{F(v)-f'(\xi)}{f(v)}
+=\frac{f(v)-(v-\xi)f'(\xi)}{(v-\xi)f(v)}.
+\end{aligned}
+\]
+
+用二阶泰勒展开，最后一个分式的分子与分母除以 \((v-\xi)^2\) 后分别趋于 \(\frac12 f''(\xi)\) 和 \(f'(\xi)\)，故累次极限为 \(C=\frac{f''(\xi)}{2f'(\xi)}\)。
+
+\textbf{联合极限的补证}　若 \(u,v\) 彼此极近，\(v-u\) 可能远小于两个点到根的距离。分别对 \(u,v\) 写余项再相减，未必控制得住这个小分母。把 \(F\) 写成一段导数的平均值就可以直接比较两点，
+
+\[
+\begin{aligned}
+F(t)&=\int_0^1 f'\bigl(\xi+s(t-\xi)\bigr)\,\mathrm ds,\\
+F'(t)&=\int_0^1 s f''\bigl(\xi+s(t-\xi)\bigr)\,\mathrm ds.
+\end{aligned}
+\]
+
+被积函数及其关于 \(t\) 的偏导在小闭矩形上连续，故可在积分号下求导，且 \(F'\) 连续。由柯西中值定理和附近 \(f'>0\)，存在介于 \(u,v\) 之间的 \(w\)，使
+
+\[
+\phi(u,v)=\frac{F'(w)}{f'(w)}
+\longrightarrow\frac{F'(\xi)}{f'(\xi)}
+=\frac{f''(\xi)}{2f'(\xi)}=C.
+\]
+
+这就证明了沿任意允许路径的联合极限。牛顿法误差中出现的是 \(e_k^2\)，割线法的两个节点各贡献一个因子，故出现 \(e_ke_{k-1}\)。
+
+\textbf{由阶数假设求出唯一可能值}　令 \(d_k=|e_k|\)、\(C_k=|\phi(x_k,x_{k-1})|\)，则 \(d_{k+1}=C_kd_kd_{k-1}\)，\(C_k\to C>0\)。假定 \(R_k=\frac{d_{k+1}}{d_k^q}\to A>0\)。用 \(d_{k-1}=\left(\frac{d_k}{R_{k-1}}\right)^{\frac1q}\) 消去前项，得
+
+\[
+R_k=C_k R_{k-1}^{-\frac1q}d_k^{1+\frac1q-q}.
+\]
+
+除末因子外各项都趋于正的有限值，而 \(d_k\to0\)，故指数必须为零。于是
+
+\[
+q-1-\frac1q=0,\qquad q=\frac{1+\sqrt5}{2}.
+\]
+
+再令 \(k\to\infty\) 得 \(A=C A^{-\frac1q}\)，从而 \(A=C^{\frac{q}{1+q}}=C^{\frac1q}\)。
+
+\textbf{补证极限确实存在}　现在仅取上面算出的 \(q\) 与 \(A\)，撤去 \(R_k\) 收敛的假设。对充分大的 \(k\)，\(C_k>0\)。由同一恒等式，记 \(z_k=\log\frac{R_k}{A}\)，得到
+
+\[
+z_k=-\frac1q z_{k-1}+\log\frac{C_k}{C}.
+\]
+
+任给 \(\epsilon>0\)，可取 \(K\) 使 \(k>K\) 时最后一项的绝对值小于 \((1-\frac1q)\epsilon\)。逐次代入并对几何级数求和，得 \(|z_{K+j}|\le q^{-j}|z_K|+\epsilon\)。先令 \(j\to\infty\)，再令 \(\epsilon\downarrow0\)，即知 \(z_k\to0\)，因此
+
+\[
+\lim_{k\to\infty}\frac{|e_{k+1}|}{|e_k|^q}
+=\left(\frac{f''(\xi)}{2f'(\xi)}\right)^{\frac1q}.
+\]
+
+对于前面的指数方程，\(C\approx0.732971\)，\(A\approx0.825313\)。用未舍入的数值计算 \(\frac{d_8}{d_7d_6}\) 已得 \(0.732971\)。两种常数对应不同分母，核对时要分清。
+
+\textbf{适用范围}　若两个导数都非零但符号任意，只需把 \(C\) 换为 \(\frac{|f''(\xi)|}{2|f'(\xi)|}\)。定理 1.10 仅假设一阶连续可微，它本身并不保证这个精确阶数。比如一次函数直接命中根，根处二阶导数为零时也可能有无限轨道，见问题 C。
+
+\Needspace{6\baselineskip}\section{1.5.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对证明。
+
+\Needspace{6\baselineskip}\subsection{问题 A　从斜率范围直接判断收缩}\label{ux95eeux9898-a-ux4eceux659cux7387ux8303ux56f4ux76f4ux63a5ux5224ux65adux6536ux7f29}
+
+设 \(I=[\xi-h,\xi+h]\)，\(f(\xi)=0\)，在 \(I\) 上 \(0<m\le f'\le M<2m\)。给出一个不依赖中间点的收缩因子。对 \(f(x)=x^2-2\)，证明任取两个不同的 \([1,1.8]\) 内初值都可求出正根。
+
+\textbf{解}　两个差商之比在 \([\frac mM,\frac Mm]\) 内，故可用 \(\frac Mm-1<1\) 作因子。对具体方程，给定区间并不以根为中心，须防止一步越界。取更大的对称区间 \([1,2\sqrt2-1]\)，它包含原区间。此时 \(m=2\)、\(M=4\sqrt2-2\)，收缩因子 \(2\sqrt2-2<1\)。用定理 1.10 证明中的归纳即得结论。
+
+\Needspace{6\baselineskip}\subsection{问题 B　重根怎样改变割线法的速度}\label{ux95eeux9898-b-ux91cdux6839ux600eux6837ux6539ux53d8ux5272ux7ebfux6cd5ux7684ux901fux5ea6}
+
+令 \(f(x)=x^2\)，从不同的正初值出发，证明割线法线性收敛到零，并求相邻误差之比的极限。
+
+\textbf{解}　化简得 \(x_{k+1}=\frac{x_kx_{k-1}}{x_k+x_{k-1}}\)，新点严格小于两个正数且仍为正。取倒数 \(y_k=\frac1{x_k}\)，则 \(y_{k+1}=y_k+y_{k-1}\)。特征根为 \(q=\frac{1+\sqrt5}{2}\) 和 \(-\frac1q\)，故 \(y_k=Bq^k+D(-\frac1q)^k\)。由初值得 \(B=\frac{qy_1+y_0}{q^2+1}>0\)。因而 \(y_k\to\infty\)，\(x_k\to0\)，且 \(\frac{x_{k+1}}{x_k}=\frac{y_k}{y_{k+1}}\to\frac1q\)。同一个黄金分割数，在这里决定的是线性误差因子。
+
+\Needspace{6\baselineskip}\subsection{问题 C　单根也会失去黄金分割阶吗}\label{ux95eeux9898-c-ux5355ux6839ux4e5fux4f1aux5931ux53bbux9ec4ux91d1ux5206ux5272ux9636ux5417}
+
+对 \(f(x)=x+x^3\) 取两个不同的正初值。证明迭代永不命中零点，且 \(\frac{x_{k+1}}{x_k^q}\to0\)，其中 \(q=\frac{1+\sqrt5}{2}\)。
+
+\textbf{解}　将割线公式化简为
+
+\[
+x_{k+1}=\frac{x_kx_{k-1}(x_k+x_{k-1})}
+{1+x_k^2+x_kx_{k-1}+x_{k-1}^2}.
+\]
+
+新点严格介于零和两个旧点的较小者之间。数列从 \(x_1\) 起递减有下界，极限 \(L\) 满足 \(L(1+3L^2)=2L^3\)，故 \(L=0\)。仅凭乘积系数趋零，还不能从含负幂的递推直接得出所求极限。先将上式除以 \(x_k\)，得到 \(\frac{x_{k+1}}{x_k}\to0\)，再代回上式可知 \(x_{k+1}\sim x_kx_{k-1}^2\)。令 \(T_k=\frac{x_{k+1}}{x_k^2}\)，则 \(T_kT_{k-1}\to1\)，故 \(\log T_k+\log T_{k-1}\to0\)。逐项估计得 \(|\log T_k|=O(k)\)。另一方面，\(-\log x_k\) 的相邻增量 \(-\log\frac{x_{k+1}}{x_k}\) 趋于正无穷。对这些增量取算术平均，得 \(\frac{-\log x_k}{k}\to+\infty\)。于是
+
+\[
+\log\frac{x_{k+1}}{x_k^q}
+=\log T_k+(2-q)\log x_k\longrightarrow-\infty,
+\]
+
+所求极限为零。这里 \(f'(0)=1\)，但 \(f''(0)=0\)。
+
+\Needspace{6\baselineskip}\subsection{问题 D　求导成本多高时割线法更快}\label{ux95eeux9898-d-ux6c42ux5bfcux6210ux672cux591aux9ad8ux65f6ux5272ux7ebfux6cd5ux66f4ux5feb}
+
+在渐近阶段，假定一次函数计算的成本为 \(1\)，额外求导的成本为 \(c\ge0\)，忽略启动及其余开销。按单位成本比较黄金分割阶割线法与二阶牛顿法，何时前者占优？
+
+\textbf{解}　记 \(p_k=-\log_{10}|e_k|\)。若精确收敛阶为 \(s>1\)，渐近常数正且有限，则 \(p_{k+1}=s p_k+O(1)\)，从而 \(\log p_{k+1}-\log p_k\to\log s\)。所以单位成本带来的对数增量分别为 \(\log q\) 与 \(\frac{\log2}{1+c}\)。前者严格较大当且仅当
+
+\[
+c>\frac{\log2}{\log q}-1\approx0.4404.
+\]
+
+这个比较只对高精度极限下的成本模型有效。若只求六位小数，两次启动、能否共用中间结果以及初值离根多远，都可能改变实际选择。
+
+割线法每轮留下最近两点，它们的函数值可以同号。若更希望每次都能报出一个包含根的区间，应该按什么原则舍弃旧点？下一节从这个问题引出二分法。
+
+\end{document}

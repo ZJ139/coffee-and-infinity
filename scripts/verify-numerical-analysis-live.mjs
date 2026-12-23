@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=6);
+assert.ok(entries.length>=10);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -73,6 +73,40 @@ try{
   for(let k=0;k<5;k++)await back.click();
   assert.ok(await back.isDisabled());
   console.log('Opening experiment passed all six states and reset.');
+  const orbits=page.locator('#newton-experiment');
+  await orbits.locator('summary').click();
+  const choose=orbits.locator('select');
+  const left=orbits.locator('[data-left]'),right=orbits.locator('[data-right]');
+  const step=orbits.locator('[data-next-step]'),prev=orbits.locator('[data-prev-step]');
+  const finish=orbits.locator('[data-finish]');
+  assert.equal(await choose.inputValue(),'3');
+  assert.match(await left.innerText(),/0\.4457855/);
+  assert.match(await right.innerText(),/0\.4457860/);
+  for(let k=1;k<=9;k++){
+    await step.click();
+    assert.equal(await orbits.locator('[data-count]').innerText(),'第 '+k+' 步');
+    if(k===2){
+      assert.match(await left.innerText(),/0\.4457761/);
+      assert.match(await right.innerText(),/0\.4457931/);
+    }
+  }
+  assert.ok(await step.isDisabled());
+  assert.equal(await orbits.locator('polyline').count(),2);
+  await layout('newton-orbits');
+  await prev.click();
+  assert.ok(await step.isEnabled());
+  const targets=['0','0','0','0','1','负无穷','-1','-1','负无穷','负无穷','正无穷','3','1'].map(v=>v.endsWith('无穷')?'趋于'+v:'趋于 '+v);
+  for(let j=0;j<12;j++){
+    await choose.selectOption(String(j));
+    assert.ok(await prev.isDisabled());
+    await finish.click();
+    assert.ok((await left.innerText()).endsWith(targets[j]));
+    assert.ok((await right.innerText()).endsWith(targets[j+1]));
+    await finish.click();
+    assert.ok(await prev.isDisabled());
+  }
+  console.log('Newton experiment passed all 12 adjacent pairs, forward, back and reset.');
+  const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
     const prose=page.locator('article .prose[data-math-font="cm-ams"]');
@@ -124,6 +158,15 @@ try{
       console.log('PDF OK',pdf,expected);
     }
     console.log('NA',id,JSON.stringify(result),href);
+    for(const fragment of await prose.locator('h3[id]').evaluateAll(nodes=>nodes.filter(n=>n.textContent.startsWith('习题 ')).map(n=>n.id))){
+      exerciseLinks.add(href+'#'+fragment);
+    }
+    if(id==='review'){
+      const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
+      assert.ok(exerciseLinks.size>=12);
+      for(const target of exerciseLinks)assert.ok(links.includes(target),target);
+      console.log('Exercise index targets verified',exerciseLinks.size);
+    }
     await layout(id);
   }
 }finally{await browser.close()}
