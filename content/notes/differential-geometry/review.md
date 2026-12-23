@@ -220,7 +220,7 @@ updated_at: "2026-12-23"
 
 ## 发布验收记录
 
-绪论和正文至 §6.9 已完成正式网页与 PDF 验收。正文进度为 **36/42**，绪论单独记录。下一批为 G14（§7.1—7.2）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
+绪论和正文至 §7.2 已完成正式网页与 PDF 验收。正文进度为 **38/42**，绪论单独记录。下一批为 G15（§7.3—7.4）。下表保留绪论及 §1.1 的首轮记录，后面按节列出各轮校审与验收结果。
 
 | 状态 | 可核实记录 |
 | --- | --- |
@@ -660,3 +660,15 @@ DG-057—062 记录正则性、覆盖和定向，DG-063—067 记录切空间、
 | 277—278（280—281） | 习题 7.2 第 1—7 题 | §7.2.6 全解，核齐第 1、2、5、6、7 题的 2、4、2、2、5 个小问。DG-184 |
 
 两节均无教材编号图。平行四边形与极坐标扇环为本讲补图。书末提示止于印刷第 364 页的 §6.5。两节各附七分钟思考题、四道原创进阶题及全解、变式自测与核对。
+
+### G14 正式发布与验收
+
+[PR #280](https://github.com/ZJ139/coffee-and-infinity/pull/280) 已合并至 [1b65d2f](https://github.com/ZJ139/coffee-and-infinity/commit/1b65d2f01173b92fc34099d8768144b390bed663)。[全站构建与部署](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51210953046)通过 232 项测试，预编译 51790 个去重公式，生成 1289 个页面，核查 1306 份 HTML 和 276360 个站内链接及资源。
+
+[正式站逐节验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51210953046/job/158190201573)通过。已核对课程目录、§6.9 与 §7.1、§7.1 与 §7.2 的双向导航、公式与辅助 MathML、插图及题数。Chromium 在 320、360、375、390、430、768、820、1024、1100 和 1440 像素模拟视口中均能从目次定位到正文，整页无横向溢出。未使用实体手机或平板。两份正式 PDF 的 SHA-256 与校对稿一致。
+
+- [§7.1 外形式](https://zj139.github.io/coffee-and-infinity/notes/bef22bafd0e0ff5f8076f1cd/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-1)。374 处公式及对应 MathML、303 个去重公式图像、1 幅插图、8 个目录目标。教材 6 题，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-1.pdf) 共 11 页，300309 字节，SHA-256 为 `00195ef44e065fcbc80cc03d1e5007dc77d068640af362b0e0b18185b5aa78e3`。
+
+- [§7.2 外微分形式和外微分](https://zj139.github.io/coffee-and-infinity/notes/95763e692334e26911efee15/) 与[目录入口](https://zj139.github.io/coffee-and-infinity/math/differential-geometry/#section-7-2)。399 处公式及对应 MathML、340 个去重公式图像、1 幅插图、8 个目录目标。教材 7 题，另有 4 道原创进阶题。[正式 PDF](https://zj139.github.io/coffee-and-infinity/files/notes/differential-geometry/differential-geometry-7-2.pdf) 共 14 页，351686 字节，SHA-256 为 `70656cfc6fe73d479a58c1835560bb578df60eea75638db7003e71c4ad72bfa1`。
+
+正文累计验收 **38/42**。绪论单列，附录仍为 0/3。下一批为 **G15，§7.3 三维欧氏空间中的标架族、§7.4 曲面上的正交标架场**，从印刷第 278 页（PDF 第 281 页）起。让标架旋转一个随位置变化的角，比较联络形式与曲率的变化。
