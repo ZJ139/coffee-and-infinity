@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=20);
+assert.ok(entries.length>=25);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -158,6 +158,60 @@ try{
   assert.equal(await noise.inputValue(),'6');
   assert.deepEqual(await errors(),[0.000001,1,1000000]);
   console.log('Condition experiment passed all 25 pairs, log-scale positions and reset.');
+  const green=page.locator('#green-experiment');
+  const size=green.locator('[data-green-order]'),position=green.locator('[data-green-index]');
+  await page.goto(directory+'#green-experiment');
+  await green.locator('[data-green-ui]').waitFor({state:'visible'});
+  assert.equal(await green.locator('a').evaluate(a=>a.href),note(dir+'ch03-s4.md'));
+  const orders=[3,4,5,6,7,10,15];
+  assert.deepEqual(await size.locator('option').evaluateAll(opts=>opts.map(o=>Number(o.value))),orders);
+  async function checkColumn(n,k){
+    const result=await green.evaluate(el=>{
+      const read=name=>{
+        const math=el.querySelector('[data-'+name+'] math');
+        const [a,b=1]=Array.from(math.querySelectorAll('mn'),node=>Number(node.textContent));
+        if(b>1&&!math.querySelector('mfrac'))throw new Error('Missing fraction bar');
+        return (math.querySelector('mo')?.textContent==='−'?-a:a)/b;
+      };
+      return {
+        selected:Array.from(el.querySelectorAll('select'),s=>Number(s.value)),
+        points:Array.from(el.querySelector('polyline').points,p=>[p.x,p.y]),
+        numbers:['peak','slope-left','slope-right','slope-drop'].map(read)
+      };
+    });
+    assert.deepEqual(result.selected,[n,k]);
+    assert.equal(result.points.length,n+2);
+    // Read back the plotted coordinates and apply the actual three-point stencil.
+    const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,'n='+n+' k='+k+' got '+a+' expected '+b);
+    const x=result.points.map(([px,py],i)=>{
+      near((px-32)*(n+1)/304,i);
+      return (158-py)*Math.ceil((n+1)/4)/128;
+    });
+    near(x[0],0);
+    near(x[n+1],0);
+    for(let i=1;i<=n;i++)near(2*x[i]-x[i-1]-x[i+1],i===k?1:0);
+    const [peak,leftSlope,rightSlope,drop]=result.numbers;
+    near(peak,Math.max(...x));
+    near(leftSlope,x[k]-x[k-1]);
+    near(rightSlope,x[k+1]-x[k]);
+    near(drop,leftSlope-rightSlope);
+  }
+  await checkColumn(5,3);
+  let columns=0;
+  for(const n of orders){
+    await size.selectOption(String(n));
+    assert.deepEqual(await position.locator('option').evaluateAll(opts=>opts.map(o=>Number(o.value))),
+      Array.from({length:n},(_,i)=>i+1));
+    for(let k=1;k<=n;k++){
+      await position.selectOption(String(k));
+      await checkColumn(n,k);
+      columns++;
+    }
+  }
+  await layout('green-experiment');
+  await green.locator('[data-reset-green]').click();
+  await checkColumn(5,3);
+  console.log('Green columns, three-point residuals, slopes, peaks and reset verified',columns);
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -215,7 +269,7 @@ try{
     }
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=27);
+      assert.ok(exerciseLinks.size>=35);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

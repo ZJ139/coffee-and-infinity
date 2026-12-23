@@ -385,6 +385,66 @@ def projection():
     export(fig, "projection")
 
 
+def schur_minimum():
+    fig, ax = panel((-2.66, 2.04), (-1.8, 15.8))
+    axes(ax, -2.4, 1.87, 0, 14.3)
+    for x in (-2, -1, 0, 1):
+        line(ax, [x, x], [-.16, .16])
+        label(ax, x, -.78, str(x), size=14)
+    for y, color in [(2, ORANGE), (1, BLUE), (0, INK)]:
+        x = np.linspace(-y/2-sqrt((12-2*y*y)/4), -y/2+sqrt((12-2*y*y)/4), 201)
+        q = 4*(x+y/2)**2 + 2*y*y
+        line(ax, x, q, color, 2.1)
+        dot(ax, -y/2, 2*y*y, color, 8)
+        if y:
+            line(ax, [-y/2, -y/2], [0, 2*y*y], color, .8)
+            line(ax, [-y/2, 0], [2*y*y, 2*y*y], color, .8)
+            label(ax, .09, 2*y*y, str(2*y*y), color, 14, "left")
+            label(ax, (-2.1 if y == 1 else -.87), 13.32, f"y={y}", color, 15)
+        else:
+            label(ax, 1.69, 13.32, "y=0", color, 15)
+    for t in ax.texts:
+        if t.get_text() == "$y$":
+            t.set_text("$Q$")
+    export(fig, "schur-minimum")
+
+
+def band_pattern():
+    fig, ax = panel((-2.8, 13.8), (-.55, 11.2))
+    ax.set_aspect("equal")
+    for i in range(1, 11):
+        label(ax, -.15, 10-i, str(i), size=13)
+        label(ax, i, 10.22, str(i), size=13)
+        for j in range(1, 11):
+            if -1 <= j-i <= 2:
+                dot(ax, j, 10-i, ORANGE if j == i else BLUE, 10)
+    for x, dx in ((.45,.28),(10.55,-.28)):
+        line(ax, [x+dx,x,x,x+dx], [-.48,-.48,9.48,9.48], width=1.25)
+    label(ax, 11.6, 6.1, "p=1", BLUE, 16, "left")
+    label(ax, 11.6, 4.5, "q=2", BLUE, 16, "left")
+    label(ax, 11.6, 2.9, "i=j", ORANGE, 16, "left")
+    export(fig, "band-pattern")
+
+
+def green_column():
+    fig, ax = panel((-.92, 8.86), (-.36, 2.57))
+    axes(ax, -.2, 8.54, 0, 2.32)
+    for t in ax.texts:
+        if t.get_text() == "$y$":
+            t.set_text("$x_i$")
+        if t.get_text() == "$x$":
+            t.set_text("$i$")
+    line(ax, [3,3], [0,15/8], ORANGE, 1)
+    line(ax, [0,3,8], [0,15/8,0], BLUE, 2.25)
+    for i in range(9):
+        dot(ax,i,min(i,3)*(8-max(i,3))/8,ORANGE if i==3 else BLUE,8)
+        label(ax, i, -.17, str(i), ORANGE if i==3 else INK, 14)
+    label(ax, 3, 2.21, r"\frac{15}{8}", ORANGE, 19)
+    label(ax, 1.05, 1.28, r"\frac{5i}{8}", BLUE, 18)
+    label(ax, 5.92, 1.42, r"\frac{3(8-i)}{8}", BLUE, 18)
+    export(fig, "green-column")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -398,3 +458,6 @@ if __name__ == "__main__":
     sensitivity()
     hilbert()
     projection()
+    schur_minimum()
+    band_pattern()
+    green_column()

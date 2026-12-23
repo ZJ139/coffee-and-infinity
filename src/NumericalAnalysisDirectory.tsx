@@ -13,6 +13,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const globalNote=notes.get('notes/numerical-analysis/ch01-s7.md');
   const costNote=notes.get('notes/numerical-analysis/ch02-s6.md');
   const conditionNote=notes.get('notes/numerical-analysis/ch02-s7.md');
+  const greenNote=notes.get('notes/numerical-analysis/ch03-s4.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -131,6 +132,31 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           </div>
           <noscript>当 t 和 δ 都是百万分之一时，甲的相对误差是百万分之一，乙的相对误差是 1。见 §2.7。</noscript>
           <script defer src="/condition-number.js"/>
+        </details>}
+        {greenNote&&<details className="lecture-toc-chapter na-orbits" id="green-experiment">
+          <summary>点载荷实验　折线为什么只在一点转弯？</summary>
+          <p>取<a href={entryUrl(greenNote)+'/'}> §3.4 习题 3.4 的三对角矩阵</a>，两端固定为零。右端项只在第 k 点取 1，其余取 0。把载荷从中点移向端点，猜猜峰值和两侧的斜率会怎样变。</p>
+          <div hidden data-green-ui="">
+            <div className="na-controls" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 9em),1fr))"}}>
+              <label>内点数 n　<select data-green-order="" defaultValue="5">
+                {[3,4,5,6,7,10,15].map(n=><option key={n} value={n}>{n}</option>)}
+              </select></label>
+              <label>载荷点 k　<select data-green-index="" defaultValue="3">
+                {[1,2,3,4,5].map(k=><option key={k} value={k}>{k}</option>)}
+              </select></label>
+              <button type="button" data-reset-green="">重置</button>
+            </div>
+            <svg viewBox="0 0 360 196" data-trajectory="" aria-hidden="true"/>
+            <div aria-live="polite" aria-atomic="true" style={{display:'flex',flexWrap:'wrap',gap:'.55em 1.2em',alignItems:'center'}}>
+              <div>峰值　<output data-peak=""/></div>
+              <div>左斜率　<output data-slope-left=""/></div>
+              <div>右斜率　<output data-slope-right=""/></div>
+              <div>左减右　<output data-slope-drop=""/></div>
+            </div>
+            <p>横轴是网格编号，纵轴是解的分量。橙点对应单位载荷。每个内点的左斜率减去右斜率，恰好等于那一点的载荷。因此只有橙点处的斜率改变，且总是减小 1。</p>
+          </div>
+          <noscript>内点数为 5、载荷在第 3 点时，峰值为二分之三。左斜率为二分之一，右斜率为负二分之一，两者之差为 1。</noscript>
+          <script defer src="/green-column.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

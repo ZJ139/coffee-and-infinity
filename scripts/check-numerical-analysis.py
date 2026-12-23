@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–2.10。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–3.5。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -533,12 +533,97 @@ def least_squares():
     print("§2.7、§2.9、§2.10 残差实验、正交投影、正规方程与最短解已复核。")
 
 
+def special_matrices():
+    """以整数验证逆矩阵的分子，以有理数复算消元，单独模拟三位有效数字。"""
+    F = Fraction
+
+    def mv(a, x):
+        return [sum(u*v for u,v in zip(row,x)) for row in a]
+
+    def difference(x):
+        z = [0,*x,0]
+        return [2*b-a-c for a,b,c in zip(z,z[1:],z[2:])]
+
+    # §3.1 给位移乘上公分母，直接检验各点的平衡方程。
+    left, centre = [2,4,3,2,1], [1,2,3,2,1]
+    both = [2*a+3*b for a,b in zip(left,centre)]
+    check(difference(left)==[0,3,0,0,0] and difference(centre)==[0,0,2,0,0], "§3.1 单点载荷")
+    check(both==[7,14,15,10,5] and difference(both)==[0,6,6,0,0], "§3.1 载荷叠加")
+
+    a = [[4,6,2],[6,10,3],[2,3,5]]
+    lower = [[2,0,0],[3,1,0],[1,0,2]]
+    check([mv(lower,row) for row in lower]==a, "习题 3.1 Cholesky 分解")
+    a = [[1,-2,2],[-2,5,-3],[2,-3,6]]
+    lower = [[1,0,0],[-2,1,0],[2,1,1]]
+    x, y, b = [2,0,1], [4,1,1], [4,-7,10]
+    check([mv(lower,row) for row in lower]==a, "习题 3.2 Cholesky 分解")
+    check(mv(lower,y)==b and mv(zip(*lower),x)==y and mv(a,x)==b, "习题 3.2 前代与回代")
+    check(F(117,100)-F(108,100)**2==F(6,100)**2, "§3.2 问题 C 的精确主元")
+    with localcontext() as ctx:
+        ctx.prec = 3
+        c,d = D("1.08"),D("1.17")
+        check(d-c*c==0 and c.fma(-c,d).sqrt()==D("0.06"), "§3.2 乘积舍入与融合乘减")
+
+    # 逐格遍历可更新的位置，另用带宽公式核对含边界在内的计数。
+    for n in range(3,33):
+        for p,q in [(0,1),(1,0),(1,1),(1,2),(2,1),(n-1,n-1)]:
+            cost = 0
+            for k in range(n):
+                for i in range(k+1,min(n,k+p+1)):
+                    cost += 1
+                    for j in range(k+1,min(n,k+q+1)):
+                        check(-p<=j-i<=q, "§3.3 带外填充")
+                        cost += 2
+            check(cost==sum(min(m,p)*(1+2*min(m,q)) for m in range(1,n)), "§3.3 带状消元计数")
+            if p==q==1:
+                check(cost==3*(n-1) and cost+2*(n-1)+1+3*(n-1)==8*n-7, "追赶法运算量")
+            if (n,p,q)==(10,1,2):
+                check(cost==43 and sum(-p<=j-i<=q for i in range(n) for j in range(n))==36,
+                      "§3.3 十阶矩阵的带内位置与计算量")
+
+        # 分别从两端固定、两端自由的对角元出发，核对末主元。
+        for end in (2,1):
+            diagonal = [end]+[2]*(n-2)+[end]
+            pivots = [F(end)]
+            for d in diagonal[1:]:
+                pivots.append(d-1/pivots[-1])
+            if end==2:
+                check(pivots==[F(i+1,i) for i in range(1,n+1)] and math.prod(pivots)==n+1,
+                      f"习题 3.3 主元与行列式 n={n}")
+            else:
+                check(diagonal==[2-(i==0)-(i==n-1) for i in range(n)] and pivots==[1]*(n-1)+[0],
+                      f"定理 3.6 与习题 3.5 的零行和反例 n={n}")
+
+        # 每个向量是 (n+1) 倍的逆矩阵列。差分核对列，累加核对行。
+        N = n+1
+        sums = [0]*n
+        for k in range(1,N):
+            column = [min(i,k)*(N-max(i,k)) for i in range(1,N)]
+            check(difference(column)==[N*(i==k) for i in range(1,N)], f"习题 3.4 n={n} 第 {k} 列")
+            sums = [a+b for a,b in zip(sums,column)]
+        check(all(2*s==N*i*(N-i) for i,s in enumerate(sums,1)), "习题 3.4 行和")
+        expected = F(N*N,2) if n%2 else F(n*(n+2),2)
+        check(F(4*max(sums),N)==expected, f"习题 3.4 无穷范数条件数 n={n}")
+
+    # 习题 3.8 不跳过原为零的带内位置。消元时下三角原位保存乘子。
+    a = [[4,1,0,1],[1,4,1,0],[0,1,4,1],[1,0,1,4]]
+    lu = [list(map(F,row)) for row in a]
+    for k in range(3):
+        for i in range(k+1,4):
+            lu[i][k] /= lu[k][k]
+            for j in range(k+1,4):
+                lu[i][j] -= lu[i][k]*lu[k][j]
+    check((lu[1][3],lu[3][1])==(F(-1,4),F(-1,15)), "习题 3.8 带内填充")
+    print("§3.1–3.5 已核对点载荷、平方根分解、舍入、带内填充与 3–32 阶的主元、计数、逆和条件数。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
     args = parser.parse_args()
     linear_systems()
     least_squares()
+    special_matrices()
     hilbert_tables(args.numbers_only)
     print("§2.1–2.6 子式计数、矩阵恒等式、两列解与三种计算量已复算。")
     with localcontext() as context:

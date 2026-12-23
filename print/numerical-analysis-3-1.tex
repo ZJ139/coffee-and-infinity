@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第3章　特殊矩阵}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={3.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 3.1 引言\par}\vspace{6pt}
+{\large 第3章　特殊矩阵\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　一根拉紧的轻绳两端固定，等距标出五个内点。在正中间的点挂一个小砝码。写平衡方程时，每个内点只和左右邻点有关。如果先消去正中间的位移，原先互不相邻的两个点会不会出现在彼此的方程里？先消最左端的内点又会怎样？
+
+\textbf{教材范围}　第 87 页 §3.1。教材提出两种节省计算量的可能，分别来自对称正定性和带状结构。本节用一个补充模型把两种机制分开，并为 §3.4 的比较原理准备一个可以手算的例子。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{3.1.1 五个未知量与一处载荷}\label{ux4e94ux4e2aux672aux77e5ux91cfux4e0eux4e00ux5904ux8f7dux8377}
+
+取向下为正，设各点的位移为 \(x_0,\ldots,x_6\)，两端固定给出 \(x_0=x_6=0\)。在小斜率模型中，各段张力的水平分量相同。相邻两段对第 \(i\) 个点的竖直合力正比于左右斜率之差。把公共系数并入外力的单位，平衡方程就是
+
+\[
+(x_i-x_{i-1})-(x_{i+1}-x_i)=f_i,
+\qquad 1\le i\le5.
+\]
+
+砝码只挂在中央，取 \(f_3=1\)，其余 \(f_i=0\)。以 \(e_k\) 记第 \(k\) 个单位坐标向量，方程组为
+
+\[
+T_5x=e_3,\qquad
+T_5=\begin{pmatrix}
+2&-1&0&0&0\\
+-1&2&-1&0&0\\
+0&-1&2&-1&0\\
+0&0&-1&2&-1\\
+0&0&0&-1&2
+\end{pmatrix}.
+\]
+
+先不用消元。设 \(d_i=x_i-x_{i-1}\)。平衡方程说 \(d_i-d_{i+1}=f_i\)，所以前三段增量相同，后三段也相同，过第三点时增量下降 \(1\)。若前者为 \(s\)，后者便为 \(s-1\)。两端等高要求
+
+\[
+3s+3(s-1)=0.
+\]
+
+由此 \(s=\frac12\)，逐段相加得到
+
+\[
+x=\left(\frac12,1,\frac32,1,\frac12\right)^{\mathsf T}.
+\]
+
+这个解有两个值得记住的特点。位移在受力点两侧各成一条直线。虽然只有一个点受力，五个内点却全都移动了。
+
+\Needspace{6\baselineskip}\section{3.1.2 从哪里开始消元}\label{ux4eceux54eaux91ccux5f00ux59cbux6d88ux5143}
+
+从第一行解出 \(x_1=\frac12x_2\)，代入第二行，便得到
+
+\[
+\frac32x_2-x_3=0.
+\]
+
+第一点只剩一个邻点。消去它只改了第二点自己的系数。余下四个方程仍然按原来的次序排成一条链。
+
+换一种顺序，先由第三行解出
+
+\[
+x_3=\frac{1+x_2+x_4}{2}.
+\]
+
+代入第二行和第四行得到
+
+\[
+\begin{aligned}
+-x_1+\frac32x_2-\frac12x_4&=\frac12,\\
+-\frac12x_2+\frac32x_4-x_5&=\frac12.
+\end{aligned}
+\]
+
+第二行里原来 \(x_4\) 的系数为零，现在变成了 \(-\frac12\)。第四行也多了一个 \(x_2\) 项。消元使原来的零位置出现非零元，这一现象称为\textbf{填充}。若按剩下四个点的顺序重新排紧，第二点和第四点成了邻居，矩阵仍是三对角的。说发生了填充，需要指明我们跟踪的是原来哪一对未知量。
+
+\textbf{一般规律}　把准备消去的未知量排到第一位。对称情形下，矩阵及右端项可以分块写成
+
+\[
+\begin{pmatrix}a&r^{\mathsf T}\\r&B\end{pmatrix}
+\begin{pmatrix}u\\v\end{pmatrix}
+=\begin{pmatrix}b\\c\end{pmatrix}.
+\]
+
+设 \(a\ne0\)。由第一行消去 \(u\)，余下系统为
+
+\[
+\left(B-\frac{rr^{\mathsf T}}{a}\right)v
+=c-\frac{b}{a}r.
+\]
+
+看第 \(i,j\) 个位置。只有 \(r_i,r_j\) 同时非零，该位置才会改变。若原来的 \(B_{ij}\) 为零，此时必定发生填充。找到主元列里的非零位置，就能在运算前预见这一轮可能改变的区域。
+
+\Needspace{6\baselineskip}\section{3.1.3 计算量为什么能降到线性}\label{ux8ba1ux7b97ux91cfux4e3aux4ec0ux4e48ux80fdux964dux5230ux7ebfux6027}
+
+假定还剩 \(m\) 个变量，需要更新一个 \(m\) 阶方块。一般稠密消元要更新 \(m^2\) 个位置。对称更新只需计算一个三角形中的 \(\frac{m(m+1)}2\) 个位置。把每处的一乘一减累加，并计入低阶的除法、开方开销，得到两种分解各自的首项
+
+\[
+\begin{aligned}
+2\sum_{m=1}^{n-1}m^2&=\frac23n^3+O(n^2),\\
+2\sum_{m=1}^{n-1}\frac{m(m+1)}2
+&=\frac13n^3+O(n^2).
+\end{aligned}
+\]
+
+这里用对称性节省了重复计算。正定性另有用处，它保证按自然次序消元，下一次需要开方的数仍为正。§3.2 会证明这个结论。单有对称性还不够，例如交换两个坐标的二阶矩阵就有零对角元。
+
+对三对角矩阵从左端往右消，主元下方至多有一个非零元，主元右方也至多有一个。只要除法能进行，每轮求一个乘子，更新一个对角元，合计一次除法、一次乘法和一次减法。分解仅用 \(3(n-1)\) 次四则运算。加上前代、回代，总量仍与 \(n\) 成正比。
+
+取 \(n=1000\)。稠密 LU 和稠密 Cholesky 分解的首项估计分别约为 \(6.67\times10^8\) 和 \(3.33\times10^8\) 次，按三对角结构分解只用 \(2997\) 次。三个数字都只计分解，不能把前两个数字当作实测时间。若一开始就用二维数组存下全部零元，光是初始化这个数组便可能花去平方量级的时间。
+
+\Needspace{6\baselineskip}\section{3.1.4 只改一个数会影响多远}\label{ux53eaux6539ux4e00ux4e2aux6570ux4f1aux5f71ux54cdux591aux8fdc}
+
+把五个内点推广到 \(n\) 个，记同样的三对角矩阵为 \(T_n\)。两端仍补上 \(x_0=x_{n+1}=0\)。把相邻差的平方展开并合并，得到
+
+\[
+\begin{aligned}
+\sum_{i=1}^{n+1}(x_i-x_{i-1})^2
+&=2\sum_{i=1}^n x_i^2-2\sum_{i=1}^{n-1}x_ix_{i+1}\\
+&=x^{\mathsf T}T_nx.
+\end{aligned}
+\]
+
+左端为零时所有差都为零，再利用边界值得到 \(x=0\)。这就证明了 \(T_n\) 对称正定，特别地，先前求出的平衡位置唯一。若把两端也松开，整根绳同时平移不改变任何相邻差，这段证明就少了最后一个关键条件。
+
+回到 \(n=5\)。先前的解其实是 \(T_5^{-1}\) 的第三列。这一列处处为正，已经说明矩阵很稀疏与它的逆很稀疏是两件事。如果把砝码从第三点移至第二点，折线的峰顶会移到哪里？峰值会变大还是变小？可以先在课程目录的点载荷实验中试算，再用下面的问题 A 验算。
+
+\Needspace{6\baselineskip}\section{3.1.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　把载荷向左移一格}\label{ux95eeux9898-a-ux628aux8f7dux8377ux5411ux5de6ux79fbux4e00ux683c}
+
+仍取五个内点，将单位载荷从第三点移至第二点。求出五个位移。若两个位置各放一个单位载荷，哪个点的位移最大？
+
+\textbf{解}　设前两段的增量是 \(s\)，后四段的增量就是 \(s-1\)。由 \(2s+4(s-1)=0\) 得 \(s=\frac23\)。逐段相加，得到
+
+\[
+T_5^{-1}e_2=\frac13(2,4,3,2,1)^{\mathsf T}.
+\]
+
+峰值为 \(\frac43\)，比原先的 \(\frac32\) 小。由线性性，同时放两个载荷时的位移为
+
+\[
+T_5^{-1}(e_2+e_3)=\frac16(7,14,15,10,5)^{\mathsf T}.
+\]
+
+第三点位移最大，为 \(\frac52\)。两个相邻点承受相同的外力，离固定端较远的一点移动得更多。
+
+\Needspace{6\baselineskip}\subsection{问题 B　消掉一个有许多邻点的变量}\label{ux95eeux9898-b-ux6d88ux6389ux4e00ux4e2aux6709ux8bb8ux591aux90bbux70b9ux7684ux53d8ux91cf}
+
+设一个变量与其余 \(m\) 个变量都有非零耦合，其余变量彼此没有耦合。矩阵实对称正定。先消去中心变量，余下矩阵的上三角部分出现多少个新非零元？先把其余变量逐个消去呢？
+
+\textbf{解}　把中心变量排在最前，§3.1.2 的 \(B\) 为对角矩阵，\(r\) 的分量全非零。消去中心后，每一对不同的外围变量之间都出现 \(-\frac{r_ir_j}{a}\)，故上三角新增 \(\frac{m(m-1)}2\) 处。若先消去外围变量，每次它都只和中心相连，更新只改中心的对角元，填充数为零。正定性保证两种顺序都能进行到底。
+
+\Needspace{6\baselineskip}\subsection{问题 C　对角元大是否就够了}\label{ux95eeux9898-c-ux5bf9ux89d2ux5143ux5927ux662fux5426ux5c31ux591fux4e86}
+
+取
+
+\[
+A=\begin{pmatrix}100&101\\101&100\end{pmatrix}.
+\]
+
+它的对角元都很大，消去第一个变量会怎样？这个方程组是否仍然有唯一解？
+
+\textbf{解}　第二个主元等于
+
+\[
+100-\frac{101^2}{100}=-\frac{201}{100}.
+\]
+
+矩阵的行列式为 \(-201\)，每个右端项仍有唯一解。沿 \((1,-1)^{\mathsf T}\) 方向的二次型值为 \(-2\)，故矩阵不正定。消元可以继续，实数范围内要求正对角元的平方根分解却已无法继续。
+
+\Needspace{6\baselineskip}\subsection{问题 D　线性时间与平方增长}\label{ux95eeux9898-d-ux7ebfux6027ux65f6ux95f4ux4e0eux5e73ux65b9ux589eux957f}
+
+假定 \(n\) 为奇数，\(T_nx=\mathbf 1\)，右端每个分量均为 \(1\)。不用消元，求出 \(x\) 的最大分量。如果所有载荷都增加同一个微小量 \(\delta>0\)，最大位移改变量如何随 \(n\) 增长？
+
+\textbf{解}　一次函数的二阶差为零，二次函数的二阶差为常数。边界要求试探函数在 \(0\) 与 \(n+1\) 处消失，因而令 \(x_i=C i(n+1-i)\)。代入得
+
+\[
+2x_i-x_{i-1}-x_{i+1}=2C.
+\]
+
+所以 \(C=\frac12\)，由唯一性这就是解。抛物线在整数点 \(i=\frac{n+1}2\) 取得最大值 \(\frac{(n+1)^2}{8}\)。载荷改变量为 \(\delta\mathbf 1\)，最大位移改变量恰为 \(\frac{\delta(n+1)^2}{8}\)。
+
+这里固定的是矩阵的三个对角系数和每个点的载荷单位。若从固定长度区间上的微分方程离散而来，右端还可能带有网格步长的平方，必须把这个因子一起计算。§3.3 将具体说明它从哪里来。
+
+\end{document}

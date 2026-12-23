@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第3章　特殊矩阵}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={3.5 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 3.5 注记\par}\vspace{6pt}
+{\large 第3章　特殊矩阵\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　矩阵
+
+\[
+A=\begin{pmatrix}1&-2\\-1&3\end{pmatrix}
+\]
+
+的第一行行和为负，§3.4 的最小值论证在这里走不通。如果把第二个未知量的单位改小一些，能否让两行的行和都变成正数？不求逆矩阵，试着由此证明 \(Ax\succeq0\) 蕴含 \(x\succeq0\)。
+
+\textbf{教材范围}　第 101 页 §3.5 的文献注记、定理 3.7，以及第 103 页习题 3.5---3.8。本节补出定理的证明，说明何时能算完分解、何时能继续回代，并分清带外的零元与带内的零元。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{3.5.1 怎样选择每个未知量的单位}\label{ux600eux6837ux9009ux62e9ux6bcfux4e2aux672aux77e5ux91cfux7684ux5355ux4f4d}
+
+先找出原证明在哪里用到了行和。若 \(x_j\) 是负的最小分量，则同一行中每个非对角元 \(a_{ji}\le0\) 都给出 \(a_{ji}x_i\le a_{ji}x_j\)。于是
+
+\[
+(Ax)_j\le x_j\sum_i a_{ji}.
+\]
+
+要靠这一行立即导出矛盾，就需要行和严格为正。行和正是 \(A\) 乘全一向量的结果。全一向量有什么特殊的地方？它实际上规定了我们直接比较各个 \(x_i\)，默认它们的计量单位相同。
+
+若改为比较 \(z_i=\frac{x_i}{g_i}\)，其中各 \(g_i>0\)，写 \(D=\operatorname{diag}(g_1,\ldots,g_n)\)，则
+
+\[
+x=Dz,\qquad Ax=(AD)z,\qquad AD\mathbf 1=Ag.
+\]
+
+为第 \(i\) 个未知量换单位，恰好给矩阵的第 \(i\) 列乘一个正数。非对角元仍非正，新的行和却可以改变符号。
+
+开头的矩阵若取 \(g=(t,1)^{\mathsf T}\)，便有
+
+\[
+Ag=\begin{pmatrix}t-2\\3-t\end{pmatrix}.
+\]
+
+只要 \(2<t<3\) 就行。取 \(t=\frac52\)，再把两个分量同时乘 \(2\)，得到便于计算的 \(g=(5,2)^{\mathsf T}\)。现在
+
+\[
+AD=\begin{pmatrix}5&-4\\-5&6\end{pmatrix},
+\qquad Ag=\begin{pmatrix}1\\1\end{pmatrix}.
+\]
+
+若 \(Ax\succeq0\)，则 \((AD)z\succeq0\)。由于新矩阵的行和全为正，\(z\) 不可能有负的最小分量。因此 \(z\succeq0\)，乘回正对角阵便得 \(x\succeq0\)。整个过程只试了一个向量。
+
+\Needspace{6\baselineskip}\section{3.5.2 从一个正向量得到比较原理}\label{ux4eceux4e00ux4e2aux6b63ux5411ux91cfux5f97ux5230ux6bd4ux8f83ux539fux7406}
+
+沿用上一讲的逐项偏序。下文写 \(g>0\) 表示每一个分量都严格为正。
+
+\textbf{定理 3.7}　设实方阵 \(A\) 的非对角元均非正。若存在向量 \(g>0\) 使 \(Ag>0\)，则 \(A\) 为单调矩阵。具备这两个条件的矩阵称为非奇异 M 矩阵，教材在此简称 M 矩阵。
+
+\textbf{证明}　任取满足 \(Ax\succeq0\) 的向量 \(x\)。选取下标 \(j\) 使
+
+\[
+m=\frac{x_j}{g_j}=\min_i\frac{x_i}{g_i}.
+\]
+
+对每个 \(i\) 都有 \(x_i\ge mg_i\)，在第 \(j\) 个分量取等。若 \(m<0\)，由非对角元的符号，
+
+\[
+\begin{aligned}
+0\le (Ax)_j
+&=a_{jj}mg_j+\sum_{i\ne j}a_{ji}x_i\\
+&\le a_{jj}mg_j+\sum_{i\ne j}a_{ji}mg_i\\
+&=m(Ag)_j<0.
+\end{aligned}
+\]
+
+矛盾。因此 \(m\ge0\)，从而 \(x\succeq0\)。若 \(Ax=0\)，把这一结论用于 \(x\) 与 \(-x\) 得 \(x=0\)，故方阵 \(A\) 可逆。再令 \(Ax=e_k\)，逐列得到 \(A^{-1}\succeq0\)，证毕。
+
+\textbf{为什么这个判据有用}　不论矩阵阶数多大，验证给定的 \(g\) 只需计算一次矩阵与向量的乘积。对于主对角元为 \(2\)、相邻项为 \(-1\) 的 \(T_n\)，大多数行的行和都为零。若只试 \(\mathbf 1\) 就无法得到严格不等式。习题 3.4 的二次函数正好提供另一个选择，
+
+\[
+g_i=\frac{i(n+1-i)}2,\qquad T_ng=\mathbf 1.
+\]
+
+更进一步，设 \(r\) 为残差，\(Ae=r\)。已知 \(Ag>0\)，令
+
+\[
+\eta=\max_i\frac{|r_i|}{(Ag)_i}.
+\]
+
+由 \(-\eta Ag\preceq r\preceq\eta Ag\) 和比较原理，立即得到 \(|e_i|\le\eta g_i\)。所以找到一个合适的 \(g\)，既能证明单调性，又能把残差转为误差上界。
+
+\Needspace{6\baselineskip}\section{3.5.3 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 3.5　能算完分解就能回代吗}\label{ux4e60ux9898-3.5-ux80fdux7b97ux5b8cux5206ux89e3ux5c31ux80fdux56deux4ee3ux5417}
+
+设 \(n\ge3\)。按式 (3.4)，三对角矩阵 \(T\) 的下、主、上对角元分别记为 \(a_j,b_j,c_j\)，两端补 \(a_1=c_n=0\)。已知
+
+\[
+|b_j|\ge |a_j|+|c_j|,\qquad
+c_j\ne0\quad(1\le j<n),
+\]
+
+其中占优不等式对末行也成立。证明无需选主元即可用追赶法构造 \(T=LU\)。若允许某个上对角元为零，构造一个奇异矩阵，使这样的分解也不存在。
+
+\textbf{解}　要构造分解，需要用作除数的只有 \(u_1,\ldots,u_{n-1}\)。最后一个主元 \(u_n\) 只要能算出来即可。由 \(u_1=b_1\) 得 \(|u_1|\ge|c_1|>0\)。若已知 \(|u_{j-1}|\ge|c_{j-1}|>0\)，则
+
+\[
+\begin{aligned}
+|u_j|
+&=\left|b_j-a_j\frac{c_{j-1}}{u_{j-1}}\right|\\
+&\ge |b_j|-|a_j|\left|\frac{c_{j-1}}{u_{j-1}}\right|\\
+&\ge |b_j|-|a_j|\ge |c_j|.
+\end{aligned}
+\]
+
+对 \(j<n\)，右端严格为正。归纳到 \(j=n\)，所有乘子和主元都已算出，按式 (3.5)、(3.6) 填入两个因子即可。末行只得到 \(|u_n|\ge0\)。例如把 \(T_n\) 两端的对角元改为 \(1\)，各行和全为零。递推给出前 \(n-1\) 个主元均为 \(1\)，末主元恰为零。这说明能分解仍可能无法唯一求解。
+
+要让分解本身失败，就要让零主元\textbf{提前出现}，还要在它下方留下一个非零元。取
+
+\[
+T=\begin{pmatrix}
+1&-1&0\\
+-1&1&0\\
+0&-1&1
+\end{pmatrix}.
+\]
+
+各行都弱对角占优，只有 \(c_2\) 为零，前两行互为相反数。若存在单位下三角 \(L\) 与上三角 \(U\) 使 \(T=LU\)，比较第一行和第一列，得 \(u_{11}=1\)，\(u_{12}=-1\)，\(l_{21}=-1\)，\(l_{31}=0\)。再比较第二个对角元得 \(u_{22}=0\)。于是
+
+\[
+(LU)_{32}=l_{31}u_{12}+l_{32}u_{22}=0,
+\]
+
+与 \(T_{32}=-1\) 矛盾。这里已经排除了所有这样的三角分解，不能仅凭某一种算法遇到除零就下结论。
+
+\Needspace{6\baselineskip}\subsection{习题 3.6　换行以后乘子跟着谁走}\label{ux4e60ux9898-3.6-ux6362ux884cux4ee5ux540eux4e58ux5b50ux8ddfux7740ux8c01ux8d70}
+
+设 \(T\) 为 \(n\) 阶三对角矩阵，\(n\ge3\)。证明存在置换矩阵 \(P\)，使 \(PT=L^{(1)}U^{(1)}\)，其中单位下三角因子每行至多两个非零元，上三角因子每行至多三个非零元。这里把原题沿用式 (3.12) 的 \(A\) 统一写成 \(T\)。
+
+\textbf{证明}　跟着一行记录它已经用过几个非零乘子。第 \(j\) 轮开始时，前 \(j-1\) 行已经定下。第 \(j\) 行在尚未处理的部分只可能在第 \(j,j+1\) 列非零，至多带有一个过去的乘子。再往下各行仍为原行，没有乘子。这些性质在 \(j=1\) 时成立。
+
+若第 \(j\) 个主元非零，用这一行去消第 \(j+1\) 行的首项。后者刚刚第一次参与消元，最多记入一个乘子，最右的非零元不会超过第 \(j+2\) 列。若主元为零而下方非零，交换两行，连以前记录的乘子一起交换。落下来的旧行在本列已经为零，不会再添乘子。若两项都为零，直接保留当前行，令这一列下方的乘子为零即可。
+
+这样新定下的行只可能在第 \(j,j+1,j+2\) 列非零，超出矩阵的列略去。下一行又满足归纳假设。直至最后，把每次行交换按发生次序合成为 \(P\)，已定下的行组成 \(U^{(1)}\)。每个乘子跟着对应的被消元行，填入 \(L^{(1)}\) 的相应列。将消元时减去的各行倍数加回，就有 \(PT=L^{(1)}U^{(1)}\)。每行至多一个乘子，加上对角元恰给出所求上界。
+
+\textbf{补充}　这个命题说的是存在一种换行顺序。如果每一轮都选绝对值最大的候选主元，结论中关于下三角因子每行的界可能失效。取
+
+\[
+T=\begin{pmatrix}1&1&0\\2&1&1\\0&2&1\end{pmatrix}.
+\]
+
+第一次把第二行换上去，原第一行用乘子 \(\frac12\) 消成 \((0,\frac12,-\frac12)\)。第二次把原第三行换上去，同一行又用乘子 \(\frac14\)。最终行序为 \(2,3,1\)，且
+
+\[
+L=\begin{pmatrix}1&0&0\\0&1&0\\\frac12&\frac14&1\end{pmatrix},
+\qquad
+U=\begin{pmatrix}2&1&1\\0&2&1\\0&0&-\frac34\end{pmatrix}.
+\]
+
+这里每列在对角线下方至多一个乘子，末行却有三个非零元。数值计算中避免过小主元仍很重要，应把这个存在性证明与浮点运算中的策略分开。
+
+\Needspace{6\baselineskip}\subsection{习题 3.7　带外为什么不会填充}\label{ux4e60ux9898-3.7-ux5e26ux5916ux4e3aux4ec0ux4e48ux4e0dux4f1aux586bux5145}
+
+设 \(B\) 为 \(\operatorname{Band}(p,q)\) 型矩阵。证明不换行的常规消元所得分解 \(B=LU\) 中，\(L\) 为 \(\operatorname{Band}(p,0)\) 型，\(U\) 为 \(\operatorname{Band}(0,q)\) 型。
+
+\textbf{证明}　从右下角的剩余方块看。设第 \(k\) 轮开始时带外都为零，以 \(b^{(k)}_{ij}\) 表示此时的元素。主元行中 \(j>k+q\) 处全为零，直接交给 \(U\) 的这一行符合上带宽。主元列中 \(i>k+p\) 处也为零，故以非零主元算出的乘子在这些行全为零。更新式为
+
+\[
+b^{(k+1)}_{ij}
+=b^{(k)}_{ij}-l_{ik}u_{kj},\qquad i,j>k.
+\]
+
+只有 \(k<i\le k+p\) 且 \(k<j\le k+q\) 的位置可能改变。此时 \(i-j\le p-1\) 且 \(j-i\le q-1\)，都在带内。若 \(p=0\) 或 \(q=0\)，这个更新区域为空。归纳即得结论。若遇到主元列从对角线起全为零，约定该列乘子全取零并跳过这一列，结论仍成立。
+
+\textbf{题意边界}　若只假设存在某个三角分解，还允许奇异矩阵的自由乘子任意选取，就不能断言每一种分解都保带。例如 \(B=\operatorname{diag}(0,1,1)\) 是对角阵。取 \(U=B\)，\(L=I+e_3e_1^{\mathsf T}\)，仍有 \(LU=B\)，但 \(L\) 已非对角阵。通常的非奇异情形下，单位下三角分解若存在便唯一，没有这个歧义。
+
+\Needspace{6\baselineskip}\subsection{习题 3.8　带内的零为什么会消失}\label{ux4e60ux9898-3.8-ux5e26ux5185ux7684ux96f6ux4e3aux4ec0ux4e48ux4f1aux6d88ux5931}
+
+设 \(n\ge4\)，矩阵 \(A\) 为 \(\operatorname{Band}(3,3)\) 型，第二条上、下对角线原本全为零。说明不换行消元后，这两条对角线在相应的三角因子中一般不会保持全零。
+
+\textbf{解}　看第一轮之后的第 \((2,4)\) 与第 \((4,2)\) 个位置。假定前两次主元非零，按更新公式，
+
+\[
+u_{24}=-\frac{a_{21}a_{14}}{a_{11}},\qquad
+l_{42}=-\frac{a_{41}a_{12}}{a_{11}u_{22}}.
+\]
+
+其中两项原值都是零，被减去的乘积却只用到了第一条和第三条邻对角线。取
+
+\[
+A=\begin{pmatrix}
+4&1&0&1\\
+1&4&1&0\\
+0&1&4&1\\
+1&0&1&4
+\end{pmatrix}.
+\]
+
+其二次型中每个交叉项按 \(2x_ix_j\ge-x_i^2-x_j^2\) 估计，每个坐标只参与两次，故 \(x^{\mathsf T}Ax\ge2\|x\|_2^2\)。由正定性，分解能完成。实际算得
+
+\[
+u_{22}=\frac{15}{4},\qquad
+u_{24}=-\frac14,\qquad l_{42}=-\frac1{15}.
+\]
+
+更高阶时在右下方直和一个单位阵即可。这里第 \((1,3)\) 个位置仍为零，结论只说明整条零对角线未必保持，不要求原有的零全部消失。
+
+\Needspace{6\baselineskip}\section{3.5.4 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　正向量一定找得到吗}\label{ux95eeux9898-a-ux6b63ux5411ux91cfux4e00ux5b9aux627eux5f97ux5230ux5417}
+
+设 \(A\) 单调。证明一定存在 \(g>0\) 使 \(Ag>0\)。若去掉非对角元非正的条件，仅凭这样一个向量，能否反推单调性？
+
+\textbf{证明}　取 \(g=A^{-1}\mathbf 1\)。由于 \(A^{-1}\) 非负且可逆，每一行至少有一个正元素，故行和全为正。又 \(Ag=\mathbf 1>0\)。反过来，取
+
+\[
+A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad g=\mathbf 1.
+\]
+
+此时 \(Ag=(2,1)^{\mathsf T}>0\)，但 \(A^{-1}\) 的右上元素为 \(-1\)。所以只在非对角元非正的矩阵类中，向量条件才由上述两向论证给出等价判据。
+
+\Needspace{6\baselineskip}\subsection{问题 B　同一个向量能否保证迭代收敛}\label{ux95eeux9898-b-ux540cux4e00ux4e2aux5411ux91cfux80fdux5426ux4fddux8bc1ux8fedux4ee3ux6536ux655b}
+
+设 \(A,g\) 满足定理 3.7。令 \(D\) 为 \(A\) 的对角部分，\(R=D-A\)。证明从任意初值出发的雅可比迭代
+
+\[
+x^{(m+1)}=D^{-1}(Rx^{(m)}+b)
+\]
+
+收敛到 \(Ax=b\) 的解。可以先把各分量的误差除以 \(g_i\) 再比较。
+
+\textbf{证明}　由 \(R\succeq0\) 与 \(Dg>Rg\) 得所有 \(a_{ii}>0\)。令
+
+\[
+q=\max_i\frac{(Rg)_i}{a_{ii}g_i}<1,\qquad
+\|z\|_g=\max_i\frac{|z_i|}{g_i}.
+\]
+
+逐项估计得
+
+\[
+|(D^{-1}Rz)_i|
+\le\frac{(Rg)_i}{a_{ii}}\|z\|_g
+\le qg_i\|z\|_g.
+\]
+
+由定理 3.7，解 \(x_\ast\) 存在且唯一。将它满足的等式从迭代式中减去，得到误差递推 \(e^{(m+1)}=D^{-1}Re^{(m)}\)。因此 \(\|e^{(m)}\|_g\le q^m\|e^{(0)}\|_g\)。有限多个 \(g_i\) 都是固定正数，故各分量的误差都趋于零。
+
+\Needspace{6\baselineskip}\subsection{问题 C　如何选取最有利的单位}\label{ux95eeux9898-c-ux5982ux4f55ux9009ux53d6ux6700ux6709ux5229ux7684ux5355ux4f4d}
+
+对开头的矩阵取 \(g=(t,1)^{\mathsf T}\)，\(2<t<3\)。求使问题 B 中 \(q\) 最小的 \(t\)。这个收缩因子能否由某个非零误差向量达到？
+
+\textbf{解}　此时
+
+\[
+D^{-1}R=\begin{pmatrix}0&2\\\frac13&0\end{pmatrix},
+\qquad q(t)=\max\left\{\frac2t,\frac t3\right\}.
+\]
+
+前者严格递减，后者严格递增。两者相等处 \(t=\sqrt6\) 在给定区间内，因而给出唯一最小值 \(\sqrt{\frac23}\)。此时 \(D^{-1}Rg=qg\)，初始误差取 \(g\) 即在每一轮达到该因子。用未经加权的无穷范数估计，第一行的绝对行和为 \(2\)，单凭它看不出收敛。
+
+\Needspace{6\baselineskip}\subsection{问题 D　只有部分行的行和严格为正}\label{ux95eeux9898-d-ux53eaux6709ux90e8ux5206ux884cux7684ux884cux548cux4e25ux683cux4e3aux6b63}
+
+设 \(A\) 的非对角元非正，各行和非负。从第 \(i\) 行可以走到第 \(j\) 行，指 \(i\ne j\) 且 \(a_{ij}<0\)。证明 \(A\) 单调当且仅当每一行都能沿有限次这样的移动到达某个行和严格为正的行。起点本身合格时允许零次移动。
+
+\textbf{证明}　若条件成立，假设 \(Ax\succeq0\) 而 \(x\) 有负的最小分量。按 §3.4 的最小值论证，取到该值的行只能有零行和，且从该行一步能到达的分量也都取到同样的最小值。沿给定路径走到正行和的行便得矛盾。故 \(A\) 单调。
+
+反之，设 \(S\) 为所有无法到达正行和的行的集合，且 \(S\) 非空。从 \(S\) 内不能一步走到外部，否则可以接上外部通往正行和的路径。把 \(S\) 的行列同时排到最前，便有
+
+\[
+PAP^{\mathsf T}=\begin{pmatrix}B&0\\C&E\end{pmatrix}.
+\]
+
+由于 \(S\) 内所有行的行和为零，\(B\mathbf 1=0\)，故 \(B\) 奇异。由分块三角矩阵的行列式公式，\(A\) 也奇异。若 \(S\) 包含所有行，直接由 \(A\mathbf 1=0\) 得同样结论。必要性得证。
+
+\Needspace{6\baselineskip}\section{3.5.5 本章回看与阅读线索}\label{ux672cux7ae0ux56deux770bux4e0eux9605ux8bfbux7ebfux7d22}
+
+对同一个 \(T_n\)，相邻差的平方和保证主元为正，每轮只更新一个对角元使计算量降到线性。再利用负最小值沿邻项传递的性质，还能由残差逐点估计误差。
+
+教材第 101 页指出，实系数自伴边值问题的离散常产生对称系统。关于 Cholesky 分解的舍入误差，可读 Higham《数值算法的精度与稳定性》第 10 章（1996 年版）。关于单调矩阵与迭代法，可读 Varga《矩阵迭代分析》及 Axelson《线性方程组的迭代解法》第 6 章。
+
+第四章将研究向量的不动点迭代。届时还会用到问题 C 的想法，选择适当的范数来证明收敛。
+
+\end{document}
