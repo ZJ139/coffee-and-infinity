@@ -1,0 +1,407 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第5章　对称矩阵的特征值与特征向量}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={5.6 三对角矩阵的特征值},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 5.6 三对角矩阵的特征值\par}\vspace{6pt}
+{\large 第5章　对称矩阵的特征值与特征向量\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　已知一个四阶实对称矩阵有四个不同的特征值，全在 \((-4,4)\) 中。只想找第二大的一个。若在 \(2\) 处算得 \(\det(T-2I)>0\)，能断定它在 \(2\) 的左边还是右边吗？若再知道 \(T-2I\) 的前四个顺序主子式依次为 \(1,-4,0,4\)，能作出决定吗？这里假定 \(T\) 是次对角元全非零的三对角矩阵。
+
+\textbf{教材范围}　第 156---162 页 §5.6，定理 5.8、5.9，例 5.7、5.8 与表 5.2。第 176 页习题 5.3 与第 178 页习题 5.13 分别用到区间计数和残差估计。本节补证零项的处理规则，并核对两例中最后一位小数。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{5.6.1 行列式多留下了什么信息}\label{ux884cux5217ux5f0fux591aux7559ux4e0bux4e86ux4ec0ux4e48ux4fe1ux606f}
+
+把特征值按从大到小的顺序排列，重数也算进去。第二大特征值超过 \(2\)，当且仅当有至少两个特征值超过 \(2\)。行列式是四个因子 \(\lambda_j-2\) 的乘积。知道它为正，只能断定负因子的个数是偶数。超过 \(2\) 的特征值可能有 \(0\) 个、\(2\) 个或 \(4\) 个。要选对区间，得把这个数算出来。
+
+上一节已将实对称矩阵正交相似地化成三对角矩阵 \(T\)。记 \(t_{rr}=a_r\)，\(t_{r-1,r}=t_{r,r-1}=b_r\)，记 \(T_r\) 为左上角的 \(r\) 阶主子矩阵。算行列式时，把沿途出现的低阶行列式也记下来，
+
+\[
+p_0(t)=1,\qquad p_r(t)=\det(T_r-tI_r),\quad 1\le r\le n.
+\]
+
+按末行展开。对角元贡献 \((a_r-t)p_{r-1}(t)\)。次对角元的代数余子式带负号，删去末行和倒数第二列后，最后一列只剩一个 \(b_r\)，再按这一列展开便得到
+
+\[
+\begin{aligned}
+p_1(t)&=a_1-t,\\
+p_r(t)&=(a_r-t)p_{r-1}(t)-b_r^2p_{r-2}(t),\quad 2\le r\le n.
+\end{aligned}
+\]
+
+因此在给定的 \(t\) 处，要算 \(p_n(t)\)，前面各项本就要依次算出。沿途只额外比较符号，就能读出想要的名次。下面解释这种比较为什么有效。
+
+若某个 \(b_k=0\)，则 \(T\) 从第 \(k-1\) 行和第 \(k\) 行之间分成两个独立的对角块。将所有这样的切口都断开，各块分别计数后相加。同一特征值可能在多个块中出现，每次都要计入。以下先设 \(b_2,\ldots,b_n\) 全非零。
+
+\Needspace{6\baselineskip}\section{5.6.2 逐阶添加一行一列}\label{ux9010ux9636ux6dfbux52a0ux4e00ux884cux4e00ux5217}
+
+\textbf{定理 5.8（柯西交错定理的严格形式）}　设 \(T\) 如上。每个 \(p_r\) 都有 \(r\) 个互异实根。对 \(1\le r<n\)，\(p_{r+1}\) 的每两个相邻根之间恰有一个 \(p_r\) 的根。教材设 \(n\ge3\)，下面的起始情形同时给出 \(n=2\) 的结论。
+
+\textbf{证明}　\(p_1\) 只有一个根 \(a_1\)。在这个根处，\(p_2(a_1)=-b_2^2<0\)，而 \(p_2\) 在正负无穷处都趋于正无穷，因此在 \(a_1\) 两侧各有一根。
+
+假设 \(p_{r-1}\) 与 \(p_r\) 的根已经严格交错，记 \(p_r\) 的根为 \(x_1<\cdots<x_r\)。要找 \(p_{r+1}\) 的根，恰可在这些点上试符号，因为递推式中含 \(p_r\) 的一项消失了，
+
+\[
+p_{r+1}(x_j)=-b_{r+1}^2p_{r-1}(x_j).
+\]
+
+在 \(x_j\) 与 \(x_{j+1}\) 之间，\(p_{r-1}\) 只经过一个单根，两端异号。于是 \(p_{r+1}\) 在这两端也异号。由介值定理，每个内间隙至少有一根，至此找到了 \(r-1\) 根。
+
+还差两根。每个 \(p_k(t)\) 的首项为 \((-t)^k\)，所以在最小根左侧为正。因 \(x_1\) 小于 \(p_{r-1}\) 的全部根，\(p_{r+1}(x_1)<0\)，而在充分靠左处为正。另一端，\(p_{r-1}(x_r)\) 的符号为 \((-1)^{r-1}\)，所以 \(p_{r+1}(x_r)\) 的符号为 \((-1)^r\)，与充分靠右处的 \((-1)^{r+1}\) 相反。两侧因而各有一根。合计已达次数 \(r+1\)，每个间隙恰有一根，且全是单根。归纳完成。
+
+这里有两处依赖 \(b_k\ne0\)。其一，递推式在每个 \(x_j\) 处都保留了一个严格的符号。其二，序列中不可能有相邻两项同时为零，否则逆用递推式会一路推出 \(p_0(t)=0\)。
+
+\Needspace{6\baselineskip}\section{5.6.3 同号次数与零项}\label{ux540cux53f7ux6b21ux6570ux4e0eux96f6ux9879}
+
+\textbf{定理 5.9（施图姆序列的计数性质）}　对实数 \(\vartheta\)，依次写出 \(p_0(\vartheta),\ldots,p_n(\vartheta)\)。内部零项暂取前一项的符号，若末项为零则略去末项。记相邻两项同号的次数为 \(s_n(\vartheta)\)，则
+
+\[
+s_n(\vartheta)=\#\{j:\lambda_j>\vartheta\}.
+\]
+
+\textbf{证明}　先设所有项均不为零。记 \(l_r\) 为 \(p_r\) 小于 \(\vartheta\) 的根数，\(g_r\) 为大于 \(\vartheta\) 的根数，并约定 \(l_0=g_0=0\)。每越过一个单根符号就翻转一次，故 \(p_r(\vartheta)\) 的符号为 \((-1)^{l_r}\)。
+
+将 \(p_r\) 与 \(p_{r-1}\) 的根从左向右合在一起读。按定理 5.8，先碰到一个 \(p_r\) 的根，再碰到一个 \(p_{r-1}\) 的根，依次交替。因此在任何位置停下，\(l_r-l_{r-1}\) 只能为 \(0\) 或 \(1\)，这也包括停在全部根的左侧或右侧。又
+
+\[
+g_r-g_{r-1}=(r-l_r)-(r-1-l_{r-1})
+=1-(l_r-l_{r-1}).
+\]
+
+两项同号时，左侧根数相等，右侧恰好多一根。两项异号时，右侧根数相等。把 \(r=1,\ldots,n\) 的增量相加，左边消去中间各项，右边恰好数了相邻同号的次数。
+
+再设有零项。把 \(\vartheta\) 向右移极小的一段，使各非零项符号不变，新点不是任何 \(p_r\) 的根，而且途中不越过别的根。有限个多项式总共只有有限个根，故能这样选。右移后，严格大于阈值的特征值个数不变。
+
+若 \(0<j<n\) 且 \(p_j(\vartheta)=0\)，则
+
+\[
+p_{j+1}(\vartheta)=-b_{j+1}^2p_{j-1}(\vartheta).
+\]
+
+左右两项异号。无论中间补正还是补负，这两个相邻对恰有一次同号。多个内部零项不会相邻，各自涉及的相邻对互不重叠，故都可以沿用前号。
+
+若 \(p_n(\vartheta)=0\)，设它是从小到大的第 \(i\) 个根。右移后，\(p_n\) 左边有 \(i\) 个根，由交错性 \(p_{n-1}\) 左边有 \(i-1\) 个根，故最后一对异号，计数不增加。直接略去末项正好给出相同结果。证毕。
+
+\textbf{教材校注}　第 159 页的零项沿用前号，若也用于末项，会把等于阈值的特征值计入。例如 \(T=(2)\)，取 \(\vartheta=2\)，序列为 \(1,0\)。严格大于 \(2\) 的特征值有零个。若强令最后一对同号，数出的就是大于或等于 \(2\) 的个数。
+
+\Needspace{6\baselineskip}\section{5.6.4 按名次二分}\label{ux6309ux540dux6b21ux4e8cux5206}
+
+略去分块记号，以 \(s(t)\) 表示所有块合计的严格大于计数。排成 \(\lambda_1\ge\cdots\ge\lambda_n\) 后，对第 \(j\) 大特征值有
+
+\[
+\lambda_j>t\quad\Longleftrightarrow\quad s(t)\ge j.
+\]
+
+这就给出可以直接执行的二分法。取 \(H=\max_i\sum_k|t_{ik}|\)。由 \(Tx=\lambda x\) 和无穷范数的不等式，\(|\lambda|\le H\)。令 \(L=-H,\ U=H\)。每轮取 \(t=\frac{L+U}{2}\)，算出 \(s(t)\)。若 \(s(t)\ge j\)，令 \(L=t\)，否则令 \(U=t\)。注意后一种情形允许 \(\lambda_j=t\)，故保留右端点。即使几个块有共同的特征值，这个判据也照样成立。
+
+做完 \(k\) 轮，区间长为 \(\frac{2H}{2^k}\)。取新区间的中点近似 \(\lambda_j\)，绝对误差至多为 \(\frac{H}{2^k}\)。若要保证四舍五入到指定小数位，可继续二分，直到两个端点舍入相同。若恰好卡在舍入分界上，可直接在分界处检验是否为根并核对名次，再按约定处理恰好居中的数。
+
+同一套计数还给出区间中的根数。对 \(\alpha<\beta\)，设 \(m(\beta)\) 是 \(\beta\) 的重数，非根时取零。则
+
+\[
+\begin{aligned}
+\#\{j:\alpha<\lambda_j\le\beta\}&=s(\alpha)-s(\beta),\\
+\#\{j:\alpha<\lambda_j<\beta\}&=s(\alpha)-s(\beta)-m(\beta).
+\end{aligned}
+\]
+
+这解释了第 160 页开区间公式所需的端点条件。对每个不可再分的块，末项为零就贡献一个重数，故算 \(s(\beta)\) 时顺便就能求出 \(m(\beta)\)。
+
+\Needspace{6\baselineskip}\section{5.6.5 第二大特征值的末位}\label{ux7b2cux4e8cux5927ux7279ux5f81ux503cux7684ux672bux4f4d}
+
+\textbf{例 5.7}　求式 (5.32) 中矩阵
+
+\[
+T=\begin{pmatrix}
+3&1&0&0\\
+1&-1&2&0\\
+0&2&1&1\\
+0&0&1&1
+\end{pmatrix}
+\]
+
+的第二大特征值，结果保留三位小数。
+
+\textbf{解}　由绝对行和知 \(H=4\)。先手算几轮。取 \(\vartheta=0\)，递推给出 \(1,3,-4,-16,-12\)，同号三次。再取 \(\vartheta=2\)，得到开头的序列，
+
+\[
+1,\quad 1,\quad -4,\quad 0,\quad 4.
+\]
+
+把零暂作负号，共有两次同号，所以 \(\lambda_2>2\)，应保留右边。取 \(\vartheta=3\)，序列变成 \(1,0,-1,2,-3\)，只有一次同号。因末项非零，\(\lambda_2<3\)。现在已经把第二大特征值与最大的一个分开了。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/sturm-count.pdf}
+\par\smallskip\small 图 5.4　例 5.7 中的 \(s_4(\vartheta)\)。空心点表示左极限，实心点表示该处的值。要找第二大特征值，就找计数从 \(2\) 降到 \(1\) 的位置。\end{minipage}\end{center}
+
+\textbf{例 5.7 复算表}　从 \([-4,4]\) 出发。各轮中点都是分母为二的幂的有理数，下表保留精确值。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+\(k\) & \(\vartheta_k\) & \(s_4(\vartheta_k)\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(1\) & \(0\) & \(3\) \\
+\(2\) & \(2\) & \(2\) \\
+\(3\) & \(3\) & \(1\) \\
+\(4\) & \(2.5\) & \(1\) \\
+\(5\) & \(2.25\) & \(2\) \\
+\(6\) & \(2.375\) & \(2\) \\
+\(7\) & \(2.4375\) & \(2\) \\
+\(8\) & \(2.46875\) & \(1\) \\
+\(9\) & \(2.453125\) & \(1\) \\
+\(10\) & \(2.4453125\) & \(2\) \\
+\(11\) & \(2.44921875\) & \(2\) \\
+\(12\) & \(2.451171875\) & \(1\) \\
+\(13\) & \(2.4501953125\) & \(1\) \\
+\(14\) & \(2.44970703125\) & \(1\) \\
+\(15\) & \(2.449462890625\) & \(2\) \\
+\(16\) & \(2.4495849609375\) & \(1\) \\
+\(17\) & \(2.44952392578125\) & \(1\) \\
+\(18\) & \(2.449493408203125\) & \(1\) \\
+\end{longtable}
+
+第 \(13\) 轮结束后，区间为 \([2.44921875,2.4501953125]\)。它的长度已经小于 \(0.001\)，内部却仍含舍入分界 \(2.4495\)。第 \(18\) 轮结束后得到
+
+\[
+2.449462890625<\lambda_2<2.449493408203125.
+\]
+
+两端保留三位小数均为 \(2.449\)。本例还能独立核实。只为验算，将四阶递推展开并分解，得
+
+\[
+p_4(t)=(t^2-6)(t^2-4t+2).
+\]
+
+按降序四根为 \(2+\sqrt2,\sqrt6,2-\sqrt2,-\sqrt6\)。所以 \(\lambda_2=\sqrt6\)。分界点的平方 \(2.4495^2=6.00005025>6\)，再次说明第 160 页写的 \(2.450\) 不能作为正确舍入到三位小数的结果。
+
+实际计算时无需先求出多项式的系数。例如取 \(\vartheta=2.445\)，每次只用前两项便能得到
+
+\[
+\begin{aligned}
+p_1&=0.555,\\
+p_2&=-3.445\times0.555-1=-2.911975,\\
+p_3&=-1.445p_2-4p_1=1.987803875,\\
+p_4&=-1.445p_3-p_2=0.039598400625.
+\end{aligned}
+\]
+
+这样能避开 §5.2 中先求全部系数再代入带来的误差。若递推中两项几乎抵消，浮点数的符号仍可能失真，尤其在最后几轮。可靠的做法是提高精度复核可疑符号，或用带向外舍入的区间运算保住界。一个很小的数不能凭显示位数就当作精确的零。
+
+\Needspace{6\baselineskip}\section{5.6.6 两个相同的读数为何计数不同}\label{ux4e24ux4e2aux76f8ux540cux7684ux8bfbux6570ux4e3aux4f55ux8ba1ux6570ux4e0dux540c}
+
+\textbf{例 5.8}　对例 5.3 的矩阵 (5.16)，用例 5.6 的三对角化结果求最大特征值。教材表 5.2 的末两轮都显示 \(8.094\)，但同号次数分别是 \(0\) 和 \(1\)。能否复原这两行？
+
+\textbf{解}　要保留尚未舍入的三对角数据。由于递推中只出现 \(b_r^2\)，可以全程用有理数表示这些系数。对原矩阵
+
+\[
+A=\begin{pmatrix}
+4&1&2&1&2\\
+1&3&0&-3&4\\
+2&0&1&2&2\\
+1&-3&2&4&1\\
+2&4&2&1&1
+\end{pmatrix},
+\]
+
+例 5.6 的变换保持首个基向量 \(e_1\) 不变。设 \(Q^TAQ=T\)，\(q_j\) 是 \(Q\) 的第 \(j\) 列。由 \(AQ=QT\)，\(Aq_j\) 只含相邻三个方向。将 \(q_j\) 乘上 \(b_2\cdots b_j\)，记所得向量为 \(w_j\)，则 \(w_1=e_1\)。乘入这串因子后，下一项的系数正好变成 \(1\)。利用各列单位正交，得到一条独立复算公式，
+
+\[
+\begin{aligned}
+a_j&=\frac{w_j^TAw_j}{w_j^Tw_j},\\
+b_j^2&=\frac{w_j^Tw_j}{w_{j-1}^Tw_{j-1}}\quad(j\ge2),\\
+w_{j+1}&=Aw_j-a_jw_j-b_j^2w_{j-1}\quad(j<n).
+\end{aligned}
+\]
+
+\(j=1\) 时舍去最后一项。由此 \(a_1=4\)，\(w_2=(0,1,2,1,2)^T\)，所以 \(b_2^2=10\)，\(a_2=\frac{53}{10}\)。下一项为 \(w_3=\frac1{10}(0,27,-26,17,4)^T\)。继续递推得到
+
+\[
+\begin{aligned}
+(a_1,\ldots,a_5)
+&=\left(4,\frac{53}{10},\frac{97}{1710},
+\frac{20485}{3933},-\frac{36}{23}\right),\\
+(b_2^2,\ldots,b_5^2)
+&=\left(10,\frac{171}{100},\frac{155480}{29241},
+\frac{6156}{529}\right).
+\end{aligned}
+\]
+
+这里用原矩阵复核一组小规模数据。对已经化好的三对角矩阵，计数时直接读取其对角线和次对角线就够了。
+
+第四行的绝对行和最大，故 \(H=a_4+|b_4|+|b_5|\)，约为 \(10.925708105595\)。从 \([-H,H]\) 开始，取 \(\vartheta=0\) 得
+
+\[
+1,\quad 4,\quad \frac{56}{5},\quad
+-\frac{1061}{171},\quad -\frac{2113}{23},\quad 216.
+\]
+
+正好三次同号。这里只求最大特征值，只要出现一次同号，就把下界提到当前中点。若一次也没有，便把上界降到当前中点。
+
+\textbf{表 5.2 复算}　五阶矩阵须一直算到 \(p_5\)，故表头应为 \(s_5\)。以下使用未舍入的 \(H\) 和中点进行迭代，中点仅在列示时保留八位小数。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+\(k\) & \(\vartheta_k\) & \(s_5(\vartheta_k)\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(1\) & \(0.00000000\) & \(3\) \\
+\(2\) & \(5.46285405\) & \(2\) \\
+\(3\) & \(8.19428108\) & \(0\) \\
+\(4\) & \(6.82856757\) & \(2\) \\
+\(5\) & \(7.51142432\) & \(1\) \\
+\(6\) & \(7.85285270\) & \(1\) \\
+\(7\) & \(8.02356689\) & \(1\) \\
+\(8\) & \(8.10892398\) & \(0\) \\
+\(9\) & \(8.06624544\) & \(1\) \\
+\(10\) & \(8.08758471\) & \(1\) \\
+\(11\) & \(8.09825435\) & \(0\) \\
+\(12\) & \(8.09291953\) & \(1\) \\
+\(13\) & \(8.09558694\) & \(0\) \\
+\(14\) & \(8.09425323\) & \(0\) \\
+\(15\) & \(8.09358638\) & \(1\) \\
+\end{longtable}
+
+第 \(14\) 轮与第 \(15\) 轮的中点分居最大特征值两侧，最终区间两端都舍入为 \(8.094\)。若一开始就把教材的 \(10.926\) 当作精确的上界，二分仍然有效，但第 \(15\) 轮中点变成 \(8.0938026123046875\)，计数为 \(0\)。两组过程给出的区间不同，不能把其中一组的中点与另一组的计数混用。
+
+同一张表还没有用完。第 \(4\) 轮有两个特征值在右边，第 \(5\) 轮只剩一个，因此第二大特征值已被夹在这两轮的中点之间。只需从这段区间继续细分。每算一次 \(s\)，所有待求名次都得到一次比较。
+
+\textbf{代价}　预存 \(b_r^2\) 后，一次计数用 \(2(n-1)\) 次乘法，另需加减和符号比较。除系数外，只要保存相邻两项、符号和计数。若分别求 \(m\) 个特征值，每个二分 \(40\) 轮，约需 \(80mn\) 次乘法。若从稠密的实对称矩阵出发，按 §5.5 的算法，每次处理 \(r\) 阶尾块，矩阵与向量相乘约需 \(r^2\) 次乘法，更新对称矩阵的一个三角部分另需约 \(r^2\) 次。求和得三对角化共需约 \(\frac{2n^3}{3}\) 次乘法。第 162 页沿用的 \(\frac{n^3}{3}\) 只相当于其中一项。求少数几个特征值时，主要代价往往花在前面的三对角化上。\(40\) 轮给出的是与 \(H\) 成比例的绝对误差界，靠近零的特征值未必能据此得到九位有效数字。
+
+\Needspace{6\baselineskip}\section{5.6.7 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 5.3　参数越过临界值}\label{ux4e60ux9898-5.3-ux53c2ux6570ux8d8aux8fc7ux4e34ux754cux503c}
+
+设 \(\alpha\) 为实数。用施图姆序列讨论
+
+\[
+T=\begin{pmatrix}
+3&1&0&0\\
+1&2&-2&0\\
+0&-2&4&\alpha\\
+0&0&\alpha&1
+\end{pmatrix}
+\]
+
+在 \((0,1)\) 内的特征值个数。教材要求分 \(5\alpha^2>8\) 与 \(5\alpha^2<8\) 两种情形，以下也处理等号。
+
+\textbf{解}　先设 \(\alpha\ne0\)。两个端点的序列为
+
+\[
+\begin{aligned}
+t=0&:\quad 1,\quad3,\quad5,\quad8,\quad8-5\alpha^2,\\
+t=1&:\quad 1,\quad2,\quad1,\quad-5,\quad-\alpha^2.
+\end{aligned}
+\]
+
+第二行有三次同号，而且 \(1\) 不是特征值。第一行前三对同号，最后一对仅在 \(5\alpha^2<8\) 时同号。若恰好相等，末项为零，按严格大于的约定略去，零特征值不会落入开区间。因此所求个数为
+
+\[
+s_4(0)-s_4(1)=
+\begin{cases}
+1,&5\alpha^2<8,\\
+0,&5\alpha^2\ge8.
+\end{cases}
+\]
+
+若 \(\alpha=0\)，最后一个对角元单独构成一块，它的特征值 \(1\) 不在开区间中。三阶块在两端的同号次数分别为 \(3\) 和 \(2\)，且 \(p_3(1)=-5\ne0\)，故开区间内恰有一个特征值。此时若直接用整矩阵的 \(s(0)-s(1)\)，会多计右端点。
+
+\Needspace{6\baselineskip}\subsection{习题 5.13　最后一个对角元有多准}\label{ux4e60ux9898-5.13-ux6700ux540eux4e00ux4e2aux5bf9ux89d2ux5143ux6709ux591aux51c6}
+
+设 \(A\) 实对称，经过豪斯霍尔德化简及 QR 迭代，得到正交矩阵 \(Q\) 与三对角矩阵 \(T=Q^TAQ\)。若 \(|t_{n,n-1}|<\varepsilon\)，证明 \(A\) 有一个特征值 \(\lambda\) 满足 \(|\lambda-t_{nn}|<\varepsilon\)。
+
+\textbf{证明}　观察最后一列。取 \(u=Qe_n\)，则 \(\|u\|_2=1\)，而
+
+\[
+(A-t_{nn}I)u
+=Q(T-t_{nn}I)e_n
+=t_{n-1,n}Qe_{n-1}.
+\]
+
+右边的范数小于 \(\varepsilon\)。由实对称矩阵的谱定理，取 \(A\) 的标准正交特征向量组 \(v_j\)，将 \(u\) 展成 \(\sum_j c_jv_j\)。于是
+
+\[
+\begin{aligned}
+\varepsilon^2
+&>\|(A-t_{nn}I)u\|_2^2\\
+&=\sum_j c_j^2(\lambda_j-t_{nn})^2\\
+&\ge\min_j|\lambda_j-t_{nn}|^2,
+\end{aligned}
+\]
+
+最后用了 \(\sum_j c_j^2=1\)。这证明附近至少有一个特征值。若还要知道它是哪一个，可在区间两端再作施图姆计数。
+
+\Needspace{6\baselineskip}\section{5.6.8 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+先各自尝试七分钟。前两题追问零项该怎样处理，后两题把计数与特征向量及数值计算联系起来。
+
+\Needspace{6\baselineskip}\subsection{问题 A　能否直接删掉内部零项}\label{ux95eeux9898-a-ux80fdux5426ux76f4ux63a5ux5220ux6389ux5185ux90e8ux96f6ux9879}
+
+有人把例 5.7 在 \(2\) 处的序列改成 \(1,1,-4,4\)，只在剩下的项中数同号。这样会少算多少？给出一般规则。
+
+\textbf{解}　删去零后只剩一次同号，实际应有两次。一般地，内部零项的两个邻项异号，删去它会将原先的一次同号和一次异号变成一次异号。任意两个零项不相邻，故每删一个内部零项就要另加一次同号。末项为零则直接删去，不补次数。该规则应在每个不可再分的块内使用。
+
+\Needspace{6\baselineskip}\subsection{问题 B　只知道主元怎样计数}\label{ux95eeux9898-b-ux53eaux77e5ux9053ux4e3bux5143ux600eux6837ux8ba1ux6570}
+
+设 \(p_j(t)\ne0\) 对所有 \(j\) 都成立。证明对 \(T-tI\) 不选主元消元时，正主元的个数等于大于 \(t\) 的特征值个数。若某个中间主元为零，矩阵一定奇异吗？
+
+\textbf{证明}　消元时的首主元为 \(d_1=a_1-t\)。三对角结构使下一主元满足 \(d_j=a_j-t-\frac{b_j^2}{d_{j-1}}\)。把主子式递推除以 \(p_{j-1}(t)\)，归纳得到
+
+\[
+d_j=\frac{p_j(t)}{p_{j-1}(t)}.
+\]
+
+主元为正恰好对应一对同号，故结论由定理 5.9 得到。例 5.7 中 \(t=2\) 时第三个主元为零，而 \(p_4(2)=4\)，矩阵仍然可逆。这时用主元递推会遇到零除，用主子式递推仍能继续。
+
+\Needspace{6\baselineskip}\subsection{问题 C　只用一条递推恢复特征向量}\label{ux95eeux9898-c-ux53eaux7528ux4e00ux6761ux9012ux63a8ux6062ux590dux7279ux5f81ux5411ux91cf}
+
+在次对角元全非零时，已知 \(\lambda\) 是 \(T\) 的特征值。试用 \(p_0(\lambda),\ldots,p_{n-1}(\lambda)\) 给出首分量为 \(1\) 的特征向量。
+
+\textbf{解}　首分量若为零，由第一行推出第二分量为零，再依次推出全为零，矛盾。故可以令 \(x_1=1\)。由第一行 \(x_2=-\frac{p_1(\lambda)}{b_2}\)，再由各行递推得
+
+\[
+x_j=\frac{(-1)^{j-1}p_{j-1}(\lambda)}{b_2\cdots b_j},
+\qquad 2\le j\le n.
+\]
+
+事实上，将 \(x_{j-1}\) 与 \(x_j\) 代入 \(b_{j+1}x_{j+1}=-b_jx_{j-1}-(a_j-\lambda)x_j\)，通分后的多项式就是 \((-1)^jp_j(\lambda)\)。最后一行的残差为 \(\frac{(-1)^{n-1}p_n(\lambda)}{b_2\cdots b_n}=0\)。这个公式解释了方向为何唯一。若连续多个 \(b_j\) 很小，直接用近似特征值向前递推可能放大误差。
+
+\Needspace{6\baselineskip}\subsection{问题 D　如何缩放才不改变计数}\label{ux95eeux9898-d-ux5982ux4f55ux7f29ux653eux624dux4e0dux6539ux53d8ux8ba1ux6570}
+
+当矩阵很大时，递推量的模可能超出机器所能表示的范围。每轮算出新的一对数后，可否把它们分别除以各自的绝对值？怎样缩放才可靠？
+
+\textbf{解}　只保留正负号不能决定下一次的减法。取例 5.7 中的 \(t=2.445\)。此时 \(p_2<0<p_3\)，真实 \(p_4>0\)，若分别化为 \(-1,1\)，下一项就变成 \(-1.445+1<0\)。
+
+可以将相邻两项同除以一个正数，例如两者绝对值的最大值。它们不会同时为零。递推式对这一对数是齐次线性的，下一项也按同一比例变化，所以新旧两项仍带有共同的正比例因子。每轮允许重新选择因子，精确运算中所有符号都不变。浮点运算中可选合适的二的整数次幂，减少缩放自身造成的舍入。若两项几乎抵消，仍须另行检查符号。
+
+\end{document}

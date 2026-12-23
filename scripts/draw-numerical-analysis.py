@@ -600,6 +600,106 @@ def newton_projection():
     export(fig, "newton-projection")
 
 
+def spectral_figures():
+    # Same matrix as Examples 5.3, 5.6 and 5.8.
+    A = np.array([[4,1,2,1,2], [1,3,0,-3,4], [2,0,1,2,2],
+                  [1,-3,2,4,1], [2,4,2,1,1]], dtype=float)
+    pairs = [(i,j) for i in range(5) for j in range(i+1,5)]
+    fig, ax = plt.subplots(figsize=(7.1,3.55))
+    fig.subplots_adjust(left=.155, right=.93, top=.91, bottom=.15)
+    for serial, color, marker in [(True,ORANGE,"s"), (False,BLUE,"o")]:
+        B = A.copy()
+        norms = []
+        for k in range(31):
+            norms.append(2*sum(B[i,j]**2 for i,j in pairs))
+            p,q = pairs[k%10] if serial else max(pairs,key=lambda ij: abs(B[ij]))
+            d,b = (B[q,q]-B[p,p])/2,B[p,q]
+            if b == 0:
+                continue
+            t = 1 if d == 0 else b/(d+np.copysign(np.hypot(d,b),d))
+            c = 1/np.hypot(1,t)
+            R = np.eye(5)
+            R[p,p] = R[q,q] = c
+            R[p,q],R[q,p] = t*c,-t*c
+            B = R.T@B@R
+            B[p,q] = B[q,p] = 0
+        ax.semilogy(range(31),norms,color=color,marker=marker,ms=4,lw=1.85)
+    ax.set_xlim(-.3,30.5)
+    ax.set_ylim(1e-26,1e4)
+    ax.set_yticks(10.**np.arange(-24,3,6))
+    ax.set_yticklabels([r"$10^{%d}$"%k for k in range(-24,3,6)])
+    ax.set_xticks(range(0,31,5))
+    ax.set_xticklabels(["$%d$"%k for k in range(0,31,5)])
+    ax.tick_params(labelsize=14)
+    ax.spines[["top","right"]].set_visible(False)
+    ax.text(-.115,1.02,"$L$",transform=ax.transAxes)
+    ax.text(1.025,-.08,"$k$",transform=ax.transAxes)
+    export(fig,"jacobi-decay")
+
+    # Show the small disc about -1 at higher magnification.
+    fig = plt.figure(figsize=(8.0,4.35))
+    ax = fig.add_axes([0,0,.665,1],aspect="equal",xlim=(-5.1,9.55),ylim=(-5.9,5.9))
+    ax.axis("off")
+    line(ax,[-4.9,9.17],[0,0],INK,.7)
+    line(ax,[0,0],[-5,5],INK,.7)
+    for x,r,s in [(4,.4,4.8),(-1,.35,7/460),(3,.3,2.5),(-3,.25,1.35)]:
+        for radius,color in [(s,ORANGE),(r,BLUE)]:
+            ax.add_patch(plt.Circle((x,0),radius,fill=False,color=color,lw=1.55))
+        label(ax,x,-.84,str(x),size=12)
+    label(ax,4,5.37,r"KAK^{-1}",ORANGE,14)
+    label(ax,-2.9,1.94,"A",BLUE,15)
+    inset = fig.add_axes([.68,.20,.30,.60],aspect="equal",xlim=(-1.022,-.978),ylim=(-.023,.023))
+    inset.axis("off")
+    line(inset,[-1.021,-.979],[0,0],INK,.7)
+    inset.add_patch(plt.Circle((-1,0),7/460,fill=False,color=ORANGE,lw=1.65))
+    dot(inset,-1,0,INK,5)
+    dot(inset,-1.009109303,0,BLUE)
+    label(inset,-1,-.004,"-1",size=13)
+    label(inset,-1.0091,.004,r"\lambda",BLUE,15)
+    label(inset,-1,.0195,r"r=\frac{7}{460}",ORANGE,14)
+    export(fig,"gerschgorin")
+
+    fig,ax = panel((-.65,5.25),(-1.25,2.65))
+    ax.set_aspect("equal")
+    # v = (-1,2), P = (2,1), x = P + .7v, Hx = P - .7v.
+    line(ax,[-.45,4.8],[-.225,2.4],INK,1)
+    label(ax,4.79,2.05,r"v^\perp")
+    line(ax,[1.3,2.7],[2.4,-.4],INK,.9)
+    line(ax,[2.16,2.24,2.08],[1.08,.92,.84],INK,.9)
+    for end,color,xy,txt in [((1.3,2.4),BLUE,(1.04,2.37),"x"),
+                             ((2.7,-.4),ORANGE,(2.95,-.57),"Hx"),
+                             ((-.42,.84),INK,(-.41,1.11),"v")]:
+        ax.annotate("",end,(0,0),arrowprops=dict(arrowstyle="-|>",lw=2,
+                    color=color,mutation_scale=16,shrinkA=0,shrinkB=0))
+        label(ax,*xy,txt,color,19)
+    for x,y in [(1.65,1.7),(2.35,.3)]:
+        line(ax,[x-.1,x+.1],[y-.05,y+.05],INK,1.2)
+    dot(ax,2,1,INK,5)
+    label(ax,1.82,.7,"P")
+    label(ax,0,-.27,"O")
+    export(fig,"householder")
+
+    fig,ax = panel((-4.95,4.83),(-1.05,4.95))
+    ends = [-4,-sqrt(6),2-sqrt(2),sqrt(6),2+sqrt(2),4]
+    line(ax,[-4.4,4.4],[-.47,-.47],INK,.8)
+    label(ax,4.52,-.77,r"\vartheta")
+    label(ax,-4.38,4.63,r"s_4",size=17)
+    for x in range(-4,5):
+        line(ax,[x,x],[-.47,-.39],INK,.8)
+        label(ax,x,-.79,str(x),size=14)
+    for i,(a,b) in enumerate(zip(ends,ends[1:])):
+        y = 4-i
+        label(ax,-4.43,y,str(y),size=14)
+        line(ax,[a,b],[y,y],BLUE,2.3)
+        dot(ax,a,y,ORANGE if i==3 else BLUE,8)
+        if i < 4:
+            ax.plot(b,y,"o",color="white",mec=ORANGE if i==2 else BLUE,mew=1.65,ms=6,zorder=7)
+    dot(ax,4,0,BLUE,8)
+    ax.annotate(r"$\lambda_2=\sqrt{6}$",(sqrt(6),1.48),(.54,3.78),color=ORANGE,
+                arrowprops=dict(arrowstyle="->",lw=1.15,color=ORANGE,shrinkB=2))
+    export(fig,"sturm-count")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -620,3 +720,4 @@ if __name__ == "__main__":
     circle_ellipse()
     newton_projection()
     exponential_atlas()
+    spectral_figures()

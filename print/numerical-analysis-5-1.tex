@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第5章　对称矩阵的特征值与特征向量}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={5.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 5.1 引言\par}\vspace{6pt}
+{\large 第5章　对称矩阵的特征值与特征向量\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　两只相同的容器各自向外散热，又通过一根管子交换热量。把室温取作零，在合适的单位下，两边的温度满足 \(u'=-2u+v\)，\(v'=u-2v\)。初温为 \((1,0)\)。哪两个量能各自按固定比例衰减？哪一种初温会使衰减特别快？
+
+\textbf{教材范围}　第 133---136 页，定义 5.1、式 (5.1)、(5.2) 与定理 5.1。本节补证定理的八条性质。全章主要讨论实对称矩阵，§5.4 的圆盘定位会放宽这个条件。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{5.1.1 为什么要找特殊方向}\label{ux4e3aux4ec0ux4e48ux8981ux627eux7279ux6b8aux65b9ux5411}
+
+把开头的两式相加、相减，交换项的作用就分开了。令 \(w=u+v\)，\(z=u-v\)，则
+
+\[
+\begin{aligned}
+w'&=-(u+v)=-w,\\
+z'&=-3(u-v)=-3z.
+\end{aligned}
+\]
+
+交换热量不改变总量，却会加快温差的消失。代入 \(w(0)=z(0)=1\)，解得
+
+\[
+\begin{pmatrix}u(t)\\v(t)\end{pmatrix}
+=\frac12 e^{-t}\begin{pmatrix}1\\1\end{pmatrix}
++\frac12 e^{-3t}\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+
+若初温互为相反数，第一项从一开始就没有出现。此时观察任一个非零分量，测得的衰减率都是 \(3\)。只要总量不为零，经过足够长的时间，衰减较慢的一项就会占主导。这两种行为藏在同一矩阵中，
+
+\[
+A=\begin{pmatrix}-2&1\\1&-2\end{pmatrix},\qquad
+A\begin{pmatrix}1\\\pm1\end{pmatrix}
+=(-2\pm1)\begin{pmatrix}1\\\pm1\end{pmatrix}.
+\]
+
+\textbf{定义 5.1（特征值与特征向量）}　给定 \(A\in\mathbb R^{n\times n}\)，若存在 \(x\in\mathbb C^n\)，\(x\ne0\)，满足式 (5.1)
+
+\[
+Ax=\lambda x,
+\]
+
+则称 \(\lambda\in\mathbb C\) 为 \(A\) 的特征值，\(x\) 为相应的特征向量。相应齐次方程的全体解组成特征子空间 \(\ker(A-\lambda I)\)，其中包括零向量。规定 \(x\ne0\)，才能排除对任意 \(\lambda\) 都成立的等式 \(A0=\lambda0\)。
+
+实矩阵也可能需要复数。例如把平面逆时针旋转直角的矩阵 \(J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\) 满足 \(J^2=-I\)，故其特征值只能是 \(\pm\mathrm i\)。代入 \((1,\mp\mathrm i)^{\mathsf T}\) 即可分别验证。开头的 \(A\) 多了一个条件 \(A^{\mathsf T}=A\)，它使我们能在实空间中完成全部计算。
+
+\Needspace{6\baselineskip}\section{5.1.2 刚体的主轴怎样选}\label{ux521aux4f53ux7684ux4e3bux8f74ux600eux6837ux9009}
+
+在刚体上固定一个原点。设质量元 \(dm\) 所在位置为 \(r=(x,y,z)^{\mathsf T}\)，刚体绕过原点的单位方向 \(u\) 转动。质量元到转轴的距离平方为 \(\|r\|_2^2-(u^{\mathsf T}r)^2\)。对全体质量元积分，绕这条轴的转动惯量就是
+
+\[
+\begin{aligned}
+I(u)&=\int_\Omega\bigl(\|r\|_2^2-(u^{\mathsf T}r)^2\bigr)\,dm\\
+&=u^{\mathsf T}Ju,\\
+J&=\int_\Omega\bigl(\|r\|_2^2I-rr^{\mathsf T}\bigr)\,dm.
+\end{aligned}
+\]
+
+这里 \(J\) 表示惯性矩阵。教材取单位密度，此时 \(dm=d\Omega\)。展开得到
+
+\[
+J=\int_\Omega
+\begin{pmatrix}
+y^2+z^2&-xy&-xz\\
+-xy&z^2+x^2&-yz\\
+-xz&-yz&x^2+y^2
+\end{pmatrix}dm .
+\]
+
+惯性积 \(\int_\Omega xy\,dm\) 前面的负号来自扣去沿轴的投影。矩阵对称，且 \(I(u)\ge0\)。沿哪一方向转动所需的惯量最小？若 \(u\) 已经最优，向任何垂直于 \(u\) 的方向略微倾斜，惯量的一阶变化都应当为零。下一段就用这一点找出主轴。
+
+还有一个动力学解释。角速度为 \(\omega\) 时，角动量为
+
+\[
+\int_\Omega r\times(\omega\times r)\,dm=J\omega .
+\]
+
+若绕固定点或质心作无外力矩的定轴匀速转动，角动量须在空间中保持不变。一个随刚体转动的向量只有沿转轴或为零才能满足此条件，故 \(J\omega=\lambda\omega\)。反过来，这个等式也保证这种转动的角动量恒定。单位特征向量给出惯性主轴方向，相应特征值给出主惯量。
+
+\Needspace{6\baselineskip}\section{5.1.3 从一个极值构造整组基}\label{ux4eceux4e00ux4e2aux6781ux503cux6784ux9020ux6574ux7ec4ux57fa}
+
+\textbf{定理 5.1（实对称矩阵的谱分解）}　设 \(A\in\mathbb R^{n\times n}\) 且 \(A^{\mathsf T}=A\)。存在一组实标准正交基 \(x_1,\ldots,x_n\) 和实数 \(\lambda_1,\ldots,\lambda_n\)，使 \(Ax_i=\lambda_i x_i\)。记 \(X=(x_1,\ldots,x_n)\)，\(\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)\)。则
+
+\[
+X^{\mathsf T}AX=\Lambda,\qquad
+A=X\Lambda X^{\mathsf T}
+=\sum_{i=1}^n\lambda_i x_ix_i^{\mathsf T}.
+\]
+
+不同特征值的特征子空间正交。特征多项式中每个根的重数等于相应特征子空间的维数。正交相似保持特征多项式，特征向量随坐标变换。每个向量都能按这组基展开，矩阵的迹等于全部特征值之和，重根按重数计入。
+
+\textbf{证明}　先证第 (i)、(v) 项。连续函数 \(f(u)=u^{\mathsf T}Au\) 在实单位球面上取得最小值，因为球面非空且紧。设最小点为 \(x\)。任取 \(y\perp x\)，把 \(x+ty\) 除以自己的长度后代入 \(f\)，得到一元函数
+
+\[
+g(t)=\frac{x^{\mathsf T}Ax+2t\,y^{\mathsf T}Ax+t^2y^{\mathsf T}Ay}
+{1+t^2\|y\|_2^2}.
+\]
+
+分子中两个交叉项相等，用到了对称性。由 \(g'(0)=0\)，有 \(y^{\mathsf T}Ax=0\)。这对 \(x^\perp\) 中的每个 \(y\) 成立，故 \(Ax\in\operatorname{span}\{x\}\)。左乘 \(x^{\mathsf T}\) 就得到 \(Ax=\lambda x\)，其中 \(\lambda=x^{\mathsf T}Ax\)。
+
+只找到一个方向还不够。要在 \(x^\perp\) 中重复论证，先得保证作用一次 \(A\) 后向量仍在里面。恰好对任意 \(y\perp x\)，
+
+\[
+x^{\mathsf T}Ay=(Ax)^{\mathsf T}y=\lambda x^{\mathsf T}y=0.
+\]
+
+在 \(x^\perp\) 中取一组标准正交基，限制映射的矩阵仍对称。对维数归纳，一维时任意单位向量都合适，较高维时将限制映射的标准正交特征基与 \(x\) 合在一起即可。把 \(Ax_i=\lambda_i x_i\) 并排写成 \(AX=X\Lambda\)，左乘 \(X^{\mathsf T}\) 得对角化公式。
+
+再证第 (ii)、(iv) 项。式 (5.2) 采用的符号约定为
+
+\[
+\begin{aligned}
+p_A(t)&=\det(A-tI)\\
+&=\det\bigl(X(\Lambda-tI)X^{\mathsf T}\bigr)\\
+&=\prod_{i=1}^n(\lambda_i-t).
+\end{aligned}
+\]
+
+这是首项为 \((-1)^nt^n\) 的多项式。\(A-tI\) 奇异当且仅当其核中有非零向量，故全体复根恰为全体特征值，分解式又表明它们全是实数。若 \(\lambda\) 出现 \(m\) 次，则 \((\Lambda-\lambda I)z=0\) 中恰有 \(m\) 个自由坐标。乘上 \(X\) 就把这 \(m\) 条坐标轴变回原空间中对应的正交特征向量。
+
+第 (iii) 项还要说明，取任意两个不同特征值对应的实特征向量都正交。若 \(Au=\lambda u\)，\(Av=\mu v\)，则
+
+\[
+\lambda u^{\mathsf T}v=(Au)^{\mathsf T}v
+=u^{\mathsf T}Av=\mu u^{\mathsf T}v .
+\]
+
+当 \(\lambda\ne\mu\) 时可约去 \(\lambda-\mu\)。同一特征子空间里则要另行选取正交基，单独把各向量除以长度不能替代正交化。
+
+最后证第 (vi)---(viii) 项。若 \(Q\) 正交，令 \(B=Q^{\mathsf T}AQ\)，则
+
+\[
+\begin{aligned}
+\det(B-tI)&=\det(Q^{\mathsf T})\det(A-tI)\det Q=p_A(t),\\
+B(Q^{\mathsf T}x_i)&=Q^{\mathsf T}Ax_i=\lambda_i Q^{\mathsf T}x_i .
+\end{aligned}
+\]
+
+由 \(XX^{\mathsf T}=I\)，任意 \(v\in\mathbb R^n\) 满足 \(v=\sum_i(x_i^{\mathsf T}v)x_i\)。又由 \(\operatorname{tr}(x_ix_i^{\mathsf T})=\|x_i\|_2^2=1\)，对谱分解逐项取迹得到 \(\sum_i a_{ii}=\operatorname{tr} A=\sum_i\lambda_i\)。至此八项均已证明。
+
+\Needspace{6\baselineskip}\section{5.1.4 换坐标以后怎样读回答案}\label{ux6362ux5750ux6807ux4ee5ux540eux600eux6837ux8bfbux56deux7b54ux6848}
+
+对于常系数方程 \(x'=Ax\)，令 \(y=X^{\mathsf T}x\)。因为 \(X\) 与时间无关，\(y'=\Lambda y\)。于是
+
+\[
+x(t)=\sum_{i=1}^n e^{\lambda_i t}(x_i^{\mathsf T}x(0))x_i.
+\]
+
+每个方向都给出一个独立的指数因子。一般矩阵只要存在可逆的特征向量矩阵 \(M\)，也可用 \(y=M^{-1}x\) 解耦。但教材第 135 页的矩阵
+
+\[
+A=\begin{pmatrix}1&2\\0&1\end{pmatrix}
+\]
+
+只有一个独立的特征方向。此时 \(v'=v\)，\(u'=u+2v\)，由 \((e^{-t}u)'=2v(0)\) 得 \(u(t)=e^t(u(0)+2tv(0))\)。若只保存两个重复的特征值 \(1\)，就会漏掉这个随 \(t\) 增长的因子。
+
+数值算法常先算出 \(B=Q^{\mathsf T}AQ\)，再处理结构较简单的 \(B\)。若 \(By=\lambda y\)，就要用 \(x=Qy\) 把方向送回原空间。更重要的是，近似计算也有
+
+\[
+\|A(Qy)-\mu(Qy)\|_2=\|Q(By-\mu y)\|_2=\|By-\mu y\|_2 .
+\]
+
+因此可以在简化后的矩阵上检查残差。§5.3 的雅可比方法将逐次改变坐标，让矩阵越来越接近对角形。
+
+\Needspace{6\baselineskip}\section{5.1.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　怎样找出收敛最慢的初值}\label{ux95eeux9898-a-ux600eux6837ux627eux51faux6536ux655bux6700ux6162ux7684ux521dux503c}
+
+对实对称矩阵 \(A\)，证明迭代 \(v_{k+1}=Av_k\) 对每个初值都收敛到零，当且仅当 \(\rho=\max_i|\lambda_i|<1\)。求单位初值在第 \(k\) 步可能达到的最大长度，其中 \(k\ge1\)。
+
+\textbf{证明}　写 \(v_0=\sum_i\alpha_i x_i\)，则 \(v_k=\sum_i\lambda_i^k\alpha_i x_i\)。由正交性，
+
+\[
+\|v_k\|_2^2=\sum_i|\lambda_i|^{2k}\alpha_i^2
+\le \rho^{2k}\|v_0\|_2^2 .
+\]
+
+选取模最大的特征值对应的单位特征向量就能取等，所求最大值是 \(\rho^k\)。若 \(\rho<1\)，上界趋零。若 \(\rho\ge1\)，刚选的初值使长度始终至少为 \(1\)，得到必要性。
+
+\Needspace{6\baselineskip}\subsection{问题 B　重根会使哪一部分答案不唯一}\label{ux95eeux9898-b-ux91cdux6839ux4f1aux4f7fux54eaux4e00ux90e8ux5206ux7b54ux6848ux4e0dux552fux4e00}
+
+若 \(\lambda\) 是一个二重特征值，\(U=(u_1,u_2)\) 和 \(V=(v_1,v_2)\) 是它的两组标准正交基，证明 \(UU^{\mathsf T}=VV^{\mathsf T}\)，并判断把 \(u_1\) 旋转到 \(u_2\) 会不会改变微分方程的解。
+
+\textbf{证明}　\(V\) 的列都在 \(U\) 的列空间内，故 \(V=UC\)，其中 \(C=U^{\mathsf T}V\)。由 \(V^{\mathsf T}V=I\) 得 \(C^{\mathsf T}C=I\)。这是方阵，故 \(CC^{\mathsf T}=I\)，从而 \(VV^{\mathsf T}=UCC^{\mathsf T}U^{\mathsf T}=UU^{\mathsf T}\)。这两项合起来对解的贡献为 \(e^{\lambda t}UU^{\mathsf T}x(0)\)，在该平面内同时旋转基向量不影响解。
+
+\Needspace{6\baselineskip}\subsection{问题 C　一个很小的残差能否确定方向}\label{ux95eeux9898-c-ux4e00ux4e2aux5f88ux5c0fux7684ux6b8bux5deeux80fdux5426ux786eux5b9aux65b9ux5411}
+
+设 \(A=\operatorname{diag}(1,1+h)\)，\(h>0\)。取 \(y=\frac1{\sqrt2}(1,1)^{\mathsf T}\)。找出使 \(\|Ay-\mu y\|_2\) 最小的实数 \(\mu\)，并讨论 \(h\) 趋零时 \(y\) 与最近特征方向的夹角。
+
+\textbf{解}　把两个分量的偏差平方后相加，
+
+\[
+\|Ay-\mu y\|_2^2
+=\left(\mu-1-\frac h2\right)^2+\frac{h^2}{4}.
+\]
+
+最优值为 \(\mu=1+\frac h2\)，最小残差为 \(\frac h2\)。对每个 \(h>0\)，特征方向都只有两条坐标轴，夹角始终为 \(\frac\pi4\)。要从残差推断某一条特征方向的精度，还要看相邻特征值之间的距离。到了 \(h=0\)，整个平面才成为一个特征子空间。
+
+\Needspace{6\baselineskip}\subsection{问题 D　能从一根细杆认出惯性矩阵吗}\label{ux95eeux9898-d-ux80fdux4eceux4e00ux6839ux7ec6ux6746ux8ba4ux51faux60efux6027ux77e9ux9635ux5417}
+
+刚体质量全部分布在穿过原点、方向为单位向量 \(a\) 的直线上，设 \(C=\int_\Omega\|r\|_2^2\,dm>0\)。求主惯量和主轴。反过来，若某一主惯量为零，质量分布有何限制？
+
+\textbf{解}　写 \(r=sa\)，于是 \(rr^{\mathsf T}=s^2aa^{\mathsf T}\)，从而 \(J=C(I-aa^{\mathsf T})\)。沿 \(a\) 的主惯量为零，垂直平面上的主惯量都是 \(C\)，可以任选该平面的一组标准正交基作为其余两条主轴。反过来，若单位方向 \(u\) 的主惯量为零，则 \(\int_\Omega\|r\times u\|_2^2\,dm=0\)。非负函数积分为零，故除去质量为零的集合外，全部质量都在该轴上。
+
+\end{document}
