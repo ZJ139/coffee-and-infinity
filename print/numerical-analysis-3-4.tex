@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第3章　特殊矩阵}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={3.4 单调矩阵},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 3.4 单调矩阵\par}\vspace{6pt}
+{\large 第3章　特殊矩阵\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把一根两端温度固定的细杆分成四段，只在中点增加一个单位的热源。若三个内点的温度改变量满足
+
+\[
+\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}
+\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+=\begin{pmatrix}0\\1\\0\end{pmatrix},
+\]
+
+能否在求解前断定三个内点都会升温？若把系数矩阵左上角与右下角的 \(2\) 都改成 \(1\)，方程还会有解吗？
+
+\textbf{教材范围}　第 98---101 页，定义 3.5、3.6，例 3.3，定理 3.5、3.6。习题 3.4 见第 102 页。下文给出定理 3.6 原条件下的反例，补明可逆所需的条件，再把比较原理用于误差估计。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{3.4.1 右端项的一个分量增大以后}\label{ux53f3ux7aefux9879ux7684ux4e00ux4e2aux5206ux91cfux589eux5927ux4ee5ux540e}
+
+设 \(Ax=b\)，\(A\) 为可逆实方阵。只把 \(b\) 的第 \(k\) 个分量增加一个单位，设新解为 \(x+h\)。两方程相减得
+
+\[
+Ah=e_k,\qquad h=A^{-1}e_k.
+\]
+
+这里 \(e_k\) 是第 \(k\) 个坐标向量。一次局部改动对所有未知量的影响，恰好写在逆矩阵的第 \(k\) 列里。若希望无论改动哪一项，所有未知量都不减，就要检查逆矩阵的每一列。
+
+\textbf{定义 3.5}　可逆实方阵 \(A\) 的逆矩阵若所有元素都非负，就称 \(A\) 为\textbf{单调矩阵}。
+
+\textbf{例 3.3}　设 \(a,d>0\)，\(b,c\ge0\)，且 \(ad>bc\)。直接计算得
+
+\[
+A=\begin{pmatrix}a&-b\\-c&d\end{pmatrix},
+\qquad
+A^{-1}=\frac{1}{ad-bc}
+\begin{pmatrix}d&b\\c&a\end{pmatrix}.
+\]
+
+因此 \(A\) 单调。只增加第一项时，第二个未知量每单位增加 \(\frac{c}{ad-bc}\)。若 \(c=0\)，它保持不变。定义允许这种情形。
+
+\textbf{定义 3.6}　对两个 \(n\) 维实向量或两个 \(n\) 阶实方阵，约定按分量比较，
+
+\[
+\begin{aligned}
+x\succeq y&\iff x_i\ge y_i\quad(1\le i\le n),\\
+A\succeq B&\iff a_{ij}\ge b_{ij}\quad(1\le i,j\le n).
+\end{aligned}
+\]
+
+这种关系是偏序。譬如 \(e_1\) 与 \(e_2\) 在第一、第二个分量上的大小关系相反，因而不能比较。下文的 \(A\succeq0\) 只表示所有元素非负。对称矩阵的二次型非负是另一个条件。
+
+例如取二阶矩阵 \(A\)，两个对角元都是 \(2\)，其余元素都是 \(1\)。它的二次型为
+
+\[
+(x_1+x_2)^2+x_1^2+x_2^2.
+\]
+
+它正定，元素也全为正。但 \(A^{-1}e_1=\frac13(2,-1)^{\mathsf T}\)，增加第一项会使第二个未知量减小。正定性保证 §3.2 的 Cholesky 分解可以进行，解的分量如何变化还取决于逆矩阵的符号。
+
+\Needspace{6\baselineskip}\section{3.4.2 两种方向相反的比较}\label{ux4e24ux79cdux65b9ux5411ux76f8ux53cdux7684ux6bd4ux8f83}
+
+\textbf{定理 3.5}　设 \(A\) 单调。若 \(Ax=b\)，\(Ay=c\)，且 \(b\succeq c\)，则 \(x\succeq y\)。若 \(A,B\) 都单调且 \(A\succeq B\)，则 \(B^{-1}\succeq A^{-1}\)。
+
+\textbf{证明}　两个逐项非负矩阵相乘，乘积的每个元素都是非负数的乘积之和。把向量看成一列，便有
+
+\[
+x-y=A^{-1}(b-c)\succeq0.
+\]
+
+比较两个逆矩阵时，希望把已知符号的 \(A-B\) 放在中间。左乘 \(B^{-1}\)，右乘 \(A^{-1}\)，恰好得到
+
+\[
+\begin{aligned}
+B^{-1}(A-B)A^{-1}
+&=B^{-1}AA^{-1}-B^{-1}BA^{-1}\\
+&=B^{-1}-A^{-1}.
+\end{aligned}
+\]
+
+左端三个因子都逐项非负，结论成立。全程没有交换矩阵的乘法次序。
+
+特别地，若固定 \(b\succeq0\)，增大系数矩阵且保持单调性，解的各分量就不增。这里要求改变前后的矩阵都单调。比如从 \(B=I_2\) 出发，把两个非对角元从 \(0\) 增到 \(\frac12\)，得到
+
+\[
+A=\begin{pmatrix}1&\frac12\\\frac12&1\end{pmatrix},
+\qquad
+A^{-1}=\frac13\begin{pmatrix}4&-2\\-2&4\end{pmatrix}.
+\]
+
+逆矩阵的两个对角元反而增大了。
+
+\textbf{怎样避开求逆}　\(n\) 阶实方阵 \(A\) 单调，当且仅当对每一个 \(z\in\mathbb R^n\) 都有
+
+\[
+Az\succeq0\quad\Longrightarrow\quad z\succeq0.
+\]
+
+正向就是定理 3.5 的第一部分。反过来，若 \(Az=0\)，将这个判据分别用于 \(z\) 和 \(-z\)，便有 \(z=0\)。由方阵的核为零可知 \(A\) 可逆。这时对每个 \(k\) 取 \(z=A^{-1}e_k\)，由 \(Az=e_k\succeq0\) 得到逆矩阵的每一列都逐项非负。
+
+这段论证的次序很重要。在还不知道矩阵可逆时，先考察任意给定的 \(z\)，便不必预先假设方程 \(Az=e_k\) 有解。
+
+\Needspace{6\baselineskip}\section{3.4.3 最小值能传到哪一行}\label{ux6700ux5c0fux503cux80fdux4f20ux5230ux54eaux4e00ux884c}
+
+沿用式 (3.4) 的记号。设 \(n\ge3\)，三对角矩阵 \(T\) 的下对角元为 \(a_i\)，主对角元为 \(b_i\)，上对角元为 \(c_i\)。约定 \(a_1=c_n=0\)，记行和为 \(s_i=a_i+b_i+c_i\)。
+
+\textbf{教材校注}　第 100 页定理 3.6 要求相邻的非对角元严格为负，且各行和非负。若所有行和都是零，记全一向量为 \(\mathbf 1\)，就有 \(T\mathbf 1=0\)。此时矩阵奇异。开头第二问正好给出
+
+\[
+T_0=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}.
+\]
+
+把 \(T_0x=e_2\) 的三行相加，左边为零，右边为一，故无解。对 \(T_0\) 用式 (3.7) 消元，三个主元依次为 \(1,1,0\)。第 101 页证明中主元非负的估计不足以保证最后一次除法有意义。
+
+\textbf{定理 3.6（校正版）}　设 \(a_i<0\) 对 \(2\le i\le n\) 成立，\(c_i<0\) 对 \(1\le i<n\) 成立，且每行都有 \(s_i\ge0\)。则 \(T\) 单调当且仅当至少有一行满足 \(s_i>0\)。在这种情形下，\(T^{-1}\) 的每个元素都严格为正。
+
+\textbf{证明}　必要性已由全一向量说明。为证充分性，任取满足 \(Tz\succeq0\) 的向量 \(z\)。假设它的最小分量 \(z_j\) 为负。把第 \(j\) 行按与最小值的差重写，
+
+\[
+(Tz)_j=s_j z_j+a_j(z_{j-1}-z_j)+c_j(z_{j+1}-z_j).
+\]
+
+在首行或末行省去不存在的邻项。右边第一项非正，其余各项都是负数乘非负数，也都非正。左边却非负，故每一项只能为零。于是 \(s_j=0\)，并且所有相邻分量都等于 \(z_j\)。
+
+这些相邻分量同样取到了负的最小值。在它们所在的行重复论证，沿着相邻下标向两侧逐个推去，必能到达一行 \(s_i>0\)。到这一行，第一项严格为负，产生矛盾。故 \(z\succeq0\)，由上一小节的判据可知 \(T\) 单调。
+
+再令 \(Tz=e_k\)。若某分量为零，它就是最小值。上式仍迫使相邻分量为零，逐行推出 \(z=0\)，与 \(Tz=e_k\) 矛盾。因此逆矩阵的第 \(k\) 列处处为正。由于 \(k\) 任意，结论得证。
+
+这个论证称为\textbf{离散最小值原理}。开头第一问的行和为 \(1,0,1\)，所以增加中点的热源会使全部内点升温。还可由首末两行得到 \(x_1=x_3=\frac12x_2\)，再代入中间一行，解为 \((\frac12,1,\frac12)^{\mathsf T}\)。
+
+\textbf{用追赶法再证一次}　教材的消元思路也能说明那一行严格不等式起了什么作用。记 \(p_i=-a_i\)，\(q_i=-c_i\)，于是 \(b_i=p_i+q_i+s_i\)。设 \(u_i\) 为第 \(i\) 个主元。把式 (3.7) 改写为
+
+\[
+\begin{aligned}
+u_1-q_1&=s_1,\\
+u_i-q_i
+&=s_i+p_i-\frac{p_iq_{i-1}}{u_{i-1}}\\
+&=s_i+\frac{p_i}{u_{i-1}}(u_{i-1}-q_{i-1}),
+\qquad 2\le i\le n.
+\end{aligned}
+\]
+
+因为 \(q_i>0\) 对 \(i<n\) 成立，归纳可知前 \(n-1\) 个主元满足 \(u_i\ge q_i>0\)，递推中的除法都可进行。只要某个 \(s_j>0\)，就有 \(u_j-q_j>0\)。此后的系数 \(\frac{p_i}{u_{i-1}}\) 都严格为正，故这个严格不等式一直保留到最后。由 \(q_n=0\) 得 \(u_n>0\)。
+
+现在解 \(Tx=r\)，其中 \(r\succeq0\)。乘子 \(l_i=\frac{a_i}{u_{i-1}}\) 为负。由式 (3.8)、(3.9) 前代，
+
+\[
+y_1=r_1,\qquad y_i=r_i-l_i y_{i-1}\ge0.
+\]
+
+再由式 (3.10)、(3.11) 回代，
+
+\[
+x_n=\frac{y_n}{u_n}\ge0,\qquad
+x_i=\frac{y_i+q_i x_{i+1}}{u_i}\ge0.
+\]
+
+取 \(r=e_k\) 即证明了单调性。最小值证明中，相邻分量的相等关系会传到严格行。消元证明中，严格行给出的正差额会传到末主元。这是同一个条件的两种用法。
+
+\Needspace{6\baselineskip}\section{3.4.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 3.4　由折线求逆矩阵与条件数}\label{ux4e60ux9898-3.4-ux7531ux6298ux7ebfux6c42ux9006ux77e9ux9635ux4e0eux6761ux4ef6ux6570}
+
+设 \(n\ge3\)，令 \(N=n+1\)。取习题 3.3 中的矩阵 \(T\)，主对角元均为 \(2\)，相邻非对角元均为 \(-1\)。对 \(1\le k\le n\)，令
+
+\[
+v_i^{(k)}=
+\begin{cases}
+i(N-k),&1\le i\le k,\\
+k(N-i),&k<i\le n.
+\end{cases}
+\]
+
+求 \(v^{(k)}\) 与 \(T\) 第 \(j\) 列的内积 \(M_{kj}\)。由此求出 \(T^{-1}\) 并验证对称性，再求其无穷范数，分别讨论 \(n\) 为奇数与偶数时的 \(\kappa_\infty(T)\)。
+
+\textbf{解}　先补上 \(v_0^{(k)}=v_N^{(k)}=0\)，这样首末两列也能使用同一公式。暂把 \(v_i^{(k)}\) 简记为 \(v_i\)。取内积的结果是相邻两段斜率之差，
+
+\[
+\begin{aligned}
+M_{kj}
+&=-v_{j-1}+2v_j-v_{j+1}\\
+&=(v_j-v_{j-1})-(v_{j+1}-v_j).
+\end{aligned}
+\]
+
+从点 \(0\) 到点 \(k\)，每段斜率都是 \(N-k\)。从点 \(k\) 到点 \(N\)，每段斜率都是 \(-k\)。故除 \(j=k\) 外，两个斜率相同。在折点处，差恰为 \((N-k)-(-k)=N\)。这对 \(k=1\) 和 \(k=n\) 也成立。
+
+把各个 \((v^{(k)})^{\mathsf T}\) 依次排成矩阵 \(V\) 的行，就得到 \(VT=NI\)。于是 \(G=T^{-1}\) 的元素为
+
+\[
+G_{kj}=\frac{\min(k,j)\bigl(N-\max(k,j)\bigr)}{N}.
+\]
+
+交换 \(k,j\) 不改变右边，故 \(G\) 对称。它的第 \(k\) 列是 \(Tz=e_k\) 的解，称为这个差分问题在第 \(k\) 点的离散格林函数。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/green-column.pdf}
+\par\smallskip\small 图 3.3　取 \(n=7\)、\(k=3\)，逆矩阵第三列在折点处的高度为 \(\frac{15}{8}\)。左侧斜率为 \(\frac58\)，右侧斜率为 \(-\frac38\)，两者之差恰为 \(1\)。\end{minipage}\end{center}
+
+下一问需要的是行和。由 \(G\) 的元素全正，只需求 \(w=G\mathbf 1\) 的最大分量。可以逐行相加，也可以直接解 \(Tw=\mathbf 1\)。仍在两端补零，我们要找一个斜率每次减少 \(1\) 的序列。一次差分是等差数列，故试用二次多项式。由两个端点的零值，设 \(w_i=C i(N-i)\)，代入得
+
+\[
+2w_i-w_{i-1}-w_{i+1}=2C.
+\]
+
+因此 \(C=\frac12\)。将抛物线配方得
+
+\[
+w_i=\frac{i(N-i)}2
+=\frac{N^2}{8}-\frac12\left(i-\frac N2\right)^2.
+\]
+
+若 \(n\) 为奇数，\(N\) 为偶数，中央的一个点恰好取到顶点值。若 \(n\) 为偶数，中央的两个点距顶点的横坐标都差 \(\frac12\)，最大值比顶点值小 \(\frac18\)。故
+
+\[
+\|T^{-1}\|_\infty=
+\begin{cases}
+\frac{(n+1)^2}{8},&n=2m-1,\\
+\frac{n(n+2)}8,&n=2m.
+\end{cases}
+\]
+
+由于 \(n\ge3\)，至少有一个内行的绝对行和为 \(4\)，首末两行则为 \(3\)。所以 \(\|T\|_\infty=4\)，最终得到
+
+\[
+\kappa_\infty(T)=
+\begin{cases}
+\frac{(n+1)^2}{2},&n=2m-1,\\
+\frac{n(n+2)}2,&n=2m.
+\end{cases}
+\]
+
+例如 \(n=7\) 时最大行和为 \(8\)，条件数为 \(32\)。只把阶数减为 \(6\)，最大行和变为 \(6\)，条件数为 \(24\)。两种情形的差别来自网格是否恰好经过中点。
+
+\Needspace{6\baselineskip}\section{3.4.5 从残差得到各点的误差界}\label{ux4eceux6b8bux5deeux5f97ux5230ux5404ux70b9ux7684ux8befux5deeux754c}
+
+继续用习题 3.4 的矩阵。设 \(Tx=b\)，已经求得近似解 \(\widehat x\)，按 \(r=b-T\widehat x\) 定义残差。若每一项都满足 \(|r_i|\le\delta\)，就有
+
+\[
+-\delta\mathbf 1\preceq T(x-\widehat x)\preceq\delta\mathbf 1.
+\]
+
+由定理 3.5 与 \(Tw=\mathbf 1\) 得到
+
+\[
+-\delta w\preceq x-\widehat x\preceq\delta w.
+\]
+
+所以每一点都有自己的误差界，
+
+\[
+|x_i-\widehat x_i|\le\frac{\delta}{2}i(N-i).
+\]
+
+在 \(n=7\) 的网格上，第一个点的界为 \(\frac72\delta\)，中央点的界为 \(8\delta\)。取 \(r=\delta\mathbf 1\) 时，各点同时取等。只知道残差各项的统一上界，便不能再减小其中任何一个系数。
+
+在区间 \([0,1]\) 上用步长 \(h=\frac1N\) 做二阶差分时，实际出现的矩阵常为 \(A_h=\frac1{h^2}T\)。这时若已知的是 \(b-A_h\widehat x\) 的无穷范数至多为 \(\delta\)，且 \(A_hx=b\)，则以 \(t_i=ih\) 记网格点，有
+
+\[
+|x_i-\widehat x_i|
+\le\frac{\delta h^2}{2}i(N-i)
+=\frac{\delta}{2}t_i(1-t_i)
+\le\frac{\delta}{8}.
+\]
+
+这与条件数随阶数平方增长并不矛盾。乘上 \(\frac1{h^2}\) 使逆矩阵的范数缩小为原来的 \(h^2\) 倍，矩阵本身的范数却增大为原来的 \(\frac1{h^2}\) 倍。两者的乘积保持不变。使用残差判停时，要先看残差是对哪一个方程算出的。
+
+\Needspace{6\baselineskip}\section{3.4.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+每题先独立思考 7 分钟，再核对解答。
+
+\Needspace{6\baselineskip}\subsection{问题 A　只有一行严格就够了吗}\label{ux95eeux9898-a-ux53eaux6709ux4e00ux884cux4e25ux683cux5c31ux591fux4e86ux5417}
+
+把定理 3.6 中相邻非对角元的条件放宽为非正，允许其中某些元素为零。各行和非负，至少一行严格为正。举出一个奇异的三阶例子。若矩阵还对称，应怎样按零元的位置修正判据？
+
+\textbf{解}　取
+
+\[
+A=\begin{pmatrix}1&0&0\\0&1&-1\\0&-1&1\end{pmatrix}.
+\]
+
+第一行的行和为正，但 \(A(0,1,1)^{\mathsf T}=0\)。若相邻的非对角元均非正且矩阵对称，遇到一对相邻位置的零元，就将下标在此处断开，矩阵随之分成若干对角块。每块内部的相邻非对角元严格为负。
+
+若有一块的行和全为零，取该块上分量为一、其余位置为零的向量，便得到非零核向量。反之，若每块至少有一行的行和严格为正，就可在每块分别使用最小值证明。两阶块只需比较一对相邻点，一阶块则是正数。各块的逆逐项非负，拼成的逆矩阵也逐项非负。块与块之间的零元素解释了为什么此时不再有处处严格为正的结论。
+
+\Needspace{6\baselineskip}\subsection{问题 B　怎样用一次求解估计所有误差}\label{ux95eeux9898-b-ux600eux6837ux7528ux4e00ux6b21ux6c42ux89e3ux4f30ux8ba1ux6240ux6709ux8befux5dee}
+
+给定任意单调矩阵 \(A\)，已知残差向量 \(r\) 满足 \(|r_i|\le d_i\)，其中 \(d_i\ge0\) 可以各不相同。只允许求解一次以 \(A\) 为系数矩阵的方程，怎样得到每个分量的最佳误差上界？再由此求出 \(\|A^{-1}\|_\infty\) 的计算方法。
+
+\textbf{解}　解 \(Az=d\)。由 \(-d\preceq r\preceq d\) 和比较原理，
+
+\[
+-z\preceq A^{-1}r\preceq z.
+\]
+
+选择 \(r=d\)，所有分量同时达到各自上界，故 \(z_i\) 就是第 \(i\) 个分量能达到的最大绝对值。特别取 \(d=\mathbf 1\)，所解得的 \(z\) 正是逆矩阵的各行和。因为逆矩阵逐项非负，\(\|A^{-1}\|_\infty=\max_i z_i\)。对三对角矩阵，已知分解后只要一次前代和回代，无须存下稠密的逆矩阵。
+
+\Needspace{6\baselineskip}\subsection{问题 C　把残差集中在哪里最危险}\label{ux95eeux9898-c-ux628aux6b8bux5deeux96c6ux4e2dux5728ux54eaux91ccux6700ux5371ux9669}
+
+设 \(T\) 为习题 3.4 的矩阵。现在只知道 \(\sum_j|r_j|\le1\)。对固定的 \(i\)，求 \(|(T^{-1}r)_i|\) 的最大值，并找出达到最大值的残差。
+
+\textbf{解}　记 \(G=T^{-1}\)。由三角不等式，
+
+\[
+|(Gr)_i|\le\sum_j G_{ij}|r_j|
+\le\left(\max_j G_{ij}\right)\sum_j|r_j|.
+\]
+
+把 \(i\) 固定，\(G\) 第 \(i\) 行的折线在 \(j=i\) 处有唯一峰值。因此
+
+\[
+\max_{\|r\|_1\le1}|(Gr)_i|=\frac{i(N-i)}{N}.
+\]
+
+取 \(r=e_i\) 或 \(r=-e_i\) 达到等号。若有一部分绝对值落在其他位置，第二个不等式就严格。与问题 B 相比，限制每一点的大小时可以让各点同向叠加，限制总量时则应将它全部放在最有影响的那个点上。
+
+\Needspace{6\baselineskip}\subsection{问题 D　只增加一个对角元}\label{ux95eeux9898-d-ux53eaux589eux52a0ux4e00ux4e2aux5bf9ux89d2ux5143}
+
+仍用习题 3.4 的 \(T\) 与 \(G\)。在第 \(k\) 个对角元上增加 \(\lambda>0\)，得到 \(B=T+\lambda e_ke_k^{\mathsf T}\)。不重新消元，求 \(B^{-1}\) 的每个元素，并判断与 \(G\) 相比哪些元素严格减小。
+
+\textbf{解}　\(B\) 的相邻非对角元不变，行和仍满足校正版定理 3.6，所以可逆。固定第 \(j\) 列，设 \(Bz=e_j\)，把仅有的一处改动移到右边，
+
+\[
+Tz=e_j-\lambda z_k e_k,\qquad
+z=Ge_j-\lambda z_k Ge_k.
+\]
+
+右边只剩一个未知数 \(z_k\)。读出第 \(k\) 个分量可得
+
+\[
+\begin{aligned}
+(1+\lambda G_{kk})z_k&=G_{kj},\\
+z_k&=\frac{G_{kj}}{1+\lambda G_{kk}}.
+\end{aligned}
+\]
+
+代回各行便有
+
+\[
+(B^{-1})_{ij}
+=G_{ij}-\frac{\lambda G_{ik}G_{kj}}{1+\lambda G_{kk}}.
+\]
+
+由于 \(G\) 的每个元素都严格为正，所有元素都严格减小。若进一步令 \(\lambda\) 趋于正无穷，对 \(i\le k\le j\)，由折线公式有 \(G_{ik}G_{kj}=G_{ij}G_{kk}\)，因而 \((B^{-1})_{ij}\) 趋于零。对称性给出另一侧的情形。极限中第 \(k\) 点的改变量被固定为零，左右两段之间的影响也随之消失。
+
+\end{document}

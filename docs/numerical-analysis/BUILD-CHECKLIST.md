@@ -57,6 +57,14 @@
 - 四份逐节 PDF 依次为 13、9、7、6 页，共 35 页。图 2.4—2.6 与网页矢量图同源。四节含 25 个节内目录目标、1261 组 LaTeX 公式与对应的 MathML。另核对索引 80 组公式。排印脚本在目录引起分页变化时继续编译到页码稳定。
 - [N03 窄屏修正的正式验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51228686129/job/158253317587)已通过。本批正式站以含“数值分析 N04”的发布工作流 verify-live 结果为准。
 
+## N05 校核记录
+
+- [§3.1 引言](https://zj139.github.io/coffee-and-infinity/notes/b843cdbd64cbefa9ec1a0492/)、[§3.2 对称正定矩阵](https://zj139.github.io/coffee-and-infinity/notes/e29a19ad6fb306d605e19f49/)、[§3.3 三对角矩阵与带状矩阵](https://zj139.github.io/coffee-and-infinity/notes/68c1a0eb6eb42320f324e555/)、[§3.4 单调矩阵](https://zj139.github.io/coffee-and-infinity/notes/9db3f7e1adb85c7fa2bdd4bd/)、[§3.5 注记](https://zj139.github.io/coffee-and-infinity/notes/0d825fe255390493fbb5e8af/) 对应第 87—101 页。含定义 3.1—3.6、定理 3.1—3.7、例 3.1—3.3 与第 102—103 页习题 3.1—3.8。前三章共 23 / 106 节，35 道教材题及 92 道原创训练。下一批 N06 从第 104 页 §4.1 开始。
+- 第 90 页顺序主子式判据须保留对称性。第 97 页区分追赶法分解与回代的条件。第 100—101 页定理 3.6 在相邻非对角元严格为负且行和非负的条件下，还需至少一个正行和。§3.4 分别用离散最小值原理和主元递推证明，§3.5 给出允许零邻项时的推广。另核对第 93—95 页的下标与符号、带状消元计数和习题 3.3、3.6、3.7 的适用范围。
+- [点载荷实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#green-experiment) 展示逆矩阵的一列。7 种阶数共 50 个位置，正式验收从图上读回坐标，用三点差分检验各行、两端取值与斜率跳跃，并复核峰值、重置和深链接。复算脚本独立核验 3 至 32 阶的带宽计数、主元、行列式、逆矩阵全部 525 列及奇偶阶条件数，另查平方根分解、舍入与带内填充。
+- 5 份 PDF 依次为 4、9、8、7、6 页，共 34 页，图 3.1—3.3 与网页矢量图同源。新稿有 29 个节内目录目标、1116 组 LaTeX 公式及对应的 MathML，索引另有 93 组。核对全部 35 道教材题的锚点。
+- [N04 正式站验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51239869485/job/158285627129)已通过。N05 正式站证据见本批“数值分析 N05”发布工作流的 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。

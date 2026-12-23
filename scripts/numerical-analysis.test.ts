@@ -31,7 +31,7 @@ test('numerical analysis only links real notes and attachments, with a connected
   const sections=catalog.chapters.flatMap(c=>c.sections).filter(s=>notes.some(n=>n.sourcePath===s.sourcePath));
   const sequence=['notes/numerical-analysis/introduction.md',...sections.map(s=>s.sourcePath)];
   assert.ok(html.includes('已发布 '+sections.length+' / 106 节'));
-  assert.ok(sections.length>=18);
+  assert.ok(sections.length>=23);
   const get=(path:string)=>{const e=notes.find(n=>n.sourcePath===path);assert.ok(e,path);return e};
   const lectures=sequence.map(get);
   lectures.forEach((e,i)=>{
@@ -51,12 +51,23 @@ test('numerical analysis only links real notes and attachments, with a connected
   assert.deepEqual(chapterTwo.map(e=>e.sourcePath),catalog.chapters[1].sections.map(s=>s.sourcePath));
   assert.deepEqual(chapterTwo.flatMap(e=>[...e.body.matchAll(/^### 习题 (2\.\d+)/gm)].map(m=>m[1])),
     Array.from({length:15},(_,i)=>'2.'+(i+1)));
+  const chapterThree=lectures.slice(19,24);
+  assert.deepEqual(chapterThree.map(e=>e.sourcePath),catalog.chapters[2].sections.map(s=>s.sourcePath));
+  const third=chapterThree.map(e=>e.body).join('\n');
+  assert.deepEqual([...third.matchAll(/^### 习题 (3\.\d+)/gm)].map(m=>m[1]),
+    Array.from({length:8},(_,i)=>'3.'+(i+1)));
+  for(const [kind,n] of [['定义',6],['例',3],['定理',7]] as const){
+    const pattern=new RegExp('^\\*\\*'+kind+' 3\\.(\\d+)','gm');
+    assert.deepEqual([...third.matchAll(pattern)].map(m=>Number(m[1])),Array.from({length:n},(_,i)=>i+1));
+  }
+  assert.match(html,/id="green-experiment"/);
+  assert.ok(html.includes('/green-column.js'));
   assert.match(html,/id="lu-experiment"/);
   assert.match(html,/id="condition-experiment"/);
   assert.ok(html.includes('/condition-number.js'));
   assert.ok(html.includes(entryUrl(get('notes/numerical-analysis/review.md'))+'/'));
   assert.doesNotMatch(html,/等待参考教材/);
 });
-test('verify iteration tables, LU, sensitivity, Hilbert systems and least squares',()=>{
+test('verify iteration tables, LU, sensitivity, Hilbert systems, least squares and special matrices',()=>{
   execFileSync('python3',['scripts/check-numerical-analysis.py'],{stdio:'pipe'});
 });
