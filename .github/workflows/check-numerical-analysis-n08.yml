@@ -1,0 +1,51 @@
+name: Numerical analysis N08 production verification
+on:
+  push:
+    branches: ['checks/numerical-analysis-n08-4f9b8d8']
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: '4f9b8d8bf8d27ba4aecb21f0dbb82b6485176134'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check that Pages is serving N08
+        run: |
+          test "$(git rev-parse HEAD)" = '4f9b8d8bf8d27ba4aecb21f0dbb82b6485176134'
+          cat > "$RUNNER_TEMP/check-revision.cjs" <<'JS'
+          const {siteUrl}=JSON.parse(require('node:fs').readFileSync('site.config.json','utf8'));
+          (async()=>{
+            const response=await fetch(new URL('daily-publication.json?check='+Date.now(),siteUrl));
+            if (!response.ok) throw new Error('Production manifest HTTP '+response.status);
+            const {revision}=await response.json();
+            console.log('Production revision',revision);
+            require('node:assert/strict').equal(revision,'4f9b8d8bf8d27ba4aecb21f0dbb82b6485176134');
+          })();
+          JS
+          node "$RUNNER_TEMP/check-revision.cjs"
+      - run: npm ci
+      - name: Install pinned browser acceptance runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pages-browser" --no-package-lock --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/pages-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify numerical analysis lectures, opening experiment and downloads
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-numerical-analysis-live.mjs
+      - name: Confirm the same revision after the test
+        run: node "$RUNNER_TEMP/check-revision.cjs"
+      - name: Preserve production screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: numerical-analysis-n08-${{ github.run_attempt }}
+          path: artifacts/daily-live/numerical-analysis/
+          if-no-files-found: warn
+          retention-days: 7
