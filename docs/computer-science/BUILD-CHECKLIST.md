@@ -14,6 +14,8 @@
 
 ## CS03　气象站缺测的一小时
 
+本批内容已通过正式站验收，累计 27 / 45 讲。[PR #299](https://github.com/ZJ139/coffee-and-infinity/pull/299) 合并至 [2f56c59](https://github.com/ZJ139/coffee-and-infinity/commit/2f56c59972c7f06d1381fa585afce92d5b445afb)。[正式站浏览器记录](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51298867562/job/158489281896) 覆盖 51 个图表状态、3 个时间平均值、两次留出误差、9 讲的 36 组函数检查、综合程序运行与下载、越界查询和草稿恢复。后续显示校正单独复核选中按钮的悬停文字与 5 时标注。下一批为 CS04。
+
 [项目页](https://zj139.github.io/coffee-and-infinity/cs/weather/)以模拟气温表为例。4 时估计 4 ℃，八小时平均为 4.9375 ℃。分别隐去 2 时与 5 时，绝对误差为 3.6 ℃ 和 4.5 ℃。说明插值假设和留出检验的适用范围。
 
 - Python 基础依次学习文本与元组、异常和缺测、按时刻分组求均值。

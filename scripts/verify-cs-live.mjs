@@ -102,7 +102,11 @@ try {
   const hour=locate('#cs-hour');
   // Independent line equations and exact areas for the three observation sets.
   for(const [omit,mean,err] of [[2,3.8125,3.6],[5,6.625,4.5],[0,4.9375,0]]){
-    await locate('[data-omit="'+omit+'"]').click();
+    const selected=locate('[data-omit="'+omit+'"]');
+    await selected.click();
+    await selected.hover();
+    assert.equal(await selected.getAttribute('aria-pressed'),'true');
+    assert.equal(await selected.evaluate(b=>getComputedStyle(b).color),'rgb(255, 255, 255)');
     assert.equal(await hour.inputValue(),String(omit||4));
     assert.equal(await locate('[data-observation].omitted').count(),omit?1:0);
     assert.equal(await locate('#cs-error').isVisible(),!!omit);
@@ -110,8 +114,16 @@ try {
     assert.equal(await locate('#cs-mean').textContent(),'时间平均气温 '+mean+' ℃');
     if(omit===5){
       await fit('weather holdout',true);
+      const checkLabel=async()=>{
+        const left=await locate('[data-observation="5"] text').evaluate(e=>e.getBBox().x);
+        const probe=Number(await locate('#cs-probe').getAttribute('x1'));
+        assert.ok(left>probe+1,'5 h label crosses the query line');
+      };
+      await checkLabel();
+      await selected.hover();
       await screenshot('weather-holdout');
       await page.setViewportSize({width:390,height:960});
+      await checkLabel();
       await screenshot('weather-phone');
     }
     for(let i=0;i<=16;i++){
