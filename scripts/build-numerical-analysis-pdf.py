@@ -72,8 +72,17 @@ def build(path):
     body=text[text.index('\n## '):].strip().rsplit('\n\n',1)[0]
     source=preamble.replace('@CHAPTER@',chapter).replace('@TITLE@',title)
     # The final short exercise and its proof belong on the same page.
-    if path.stem in ('ch05-s9','ch05-s10'):
+    if path.stem in ('ch05-s9','ch05-s10','ch06-s1','ch06-s2','ch06-s4'):
         body=body.replace('\n### 问题 D', '\n\\Needspace{26\\baselineskip}\n\n### 问题 D')
+    # Keep the error table and the headings followed by another heading together.
+    room={
+        'ch06-s2': [('## 6.2.6 ',11)],
+        'ch06-s3': [('**表 6.1 校算**',21),('### 问题 C',30)],
+        'ch06-s5': [('## 6.5.7 ',11)],
+        'ch06-s6': [('## 6.6.3 ',11)],
+    }
+    for marker,lines in room.get(path.stem,[]):
+        body=body.replace('\n'+marker,'\n\\Needspace{'+str(lines)+'\\baselineskip}\n\n'+marker)
     source+=convert(opening)+'\n\\tableofcontents\n'+convert(body)+'\n\\end{document}\n'
     tex=root/'print'/(stem+'.tex')
     tex.write_text(source)

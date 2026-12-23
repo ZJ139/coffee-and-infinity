@@ -18,6 +18,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const secantNote=notes.get('notes/numerical-analysis/ch04-s4.md');
   const rotationNote=notes.get('notes/numerical-analysis/ch05-s3.md');
   const shiftNote=notes.get('notes/numerical-analysis/ch05-s7.md');
+  const rungeNote=notes.get('notes/numerical-analysis/ch06-s3.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -277,6 +278,47 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>习题 5.8 的末元移位令副对角元在 1 和 −1 之间交替。改为固定移位 0.5，第十四步便小于百万分之一。习题 5.9 的对比曲线见图 5.5。</noscript>
           <p>对照<a href={entryUrl(shiftNote)+'/'}> §5.7 的习题 5.8、5.9 和问题 A</a>，用末元移位的精确递推解释两次实验的差别。</p>
           <script defer src="/qr-shift.js"/>
+        </details>}
+        {rungeNote&&<details className="lecture-toc-chapter na-orbits" id="runge-experiment">
+          <summary>龙格现象　检查了 21 个点，为什么没发现误差？</summary>
+          <p>在 [−5, 5] 上，用 n + 1 个节点插值龙格函数。先保留 n = 20，对照橙色一栏的两个读数。把检查点增至 101 个，哪一个数变了？</p>
+          <div data-runge-ui="" hidden>
+            <div className="na-controls">
+              <button type="button" data-lower="">降 2 次</button>
+              <span data-count="" aria-live="polite"/>
+              <button type="button" data-higher="">升 2 次</button>
+              <button type="button" data-reset="">重置</button>
+            </div>
+            <label>等距检查点　<select data-samples="" defaultValue="21">
+              {[21,101,1001].map(n=><option key={n} value={n}>{n} 个</option>)}
+            </select></label>
+            <div aria-live="polite" aria-atomic="true" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 13em),1fr))',gap:'0 .7em'}}>
+              {['切比雪夫零点','等距节点'].map((name,i)=>
+                <div key={name} data-grid={i} data-left={i?undefined:''} data-right={i?'':undefined}>
+                  <strong>{name}</strong>
+                  <div>抽查最大值　<output data-sample=""/></div>
+                  <div>全段最大值　<output data-peak=""/></div>
+                  <div>右侧峰位　<output data-x=""/></div>
+                </div>)}
+            </div>
+            <p data-explain=""/>
+            <svg viewBox="0 0 360 223" data-trajectory="" aria-hidden="true" style={{marginInline:"auto"}}>
+              {[3,2,1,0,-1,-2,-3].map((e,i)=><g key={e}>
+                <text x="53" y={23+28*i} fontSize="14" textAnchor="end" fill="currentColor">{10**e}</text>
+                <path d={'M60 '+(18+28*i)+'h278'} stroke="currentColor" opacity={e===0?'.6':'.18'}/>
+              </g>)}
+              {[2,6,10,14,18,22,24].map(n=><text key={n} x={62+(n-2)*12.4} y="210" fontSize="14" textAnchor="middle" fill="currentColor">{n}</text>)}
+              <polyline fill="none" stroke="#10136B" strokeWidth="2.3"/>
+              <polyline fill="none" stroke="#D97757" strokeWidth="2.3"/>
+              <circle r="4.5" fill="#10136B"/>
+              <rect width="10" height="10" fill="none" stroke="#D97757" strokeWidth="2.3"/>
+            </svg>
+            <p>横轴是次数 n，纵轴是全区间最大绝对误差，每升一格扩大十倍。蓝色圆点代表切比雪夫零点，橙色方框代表等距节点。试把次数从 10 提高到 20，比较两条曲线。</p>
+            <p>抽查包含两个端点。全段最大值用双精度计算，逐段二分误差对数的导数，至多 60 次，另查两端。读数保留六位小数。极值点左右对称，只列正值。</p>
+          </div>
+          <noscript>次数为 20 时，21 个等距检查点就是全部等距插值节点，抽查误差为零。两点之间的误差却能达到 59.822309。</noscript>
+          <p>见<a href={entryUrl(rungeNote)+'/'}> §6.3 收敛性</a>，从零点推导误差乘积，复算教材表 6.1。</p>
+          <script defer src="/runge-nodes.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

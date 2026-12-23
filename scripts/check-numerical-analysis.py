@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–5.11。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–6.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1026,6 +1026,70 @@ def spectral_errors(verify_text):
     print("例 5.11 已验证 9 个有理数隔离区间，核对习题 5.10 与 §5.11 的放大倍数及等号。")
 
 
+
+def interpolation(verify_text):
+    # In t=x², approximate the rational function on each cell by evaluating
+    # the original interpolation problem with Neville's scheme. Isolate the
+    # unique maximum by ternary search, independently of the log derivative.
+    source = "0.65 0.44 0.61 1.04 1.92 3.66 7.15 14.25 28.74 58.59 121.02 252.78"
+    rows=[]
+    for m,book in enumerate(map(D,source.split()),1):
+        nodes=[(D(5)*j/m)**2 for j in range(m+1)]
+        values=[1/(1+t) for t in nodes]
+        def error(t):
+            p=values.copy()
+            for j in range(1,len(nodes)):
+                for k in range(len(nodes)-j):
+                    a,b=nodes[k],nodes[k+j]
+                    p[k]=((t-a)*p[k+1]+(b-t)*p[k])/(b-a)
+            return abs(1/(1+t)-p[0])
+        peaks=[]
+        for lo,hi in zip(nodes,nodes[1:]):
+            for _ in range(72):
+                u,v=(2*lo+hi)/3,(lo+2*hi)/3
+                if error(u)<error(v):lo=u
+                else:hi=v
+            t=(lo+hi)/2
+            check(fixed(lo.sqrt(),6)==fixed(hi.sqrt(),6),"表 6.1 极值点舍入")
+            peaks.append((error(t),t.sqrt()))
+        maximum,x=max(peaks)
+        rows.append((2*m,book,fixed(x,6),fixed(maximum,6)))
+    if verify_text:
+        compare(3,rows,6)
+    check(rows[9][3]==D("59.822309"),"表 6.1，20 次插值")
+    check(fixed((6+3*D(1).exp()-D(-1).exp())/8,6)==D("1.723371"),"例 6.1")
+    # Six-point interpolation of sin(x). Pi < 22/7 is enough.
+    check(Fraction(225,math.factorial(6))*Fraction(22,7*16)**6<Fraction(2,100000),"习题 6.8")
+    for n in range(1,25):
+        product=math.prod(Fraction(2*i-1,n) for i in range(n+1))
+        check(product==-Fraction(math.factorial(2*n),2**n*n**(n+1)*math.factorial(n)),"习题 6.4")
+    for a in map(Fraction,[-3,1,2]):
+        for j in range(-3,10):
+            x=Fraction(j,7)
+            p=3*a*a*x**3-2*a**3*x*x
+            check(x**5-p==x**2*(x-a)**2*(x+2*a),"习题 6.10")
+    # Use perturbed samples, not the bound, to check all six rows of §6.5.6.
+    eps=D("1e-9")
+    opt=root(lambda h:h**3-3*eps,0,1)
+    f=lambda t:t+t**3/6
+    expected=[]
+    for h in [D(".1"),D(".01"),opt,D(".001"),D(".0001"),D(".000001")]:
+        exact=(f(h)-f(-h))/(2*h)-1
+        observed=((f(h)+eps)-(f(-h)-eps))/(2*h)-1
+        check(abs(observed-(h*h/6+eps/h))<D("1e-89"),"中心差分误差")
+        expected.append([sig(t,7) for t in (h,exact,observed-exact,observed)])
+    if verify_text:
+        table=(NOTES/"ch06-s5.md").read_text().split("| $h$ | $T$ | $R$ | $E(h)$ |")[1].split("\n\n")[0]
+        def number(raw):
+            s=raw.strip(" $")
+            if s=="h_*":return sig(opt,7)
+            if s.startswith("10^"):return D(10)**int(s[4:-1])
+            return cell(s)
+        check([[number(t) for t in row.split("|")[1:-1]] for row in table.splitlines()[2:]]==expected,
+              "§6.5.6 两次含误差读数的实验表")
+    print("第六章用内维尔递推与三分法复算 78 个局部峰值，核对 12 行最大误差和 6 行中心差分。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1042,6 +1106,7 @@ if __name__ == "__main__":
         jacobi_table(not args.numbers_only)
         shifted_spectra(not args.numbers_only)
         spectral_errors(not args.numbers_only)
+        interpolation(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)
