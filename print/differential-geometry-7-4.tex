@@ -1,0 +1,742 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.10}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{xcolor,titlesec,enumitem,longtable,booktabs,array,calc,needspace,graphicx}
+\definecolor{sitepaper}{HTML}{FFFFFF}
+\definecolor{siteink}{HTML}{000000}\color{siteink}
+\definecolor{navy}{HTML}{10136B}
+
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{siteink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=3pt,parsep=0pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}\usepackage{bookmark}
+\hypersetup{pdftitle={7.4 曲面上的正交标架场},pdfauthor={Vincent Arqain}}
+\renewcommand{\contentsname}{本节目次}\setcounter{tocdepth}{1}\setcounter{secnumdepth}{0}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000\predisplaypenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 微分几何讲义}\fancyhead[R]{\small 第七章：活动标架和外微分法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}{\LARGE\bfseries 7.4 曲面上的正交标架场\par}\vspace{6pt}
+{第七章\quad 活动标架和外微分法\par}\end{center}
+在平面上，每走到一点，都把径向和切向两根箭头转回正东、正北，它们就处处不转了。现在换到球面。同样沿着一条纬线走，可以随时调整手中的箭头，抵消它在切平面内的转动。若要求相邻的每一条纬线都这样做，而且沿经线走时箭头也不转，能办到吗？
+
+\textbf{七分钟独立思考}　设一张曲面上有正交坐标，度量为 \(du^2+f(u)^2\,dv^2\)，其中 \(f>0\)。沿着 \(v\) 增大的方向走同样的参数增量，两条相邻坐标线上的弧长之差由哪个导数控制？平面取 \(f(u)=u\)，单位球面取 \(f(u)=\sin u\)。两种情形里，哪一个导数能把平面和球面分开？
+
+\textbf{首读主线}　从 §7.4.2 的配平方出发，在 §7.4.3 算出联络。跳到 §7.4.5，看标架转过一个角度后多出了哪一项。最后在 §7.4.6 沿球面一小块的四条边走一圈，检验答案。
+
+\textbf{深入推导}　回到 §7.4.1，把第五章交换混合偏导的计算译成外微分。用 §7.4.4 的抛物面核对三条方程，再做习题 5。给定两个看起来很自然的二次型，怎样尽快发现它们不可能来自同一曲面？
+
+\textbf{教材范围}　《微分几何1.pdf》印刷第 287---304 页，式 (4.1)---(4.41)，定理 4.1、4.2，例 1---8 及习题 1---5。书末无本节提示。以下在足够光滑的正则曲面片上计算，先固定定向。沿用 \(d\mathbf e_i=\sum_j\omega_i^j\mathbf e_j\)，形算子取 \(-d\mathbf n\)。并置表示二次型中的对称乘积，外积总是写出 \(\wedge\)。
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+\Needspace{12\baselineskip}\section[\S{}7.4.1 混合偏导与结构方程]{7.4.1 混合偏导与结构方程}\label{ux6df7ux5408ux504fux5bfcux4e0eux7ed3ux6784ux65b9ux7a0b}
+
+先不把坐标切向量单位化。这样的好处是，标架的每一个偏导在第五章里都已算过。设 \(\mathbf r=\mathbf r(u^1,u^2)\)，记 \(\mathbf r_\mu=\partial_\mu\mathbf r\)，取 \(\mathbf n\) 沿 \(\mathbf r_1\times\mathbf r_2\)。希腊指标取 \(1,2\)，重复的上下指标求和。记\nopagebreak[4]
+
+\begin{equation*}
+g_{\mu\nu}=\langle\mathbf r_\mu,\mathbf r_\nu\rangle,\quad
+b_{\mu\nu}=\langle\partial_\nu\mathbf r_\mu,\mathbf n\rangle,\quad
+b_\mu^\lambda=g^{\lambda\nu}b_{\mu\nu}.
+\end{equation*}
+
+式 (4.1)---(4.4) 用 \(\mathbf r_1,\mathbf r_2,\mathbf n\) 作基底。位移的三个分量是 \(du^1,du^2,0\)。由 Gauss 公式和 Weingarten 公式，\nopagebreak[4]
+
+\begin{align*}
+d\mathbf r_\mu&=\Gamma^\lambda_{\mu\nu}\,du^\nu\,\mathbf r_\lambda
+                 +b_{\mu\nu}\,du^\nu\,\mathbf n,\\
+d\mathbf n&=-b_\nu^\lambda\,du^\nu\,\mathbf r_\lambda.
+\end{align*}
+
+所以四组系数恰为\nopagebreak[4]
+
+\begin{equation*}
+\omega_\mu^\lambda=\Gamma^\lambda_{\mu\nu}\,du^\nu,\qquad
+\omega_\mu^3=b_{\mu\nu}\,du^\nu,\qquad
+\omega_3^\lambda=-b_\nu^\lambda\,du^\nu,\qquad
+\omega_3^3=0.
+\end{equation*}
+
+这里切向基底通常不正交。由 \(d\langle\mathbf r_\mu,\mathbf n\rangle=0\) 得到的是 \(\omega_\mu^3=-g_{\mu\lambda}\omega_3^\lambda\)。少写度量矩阵，就等于在求导中途把基底换了。
+
+\textbf{为什么又出现第五章的三个条件？}　对任一向量函数 \(Y\)，若 \(dY=Y_1\,du^1+Y_2\,du^2\)，则 \(d(dY)\) 的系数恰是 \(\partial_1Y_2-\partial_2Y_1\)。把 \(Y\) 依次换成 \(\mathbf r,\mathbf r_1,\mathbf r_2,\mathbf n\)，每次都在同一个基底下比较系数。\(Y=\mathbf r\) 给出第一组结构方程 (4.5)。右端的切向系数是 \(\Gamma^\lambda_{12}-\Gamma^\lambda_{21}\)，法向系数是 \(b_{12}-b_{21}\)，均因下标对称而为零。
+
+令 \(\Omega=du^1\wedge du^2\)。计算 \(d(d\mathbf r_\mu)\) 的切向分量时，先把经过法向的那一项单独放到右边。左边只用度量，按 §5.3 的曲率指标约定，\nopagebreak[4]
+
+\begin{align*}
+d\omega_\mu^\lambda-\omega_\mu^\nu\wedge\omega_\nu^\lambda
+&=\bigl(\partial_1\Gamma^\lambda_{\mu2}
+          -\partial_2\Gamma^\lambda_{\mu1}\\
+&\quad-\Gamma^\nu_{\mu1}\Gamma^\lambda_{\nu2}
+          +\Gamma^\nu_{\mu2}\Gamma^\lambda_{\nu1}\bigr)\Omega\\
+&=-R^\lambda_{\mu12}\,\Omega.
+\end{align*}
+
+右边则是\nopagebreak[4]
+
+\begin{equation*}
+\omega_\mu^3\wedge\omega_3^\lambda
+=(b_{\mu2}b_1^\lambda-b_{\mu1}b_2^\lambda)\Omega.
+\end{equation*}
+
+令两边相等，用 \(g_{\rho\lambda}\) 降指标，得 \(R_{\mu\rho12}=b_{\mu1}b_{\rho2}-b_{\mu2}b_{\rho1}\)。等式两端关于 \(\mu,\rho\) 反对称，只有 \((1,2)\) 这一组独立。再比较 \(d(d\mathbf r_\mu)\) 的法向分量，\nopagebreak[4]
+
+\begin{align*}
+d\omega_\mu^3&=(\partial_1b_{\mu2}-\partial_2b_{\mu1})\Omega,\\
+\omega_\mu^\nu\wedge\omega_\nu^3
+&=(\Gamma^\nu_{\mu1}b_{\nu2}-\Gamma^\nu_{\mu2}b_{\nu1})\Omega.
+\end{align*}
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{命题 7.4.1（教材式 (4.6)---(4.10)）}\par
+自然标架的第二组结构方程恰好化为一条 Gauss 方程与两条 Codazzi 方程，\nopagebreak[4]
+
+\begin{align*}
+R_{1212}&=b_{11}b_{22}-b_{12}^2,\\
+\partial_1 b_{\mu2}-\partial_2 b_{\mu1}
+&=\Gamma^\nu_{\mu1}b_{\nu2}-\Gamma^\nu_{\mu2}b_{\nu1},
+\qquad \mu=1,2.
+\end{align*}
+
+\end{minipage}\par
+
+\textbf{余下的方程为什么自动成立？}　令 \(C_i^j=d\omega_i^j-\sum_k\omega_i^k\wedge\omega_k^j\)。在 \(C_3^3\) 中，两个方向的系数相减，得到 \(b_{1\nu}g^{\nu\lambda}b_{\lambda2}-b_{2\nu}g^{\nu\lambda}b_{\lambda1}=0\)，因为矩阵 \(b g^{-1}b\) 对称。对 \(\omega_\mu^3=-g_{\mu\lambda}\omega_3^\lambda\) 求外微分，代入\nopagebreak[4]
+
+\begin{equation*}
+dg_{\mu\lambda}=g_{\nu\lambda}\omega_\mu^\nu+g_{\mu\nu}\omega_\lambda^\nu,
+\end{equation*}
+
+可见含 \(g_{\nu\lambda}\) 的一项与 \(-\omega_\mu^\nu\wedge\omega_\nu^3\) 抵消。其余两项给出\nopagebreak[4]
+
+\begin{equation*}
+C_\mu^3=-g_{\mu\lambda}\bigl(d\omega_3^\lambda
+                  -\omega_3^\nu\wedge\omega_\nu^\lambda\bigr)
+       =-g_{\mu\lambda}C_3^\lambda.
+\end{equation*}
+
+度量可逆，故两组混合方程等价。这也证明了逆向的蕴含。第五章中容易漏掉的乘积项，在这里正是一次切向变化后又一次换方向的贡献。
+
+\Needspace{12\baselineskip}\section[\S{}7.4.2 从度量的配方选标架]{7.4.2 从度量的配方选标架}\label{ux4eceux5ea6ux91cfux7684ux914dux65b9ux9009ux6807ux67b6}
+
+若想只用一个角度描述切平面内的转动，宜先选一对正交单位向量。设 \(u=u^1,v=u^2\)，记\nopagebreak[4]
+
+\begin{equation*}
+\mathrm I=E\,du^2+2F\,du\,dv+G\,dv^2,\qquad
+g=EG-F^2>0,\qquad E>0.
+\end{equation*}
+
+把 \(\mathbf r_v\) 沿 \(\mathbf r_u\) 的投影减掉。余向量的长度平方是 \(G-F^2/E=g/E\)。于是式 (4.11)---(4.14) 的 Schmidt 正交化给出\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e_1=\frac{\mathbf r_u}{\sqrt E},\qquad
+\mathbf e_2=\frac{E\mathbf r_v-F\mathbf r_u}{\sqrt{Eg}},\qquad
+\mathbf e_3=\mathbf e_1\times\mathbf e_2=\mathbf n.
+\end{equation*}
+
+这样的右手单位正交标架，前两根轴切于曲面，称为曲面的\textbf{一阶标架}。将 \(d\mathbf r\) 分别投影到两根轴上，记结果为 \(\omega^1,\omega^2\)，得到\nopagebreak[4]
+
+\begin{equation*}
+\omega^1=\sqrt E\,du+\frac{F}{\sqrt E}\,dv,\qquad
+\omega^2=\sqrt{\frac gE}\,dv,\qquad \omega^3=0.
+\end{equation*}
+
+这两式也可一眼从 \(\mathrm I\) 的配平方中读出。为什么任何合适的配方都可以？令 \(\theta=(\omega^1,\omega^2)^T=P(du,dv)^T\)，配方说的是 \(P^TP=(g_{\mu\nu})\)。将两根基向量按列排成矩阵 \(B=(\mathbf r_u,\mathbf r_v)\)，令\nopagebreak[4]
+
+\begin{equation*}
+(\mathbf e_1,\mathbf e_2)=BP^{-1}.
+\end{equation*}
+
+其 Gram 矩阵为 \(P^{-T}(g_{\mu\nu})P^{-1}=I_2\)，而 \(BP^{-1}\theta=d\mathbf r\)。又 \((\det P)^2=g>0\)，故这两个一形式处处线性无关，组成一组余标架。要求 \(\mathbf e_1\times\mathbf e_2=\mathbf n\) 就取 \(\det P>0\)。若配方给出负的行列式，可以反转其中一个一形式。
+
+\textbf{例 1（教材式 (4.15)---(4.16)）}　先沿 \(\mathbf r_v\) 选轴。把同一个度量写成\nopagebreak[4]
+
+\begin{equation*}
+\mathrm I=\left(\sqrt{\frac gG}\,du\right)^2+
+\left(\frac F{\sqrt G}\,du+\sqrt G\,dv\right)^2.
+\end{equation*}
+
+比较 \(dv\) 的系数，\(\mathbf r_v=\sqrt G\,\mathbf e_2\)。比较 \(du\) 的系数并解出 \(\mathbf e_1\)，即得\nopagebreak[4]
+
+\begin{equation*}
+\mathbf e_1=\frac{G\mathbf r_u-F\mathbf r_v}{\sqrt{Gg}},\qquad
+\mathbf e_2=\frac{\mathbf r_v}{\sqrt G}.
+\end{equation*}
+
+两次配方都没有更换参数。若 \(F\ne0\)，新选的两根轴不可能同时沿两条坐标线，这正是将标架与坐标分开的好处。
+
+\Needspace{12\baselineskip}\section[\S{}7.4.3 两个外微分确定联络]{7.4.3 两个外微分确定联络}\label{ux4e24ux4e2aux5916ux5faeux5206ux786eux5b9aux8054ux7edc}
+
+现在只知道 \(\omega^1,\omega^2\)，暂时忘掉曲面嵌在什么地方。用\nopagebreak[4]
+
+\begin{equation*}
+\alpha=\omega_1^2,\qquad \beta=\omega_1^3,\qquad
+\gamma=\omega_2^3,\qquad dA=\omega^1\wedge\omega^2
+\end{equation*}
+
+简记三种转动和有向面积元。因为 \(d\mathbf r\) 没有法向分量，在 \(d(d\mathbf r)\) 的两个切向分量中，\(\beta,\gamma\) 都不出现。于是可以先求 \(\alpha\)。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.4.2（教材定理 4.1）}\par
+给定处处线性无关的两个光滑一形式 \(\omega^1,\omega^2\)，存在唯一的一形式 \(\alpha\) 满足\nopagebreak[4]
+
+\begin{equation*}
+d\omega^1=\alpha\wedge\omega^2,\qquad
+d\omega^2=\omega^1\wedge\alpha.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　在二维中，每个二形式都是 \(dA\) 的函数倍。写 \(d\omega^1=p\,dA,\ d\omega^2=q\,dA\)。若 \(\alpha=x\omega^1+y\omega^2\)，两次外积分别只留下 \(x\) 和 \(y\)，强制 \(x=p,y=q\)。反过来把这两个系数代回，两式成立，存在性与唯一性同时得到。式 (4.17)---(4.19) 中二形式之比指的就是取这个唯一的系数。
+
+\textbf{七分钟题的解}　沿 \(v\) 增加 \(\Delta v>0\) 的弧长是 \(f(u)\Delta v\)。横向挪动 \(h\) 后，弧长多出 \(hf'(u)\Delta v+o(h)\)。设 \(\omega^1=du,\ \omega^2=f(u)\,dv\)，则\nopagebreak[4]
+
+\begin{equation*}
+d\omega^1=0,\qquad d\omega^2=f'(u)\,du\wedge dv.
+\end{equation*}
+
+由定理，\(\alpha=f'(u)\,dv\)。因此 \(f'\) 已能量出这副标架沿 \(v\) 方向转动的快慢。平面上 \(f'=1\) 也会转。真正有区别的是再往旁边挪一步，转动的快慢变不变。这个变化由 \(d\alpha=f''(u)\,du\wedge dv\) 量出。§7.4.6 将说明还要除以有向面积，并取负号。
+
+\textbf{弯向法线的部分}　式 (4.20) 来自 \(\omega^3=0\)，即\nopagebreak[4]
+
+\begin{equation*}
+0=\omega^1\wedge\beta+\omega^2\wedge\gamma.
+\end{equation*}
+
+令 \(\beta=a\omega^1+b\omega^2,\ \gamma=b'\omega^1+c\omega^2\)，上式就是 \((b-b')dA=0\)。由 \(dA\ne0\) 得 \(b=b'\)，这正是 Cartan 引理的二维情形。由 \(d\mathbf n=-\beta\mathbf e_1-\gamma\mathbf e_2\)，\nopagebreak[4]
+
+\begin{align*}
+\mathrm{II}&=-\langle d\mathbf r,d\mathbf n\rangle
+=\omega^1\beta+\omega^2\gamma\\
+&=a(\omega^1)^2+2b\omega^1\omega^2+c(\omega^2)^2.
+\end{align*}
+
+式 (4.21)---(4.23) 把求 \(\beta,\gamma\) 变成二次型换基。将 \(\mathrm{II}\) 改用 \(\omega^1,\omega^2\) 写出，读出 \(a,b,c\) 即可。仅凭 \(d\omega^3=0\) 只能得到对称性，不能确定这三个数。
+
+\textbf{例 2（正交参数，教材式 (4.24)---(\(4.26^\prime\))）}　设 \(F=0\)，写 \(A=\sqrt E,\ B=\sqrt G\)。选 \(\omega^1=A\,du,\ \omega^2=B\,dv\)，则\nopagebreak[4]
+
+\begin{align*}
+d\omega^1&=-A_v\,du\wedge dv,\\
+d\omega^2&= B_u\,du\wedge dv,\\
+\alpha&=-\frac{A_v}{B}\,du+\frac{B_u}{A}\,dv.
+\end{align*}
+
+若 \(\mathrm{II}=L\,du^2+2M\,du\,dv+N\,dv^2\)，则 \(a=L/A^2,\ b=M/(AB),\ c=N/B^2\)，故\nopagebreak[4]
+
+\begin{equation*}
+\beta=\frac{L\,du+M\,dv}{A},\qquad
+\gamma=\frac{M\,du+N\,dv}{B}.
+\end{equation*}
+
+注意第 294 页第一行求外微分时，按式 (4.17) 应写成 \(\omega^2\wedge\omega_2^1=\omega_1^2\wedge\omega^2\)。将前一个外积的两个因子调换却不变号，会得到错误的 \(du\) 系数。教材最后的式 (4.25) 是正确的。
+
+\Needspace{12\baselineskip}\section[\S{}7.4.4 用抛物面检验相容性]{7.4.4 用抛物面检验相容性}\label{ux7528ux629bux7269ux9762ux68c0ux9a8cux76f8ux5bb9ux6027}
+
+在求出五个一形式以后，怎样判断手里的数据确实描述了一张曲面？把上一节的第二组结构方程按 \(12,13,23\) 三对指标写出。每一对只剩一个中间指标。例如 \(12\) 只能经过 \(3\)，给出 \(\omega_1^3\wedge\omega_3^2=-\beta\wedge\gamma\)。三式合起来就是\nopagebreak[4]
+
+\begin{equation*}
+d\alpha=-\beta\wedge\gamma,\qquad
+d\beta=\alpha\wedge\gamma,\qquad
+d\gamma=-\alpha\wedge\beta.
+\end{equation*}
+
+反对称性补齐其余分量。若三式全成立，第一组方程又已在求系数时满足，§7.3 的存在定理就给出局部标架族。它的原点映射 \(\mathbf r\) 由 \(d\mathbf r=\omega^1\mathbf e_1+\omega^2\mathbf e_2\) 确定到一个平移。因 \(\omega^1\wedge\omega^2\ne0\)，这个映射秩为二，确实是一张正则曲面。这样也从正交标架出发重证了 §5.4 的局部存在性。
+
+\textbf{例 3（教材式 (4.27)、(\(4.27^\prime\))）}　令 \(A=\sqrt{1+u^2}\)，给定\nopagebreak[4]
+
+\begin{equation*}
+\mathrm I=A^2\,du^2+u^2\,dv^2,\qquad
+\mathrm{II}=\frac1A\,du^2+\frac{u^2}{A}\,dv^2.
+\end{equation*}
+
+先取 \(u>0\)。配方给出 \(\omega^1=A\,du,\ \omega^2=u\,dv\)。因为 \(d\omega^1=0,\ d\omega^2=du\wedge dv\)，若写 \(\alpha=p\omega^1+q\omega^2\)，则 \(p=0,\ q=\frac{1}{uA}\)。若写 \(\alpha=P\,du+Q\,dv\)，则 \(Pu=0,\ QA=1\)。两种方法得到同一个 \(\alpha\)。再从第二基本形式读出 \(a=A^{-3},\ b=0,\ c=A^{-1}\)，得到\nopagebreak[4]
+
+\begin{equation*}
+\alpha=\frac{dv}{A},\qquad
+\beta=\frac{du}{A^2},\qquad
+\gamma=\frac{u}{A}\,dv.
+\end{equation*}
+
+三个外微分分别为\nopagebreak[4]
+
+\begin{align*}
+d\alpha&=-\frac{u}{A^3}\,du\wedge dv=-\beta\wedge\gamma,\\
+d\beta&=0=\alpha\wedge\gamma,\\
+d\gamma&=\frac{A^2-u^2}{A^3}\,du\wedge dv
+        =-\alpha\wedge\beta.
+\end{align*}
+
+这道题还能直接画出曲面。第一基本形式的 \(u^2\,dv^2\) 提示半径为 \(u\) 的纬圆。若旋转曲面的高度为 \(z(u)\)，则 \(1+z'(u)^2=1+u^2\)。取 \(z'=u\)，得到\nopagebreak[4]
+
+\begin{equation*}
+\mathbf r=(u\cos v,u\sin v,u^2/2),\qquad
+\mathbf n=\frac1A(-u\cos v,-u\sin v,1).
+\end{equation*}
+
+\(\mathbf r_{uu},\mathbf r_{uv},\mathbf r_{vv}\) 与 \(\mathbf n\) 的点积依次为 \(1/A,0,u^2/A\)，与给定的第二基本形式一致。第 296 页比较混合项时，展开式中应保留因子 \(A\)，即 \(2buA=0\)。约去 \(A>0\) 后才得到 \(2bu=0\)。在 \(u<0\) 上若仍用 \(\omega^2=u\,dv\)，所选定向与参数次序相反，法向仍可取上式。在 \(u=0\) 处失效的是极坐标。回到 \(z=(x^2+y^2)/2\)，顶点是光滑的。
+
+\Needspace{12\baselineskip}\section[\S{}7.4.5 把标架转过一个变角]{7.4.5 把标架转过一个变角}\label{ux628aux6807ux67b6ux8f6cux8fc7ux4e00ux4e2aux53d8ux89d2}
+
+\textbf{先求一个向量的实际转动。}　将 \(d\mathbf e_i\) 投影到切平面，得 \(D\mathbf e_1=\alpha\mathbf e_2,\ D\mathbf e_2=-\alpha\mathbf e_1\)。若 \(X=x^1\mathbf e_1+x^2\mathbf e_2\)，由乘积法则，教材式 (4.28)---(4.31) 变为\nopagebreak[4]
+
+\begin{equation*}
+DX=(dx^1-x^2\alpha)\mathbf e_1+(dx^2+x^1\alpha)\mathbf e_2.
+\end{equation*}
+
+其中 \(\alpha\) 称为联络形式。在两张局部等距的曲面上，选择彼此对应的标架，余标架也彼此对应。由定理 7.4.2 的唯一性，联络形式通过拉回相等，所以上式给出对应的协变微分，沿曲线的平行方程也随之对应。
+
+设 \(X=\cos\phi\,\mathbf e_1+\sin\phi\,\mathbf e_2\)，记 \(JX=\mathbf n\times X\)。代入上式，\nopagebreak[4]
+
+\begin{equation*}
+DX=(d\phi+\alpha)JX.
+\end{equation*}
+
+若沿路仅观察箭头与第一根轴的夹角，就会漏掉第一根轴自己的转动。平行移动要求沿路 \(d\phi=-\alpha\)。这给出了判断换标架时正负号的办法。
+
+\par
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\noindent\textbf{定理 7.4.3（教材定理 4.2）}\par
+令 \(C=\cos\psi,\ S=\sin\psi\)，在每一点绕固定的法向转动切标架，\nopagebreak[4]
+
+\begin{equation*}
+\binom{\widetilde{\mathbf e}_1}{\widetilde{\mathbf e}_2}
+=Q\binom{\mathbf e_1}{\mathbf e_2},
+\qquad Q=\begin{pmatrix}C&S\\-S&C\end{pmatrix}.
+\end{equation*}
+
+记 \(\theta=(\omega^1,\omega^2)^T,\ \eta=(\beta,\gamma)^T\)，并写 \(\eta=B\theta\)。则\nopagebreak[4]
+
+\begin{equation*}
+\widetilde\theta=Q\theta,\quad \widetilde\eta=Q\eta,\quad
+\widetilde B=QBQ^T,\quad \widetilde\alpha=\alpha+d\psi.
+\end{equation*}
+
+\end{minipage}\par
+
+\Needspace{8\baselineskip}
+证明　\(\det Q=1\)，所以法向不变。将 \(d\mathbf r\) 和 \(-d\mathbf n\) 分别与两根新轴作内积，立即得到前两式。把 \(\theta=Q^T\widetilde\theta\) 代入 \(\widetilde\eta=QB\theta\) 便得第三式。最后微分第一根新轴，\nopagebreak[4]
+
+\begin{align*}
+D\widetilde{\mathbf e}_1
+&=(-S\mathbf e_1+C\mathbf e_2)\,d\psi
+ +C\alpha\mathbf e_2-S\alpha\mathbf e_1\\
+&=(d\psi+\alpha)\widetilde{\mathbf e}_2.
+\end{align*}
+
+取其沿第二根新轴的分量即得末式。这是式 (4.32)---(4.37) 的列向量写法。回到刚才的箭头，\(\widetilde\phi=\phi-\psi\)，故\nopagebreak[4]
+
+\begin{equation*}
+d\widetilde\phi+\widetilde\alpha
+=d(\phi-\psi)+\alpha+d\psi
+=d\phi+\alpha.
+\end{equation*}
+
+一个角减去多少，另一个角就补进多少。若只把 \(\alpha\) 当普通向量的一个分量，便无法解释这次抵消。
+
+\textbf{例 4---5（三种基本形式与面积）}　对任一切向量 \(X\)，令 \(x=\theta(X),\ y=\eta(X)\)。长度平方 \(x^Tx\)、内积 \(x^Ty\) 和长度平方 \(y^Ty\) 在同时左乘 \(Q\) 时不变。因此\nopagebreak[4]
+
+\begin{equation*}
+\mathrm I=(\omega^1)^2+(\omega^2)^2,\quad
+\mathrm{II}=\omega^1\beta+\omega^2\gamma,\quad
+\mathrm{III}=\beta^2+\gamma^2
+\end{equation*}
+
+都与这次换标架无关。楔积则乘上 \(\det Q=1\)，所以 \(dA\) 不变。用例 1 的配方代入即得 \(dA=\sqrt g\,du\wedge dv\)。若把曲面定向反过来，有向面积元和第二基本形式变号，第一、第三基本形式不变。
+
+\textbf{例 6（曲率的两个来源）}　由于 \(d^2\psi=0\)，\(d\widetilde\alpha=d\alpha\)。角函数只须在每张小片上选取，重叠处的两个角相差局部常值的 \(2\pi\) 整数倍。另由 \(\eta=B\theta\)，\nopagebreak[4]
+
+\begin{align*}
+\beta\wedge\gamma&=(ac-b^2)dA,\\
+\omega^1\wedge\gamma-\omega^2\wedge\beta&=(a+c)dA.
+\end{align*}
+
+系数分别为形算子的行列式 \(K\) 与迹 \(2H\)，正交相似变换保持二者。例 2 的正交参数中，\(K=(LN-M^2)/(EG)\)，\(2H=L/E+N/G\)，这就是式 (4.38)。一般参数则须保留 \(F\)。反转法向使形算子变号，\(H\) 变号而 \(K\) 保持。
+
+把外在的 \(\beta\wedge\gamma\) 代入 Gauss 方程，得到这一节最重要的一次消元，\nopagebreak[4]
+
+\begin{equation*}
+d\alpha=-\beta\wedge\gamma=-K\,dA.
+\end{equation*}
+
+因此只需知道度量，便能配出余标架，求出 \(\alpha\)，最后读出 \(K\)。任何另一个同向配方都会给出相同的 \(d\alpha\) 和 \(dA\)。这正是用式 (4.39) 重证 Gauss 绝妙定理的理由。球面上的一个点可以选到 \(\alpha=0\)，但 \(d\alpha\) 在该点仍可非零，见问题 A。
+
+\Needspace{12\baselineskip}\section[\S{}7.4.6 球面小块的边界与曲率]{7.4.6 球面小块的边界与曲率}\label{ux7403ux9762ux5c0fux5757ux7684ux8fb9ux754cux4e0eux66f2ux7387}
+
+\textbf{例 7（教材式 (4.40)）}　若 \(\mathrm I=A^2\,du^2+B^2\,dv^2\)，其中 \(A,B>0\)，对例 2 的联络求一次外微分，\nopagebreak[4]
+
+\begin{align*}
+d\alpha&=\left[\left(\frac{A_v}{B}\right)_v+
+                 \left(\frac{B_u}{A}\right)_u\right]du\wedge dv,\\
+K&=-\frac1{AB}\left[\left(\frac{A_v}{B}\right)_v+
+                 \left(\frac{B_u}{A}\right)_u\right].
+\end{align*}
+
+取 \(A=1,\ B=f(u)\)，得到 \(K=-f''/f\)。平面极坐标下 \(\alpha=dv\)，固定标架下 \(\alpha=0\)，二者的外微分都为零。局部转角取 \(\psi=-v\) 即可从前者回到后者。整圈以后角差为 \(-2\pi\)，恰好给出同一副标架。
+
+\textbf{换到半径为 \(R\) 的球面。}　取余纬 \(u\) 和经度 \(v\)，\(0<u<\pi\)，参数次序给出外法向。此处 \(u\) 是角度，所以 \(A=R,\ B=R\sin u\)。也可以令 \(s=Ru\)，以经线弧长为自变量套用 \(-f''/f\)。两种写法均给出\nopagebreak[4]
+
+\begin{equation*}
+\alpha=\cos u\,dv,\qquad d\alpha=-\sin u\,du\wedge dv,\qquad
+K=\frac{1}{R^2}.
+\end{equation*}
+
+再从 §7.3 的球坐标看一次。经向单位向量取向南，纬向单位向量取向东，第三根轴径向向外。将向南的向量 \((\cos u\cos v,\cos u\sin v,-\sin u)\) 对 \(v\) 求导，得到 \(\cos u\) 倍的向东单位向量，正好核对了 \(\alpha\) 的符号。又 \(d\mathbf n=d\mathbf r/R\)，故 \(\beta=-\omega^1/R,\ \gamma=-\omega^2/R\)。两条主曲率均为 \(-1/R\)，与上式一致。
+
+\Needspace{17\baselineskip}
+
+\begin{center}\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{print/differential-geometry-figures/frame-sphere.pdf}\end{center}
+
+\textbf{图 7.4.1}　左图取单位球面，右图横轴为余纬，纵轴为经度。沿右边界向上走时，球面上较长的那段纬线向东走。沿左边界向下走时，较短的纬线向西走。
+
+\textbf{沿边界复算。}　记图中 \(u_0=\pi/6,\ u_1=\pi/3,\ \Delta v=\pi/2\)。按参数矩形的逆时针方向走。两条经线上 \(dv=0\)，两条纬线上 \(\cos u\) 为常数，所以\nopagebreak[4]
+
+\begin{align*}
+\oint_{\partial D}\alpha
+&=(\cos u_1-\cos u_0)\Delta v\\
+&=-\frac{\pi}{4}(\sqrt3-1),\\
+\int_D K\,dA
+&=\int_{u_0}^{u_1}\int_0^{\Delta v}\sin u\,dv\,du\\
+&=\frac{\pi}{4}(\sqrt3-1).
+\end{align*}
+
+平行移动的向量相对起点转过 \(-\oint\alpha\)，与内部的曲率积分一致，转角按模 \(2\pi\) 理解。箭头在角点处连续传下去，无须跟着边界切线拐弯。这一点把平行移动与 §6.9 中计算边界切向转角时另加外角区别开了。
+
+现在可以回答开头的问题。沿一条固定纬线 \(u=u_*\)，在弧段上选 \(\psi=-v\cos u_*\) 就能消去沿线的联络。若把它推广为 \(\psi=-v\cos u\)，则\nopagebreak[4]
+
+\begin{equation*}
+\widetilde\alpha=\cos u\,dv+d(-v\cos u)=v\sin u\,du.
+\end{equation*}
+
+纬线方向的项消失了，经线方向却出现新项。要让两项在开片上同时为零，必须有 \(d\alpha=0\)，这与球面的计算矛盾。即使在一条完整的纬圈上，还需检验首尾能否接上。
+
+\Needspace{12\baselineskip}
+\textbf{例 8（教材式 (4.41)）}　最后再看一个很容易与例 6 混淆的式子。把楔积换成对称乘积，令 \(q=\omega^1\gamma-\omega^2\beta\)。对任一 \(X\)，\nopagebreak[4]
+
+\begin{equation*}
+q(X)=\det\bigl(\theta(X),\eta(X)\bigr).
+\end{equation*}
+
+同时旋转两列不改行列式，故 \(q\) 与切标架的选取无关。展开得\nopagebreak[4]
+
+\begin{equation*}
+q=b(\omega^1)^2+(c-a)\omega^1\omega^2-b(\omega^2)^2.
+\end{equation*}
+
+在非零切向量 \(X\) 上，\(q(X)=0\) 当且仅当形算子把 \(X\) 送到它自身所张的直线上。因此非脐点处它挑出两条主方向，脐点处则处处为零。下一节让 \(X\) 取曲线的单位切向量，便能读出一个带符号的转动量。
+
+\Needspace{12\baselineskip}\section[\S{}7.4.7 教材习题全解]{7.4.7 教材习题全解}\label{ux6559ux6750ux4e60ux9898ux5168ux89e3}
+
+\Needspace{8\baselineskip}\subsection{习题 1　自然标架下怎样降指标}\label{ux4e60ux9898-1-ux81eaux7136ux6807ux67b6ux4e0bux600eux6837ux964dux6307ux6807}
+
+对自然标架 \(\{\mathbf r;\mathbf r_1,\mathbf r_2,\mathbf n\}\)，用式 (4.3)、(4.4) 证明度量矩阵、降指标后的联络形式和逆度量矩阵所满足的三个恒等式。本题重复的希腊指标在 \(1,2\) 上求和。
+
+\textbf{证明}　（1）从 \(g_{\alpha\beta}=\mathbf r_\alpha\cdot\mathbf r_\beta\) 出发。微分每一根基向量时，法向分量在点积中消失，故\nopagebreak[4]
+
+\begin{align*}
+dg_{\alpha\beta}
+&=d\mathbf r_\alpha\cdot\mathbf r_\beta+\mathbf r_\alpha\cdot d\mathbf r_\beta\\
+&=g_{\gamma\beta}\omega_\alpha^\gamma+g_{\alpha\gamma}\omega_\beta^\gamma.
+\end{align*}
+
+\textbf{（2）}　令 \(\omega_{\alpha\beta}=\omega_\alpha^\gamma g_{\gamma\beta}\)，\(R_{\alpha\beta\gamma\delta}=g_{\beta\eta}R^\eta_{\alpha\gamma\delta}\)。这里的度量系数会随点改变。把它移到外微分之外时，必须保留乘积法则中的第二项。由（1），\nopagebreak[4]
+
+\begin{align*}
+d\omega_{\alpha\beta}
+&=g_{\gamma\beta}\,d\omega_\alpha^\gamma
+-\omega_\alpha^\gamma\wedge dg_{\gamma\beta}\\
+&=g_{\eta\beta}
+\bigl(d\omega_\alpha^\eta-\omega_\alpha^\gamma\wedge\omega_\gamma^\eta\bigr)
+-\omega_\alpha^\gamma\wedge\omega_{\beta\gamma}.
+\end{align*}
+
+按教材式 (4.7) 前的曲率约定，括号内 \(du^1\wedge du^2\) 的系数为 \(-R^\eta_{\alpha12}\)。将最后两个指标的两种次序都写进求和，每项出现两次，得\nopagebreak[4]
+
+\begin{equation*}
+d\omega_{\alpha\beta}+\omega_\alpha^\gamma\wedge\omega_{\beta\gamma}
+=-\frac12 R_{\alpha\beta\gamma\delta}\,du^\gamma\wedge du^\delta.
+\end{equation*}
+
+\textbf{（3）}　对 \(g^{\alpha\mu}g_{\mu\nu}=\delta^\alpha_\nu\) 微分，再乘 \(g^{\nu\beta}\)。将（1）代入，得到\nopagebreak[4]
+
+\begin{align*}
+dg^{\alpha\beta}
+&=-g^{\alpha\mu}(dg_{\mu\nu})g^{\nu\beta}\\
+&=-g^{\alpha\gamma}\omega_\gamma^\beta
+-g^{\gamma\beta}\omega_\gamma^\alpha.
+\end{align*}
+
+以下各题改用右手单位正交标架，简记 \(\alpha=\omega_1^2\)，\(\beta=\omega_1^3\)，\(\gamma=\omega_2^3\)。给出 \(\omega^1,\omega^2,\alpha,\beta,\gamma\) 后，由 \(\omega^3=0\) 和 \(\omega_i^j=-\omega_j^i\) 即可读出全部相对分量。
+
+\Needspace{8\baselineskip}\subsection{习题 2　三种度量的联络与曲率}\label{ux4e60ux9898-2-ux4e09ux79cdux5ea6ux91cfux7684ux8054ux7edcux4e0eux66f2ux7387}
+
+对以下三种第一基本形式，求一组 \(\omega^1,\omega^2,\alpha\) 和 Gauss 曲率 \(K\)。只给定度量时，可先配平方，再用\nopagebreak[4]
+
+\begin{equation*}
+d\omega^1=\alpha\wedge\omega^2,\qquad
+d\omega^2=\omega^1\wedge\alpha,\qquad
+d\alpha=-K\omega^1\wedge\omega^2.
+\end{equation*}
+
+\textbf{解}　（1）\(\mathrm{I}=\frac1{v^2}(du^2+dv^2)\)，\(v>0\)。取 \(\omega^1=\frac{du}{v}\)，\(\omega^2=\frac{dv}{v}\)。因为\nopagebreak[4]
+
+\begin{equation*}
+d\omega^1=\frac1{v^2}\,du\wedge dv=\omega^1\wedge\omega^2,\qquad
+d\omega^2=0,
+\end{equation*}
+
+故 \(\alpha=\omega^1\)。于是 \(d\alpha=\omega^1\wedge\omega^2\)，得到 \(K=-1\)。
+
+\textbf{（2）}　在 \(u>v^2\) 上，对分子配平方后就能看出一个全微分，\nopagebreak[4]
+
+\begin{align*}
+\mathrm{I}&=\frac{du^2-4v\,du\,dv+4u\,dv^2}{4(u-v^2)}\\
+&=\left(\frac{du-2v\,dv}{2\sqrt{u-v^2}}\right)^2+dv^2.
+\end{align*}
+
+取 \(\omega^1=d\sqrt{u-v^2}\)，\(\omega^2=dv\)。两者闭且线性无关，故 \(\alpha=0\)，\(K=0\)。事实上 \(x=\sqrt{u-v^2},y=v\) 就是把这块度量写成平面度量的坐标。
+
+\textbf{（3）}　\(\mathrm{I}=du^2+2\cos\psi\,du\,dv+dv^2\)。度量行列式为 \(\sin^2\psi\)，只在 \(\sin\psi\ne0\) 处讨论。令 \(\varepsilon\) 为 \(\sin\psi\) 在这块连通区域上的符号，取\nopagebreak[4]
+
+\begin{equation*}
+\omega^1=du+\cos\psi\,dv,\qquad
+\omega^2=\varepsilon\sin\psi\,dv.
+\end{equation*}
+
+这使 \(\omega^1\wedge\omega^2\) 与 \(du\wedge dv\) 同向。对两式微分，\(du\wedge dv\) 的系数依次为 \(-\sin\psi\,\psi_u\) 和 \(\varepsilon\cos\psi\,\psi_u\)。代回第一组方程得\nopagebreak[4]
+
+\begin{equation*}
+\alpha=-\varepsilon\psi_u\,du,\qquad
+d\alpha=\varepsilon\psi_{uv}\,du\wedge dv,\qquad
+K=-\frac{\psi_{uv}}{\sin\psi}.
+\end{equation*}
+
+教材第 266 页约定按光滑函数计算。若只按本题字面取 \(\psi\in C^1\)，仍足以求联络。最后两式按经典意义使用时还需相应的二阶导数，例如可设 \(\psi\in C^2\)。
+
+\Needspace{8\baselineskip}\subsection{习题 3　旋转曲面上的经线与纬线}\label{ux4e60ux9898-3-ux65cbux8f6cux66f2ux9762ux4e0aux7684ux7ecfux7ebfux4e0eux7eacux7ebf}
+
+在 \(\mathbf r(u,v)=(u\cos v,u\sin v,g(u))\) 上建立一阶标架场，求全部相对分量。
+
+\textbf{解}　设 \(g\in C^2\)，记 \(A=\sqrt{1+(g')^2}\)。在 \(u\ne0\) 的连通参数片上，记 \(\varepsilon\) 为 \(u\) 的符号。引入柱坐标单位向量\nopagebreak[4]
+
+\begin{equation*}
+e_r=(\cos v,\sin v,0),\qquad e_v=(-\sin v,\cos v,0),\qquad e_z=(0,0,1).
+\end{equation*}
+
+由 \(\mathbf r_u=e_r+g'e_z\)，\(\mathbf r_v=u e_v\)，按参数次序单位化并作叉积，得\nopagebreak[4]
+
+\begin{equation*}
+e_1=\frac{e_r+g'e_z}{A},\qquad
+e_2=\varepsilon e_v,\qquad
+e_3=\varepsilon\frac{e_z-g'e_r}{A}.
+\end{equation*}
+
+于是 \(\omega^1=A\,du\)，\(\omega^2=|u|\,dv\)。由 \(de_r=e_v\,dv\) 和 \(de_v=-e_r\,dv\)，\nopagebreak[4]
+
+\begin{equation*}
+de_1=\frac{e_v\,dv+g''e_z\,du}{A}-\frac{dA}{A}e_1,\qquad
+de_2=-\varepsilon e_r\,dv.
+\end{equation*}
+
+前式沿 \(e_2,e_3\) 投影，后式沿 \(e_3\) 投影，得到\nopagebreak[4]
+
+\begin{equation*}
+\alpha=\frac{\varepsilon}{A}\,dv,\qquad
+\beta=\frac{\varepsilon g''}{A^2}\,du,\qquad
+\gamma=\frac{g'}{A}\,dv.
+\end{equation*}
+
+检验符号时，用 \(d\alpha=-\beta\wedge\gamma\) 得 \(K=\frac{g'g''}{uA^4}\)。通常取半径 \(u>0\)，此时 \(\varepsilon=1\)。轴上 \(\mathbf r_v=0\)，这组参数失效，曲面本身是否光滑需另查。
+
+\Needspace{8\baselineskip}\subsection{习题 4　把例 2 的第二组结构方程写开}\label{ux4e60ux9898-4-ux628aux4f8b-2-ux7684ux7b2cux4e8cux7ec4ux7ed3ux6784ux65b9ux7a0bux5199ux5f00}
+
+设 \(\mathrm{I}=E\,du^2+G\,dv^2\)，\(\mathrm{II}=L\,du^2+2M\,du\,dv+N\,dv^2\)。写出例 2 的正交标架所满足的第二组结构方程。
+
+\textbf{解}　记 \(A=\sqrt E>0\)，\(B=\sqrt G>0\)，以 \(P=-\frac{A_v}{B}\)，\(Q=\frac{B_u}{A}\) 简化式 (4.25)。此时\nopagebreak[4]
+
+\begin{equation*}
+\alpha=P\,du+Q\,dv,\qquad
+\beta=\frac{L\,du+M\,dv}{A},\qquad
+\gamma=\frac{M\,du+N\,dv}{B}.
+\end{equation*}
+
+三条独立方程依次为 \(d\alpha=-\beta\wedge\gamma\)，\(d\beta=\alpha\wedge\gamma\)，\(d\gamma=-\alpha\wedge\beta\)。例如最后一式右边取 \(du\wedge dv\) 的系数时，\(-P\,du\) 配 \(\frac MA\,dv\)，\(-Q\,dv\) 配 \(\frac LA\,du\)。于是全组展开为\nopagebreak[4]
+
+\begin{align*}
+Q_u-P_v&=-\frac{LN-M^2}{AB},\\
+\left(\frac MA\right)_u-\left(\frac LA\right)_v
+&=\frac{PN-QM}{B},\\
+\left(\frac NB\right)_u-\left(\frac MB\right)_v
+&=\frac{QL-PM}{A}.
+\end{align*}
+
+第一式两边除以 \(-AB\) 得 \(K=\frac{LN-M^2}{EG}\)。余下两式正是两条 Codazzi 方程。
+
+\Needspace{8\baselineskip}\subsection{习题 5　两个基本形式能否同时实现}\label{ux4e60ux9898-5-ux4e24ux4e2aux57faux672cux5f62ux5f0fux80fdux5426ux540cux65f6ux5b9eux73b0}
+
+教材第 303---304 页给出\nopagebreak[4]
+
+\begin{align*}
+\mathrm{I}&=(a^2+2v^2)\,du^2+4uv\,du\,dv+(a^2+2u^2)\,dv^2,\\
+\mathrm{II}&=-\frac{2a}{\sqrt{a^2+2(u^2+v^2)}}\,du\,dv,
+\end{align*}
+
+求一个一阶标架场的相对分量，并验证第二组结构方程。
+
+\textbf{解}　按印刷式，两条 Codazzi 方程成立，Gauss 方程不成立，因而不存在题设的曲面。为找到差异来自哪里，固定 \(\mathrm{I}\)，只在 \(\mathrm{II}\) 的系数中引入常数因子 \(k\)。记\nopagebreak[4]
+
+\begin{equation*}
+h=|a|,\qquad A=\sqrt{a^2+2v^2},\qquad B=\sqrt{a^2+2u^2+2v^2},\qquad M=-\frac{ka}{B}.
+\end{equation*}
+
+这样 \(\mathrm{II}_k=2M\,du\,dv\)，原式对应 \(k=1\)。度量行列式为 \(a^2B^2\)，故 \(a=0\) 时度量退化。以下设 \(a\ne0\)。
+
+\textbf{从第一基本形式求联络。}　对 \(du\) 配平方得\nopagebreak[4]
+
+\begin{equation*}
+\omega^1=A\,du+\frac{2uv}{A}\,dv=d(uA),\qquad
+\omega^2=\frac{hB}{A}\,dv,\qquad
+\omega^1\wedge\omega^2=hB\,du\wedge dv.
+\end{equation*}
+
+第一式恰为全微分，故 \(\alpha\wedge\omega^2=0\)，即 \(\alpha\) 只含 \(dv\) 项。再由 \(d\omega^2=\frac{2hu}{AB}\,du\wedge dv=\omega^1\wedge\alpha\)，得\nopagebreak[4]
+
+\begin{equation*}
+\alpha=\frac{2hu}{A^2B}\,dv,\qquad
+d\alpha=\frac{2h}{B^3}\,du\wedge dv.
+\end{equation*}
+
+所以 \(\mathrm{I}\) 已经决定了 \(K=-\frac2{B^4}\)，而由印刷式算出的 \(\frac{LN-M^2}{EG-F^2}=-\frac1{B^4}\)。换标架或反转法向都消不掉这个差异。
+
+\textbf{逐式检验。}　由 \(dv=\frac{A}{hB}\omega^2\) 和 \(du=\frac1A\omega^1-\frac{2uv}{AhB}\omega^2\)，可将第二基本形式写成\nopagebreak[4]
+
+\begin{equation*}
+\mathrm{II}_k=\frac{2M}{hB}\,\omega^1\omega^2-\frac{4Muv}{h^2B^2}(\omega^2)^2.
+\end{equation*}
+
+在这个对称矩阵中，非对角元各取混合项系数的一半。按式 (4.21) 展开，再换回 \(du,dv\)，得\nopagebreak[4]
+
+\begin{align*}
+\beta&=\frac MA\,dv=-\frac{ka}{AB}\,dv,\\
+\gamma&=\frac{M}{hB}\left(A\,du-\frac{2uv}{A}\,dv\right)
+=-\frac{ka}{\sqrt2 h}\,d\arctan\frac{\sqrt2 u}{A}.
+\end{align*}
+
+最后一个等号用到 \(B^2=A^2+2u^2\)。由此 \(\gamma\) 是闭形式，两条 Codazzi 方程对任意 \(k\) 都成立，\nopagebreak[4]
+
+\begin{equation*}
+d\beta=\frac{2kau}{AB^3}\,du\wedge dv=\alpha\wedge\gamma,\qquad
+d\gamma=0=-\alpha\wedge\beta.
+\end{equation*}
+
+而 \(-\beta\wedge\gamma=\frac{k^2h}{B^3}\,du\wedge dv\)。与 \(d\alpha\) 比较，Gauss 方程成立当且仅当 \(k^2=2\)。
+
+\textbf{一种相容修订。}　保留原符号，取 \(k=\sqrt2\)，上式就给出了满足全部结构方程的分量。还可直接取 \(\mathbf r=(au,av,-\sqrt2\,\frac ah uv)\)。其两根偏导的内积给出原来的 \(\mathrm{I}\)，叉积长度为 \(hB\)，依参数定向的单位法向第三分量为 \(\frac hB\)。因此 \(\mathbf r_{uv}\cdot\mathbf n=-\frac{\sqrt2 a}{B}\)，而 \(\mathbf r_{uu}=\mathbf r_{vv}=0\)，确实实现了修订后的 \(\mathrm{II}_{\sqrt2}\)。
+
+\Needspace{18\baselineskip}\section[\S{}7.4.8 原创进阶问题]{7.4.8 原创进阶问题}\label{ux539fux521bux8fdbux9636ux95eeux9898}
+
+\Needspace{8\baselineskip}\subsection{问题 A　一个点和一片邻域的区别}\label{ux95eeux9898-a-ux4e00ux4e2aux70b9ux548cux4e00ux7247ux90bbux57dfux7684ux533aux522b}
+
+给定光滑正交标架与一点 \(p\)。能否只转动切标架，使新联络形式在 \(p\) 为零？若要求它在 \(p\) 的某个邻域内恒为零，条件有何变化？
+
+\textbf{解}　写 \(\alpha=P\,du+Q\,dv\)。要让 \(\widetilde\alpha=\alpha+d\theta\) 在 \(p\) 消失，只需指定角函数的一阶导数。取\nopagebreak[4]
+
+\begin{equation*}
+\theta=-P(p)(u-u(p))-Q(p)(v-v(p))
+\end{equation*}
+
+即可，且标架在 \(p\) 本身都没变。在一片邻域内若 \(\widetilde\alpha=0\)，取外微分即得 \(K=0\)。反之，若在邻域内 \(K=0\)，缩小为含 \(p=(u_0,v_0)\) 的坐标矩形，则 \(Q_u=P_v\)。取\nopagebreak[4]
+
+\begin{equation*}
+\theta(u,v)=-\int_{u_0}^u P(t,v_0)\,dt-\int_{v_0}^v Q(u,s)\,ds.
+\end{equation*}
+
+求偏导可得 \(\theta_v=-Q\)，且 \(\theta_u=-P(u,v_0)-\int_{v_0}^v P_v(u,s)\,ds=-P(u,v)\)。故邻域内存在这样的标架，当且仅当曲率在某个邻域内恒为零。
+
+\Needspace{8\baselineskip}\subsection{问题 B　圆锥绕一圈后能否接上}\label{ux95eeux9898-b-ux5706ux9525ux7ed5ux4e00ux5708ux540eux80fdux5426ux63a5ux4e0a}
+
+圆锥去掉顶点后，度量为 \(\mathrm{I}=ds^2+c^2s^2\,dt^2\)，其中 \(s>0\)，\(0<c<1\)，角 \(t\) 以 \(2\pi\) 为周期。证明每点附近均能选到联络为零的正交标架，却不能在整张圆锥上同时做到。
+
+\textbf{证明}　沿母线和纬圈取 \(\omega^1=ds\)，\(\omega^2=cs\,dt\)，得 \(\alpha=c\,dt\)。在切开的角域上转动 \(\theta=-ct\) 即可。若有整体新标架，固定 \(s\)，让 \(t\) 从 \(0\) 走到 \(2\pi\)，沿途连续选取新标架相对原标架的实值转角 \(\theta(t)\)。由 \(d\theta=-c\,dt\) 必须有\nopagebreak[4]
+
+\begin{equation*}
+\theta(2\pi)-\theta(0)=-\int_0^{2\pi} c\,dt=-2\pi c.
+\end{equation*}
+
+新旧标架都要首尾重合，角差须为 \(2\pi\) 的整数倍，与 \(0<c<1\) 矛盾。这里允许实值角首尾不同，要求单值的是转动本身。
+
+\Needspace{8\baselineskip}\subsection{问题 C　圆柱上随点改变的主方向坐标}\label{ux95eeux9898-c-ux5706ux67f1ux4e0aux968fux70b9ux6539ux53d8ux7684ux4e3bux65b9ux5411ux5750ux6807}
+
+给单位圆柱取弧长坐标 \(x\) 和高度 \(y\)，取内法向，使 \(\mathrm{I}=dx^2+dy^2\)，\(\mathrm{II}=dx^2\)。将沿坐标方向的正交标架转过角 \(\theta(x,y)\)，求新联络与第二基本形式的系数矩阵，并在新标架下找出零主曲率方向。
+
+\textbf{解}　可取 \(\mathbf r=(\cos x,-\sin x,y)\)，此时参数诱导内法向。旧联络为零，所以 \(\widetilde\alpha=d\theta\)。记 \(C=\cos\theta\)，\(S=\sin\theta\)。由 \(dx=C\widetilde\omega^1-S\widetilde\omega^2\) 得\nopagebreak[4]
+
+\begin{equation*}
+\widetilde B=
+\begin{pmatrix}C^2&-CS\\-CS&S^2\end{pmatrix},\qquad
+\widetilde B\binom{S}{C}=0.
+\end{equation*}
+
+还原向量得 \(S\widetilde e_1+C\widetilde e_2=e_2=\mathbf r_y\)。坐标随点变化，零主曲率方向仍沿圆柱母线。这个结果也适用于 \(C=0\) 的点，全程不必除以 \(\cos\theta\)。
+
+\Needspace{8\baselineskip}\subsection{问题 D　固定度量后能否任意转动主方向}\label{ux95eeux9898-d-ux56faux5b9aux5ea6ux91cfux540eux80fdux5426ux4efbux610fux8f6cux52a8ux4e3bux65b9ux5411}
+
+仍取 \(\mathrm{I}=dx^2+dy^2\)，在连通开集上固定余标架 \(dx,dy\)，把第二基本形式改成\nopagebreak[4]
+
+\begin{equation*}
+\mathrm{II}=(\cos\varphi\,dx+\sin\varphi\,dy)^2.
+\end{equation*}
+
+虽然主曲率仍为 \(1,0\)，任意光滑角函数 \(\varphi\) 都能给出曲面吗？
+
+\textbf{解}　令 \(\xi=\cos\varphi\,dx+\sin\varphi\,dy\)，\(\eta=-\sin\varphi\,dx+\cos\varphi\,dy\)。在固定余标架下，\nopagebreak[4]
+
+\begin{equation*}
+\alpha=0,\qquad \beta=\cos\varphi\,\xi,\qquad \gamma=\sin\varphi\,\xi.
+\end{equation*}
+
+因为 \(\beta\wedge\gamma=0\)，Gauss 方程总成立。两条 Codazzi 方程却要求 \(d\beta=d\gamma=0\)。利用 \(d\xi=d\varphi\wedge\eta\)，消去三角函数系数得\nopagebreak[4]
+
+\begin{align*}
+\cos\varphi\,d\beta+\sin\varphi\,d\gamma&=d\varphi\wedge\eta,\\
+-\sin\varphi\,d\beta+\cos\varphi\,d\gamma&=d\varphi\wedge\xi.
+\end{align*}
+
+由于 \(\xi,\eta\) 线性无关，只能有 \(d\varphi=0\)，故 \(\varphi\) 为常数。反之，常角时取 \(X=x\cos\varphi+y\sin\varphi\)，\(Y=-x\sin\varphi+y\cos\varphi\)，代入问题 C 的圆柱参数即实现所给数据。问题 C 同时改变了向量和分量的表示，这里固定 \(dx,dy\) 后改动了第二基本形式，因而必须重新检验相容性。
+
+\Needspace{12\baselineskip}\section[\S{}7.4.9 方法回顾与教材校审]{7.4.9 方法回顾与教材校审}\label{ux65b9ux6cd5ux56deux987eux4e0eux6559ux6750ux6821ux5ba1}
+
+从给定的度量选出 \(\omega^1,\omega^2\)，先算有向面积元。把两个外微分写成面积元的倍数，即得 \(\alpha\)。若只求 \(K\)，算到 \(d\alpha\) 就够了。若还给了第二基本形式，换到同一组余标架，读出 \(\beta,\gamma\)，再验第二组结构方程。习题 5 说明，仅验两条 Codazzi 方程仍会漏掉矛盾。问题 D 则说明，仅验 Gauss 方程也不够。
+
+\textbf{教材校审}　第 291、298、302 页的排印校记已在重排本中处理。第 294 页例 2 的楔积次序按式 (4.17) 校正。第 301 页用 \(d^2\psi=0\) 时沿用第 266 页的光滑性约定。第 303 页习题 2（3）要检查正定性，习题 5 则保留原式并另列一种相容修订。
+
+\textbf{合书自测}　用固定标架与极坐标标架各算一次平面的曲率，再用经线弧长坐标 \(s\) 求半径为 \(R\) 的球面曲率。若把度量改为 \(ds^2+f(s)^2\,dv^2\)，其中 \(f(s)=R\sinh\frac{s}{R},\ s>0\)，再将标架转过 \(\psi=-v\cosh\frac{s}{R}\)，能否得到一副处处平行的标架？
+
+\textbf{核对}　平面的两种联络为 \(0\) 和 \(dv\)，外微分都为零。球面用 \(f(s)=R\sin\frac{s}{R}\) 得 \(-\frac{f''}{f}=\frac1{R^2}\)。改用双曲正弦后，\nopagebreak[4]
+
+\begin{align*}
+\alpha&=\cosh\frac{s}{R}\,dv,\qquad K=-\frac1{R^2},\\
+\widetilde\alpha&=-\frac vR\sinh\frac{s}{R}\,ds,\\
+d\widetilde\alpha&=\frac1R\sinh\frac{s}{R}\,ds\wedge dv=d\alpha.
+\end{align*}
+
+只消去了沿 \(v\) 方向的转动。曲率非零，任何开片上都无法让两根轴处处平行。
+
+\end{document}
