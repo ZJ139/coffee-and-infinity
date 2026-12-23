@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第6章　多项式插值}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={6.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 6.1 引言\par}\vspace{6pt}
+{\large 第6章　多项式插值\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　仪器在时刻 \(-1\) 和 \(1\) 分别记下 \(2\) 和 \(4\)，时刻 \(0\) 的记录丢失了。你填上 \(3\)。同学说他能画出一条处处光滑、通过两个已知点的曲线，中点的读数却是 \(30\)。
+
+试写出他的曲线。现在仪器说明书补充了一条信息，整个观测区间内 \(|f''|\le 0.4\)。请给出 \(f(0)\) 的所有可能值，并判断能否找到一种比填 \(3\) 更可靠的办法。
+
+\textbf{教材范围}　第 179---180 页 §6.1，兼解第 195 页习题 6.1。用凸性证明两点插值误差界。记录缺失、读数误差与采样位置的讨论为补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{6.1.1 两个点确定了什么}\label{ux4e24ux4e2aux70b9ux786eux5b9aux4e86ux4ec0ux4e48}
+
+过这两个点的直线为 \(p_1(x)=3+x\)。要保留两条记录，又能自由改变中点的值，最简便的办法是给直线加上一项。让这一项在两端都为零，在中点恰好等于想要的改动量。于是得到
+
+\[
+f_c(x)=3+x+c(1-x^2),\qquad c\in\mathbb R.
+\]
+
+取 \(c=27\) 就实现了同学的说法。更重要的是，即使知道原函数是多项式，只要不限制次数，任意实数都有可能是丢失的读数。这里的困难在动手计算前就已经存在。
+
+如果把候选范围缩小到次数不超过一次的多项式，两条记录便足够了。事实上，设 \(a<b\)，在两端给出 \(y_a,y_b\)。从 \(a\) 走到 \(x\)，走完了整段的比例
+
+\[
+t=\frac{x-a}{b-a}.
+\]
+
+沿直线走同样的比例，纵坐标便为
+
+\[
+p_1(x)=(1-t)y_a+ty_b.
+\]
+
+代入 \(x=a,b\) 分别得到两条记录。若还有另一条这样的直线，两式之差是一个次数至多为一、却有两个不同零点的多项式，只能恒为零。这个论证也允许 \(y_a=y_b\)，此时得到常数。
+
+称 \(a,b\) 为\textbf{插值节点}。在节点上完全符合给定数据，称为满足\textbf{插值条件}。下标 \(1\) 表示允许的最高次数。以后把次数不超过 \(n\) 的实多项式全体记作 \(P_n\)，其中包括零多项式。
+
+把上面的构造推广一步。若已知多项式 \(p\) 在互异节点 \(x_0,\ldots,x_n\) 上符合全部数据，则所有符合这些数据的多项式恰好为
+
+\[
+p(x)+q(x)\prod_{j=0}^{n}(x-x_j),
+\qquad q\in\mathbb R[x].
+\]
+
+一方面，附加项在每个节点都消失。另一方面，任何两个解之差都有这 \(n+1\) 个根，由因式定理可逐个提出这些不同的一次因子。这说明在 \(P_n\) 中至多有一个解。至于怎样对每组数据都造出一个解，留待 §6.2。
+
+\Needspace{6\baselineskip}\section{6.1.2 先说清手中有哪些数据}\label{ux5148ux8bf4ux6e05ux624bux4e2dux6709ux54eaux4e9bux6570ux636e}
+
+教材提出两种常见的工作情形。已有函数的计算方法时，可以预先在少数点求值，以后反复调用一个低成本的多项式。例如，反复查询一条由微分方程求出的轨道时，保存若干段多项式的系数，便可免去每次查询都重新求解方程的开销。这时可用原来的求解方法在另一些点复查。
+
+若只留下了有限次观测，原函数本身已无法调用。此时可以检验多项式是否通过各个数据点，却不能拿这些相同的数据检验两点之间的精度。开篇的 \(f_c\) 就通过了每一次这样的检验。
+
+再看观测的种类。若在若干点只记录函数值，要求 \(p(x_j)=f(x_j)\)，得到\textbf{拉格朗日插值}问题。若在这些点还记录了变化率，要求同时满足 \(p'(x_j)=f'(x_j)\)，就得到一种\textbf{埃尔米特插值}问题。多一条记录是否有用，要看它给出的约束是否独立。
+
+例如，已知 \(p(-1)=2\)、\(p(1)=4\)，把解限制在 \(P_2\)。上一小节说明全部解都可写成 \(f_c\)。如果补充 \(p'(-1)=s\)，由
+
+\[
+f_c'(x)=1-2cx,\qquad f_c'(-1)=1+2c
+\]
+
+便能解出 \(c=\frac{s-1}{2}\)。若补充的却是 \(p'(0)=1\)，每个 \(c\) 都合适。若要求 \(p'(0)=2\)，则无解。三条记录与三个系数，在这里可以对应唯一解、无穷多解或无解。
+
+还有一种情形。若坚持使用直线，却给出三组不共线的点，就应当重新决定任务。放宽次数可以用二次多项式通过三点。若直线来自已知的物理关系，读数里混有噪声，也可以沿用 §2.9 的最小二乘法，选取三个残差的平方和最小的直线。两种决定对观测误差作了不同处理。
+
+\Needspace{6\baselineskip}\section{6.1.3 用两条抛物线夹住误差}\label{ux7528ux4e24ux6761ux629bux7269ux7ebfux5939ux4f4fux8befux5dee}
+
+\Needspace{6\baselineskip}\subsection{习题 6.1　端点连线能偏离多远}\label{ux4e60ux9898-6.1-ux7aefux70b9ux8fdeux7ebfux80fdux504fux79bbux591aux8fdc}
+
+设 \(f\in C^2[-1,1]\)。求以 \(-1,1\) 为节点的线性插值多项式，并证明
+
+\[
+|f(x)-p_1(x)|\le\frac{M_2}{2}(1-x^2)
+\le\frac{M_2}{2},
+\qquad M_2=\max_{[-1,1]}|f''|.
+\]
+
+给出使两个等号同时成立的例子。
+
+\textbf{校注}　教材题面把二阶导数的连续性写在 \([0,1]\) 上，随后却在 \([-1,1]\) 上取最大值。这里按整个区间作假设。若只控制右半段，取 \(f(x)=x^3\) 于 \(x<0\)，取 \(f(x)=0\) 于 \(x\ge0\)。右半段的二阶导数恒为零，端点连线在中点仍有 \(\frac12\) 的误差。
+
+\textbf{解}　代入两端的权重得
+
+\[
+p_1(x)=\frac{1-x}{2}f(-1)+\frac{1+x}{2}f(1).
+\]
+
+记 \(e=f-p_1\)。已知 \(e(-1)=e(1)=0\)，且 \(-M_2\le e''\le M_2\)。怎样把对二阶导数的限制换成对函数值的限制？
+
+若 \(e''\ge0\)，由凸性，图像就在连接两端的弦下方，即 \(e\le0\)。现在 \(e''\) 最坏可到 \(-M_2\)，只需给 \(e\) 加上一个二阶导数恒为 \(M_2\)、又不改变端点的函数。于是取
+
+\[
+B(x)=\frac{M_2}{2}(1-x^2).
+\]
+
+函数 \(e-B\) 两端为零，且 \((e-B)''=f''+M_2\ge0\)。由二阶导数判别法，\(e-B\) 为凸函数，故 \(e\le B\)。同理，\(-e-B\) 的二阶导数为 \(-f''+M_2\ge0\)，得 \(-e\le B\)。合起来即为所求。取 \(f(x)=x^2\)，则 \(p_1=1\)、\(M_2=2\)，在 \(x=0\) 处两边同时取等。
+
+\textbf{回到仪器。}　现在 \(M_2\le0.4\)，故 \(|f(0)-3|\le0.2\)。反过来，取 \(-0.2\le c\le0.2\)，开篇的 \(f_c\) 满足 \(|f_c''|=2|c|\le0.4\)。这样得到的中点值刚好填满 \([2.8,3.2]\)。
+
+任何只看两条记录和导数上界的规则，都必须对 \(f_{-0.2}\) 和 \(f_{0.2}\) 给出同一个数 \(z\)。其最坏误差至少为
+
+\[
+\max\{|z-2.8|,|z-3.2|\}=0.2+|z-3|.
+\]
+
+因此填 \(3\) 恰好使最坏误差达到最小。这个结论甚至允许对手使用任意非线性的估计规则。
+
+\Needspace{6\baselineskip}\section{6.1.4 连端点读数也有误差}\label{ux8fdeux7aefux70b9ux8bfbux6570ux4e5fux6709ux8befux5dee}
+
+在一般区间 \([a,b]\) 上，令 \(h=b-a\)。把上一节证明中的 \(B\) 换为 \(\frac M2(x-a)(b-x)\)，其两端仍为零，二阶导数仍为 \(-M\)。因此只要 \(f\in C^2[a,b]\)、\(|f''|\le M\)，用真实端点值构造的直线 \(p_1\) 就满足
+
+\[
+|f(x)-p_1(x)|\le\frac M2(x-a)(b-x)\le\frac{Mh^2}{8}.
+\]
+
+实际读数可能是 \(y_a=f(a)+\delta_a\)、\(y_b=f(b)+\delta_b\)。设 \(|\delta_a|,|\delta_b|\le\varepsilon\)，由读数所得的直线记作 \(\widetilde p_1\)。计算中先假设四则运算完全精确，则
+
+\[
+\widetilde p_1(x)-p_1(x)=(1-t)\delta_a+t\delta_b.
+\]
+
+在两端之间，两个权重非负且和为一，因而
+
+\[
+\begin{aligned}
+|f(x)-\widetilde p_1(x)|
+&\le |f(x)-p_1(x)|+|p_1(x)-\widetilde p_1(x)|\\
+&\le \frac M2(x-a)(b-x)+\varepsilon.
+\end{aligned}
+\]
+
+这个和能否达到？固定仪器读数，取 \(f=\widetilde p_1+\varepsilon+B\)。此时两端的读数误差都是 \(-\varepsilon\)，且 \(f''=-M\)，刚好处处取等。改取 \(f=\widetilde p_1-\varepsilon-B\)，则误差反向而大小相同。
+
+例如 \(M=0.4\)、\(\varepsilon=0.01\) 时，跨距为 \(2\) 的中点误差至多为 \(0.21\)。若在中点补测一次，改在左右两段各连一条直线，最坏误差上界就降为 \(0.06\)。跨距减半使第一项缩小为原来的四分之一，仪器的误差限却原样保留。若还需更高精度，就要分清哪一项仍有改进余地。
+
+\Needspace{6\baselineskip}\section{6.1.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　为什么外推更怕读数误差}\label{ux95eeux9898-a-ux4e3aux4ec0ux4e48ux5916ux63a8ux66f4ux6015ux8bfbux6570ux8befux5dee}
+
+沿用上一节的两条记录，求固定 \(t\) 时 \(|\widetilde p_1-p_1|\) 的精确最大值。若向右再走一个整段，读数误差会放大多少？
+
+\textbf{解}　由三角不等式，上界为 \(\varepsilon(|1-t|+|t|)\)。让 \(\delta_a,\delta_b\) 分别取与各自系数同号的极值，系数为零时任取，就达到此界。向右再走一段时 \(t=2\)，两权重为 \(-1,2\)，最大误差为 \(3\varepsilon\)。此处只比较两条直线，若要估计它们与真实函数的偏差，还须掌握区间外的信息。
+
+\Needspace{6\baselineskip}\subsection{问题 B　只知道变化速度有界}\label{ux95eeux9898-b-ux53eaux77e5ux9053ux53d8ux5316ux901fux5ea6ux6709ux754c}
+
+已知 \(f(-1)=2\)、\(f(1)=4\)，并知任意两点满足 \(|f(x)-f(y)|\le L|x-y|\)。哪些 \(L\) 允许这种函数存在？求 \(f(0)\) 的全部可能值。
+
+\textbf{解}　两端相差 \(2\)，故必须 \(L\ge1\)。中点值同时属于 \([2-L,2+L]\) 与 \([4-L,4+L]\)，交集为 \([4-L,2+L]\)。对交集内任一个数，用两段直线依次连起左端、中点、右端。两段斜率的绝对值都不超过 \(L\)。对跨越中点的两点，在中点拆开差值再用三角不等式，仍满足所给条件。因此 \(L\ge1\) 也充分，交集中的值全部可达。
+
+\Needspace{6\baselineskip}\subsection{问题 C　再测一次应选在哪里}\label{ux95eeux9898-c-ux518dux6d4bux4e00ux6b21ux5e94ux9009ux5728ux54eaux91cc}
+
+已知 \(|f''|\le M\)，其中 \(M>0\)，端点记录准确。在 \([a,b]\) 内补测一点 \(s\)，用两段直线分别插值。使全区间最坏误差最小的 \(s\) 在哪里？
+
+\textbf{解}　两段分别使用 §6.1.4 的估计，得到统一上界
+
+\[
+\frac{M}{8}\max\{(s-a)^2,(b-s)^2\}.
+\]
+
+令 \(p_1\) 为原两端的连线，取 \(f(x)=p_1(x)+\frac M2(x-a)(x-b)\)。在任一段 \([u,v]\) 上，函数与该段弦线的差恰为 \(\frac M2(x-u)(x-v)\)，因为两者有相同的二阶导数和端点值。因此较长一段的中点就达到上述上界。要让较长一段最短，只能取 \(s=\frac{a+b}{2}\)，此时最坏误差为 \(\frac{M(b-a)^2}{32}\)。
+
+\Needspace{23\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　三个点能否驳倒仪器说明}\label{ux95eeux9898-d-ux4e09ux4e2aux70b9ux80fdux5426ux9a73ux5012ux4eeaux5668ux8bf4ux660e}
+
+在 \(-1,0,1\) 处的准确记录依次为 \(u,v,w\)。求存在 \(f\in C^2[-1,1]\) 通过这三点且满足 \(|f''|\le M\) 的充要条件，其中 \(M\ge0\)。
+
+\textbf{解}　习题 6.1 在中点给出 \(\left|v-\frac{u+w}{2}\right|\le\frac M2\)，即
+
+\[
+|u-2v+w|\le M.
+\]
+
+反过来，设此式成立。给两端的连线加上 \(\left(v-\frac{u+w}{2}\right)(1-x^2)\)，便得到通过三点的二次或更低次多项式。其二阶导数恒等于 \(u-2v+w\)，恰好符合限制。因此该式也充分。取最小可行的 \(M\)，就得到这三条记录强制要求的二阶导数最大绝对值的下界。
+
+\Needspace{6\baselineskip}\section{6.1.6 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+只看两端读数，怎样构造一族通过它们而中点任意的函数？加入二阶导数界后，怎样把误差函数改造成两端为零的凸函数？若端点读数也有误差，哪一步用到了求值点位于两端之间？
+
+合上讲义后，试依次写出因子 \((x-a)(x-b)\)、两个凸函数 \(\pm e-B\) 和权重的绝对值之和。下节仍从``哪些点必须为零''出发，给每个读数单独构造一个权重。
+
+\end{document}

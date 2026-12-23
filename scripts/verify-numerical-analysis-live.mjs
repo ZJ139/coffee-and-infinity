@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=41);
+assert.ok(entries.length>=47);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -405,6 +405,78 @@ try{
     }
     console.log('Shifted QR: 56 readings, two shift rules, stopping, cycle, plots and controls verified.');
   }
+  {
+    const lab=page.locator('#runge-experiment');
+    await page.goto(directory+'#runge-experiment');
+    await lab.locator('[data-runge-ui]').waitFor({state:'visible'});
+    assert.equal(await lab.locator('a').evaluate(a=>a.href),note(dir+'ch06-s3.md'));
+    const lower=lab.locator('[data-lower]'),higher=lab.locator('[data-higher]');
+    const samples=lab.locator('[data-samples]');
+    assert.equal(await samples.inputValue(),'21');
+    assert.equal(await lab.locator('[data-count]').innerText(),'n = 20');
+    assert.equal(await lab.locator('[data-sample]').last().innerText(),'0.000000');
+    assert.equal(await lab.locator('[data-peak]').last().innerText(),'59.822309');
+    await layout('runge-experiment');
+    // Independent check: evaluate Lagrange polynomials directly on the real
+    // axis. Each open cell is unimodal by §6.3.3. Also check both endpoints.
+    function reference(n,cheb){
+      const nodes=Array.from({length:n+1},(_,k)=>cheb?
+        -5*Math.cos((2*k+1)*Math.PI/(2*n+2)):10*k/n-5);
+      const f=x=>1/(1+x*x);
+      const error=x=>Math.abs(f(x)-nodes.reduce((sum,u,i)=>{
+        let term=f(u);
+        for(const [j,v] of nodes.entries())if(i!==j)term*=(x-v)/(u-v);
+        return sum+term;
+      },0));
+      let x=5,peak=error(5);
+      for(let j=n/2;j<n;j++){
+        let a=nodes[j],b=nodes[j+1];
+        for(let k=0;k<52;k++){
+          const l=(2*a+b)/3,r=(a+2*b)/3;
+          if(error(l)>error(r))b=r;
+          else a=l;
+        }
+        const t=(a+b)/2;
+        if(error(t)>peak){x=t;peak=error(t)}
+      }
+      return {x,peak,error};
+    }
+    for(let k=0;k<9;k++)await lower.click();
+    for(let n=2;n<=24;n+=2){
+      if(n>2)await higher.click();
+      assert.equal(await lower.isDisabled(),n===2);
+      assert.equal(await higher.isDisabled(),n===24);
+      assert.equal(await lab.locator('[data-count]').innerText(),'n = '+n);
+      const referenceRows=[reference(n,true),reference(n,false)];
+      for(const count of [21,101,1001]){
+        await samples.selectOption(String(count));
+        const actual=await lab.evaluate(el=>Array.from(el.querySelectorAll('[data-grid]'),(box,i)=>{
+          const read=name=>Number(box.querySelector('[data-'+name+']').textContent);
+          const line=el.querySelectorAll('polyline')[i].points;
+          const mark=el.querySelector(i?'rect':'circle');
+          return {x:read('x'),peak:read('peak'),sample:read('sample'),line:Array.from(line,p=>[p.x,p.y]),
+            cx:Number(mark.getAttribute(i?'x':'cx'))+5*i,cy:Number(mark.getAttribute(i?'y':'cy'))+5*i};
+        }));
+        assert.equal(actual.length,2);
+        for(const [i,r] of actual.entries()){
+          const {x,peak,error}=referenceRows[i];
+          const max=Math.max(...Array.from({length:count},(_,k)=>error(10*k/(count-1)-5)));
+          const msg=JSON.stringify({i,n,count,peak,max,x,r});
+          assert.ok(Math.abs(max-r.sample)<6e-7&&Math.abs(peak-r.peak)<6e-7,msg);
+          assert.ok(Math.abs(x-r.x)<3e-6,msg);
+          const X=62+(n-2)*12.4,Y=102-28*Math.log10(peak);
+          assert.equal(r.line.length,12);
+          for(const [u,v] of [r.line[n/2-1],[r.cx,r.cy]])assert.ok(Math.hypot(u-X,v-Y)<.0001,msg);
+        }
+      }
+    }
+    await layout('runge-24');
+    await lab.locator('[data-reset]').click();
+    assert.equal(await samples.inputValue(),'21');
+    assert.equal(await lab.locator('[data-count]').innerText(),'n = 20');
+    assert.equal(await lab.locator('[data-sample]').last().innerText(),'0.000000');
+    console.log('Runge interpolation: 72 readings, peak locations, 24 curve points, grid controls and reset verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -460,9 +532,10 @@ try{
     for(const fragment of await prose.locator('h3[id]').evaluateAll(nodes=>nodes.filter(n=>n.textContent.startsWith('习题 ')).map(n=>n.id))){
       exerciseLinks.add(href+'#'+fragment);
     }
+    if(id==='ch06-s5')assert.ok(await link(url('cs/computing/central-difference/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=57);
+      assert.ok(exerciseLinks.size>=69);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

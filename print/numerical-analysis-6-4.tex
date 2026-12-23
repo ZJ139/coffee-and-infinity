@@ -1,0 +1,380 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第6章　多项式插值}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={6.4 埃尔米特插值},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 6.4 埃尔米特插值\par}\vspace{6pt}
+{\large 第6章　多项式插值\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　一辆小车在时刻 \(0\) 从位置 \(0\) 出发，初速度为 \(1\)。时刻 \(1\) 到达位置 \(1\)，恰好停下。若要用一个多项式描述这段运动，直线满足了哪几条要求？二次式够用吗？试在直线的基础上加一项，既不改端点位置，又只改末速度。
+
+\textbf{教材范围}　第 187---191 页 §6.4，定理 6.3、6.4，定义 6.3、6.4，例 6.2，式 (6.13)---(6.18)。第 196---198 页习题 6.5---6.7、6.9、6.10 在本节解答。混合节点的统一构造、误差的符号及四道进阶题为补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{6.4.1 只改变末速度}\label{ux53eaux6539ux53d8ux672bux901fux5ea6}
+
+先用直线 \(p(x)=x\)，其中 \(x\) 表示时刻。两端位置和初速度都对，末速度多了 \(1\)。希望修正量 \(r\) 满足
+
+\[
+r(0)=r'(0)=r(1)=0,\qquad r'(1)=-1.
+\]
+
+从 \(r(0)=r'(0)=0\) 读出因子 \(x^2\)，再从 \(r(1)=0\) 读出因子 \(x-1\)。任何非零修正量至少三次，二次式不够用。试取 \(r(x)=cx^2(x-1)\)，则 \(r'(1)=c\)，只须取 \(c=-1\)。于是
+
+\[
+p_3(x)=x+x^2-x^3.
+\]
+
+这条曲线有没有提前停下，再倒退回来？因 \(p_3'(x)=(1-x)(1+3x)\)，在 \(0\le x<1\) 时严格为正，所以运动始终向前。
+
+这次构造只用了一条规则。要让修正量不改变某处的函数值，放入一个一次因子。还要保留该处的斜率，就把这个因子再放一次。把规则用到所有节点，就能分别调节每一个读数。
+
+\Needspace{6\baselineskip}\section{6.4.2 让一个基函数只管一个条件}\label{ux8ba9ux4e00ux4e2aux57faux51fdux6570ux53eaux7ba1ux4e00ux4e2aux6761ux4ef6}
+
+记 \(P_m\) 为次数不超过 \(m\) 的实多项式空间。
+
+\textbf{定理 6.3（埃尔米特插值定理）}　设 \(n\ge0\)，实节点 \(x_0,\ldots,x_n\) 两两不同。给定实数 \(y_i,z_i\)，存在唯一的 \(p_{2n+1}\in P_{2n+1}\) 满足
+
+\[
+p_{2n+1}(x_i)=y_i,\qquad p_{2n+1}'(x_i)=z_i,\qquad 0\le i\le n.
+\]
+
+\textbf{证明}　先看唯一性。两个解的差 \(d\) 在每个 \(x_i\) 处的值和一阶导数都等于零。若写 \(d(x)=(x-x_i)q(x)\)，求导后有 \(q(x_i)=d'(x_i)=0\)，于是 \((x-x_i)^2\) 整除 \(d\)。这些因子两两互素，故它们的乘积也整除 \(d\)。乘积次数为 \(2n+2\)，而 \(d\in P_{2n+1}\)，只能有 \(d\equiv0\)。
+
+构造时固定 \(k\)，沿用 §6.2 的拉格朗日基函数
+
+\[
+L_k(x)=\prod_{i\ne k}\frac{x-x_i}{x_k-x_i}.
+\]
+
+\(L_k^2\) 在其余节点都有二重零点，在 \(x_k\) 处等于 \(1\)。还剩一个一次因子可供调节。取
+
+\[
+B(x)=L_k(x)^2\bigl(u+v(x-x_k)\bigr).
+\]
+
+计算自己的节点处的两个读数，
+
+\[
+B(x_k)=u,\qquad B'(x_k)=2L_k'(x_k)u+v.
+\]
+
+若要读数为 \((1,0)\)，就须抵消平方项带来的斜率。若要读数为 \((0,1)\)，直接取 \(u=0,v=1\)。这就得到教材式 (6.14)的两组基函数
+
+\[
+\begin{aligned}
+H_k(x)&=L_k(x)^2\bigl(1-2L_k'(x_k)(x-x_k)\bigr),\\
+K_k(x)&=L_k(x)^2(x-x_k).
+\end{aligned}
+\]
+
+它们都属于 \(P_{2n+1}\)。记 \(\delta_{ik}\) 在 \(i=k\) 时等于 \(1\)，其余情形等于 \(0\)。以上构造给出
+
+\[
+\begin{aligned}
+H_k(x_i)&=\delta_{ik},& H_k'(x_i)&=0,\\
+K_k(x_i)&=0,& K_k'(x_i)&=\delta_{ik}.
+\end{aligned}
+\]
+
+逐项叠加便得所求多项式。\(n=0\) 时空积等于 \(1\)，所得 \(p_1(x)=y_0+z_0(x-x_0)\) 正是指定的直线，论证仍然适用。
+
+\textbf{定义 6.3}　教材式 (6.15) 将这组数据对应的埃尔米特插值多项式写成
+
+\[
+p_{2n+1}(x)=\sum_{k=0}^n\bigl(H_k(x)y_k+K_k(x)z_k\bigr).
+\]
+
+手算时可以先对 \(L_k\) 的乘积逐项求导，再令 \(x=x_k\)。每一项只有被求导的因子留下一个分母，其余因子都等于 \(1\)，所以
+
+\[
+L_k'(x_k)=\sum_{i\ne k}\frac1{x_k-x_i}.
+\]
+
+若其余节点关于 \(x_k\) 对称，右端成对抵消，\(H_k=L_k^2\) 的次数只有 \(2n\)。教材中的次数应按上界理解。第 189 页提到基函数的定义时应回看式 (6.14)。
+
+\textbf{例 6.2}　回到小车问题。两个节点给出 \(L_0=1-x,L_1=x\)。只有末位置和初速度的系数非零，于是
+
+\[
+\begin{aligned}
+p_3(x)&=H_1(x)+K_0(x)\\
+&=x^2(3-2x)+x(1-x)^2\\
+&=x+x^2-x^3.
+\end{aligned}
+\]
+
+开篇的做法保留了三个已经正确的条件。这里把四个条件分开计算，二者由唯一性联系起来。
+
+\textbf{定义 6.4}　若 \(f\) 在 \([a,b]\) 上连续且可微，端点取单侧导数，令 \(y_k=f(x_k)\)、\(z_k=f'(x_k)\)，便得到函数 \(f\) 在这些节点上的埃尔米特插值多项式。它与 \(f\) 在各节点具有相同的切线。
+
+\Needspace{6\baselineskip}\section{6.4.3 余项中为什么有平方}\label{ux4f59ux9879ux4e2dux4e3aux4ec0ux4e48ux6709ux5e73ux65b9}
+
+只知道两条曲线共切线，还不能判定曲线在切点两侧的相对位置。要判定上下关系，可以考察更高阶导数。
+
+\textbf{定理 6.4}　设 \(a<b\)，\(f\in C^{2n+2}[a,b]\)，\(x_0,\ldots,x_n\) 是区间内两两不同的节点。记
+
+\[
+\pi_{n+1}(t)=\prod_{i=0}^n(t-x_i),\qquad
+M_j=\max_{a\le t\le b}|f^{(j)}(t)|.
+\]
+
+对每个 \(x\in[a,b]\)，存在 \(\xi\in(a,b)\) 使
+
+\[
+f(x)-p_{2n+1}(x)
+=\frac{f^{(2n+2)}(\xi)}{(2n+2)!}\pi_{n+1}(x)^2.
+\]
+
+因此误差的绝对值不超过 \(\frac{M_{2n+2}}{(2n+2)!}\pi_{n+1}(x)^2\)。
+
+\textbf{证明}　若 \(x\) 是节点，两端为零。否则想在误差函数已有的零点之外，再添一个位于 \(x\) 的零点。减去 \(\pi_{n+1}\) 的倍数虽能保留各节点的函数值，却会改动斜率。改用平方，取
+
+\[
+\begin{aligned}
+c&=\frac{f(x)-p_{2n+1}(x)}{\pi_{n+1}(x)^2},\\
+\psi(t)&=f(t)-p_{2n+1}(t)-c\pi_{n+1}(t)^2.
+\end{aligned}
+\]
+
+将 \(x\) 与所有节点从小到大排列。\(\psi\) 在这 \(n+2\) 个点取零。由罗尔定理，\(\psi'\) 在相邻两点之间各有一个零点，共 \(n+1\) 个。另有 \(\psi'(x_i)=0\)，这些节点都不在刚才的开区间内。于是 \(\psi'\) 至少有 \(2n+2\) 个互异零点。
+
+再用 \(2n+1\) 次罗尔定理，有 \(\psi^{(2n+2)}(\xi)=0\)。由于 \(\pi_{n+1}^2\) 是首一的 \(2n+2\) 次多项式，得到
+
+\[
+0=f^{(2n+2)}(\xi)-c(2n+2)!.
+\]
+
+代回 \(c\) 的定义即得等式，取绝对值便得估计。
+
+在整个区间上，若 \(f^{(2n+2)}\ge0\)，就有 \(p_{2n+1}\le f\)。这是平方因子的一个直接用途。对于普通插值，经过单节点时节点多项式会变号，高阶导数非负也未必给出全区间的同向估计。
+
+\Needspace{6\baselineskip}\section{6.4.4 在一条曲线上核对余项}\label{ux5728ux4e00ux6761ux66f2ux7ebfux4e0aux6838ux5bf9ux4f59ux9879}
+
+\Needspace{6\baselineskip}\subsection{习题 6.10　五次函数的三次插值}\label{ux4e60ux9898-6.10-ux4e94ux6b21ux51fdux6570ux7684ux4e09ux6b21ux63d2ux503c}
+
+取 \(f(x)=x^5\)，节点为 \(0\) 和 \(a\)，其中 \(a\ne0\)。求三次埃尔米特插值多项式，直接确定余项中的中间点。
+
+\textbf{解}　原点处的函数值和斜率都为零，所以可写 \(p_3(x)=x^2(ux+v)\)。在 \(a\) 处匹配函数值和导数，除去非零因子后得到
+
+\[
+ua+v=a^3,\qquad 3ua+2v=5a^3.
+\]
+
+后式减前式的两倍得 \(ua=3a^3\)。于是
+
+\[
+\begin{aligned}
+p_3(x)&=3a^2x^3-2a^3x^2,\\
+x^5-p_3(x)&=x^2(x-a)^2(x+2a).
+\end{aligned}
+\]
+
+因 \(f^{(4)}(t)=120t\)，对 \(x\notin\{0,a\}\)，约去节点因子得到唯一的 \(\xi=\frac{x+2a}{5}\)。它是 \(x,a,0\) 分别以 \(\frac15,\frac25,\frac25\) 为权的加权平均，严格落在三者的最小值与最大值之间。若 \(x=0\) 或 \(a\)，等式两边都为零，这个选择仍可用，但等式已不能唯一确定 \(\xi\)。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/hermite-contact.pdf}
+\par\smallskip\small 图 6.3　取 \(a=1\)。在中点，直线给出 \(\frac12\)，真值为 \(\frac1{32}\)，三次式给出 \(-\frac18\)。三次式在两个端点都有正确的斜率，却在区间内出现负值。余项的符号能保证它在原曲线下方，不能保证它保持非负。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{6.4.5 有些节点缺少斜率}\label{ux6709ux4e9bux8282ux70b9ux7f3aux5c11ux659cux7387}
+
+\Needspace{6\baselineskip}\subsection{习题 6.5　把斜率换成二阶导数}\label{ux4e60ux9898-6.5-ux628aux659cux7387ux6362ux6210ux4e8cux9636ux5bfcux6570}
+
+若把一阶导数条件都换成二阶导数条件，唯一性证明在哪里失效？在 \(-1,0,1\) 三点，要求二阶导数全为零，函数值依次为 \(1,0,1\)。证明 \(P_5\) 中无解。把第一个值改为 \(-1\) 后求全部解。
+
+\textbf{解}　一般地，设两解之差为 \(d\in P_{2n+1}\)。由 \(n+1\) 个函数零点推出 \(d'\) 在相邻间隙内有 \(n\) 个零点，再推出 \(d''\) 有 \(n-1\) 个零点。若它们与已知的 \(n+1\) 个节点全不同，便足以让次数至多 \(2n-1\) 的 \(d''\) 恒为零。但相邻两个 \(d'\) 零点之间恰有原节点，第二次使用罗尔定理时可能重复数了这个节点。
+
+在题设三点上，\(p''\in P_3\)，故 \(p''(x)=c(x^3-x)\)。积分两次并用 \(p(0)=0\) 得
+
+\[
+p(x)=c\left(\frac{x^5}{20}-\frac{x^3}{6}\right)+dx.
+\]
+
+这是奇函数，不可能同时取 \(p(-1)=p(1)=1\)。改动后只须令 \(d=1+\frac{7c}{60}\)，所有解为
+
+\[
+p(x)=x+\lambda(3x^5-10x^3+7x),\qquad \lambda\in\mathbb R.
+\]
+
+这里括号中的多项式同时满足全部齐次条件，给出了唯一性失效的直接证据。
+
+\Needspace{6\baselineskip}\subsection{习题 6.6　一个节点只给函数值}\label{ux4e60ux9898-6.6-ux4e00ux4e2aux8282ux70b9ux53eaux7ed9ux51fdux6570ux503c}
+
+设 \(n\ge1\)，\(f\in C^{2n+1}[a,b]\)。在互异节点 \(x_0,\ldots,x_n\) 都给出函数值，只在 \(x_1,\ldots,x_n\) 给出斜率。求 \(P_{2n}\) 中的插值公式和余项。
+
+\textbf{解}　给每个节点分配重数 \(m_i\)。只有函数值时取 \(1\)，还有一阶导数时取 \(2\)。令
+
+\[
+N=\sum_{i=0}^n m_i,\quad
+W(x)=\prod_{i=0}^n(x-x_i)^{m_i},\quad
+B_i(x)=\prod_{j\ne i}\left(\frac{x-x_j}{x_i-x_j}\right)^{m_j}.
+\]
+
+\(B_i\) 在 \(x_i\) 处取 \(1\)，已经保留其余节点的一切齐次条件。若 \(m_i=1\)，直接用 \(l_i=B_i\)。若 \(m_i=2\)，由 §6.4.2 的一次修正得到
+
+\[
+\begin{aligned}
+h_i(x)&=B_i(x)\bigl(1-B_i'(x_i)(x-x_i)\bigr),\\
+k_i(x)&=B_i(x)(x-x_i).
+\end{aligned}
+\]
+
+本题 \(m_0=1\)，其余为 \(2\)，故 \(N=2n+1\)。每个基函数次数至多 \(N-1\)，所求解为
+
+\[
+p_{2n}(x)=l_0(x)f(x_0)+\sum_{i=1}^n\bigl(h_i(x)f(x_i)+k_i(x)f'(x_i)\bigr).
+\]
+
+两解之差会被 \(W\) 整除，故解唯一。对任一非节点 \(x\)，从 \(f-p_{2n}\) 中减去 \(W\) 的一个倍数使差在 \(x\) 也为零。新函数有 \(n+2\) 个互异零点，其导数有 \(n+1\) 个间隙零点以及 \(n\) 个指定节点零点。再用 \(2n\) 次罗尔定理，得到某个 \(\eta\in(a,b)\) 使
+
+\[
+f(x)-p_{2n}(x)=
+\frac{f^{(2n+1)}(\eta)}{(2n+1)!}(x-x_0)\prod_{i=1}^n(x-x_i)^2.
+\]
+
+若 \(x\) 为节点，两边都为零。
+
+\Needspace{6\baselineskip}\subsection{习题 6.7　两个节点只给函数值}\label{ux4e60ux9898-6.7-ux4e24ux4e2aux8282ux70b9ux53eaux7ed9ux51fdux6570ux503c}
+
+设 \(n\ge2\)，\(f\in C^{2n}[a,b]\)。各节点都给出函数值，只有 \(x_1,\ldots,x_{n-1}\) 给出斜率。构造 \(P_{2n-1}\) 中的解并给出余项。
+
+\textbf{解}　令 \(m_0=m_n=1\)，其余 \(m_i=2\)，按新重数重新计算上一题的 \(B_i\)。这次 \(N=2n\)，所以
+
+\[
+\begin{aligned}
+p_{2n-1}(x)={}&l_0(x)f(x_0)+l_n(x)f(x_n)\\
+&+\sum_{i=1}^{n-1}\bigl(h_i(x)f(x_i)+k_i(x)f'(x_i)\bigr).
+\end{aligned}
+\]
+
+次数上界与唯一性仍由 \(N\) 和 \(W\) 给出。对非节点 \(x\) 添加零点后，导数有 \(n+1\) 个间隙零点和 \(n-1\) 个指定节点零点，共 \(2n\) 个。再用 \(2n-1\) 次罗尔定理，得
+
+\[
+f(x)-p_{2n-1}(x)=
+\frac{f^{(2n)}(\eta)}{(2n)!}(x-x_0)(x-x_n)\prod_{i=1}^{n-1}(x-x_i)^2,
+\]
+
+其中 \(\eta\in(a,b)\)。在节点处等式仍成立。若节点从小到大排列，\(f^{(2n)}\ge0\)，则在 \([x_0,x_n]\) 上误差非正。和定理 6.4 对照，两个单因子改变了估计的方向。
+
+\Needspace{6\baselineskip}\section{6.4.6 两个节点靠拢时}\label{ux4e24ux4e2aux8282ux70b9ux9760ux62e2ux65f6}
+
+\Needspace{6\baselineskip}\subsection{习题 6.9　合并成对的节点}\label{ux4e60ux9898-6.9-ux5408ux5e76ux6210ux5bf9ux7684ux8282ux70b9}
+
+取 \(n\ge1\) 个互异节点 \(x_0,\ldots,x_{n-1}\)，再取 \(x_{n+j}=x_j+\varepsilon\)，使全部 \(2n\) 个节点互异。设 \(f\) 在各原节点附近有定义且在原节点可微。合并拉格朗日插值中每一对节点的贡献，求 \(\varepsilon\to0\) 时的极限。
+
+\textbf{解}　两个读数都趋向同一个数，单看它们的极限会丢掉斜率。必须把一对基函数中的大项先相加。固定 \(j\)，记
+
+\[
+\phi_j(t)=\prod_{\substack{0\le i<n\\i\ne j}}(t-x_i),\qquad
+A=\phi_j(x_j),\qquad d=x-x_j.
+\]
+
+与 \(x_j+\varepsilon\) 配对的基函数在分母中含 \(\varepsilon\)，与 \(x_j\) 配对的含 \(-\varepsilon\)。将另外 \(2n-2\) 个因子提出，这一对的和为
+
+\[
+\frac{\phi_j(x)\phi_j(x-\varepsilon)}{A}
+\cdot\frac1\varepsilon
+\left(
+\frac{d f(x_j+\varepsilon)}{\phi_j(x_j+\varepsilon)}
+-\frac{(d-\varepsilon)f(x_j)}{\phi_j(x_j-\varepsilon)}
+\right).
+\]
+
+括号内的函数在 \(\varepsilon=0\) 取零。因 \(A\ne0\)，可以在零处对括号内两项分别求导。写 \(y=f(x_j)\)、\(z=f'(x_j)\)、\(B=\phi_j'(x_j)\)，两项导数之差为
+
+\[
+d\left(\frac zA-\frac{yB}{A^2}\right)
+-\left(-\frac yA+\frac{dyB}{A^2}\right)
+=\frac{y+dz}{A}-\frac{2dyB}{A^2}.
+\]
+
+乘回外面的极限，并用原来 \(n\) 个节点的 \(L_j=\frac{\phi_j}{A}\)，得到
+
+\[
+L_j(x)^2\bigl((1-2dL_j'(x_j))y+dz\bigr)=H_j(x)y+K_j(x)z.
+\]
+
+求和即得 \(p_{2n-1}\to q_{2n-1}\)，其中 \(q_{2n-1}\) 是原节点上的埃尔米特插值多项式。上述括号除以 \(\varepsilon\) 后关于 \(d\) 仍为一次式，常数项与一次项系数分别收敛。外面的多项式也逐系数收敛，所以结论在任意固定有界闭区间上一致成立。
+
+这个极限解释了导数数据的来源。实际计算若直接相加两个含 \(\frac1\varepsilon\) 的大数，会损失有效数字。下一节将定量估计这类损失。
+
+\Needspace{6\baselineskip}\section{6.4.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　改变时间单位}\label{ux95eeux9898-a-ux6539ux53d8ux65f6ux95f4ux5355ux4f4d}
+
+已知位置 \(y_0,y_1\) 和速度 \(z_0,z_1\)，时刻分别是 \(s,s+h\)，其中 \(h>0\)。把时间改写为 \(u=\frac{t-s}{h}\)，套用节点 \(0,1\) 的基函数时，速度应乘还是除以 \(h\)？
+
+\textbf{解}　令 \(q(u)=p(s+hu)\)，则 \(q'(u)=hp'(s+hu)\)。所以 \(q=H_0y_0+H_1y_1+hK_0z_0+hK_1z_1\)，最后再代回 \(u\)。用匀速运动 \(p(t)=t\) 检验，\(q'(u)=h\)，恰与换元一致。
+
+\Needspace{6\baselineskip}\subsection{问题 B　斜率误差会传多远}\label{ux95eeux9898-b-ux659cux7387ux8befux5deeux4f1aux4f20ux591aux8fdc}
+
+在问题 A 中设位置精确，两端速度误差的绝对值均至多为 \(\delta\)。求整段时间内位置改变量绝对值的最小统一上界。
+
+\textbf{解}　对 \(0\le u\le1\)，有 \(K_0=u(1-u)^2\)，\(K_1=-u^2(1-u)\)。所以位置改变量的绝对值至多为 \(h\delta u(1-u)\le\frac{h\delta}4\)。令初速度误差为 \(\delta\)、末速度误差为 \(-\delta\)，中点取到上界。
+
+\Needspace{6\baselineskip}\subsection{问题 C　同向的端点速度能保证单调吗}\label{ux95eeux9898-c-ux540cux5411ux7684ux7aefux70b9ux901fux5ea6ux80fdux4fddux8bc1ux5355ux8c03ux5417}
+
+在 \(0,1\) 两时刻位置分别为 \(0,1\)，两端速度同为 \(s\ge0\)。求三次插值曲线在整个区间上单调不减的充要条件。
+
+\textbf{解}　直线 \(x\) 已有正确的位置，两端斜率都需增加 \(s-1\)。于是
+
+\[
+p(x)=x+(s-1)x(1-x)(1-2x),\qquad
+p'(x)=s-6(s-1)x(1-x).
+\]
+
+若 \(0\le s\le1\)，导数最小值为 \(s\)。若 \(s>1\)，导数在中点最小，值为 \(\frac{3-s}{2}\)。因此充要条件为 \(0\le s\le3\)。
+
+\Needspace{26\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　把共切条件用于积分}\label{ux95eeux9898-d-ux628aux5171ux5207ux6761ux4ef6ux7528ux4e8eux79efux5206}
+
+设 \(f\in C^4[0,1]\)，将两端的三次埃尔米特插值多项式积分。证明所得公式的误差绝对值至多为 \(\frac{M_4}{720}\)，并判断常数能否减小。
+
+\textbf{解}　将四个基函数积分得
+
+\[
+\int_0^1 p_3(x)\,dx=\frac{f(0)+f(1)}2+\frac{f'(0)-f'(1)}{12}.
+\]
+
+由定理 6.4 积分估计，
+
+\[
+\left|\int_0^1(f-p_3)(x)\,dx\right|
+\le\frac{M_4}{24}\int_0^1x^2(1-x)^2\,dx
+=\frac{M_4}{720}.
+\]
+
+取 \(f(x)=x^4\)，四阶导数恒为 \(24\)，余项就是 \(x^2(1-x)^2\)，积分达到等号，常数不能减小。
+
+\Needspace{6\baselineskip}\section{6.4.8 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+不看公式，试用一个平方因子和一个一次因子重新造出 \(H_k,K_k\)。如果只在一个节点撤去导数条件，余项中的哪个因子要改？若改给二阶导数，为什么不能直接把该因子升到三次？
+
+核对时先看 \(L_k^2\) 在本节点留下的斜率，再看各节点从零阶开始连续给出了几阶数据。缺少一阶导数时，函数值与二阶导数同时为零也推不出二重零点。习题 6.5 给出了可代回检查的非零齐次解。
+
+\end{document}

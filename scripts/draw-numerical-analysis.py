@@ -790,6 +790,124 @@ def spectral_accuracy():
     export(fig,"skew-basis")
 
 
+def interpolation_figures():
+    def save(fig, name):
+        export(fig, name)
+        path = WEB / (name + ".svg")
+        path.write_text("".join(line.rstrip() + "\n" for line in path.read_text().splitlines()))
+
+    def chart(w=6.2, h=3.55):
+        fig, ax = plt.subplots(figsize=(w, h))
+        fig.subplots_adjust(left=.115, bottom=.155, right=.96, top=.935)
+        return fig, ax
+
+    def ticks(ax):
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.spines[['bottom', 'left']].set_color(INK)
+        ax.tick_params(colors=INK, labelsize=12, direction='out')
+        ax.set_axisbelow(True)
+        ax.grid(axis='y', color=INK, alpha=.13, lw=.7)
+
+    # Figure 6.1. The exact error follows by evaluating 1-(1+x²)p at i.
+    # A common magnification of [-.5,1.2] makes the two smaller curves legible.
+    fig, axs = plt.subplots(2, 2, figsize=(8.5, 5.9),
+                             gridspec_kw={'height_ratios': [1.4, 1]})
+    fig.subplots_adjust(left=.074, right=.974, bottom=.089, top=.898, hspace=.20, wspace=.21)
+    x = np.linspace(-5,5,1401)
+    t = x*x
+    f = 1/(1+t)
+    for col,n in enumerate((10,20)):
+        axs[0,col].set_title(f'$n={n}$',fontsize=18,pad=7)
+        for row in range(2):
+            ax = axs[row,col]
+            ticks(ax)
+            ax.set_xlim(-5,5)
+            ax.set_xticks([-5,-2.5,0,2.5,5])
+            if not row:
+                ax.tick_params(labelbottom=False)
+                ax.set_ylim((-.48,2.14) if not col else (-65,8))
+            else:
+                ax.set_ylim(-.14,1.10)
+                ax.set_yticks([0,.5,1])
+            for cheb in ((True,) if row else (False, True)):
+                j = np.arange(1,n//2+1)
+                u = (5*np.sin(np.pi*j/(n+1)) if cheb else 10*j/n)**2
+                e = -t*f*np.prod((u-t[:,None])/(1+u),axis=1)
+                line(ax,x,f-e,BLUE if cheb else ORANGE,1.9)
+            line(ax,x,f,INK,1.35,3)
+    save(fig,"runge-nodes")
+
+    fig,ax = chart()
+    ticks(ax)
+    x = np.linspace(-1,1,321)
+    ax.set(xlim=(-1.06,1.06), ylim=(-.21,1.1), xticks=[-1,-.5,0,.5,1], yticks=[0,.25,.5,.75,1])
+    for i,(y,c) in enumerate([(x*(x-1)/2,BLUE),(1-x*x,INK),(x*(x+1)/2,ORANGE)]):
+        line(ax,x,y,c,2.2)
+        dot(ax,i-1,1,c,8)
+    for xx in (-1,0,1):
+        dot(ax,xx,0,INK,6)
+    label(ax,-.84,.55,"L_0",BLUE)
+    label(ax,0,.80,"L_1")
+    label(ax,.84,.55,"L_2",ORANGE)
+    save(fig,"lagrange-basis")
+
+    fig,ax = chart()
+    ticks(ax)
+    x = np.linspace(0,1,321)
+    ax.set(xlim=(-.025,1.04),ylim=(-.24,1.075),xticks=[0,.25,.5,.75,1],yticks=[0,.25,.5,.75,1])
+    line(ax,x,x,ORANGE,2.0)
+    line(ax,x,x**5,INK,2.1)
+    line(ax,x,x*x*(3*x-2),BLUE,2.2)
+    for u in (0,1):
+        dot(ax,u,u,INK,8)
+    label(ax,.35,.53,"p_1=x",ORANGE)
+    label(ax,.82,.055,"p_3",BLUE)
+    label(ax,.62,.215,"x^5")
+    save(fig,"hermite-contact")
+
+    fig, ax = chart(6.6,3.8)
+    ticks(ax)
+    ax.set_xscale('log')
+    ax.set_yscale('log')
+    ax.set(xlim=(1e-6,1),ylim=(1e-13,1),yticks=10.**np.arange(-12,1,3))
+    ax.minorticks_off()
+    h = np.geomspace(1e-6,1,301)
+    trunc,noise = h*h/6,1e-9/h
+    line(ax,h,trunc,BLUE,1.6)
+    line(ax,h,noise,ORANGE,1.6)
+    line(ax,h,trunc+noise,INK,2.3,4)
+    h0 = (3e-9)**(1/3)
+    line(ax,[h0,h0],[1e-13,h0*h0/2],INK,.85)
+    dot(ax,h0,h0*h0/2,INK,8)
+    label(ax,1.3e-5,1e-8,r"\frac{h^2}{6}",BLUE,16)
+    label(ax,.062,1e-6,r"\frac{10^{-9}}{h}",ORANGE,16)
+    label(ax,h0*1.65,1.4e-11,"h_*",INK,16)
+    label(ax,h0,4e-5,"B(h)",INK,16)
+    save(fig,"difference-step")
+
+    fig, axs = plt.subplots(1,2,figsize=(8,3.45))
+    fig.subplots_adjust(left=.01,right=.99,bottom=.02,top=.995,wspace=.01)
+    for ax,union in zip(axs,(False,True)):
+        ax.set(xlim=(-3.84,3.84),ylim=(-3.18,3.18),aspect='equal')
+        ax.set_axis_off()
+        x = np.linspace(-3.5 if union else -1.5,3.5 if union else 1.5,801)
+        d = np.maximum(abs(x)-1,0) if union else abs(x)+1
+        y = np.sqrt(np.maximum(0,2.5**2-d**2))
+        color = ORANGE if union else BLUE
+        ax.fill_between(x,-y,y,color=color,alpha=.095)
+        line(ax,x,y,color,2.1)
+        line(ax,x,-y,color,2.1)
+        line(ax,[-1,1],[0,0],INK,1.5)
+        for xx in [-1,1]:
+            dot(ax,xx,0,INK,6)
+            label(ax,xx,-.42,str(xx),INK,14)
+        start,end = (1,3.5) if union else (-1,1.5)
+        line(ax,[start,end],[0,0],color,1.35)
+        label(ax,(start+end)/2,.43,"K",color,15)
+        label(ax,0,1.39,r"\bigcup" if union else r"\bigcap",color,19)
+    save(fig,"contour-domains")
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -812,3 +930,4 @@ if __name__ == "__main__":
     exponential_atlas()
     spectral_figures()
     spectral_accuracy()
+    interpolation_figures()

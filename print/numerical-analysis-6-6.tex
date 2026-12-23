@@ -1,0 +1,282 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第6章　多项式插值}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={6.6 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 6.6 注记\par}\vspace{6pt}
+{\large 第6章　多项式插值\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把实线段 \([-1,1]\) 放在复平面上，以线段的每一点为圆心，画半径为 \(\frac52\) 的开圆盘。现有两条入选规则。第一条要求一个点落在每个圆盘中，第二条只要求它落在至少一个圆盘中。
+
+哪条规则划出的区域，边界上每一点到线段的最短距离都等于 \(\frac52\)？试在实轴上各找出最右边的边界点，再判断哪个区域能使围道积分中每个距离因子都至少为 \(\frac52\)。
+
+\textbf{教材范围}　第 194 页 §6.6 及第 198 页习题 6.11。先整理等距函数表的计算方法，再讨论复数插值。习题的几何校正、反例、另一种导数估计及四道进阶题为补充。涉及留数的段落可在学过复变函数后重读。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{6.6.1 从函数表恢复插值公式}\label{ux4eceux51fdux6570ux8868ux6062ux590dux63d2ux503cux516cux5f0f}
+
+若手边只有一张每隔 \(0.1\) 列出一个函数值的表，怎样求 \(f(1.03)\)？可以取 \(1.0,1.1,1.2\) 三行作二次插值。若一天要反复查这张表，每次重新写出三个拉格朗日基函数就很费事。等距排列的好处是，表中可以预先添上相邻读数的差。
+
+设 \(x_j=x_0+jh\)，\(h>0\)，\(y_j=f(x_j)\)，记 \(s=\frac{x-x_0}{h}\)。把差分定义为
+
+\[
+\Delta y_j=y_{j+1}-y_j,\qquad
+\Delta^2 y_j=\Delta y_{j+1}-\Delta y_j,
+\]
+
+以后逐阶照此办理，约定 \(\Delta^0y_j=y_j\)。用 \(1,s,\frac{s(s-1)}2\) 展开二次多项式。在 \(s=0\) 时只剩常数项，在 \(s=1\) 时第三项仍消失。依次代入 \(0,1,2\)，就能读出三个系数，
+
+\[
+p_2(x)=y_0+s\Delta y_0+\frac{s(s-1)}2\Delta^2 y_0.
+\]
+
+例如查 \(f(x)=x^2\) 的表，三行是 \(1,1.21,1.44\)。两次相减得到 \(0.21,0.23\)，再相减得到 \(0.02\)。代入 \(s=0.3\)，
+
+\[
+p_2(1.03)=1+0.3\cdot0.21-0.105\cdot0.02=1.0609.
+\]
+
+因为原函数恰好是二次多项式，插值应当精确，这也给了我们一次验算。
+
+\textbf{补充推导}　一般地，取 \(\binom{s}{0}=1\)，对 \(k\ge1\) 令
+
+\[
+\binom{s}{k}=\frac{s(s-1)\cdots(s-k+1)}{k!}.
+\]
+
+这些是关于实变量 \(s\) 的多项式。牛顿前向插值公式为
+
+\[
+p_n(x)=\sum_{k=0}^n\binom{s}{k}\Delta^k y_0.
+\]
+
+要证明它，按定理 6.1 只需验算各个节点。记移位算子 \(E\) 满足 \((Ey)_j=y_{j+1}\)，则 \(E=I+\Delta\)。对 \(0\le j\le n\) 有
+
+\[
+y_j=(E^j y)_0
+=\sum_{k=0}^j\binom{j}{k}\Delta^k y_0.
+\]
+
+这正是上式取 \(s=j\) 的值，因为 \(k>j\) 时 \(\binom jk=0\)。整个计算最多用到第 \(n\) 行。若要多取一行，只需补出差分表的一条斜边，再添一个新项。
+
+教材在此提到布里格斯于 1624 年出版的《对数算术》，以及希尔德布兰德 1956 年的《数值分析导论》。前者让人看到编制函数表所需的精度和工作量，后者保存了大量便于手算的插值方法。即使今天可以直接计算函数值，逐次添加数据时保留旧系数的思想仍有用处。
+
+\Needspace{6\baselineskip}\section{6.6.2 什么可以直接搬到复数域}\label{ux4ec0ux4e48ux53efux4ee5ux76f4ux63a5ux642cux5230ux590dux6570ux57df}
+
+教材追溯了式 (6.6) 的来历。韦林在 1776 年给出这一插值式，欧拉在 1783 年重新发现它，拉格朗日在 1795 年发表了这项结果。定理 6.2 的余项归于柯西，式 (6.15) 则是埃尔米特插值式。
+
+为什么要把插值式和余项分开谈？若把节点与数据都换成复数，拉格朗日基函数仍由加、减、乘、除构成。互异保证分母非零，次数不超过 \(n\) 的非零多项式至多有 \(n\) 个不同零点。定理 6.1 的存在性和唯一性证明逐句成立。
+
+再看定理 6.2。它从多个零点推出导数有零点，这一步用了实值函数的罗尔定理。取 \(g(t)=e^{\mathrm i t}\)，则 \(g(0)=g(2\pi)=1\)，可是 \(g'(t)=\mathrm i e^{\mathrm i t}\) 处处非零。实部、虚部分别使用罗尔定理，得到的两个点也未必重合。
+
+在复数域中，若函数全纯，可以把``在某个中间点取高阶导数''改成``沿一条包围所有节点的曲线积分''。这样还能把曲线离节点有多远写进误差界。
+
+\Needspace{11\baselineskip}
+
+\Needspace{6\baselineskip}\section{6.6.3 把插值误差写成围道积分}\label{ux628aux63d2ux503cux8befux5deeux5199ux6210ux56f4ux9053ux79efux5206}
+
+\Needspace{6\baselineskip}\subsection{习题 6.11　复插值的余项与一致收敛}\label{ux4e60ux9898-6.11-ux590dux63d2ux503cux7684ux4f59ux9879ux4e0eux4e00ux81f4ux6536ux655b}
+
+设 \(C\) 为正向、分段光滑的简单闭曲线，围成区域 \(D\)。设 \(f\) 在 \(\overline D\) 的一个开邻域内全纯。互异节点 \(x_0,\ldots,x_n\) 与求值点 \(x\) 均在 \(D\) 内，\(n\ge1\)。求下列函数在围道内各可能极点的留数，由此导出插值余项。若各点属于实区间 \([a,b]\)，再用围道长度和距离控制误差，并考察 \(f(z)=\frac1{1+z^2}\) 所允许的区间。
+
+\textbf{解}　这里把全纯性补到闭区域的邻域，以便直接在 \(C\) 上积分。记 \(\omega(z)=\prod_{j=0}^n(z-x_j)\)。先设 \(x\) 不等于任一节点，考察
+
+\[
+g(z)=\frac{f(z)}{z-x}\frac{\omega(x)}{\omega(z)}.
+\]
+
+要从积分中得到 \(f(x)\)，最自然的选择是柯西积分公式中的 \(\frac{f(z)}{z-x}\)。再乘上 \(\frac{\omega(x)}{\omega(z)}\)，这个因子在 \(x\) 处等于一，保留了原留数，同时在各节点引入了新的分母。
+
+在 \(x\) 处，\(\lim_{z\to x}(z-x)g(z)=f(x)\)。在 \(x_j\) 处，由于 \(\omega'(x_j)=\prod_{k\ne j}(x_j-x_k)\ne0\)，
+
+\[
+\begin{aligned}
+\operatorname{Res}_{z=x_j}g
+&=\frac{f(x_j)\omega(x)}{(x_j-x)\omega'(x_j)}\\
+&=-f(x_j)\prod_{k\ne j}\frac{x-x_k}{x_j-x_k}\\
+&=-f(x_j)L_j(x).
+\end{aligned}
+\]
+
+负号来自 \(x_j-x\)。若某点的函数值恰好为零，相应奇点可去，上式给出的留数也为零。围道内没有其他奇点。由留数定理，
+
+\[
+\begin{aligned}
+\frac{1}{2\pi\mathrm i}\int_C
+\frac{f(z)}{z-x}\frac{\omega(x)}{\omega(z)}\,dz
+&=f(x)-\sum_{j=0}^n f(x_j)L_j(x)\\
+&=f(x)-p_n(x).
+\end{aligned}
+\]
+
+若 \(x=x_j\)，围道上的被积函数因 \(\omega(x)=0\) 恒为零，左边和插值误差同时为零。此时无需把重合的两点当成两个极点计算。
+
+\Needspace{6\baselineskip}\section{6.6.4 圆盘的交与并}\label{ux5706ux76d8ux7684ux4ea4ux4e0eux5e76}
+
+以下继续解习题 6.11。设 \(L=b-a>0\)，\(K>L\)，记 \(B(t,K)=\{z:|z-t|<K\}\)。为使前式中 \(n+2\) 个分母因子都不小于 \(K\)，我们希望对每个 \(z\in C\) 都有
+
+\[
+\min_{t\in[a,b]}|z-t|=K.
+\]
+
+因此，围道内部应由到线段的最短距离小于 \(K\) 的点组成。只要有一个 \(t\) 使 \(|z-t|<K\) 就符合条件。这个区域是
+
+\[
+D_{\cup}=\bigcup_{t\in[a,b]}B(t,K).
+\]
+
+\textbf{题面校核}　原书写的是对所有 \(t\in[a,b]\) 都有 \(|z-t|<K\)。按这个量词得到的是交集。固定 \(z\) 后，\(|z-t|^2\) 是 \(t\) 的凸二次函数，在闭区间上最大值由端点给出。于是
+
+\[
+D_{\cap}=\bigcap_{t\in[a,b]}B(t,K)
+=B(a,K)\cap B(b,K).
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/contour-domains.pdf}
+\par\smallskip\small 图 6.5　取 \(a=-1\)、\(b=1\)、\(K=2.5\)，按同一比例比较两种区域。交集在实轴上最右到 \(1.5\)，距线段只有 \(0.5\)。并集最右到 \(3.5\)，距线段为 \(2.5\)。\end{minipage}\end{center}
+
+交集边界由两段圆弧组成。连接两圆心与一个交点，得到腰长 \(K\)、底长 \(L\) 的等腰三角形。每段圆弧所对圆心角为 \(2\arccos\frac{L}{2K}\)，故总长为 \(4K\arccos\frac{L}{2K}\)。这条边界到线段的最短距离仅为 \(K-L\)。事实上，边界点到某个端点距离为 \(K\)，用三角不等式减去 \(L\) 就得下界，取实点 \(a+K\) 即能达到。
+
+改用并集后，在线段上方和下方各有一条长 \(L\) 的平行线段，两端各接一个半径为 \(K\) 的半圆。于是 \(C=\partial D_{\cup}\) 的长度恰为题目给出的 \(2L+2\pi K\)。
+
+\textbf{误差估计}　设 \(|f(z)|\le M\) 在这条围道上成立。对任意实节点和求值点 \(x\in[a,b]\)，有
+
+\[
+|z-x|\ge K,\qquad |z-x_j|\ge K,\qquad |x-x_j|\le L.
+\]
+
+将这些界逐项代入围道积分，
+
+\[
+\begin{aligned}
+|f(x)-p_n(x)|
+&\le\frac{2L+2\pi K}{2\pi}
+\frac{M}{K}\left(\frac{L}{K}\right)^{n+1}\\
+&=\frac{(L+\pi K)M}{\pi K}
+\left(\frac{L}{K}\right)^{n+1}.
+\end{aligned}
+\]
+
+教材给出的前因子少了 \(\frac1K\)，它来自核函数中的 \(\frac1{z-x}\)。若 \(K<1\)，丢掉它可能把上界压得过低，问题 B 给出具体反例。这里用非严格不等号，也包括 \(f\) 恒为零的情形。
+
+固定 \(K>L\)，只要 \(f\) 在上述闭区域的邻域内全纯，\(M\) 就可固定。右端与 \(x\) 和节点分布无关，且随 \(n\) 几何衰减。故对每一列互异节点组都有一致收敛。
+
+\Needspace{6\baselineskip}\section{6.6.5 龙格函数能用这个估计吗}\label{ux9f99ux683cux51fdux6570ux80fdux7528ux8fd9ux4e2aux4f30ux8ba1ux5417}
+
+用 \(A>0\) 表示对称区间 \([-A,A]\) 的半长，以免与前面的左端点 \(a\) 混淆。龙格函数 \(f(z)=\frac1{1+z^2}\) 只有两个有限极点 \(\pm\mathrm i\)。它们到这条线段的距离都是 \(1\)。
+
+\textbf{按题给周长对应的并集。} 要让极点落在闭区域之外，须有 \(K<1\)。又要 \(K>2A\)，故恰在
+
+\[
+0<A<\frac12
+\]
+
+时能选到所需的 \(K\)。当 \(A=\frac12\) 时两项严格不等式已经冲突。对于 \([-5,5]\)，所需的 \(K\) 要大于 \(10\)，两个极点早已落在区域内。
+
+\textbf{若保留题面原量词。} 极点到两个端点的距离均为 \(\sqrt{1+A^2}\)。要让交集的闭包避开极点且满足原题 \(K>2A\)，需有
+
+\[
+2A<K<\sqrt{1+A^2}
+\quad\Longleftrightarrow\quad
+4A^2<K^2<1+A^2.
+\]
+
+存在这样的 \(K\) 当且仅当 \(0<A<\frac1{\sqrt3}\)。这只回答交集能否避开极点。若用交集上的统一距离 \(K-L\) 代入前面的证明，几何比变成 \(\frac{L}{K-L}\)，需 \(K>2L\) 才能由此推出收敛。只给 \(K>L\) 时，对一般全纯函数甚至可以构造发散的例子，见问题 C。
+
+没有通过某个充分条件，不能反推出插值发散。§6.3 中同一个龙格函数在 \([-5,5]\) 上用等距节点时最大误差无界，换成切比雪夫零点却一致收敛。围道估计要求对任意节点组都有效，代价就在于它放弃了节点排列的细节。
+
+\textbf{另一条证明}　对实轴上取实值的 \(f\)，在并集条件下还可回到定理 6.2。以每个 \(t\in[a,b]\) 为圆心、\(K\) 为半径的闭圆盘都包含在 \(\overline{D_{\cup}}\) 中。最大模原理给出整个闭区域上的界 \(M\)，再用柯西导数估计，
+
+\[
+\frac{|f^{(n+1)}(t)|}{(n+1)!}\le\frac{M}{K^{n+1}}.
+\]
+
+乘上 \(|\pi_{n+1}(x)|\le L^{n+1}\)，便得 \(\|f-p_n\|_\infty\le M(\frac{L}{K})^{n+1}\)。这里省去了围道长度带来的常数。使用定理 6.2 时，须记得实值条件。
+
+\Needspace{6\baselineskip}\section{6.6.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　选哪三行表值}\label{ux95eeux9898-a-ux9009ux54eaux4e09ux884cux8868ux503c}
+
+在等距表中求 \(f(x_0+sh)\)，其中 \(0<s<1\)。若已知整个范围内 \(|f^{(3)}|\le M\)，比较取行号 \(0,1,2\) 和 \(-1,0,1\) 所得的二次插值误差界。
+
+\textbf{解}　由定理 6.2，两种上界依次为
+
+\[
+\frac{Mh^3}{6}s(1-s)(2-s),\qquad
+\frac{Mh^3}{6}s(1-s)(1+s).
+\]
+
+若 \(M>0\)，当 \(s<\frac12\) 时第二组给出更小的界，当 \(s>\frac12\) 时第一组更好，中点处两者相等。若 \(M=0\)，两组都精确。这个比较使用了同一个导数上界，实际误差还可能受各自区间上导数大小的影响。
+
+\Needspace{6\baselineskip}\subsection{问题 B　少一个距离因子有何后果}\label{ux95eeux9898-b-ux5c11ux4e00ux4e2aux8dddux79bbux56e0ux5b50ux6709ux4f55ux540eux679c}
+
+在修正后的并集区域上取 \([-h,h]\)、\(K=4h\)、\(f(z)=z^2\)，以两端点作一次插值。用 \(h=\frac1{100}\) 说明习题 6.11 中少掉的因子不能省略。
+
+\textbf{解}　两端点的值均为 \(h^2\)，所以原点的绝对误差为 \(h^2\)。围道上 \(|z|\le5h\)，故可取 \(M=25h^2\)。若省掉 \(\frac1K\)，声称的上界将为
+
+\[
+\frac{(2h+4\pi h)25h^2}{\pi}\left(\frac12\right)^2
+=25\left(1+\frac1{2\pi}\right)h^3.
+\]
+
+代入所给 \(h\)，此数甚至小于 \(0.3h^2\)。补回 \(\frac1{4h}\) 后，上界与真实误差同为 \(h^2\) 量级。
+
+\Needspace{6\baselineskip}\subsection{问题 C　交集条件下的反例}\label{ux95eeux9898-c-ux4ea4ux96c6ux6761ux4ef6ux4e0bux7684ux53cdux4f8b}
+
+在 \([-1,1]\) 上取 \(K=\frac52\) 和 \(f(z)=\frac1{2-z}\)。证明 \(f\) 在交集闭包的邻域内全纯，却存在一列节点组，使插值在 \(-1\) 处发散。
+
+\textbf{解}　交集的最右点实部为 \(\frac32\)，极点 \(2\) 在闭包之外。任取 \(n+1\) 个互异节点于 \([\frac34,1]\)。多项式 \(1-(2-x)p_n(x)\) 的次数不超过 \(n+1\)，在每个节点上为零，在 \(x=2\) 处为一。因此
+
+\[
+f(x)-p_n(x)=\frac{1}{2-x}\prod_{j=0}^n\frac{x-x_j}{2-x_j}.
+\]
+
+取 \(x=-1\)，每个因子的绝对值至少为 \(\frac{7}{5}\)，于是误差至少为 \(\frac13(\frac75)^{n+1}\)。原题量词下，仅仅要求 \(K>L\) 确实不够。
+
+\Needspace{6\baselineskip}\subsection{问题 D　能否同时恢复斜率}\label{ux95eeux9898-d-ux80fdux5426ux540cux65f6ux6062ux590dux659cux7387}
+
+保留 §6.6.3 的全纯性假设。把围道积分中的 \(\frac{\omega(x)}{\omega(z)}\) 换成它的平方。所得积分是哪一种插值误差？
+
+\textbf{解}　记换过后的积分（含因子 \(\frac1{2\pi\mathrm i}\)）为 \(R(x)\)。由柯西积分公式，
+
+\[
+f(x)-R(x)=\frac{1}{2\pi\mathrm i}\int_C
+\frac{f(z)}{\omega(z)^2}
+\frac{\omega(z)^2-\omega(x)^2}{z-x}\,dz.
+\]
+
+对固定的 \(z\in C\)，最后一个商是关于 \(x\) 的次数不超过 \(2n+1\) 的多项式。逐项积分后次数仍满足同一上界。另一方面，\(R(x)\) 含因子 \(\omega(x)^2\)，其余积分因子在每个节点附近全纯，故 \(R(x_j)=R'(x_j)=0\)。于是 \(f-R\) 同时插值各点的函数值与一阶导数。由 §6.4 的唯一性，\(R\) 正是埃尔米特插值余项。
+
+\Needspace{6\baselineskip}\section{6.6.7 闭卷自测与阅读线索}\label{ux95edux5377ux81eaux6d4bux4e0eux9605ux8bfbux7ebfux7d22}
+
+合上讲义，先把 \(\Delta^2 y_0\) 展开，解释为什么增加一行只需给前向公式添一项。再从 \(g(z)\) 的留数恢复拉格朗日基函数，指出负号来自哪个因子。最后画出圆盘的交与并，分别标出 \(K-L\) 和 \(K\)，数清积分里一共有多少个距离因子。
+
+如果只能记住一个构造，可以记下 \(\omega(z)\)。它的零点保证插值，平方后能同时控制斜率，放到围道积分的分母中还能反映奇点与节点的相对位置。下一章将把插值多项式逐项积分。此时每个节点的权重等于相应基函数的积分，节点之间的振荡也会影响求积结果。
+
+\end{document}

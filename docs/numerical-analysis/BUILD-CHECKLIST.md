@@ -90,6 +90,15 @@
 - 逐节 PDF 依次为 9、6、7、10、6 页，共 38 页。图 5.5—5.8 为补充，网页和 PDF 用同一绘图脚本。五节有 32 个节内目录目标和 1314 组带辅助 MathML 的公式。校注页另有 143 组，习题索引直达 57 道题。
 - [N07 正式站验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51258658059/job/158345346755)已通过。N08 以含“数值分析 N08”的发布工作流 verify-live 作业为准。
 
+## N09 校核记录
+
+- [§6.1 引言](https://zj139.github.io/coffee-and-infinity/notes/14b65821d7bb9fcd7c8dc47d/)、[§6.2 拉格朗日插值](https://zj139.github.io/coffee-and-infinity/notes/540c9d4d32175cdb3e9bfd1a/)、[§6.3 收敛性](https://zj139.github.io/coffee-and-infinity/notes/6f5f39e8d1eb1e45942b95b0/)、[§6.4 埃尔米特插值](https://zj139.github.io/coffee-and-infinity/notes/5be10ecb0c77e611f9610eab/)、[§6.5 数值微分](https://zj139.github.io/coffee-and-infinity/notes/a8be96403b7ffc4ce83c9f56/)、[§6.6 注记](https://zj139.github.io/coffee-and-infinity/notes/eed05aae0878558e15d8f346/) 对应第 179—194 页，含引理 6.1、注 6.1、定义 6.1—6.4、定理 6.1—6.5、推论 6.1 和例 6.1—6.3。第 195—199 页习题 6.1—6.12 均有讲解，每节另有四道原创题。前六章累计 45 / 106 节、69 道教材题与 180 道原创训练。下一批 N10 从第 200 页 §7.1 开始，范围为第七章数值积分（一）。
+- §6.1 从两个端点和二阶导数界确定中点的可能范围。§6.2 由基函数推导重心求值式。§6.3 在每个间隙求误差的对数导数零点，再由内维尔递推和三分法复核全部 78 个正半轴局部峰值及表 6.1 的十二行。20 次等距插值的连续最大误差约 59.822309。利用习题 6.4 和黎曼和补证最大误差无界，对照切比雪夫零点的收敛证明。
+- §6.4 统一处理单节点和二重节点，核对定义 6.3 的式号与习题 6.9 的成对极限。§6.5 由两次带误差的读数复算六行中心差分表，证明给定误差界下的最优性，另接[中心差分 Python 实验](https://zj139.github.io/coffee-and-infinity/cs/computing/central-difference/)。§6.6 区分习题 6.11 中圆盘的交与并，补回围道积分估计的距离因子，给出两个反例。
+- [龙格实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#runge-experiment)比较两组节点在 12 个偶数次数、三种检查点数下的抽查值与全区间峰值。前端使用偶对称误差乘积和分段二分。验收脚本直接求拉格朗日插值，用三分法独立检验 72 组读数、24 个曲线点及重置。
+- 六份 PDF 依次为 5、8、7、8、7、6 页，共 41 页。网页与印刷版共用五幅矢量图的绘图程序。网页有 43 个节内目录目标及 1317 组配对公式，校注页另有 157 组。
+- [N08 原发布](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51281458288/job/158435022097)已构建和部署，正式站校验未等到该次提交的版本号。其后 [#296 的正式站核验](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51285207498/job/158432697755)未执行本课专项。两批逐篇与逐份 PDF 核验均见含“数值分析 N09”的发布工作流 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。
