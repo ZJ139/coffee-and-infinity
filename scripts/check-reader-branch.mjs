@@ -8,10 +8,22 @@ await Promise.all(['webkit','firefox'].map(async engine=>{
   const output='results/'+engine;
   mkdirSync(output,{recursive:true});
   try{
-    const mobile={newPage:async options=>browser.newPage({
-      ...options,...(engine==='webkit'?{isMobile:true,hasTouch:true}:{}),
-      extraHTTPHeaders:{'Cache-Control':'no-cache'}
-    })};
+    const mobile={newPage:async options=>{
+      const page=await browser.newPage({
+        ...options,...(engine==='webkit'?{isMobile:true,hasTouch:true}:{}),
+        extraHTTPHeaders:{'Cache-Control':'no-cache'}
+      });
+      page.on('pageerror',err=>console.error(engine,page.url(),page.viewportSize(),err.message));
+      const resize=page.setViewportSize.bind(page);
+      page.setViewportSize=async size=>{
+        await resize(size);
+        await page.evaluate(async()=>{
+          await document.fonts.ready;
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())));
+        });
+      };
+      return page;
+    }};
     console.log('Visiting',config.siteUrl,engine);
     await verifyCourseDirectories(mobile,config.siteUrl,output);
     console.log(engine,'verified all seven live course directories');
