@@ -1757,6 +1757,128 @@ def contractivity():
     save(fig, 'contractivity')
 
 
+def boundary_figures():
+    chart, save, key = comparison_tools()
+    x = np.linspace(0, 1, 321)
+    grid = np.linspace(0, 1, 9)
+    fig, ax = chart()
+    for slope in (.5, 1, 1.5):
+        color = ORANGE if slope == 1 else BLUE
+        ax.plot(x, x*(slope-x), color=color, lw=2.25, label=rf"$s={slope:g}$",
+                ls='--' if slope < 1 else '-')
+        dot(ax, 1, slope-1, color, 9)
+    ax.axhline(0, color=INK, lw=.8)
+    ax.set(xlabel='$x$', ylabel='$y$', xlim=(-.02, 1.04), ylim=(-.56, .64))
+    key(ax, 3)
+    save(fig, 'boundary-slopes')
+
+    fig, ax = chart()
+    ax.plot(x, x*(1-x), lw=2.1, color=BLUE)
+    ax.plot(grid[2:7:2], (grid*(1-grid))[2:7:2], lw=2.3, color=ORANGE)
+    for t in grid[::2]:
+        dot(ax, t, t*(1-t), BLUE, 9)
+    for t, sign in [(.36, '+'), (.64, '-')]:
+        label(ax, t, .176, sign+r'1/4', INK)
+    ax.set(xlabel='$x$', ylabel='$y$', xlim=(-.03, 1.03), ylim=(-.01, .28),
+           xticks=grid[::2], yticks=[0, .0625, .125, .1875, .25],
+           yticklabels=['0', '1/16', '1/8', '3/16', '1/4'])
+    save(fig, 'boundary-chords')
+
+    for name, curve, yname, expr in [
+            ('boundary-barrier', x*(1-x), r'$|e_j|/h^2$', r'$x(1-x)$'),
+            ('robin-error', .5*(1-x), r'$(Y_j-y_j)/h^2$', r'$(1-x)/2$')]:
+        fig, ax = chart()
+        ax.plot(x, curve, color=BLUE, lw=2.1, label=expr)
+        ax.scatter(grid, curve[::40], color=ORANGE, s=60, edgecolor='white',
+                   linewidth=.9, zorder=5, label=yname)
+        ax.set(xlabel='$x$', xlim=(-.03, 1.03), xticks=grid[::2])
+        key(ax, 2)
+        save(fig, name)
+
+    fig, ax = chart()
+    fine = np.log1p(x)/np.log(2)
+    conduct = 1+grid[1::2]
+    Y = np.r_[0., np.cumsum(1/conduct)]
+    Y /= Y[-1]
+    assert np.ptp(conduct*np.diff(Y)) < 1e-15
+    ax.plot(x, fine, color=BLUE, lw=2.8, label=r'$\ln(1+x)/\ln 2$')
+    ax.plot(grid[::2], Y, color=ORANGE, lw=1.5, marker='o', ms=7, mec='white',
+            label='$Y_j$')
+    ax.set(xlabel='$x$', xlim=(-.02, 1.02), xticks=grid[::2])
+    for t, val, slope in zip(grid[1::2], .5*(Y[1:]+Y[:-1]), 4*np.diff(Y)):
+        label(ax, t+.012, val-.135, f'{slope:.3f}', INK, size=13)
+    key(ax, 2)
+    save(fig, 'flux-balance')
+
+    fig, ax = chart()
+    m = np.linspace(0, 16, 321)
+    ax.plot(m, np.sinc(m/32)**2, color=BLUE, lw=2.2)
+    ax.scatter(m[20:-1:20], np.sinc(m[20:-1:20]/32)**2, color=ORANGE, s=54,
+               edgecolor='white', linewidth=.8, zorder=5)
+    ax.set(xlabel='$m$', ylabel=r'$\Lambda_m/\lambda_m$', xlim=(0,16), ylim=(.39,1.04),
+           xticks=[1,4,8,12,15], yticks=[.4,.5,.6,.7,.8,.9,1])
+    save(fig, 'mesh-spectrum')
+
+    # Error for y=x^6-x. The maximum lies at a node when n is even.
+    fig, ax = chart()
+    ax.plot(x, 1.5*x*(1-x), color=BLUE, lw=2.2, label=r'$3x(1-x)/2$')
+    ax.axhline(.25, color=ORANGE, lw=1.9, ls='--', label=r'$1/4$')
+    for t in grid:
+        dot(ax, t, 1.5*t*(1-t), BLUE, 8)
+    label(ax, .5, .411, '3/8', BLUE)
+    ax.set(xlabel='$x$', ylabel=r'$e_j/h^4$', xlim=(-.02,1.02), ylim=(-.015,.45),
+           xticks=grid[::2], yticks=[0,.125,.25,.375], yticklabels=['0','1/8','1/4','3/8'])
+    key(ax, 2)
+    save(fig, 'numerov-bound')
+
+
+def shooting_figure():
+    """§13.7 Draw the two shots and their endpoint map with identical colors."""
+    n = 1024
+    h = 2/n
+    grid = np.linspace(-12., 0., 481)
+    roots = np.array([-6.755684196706555, -.652516093084178])
+    v = np.r_[grid, roots]
+    y = np.ones_like(v)
+    paths = [y[-2:]]
+    for _ in range(n):
+        a, b = v, y*y
+        c, d = v+h*b/2, (y+h*a/2)**2
+        e, f = v+h*d/2, (y+h*c/2)**2
+        g, k = v+h*f, (y+h*e)**2
+        y = y+h*(a+2*c+2*e+g)/6
+        v = v+h*(b+2*d+2*f+k)/6
+        paths.append(y[-2:])
+    paths = np.array(paths)
+    assert np.max(abs(paths[-1]-1)) < 1e-11
+    assert np.max(abs(paths-paths[::-1])) < 1e-8
+    fig, (left, right) = plt.subplots(1, 2, figsize=(8.4, 3.6))
+    fig.subplots_adjust(left=.064, bottom=.19, right=.976, top=.875, wspace=.24)
+    for ax, title, xlabel in [(left, r'$\psi(t)$', '$t$'), (right, '$y(x;t)$', '$x$')]:
+        ax.spines[['top','right']].set_visible(False)
+        ax.set_title(title, fontsize=17, pad=9)
+        ax.tick_params(labelsize=12, length=3)
+        ax.set_xlabel(xlabel, fontsize=16, labelpad=0)
+    left.set(xlim=(-12.25,.25), ylim=(-2.1,7.45), xticks=[-12,-9,-6,-3,0],
+             yticks=[-1,1,3,5,7])
+    left.axhline(1, color=INK, lw=1)
+    line(left, grid, y[:-2], BLUE, 2.1)
+    right.set(xlim=(-1.06,1.06), ylim=(-4.45,1.45), xticks=[-1,-.5,0,.5,1],
+              yticks=[-4,-3,-2,-1,0,1])
+    right.axhline(0, color=INK, lw=.7)
+    for j, color in enumerate((ORANGE, BLUE)):
+        dot(left, roots[j], 1., color, 9)
+        line(right, np.linspace(-1.,1.,n+1), paths[:,j], color, 2.1)
+        dot(right, 0., paths[n//2,j], color, 8)
+    for x in [-1., 1.]:
+        dot(right, x, 1., INK)
+    label(left, -5.9, 1.82, 't_{-}', ORANGE, 16)
+    label(left, -2.0, 1.82, 't_{+}', BLUE, 16)
+    label(right, 0., -3.48, 'm_{-}', ORANGE, 16)
+    label(right, 0., 1.19, 'm_{+}', BLUE, 16)
+    comparison_tools()[1](fig, 'shooting-branches')
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1790,3 +1912,5 @@ if __name__ == "__main__":
     dahlquist_system_figures()
     stability_figures()
     contractivity()
+    boundary_figures()
+    shooting_figure()

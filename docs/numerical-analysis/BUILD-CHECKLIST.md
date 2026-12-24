@@ -162,6 +162,19 @@
 - 八份逐节 PDF 依次为 5、5、6、6、6、8、7、7 页，共 50 页。八幅配图各有 SVG 与 PDF。核对书签、页码、59 个节内目录目标、1562 组公式和辅助 MathML。校注页另有 275 组公式，索引直达 139 道教材题。
 - [N15 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51486621332/job/159120191687)已通过。N16 正式站的四档视口、实验、键盘与下载散列核验见标题含“数值分析 N16”的 Publish mathematics website 工作流 verify-live 作业。
 
+## N17 校核记录
+
+- [§13.1 引言](https://zj139.github.io/coffee-and-infinity/notes/3058e1c4310f7c8732b4380c/)、[§13.2 模型问题](https://zj139.github.io/coffee-and-infinity/notes/9fe92e786afa97ae02e6d914/)、[§13.3 误差分析](https://zj139.github.io/coffee-and-infinity/notes/45a89acba129c2884ce8f9e5/)、[§13.4 含导数的边界条件](https://zj139.github.io/coffee-and-infinity/notes/a84f7615d98d0f1750a01f64/)、[§13.5 一般自伴问题](https://zj139.github.io/coffee-and-infinity/notes/8f06fdeafadf0743044f9eb9/)、[§13.6 施图姆–刘维尔特征值问题](https://zj139.github.io/coffee-and-infinity/notes/e46c40aea59128511c1d7ba5/)、[§13.7 打靶法](https://zj139.github.io/coffee-and-infinity/notes/8bba8152a344c8c9b092b071/)、[§13.8 注记](https://zj139.github.io/coffee-and-infinity/notes/fef9253293c65fa58e23fa82/)对应第 361—381 页，含定义 13.1、13.2，定理 13.1—13.9，引理 13.1、13.2 和第 381—384 页习题 13.1—13.9 全解。新增 32 道原创进阶题。累计 100 / 106 节、148 道教材题、400 道原创进阶题。
+- 用两端固定的细弦引出整体方程。补证弱对角占优下的消元、最大值原理与混合边界的双侧比较，给出变系数情形不依赖单调性的稳定性估计。核对引理 13.1 的步长幂与式 (13.21) 的区间长度因子。用转角给振形编号，再由离散正弦说明高阶模式的误差。
+- 由半程积分证明式 (13.29) 恰有两支解。用同步积分变分方程的打靶法与独立求积分别核对两个初斜率和中点值。对习题 13.3—13.5 保留原式的检验，重算积分余项的符号、尺度与八阶导数项。用一个内部节点否定印本中全局界的常数，证明最优常数为 1/1920。
+- [边值问题实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#boundary-experiment)以四次、六次真解对比中心差分与四阶法。在 32 个偶数网格上分别用追赶法求解粗细两套方程。按离散积分和解析误差式独立复算，核对归一化曲线、中点以及加密前后的最大误差和误差比。
+- 八份同源 PDF 依次为 5、5、6、4、5、5、7、6 页，共 43 页。八幅矢量图各有 SVG 与 PDF。核查 51 个节内目录目标、1213 组公式及辅助 MathML。校注页另有 300 组公式。
+- [N16 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51497010162/job/159154386767)通过。N17 正式站四档视口、键盘交互、逐篇公式与 PDF 散列记录见标题含“数值分析 N17”的 Publish mathematics website 工作流 verify-live 作业。
+
+## 最后两批的交接
+
+N17 完成第十三章。N18 为最后一批，从印刷第 385 页 §14.1 连续完成 §14.1—14.6 和第 414 页起的第十四章习题。可从 §13.8 问题 D 的折线能量出发，说明瑞利–里茨与伽辽金方法、有限元构造、先验误差和对偶后验估计。结课时核对全书 14 章 106 节、习题索引与校注、导读和末讲的导航、实验、逐份附件与正式站验收记录。按原目录单列附录 A、B，不把附录计入节数。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。

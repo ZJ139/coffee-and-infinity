@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第13章　常微分方程边值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={13.2 模型问题},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 13.2 模型问题\par}\vspace{6pt}
+{\large 第13章　常微分方程边值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　给上一讲的弦 \(y=x(1-x)\) 每隔四分之一单位做一个标记。把相邻标记用直线连接，读出中点左、右两段的斜率。它们的差怎样还原弦所受的载荷 \(2\)？若把三个内部标记的高度全部擦去，只留下端点和载荷，你能写出三个方程把高度找回来吗？
+
+\textbf{教材范围}　第 361---363 页 §13.2 的式 (13.1)---(13.7)、定义 13.1 与定理 13.1，第 364 页 §13.3 开头的定义 13.2、定理 13.2 及第 381 页习题 13.1。补足只有一个内部点时的右端项，核对第 363 页不换行消元的依据。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{13.2.1 从相邻的斜率到三点公式}\label{ux4eceux76f8ux90bbux7684ux659cux7387ux5230ux4e09ux70b9ux516cux5f0f}
+
+中点的高度为 \(1/4\)，两侧最近的标记高度都是 \(3/16\)。左段斜率为 \(1/4\)，右段斜率为 \(-1/4\)。从左段中点走到右段中点，横坐标增加 \(1/4\)，斜率却减少 \(1/2\)。这给出斜率的平均变化率 \(-2\)，再取负号就得到了载荷。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/boundary-chords.pdf}
+\par\smallskip\small 图 13.2.1　两条割线各跨一步，两个区间的中点也相距一步。这解释了为什么要连续除以两次步长。\end{minipage}\end{center}
+
+把教材式 (13.1)、(13.2) 的问题写在一起，
+
+\[
+-y''+r(x)y=f(x),\quad a<x<b,\qquad y(a)=A,\quad y(b)=B.
+\]
+
+设 \(r,f\) 在 \([a,b]\) 上连续，\(r\ge0\)。把区间等分成 \(n\ge2\) 段，令 \(h=(b-a)/n\)，\(x_j=a+jh\)。用下标表示节点上的函数值，如 \(y_j=y(x_j)\)。两条割线的斜率之差再除以 \(h\)，得到
+
+\[
+\frac1h\left(\frac{y_{j+1}-y_j}{h}-\frac{y_j-y_{j-1}}{h}\right)
+=\frac{y_{j+1}-2y_j+y_{j-1}}{h^2}.
+\]
+
+\textbf{定义 13.1（中心差分）}　置 \(\delta^0y=y\)，在所需的点均有定义时递推
+
+\[
+\delta^{m+1}y(x)=
+\delta^m y\left(x+\frac h2\right)-
+\delta^m y\left(x-\frac h2\right).
+\]
+
+一次差分取相距 \(h\) 的两个值，二次差分恰为上式的分子 \(\delta^2 y(x_j)\)。定义里的半步平移在第二次运算后合成整步，无须在半网格点另设未知量。
+
+\Needspace{6\baselineskip}\section{13.2.2 中心对称消去了哪些项}\label{ux4e2dux5fc3ux5bf9ux79f0ux6d88ux53bbux4e86ux54eaux4e9bux9879}
+
+\textbf{定理 13.1（中心差分余项）}　若 \(y\in C^4[x-h,x+h]\)，存在 \(\xi\in(x-h,x+h)\) 使
+
+\[
+\frac{\delta^2y(x)}{h^2}=y''(x)+\frac{h^2}{12}y^{(4)}(\xi).
+\]
+
+若 \(y\in C^6[x-h,x+h]\)，还存在同一开区间内的 \(\eta\) 使教材式 (13.3) 成立，
+
+\[
+\frac{\delta^2y(x)}{h^2}
+=y''(x)+\frac{h^2}{12}y^{(4)}(x)+\frac{h^4}{360}y^{(6)}(\eta).
+\]
+
+\Needspace{9\baselineskip}
+
+\textbf{证明}　按带拉格朗日余项的泰勒定理，在 \(x\) 的两侧分别展开，得到教材式 (13.4)，
+
+\[
+\begin{aligned}
+y(x\pm h)
+&=y(x)\pm hy'(x)+\frac{h^2}{2}y''(x)\\
+&\quad\pm\frac{h^3}{6}y'''(x)+\frac{h^4}{24}y^{(4)}(\xi_\pm).
+\end{aligned}
+\]
+
+这里 \(\xi_-\) 和 \(\xi_+\) 分居 \(x\) 的左右。两式相加再减去 \(2y(x)\)，一次与三次项一同消失。四阶导数两次取值的平均数位于这两个值之间，由连续性和介值定理，它等于某处的 \(y^{(4)}(\xi)\)。若两值相等，直接取 \(\xi_-\) 即可。除以 \(h^2\) 即得第一式。第二式的证明见习题 13.1。
+
+检验系数有一个快捷办法。取 \(y(t)=t^4\)，令 \(x=0\)，左端为 \(2h^2\)，右端的四阶导数为 \(24\)。这个例子还说明一般不能把二阶误差再提高一阶。
+
+\Needspace{6\baselineskip}\section{13.2.3 把边界值移到右边}\label{ux628aux8fb9ux754cux503cux79fbux5230ux53f3ux8fb9}
+
+用 \(Y_j\) 逼近 \(y_j\)。代入模型方程，得教材式 (13.5)、(13.6)，
+
+\[
+-\frac{Y_{j-1}-2Y_j+Y_{j+1}}{h^2}+r_jY_j=f_j,\quad 1\le j<n,
+\qquad Y_0=A,\quad Y_n=B.
+\]
+
+令 \(m=n-1\)。未知向量只含 \(Y_1,\ldots,Y_m\)。式 (13.7) 中的矩阵 \(M\) 主对角元为 \(2/h^2+r_j\)，上下相邻对角元均为 \(-1/h^2\)，其余元素为零。写成 \(MY=g\) 时，记 \(\boldsymbol e_j\) 为第 \(j\) 个单位向量，则
+
+\[
+g=(f_1,\ldots,f_m)^{\mathsf T}
++\frac{A}{h^2}\boldsymbol e_1+\frac{B}{h^2}\boldsymbol e_m.
+\]
+
+两项取正号是因为原方程中端值的系数为负。若 \(n=2\)，首行和末行重合，两个修正必须都加到唯一的一行上。
+
+回到开头的细弦。取 \(n=4\)，将每行乘以 \(h^2=1/16\)，得到
+
+\[
+\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}
+\begin{pmatrix}Y_1\\Y_2\\Y_3\end{pmatrix}
+=\frac18\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+
+首末两式相减可知 \(Y_1=Y_3\)，再由第二式得 \(Y_2-Y_1=1/16\)。代回首式算得 \(Y_1=Y_3=3/16\)，\(Y_2=1/4\)。二次函数的四阶导数为零，因而真解在各节点的值恰好解这个系统。要断定计算结果必定等于这些值，还须排除另一组解。
+
+\Needspace{6\baselineskip}\section{13.2.4 消元时为什么不会遇到零}\label{ux6d88ux5143ux65f6ux4e3aux4ec0ux4e48ux4e0dux4f1aux9047ux5230ux96f6}
+
+\textbf{第 363 页校注}　教材引用定理 3.4。该定理要求每一行都严格对角占优，而刚才的矩阵第二行恰好取等。沿用定理的消元思路，可以直接验证本题所需的更弱条件。
+
+把方程乘以 \(h^2\)，令 \(d_j=2+h^2r_j\)，\(b_j=h^2g_j\)。消去前面的未知量后，记第 \(j\) 行的新主元为 \(p_j\)，新右端为 \(q_j\)。第一行取 \(p_1=d_1,\ q_1=b_1\)。从第二行起，前一行乘以 \(1/p_{j-1}\) 加到本行，得
+
+\[
+p_j=d_j-\frac1{p_{j-1}},\qquad
+q_j=b_j+\frac{q_{j-1}}{p_{j-1}},\qquad 2\le j\le m.
+\]
+
+\Needspace{8\baselineskip}
+
+初始 \(p_1\ge2\)。若 \(p_{j-1}>1\)，由于 \(d_j\ge2\)，便有 \(p_j>1\)。由归纳法，所有除法都可执行，且最终上三角矩阵可逆。回代公式为
+
+\[
+Y_m=\frac{q_m}{p_m},\qquad
+Y_j=\frac{q_j+Y_{j+1}}{p_j},\quad j=m-1,\ldots,1.
+\]
+
+这就是 §3.3 的托马斯算法在本题中的形式。两趟扫描各行一次，运算量与 \(n\) 成正比。可用存放对角元和右端的两个数组原地更新。若 \(r\) 与网格不变，换载荷或端值时可复用全部主元。以上推导按精确算术进行，实际计算还应把所得结果代回原方程检查残差。
+
+\Needspace{6\baselineskip}\section{13.2.5 把真解放回离散方程}\label{ux628aux771fux89e3ux653eux56deux79bbux6563ux65b9ux7a0b}
+
+用 \(L_h\) 表示作用在含两个端点的网格值上的算子，
+
+\[
+(L_hu)_j=-\frac{\delta^2u_j}{h^2}+r_ju_j,\qquad 1\le j<n.
+\]
+
+\textbf{定义 13.2（截断误差）}　把连续问题的真解限制到网格上，定义 \(T_j=(L_hy)_j-f_j\)。这里按教材使用未乘 \(h^2\) 的方程。
+
+\textbf{定理 13.2}　若真解 \(y\in C^4[a,b]\)，则对每个内部点，都存在 \(\xi_j\in(x_{j-1},x_{j+1})\) 使
+
+\[
+T_j=-\frac{h^2}{12}y^{(4)}(\xi_j),\qquad
+|T_j|\le\frac{h^2}{12}M_4,\qquad M_4=\max_{[a,b]}|y^{(4)}|.
+\]
+
+\textbf{证明}　由 \(f_j=-y''(x_j)+r_jy_j\)，反应项正好消去，留下
+
+\[
+T_j=y''(x_j)-\frac{\delta^2y_j}{h^2}.
+\]
+
+应用定理 13.1 即得负号和系数。四阶导数在闭区间上连续，故最大值存在，得到式 (13.8)、(13.9) 的估计。仅假定 \(r,f\) 连续可保证二阶导数连续，不能自动给出这里额外要求的四阶光滑性。
+
+消元前整行乘以 \(h^2\) 会使残差也缩小 \(h^2\) 倍，但同一个系统的解丝毫未变。因此只报出方程残差的幂次还不足以判断解的收敛阶。
+
+\Needspace{6\baselineskip}\section{13.2.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 13.1　六阶导数余项}\label{ux4e60ux9898-13.1-ux516dux9636ux5bfcux6570ux4f59ux9879}
+
+假设 \(y\in C^6[x-h,x+h]\)，证明定理 13.1 的第二式。
+
+\textbf{证明}　把两侧泰勒多项式保留到五次，余项分别写成 \(h^6 y^{(6)}(\eta_\pm)/720\)，其中 \(\eta_\pm\) 位于 \(x\) 与 \(x\pm h\) 之间。相加时所有奇次项相消，故
+
+\[
+\begin{aligned}
+\delta^2y(x)
+&=h^2y''(x)+\frac{h^4}{12}y^{(4)}(x)\\
+&\quad+\frac{h^6}{720}\bigl(y^{(6)}(\eta_-)+y^{(6)}(\eta_+)\bigr).
+\end{aligned}
+\]
+
+由六阶导数连续，两次取值的平均数等于 \([\eta_-,\eta_+]\) 内某点的六阶导数。此闭区间包含在要求的开区间内。合并两项再除以 \(h^2\)，即得系数 \(1/360\)。
+
+\Needspace{6\baselineskip}\section{13.2.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　两个端值进了同一行}\label{ux95eeux9898-a-ux4e24ux4e2aux7aefux503cux8fdbux4e86ux540cux4e00ux884c}
+
+在 \([0,1]\) 上取 \(n=2\)，\(r=4\)，\(f=0\)，左、右端值分别为 \(1,2\)。求中点的数值解。若漏掉右端修正会怎样？
+
+\textbf{解}　乘以 \(h^2\) 后有 \(3Y_1=1+2\)，故 \(Y_1=1\)。漏掉右端修正会得到 \(1/3\)，相当于把右端条件改成零。
+
+\Needspace{6\baselineskip}\subsection{问题 B　主元的精确值}\label{ux95eeux9898-b-ux4e3bux5143ux7684ux7cbeux786eux503c}
+
+若 \(r=0\)，求全部 \(p_j\)，再求式 (13.7) 的 \(\det M\)。
+
+\textbf{解}　从 \(p_1=2\) 起，若前一主元等于 \(j/(j-1)\)，则本行主元为 \(2-(j-1)/j=(j+1)/j\)。各主元连乘得 \(\det(h^2M)=m+1=n\)，所以 \(\det M=n h^{-2m}\)。
+
+\Needspace{6\baselineskip}\subsection{问题 C　步长不等会损失什么}\label{ux95eeux9898-c-ux6b65ux957fux4e0dux7b49ux4f1aux635fux5931ux4ec0ux4e48}
+
+左、右相邻间距为 \(p,q>0\)，取右割线斜率减左割线斜率，再除以两段中点的距离。对局部坐标下的 \(y(t)=t^3\)，在原点算出的二阶导数是多少？
+
+\textbf{解}　两条割线斜率分别为 \(p^2,q^2\)，故得到
+
+\[
+\frac{2(q^2-p^2)}{p+q}=2(q-p).
+\]
+
+真值是零。若 \(q=2p\)，误差仅按一步长度衰减。等距情形中消失的三次项在这里重新出现。
+
+\Needspace{6\baselineskip}\subsection{问题 D　两张网格消去首项}\label{ux95eeux9898-d-ux4e24ux5f20ux7f51ux683cux6d88ux53bbux9996ux9879}
+
+对同一点，以步长 \(h\) 和 \(h/2\) 计算二阶中心差商，分别记为 \(D_h\) 和 \(D_{h/2}\)。若六阶导数绝对值不超过 \(M_6\)，怎样组合可得四阶逼近？给出可验证的误差上界。
+
+\textbf{解}　为保留真值并消去 \(h^2\) 项，可取 \((4D_{h/2}-D_h)/3\)。两个余项的取值点一般不同，分别取绝对值再相加，得误差不超过
+
+\[
+\frac{4(h/2)^4+h^4}{3\cdot360}M_6=\frac{h^4}{864}M_6.
+\]
+
+这是二阶导数的局部逼近。在边界附近若取不到所需节点，还要另行设计方程。
+
+\Needspace{6\baselineskip}\section{13.2.8 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+从空白纸上写出第一行和最后一行，再把网格缩到只有一个内部点。默写消元主元的递推式，并指出 \(r_j\ge0\) 在哪里用到。最后用 \(y=x^4\) 检验截断误差的符号。下一讲将回答，若每一行都留下同样大小的偏差，哪个节点最容易受到影响？
+
+\end{document}

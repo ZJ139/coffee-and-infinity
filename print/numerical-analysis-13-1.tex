@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第13章　常微分方程边值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={13.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 13.1 引言\par}\vspace{6pt}
+{\large 第13章　常微分方程边值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　一根长为 \(1\) 的细弦两端固定在同一高度。取向下为正方向，在小挠度近似下，均匀的横向载荷使弦满足
+
+\[
+-y''=2,\qquad y(0)=y(1)=0.
+\]
+
+若从左端水平出发，弦在右端会落到哪里？若允许你先试一个斜率，再根据右端的偏差修正它，能否只试一次就算出所需的斜率？最后想一想，若在靠近右端处多挂一小块重物，左端的斜率是否也会改变？
+
+\textbf{教材范围}　第 361 页 §13.1。教材在这里区分初值问题与多点边值问题。细弦算例、载荷的影响函数和下一节线性模型的适定性证明为补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{13.1.1 左端还缺一个数}\label{ux5de6ux7aefux8fd8ux7f3aux4e00ux4e2aux6570}
+
+第十二章中，把二阶方程写为一阶系统后，第一步计算就要用到初始向量。对这根弦，若令 \(v=y'\)，则
+
+\[
+y'=v,\qquad v'=-2.
+\]
+
+已知的两个零分别是 \(y(0)\) 和 \(y(1)\)。把它们填进初始向量的两个位置，就会无意间把右端高度改成左端斜率。
+
+暂把 \(v(0)\) 记为 \(s\)。两次积分给出
+
+\[
+v(x)=s-2x,\qquad y(x;s)=sx-x^2.
+\]
+
+\Needspace{7\baselineskip}
+
+取 \(s=0\)，右端高度是 \(-1\)。每把 \(s\) 增加一个单位，整条曲线就增加一条直线 \(x\)，所以右端恰好增加一个单位。只要从水平出发的试算中读出偏差，就能确定 \(s=1\)，得到
+
+\[
+y(x)=x(1-x),\qquad y\left(\frac12\right)=\frac14.
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/boundary-slopes.pdf}
+\par\smallskip\small 图 13.1.1　三次试取左端斜率。图中纵轴画的是带符号的挠度 \(y\)。橙线同时满足两个端点条件，另外两条曲线也满足微分方程。\end{minipage}\end{center}
+
+在\textbf{初值问题}中，确定一条解所需的数据集中在同一点。在\textbf{两点边值问题}中，条件分布在区间两端。若还指定内部点的值，便可能遇到多点问题。用初值法试走，再按另一端的偏差选取初始数据，就是 §13.7 将研究的打靶法。另一条思路是同时求出全弦上若干点的高度，直接让相邻三点满足平衡关系。下一节将采用后一种做法。
+
+\Needspace{6\baselineskip}\section{13.1.2 右侧的载荷怎样传回左端}\label{ux53f3ux4fa7ux7684ux8f7dux8377ux600eux6837ux4f20ux56deux5de6ux7aef}
+
+仍取零端值，把常数 \(2\) 换成连续载荷 \(f(x)\)。先保留未知的初始斜率，积分得到
+
+\[
+\begin{aligned}
+y'(x)&=s-\int_0^x f(t)\,\mathrm dt,\\
+y(x)&=sx-\int_0^x(x-t)f(t)\,\mathrm dt.
+\end{aligned}
+\]
+
+第二式中权重 \(x-t\) 的来历可以直接看出。在 \(t\) 处发生的斜率变化，一直影响到 \(x\)，共作用了长度 \(x-t\)。令 \(x=1\) 并代入右端条件，便有
+
+\[
+s=\int_0^1(1-t)f(t)\,\mathrm dt.
+\]
+
+所以同样大小的附加载荷越靠右，对左端斜率的影响越小。只要附加载荷连续、非负且不恒为零，影响仍严格为正。
+
+把这个 \(s\) 代回 \(y(x)\)，按 \(t\) 位于观察点的哪一侧拆分积分。在 \(t\le x\) 的部分，两项相减得到 \(x(1-t)-(x-t)=t(1-x)\)。于是
+
+\[
+y(x)=\int_0^1 G(x,t)f(t)\,\mathrm dt,\qquad
+G(x,t)=
+\begin{cases}
+t(1-x),&0\le t\le x,\\
+x(1-t),&x\le t\le1.
+\end{cases}
+\]
+
+这个核叫作该边值问题的\textbf{格林函数}。对固定的 \(x\)，它像一顶顶点在 \(t=x\) 处的帐篷。帐篷下面的面积为
+
+\[
+\int_0^1 G(x,t)\,\mathrm dt=\frac{x(1-x)}2.
+\]
+
+现在不必知道 \(f\) 的具体形状。只要 \(|f|\le F\)，由 \(G\ge0\) 即得 \(|y(x)|\le Fx(1-x)/2\)，全弦最大挠度不超过 \(F/8\)。开头的均匀载荷恰好在中点取得这个上界。稍后差分误差估计中还会出现同一条抛物线。
+
+\Needspace{6\baselineskip}\section{13.1.3 两个条件什么时候够用}\label{ux4e24ux4e2aux6761ux4ef6ux4ec0ux4e48ux65f6ux5019ux591fux7528}
+
+把方程改为 \(y''+\pi^2 y=0\)，仍给 \(y(0)=0\)。所有从左端出发的解都形如
+
+\[
+y(x;s)=\frac{s}{\pi}\sin(\pi x).
+\]
+
+此时右端高度恒为零。指定 \(y(1)=0\) 会留下无穷多条解，指定 \(y(1)=1\) 则一条解都没有。问题出在改变初始斜率已经无法改变右端读数。
+
+\textbf{补充命题}　设 \(a<b\)，\(r,f\) 在 \([a,b]\) 上连续，且 \(r\ge0\)。则对每一对实数 \(A,B\)，方程
+
+\[
+-y''+r(x)y=f(x),\qquad y(a)=A,\quad y(b)=B
+\]
+
+有唯一的二次连续可微解。
+
+\textbf{证明}　若有两解，它们的差 \(w\) 在两端为零，且 \(-w''+rw=0\)。两边乘以 \(w\) 并分部积分，边界项因端值为零而消失，得到
+
+\[
+0=\int_a^b \bigl((w')^2+rw^2\bigr)\,\mathrm dx.
+\]
+
+被积函数连续且非负，因此 \(w'\) 恒为零。再用 \(w(a)=0\) 得 \(w=0\)。这只证明了至多有一解。
+
+为构造解，先求满足原方程和 \(u(a)=A,\ u'(a)=0\) 的初值解 \(u\)，再求满足齐次方程和 \(v(a)=0,\ v'(a)=1\) 的初值解 \(v\)。写成一阶线性系统后，系数和非齐次项在闭区间上连续，且右端关于状态向量一致利普希茨。由初值问题存在唯一性定理，这两解均存在于整个区间。
+
+任取初始斜率 \(s\)，相应的初值解为 \(u+sv\)。若 \(v(b)=0\)，刚才的积分恒等式便给出 \(v=0\)，与 \(v'(a)=1\) 矛盾。故可取
+
+\[
+s=\frac{B-u(b)}{v(b)}.
+\]
+
+这样构造的解同时满足两端条件，存在性也得到证明。
+
+\Needspace{6\baselineskip}\section{13.1.4 把数据误差传到解上}\label{ux628aux6570ux636eux8befux5deeux4f20ux5230ux89e3ux4e0a}
+
+固定 \(r\)，让两组数据的差为 \(\Delta A,\Delta B,\Delta f\)，两解之差记为 \(w\)。设
+
+\[
+D=\max\{|\Delta A|,|\Delta B|\},\qquad F=\|\Delta f\|_\infty.
+\]
+
+单看端点能把误差限制在 \(D\) 以内。若区间内部还有载荷误差，就把前面的抛物线平移并改变尺度，令
+
+\[
+q(x)=\frac{(x-a)(b-x)}2,\qquad W(x)=D+Fq(x).
+\]
+
+因为 \(-q''=1\) 且 \(W\ge0\)，故 \(-W''+rW\ge F\)。设 \(z=w-W\)，则 \(z\) 在端点非正，且 \(-z''+rz\le0\)。
+
+若 \(z\) 在某处为正，取包含该点的一个极大正值区间。由连续性及端点条件，区间两端的函数值均为零。区间内部 \(z''\ge rz\ge0\)，凸函数的图像不能高于两端点间的弦，矛盾。于是 \(w\le W\)。对 \(-w\) 作同样估计，得到
+
+\[
+|w(x)|\le D+Fq(x),\qquad
+\|w\|_\infty\le D+\frac{(b-a)^2}{8}F.
+\]
+
+存在、唯一以及这里给出的对数据的连续依赖，合起来称为问题的适定性。这个估计还给出一条选取计算精度的依据。如果测得的右端高度本身就有误差，单靠加密内部网格无法消除端点的偏差。
+
+\Needspace{6\baselineskip}\section{13.1.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　用一次试算修正斜率}\label{ux95eeux9898-a-ux7528ux4e00ux6b21ux8bd5ux7b97ux4feeux6b63ux659cux7387}
+
+设 \(-y''=f\)，给定 \(y(a)=A\)，先以斜率 \(s_0\) 试算到右端得到 \(C\)。若目标值为 \(B\)，新斜率取多少？假设试算精确。
+
+\textbf{解}　两条试算曲线之差的二阶导数为零，且左端值相同。新曲线比旧曲线高出 \((s-s_0)(x-a)\)。令右端的增量等于 \(B-C\)，得
+
+\[
+s=s_0+\frac{B-C}{b-a}.
+\]
+
+\Needspace{6\baselineskip}\subsection{问题 B　怎样安排载荷才最影响中点}\label{ux95eeux9898-b-ux600eux6837ux5b89ux6392ux8f7dux8377ux624dux6700ux5f71ux54cdux4e2dux70b9}
+
+在单位区间上取零端值。设连续载荷满足 \(f\ge0\)，积分为 \(1\)。求中点挠度的上确界，并判断能否取得。
+
+\textbf{解}　核 \(G(1/2,t)\) 的最大值为 \(1/4\)，且只在中点取得。连续载荷在某一段内为正，故其加权平均严格小于 \(1/4\)。取底边为中点左右各 \(\varepsilon\)、高为 \(1/\varepsilon\) 的对称三角形载荷，面积为 \(1\)。底边内核的值至少为 \(1/4-\varepsilon/2\)，故上确界为 \(1/4\)，但不能取得。
+
+\Needspace{6\baselineskip}\subsection{问题 C　两端都测斜率}\label{ux95eeux9898-c-ux4e24ux7aefux90fdux6d4bux659cux7387}
+
+设 \(-y''=f\)，已知 \(y'(a)=A\) 和 \(y'(b)=B\)。何时有解？还缺怎样的信息才能唯一确定解？
+
+\textbf{解}　积分得到必要条件 \(A-B=\int_a^b f(t)\,\mathrm dt\)。满足该式时，先取 \(y'(x)=A-\int_a^x f(t)\,\mathrm dt\)，再积分一次即得全部解。自由度只剩一个加法常数，指定任一点的函数值或全区间的平均值均可确定它。
+
+\Needspace{6\baselineskip}\subsection{问题 D　唯一解也可能对数据很敏感}\label{ux95eeux9898-d-ux552fux4e00ux89e3ux4e5fux53efux80fdux5bf9ux6570ux636eux5f88ux654fux611f}
+
+对 \(y''+k^2y=0\)，给定 \(y(0)=0\) 和 \(y(1)=B\)，其中 \(0<k<\pi\)。求中点读数对 \(B\) 的放大倍数，并考察 \(k\) 从左侧趋近 \(\pi\) 时的行为。
+
+\textbf{解}　因 \(\sin k>0\)，唯一解为 \(B\sin(kx)/\sin k\)，中点的放大倍数为
+
+\[
+\frac{\sin(k/2)}{\sin k}=\frac{1}{2\cos(k/2)}
+\sim\frac{1}{\pi-k}.
+\]
+
+每个固定的 \(k\) 都给出有限的倍数，但在整族问题上找不到统一的常数。这里 \(r=-k^2\)，上节的非负性条件已失效。
+
+\Needspace{6\baselineskip}\section{13.1.6 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+画一条经过两个固定端点的抛物线。遮住右端，回答需要再给哪个量才能从左端逐步积分。恢复右端，说明怎样从一条齐次方程的初值解除去这个未知量。最后只凭 \(-q''=1\) 和两端为零，重建载荷误差的上界，并指出均匀载荷为何能使它取等。
+
+\end{document}

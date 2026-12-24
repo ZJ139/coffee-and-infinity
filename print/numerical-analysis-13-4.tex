@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第13章　常微分方程边值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={13.4 含导数的边界条件},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 13.4 含导数的边界条件\par}\vspace{6pt}
+{\large 第13章　常微分方程边值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把一根长为 \(1\) 的细杆右端温度固定在 \(1\)，左端按温度与外界交换热量。用下面的方程检验一个数值算法。
+
+\[
+-y''=-6x,\qquad y'(0)-y(0)=0,\qquad y(1)=1.
+\]
+
+真解为 \(y=x^3\)。中心二阶差分在三次多项式上完全准确。若把左端的导数也换成中心差商，整根杆的温度还会算准吗？试猜误差关于位置的函数形状，再猜它关于步长的阶。
+
+\textbf{教材范围}　第 367---370 页 §13.4，式 (13.12)---(13.16)、定理 13.5---13.7 及第 383 页习题 13.6。另给出只用区间内数据的证明。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{13.4.1 消去杆外的温度}\label{ux6d88ux53bbux6746ux5916ux7684ux6e29ux5ea6}
+
+仍解 \(-y''+r(x)y=f(x)\)，其中 \(r,f\) 在 \([a,b]\) 上连续，\(r\ge0\)。把左端给定的温度改为式 (13.12) 的罗宾条件，
+
+\[
+y'(a)-\alpha y(a)=A,\qquad y(b)=B,\qquad \alpha>0.
+\]
+
+记 \(\ell=b-a\)，\(h=\ell/n\)，\(x_j=a+jh\)，\(r_j=r(x_j)\)，\(f_j=f(x_j)\)。右端 \(Y_n=B\) 已知，左端 \(Y_0\) 也要参加求解。向前差商只需两个点，却一般只有一阶精度。为凑出中心差商，暂设一个虚节点 \(x_{-1}=a-h\)，令
+
+\[
+\frac{Y_1-Y_{-1}}{2h}=\alpha Y_0+A.
+\]
+
+\Needspace{9\baselineskip}
+
+有了这个点，左端也能列出与内部相同的差分方程。连续方程在端点的值由取极限得到。把 \(Y_{-1}=Y_1-2h(\alpha Y_0+A)\) 代回第零行，得到
+
+\[
+\begin{aligned}
+(L^*Y)_0
+ &=\frac{2(Y_0-Y_1)}{h^2}
+   +\left(\frac{2\alpha}{h}+r_0\right)Y_0
+ =f_0-\frac{2A}{h},\\
+(L^*Y)_j
+ &=\frac{2Y_j-Y_{j-1}-Y_{j+1}}{h^2}+r_jY_j
+ =f_j,\quad 1\le j<n.
+\end{aligned}
+\]
+
+于是 \(n\) 个未知量满足三对角方程组。首行的非对角系数是下一行对应系数的两倍。首行两边同除以 \(2\) 后，系数矩阵恢复对称。整个算法只读区间内的数据。
+
+\Needspace{6\baselineskip}\section{13.4.2 端点为何少了一阶}\label{ux7aefux70b9ux4e3aux4f55ux5c11ux4e86ux4e00ux9636}
+
+\textbf{定理 13.5（中心一阶差商）}　设 \(y\in C^3[x-h,x+h]\)，则有 \(\chi\in(x-h,x+h)\) 使
+
+\[
+\frac{y(x+h)-y(x-h)}{2h}=y'(x)+\frac{h^2}{6}y'''(\chi).
+\]
+
+\textbf{证明}　向两侧分别作二阶泰勒展开。常数项与二次项相消，除以 \(2h\) 后，余项等于 \(h^2/12\) 乘以两个三阶导数值之和。由连续性，其平均值在两点之间取得。
+
+记 \(y_j=y(x_j)\)，\(e_j=y_j-Y_j\)，则 \(T_j=(L^*e)_j\) 是将精确值代入上面第 \(j\) 行得到的残差。为分清两处误差，暂把真解光滑延拓到 \(a-h\)。
+
+\textbf{定理 13.6（消元后的截断误差）}　若 \(y\in C^4[a-h,b]\)，有 \(\xi_j\in(x_{j-1},x_{j+1})\) 和 \(\chi\in(a-h,a+h)\) 使
+
+\[
+\begin{aligned}
+T_j&=-\frac{h^2}{12}y^{(4)}(\xi_j),\quad 1\le j<n,\\
+T_0&=-\frac{h^2}{12}y^{(4)}(\xi_0)-\frac h3 y'''(\chi).
+\end{aligned}
+\]
+
+\textbf{证明}　内部用定理 13.2。首行先把消掉的虚节点补回来，恰好得到两个残差之差，
+
+\[
+\begin{aligned}
+T_0={}&-\frac{y_1-2y_0+y_{-1}}{h^2}+r_0y_0-f_0\\
+&-\frac2h\left(\frac{y_1-y_{-1}}{2h}-\alpha y_0-A\right).
+\end{aligned}
+\]
+
+分别用定理 13.1 和 13.5。括号内是二阶量，消元时乘上的 \(2/h\) 使它在首行中成为一阶量。
+
+第 368 页用 \(0,h\) 表示左端及相邻点，相当于先把原点移至 \(a\)。定理 13.6 开头引用的边界条件应为 (13.12)。若始终采用原坐标，两个函数值就写成 \(y(a),y(a+h)\)。
+
+\Needspace{6\baselineskip}\section{13.4.3 一条直线的代价}\label{ux4e00ux6761ux76f4ux7ebfux7684ux4ee3ux4ef7}
+
+开头的例子给出 \(T_0=-2h\)，内部 \(T_j=0\)。零二阶差分说明相邻误差之差恒定。由 \(e_n=0\)，可设 \(e_j=c(1-x_j)\)。代入首行，
+
+\[
+\frac{2ch}{h^2}+\frac{2c}{h}=-2h,\qquad
+Y_j-y_j=\frac{h^2}{2}(1-x_j).
+\]
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/robin-error.pdf}
+\par\smallskip\small 图 13.4.1　蓝线是 \((1-x)/2\)，橙点是 \(n=8\) 时的 \((Y_j-y_j)/h^2\)。左端温度偏高 \(1/128\)。再将步长减半，偏差减至 \(1/512\)。\end{minipage}\end{center}
+
+这条直线也适合处理一般问题。设 \(s_j=jh\)，直接代入可得
+
+\[
+\begin{aligned}
+L^*(\ell-s)_0&=\frac2h+\left(\frac{2\alpha}{h}+r_0\right)\ell,\\
+L^*(\ell-s)_j&=r_j(\ell-s_j),\qquad 1\le j<n .
+\end{aligned}
+\]
+
+这里 \(L^*(\ell-s)_j\) 表示对整个网格函数作用后取第 \(j\) 项。只需在直线前乘一个二阶小量，就能在首行产生一阶量，内部各行还都非负。再加一条抛物线，就能同时控制内部误差。
+
+\Needspace{6\baselineskip}\section{13.4.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 13.6　补全混合边界下的最大值估计}\label{ux4e60ux9898-13.6-ux8865ux5168ux6df7ux5408ux8fb9ux754cux4e0bux7684ux6700ux5927ux503cux4f30ux8ba1}
+
+\textbf{定理 13.7}　在定理 13.6 的条件下，记 \(M_k=\max_{[a-h,b]}|y^{(k)}|\)，证明
+
+\[
+\max_{0\le j\le n}|e_j|
+\le h^2\left(\frac{\ell^2 M_4}{24}+\frac{\ell M_3}{6}\right).
+\]
+
+\textbf{证明}　先把最大值原理延伸到左端。若 \(u_n\le0\) 且 \((L^*u)_j\le0\) 对 \(0\le j<n\) 成立，内部的定理 13.3 给出 \(u_j\le\max\{u_0,0\}\)。由首行，
+
+\[
+u_0\le\delta u_1,\qquad
+\delta=\frac{2}{2+2\alpha h+h^2r_0}<1.
+\]
+
+若 \(u_0>0\)，则 \(u_0\le\delta u_1\le\delta u_0<u_0\)，矛盾。故 \(u_j\le0\)。这也说明齐次方程的解及其相反数都非正，从而方阵可逆。
+
+取教材比较函数的相反数
+
+\[
+w_j=C(\ell^2-s_j^2)+D(\ell-s_j),\qquad
+C=\frac{h^2M_4}{24},\quad D=\frac{h^2M_3}{6}.
+\]
+
+\Needspace{9\baselineskip}
+
+它在右端为零，处处非负。内部二阶差分消去一次项，首行却保留它，故
+
+\[
+\begin{aligned}
+(L^*w)_j&=2C+r_jw_j\ge |T_j|,\quad 1\le j<n,\\
+(L^*w)_0&=2C+\frac{2D}{h}
+ +\left(\frac{2\alpha}{h}+r_0\right)w_0\ge |T_0|.
+\end{aligned}
+\]
+
+对 \(u=e-w\) 及 \(u=-e-w\) 各用一次刚证的原理，得 \(-w_j\le e_j\le w_j\)。最后用 \(w_j\le w_0\) 即得结论。第 370 页末尾所需的双侧比较见定理 13.4 的证明。
+
+\Needspace{6\baselineskip}\section{13.4.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　一定要向左延拓吗}\label{ux95eeux9898-a-ux4e00ux5b9aux8981ux5411ux5de6ux5ef6ux62d3ux5417}
+
+只设 \(y\in C^4[a,b]\)，能否把定理 13.7 中的两个最大值都改在 \([a,b]\) 上取？
+
+\textbf{解}　直接从 \(a\) 向右展开 \(y(a+h)\) 至三次，消去 \(y'(a)\) 和 \(y''(a)\)，有
+
+\[
+T_0=-\frac h3y'''(a)-\frac{h^2}{12}y^{(4)}(\eta),
+\qquad a<\eta<a+h.
+\]
+
+余下证明只用绝对值上界，故可以。虚节点给出构造格式的办法，端点余项也能单侧求得。
+
+\Needspace{6\baselineskip}\subsection{问题 B　边界数据偏了一点}\label{ux95eeux9898-b-ux8fb9ux754cux6570ux636eux504fux4e86ux4e00ux70b9}
+
+令 \(r=0\)，仅将输入的 \(A\) 改为 \(A+\varepsilon\)。首行右端的变化随 \(h\) 缩小而增大。解的最大变化是多少？
+
+\textbf{解}　新解减旧解为 \(c(\ell-s_j)\)。首行给出 \(2c(1+\alpha\ell)/h=-2\varepsilon/h\)，所以最大变化量为 \(\ell|\varepsilon|/(1+\alpha\ell)\)，与网格无关。
+
+\Needspace{6\baselineskip}\subsection{问题 C　令交换系数为零}\label{ux95eeux9898-c-ux4ee4ux4ea4ux6362ux7cfbux6570ux4e3aux96f6}
+
+若 \(\alpha=r_0=0\)，证明中的 \(\delta\) 等于 \(1\)。结论是否还成立？
+
+\textbf{解}　若 \(u_0>0\)，由 \(u_0\le u_1\le u_0\) 得到相等。在内部正最大点 \(j\)，两个差 \(u_j-u_{j\pm1}\) 与 \(r_ju_j\) 均非负。该行总和非正，迫使相邻点也取同一值。正最大值会传至右端，与 \(u_n\le0\) 矛盾。比较函数估计仍成立。
+
+\Needspace{6\baselineskip}\subsection{问题 D　什么时候恰好丢失唯一性}\label{ux95eeux9898-d-ux4ec0ux4e48ux65f6ux5019ux6070ux597dux4e22ux5931ux552fux4e00ux6027}
+
+取 \(r=f=0\)，\(A=B=0\)，允许 \(\alpha\) 为负。找出使离散问题存在非零解的所有 \(\alpha\)，再与连续问题比较。
+
+\textbf{解}　连续解与离散解都是在右端为零的直线。其斜率为 \(-c\)，左端值为 \(c\ell\)，故 \(c(1+\alpha\ell)=0\)。两者都恰在 \(\alpha=-1/\ell\) 时失去唯一性。此时加密网格无济于事。
+
+\Needspace{6\baselineskip}\section{13.4.6 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+若内部各行残差至多为 \(P\)，左端残差至多为 \(Q\)，右端准确，试用一条抛物线和一条直线给出误差界。取 \(C=P/2\)，\(D=hQ/2\) 即可，得到 \((\ell^2P+h\ell Q)/2\)。解释左端残差为何额外乘了一个 \(h\)，就掌握了本节的关键。
+
+\end{document}
