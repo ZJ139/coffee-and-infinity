@@ -133,7 +133,13 @@ async function verifyFrames() {
       const css = getComputedStyle(el);
       return [el.offsetWidth,el.offsetHeight,css.padding,css.fontFamily,css.fontSize,css.lineHeight];
     };
-    for (const [path,selector] of [['math/','.problem-collection-grid>a'],['english/','.english-primary>a']]) {
+    // Preventing a native link navigation leaves its card on screen. Filters
+    // use pushState and replace the entire menu, so exercise them separately
+    // in verifyExamYearsAndTheorem with their real navigation enabled.
+    for (const [path,selector] of [
+      ['math/','.problem-collection-grid>a'],
+      ['english/','.english-primary>a:not([data-filter])'],
+    ]) {
       await mobile.goto(new URL(path,config.siteUrl).href);
       await mobile.evaluate(async () => {
         await document.fonts.ready;
