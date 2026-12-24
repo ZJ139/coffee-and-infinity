@@ -829,7 +829,14 @@ try{
   }
   {
     const lab=page.locator('#stiff-experiment');
-    await visit(directory+'#stiff-experiment',async()=>{
+    // A fragment-only jump from the preceding experiment returns no HTTP response.
+    // Enter through the lecture so both document loads have a status to check.
+    const target=directory+'#stiff-experiment';
+    await visit(note(dir+'ch12-s11.md'),async()=>assert.ok(await link(target)));
+    const experimentHref=await page.locator('article .prose a').evaluateAll(
+      (as,href)=>as.find(a=>a.href===href)?.href,target);
+    assert.equal(experimentHref,target);
+    await visit(experimentHref,async()=>{
       await lab.locator('[data-stiff-ui]').waitFor({state:'visible',timeout:10000});
     });
     assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
