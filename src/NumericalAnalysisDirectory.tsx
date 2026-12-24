@@ -31,6 +31,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const cubicNote=notes.get('notes/numerical-analysis/ch11-s4.md');
   const eulerNote=notes.get('notes/numerical-analysis/ch12-s2.md');
   const rkNote=notes.get('notes/numerical-analysis/ch12-s5.md');
+  const stiffNote=notes.get('notes/numerical-analysis/ch12-s11.md');
+  const implicitNote=notes.get('notes/numerical-analysis/ch12-s12.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -583,6 +585,56 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>显式欧拉法走 4 步时，温差在 1 与 −1 之间来回变化。增加到 8 步时，第一步就算出了零。</noscript>
           <p>参看<a href={entryUrl(eulerNote)+'/'}> §12.2 单步法</a>、<a href={entryUrl(rkNote)+'/'}> §12.5 龙格–库塔法</a>。</p>
           <script defer src="/ode-steps.js"/>
+        </details>}
+        {stiffNote&&implicitNote&&<details className="lecture-toc-chapter na-orbits" id="stiff-experiment">
+          <summary>刚性实验　真值还有 0.715，为什么会算出 −27776？</summary>
+          <p>表 12.1 的方程组有快慢两种衰减速度。慢分量起初是 1，快分量起初只有 δ。先看第 8 步，再往前走到第 12 步。把扰动关掉，再看两种方法的第一读数。</p>
+          <div hidden data-stiff-ui="">
+            <div className="na-controls">
+              <label>步长 h　<select data-scale="" defaultValue="56">
+                <option value="56">0.004（教材）</option><option value="2">1 / 7000（临界）</option><option value="1.4">0.0001（衰减）</option>
+              </select></label>
+              <label>初始扰动 δ　<select data-noise="" defaultValue="fit">
+                <option value="fit">由表末值反推</option><option value="none">无扰动</option><option value="tiny">正的万亿分之一</option>
+              </select></label>
+              <label>第 <output data-index=""/> 步<input data-step="" type="range" min="0" max="12" step="1" defaultValue="8" aria-label="观察第几步"/></label>
+              <div className="na-controls">{[0,8,10,12].map(n=><button key={n} type="button" data-jump={n}>第 {n} 步</button>)}</div>
+            </div>
+            <svg viewBox="0 0 340 222" data-trajectory="" role="img" aria-labelledby="stiff-title stiff-reading">
+              <title id="stiff-title">各步快分量绝对值的常用对数。橙线为显式欧拉，蓝线为隐式欧拉，竖线标记所选步。</title>
+              <g fontSize="15" fill="currentColor">
+                {[10,0,-10,-20,-30,-40].map((y,i)=><g key={y}>
+                  <text x="35" y={22+i*34} textAnchor="end">{String(y).replace('-','−')}</text>
+                  <path d={'M42 '+(17+i*34)+'h282'} stroke="currentColor" opacity={i===1 ? .75 : .18}/>
+                </g>)}
+                {[0,3,6,9,12].map(j=><text key={j} x={42+j*23.5} y="211" textAnchor="middle">{j}</text>)}
+              </g>
+              <path data-cursor="" stroke="currentColor" strokeWidth="1.2" opacity=".7"/>
+              {[0,1].map(i=><g key={i} color={i?'#10136B':'#D97757'}>
+                <polyline data-trace={i} stroke="currentColor" strokeWidth="2.5" fill="none"/>
+                <circle data-dot={i} r="4.5" fill="currentColor" stroke="white" strokeWidth="1.2"/>
+              </g>)}
+              <text x="183" y="116" fontSize="16" fill="currentColor" textAnchor="middle" data-zero=""/>
+            </svg>
+            <p>横轴为步数，纵轴为快分量绝对值的常用对数。橙线表示显式欧拉，蓝线表示隐式欧拉。纵坐标到达 0 时，快分量的绝对值已达到 1。</p>
+            <div id="stiff-reading" aria-live="polite" aria-atomic="true">
+              <p>δ = <strong data-delta=""/>。第 <strong data-now=""/> 步，时间为 <strong data-x=""/>。<span data-verdict=""/></p>
+              <table>
+                <thead><tr><th scope="col">方法</th><th scope="col">快分量</th><th scope="col">第一读数</th></tr></thead>
+                <tbody>{['显式','隐式','真解'].map((name,i)=><tr key={name}><th scope="row">{name}</th>
+                  <td data-fast={i}/><td data-total={i}/></tr>)}</tbody>
+              </table>
+            </div>
+            <details>
+              <summary>如何复算图中的数？</summary>
+              <p>第一读数等于慢、快两项之和，两项分别满足 y′ = −7y 和 y′ = −14000y。每走一步，把衰减率乘步长记作 q，显式法乘 1 − q，隐式法乘 1 / (1 + q)，真解乘 exp(−q)。改变步长后，同一步数对应的实际时间也会改变。</p>
+              <p>教材步长下，令显式法第 12 步等于表末的 −27776.357，便可反推 δ。这个假设能解释表中读数，原机各次舍入的细节仍未知。切换步长会保留同一个 δ。分开计算两项可避免初始加法把微小扰动舍掉。</p>
+              <p>使用双精度递推，不在中途取整。快分量用科学记数法，第一读数保留六位小数。δ 为零时快分量始终为零，对数无定义，因此不画曲线。</p>
+            </details>
+          </div>
+          <noscript>在教材的步长下，显式法每步把快分量乘以 −55，隐式法则乘以 1/57。没有快分量时，两法都只看到缓慢衰减。</noscript>
+          <p>参看<a href={entryUrl(stiffNote)+'/'}> §12.11 刚性方程组</a>、<a href={entryUrl(implicitNote)+'/'}> §12.12 隐式龙格–库塔法</a>。</p>
+          <script defer src="/stiff-modes.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}
