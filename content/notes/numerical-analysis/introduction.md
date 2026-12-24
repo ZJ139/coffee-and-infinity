@@ -7,7 +7,7 @@ tags: ["数值分析", "复化中点法", "误差分析", "课程导读"]
 math_font: "cm-ams"
 page_style: "s"
 created_at: "2026-12-23"
-updated_at: "2026-12-23"
+updated_at: "2026-12-24"
 pdf_style: "reference"
 attachment: "notes/numerical-analysis/numerical-analysis-introduction.pdf"
 ---
@@ -115,4 +115,4 @@ $$
 
 按甲的单次成本折算，甲花 $65$，乙花 $66$。连续估计时二者恰好打平，取整后甲略省。若只比较仪器精度，或只比较测量次数，都会漏掉这个结果。
 
-[数值分析目录](/math/numerical-analysis/)　[下一讲 · 1.1 引言](/notes/003cf5eaf7f390cd4bb5952c/)
+[数值分析目录](/math/numerical-analysis/)　[下一讲 · 1.1 引言](/notes/003cf5eaf7f390cd4bb5952c/)　[习题索引与教材校注](/notes/f22c773fbdd0db22f62514b9/)　[结课自测 · 再算一次测量误差](/notes/48828320e24fd3b06167d2ab/#1466-闭卷自测与全书回顾)

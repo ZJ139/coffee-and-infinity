@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第14章　有限元法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={14.1 引言与模型问题},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 14.1 引言与模型问题\par}\vspace{6pt}
+{\large 第14章　有限元法\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把两端固定的弦分成等长的两段，载荷为常数。方程和端值为
+
+\[
+-u''=2,\qquad 0<x<1,\qquad u(0)=u(1)=0.
+\]
+
+先用第十三章的中心差分求中点高度，再连起三个点。检查这条折线在中点的误差和在整段上的最大误差。若想直接把折线代回微分方程，在哪些点能算出它的二阶导数？算出来的值又能告诉我们什么？
+
+\textbf{教材范围}　第 385---387 页 §14.1，式 (14.1)---(14.3)，定义 14.1、14.2，第 414 页习题 14.1。折线误差、斜率跳跃和区间尺度的计算为补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{14.1.1 三个点都对了以后}\label{ux4e09ux4e2aux70b9ux90fdux5bf9ux4e86ux4ee5ux540e}
+
+记中点高度为 \(U\)。步长 \(h=1/2\)，唯一的差分方程给出
+
+\[
+\frac{2U-0-0}{h^2}=2,\qquad U=\frac14.
+\]
+
+把微分方程积分两次，利用端值确定常数，得到 \(u(x)=x(1-x)\)。三个节点上都没有误差。连接它们得到的函数为
+
+\[
+w(x)=\frac12\min\{x,1-x\}.
+\]
+
+\Needspace{6\baselineskip}
+
+在左半段内，误差恰好又是一条两端为零的抛物线，
+
+\[
+u(x)-w(x)=x\left(\frac12-x\right)
+=\frac1{16}-\left(x-\frac14\right)^2.
+\]
+
+利用对称性，整段上误差的最大值为 \(1/16\)，在 \(1/4\) 和 \(3/4\) 处达到。只检查节点会错过这两个位置。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/fem-tent.pdf}
+\par\smallskip\small 图 14.1.1　蓝线是真解，橙色虚线 \(u^h\) 是连接三个节点的折线 \(w\)。两条线在中点同高，左侧的斜率却分别趋于 \(0\) 和 \(1/2\)。\end{minipage}\end{center}
+
+上一章先列出关于节点值的方程，再决定怎样连接这些数。有限元法从一开始就选好一族函数。若只允许上述两段直线并保持端值为零，那么每个候选函数由中点高度 \(t\) 唯一确定。记
+
+\[
+\phi(x)=2\min\{x,1-x\},\qquad w_t=t\phi.
+\]
+
+下一讲将从能量最小直接求出 \(t\)。这次计算给出和差分相同的数。换成随位置变化的载荷，取节点值与在整段上积分就可能产生不同的结果。
+
+\Needspace{6\baselineskip}\section{14.1.2 折点处的力去了哪里}\label{ux6298ux70b9ux5904ux7684ux529bux53bbux4e86ux54eaux91cc}
+
+把弦上的问题推广到教材式 (14.1)、(14.2)，
+
+\[
+\begin{aligned}
+-(pu')'+ru&=f,\qquad a<x<b,\\
+u(a)&=A,\qquad u(b)=B.
+\end{aligned}
+\]
+
+约定 \(a<b\)，\(p\in C^1[a,b]\)，\(r\in C[a,b]\)，\(f\in L^2(a,b)\)。整个闭区间上有 \(p\ge c_0>0\) 和 \(r\ge0\)。第一项取决于通量 \(pu'\) 的变化，第二项衡量局部位移产生的回复作用。只假定载荷平方可积时，改变它在有限个点的值不会改变任何积分，却可能改变直接采样的结果。
+
+\Needspace{10\baselineskip}
+
+回到图中的 \(w\)。每个开区间上都有 \(w''=0\)。若只用这两个零来计算受力，一切关于中点高度的信息都会丢失。试把导数分给另一个函数。让 \(v\) 连续、分段光滑且两端为零。由于 \(w'\) 在左右两段分别为 \(1/2\) 与 \(-1/2\)，有
+
+\[
+\begin{aligned}
+\int_0^1 w'v'\,\mathrm dx
+&=\frac12\bigl(v(1/2)-v(0)\bigr)\\
+&\quad-\frac12\bigl(v(1)-v(1/2)\bigr)\\
+&=v(1/2).
+\end{aligned}
+\]
+
+中点的系数正是左斜率减右斜率。于是这条折线在积分意义下承受的是作用在中点的单位集中力。原来的均布载荷给出 \(2\int_0^1 v\,\mathrm dx\)。这两种作用对所有 \(v\) 都相同吗？
+
+取 \(v=\phi\)，三角形面积为 \(1/2\)，两种作用都等于一。改取 \(v=x(1-x)\)，两种作用依次为 \(1/4\) 与 \(1/3\)。\textbf{挑选哪些函数来检验平衡，会决定我们能分辨哪些载荷。} 只挑选候选折线允许的变化来检验，正是后面离散伽辽金法的做法。
+
+教材式 (14.3) 还加入 \(qu'\)。此时积分中会出现 \(\int_a^b qu'v\,\mathrm dx\)，交换 \(u,v\) 通常改变结果。§14.5 将利用这一点说明为什么还要另解一个对偶问题。
+
+\Needspace{6\baselineskip}\section{14.1.3 一条折线有几阶导数}\label{ux4e00ux6761ux6298ux7ebfux6709ux51e0ux9636ux5bfcux6570}
+
+我们需要一个函数类，既能容纳折线，又能从几乎处处给定的斜率恢复整条曲线。这里用到绝对连续函数的微积分基本定理。若 \(v\) 在 \([a,b]\) 上绝对连续，则它几乎处处可导，导数可积，且对每个 \(x\) 都有
+
+\[
+v(x)=v(a)+\int_a^x v'(\xi)\,\mathrm d\xi.
+\]
+
+反过来，可积函数的不定积分绝对连续。这个条件排除了仅从普通导数看不见的跳跃。
+
+\textbf{定义 14.1（一维索博列夫空间）}　对正整数 \(k\)，若实函数 \(v\) 及其直至 \(k-1\) 阶的导数在 \([a,b]\) 上绝对连续，且 \(v^{(k)}\in L^2(a,b)\)，就称 \(v\in H^k(a,b)\)。记 \(v^{(0)}=v\)，采用范数
+
+\[
+\begin{aligned}
+\|g\|_2^2&=\int_a^b |g(x)|^2\,\mathrm dx,\\
+\|v\|_{H^k}^2&=\sum_{m=0}^k\|v^{(m)}\|_2^2.
+\end{aligned}
+\]
+
+低阶导数连续，故在有限闭区间上也平方可积。在 \(L^2\) 中，几乎处处相等的函数视为同一个元素。在 \(H^1\) 中读端值时，我们总选取绝对连续的代表。两个连续代表若在一点取值不同，在它附近也会不同，故这个选择唯一。
+
+\textbf{折线的归属。} 有限条线段首尾相连，分段常值的斜率积分起来恰好恢复每一段上的增量，故连续折线属于 \(H^1\)。要属于 \(H^2\)，一阶导数还必须有绝对连续的代表。图中 \(w'\) 在中点两边取两个不同的常值，无论怎样补上中点的值，都无法使它连续。因此 \(w\notin H^2\)。这也解释了为什么不能用各段内部的二阶导数拼出整个区间上的二阶导数。
+
+\Needspace{13\baselineskip}
+
+\Needspace{6\baselineskip}\section{14.1.4 给定端值与允许的变化}\label{ux7ed9ux5b9aux7aefux503cux4e0eux5141ux8bb8ux7684ux53d8ux5316}
+
+\textbf{定义 14.2（端值约束）}　对给定实数 \(A,B\)，记
+
+\[
+\begin{aligned}
+H_E^1(a,b)&=\{w\in H^1(a,b):w(a)=A,\ w(b)=B\},\\
+H_0^1(a,b)&=\{v\in H^1(a,b):v(a)=v(b)=0\}.
+\end{aligned}
+\]
+
+只要一个端值非零，第一集合就不含零函数。怎样在这样的集合里做线性运算？先取连接两个端值的直线
+
+\[
+g(x)=A+\frac{B-A}{b-a}(x-a).
+\]
+
+任一可行函数减去 \(g\) 都属于 \(H_0^1\)，反过来向 \(g\) 加上任意两端为零的函数，端值都不变。因此 \(H_E^1=g+H_0^1\) 是仿射空间。给定 \(w\in H_E^1\)，要让 \(w+tv\) 对所有实数 \(t\) 都可行，恰需 \(v\in H_0^1\)。
+
+这种区别会直接影响方程的个数。固定右端高度时，所有允许的方向都满足 \(v(b)=0\)。若右端改为给定拉力，高度就可以变化，因而右端也应当保留一个未知数。下一讲的习题 14.2 会用分部积分把这个未知数放回方程。
+
+\Needspace{6\baselineskip}\section{14.1.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 14.1　只固定一个端点}\label{ux4e60ux9898-14.1-ux53eaux56faux5b9aux4e00ux4e2aux7aefux70b9}
+
+设 \(v\in H^1(a,b)\) 且 \(v(a)=0\)。这个空间在教材中记为 \(H^1_{E0}(a,b)\)。证明庞加莱--弗里德里希斯不等式和阿格蒙不等式，
+
+\[
+\begin{aligned}
+\|v\|_2^2&\le\frac{(b-a)^2}{2}\|v'\|_2^2,\\
+\max_{a\le x\le b}|v(x)|^2&\le 2\|v\|_2\|v'\|_2.
+\end{aligned}
+\]
+
+\textbf{解}　先估计一个固定位置上的位移。由于 \(v\) 绝对连续且左端为零，利用柯西--施瓦茨不等式得到
+
+\[
+\begin{aligned}
+|v(x)|^2
+&=\left|\int_a^x v'(\xi)\,\mathrm d\xi\right|^2\\
+&\le(x-a)\int_a^x |v'(\xi)|^2\,\mathrm d\xi\\
+&\le(x-a)\|v'\|_2^2.
+\end{aligned}
+\]
+
+保留因子 \(x-a\) 再对 \(x\) 积分，得到第一式。若一开始把它换成 \(b-a\)，最终就会损失因子 \(1/2\)。
+
+第二式要求右侧同时出现函数与导数。观察到乘积 \(vv'\) 有一个现成的原函数。由于 \(v\) 在闭区间上有界且绝对连续，\(v^2\) 也绝对连续，故
+
+\[
+\begin{aligned}
+|v(x)|^2
+&=2\int_a^x v(\xi)v'(\xi)\,\mathrm d\xi\\
+&\le 2\int_a^b |v(\xi)v'(\xi)|\,\mathrm d\xi\\
+&\le 2\|v\|_2\|v'\|_2.
+\end{aligned}
+\]
+
+右边与 \(x\) 无关，左边连续，取最大值便得结论。若去掉左端约束而不加别的限制，取 \(v=1\) 就会使两式都失效。
+
+\Needspace{6\baselineskip}\section{14.1.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　斜率无界就不能入选吗}\label{ux95eeux9898-a-ux659cux7387ux65e0ux754cux5c31ux4e0dux80fdux5165ux9009ux5417}
+
+取 \(\alpha>0\)。函数 \(v(x)=x^\alpha\) 在 \((0,1)\) 上何时属于 \(H^1\)？何时属于 \(H^2\)？
+
+\textbf{解}　对所有 \(\alpha>0\)，其导数可积且积分恢复原函数，故 \(v\) 绝对连续。导数的平方可积恰需 \(2\alpha-2>-1\)，即 \(\alpha>1/2\)。例如 \(\alpha=3/4\) 时，导数无界仍可入选。若 \(\alpha=1\)，导数为常数，故 \(v\in H^2\)。其余情形的二阶导数有非零系数，平方可积恰需 \(\alpha>3/2\)，此时一阶导数也绝对连续。两个临界指数处的相应积分均对数发散。
+
+\Needspace{6\baselineskip}\subsection{问题 B　两端都固定能省下多少}\label{ux95eeux9898-b-ux4e24ux7aefux90fdux56faux5b9aux80fdux7701ux4e0bux591aux5c11}
+
+若 \(v\in H_0^1(a,b)\)，只沿用习题 14.1 的方法，证明第一式中的系数 \(1/2\) 可换成 \(1/8\)。
+
+\textbf{解}　从中点断开，左半段从 \(a\) 积起，右半段从 \(b\) 反向积起。各半段的长度都是 \((b-a)/2\)，各自使用本段上的导数平方积分。两个估计相加，公共系数为 \((b-a)^2/8\)。这里没有要求中点的值为零。
+
+\Needspace{6\baselineskip}\subsection{问题 C　端值相同的函数中谁最省力}\label{ux95eeux9898-c-ux7aefux503cux76f8ux540cux7684ux51fdux6570ux4e2dux8c01ux6700ux7701ux529b}
+
+固定 \(A,B\)，求 \(\int_a^b |w'|^2\,\mathrm dx\) 在 \(H_E^1\) 上的最小值及全部取等函数。
+
+\textbf{解}　写 \(w=g+v\)，其中 \(g\) 为连接端值的直线。展开平方，交叉项为 \(2g'(v(b)-v(a))=0\)。于是
+
+\[
+\|w'\|_2^2=\frac{(B-A)^2}{b-a}+\|v'\|_2^2.
+\]
+
+末项为零时，\(v\) 绝对连续且导数几乎处处为零，故 \(v\) 为常数，端值又迫使它为零。唯一取等函数是 \(g\)。
+
+\Needspace{22\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　节点误差为零时导数误差有多大}\label{ux95eeux9898-d-ux8282ux70b9ux8befux5deeux4e3aux96f6ux65f6ux5bfcux6570ux8befux5deeux6709ux591aux5927}
+
+将 \(u(x)=x(1-x)\) 在单位区间的 \(n\) 等分节点上作线性插值，记为 \(I_hu\)，其中 \(h=1/n\)。求函数最大误差和导数的平方积分误差。
+
+\textbf{解}　每段以左端为原点，局部坐标记为 \(s\)。误差是首项系数为 \(-1\)、在 \(0,h\) 处为零的二次式，故为 \(s(h-s)\)，最大值为 \(h^2/4\)。逐段积分得到
+
+\[
+\|u'-(I_hu)'\|_2^2
+=n\int_0^h(h-2s)^2\,\mathrm ds
+=\frac{h^2}{3}.
+\]
+
+开头两段折线的导数误差平方为 \(1/12\)。下一讲可用这个数核对两条曲线的能量差。
+
+\Needspace{6\baselineskip}\section{14.1.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+画一条仅有一个折点的连续折线，先从左右斜率读出它属于哪个空间，再把两段上的导数乘积积分相加，找出折点处留下的系数。最后把端值从零改成 \(A,B\)，分别写出候选函数和允许的变化所在的集合。下一讲只需沿每一个这样的方向考察一个一元二次函数。
+
+\end{document}

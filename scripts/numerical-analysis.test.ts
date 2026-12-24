@@ -31,7 +31,7 @@ test('numerical analysis only links real notes and attachments, with a connected
   const sections=catalog.chapters.flatMap(c=>c.sections).filter(s=>notes.some(n=>n.sourcePath===s.sourcePath));
   const sequence=['notes/numerical-analysis/introduction.md',...sections.map(s=>s.sourcePath)];
   assert.ok(html.includes('已发布 '+sections.length+' / 106 节'));
-  assert.ok(sections.length>=100);
+  assert.equal(sections.length,catalog.total);
   const get=(path:string)=>{const e=notes.find(n=>n.sourcePath===path);assert.ok(e,path);return e};
   const lectures=sequence.map(get);
   lectures.forEach((e,i)=>{
@@ -171,6 +171,25 @@ test('numerical analysis only links real notes and attachments, with a connected
     const pattern=new RegExp('^\\*\\*'+kind+' 13\\.(\\d+)(?=（|\\*\\*)','gm');
     assert.deepEqual([...thirteenth.matchAll(pattern)].map(m=>Number(m[1])),Array.from({length:n},(_,i)=>i+1));
   }
+  const fem=lectures.slice(101);
+  assert.deepEqual(fem.map(e=>e.sourcePath),catalog.chapters[13].sections.map(s=>s.sourcePath));
+  const fourteenth=fem.map(e=>e.body).join('\n');
+  const fourteenTargets=Array.from({length:10},(_,i)=>'14.'+(i+1));
+  assert.deepEqual([...fourteenth.matchAll(/^### 习题 (14\.\d+)/gm)].map(m=>m[1]).sort(),[...fourteenTargets].sort());
+  assert.deepEqual([...review.matchAll(/^- \[习题 (14\.\d+)/gm)].map(m=>m[1]),fourteenTargets);
+  for(const [kind,n] of [['定义',4],['定理',7],['引理',1],['推论',2],['例',1]] as const){
+    const pattern=new RegExp('^\\*\\*'+kind+' 14\\.(\\d+)(?=（|\\*\\*)','gm');
+    assert.deepEqual([...fourteenth.matchAll(pattern)].map(m=>Number(m[1])),Array.from({length:n},(_,i)=>i+1));
+  }
+  for(const e of fem)assert.equal((e.body.match(/^!\[/gm)||[]).length,1);
+  assert.equal((review.match(/^- \[习题 \d+\.\d+/gm)||[]).length,158);
+  assert.equal((html.match(/>本章习题与解答</g)||[]).length,14);
+  assert.ok(lectures[0].body.includes(entryUrl(fem[5])+'/'));
+  assert.ok(fem[5].body.includes(entryUrl(lectures[0])+'/'));
+  assert.doesNotMatch(fem[5].body,/下一讲/);
+  assert.match(html,/id="fem-experiment"/);
+  assert.ok(html.includes('/fem-mesh.js'));
+  for(const e of fem.slice(4))assert.ok(e.body.includes('/math/numerical-analysis/#fem-experiment'));
   assert.match(html,/id="boundary-experiment"/);
   assert.ok(html.includes('/boundary-mesh.js'));
   for(const e of [boundary[2],boundary[7]])assert.ok(e.body.includes('/math/numerical-analysis/#boundary-experiment'));
@@ -213,6 +232,6 @@ test('numerical analysis only links real notes and attachments, with a connected
   assert.ok(html.includes(entryUrl(get('notes/numerical-analysis/review.md'))+'/'));
   assert.doesNotMatch(html,/等待参考教材/);
 });
-test('verify iteration tables, LU, sensitivity, Hilbert systems, least squares, special matrices, nonlinear systems, eigenvalues, interpolation, quadrature, minimax, orthogonal projection, Gauss rules, splines, ODE methods and boundary values',()=>{
+test('verify iteration tables, LU, sensitivity, Hilbert systems, least squares, special matrices, nonlinear systems, eigenvalues, interpolation, quadrature, minimax, orthogonal projection, Gauss rules, splines, ODE methods, boundary values and finite elements',()=>{
   execFileSync('python3',['scripts/check-numerical-analysis.py'],{stdio:'pipe'});
 });

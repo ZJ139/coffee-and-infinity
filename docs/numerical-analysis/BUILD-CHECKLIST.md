@@ -171,9 +171,29 @@
 - 八份同源 PDF 依次为 5、5、6、4、5、5、7、6 页，共 43 页。八幅矢量图各有 SVG 与 PDF。核查 51 个节内目录目标、1213 组公式及辅助 MathML。校注页另有 300 组公式。
 - [N16 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51497010162/job/159154386767)通过。N17 正式站四档视口、键盘交互、逐篇公式与 PDF 散列记录见标题含“数值分析 N17”的 Publish mathematics website 工作流 verify-live 作业。
 
-## 最后两批的交接
+## N18 校核记录与全书复习
 
-N17 完成第十三章。N18 为最后一批，从印刷第 385 页 §14.1 连续完成 §14.1—14.6 和第 414 页起的第十四章习题。可从 §13.8 问题 D 的折线能量出发，说明瑞利–里茨与伽辽金方法、有限元构造、先验误差和对偶后验估计。结课时核对全书 14 章 106 节、习题索引与校注、导读和末讲的导航、实验、逐份附件与正式站验收记录。按原目录单列附录 A、B，不把附录计入节数。
+- [§14.1 引言与模型问题](https://zj139.github.io/coffee-and-infinity/notes/787f171b8f63ffe253d594ef/)、[§14.2 瑞利–里茨原理与伽辽金原理](https://zj139.github.io/coffee-and-infinity/notes/c2a611fa009f2c9e5d240354/)、[§14.3 有限元法的构造](https://zj139.github.io/coffee-and-infinity/notes/3e152c1e774a29bb1f3b80c5/)、[§14.4 有限元法的误差分析](https://zj139.github.io/coffee-and-infinity/notes/7a1b9758f3a8c9a87e60d95d/)、[§14.5 利用对偶性作后验误差分析](https://zj139.github.io/coffee-and-infinity/notes/9f6172e229b90266c0bd8cf6/)、[§14.6 注记](https://zj139.github.io/coffee-and-infinity/notes/48828320e24fd3b06167d2ab/)对应印刷第 385—414 页。覆盖定义 14.1—14.4、定理 14.1—14.7、推论 14.1、14.2、引理 14.1、例 14.1 以及第 414—418 页习题 14.1—14.10。新增 24 道原创题及解答。
+- 从 §13.8 的折线能量进入弱形式，说明齐次检验函数与边界提升的区别。由对称能量最小化导出正交性，按单元组装系统并推导插值界。补证函数的二阶均方误差与能量误差的后验界。末讲用一根弦的面积回到导读的仪器偏差问题。
+- 复核第 390 页的边界符号、第 395 页的两种提升、第 398 页最佳逼近集合、第 402—403 页正弦载荷求积和第 407 页式 (14.37) 的积分区间。习题 14.8 用有理数验算自由端方程。习题 14.10 给出印式在常数依赖载荷时的证明，又用非均匀网格说明要求统一常数时必须修正估计。
+- [自适应网格实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#fem-experiment)有三档容差，共 19 组状态。以十等分起步，精确积分并按式 (14.48) 标记。容差为万分之一时，网格段数为 10、20、40、51、67、86。图 14.5 印作 10、12、24、34、64、86。正文保留两组记录。网页用追赶法和六点高斯求积，复算脚本用两点高斯组装、反向消元及八点高斯求积，逐轮核对上界、误差与停止条件。
+- 新增 6 份 A4 PDF、6 份独立 TeX、6 幅同源矢量图。逐节页数见下表，共 40 页。新稿的 44 个节内目录目标和 1021 组公式、索引的 311 组公式已在本地核对。每组公式有相应的辅助 MathML。网页导航在导读、§13.8 与末讲接通，旧附件保持不变。
+- [N17 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51504966299/job/159185171912)通过。N18 的正式核验以标题含“数值分析 N18”的发布工作流 verify-live 作业为准。日志按文件输出线上 SHA-256 与正式讲义网址，须与下表一一对应。
+
+| 讲义 PDF | 页数 | SHA-256 |
+| --- | ---: | --- |
+| [§14.1](https://zj139.github.io/coffee-and-infinity/files/notes/numerical-analysis/numerical-analysis-14-1.pdf) | 6 | `aeec3f7dc60e94c8946866ca3f6e9ba6e6e3e7700120568b0d02ab700be4fb3b` |
+| [§14.2](https://zj139.github.io/coffee-and-infinity/files/notes/numerical-analysis/numerical-analysis-14-2.pdf) | 7 | `4f02096cd2487f8ccd2c97c33b0644d53f87bccae049d51aff97ee5ebf09f5a8` |
+| [§14.3](https://zj139.github.io/coffee-and-infinity/files/notes/numerical-analysis/numerical-analysis-14-3.pdf) | 6 | `0fb22b87210001a292447b54cdb5630265c32eb2f73bb0d5c5a8213ac0018b19` |
+| [§14.4](https://zj139.github.io/coffee-and-infinity/files/notes/numerical-analysis/numerical-analysis-14-4.pdf) | 7 | `e2706e9489bfed3f766cfc5c69f79e1c822e23505e2d74fa50d3f93f94e33cdc` |
+| [§14.5](https://zj139.github.io/coffee-and-infinity/files/notes/numerical-analysis/numerical-analysis-14-5.pdf) | 8 | `23d1f9f2ed8ba56d5b9211bd1ce614861be11e7b9b7f1359d47e3c2f6b6fb340` |
+| [§14.6](https://zj139.github.io/coffee-and-infinity/files/notes/numerical-analysis/numerical-analysis-14-6.pdf) | 6 | `a807f0f9112ca62bf258dd8d2747b7741b17847dca2945103c2baaaf68912ff8` |
+
+## 结课核对范围
+
+14 章 106 节正文、导读和习题索引与教材校注，共 108 篇。逐节 PDF 加导读共 107 份。158 道教材习题在索引中按题号排列，解答随对应方法放入各节。每节 4 道原创训练，正文共 424 道。第 419—422 页附录 A 的实分析工具和第 423 页附录 B 的历史资源说明各自单列，不计入 106 节。
+
+课程目录的各章习题行直达索引，附录两行也有对应入口。验收逐一核对这 16 个目标、158 个题目锚点、四档宽度、全部讲义与附件。此后复习可从末讲自测、章末题或实验返回有关推导。修订时保留原路径与核验记录。
 
 ## 复核与重建
 

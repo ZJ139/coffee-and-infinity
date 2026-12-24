@@ -1879,6 +1879,80 @@ def shooting_figure():
     comparison_tools()[1](fig, 'shooting-branches')
 
 
+def finite_element_figures():
+    chart, save, key = comparison_tools()
+    x = np.linspace(0,1,501)
+    for name,nodes,values,curve,formula in [
+        ('tent', [0,.5,1], [0,.25,0], x*(1-x), r'$x(1-x)$'),
+        ('sine', np.linspace(0,1,5),
+         (1+np.pi**2)*np.sin(np.arange(5)*np.pi/4)/(64*np.sin(np.pi/8)**2+(2+np.cos(np.pi/4))/3),
+         np.sin(np.pi*x), r'$\sin(\pi x)$')]:
+        fig, ax = chart()
+        ax.plot(x, curve, color=BLUE, lw=2.4, label=formula)
+        ax.plot(nodes,values,'o--',color=ORANGE,lw=2.2,ms=7,label=r'$u^h$')
+        ax.set_xticks(np.arange(5)/4,['0','0.25','0.5','0.75','1'])
+        ax.set_xlim(-.02,1.02)
+        ax.set_xlabel('$x$', labelpad=0)
+        key(ax,2)
+        save(fig,'fem-'+name)
+
+    fig,ax = chart()
+    t = np.linspace(-.1,.6,351)
+    ax.plot(t,2*t**2-t,color=BLUE,lw=2.4,label=r'$J(t\phi)=2t^2-t$')
+    ax.axhline(-1/6,color=ORANGE,lw=2,ls='--',label=r'$J(u)=-1/6$')
+    ax.axhline(0,color=INK,lw=.85)
+    ax.plot(.25,-.125,'o',color=ORANGE,ms=8)
+    ax.vlines(.25,-.125,0,color=INK,lw=.8,ls=':')
+    ax.set_xticks([-.1,0,.1,.25,.4,.5,.6])
+    ax.set_xlabel('$t$', labelpad=0)
+    ax.set_ylim(-.19,.14)
+    ax.set_yticks([-.125,0,.06,.12])
+    key(ax,2)
+    save(fig,'fem-energy')
+
+    fig,ax = chart()
+    for j,c in enumerate((BLUE,ORANGE)):
+        ax.plot([0,.25,.75,1],[0,1-j,j,0], 'o--' if j else 'o-', color=c,lw=2.4,
+                label=r'$\phi_'+str(j+1)+'$')
+    ax.set_xticks([0,.25,.75,1],['0','0.25','0.75','1'])
+    ax.set_xlabel('$x$',labelpad=0)
+    key(ax,2)
+    save(fig,'fem-hats')
+
+    fig,ax = chart()
+    ax.grid(False)
+    ax.spines['left'].set_visible(False)
+    ax.tick_params(axis='y',length=0,pad=8)
+    sizes=[]
+    for j,runs in enumerate([[(32,10)],[(16,20)],[(8,40)],[(8,29),(4,22)],
+                             [(8,28),(4,9),(2,30)],[(8,28),(4,8),(2,14),(1,36)]]):
+        h = np.concatenate([np.repeat(step,count) for step,count in runs])
+        nodes = np.r_[0,h.cumsum()]/320
+        assert nodes[-1]==1
+        sizes.append('$n='+str(len(h))+'$')
+        ax.hlines(-j,0,1,color=BLUE,lw=1)
+        ax.vlines(nodes,-j-.22,-j+.22,color=BLUE,lw=.9)
+        if j:
+            ax.vlines(nodes[~np.isin(nodes,previous)],-j-.25,-j+.25,color=ORANGE,lw=1.25)
+        previous = nodes
+    ax.set_yticks(-np.arange(6),sizes)
+    ax.set_xlim(-.01,1.01)
+    ax.set_xlabel('$x$',labelpad=0)
+    save(fig,'fem-adapt')
+
+    fig,ax = chart()
+    nodes=np.arange(4)/3
+    U=np.array([0,47013,73248,81675])/230552
+    e=1-np.cosh(1-x)/np.cosh(1)-np.interp(x,nodes,U)
+    ax.plot(x,e*1000,color=BLUE,lw=2.4,label=r'$10^3(u-u^h)$')
+    ax.axhline(0,color=INK,lw=.9)
+    ax.plot(nodes,1000*(1-np.cosh(1-nodes)/np.cosh(1)-U),'o',ms=7,color=ORANGE,label=r'$x_i$')
+    ax.set_xticks(nodes,['0',r'$1/3$',r'$2/3$','1'])
+    ax.set_xlabel('$x$',labelpad=0)
+    key(ax,2)
+    save(fig,'fem-robin')
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1914,3 +1988,4 @@ if __name__ == "__main__":
     contractivity()
     boundary_figures()
     shooting_figure()
+    finite_element_figures()

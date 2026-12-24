@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第14章　有限元法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={14.3 有限元法的构造},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 14.3 有限元法的构造\par}\vspace{6pt}
+{\large 第14章　有限元法\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把一根两端固定的弦放在单位区间上，令 \(-u''=1\)，两端位移为零。现在只许用折线，折点的横坐标取 \(1/4\) 和 \(3/4\)。不借助微分方程的真解，你能求出折点的高度吗？
+
+试只抬高左边的折点。第一段变陡，中间一段的倾角也随之改变，最右一段保持原样。这个动作正好告诉我们，第一行方程要从哪几个区间收集积分。
+
+\textbf{教材范围}　第 391---397 页 §14.3，定理 14.4、14.5，定义 14.4，式 (14.13)---(14.20)。第 414---415 页习题 14.3、14.5、14.6 随文求解。补充两种边界提升的区别和粗网格上的稳定性证明。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{14.3.1 允许移动哪些方向}\label{ux5141ux8bb8ux79fbux52a8ux54eaux4e9bux65b9ux5411}
+
+沿用上一讲的方程 \(-(pu')'+ru=f\)，其中 \(p\ge c_0>0\)，\(r\ge0\)，左右端值为 \(A,B\)。为区别左端值与双线性型，记
+
+\[
+\begin{aligned}
+\mathcal A(w,v)&=\int_a^b(pw'v'+rwv)\,\mathrm dx,\\
+J(w)&=\tfrac12\mathcal A(w,w)-\langle f,w\rangle.
+\end{aligned}
+\]
+
+先找任意一个满足边界条件的函数 \(\psi\in H_E^1(a,b)\)。式 (14.13) 选连接端点的直线
+
+\[
+\psi_L(x)=A+\frac{B-A}{b-a}(x-a).
+\]
+
+再从 \(H_0^1(a,b)\) 取线性无关的 \(\phi_1,\ldots,\phi_{n-1}\)，令
+
+\[
+S_0^h=\operatorname{span}\{\phi_1,\ldots,\phi_{n-1}\},
+\qquad S_E^h=\psi+S_0^h.
+\]
+
+试探函数从 \(S_E^h\) 中选。两个试探函数相减，端值抵消，所以能沿着它移动的方向属于 \(S_0^h\)。当端值不全为零时，这两个集合不能混用。
+
+\textbf{定理 14.4（离散里茨原理与伽辽金方程）}　\(u^h\in S_E^h\) 使 \(J\) 在该集合上取到最小值，当且仅当它满足式 (14.14)，
+
+\[
+\mathcal A(u^h,v^h)=\langle f,v^h\rangle
+\qquad(v^h\in S_0^h).
+\]
+
+证明见本讲习题 14.3。这里已经把对无穷多个方向的要求化成了有限个条件，因为上式两边关于 \(v^h\) 都是线性的，只须逐一代入基函数。
+
+\Needspace{6\baselineskip}\section{14.3.2 由基函数得到正定矩阵}\label{ux7531ux57faux51fdux6570ux5f97ux5230ux6b63ux5b9aux77e9ux9635}
+
+\textbf{定义 14.4（伽辽金基函数）}　上述张成 \(S_0^h\) 的一组基 \(\phi_i\) 称为伽辽金基函数。令
+
+\[
+u^h=\psi+\sum_{j=1}^{n-1}c_j\phi_j.
+\]
+
+将它代入式 (14.14)，用 \(\phi_i\) 检验，从第 \(i\) 个条件中移出已知部分 \(\psi\)，便得到式 (14.15)---(14.17)，
+
+\[
+\begin{aligned}
+\sum_{j=1}^{n-1}M_{ij}c_j&=b_i,\\
+M_{ij}&=\mathcal A(\phi_j,\phi_i),\\
+b_i&=\langle f,\phi_i\rangle-\mathcal A(\psi,\phi_i).
+\end{aligned}
+\]
+
+\textbf{定理 14.5（离散解存在且唯一）}　上述方程有唯一解，相应的伽辽金近似与里茨近似相同。
+
+\textbf{证明}　对称性给出 \(M_{ij}=M_{ji}\)。任取非零向量 \(d\)，令 \(v=\sum_jd_j\phi_j\)。基函数线性无关保证 \(v\) 非零，因而
+
+\[
+d^{\mathsf T}Md=\mathcal A(v,v)
+\ge c_0\int_a^b|v'|^2\,\mathrm dx>0.
+\]
+
+若最后一个积分为零，绝对连续性将迫使 \(v\) 为常数，而端值为零又迫使它恒为零，矛盾。于是 \(M\) 对称正定，方阵的核为零，故对任意右端项均可唯一求解。再用定理 14.4 即得结论。
+
+这个证明同时指出，正定性来自微分方程和边界条件。接下来得到的三对角结构还要依靠基函数的选取。
+
+\Needspace{6\baselineskip}\section{14.3.3 把单元积分加到对应行列}\label{ux628aux5355ux5143ux79efux5206ux52a0ux5230ux5bf9ux5e94ux884cux5217}
+
+取剖分 \(a=x_0<\cdots<x_n=b\)，称 \(K_i=[x_{i-1},x_i]\) 为单元，记其长度为 \(h_i\)。在各节点间作线性插值，使 \(\phi_i(x_j)=\delta_{ij}\)。这样得到式 (14.19) 的帽函数
+
+\[
+\phi_i(x)=
+\begin{cases}
+\dfrac{x-x_{i-1}}{h_i},&x_{i-1}\le x\le x_i,\\
+\dfrac{x_{i+1}-x}{h_{i+1}},&x_i<x\le x_{i+1},\\
+0,&\text{其余位置}.
+\end{cases}
+\]
+
+端点处只保留区间内的一半。也可把上式各段的分母直接看成所在单元的长度。每个内部帽函数的支集是两个相邻单元的并。若 \(|i-j|>1\)，两个支集即使相交也至多交于一点，故 \(M_{ij}=0\)。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/fem-hats.pdf}
+\par\smallskip\small 图 14.3.1　蓝实线与橙虚线分别在 \(1/4\) 与 \(3/4\) 处取值 \(1\)。中间单元上两条线的斜率为 \(-2\) 和 \(2\)，两斜率的乘积积分为 \(-2\)，这就给出开头问题的非对角元。\end{minipage}\end{center}
+
+\textbf{边界提升的选择}　第 395 页还使用了 \(\psi_H=A\phi_0+B\phi_n\)。它与式 (14.13) 的直线一般取值不同。由逐节点插值得
+
+\[
+\psi_L-\psi_H=\sum_{i=1}^{n-1}\psi_L(x_i)\phi_i\in S_0^h.
+\]
+
+所以两种选择给出的试探集合相同。选 \(\psi_H\) 时，\(c_i\) 就是节点高度 \(U_i=u^h(x_i)\)，边值只影响首末两个内部方程。选 \(\psi_L\) 时，\(c_i=U_i-\psi_L(x_i)\)。
+
+取长度为 \(\ell\) 的单元，记 \(t\) 为从左端起算的距离除以 \(\ell\)。局部基为 \(1-t,t\)，对 \(x\) 的导数为 \(-1/\ell,1/\ell\)。若本单元上 \(p,r,f\) 均为常数，分别积分得到刚度矩阵、反应项的质量矩阵和载荷列，
+
+\[
+\begin{aligned}
+K_e&=\frac p\ell
+\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\\
+C_e&=\frac{r\ell}{6}
+\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad
+F_e=\frac{f\ell}{2}\binom{1}{1}.
+\end{aligned}
+\]
+
+例如质量矩阵的非对角元来自 \(\int_0^1t(1-t)\,dt=1/6\)。把局部两个编号依次换成全局编号 \(i-1,i\)，将 \(K_e+C_e\) 累加到对应的四个位置，将 \(F_e\) 加到对应两行。最后把已知的端点值代入内部方程，移到右端。
+
+开头问题中三段长度依次为 \(1/4,1/2,1/4\)。左折点的对角元收集两段的贡献 \(4+2\)，载荷是左帽的面积 \(3/8\)。右折点同理，故
+
+\[
+\begin{pmatrix}6&-2\\-2&6\end{pmatrix}
+\binom{U_1}{U_2}=\binom{\frac38}{\frac38},
+\qquad U_1=U_2=\frac3{32}.
+\]
+
+用真解 \(x(1-x)/2\) 复核，两个节点都准确。但在中点，折线值为 \(3/32\)，真解为 \(1/8\)。下一讲会解释为什么本例的节点恰好准确。
+
+\Needspace{6\baselineskip}\section{14.3.4 哪一种求积给出中心差分}\label{ux54eaux4e00ux79cdux6c42ux79efux7ed9ux51faux4e2dux5fc3ux5deeux5206}
+
+设网格均匀，步长为 \(h\)。对变系数 \(p\)，刚度积分中的两个导数在单元内都是常数。采用中点公式，相邻两帽的刚度项为 \(-p_{i-1/2}/h\)，其中 \(p_{i-1/2}=p(x_i-h/2)\)。
+
+对反应项逐单元使用梯形公式，两个不同帽函数的乘积在单元两端均为零，于是非对角贡献消失。式 (14.20) 中左右单元各贡献 \(hr_i/2\)。若 \(f\) 连续，载荷也用梯形公式，合计为 \(hf_i\)。将整行除以 \(h\)，得到
+
+\[
+\frac{p_{i-1/2}(U_i-U_{i-1})-p_{i+1/2}(U_{i+1}-U_i)}{h^2}
++r_iU_i=f_i.
+\]
+
+这就是 §13.5 的通量差分。若改用精确积分，常系数下也会出现相邻节点的反应项。给定的 \(f\) 若只有平方可积性，改变有限多个点的取值不影响积分，却会改变梯形公式，此时应先说明如何取得载荷数据。
+
+每个单元使用固定个数的求积点，组装耗时为 \(O(n)\)。对称正定三对角系统可按 §3.3 直接追赶求解，不用选主元。存储量和计算量均为 \(O(n)\)，消元到最后一行再回代到第一行即结束。
+
+\Needspace{6\baselineskip}\section{14.3.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 14.3　离散极小与驻值}\label{ux4e60ux9898-14.3-ux79bbux6563ux6781ux5c0fux4e0eux9a7bux503c}
+
+证明定理 14.4，并指出证明中用到对称性的位置。
+
+\textbf{解}　对任意 \(v^h\in S_0^h\) 和实数 \(t\)，\(u^h+tv^h\) 仍满足所给边值。将两个交叉项用对称性合并，得
+
+\[
+\begin{aligned}
+J(u^h+tv^h)-J(u^h)
+&=t\bigl(\mathcal A(u^h,v^h)-\langle f,v^h\rangle\bigr)\\
+&\quad+\tfrac12t^2\mathcal A(v^h,v^h).
+\end{aligned}
+\]
+
+若 \(u^h\) 为极小点，右边在 \(t=0\) 的导数为零，得到伽辽金方程。反之，若一次项消失，则二次项非负。任取 \(w^h\in S_E^h\)，令 \(t=1\)，\(v^h=w^h-u^h\)，便有 \(J(w^h)\ge J(u^h)\)。
+
+\Needspace{6\baselineskip}\subsection{习题 14.5　精确积分的截断误差}\label{ux4e60ux9898-14.5-ux7cbeux786eux79efux5206ux7684ux622aux65adux8befux5dee}
+
+在单位区间上取齐次边值、常数 \(p_0,r_0>0\) 和 \(f\in C^4[0,1]\)。用均匀网格与线性元，求差分形式、载荷展开及节点误差阶。
+
+\textbf{解}　由局部矩阵相加，除以 \(h\) 后得
+
+\[
+\begin{aligned}
+(L_hU)_i&=-p_0\frac{U_{i-1}-2U_i+U_{i+1}}{h^2}\\
+&\quad+\frac{r_0}{6}(U_{i-1}+4U_i+U_{i+1})\\
+&=\frac1h\langle f,\phi_i\rangle.
+\end{aligned}
+\]
+
+两端 \(U_0=U_n=0\)。载荷除以 \(h\) 后是权函数 \((1-|s|/h)/h\) 在 \([-h,h]\) 上对 \(f(x_i+s)\) 的加权平均。权的积分为 \(1\)，奇数阶矩为零，二阶矩为
+
+\[
+\frac2h\int_0^h s^2(1-s/h)\,ds=\frac{h^2}6.
+\]
+
+故载荷平均为 \(f(x_i)+h^2f''(x_i)/12+O(h^4)\)。方程给出 \(u''=(r_0u-f)/p_0\)，逐次求导可知 \(u\in C^6\)。将真解节点值代入左边再减去载荷平均，所有导数均在 \(x_i\) 取值，得
+
+\[
+\begin{aligned}
+T_i&=\frac{h^2}{12}
+\bigl(-p_0u^{(4)}+2r_0u''-f''\bigr)+O(h^4)\\
+&=\frac{h^2}{12}r_0u''+O(h^4).
+\end{aligned}
+\]
+
+第二行用了原方程的二阶导数。余项对各节点一致，故可取与 \(h\) 无关的 \(C\) 使 \(|T_i|\le Ch^2\)。
+
+仿照习题 13.2 估计逆矩阵。这里副对角元 \(s=-p_0/h^2+r_0/6\) 在粗网格上可能为正。记对角元为 \(d=2p_0/h^2+2r_0/3\)，直接分两种符号计算得
+
+\[
+d-2|s|=\min\{r_0,4p_0/h^2+r_0/3\}\ge r_0/3.
+\]
+
+令 \(e_i=u(x_i)-U_i\)。在 \(|e_i|\) 最大的内部节点，由反三角不等式有 \(|T_i|\ge(d-2|s|)\|e\|_\infty\)。若误差恒零则结论也成立。故所有网格上均有 \(\|e\|_\infty\le 3Ch^2/r_0\)。
+
+\Needspace{6\baselineskip}\subsection{习题 14.6　逐单元梯形公式}\label{ux4e60ux9898-14.6-ux9010ux5355ux5143ux68afux5f62ux516cux5f0f}
+
+沿用习题 14.5 的条件，所有积分改用梯形公式，求节点误差阶。
+
+\textbf{解}　刚度被积函数在每个单元内部为常数，按该单元的单侧导数延拓到端点，梯形公式精确。反应和载荷项按 §14.3.4 处理，得
+
+\[
+-p_0\frac{U_{i-1}-2U_i+U_{i+1}}{h^2}+r_0U_i=f_i.
+\]
+
+除以 \(p_0\) 后反应系数非负，真解至少四次连续可微。应用定理 13.4 得 \(\|e\|_\infty\le h^2\|u^{(4)}\|_\infty/96\)。两种求积同为二阶，但截断误差的主项一般不同。
+
+\Needspace{6\baselineskip}\section{14.3.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　更换边界提升}\label{ux95eeux9898-a-ux66f4ux6362ux8fb9ux754cux63d0ux5347}
+
+在开头的例子中改取 \(u(0)=1\)，\(u(1)=3\)。用两种提升时，未知向量分别是多少？
+
+\textbf{解}　直线 \(1+2x\) 与任一零端值检验函数的刚度配对为零，因为其斜率为常数。选直线提升时两个系数仍为 \(3/32\)。选端点帽提升时，要加上直线在两节点的值 \(3/2,5/2\)，故系数为 \(51/32,83/32\)。还原的折线相同。
+
+\Needspace{6\baselineskip}\subsection{问题 B　换基能否破坏三对角性}\label{ux95eeux9898-b-ux6362ux57faux80fdux5426ux7834ux574fux4e09ux5bf9ux89d2ux6027}
+
+将均匀网格上的基改成 \(\eta_i=\sum_{j=1}^i\phi_j\)。当 \(p=1,r=0\) 时，求新矩阵的非对角元。
+
+\textbf{解}　\(\eta_i\) 在第一段以斜率 \(1/h\) 上升，在第 \(i+1\) 段以斜率 \(-1/h\) 下降，其余各段导数为零。不同基函数的导数只在第一段同时非零，故非对角元全为 \(1/h\)。换基保留正定性，却可能使矩阵变稠密。
+
+\Needspace{6\baselineskip}\subsection{问题 C　只在中点计算反应项}\label{ux95eeux9898-c-ux53eaux5728ux4e2dux70b9ux8ba1ux7b97ux53cdux5e94ux9879}
+
+若 \(r=1\)，在长为 \(\ell\) 的单元上仅用中点公式计算质量矩阵，哪一种局部向量的贡献会消失？整个离散方程仍可解吗？
+
+\textbf{解}　得到的矩阵四个元素均为 \(\ell/4\)，故它消去 \((1,-1)^{\mathsf T}\)，因为相应的直线在中点为零。矩阵仍半正定。只要刚度项精确积分且两端固定、\(p\ge c_0>0\)，总矩阵在内部自由度上仍正定。
+
+\Needspace{6\baselineskip}\subsection{问题 D　非均匀网格的通量平衡}\label{ux95eeux9898-d-ux975eux5747ux5300ux7f51ux683cux7684ux901aux91cfux5e73ux8861}
+
+取 \(p=1,r=0\)，不要求等分。若 \(f\) 连续，载荷用梯形公式，第 \(i\) 行可解释为怎样的斜率变化？
+
+\textbf{解}　记 \(s_i=(U_i-U_{i-1})/h_i\)。左单元贡献 \(s_i\)，右单元贡献 \(-s_{i+1}\)，所以
+
+\[
+s_i-s_{i+1}=\frac{h_i+h_{i+1}}2 f(x_i).
+\]
+
+若 \(f\) 处处为正，斜率逐段下降，这与真解满足 \(u''<0\) 一致。
+
+\Needspace{6\baselineskip}\section{14.3.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+只画两顶相邻的帽函数，写出它们导数乘积和函数乘积的积分。再把 \(p=r=1\) 的反应项改用梯形公式，辨认消失的矩阵元素。最后回到开头的折线，试从积分的角度解释，为什么折线已经穿过真解的两个内部节点，却仍有一部分能量误差。
+
+\end{document}

@@ -35,6 +35,9 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const implicitNote=notes.get('notes/numerical-analysis/ch12-s12.md');
   const errorNote=notes.get('notes/numerical-analysis/ch13-s3.md');
   const numerovNote=notes.get('notes/numerical-analysis/ch13-s8.md');
+  const dualNote=notes.get('notes/numerical-analysis/ch14-s5.md');
+  const finalNote=notes.get('notes/numerical-analysis/ch14-s6.md');
+  const exerciseIds=review?.body.match(/^## 第[一二三四五六七八九十]+章　.*习题索引$/gm)?.map(h=>h.slice(3).replace('　','-'));
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -53,8 +56,11 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           {first&&<a href={entryUrl(first)+'/'}>从 §{published[0].number} 开始</a>}
           {intro?.attachmentPath&&<a href={'/files/'+intro.attachmentPath}>导读 PDF</a>}
           {review&&<a href={entryUrl(review)+'/'}>习题索引与教材校注</a>}
+          {finalNote&&<a href={entryUrl(finalNote)+'/'}>全书回顾</a>}
+          <a href="#chapter-1">章节目次</a>
+          {dualNote&&finalNote&&<a href="#fem-experiment">自适应网格实验</a>}
         </nav>
-        <p><strong>全书 {catalog.chapters.length} 章，已发布 {published.length} / {catalog.total} 节。</strong>{next&&<>下一节为 §{next.number}《{next.title}》。</>}页码均为教材印刷页码。</p>
+        <p><strong>全书 {catalog.chapters.length} 章，已发布 {published.length} / {catalog.total} 节。</strong>{next&&<>下一节为 §{next.number}《{next.title}》。</>}{!next&&<>正文已完结。各章末尾可查阅教材习题解答。</>}页码均为教材印刷页码。</p>
         <section className="na-demo" id="experiment" aria-label="开方实验">
           <h2>同一个初值，两种开方法</h2>
           <p>从 2 出发求 2 的正平方根。甲用 2 除以当前值，乙取当前值与这个商的平均数。试着往后算几步。</p>
@@ -682,6 +688,55 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <p>参看<a href={entryUrl(errorNote)+'/'}> §13.3 误差分析</a>、<a href={entryUrl(numerovNote)+'/'}> §13.8 注记</a>。</p>
           <script defer src="/boundary-mesh.js"/>
         </details>}
+        {dualNote&&finalNote&&<details className="lecture-toc-chapter na-orbits" id="fem-experiment">
+          <summary>自适应网格实验　该把哪一段再分成两半</summary>
+          <p>例 14.1 中，弦的两端取零，方程为 −u″ + 20u′ + 10u = 1。从十等分开始，先找出变化最剧烈的地方，再看误差上界选中了哪些单元。</p>
+          <div hidden data-fem-ui="">
+            <div className="na-controls">
+              <label>容许误差　<select data-tol="" defaultValue="0.0001">
+                <option value="0.001">0.001</option>
+                <option value="0.0001">0.0001</option>
+                <option value="0.00001">0.00001</option>
+              </select></label>
+              <label><output data-stage=""/><input data-round="" type="range" min="1" max="6" step="1" defaultValue="1" aria-label="网格加密轮次"/></label>
+              <div className="na-controls">
+                <button data-back="" type="button">上一轮</button>
+                <button data-next="" type="button">下一轮</button>
+                <button data-reset="" type="button">重置</button>
+              </div>
+            </div>
+            <svg viewBox="0 0 340 245" data-trajectory="" role="img" aria-labelledby="fem-title fem-reading">
+              <title id="fem-title">真解与线性有限元解，底部刻度表示当前节点，橙色粗线表示本轮要对分的单元。</title>
+              <g fontSize="14" fill="currentColor">
+                {[0,1,2,3,4].map(j=><g key={j}>
+                  <path d={'M44 '+(186-40*j)+'H326'} stroke="currentColor" opacity={j ? .16 : .65}/>
+                  <text x="38" y={191-40*j} textAnchor="end">{j/100}</text>
+                </g>)}
+                {[0,.25,.5,.75,1].map(x=><text key={x} x={44+282*x} y="207" textAnchor="middle">{x}</text>)}
+              </g>
+              <polyline data-exact="" fill="none" stroke="#10136B" strokeWidth="2.4"/>
+              <polyline data-solution="" fill="none" stroke="#D97757" strokeDasharray="6 4" strokeWidth="2.4"/>
+              <path data-marks="" fill="none" stroke="#D97757" strokeWidth="7"/>
+              <path data-nodes="" fill="none" stroke="#10136B" strokeWidth=".8"/>
+            </svg>
+            <p>蓝实线是真解，橙虚线是有限元解。下方短线标出节点，橙色横条标出即将加密的区间。</p>
+            <div aria-live="polite" aria-atomic="true" id="fem-reading">
+              <table>
+                <thead><tr><th scope="col">网格</th><th scope="col">误差上界</th><th scope="col">真误差</th></tr></thead>
+                <tbody><tr><th scope="row" data-n=""/><td data-bound=""/><td data-error=""/></tr></tbody>
+              </table>
+              <p data-status=""/>
+            </div>
+            <details>
+              <summary>真误差已足够小，为什么还在加点？</summary>
+              <p>停止条件只看全局上界。若还未达标，就把局部上界的平方超过容差平方除以当前段数的单元对分。真误差用解析解与折线之差的平方逐段作六点高斯求积，求和后开方，只供对照。</p>
+              <p>每轮按单元精确积分组装三对角方程，用追赶法求解。残差平方也按多项式精确积分。采用双精度，中间不取整，时间与存储量均随段数线性增长。数值上界仅涉及离散误差。</p>
+            </details>
+          </div>
+          <noscript>容差为万分之一时，六轮分别有 10、20、40、51、67、86 段。第四轮真误差已达标，第六轮上界才达到要求。</noscript>
+          <p>参看<a href={entryUrl(dualNote)+'/'}> §14.5 对偶与后验误差</a>、<a href={entryUrl(finalNote)+'/'}> §14.6 注记与全书回顾</a>。</p>
+          <script defer src="/fem-mesh.js"/>
+        </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}
           title={'第'+c.number+'章　'+c.title} open={c.sections.some(s=>notes.has(s.sourcePath))}>
@@ -689,10 +744,14 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
             page={s.page} note={notes.get(s.sourcePath)}>
             {s.subsections?.map(sub=><div key={sub.number}>§{sub.number} {sub.title}（第 {sub.page} 页）</div>)}
           </CourseSection>)}
-          <CourseRow page={c.exercises}>本章习题</CourseRow>
+          <CourseRow page={c.exercises}>
+            {review&&exerciseIds?.[c.number-1]?<a href={entryUrl(review)+'/#'+exerciseIds[c.number-1]}>本章习题与解答</a>:'本章习题'}
+          </CourseRow>
         </CourseChapter>)}
         <CourseChapter id="appendices" title="附录与索引">
-          {catalog.appendices.map(a=><CourseRow key={a.number} page={a.page}>附录 {a.number}　{a.title}</CourseRow>)}
+          {catalog.appendices.map(a=><CourseRow key={a.number} page={a.page}>
+            {review&&finalNote?<a href={entryUrl(review)+'/#附录-'+a.number.toLowerCase()+'-'+a.title}>附录 {a.number}　{a.title}</a>:<>附录 {a.number}　{a.title}</>}
+          </CourseRow>)}
           <CourseRow page={424}>参考文献</CourseRow>
           <CourseRow page={429}>索引</CourseRow>
         </CourseChapter>

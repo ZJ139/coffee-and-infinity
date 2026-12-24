@@ -22,7 +22,8 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=102);
+assert.equal(entries.length,catalog.total+2);
+assert.equal(entries.filter(e=>e.pdf).length,catalog.total+1);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -60,6 +61,8 @@ try{
       if(e.pdf)assert.ok(await link(url('files/'+e.pdf)),e.pdf);
     }
   });
+  const reviewTargets=await page.locator('.na-line a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
+  assert.equal(new Set(reviewTargets).size,16);
   await layout('directory');
   const lab=page.locator('#experiment');
   const next=lab.locator('[data-next]'),back=lab.locator('[data-back]');
@@ -958,6 +961,76 @@ try{
     await layout('boundary-method');
     console.log('Boundary values: 64 states, two grid sizes, both methods, curves, controls and keyboard verified.');
   }
+  {
+    const lab=page.locator('#fem-experiment');
+    const target=directory+'#fem-experiment';
+    await visit(note(dir+'ch14-s5.md'),async()=>assert.ok(await link(target)));
+    await visit(target,async()=>{
+      await lab.locator('[data-fem-ui]').waitFor({state:'visible',timeout:10000});
+    });
+    const slider=lab.locator('[data-round]');
+    const choice=lab.locator('[data-tol]');
+    const back=lab.locator('[data-back]'),next=lab.locator('[data-next]');
+    await slider.press('Home');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.inputValue(),'2');
+    await back.click();
+    assert.ok(await back.isDisabled());
+    const trials=[
+      ['0.001',[10,12,17,23,30]],
+      ['0.0001',[10,20,40,51,67,86]],
+      ['0.00001',[10,20,40,80,109,155,244,312]]
+    ];
+    for(const [tol,sizes] of trials){
+      await choice.selectOption(tol);
+      for(const [i,n] of sizes.entries()){
+        if(i)await next.click();
+        const state=await lab.evaluate(el=>{
+          const get=name=>el.querySelector('[data-'+name+']');
+          return {
+            n:get('n').textContent, eta:Number(get('bound').textContent.replace('−','-')),
+            error:Number(get('error').textContent.replace('−','-')),
+            marks:(get('marks').getAttribute('d').match(/M/g)||[]).length,
+            points:get('solution').getAttribute('points').split(' ').map(pair=>pair.split(',').map(Number))
+          };
+        });
+        assert.equal(state.n,n+' 段');
+        assert.equal(state.points.length,n+1);
+        const last=i===sizes.length-1;
+        assert.equal(state.marks,last?0:sizes[i+1]-n);
+        assert.equal(await next.isDisabled(),last);
+        assert.equal(await back.isDisabled(),!i);
+        assert.equal(state.eta<=Number(tol),last);
+        assert.ok(state.error>0 && state.error<=state.eta);
+        // Read the mesh and the solution back from the plot. Integrate the
+        // squared residual by its midpoint and slope, independently of the UI.
+        const x=state.points.map(([s])=>(s-44)/282);
+        const y=state.points.map(([,v])=>(186-v)/4000);
+        assert.equal(x[0],0);assert.equal(x[n],1);
+        assert.equal(y[0],0);assert.equal(y[n],0);
+        let sum=0;
+        for(let j=1;j<=n;j++){
+          const h=x[j]-x[j-1],diff=y[j]-y[j-1];
+          assert.ok(h>0);
+          const center=1-20*diff/h-5*(y[j]+y[j-1]);
+          sum+=h**5*(center**2+100*diff**2/12);
+        }
+        const eta=Math.sqrt(sum)*(1+Math.sqrt(500))/Math.PI**2;
+        assert.ok(Math.abs(eta-state.eta)<eta*5.1e-5);
+        if(tol==='0.0001'){
+          const errors=[.00157061624922,.00042784829132,.000109541433134,.0000275190631261,.00000691632509141,.00000203733738617];
+          assert.ok(Math.abs(state.error/errors[i]-1)<5.1e-5);
+        }
+      }
+      await layout('fem-'+tol);
+    }
+    await lab.locator('[data-reset]').click();
+    assert.equal(await choice.inputValue(),'0.0001');
+    assert.equal(await slider.inputValue(),'1');
+    await lab.locator('details summary').click();
+    await layout('fem-method');
+    console.log('Finite elements: 19 states, three tolerances, local marks, residual bounds, keyboard and reset verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -1017,7 +1090,10 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=148);
+      assert.equal(exerciseLinks.size,158);
+      const topics=await prose.locator('h2[id]').evaluateAll(nodes=>nodes.map(n=>location.href+'#'+n.id));
+      for(const ref of reviewTargets)assert.ok(topics.includes(ref),ref);
+      console.log('Review: fourteen chapter indexes and both appendix targets verified.');
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }
