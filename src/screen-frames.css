@@ -1,0 +1,84 @@
+/* Shared by the site’s on-screen styles and online full exams. Keep all
+   original border widths: the second pixel is painted inside the first. */
+@property --study-frame {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@media screen {
+  :root, .mast-inner {
+    --line:var(--s-navy, #10136B);
+    --frame-selected:var(--selected, #D97757);
+  }
+  /* These are data graphics and unfilled tracks, not UI dividers. */
+  .cs svg, .reader-slider input, .word-review progress {--line:#DDD8CE}
+
+  /* The printed S directory and article underlines have separate inks. */
+  .prose[data-page-style=s] .toc-list {border-block-color:var(--line)}
+  .prose a, .na-line a, .lecture-toc-start, .lecture-toc-shortcuts a {
+    text-decoration-color:var(--line)
+  }
+  :is(.prose,.na-line,.lecture-toc) a:is([data-link-selected],:active,:focus-visible) {
+    text-decoration-color:var(--frame-selected)
+  }
+  :is(.directory-links,.room-index,.algebra-chapter-grid,.practice-years,.toc-list,.cs-track nav)
+    > a:is([data-link-selected],:active,:focus-visible),
+  :root .toc-list li a[data-link-selected],
+  .cs-course .na-line:has(a[data-link-selected]),
+  :is(.lecture-toc-chapter,.lecture-toc-section,.cs-help details):has(>summary:is([data-frame-selected],:focus-visible)) {
+    border-color:var(--frame-selected)
+  }
+
+  :root :is(
+    .problem-collection-grid>a, .problem-group nav a, .problem-year-grid>a, .problem-year-switcher>a,
+    .cmc-edition-grid>section, .lou-chapter-grid>a, .lou-chapter-switch a, .lou-batch-toc,
+    .chapter-toggle[aria-expanded=false], #study-menu .chapter-jump,
+    .english-primary>a, .exam-year, .category-group :is(a,button),
+    .sentence-year-grid>a, .sentence-text-grid>a, .sentence-text-empty, .sentence-cards li,
+    .pattern-grid>a, .sentence-structure-links a, .reading-resource-card, .reading-answers a.reading-marker,
+    .reading-editions a:not(.reading-toolbar a), .reading-intro[open]:not(.reading-paragraph-notes),
+    .article-shell[data-section=english] .prose>blockquote:not(.s-box), .english-example,
+    .reading-answers .reading-block:not(:has(>.reading-options)), .reading-answers .reading-options>li,
+    .writing-template pre, .writing-featured-years>a, .writing-year-nav>a,
+    .word-review, .wr-card, .rt-option, .practice-answer, .answer-images img,
+    .practice-toolbar .button, .answer-controls .button,
+    .cs-pad, #cs-demo, .cs-plot, .cs-places select, .cs-budget-lab select,
+    .na-controls button, .na-orbits select, #reader-settings fieldset button,
+    .button:not(.primary,.search-form .button,.rt-form .button), .search-form input, .manage-search,
+    .cmc-filters select, .algebra-filters :is(input,select), .field :is(input,textarea,select),
+    .markdown-input, .markdown-preview, .storage-panel, .upload-panel, .release-body, .upload-box,
+    .shell .card, .shell .year-nav a, .shell .section-nav button, .shell .ref-card,
+    .shell .answer-input, .shell .ordering-slot, .shell .btn:not(.primary),
+    .shell .nav-grid button:not(.right,.wrong), .shell .answer-grid button:not(.miss),
+    .shell .option:not(.correct,.incorrect)
+  ) {
+    --study-frame:1;
+    --frame-ink:var(--line);
+    border-color:var(--frame-ink);
+    box-shadow:inset 0 0 0 1px var(--frame-ink);
+    outline-offset:-2px;
+  }
+  .upload-box {border-style:solid}
+  /* These controls have their own shape or elevation. Recolor only the edge. */
+  :root :is(#reader-settings,.editor-dialog,.icon-button,.dialog-close,.manage-sidebar button) {
+    --study-frame:1;
+    --frame-ink:var(--line);
+    border-color:var(--frame-ink)
+  }
+  /* Keep the existing top rule on panels with a heavier heading edge. */
+  :root :is(.lecture-toc,.writing-featured,.margin-note) {
+    --study-frame:1;
+    --frame-ink:var(--line);
+    border-color:var(--frame-ink);
+    box-shadow:inset 1px 0 var(--frame-ink),inset -1px 0 var(--frame-ink),inset 0 -1px var(--frame-ink)
+  }
+
+  /* Each nested card resets its own ink. The existing link-selection ring
+     hides both strokes while active and follows the original outer edge. */
+  :is([data-frame-selected],[aria-current=page],[aria-pressed=true],[aria-selected=true],
+      :focus-visible, a:active, button:active, :is(input,select,textarea):focus,
+      .rt-option:has(input:checked), .wr-card:has([tabindex]:focus-visible),
+      .shell .selected, .shell .active, .shell .current, .shell .answered) {
+    --frame-ink:var(--frame-selected) !important
+  }
+}

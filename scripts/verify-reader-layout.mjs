@@ -37,6 +37,14 @@ async function checkSize(width) {
   assert.ok(sizes.link >= 15 && sizes.link <= sizes.body);
   assert.ok(Math.abs(sizes.math - sizes.body * 1.1) < .1);
   assert.equal(await toggle.count(), width >= 1100 ? 1 : 0);
+  if (width <= 600) {
+    const lines = await list.evaluate(el => [
+      getComputedStyle(el).borderBlockStartColor,
+      getComputedStyle(el).borderBlockEndColor,
+      getComputedStyle(el.querySelector('a')).borderBottomColor,
+    ]);
+    assert.deepEqual(lines, Array(3).fill('rgb(16, 19, 107)'), 'inline contents rules at ' + width);
+  }
 }
 try {
   assert.equal((await page.goto(url, {waitUntil:'networkidle', timeout:60000})).status(), 200);
@@ -101,10 +109,55 @@ try {
   assert.deepEqual(errors, []);
   await verifyReaderMath(browser, config.siteUrl, output);
   await verifyCourseDirectories(browser, config.siteUrl, output);
+  await verifyFrames();
   console.log('Reader layout passed:', url, 'sidebar, position, storage, keyboard, print, typography and PDF');
 } catch (error) {
   await capture('failure').catch(() => {});
   throw error;
 } finally {
   await browser.close();
+}
+
+// Exercise the real selection handlers. Suppress only navigation so the
+// original card remains available for comparison after the tap.
+async function verifyFrames() {
+  const mobile = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  try {
+    const navy = 'rgb(16, 19, 107)', orange = 'rgb(217, 119, 87)';
+    const edge = el => {
+      const css = getComputedStyle(el);
+      return [css.borderTopColor,css.borderTopStyle,css.boxShadow.includes('inset')];
+    };
+    const layout = el => {
+      const css = getComputedStyle(el);
+      return [el.offsetWidth,el.offsetHeight,css.padding,css.fontFamily,css.fontSize,css.lineHeight];
+    };
+    for (const [path,selector] of [['math/','.problem-collection-grid>a'],['english/','.english-primary>a']]) {
+      await mobile.goto(new URL(path,config.siteUrl).href);
+      await mobile.evaluate(async () => {
+        await document.fonts.ready;
+        document.addEventListener('click',e=>e.preventDefault(),true);
+      });
+      const cards = mobile.locator(selector);
+      assert.ok(await cards.count() >= 2, path+' card count');
+      const first = cards.first();
+      const before = await first.evaluate(layout);
+      assert.deepEqual(await first.evaluate(edge),[navy,'solid',true],path+' resting frame');
+      await first.tap();
+      const ring = first.locator('.link-selection-ring');
+      assert.equal(await ring.count(),1);
+      assert.deepEqual(await ring.evaluate(edge),[orange,'solid',false],path+' single selected frame');
+      assert.equal(await ring.evaluate(el=>getComputedStyle(el).borderTopWidth),'2px');
+      assert.deepEqual(await first.evaluate(layout),before,path+' selection moved the card');
+      await mobile.screenshot({path:output+'/'+path.slice(0,-1)+'-frames.png'});
+      await cards.nth(1).tap();
+      assert.deepEqual(await first.evaluate(edge),[navy,'solid',true],path+' released frame');
+      assert.equal(await cards.nth(1).locator('.link-selection-ring').count(),1);
+      await mobile.locator('body').dispatchEvent('click');
+      assert.equal(await mobile.locator('.link-selection-ring').count(),0);
+      console.log('Screen frames verified',path,'navy, orange, switch, clear and unchanged geometry');
+    }
+  } finally {
+    await mobile.close();
+  }
 }
