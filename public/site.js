@@ -17,6 +17,13 @@ if (collection) {
   const count = document.getElementById('result-count');
   const empty = document.getElementById('no-results');
   const examDirectory = collection.querySelector('[data-exam-directory]');
+  // Keep existing bookmarks, search terms and Back/Forward history. The
+  // exams view replaces the parent category menu with its year directory.
+  const englishMenu = examDirectory && collection.querySelector('.english-filters');
+  const englishHeading = examDirectory && collection.querySelector('.page-heading h1');
+  const englishTitle = document.title;
+  const englishLabel = examDirectory && collection.querySelector('[data-english-label]');
+  const englishBack = examDirectory && collection.querySelector('[data-english-back]');
   const examCards = [...collection.querySelectorAll('[data-exam-id]')];
   const entryList = collection.querySelector('[data-problem-results] .entry-list') || collection.querySelector('.entry-list');
   const sentenceDirectory = collection.querySelector('[data-sentence-directory]');
@@ -69,6 +76,14 @@ if (collection) {
     if (examDirectory) {
       const showYears = category === 'exams';
       examDirectory.hidden = !showYears;
+      if (englishMenu) englishMenu.hidden = showYears;
+      if (englishLabel) englishLabel.hidden = showYears;
+      if (englishBack) englishBack.hidden = !showYears;
+      if (englishHeading) {
+        englishHeading.textContent = showYears ? '往年考研真题' : '英语';
+        document.title = showYears ? '往年考研真题 · ' + englishTitle : englishTitle;
+        query.placeholder = showYears ? '搜索年份，如 2024' : '搜索标题、关键词或正文';
+      }
       for (const card of examCards) card.hidden = !visibleIds.has(card.dataset.examId);
     }
     const showSentences = category === 'sentences' && words.length === 0;
@@ -97,7 +112,7 @@ if (collection) {
       collection.querySelector('[data-problem-results]').hidden = words.length === 0;
     }
     count.hidden = Boolean((readingAnswersDirectory && showReadingAnswers) || (sentenceDirectory && showSentences) || (readingDirectory && showReadings) || (writingDirectory && showWriting));
-    count.textContent = `${visible} 份公开资料${query.value ? ' · 搜索：' + query.value : ''}`;
+    count.textContent = `${visible} 份${examDirectory && category === 'exams' ? '真题' : '公开资料'}${query.value ? ' · 搜索：' + query.value : ''}`;
     empty.hidden = !entries.length || visible !== 0;
   }
   form.addEventListener('submit', event => {
@@ -112,6 +127,10 @@ if (collection) {
     event.preventDefault();
     history.pushState(null, '', link.href);
     update();
+    if (link.dataset.filter === 'exams' && englishHeading) {
+      englishHeading.focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
+    }
   });
   addEventListener('popstate', update);
   update();
