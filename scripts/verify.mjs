@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import config from '../site.config.json' with {type:'json'};
+import {tsImport} from 'tsx/esm/api';
+let onlineExam;
 const root=path.resolve('dist');
 const base=new URL(config.siteUrl);
 let pages=0,links=0;
@@ -48,15 +50,22 @@ async function walk(dir){
       }
       if(/\bid="coffee-time(?:-[^"]+)?"|\bdata-coffee-[\w-]+(?:=|\s|>)|\b(?:src|href)="(?:[^"]*\/)?coffee-time(?:\.[a-f0-9]+)?\.(?:js|css)(?:[?#][^"]*)?"/i.test(html))
         throw new Error(`页面仍包含已停用的咖啡计时器入口：${relative}`);
-      if(/^english\/full-exams\/(?:index|20\d{2})\.html$/.test(relative)){
+      const exam=/^english\/full-exams\/(?:index|20\d{2})\.html$/.test(relative);
+      if(exam || html.includes('class="site-header wrap"')){
+        if(html.split('id="study-menu"').length!==2 || html.split('aria-label="打开学习目录"').length!==2 ||
+           html.split('aria-label="关闭学习目录"').length!==2)
+          throw new Error('学习目录入口或关闭按钮缺失或重复：'+relative);
+      }
+      if(exam){
+        onlineExam ??= (await tsImport('./study-menu.tsx',import.meta.url)).onlineExam;
         const css=html.match(/<style[^>]*>([\s\S]*?)<\/style>/i)?.[1]||'';
         for(const selector of [':root','body']){
           const rules=[...css.matchAll(new RegExp('(?:^|[}\\n])\\s*'+selector+'\\s*\\{([^}]*)\\}','g'))];
           if(!rules.some(rule=>/\bbackground(?:-color)?\s*:\s*(?:#fff(?:fff)?|white)\s*(?:;|$)/i.test(rule[1])))
             throw new Error(`独立英语练习页面缺少纯白底色：${relative} (${selector})`);
         }
-        if(html!==(await fs.readFile(path.join('public',relative),'utf8')))
-          throw new Error(`独立英语练习页面在构建中被改变：${relative}`);
+        if(html!==onlineExam(await fs.readFile(path.join('public',relative),'utf8')))
+          throw new Error(`整卷练习页面与含学习目录的原稿不一致：${relative}`);
       }
       if(/chatgpt\.site|cloudflare:workers|OWNER_EMAIL|\/api\/entries|\/api\/files/.test(html))throw new Error(`旧平台依赖：${relative}`);
       if(/<(?:script|link)[^>]+(?:src|href)="https?:\/\//.test(html.replace(/<link rel="canonical"[^>]+>/g,'')))throw new Error('存在外部运行时依赖');

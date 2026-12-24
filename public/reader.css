@@ -66,39 +66,18 @@ summary::marker {color:var(--selected)}
 .entry-row .entry-meta>span:first-child {color:var(--rust);font-weight:600}
 .entry-row {padding-block:21px}
 
-/* Lightweight site navigation, with a native dismissible menu on phones. */
+/* The touch menu also works alongside the full navigation on tablets. */
 .site-header {min-height:76px;gap:18px;padding-block:10px}
 .brand {font:var(--title-weight) 25px/1.25 var(--book);color:var(--ink);letter-spacing:-.025em}
 .brand-mark {width:38px;height:38px}
 .site-header nav {font-size:16px;gap:32px;margin-right:14px}
 .site-header nav a[aria-current=page] {font-weight:var(--title-weight);color:var(--ink)}
 .site-header nav a[aria-current=page]::after {height:3px;bottom:0}
-.icon-button {
-  display:inline-grid;place-items:center;flex:none;width:44px;height:44px;
-  padding:0;border:1px solid var(--line);background:#FFFFFFA6;border-radius:50%;color:var(--ink)
-}
-.icon-button:hover {color:var(--rust);border-color:var(--selected)}
-.menu-button {display:none}
 .site-header [popover] {
   color:var(--ink);border:1px solid var(--line);border-radius:var(--corner-radius);
   padding:14px 18px 22px;box-shadow:0 10px 38px #31271314;background:var(--paper);
   max-height:100dvh;overflow:auto;overscroll-behavior:contain
 }
-.drawer-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-#study-menu {
-  position:fixed;inset:0 auto 0 0;margin:0;width:min(335px,84vw);height:100dvh;
-  border:0;border-right:1px solid var(--line);border-radius:0;background:#F4F3EF;
-  padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))
-}
-#study-menu::backdrop {background:#30271929}
-#study-menu strong {font:var(--title-weight) 22px/1.2 var(--book);letter-spacing:-.025em}
-#study-menu a,#study-menu h2 {display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:48px;border-radius:var(--corner-radius)}
-#study-menu a[aria-current=page],#study-menu a:hover {background:#E9E7E1;color:var(--ink)}
-#study-menu h2 {font-size:14px;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--line);border-radius:0}
-#study-menu .chapter-jump {font-weight:var(--title-weight);color:var(--s-navy);background:white;border:1px solid var(--line);margin-bottom:8px}
-#study-menu h2~a svg {color:var(--muted)}
-#study-menu [data-icon=book] svg {color:var(--rust)}
-#study-menu [data-icon=plane] svg {color:#C44170}
 #reader-settings {
   margin:0;width:min(356px,calc(100vw - 24px));inset:70px max(12px,(100vw - 1200px)/2) auto auto;
   max-height:calc(100dvh - 82px - env(safe-area-inset-bottom));background:white;
@@ -177,7 +156,6 @@ summary::marker {color:var(--selected)}
   .site-header .search-link {margin-left:0}
   @supports selector(:popover-open) {
     .site-header nav,.site-header:has(.type-button:not([hidden])) .search-link {display:none}
-    .menu-button {display:grid}
   }
 }
 @media(max-width:360px) {.brand-mark {display:none}}

@@ -20,6 +20,7 @@ import {examTranslationUrl} from '../src/StudyDirectory';
 import {ReadingPracticeIndex,ReadingPracticePage,readingExercises,exerciseUrl,readingPracticeUrl} from '../src/ReadingPractice';
 import {WritingPracticeIndex,WritingPracticePage,practiceExams} from '../src/WritingPractice';
 import config from '../site.config.json';
+import {menuCss,onlineExam} from './study-menu';
 import {RealFunctionsDirectory,realFunctionsUrl,realFunctionsTitle} from '../src/RealFunctionsDirectory';
 import {RealFunctionsV1Directory,realFunctionsV1Url,realFunctionsV1Title} from '../src/RealFunctionsV1Directory';
 import {UstcAnalysisDirectory,ustcAnalysisUrl,ustcAnalysisTitle} from '../src/UstcAnalysisDirectory';
@@ -101,8 +102,17 @@ await cp(path.join(katexDir,'dist/katex.mjs'),path.join(mathRuntime,'katex.js'))
 const katexCss=await readFile(path.join(katexDir,'dist/katex.min.css'),'utf8');
 await writeFile(path.join(mathRuntime,'katex.css'),katexCss.replace(/\.katex(?![-\w])/g,'.reader-tex').replaceAll('.katex-display','.reader-display'));
 await cp(path.join(root,'assets/fonts/stix-two-math'),path.join(output,'fonts/stix-two-math'),{recursive:true});
-// Build the downloadable bundle from the same HTML as the live practice pages.
+// Package the original papers before adding site navigation to their online copies.
 execFileSync('python3',[path.join(root,'scripts/package-english-exams.py'),path.join(output,'english/full-exams')],{stdio:'inherit'});
+const examFolder=path.join(output,'english/full-exams');
+for(const name of await readdir(examFolder)){
+  if(!/^(?:index|20\d{2})\.html$/.test(name))continue;
+  const file=path.join(examFolder,name);
+  await writeFile(file,onlineExam(await readFile(file,'utf8')));
+}
+// Include the drawer in the existing fingerprinted screen stylesheet.
+const readerSheet=path.join(output,'reader.css');
+await writeFile(readerSheet,menuCss+'\n'+await readFile(readerSheet,'utf8'));
 await rm(path.join(output,'site.js'));
 await rm(path.join(output,'reader.js'));
 await rename(path.join(output,'word-review.js'),path.join(output,reviewScript));

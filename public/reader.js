@@ -21,10 +21,18 @@
       try { localStorage.setItem(key + name, value); }
       catch { settings.querySelector('[data-storage-message]').textContent = '浏览器未开放存储，本页仍可调节。'; }
     };
-    function restoreFocus() { trigger.focus({preventScroll:true}); }
+    const studyMenu = document.getElementById('study-menu');
+    function restoreFocus() {
+      if (!popovers || !studyMenu?.matches(':popover-open')) trigger.focus({preventScroll:true});
+    }
+    // Settings is a manual popover. Opening the study drawer must dismiss it
+    // without moving focus away from the drawer's own controls.
+    studyMenu?.addEventListener('beforetoggle', event => {
+      if (event.newState === 'open' && settings.matches(':popover-open')) settings.hidePopover();
+    });
     settings.addEventListener('toggle', event => {
       if (event.newState === 'open') {
-        document.getElementById('study-menu')?.hidePopover?.();
+        studyMenu?.hidePopover?.();
         settings.scrollTop = 0;
         settings.querySelector('[popoverTargetAction="hide"]').focus({preventScroll:true});
       } else restoreFocus();
