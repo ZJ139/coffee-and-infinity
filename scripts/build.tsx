@@ -20,7 +20,7 @@ import {examTranslationUrl} from '../src/StudyDirectory';
 import {ReadingPracticeIndex,ReadingPracticePage,readingExercises,exerciseUrl,readingPracticeUrl} from '../src/ReadingPractice';
 import {WritingPracticeIndex,WritingPracticePage,practiceExams} from '../src/WritingPractice';
 import config from '../site.config.json';
-import {menuCss,onlineExam} from './study-menu';
+import {menuCss,onlineExam,frameCss,frameCode} from './study-menu';
 import {RealFunctionsDirectory,realFunctionsUrl,realFunctionsTitle} from '../src/RealFunctionsDirectory';
 import {RealFunctionsV1Directory,realFunctionsV1Url,realFunctionsV1Title} from '../src/RealFunctionsV1Directory';
 import {UstcAnalysisDirectory,ustcAnalysisUrl,ustcAnalysisTitle} from '../src/UstcAnalysisDirectory';
@@ -59,7 +59,7 @@ const algebraCode=(await readFile(path.join(root,'public/algebra-index.js'),'utf
 const fragmentCode=await readFile(path.join(root,'public/fragment-navigation.js'),'utf8');
 const linkSelectionCode=await readFile(path.join(root,'public/link-selection.js'),'utf8');
 const readerCode=await readFile(path.join(root,'public/reader.js'),'utf8');
-const siteCode=linkSelectionCode+'\n'+algebraCode+'\n'+fragmentCode+'\n'+readerCode+'\n'+await readFile(path.join(root,'public/site.js'),'utf8');
+const siteCode=linkSelectionCode+'\n'+frameCode+'\n'+algebraCode+'\n'+fragmentCode+'\n'+readerCode+'\n'+await readFile(path.join(root,'public/site.js'),'utf8');
 const siteScript=`site.${createHash('sha256').update(siteCode).digest('hex').slice(0,16)}.js`;
 const practiceCode=await readFile(path.join(root,'public/writing-practice.js'),'utf8');
 const practiceScript=`writing-practice.${createHash('sha256').update(practiceCode).digest('hex').slice(0,16)}.js`;
@@ -110,9 +110,9 @@ for(const name of await readdir(examFolder)){
   const file=path.join(examFolder,name);
   await writeFile(file,onlineExam(await readFile(file,'utf8')));
 }
-// Include the drawer in the existing fingerprinted screen stylesheet.
+// Include the drawer and frame rules in the existing fingerprinted screen stylesheet.
 const readerSheet=path.join(output,'reader.css');
-await writeFile(readerSheet,menuCss+'\n'+await readFile(readerSheet,'utf8'));
+await writeFile(readerSheet,menuCss+'\n'+await readFile(readerSheet,'utf8')+'\n'+frameCss);
 await rm(path.join(output,'site.js'));
 await rm(path.join(output,'reader.js'));
 await rename(path.join(output,'word-review.js'),path.join(output,reviewScript));

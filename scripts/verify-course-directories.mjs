@@ -27,6 +27,8 @@ export async function verifyCourseDirectories(browser, base, output) {
       }
       const first=chapters.first();
       const summary=first.locator(':scope > summary');
+      const rule=()=>first.evaluate(el=>[getComputedStyle(el).borderTopStyle,getComputedStyle(el).borderTopColor]);
+      assert.deepEqual(await rule(),['solid','rgb(16, 19, 107)'],slug+' chapter divider');
       if(!await first.evaluate(el=>el.open))await summary.click();
       await summary.press('Enter');
       assert.ok(!await first.evaluate(el=>el.open),slug+' keyboard collapse');
@@ -36,6 +38,7 @@ export async function verifyCourseDirectories(browser, base, output) {
       await summary.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await summary.click();
       assert.ok(!await first.evaluate(el=>el.open),slug+' tap collapse');
+      assert.deepEqual(await rule(),['solid','rgb(217, 119, 87)'],slug+' selected chapter divider');
       await page.goto(url+'#'+await rows.first().getAttribute('id'));
       await rows.first().waitFor({state:'visible'});
       await page.locator('.na-course details:not(.na-orbits)').evaluateAll(els=>els.forEach(el=>el.open=true));

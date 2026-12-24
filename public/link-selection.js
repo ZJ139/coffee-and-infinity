@@ -136,7 +136,11 @@
   window.visualViewport?.addEventListener('resize', schedule);
   document.fonts?.ready.then(schedule);
   addEventListener('pageshow', schedule);
-  addEventListener('pagehide', () => select(null));
+  // Back/forward cache restores the same card and ring on return. A fresh
+  // visit still starts with the default frame, without storing any new state.
+  addEventListener('pagehide', event => {
+    if (!event.persisted || !selected?.hasAttribute('data-link-replaces-border')) select(null);
+  });
 
   try {
     const pending = JSON.parse(sessionStorage.getItem('math-notes:pending-link'));

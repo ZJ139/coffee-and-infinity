@@ -170,6 +170,9 @@ test('bordered controls replace the existing box instead of drawing a second fra
   assert.equal(p.ring.style.width, '80px', 'replacement follows the original control edge');
   assert.equal(p.ring.style.height, '44px');
   assert.deepEqual(p.first.rect, {left: 20, top: 30, width: 80, height: 44}, 'selection does not resize the control');
+  p.fire('pagehide', p.blank, {persisted:true});
+  p.fire('pageshow'); p.flush();
+  assert.equal(p.ring.parentElement, p.first, 'back navigation keeps the selected card');
   p.fire('click', p.second);
   assert.ok(!p.first.hasAttribute('data-link-replaces-border'), 'deselecting restores the original border');
   assert.ok(!p.second.hasAttribute('data-link-replaces-border'));

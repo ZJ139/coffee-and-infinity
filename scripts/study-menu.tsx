@@ -5,16 +5,19 @@ import {StudyMenu} from '../src/ReaderHeader';
 import config from '../site.config.json';
 
 export const menuCss = readFileSync(new URL('../src/study-menu.css',import.meta.url),'utf8');
+export const frameCss = readFileSync(new URL('../src/screen-frames.css',import.meta.url),'utf8');
+export const frameCode = readFileSync(new URL('../src/screen-frames.js',import.meta.url),'utf8');
 const base = new URL(config.siteUrl).pathname;
 const menu = renderToStaticMarkup(<StudyMenu path="/english/"/>)
   .replaceAll('href="/', 'href="'+base);
 const mast = '<div class="mast-inner">';
 
 // The downloadable papers stay self-contained. Only online copies get the
-// shared menu. Both verification passes compare the full, rendered HTML.
+// shared menu and screen frames. Both verification passes compare the full, rendered HTML.
 export function onlineExam(html:string) {
   if (!html.includes(mast) || !html.includes('</head>') || html.includes('id="study-menu"'))
     throw new Error('整卷练习页眉缺失或已含学习目录');
-  return html.replace('</head>', () => '<style>'+menuCss+'@media print{.mast-inner .menu-button,#study-menu{display:none}}</style></head>')
+  const style = menuCss + frameCss + '@media print{.mast-inner .menu-button,#study-menu{display:none}}';
+  return html.replace('</head>', () => '<style>'+style+'</style><script>'+frameCode+'</script></head>')
     .replace(mast, () => mast+menu);
 }
