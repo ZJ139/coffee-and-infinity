@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdir, readFile} from 'node:fs/promises';
 import config from '../site.config.json' with {type:'json'};
 import {verifyReaderMath} from './verify-reader-math.mjs';
+import {verifyStudyMenu} from './verify-study-menu.mjs';
 import {verifyCourseDirectories} from './verify-course-directories.mjs';
 
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -43,6 +44,8 @@ try {
   assert.equal(pdf.status(), 200);
   assert.equal(sha(await pdf.body()), sha(await readFile('content/notes/abstract-algebra/abstract-algebra-2-3.pdf')));
   await checkSize(1440);
+  assert.ok(await page.locator('.menu-button').isHidden(), 'Desktop keeps the horizontal header');
+  await verifyStudyMenu(browser,config.siteUrl,output,url);
   const links = list.locator('a');
   assert.ok(await links.count() >= 3);
   assert.equal(await toggle.getAttribute('aria-controls'), await list.getAttribute('id'));

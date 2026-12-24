@@ -8,6 +8,17 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(proces
 const source=path.resolve('public/english/full-exams');
 let server;
 let base=process.env.EXAM_BASE_URL;
+// The standalone browser job only has Playwright. The production job also
+// installs the site's pinned React and tsx dependencies.
+let onlineExam;
+if(base){
+  const {tsImport}=await import('tsx/esm/api');
+  ({onlineExam}=await tsImport('./study-menu.tsx',import.meta.url));
+}
+async function expectedPaper(name){
+  const bytes=await readFile(path.join(source,name));
+  return onlineExam ? Buffer.from(onlineExam(bytes.toString('utf8'))) : bytes;
+}
 if(!base){
   server=createServer(async(req,res)=>{try{const name=new URL(req.url,'http://localhost').pathname.slice(1);if(!/^(?:index|202[0-6])\.html$/.test(name)){res.writeHead(404).end();return;}res.setHeader('Content-Type','text/html; charset=utf-8');res.end(await readFile(path.join(source,name)));}catch{res.writeHead(500).end();}});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -42,13 +53,13 @@ try{
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     const index=await page.goto(new URL(`index.html?review=${process.env.SOURCE_REVISION||'check'}`,base).href);
     assert.equal(index.status(),200);
-    assert.ok((await index.body()).equals(await readFile(path.join(source,'index.html'))));
+    assert.ok((await index.body()).equals(await expectedPaper('index.html')));
     await checkExamFonts(page);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     for(let year=2020;year<=2026;year++){
       const response=await page.goto(new URL(`${year}.html?review=${process.env.SOURCE_REVISION||'check'}`,base).href);
       assert.equal(response.status(),200);
-      assert.equal(createHash('sha256').update(await response.body()).digest('hex'),createHash('sha256').update(await readFile(path.join(source,`${year}.html`))).digest('hex'),'Published HTML must match the checked source');
+      assert.equal(createHash('sha256').update(await response.body()).digest('hex'),createHash('sha256').update(await expectedPaper(`${year}.html`)).digest('hex'),'Published HTML must match the checked source');
       for(let ti=1;ti<=4;ti++){
         await page.locator(`[data-section="reading${ti}"]`).click();
         const reading=page.locator('#fullContent');

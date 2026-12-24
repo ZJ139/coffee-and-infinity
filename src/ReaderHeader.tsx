@@ -35,9 +35,23 @@ function Icon({name}:{name:keyof typeof icons}) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]}/></svg>;
 }
 
+const current = (path:string,url:string) => url === '/' ? path === '/' :
+  url === '/math/' ? /^\/(math|notes|papers|essays|books|links)\//.test(path) : path.startsWith(url);
+
+export function StudyMenu({path}:{path:string}) {
+  return <>
+    <button className="menu-button icon-button" aria-label="打开学习目录" popoverTarget="study-menu"><Icon name="menu"/></button>
+    <aside id="study-menu" popover="auto" aria-label="学习目录">
+      <div className="drawer-heading"><strong>{config.title}</strong><button className="icon-button" aria-label="关闭学习目录" popoverTarget="study-menu" popoverTargetAction="hide"><Icon name="close"/></button></div>
+      <a href="/search/"><Icon name="search"/>搜索资料</a>
+      {routes.map(([url,label,icon])=><a href={url} key={url} data-icon={icon} aria-current={current(path,url)?'page':undefined}><Icon name={icon}/>{label}</a>)}
+      <h2>常用栏目</h2>
+      {shortcuts.map(([url,label,icon])=><a key={url} href={url}><Icon name={icon}/>{label}</a>)}
+    </aside>
+  </>;
+}
+
 export function SiteHeader({path}:{path:string}) {
-  const current = (url:string) => url === '/' ? path === '/' :
-    url === '/math/' ? /^\/(math|notes|papers|essays|books|links)\//.test(path) : path.startsWith(url);
   return <header className="site-header wrap">
     {/* The filter must remain available when the settings popover is closed. */}
     <svg aria-hidden="true" width="0" height="0" style={{position:'absolute'}}>
@@ -47,21 +61,14 @@ export function SiteHeader({path}:{path:string}) {
         </filter>
       </defs>
     </svg>
-    <button className="menu-button icon-button" aria-label="打开学习目录" popoverTarget="study-menu"><Icon name="menu"/></button>
+    <StudyMenu path={path}/>
     <a className="brand" href="/" aria-label={config.title+'（'+config.titleZh+'）首页'}>
       <img className="brand-mark" src="/icons/icon-192.png?v=coffee-fuller-60c0d9ff1069" width="44" height="44" alt="" aria-hidden="true"/>{config.title}
     </a>
     <nav aria-label="主导航">{routes.map(([url,label])=>
-      <a key={url} href={url} aria-current={current(url)?'page':undefined}>{label}</a>)}</nav>
+      <a key={url} href={url} aria-current={current(path,url)?'page':undefined}>{label}</a>)}</nav>
     <a className="search-link icon-button" href="/search/" aria-label="搜索"><Icon name="search"/></a>
     <button className="type-button icon-button" aria-label="阅读设置" popoverTarget="reader-settings" hidden><Icon name="type"/></button>
-    <aside id="study-menu" popover="auto" aria-label="学习目录">
-      <div className="drawer-heading"><strong>{config.title}</strong><button className="icon-button" aria-label="关闭学习目录" popoverTarget="study-menu" popoverTargetAction="hide"><Icon name="close"/></button></div>
-      <a href="/search/"><Icon name="search"/>搜索资料</a>
-      {routes.map(([url,label,icon])=><a href={url} key={url} data-icon={icon} aria-current={current(url)?'page':undefined}><Icon name={icon}/>{label}</a>)}
-      <h2>常用栏目</h2>
-      {shortcuts.map(([url,label,icon])=><a key={url} href={url}><Icon name={icon}/>{label}</a>)}
-    </aside>
     <div id="reader-settings" popover="manual" role="dialog" aria-labelledby="reader-title">
       <div className="drawer-heading">
         <strong id="reader-title">阅读设置</strong>
