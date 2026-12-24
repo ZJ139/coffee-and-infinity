@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第13章　常微分方程边值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={13.6 施图姆–刘维尔特征值问题},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 13.6 施图姆–刘维尔特征值问题\par}\vspace{6pt}
+{\large 第13章　常微分方程边值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把两端固定的单位长弦分为 \(16\) 段，在 \(15\) 个内点记录振形。对 \(y(x)=\sin(16\pi x)\)，每个读数都是零。若改为 \(\sin(15\pi x)\)，它在这些点上的绝对值竟与 \(\sin(\pi x)\) 完全相同。
+
+试写出两组读数之间的符号关系。既然同一组节点能看见第一阶和第十五阶振动，为什么对两者频率平方的估计会相差如此悬殊？
+
+\textbf{教材范围}　第 373---375 页 §13.6、式 (13.22)、(13.23) 及第 383---384 页习题 13.8、13.9。补证连续特征值的排列，说明残差定位与按序号配对之间还差什么条件。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{13.6.1 什么参数能让弦两端固定}\label{ux4ec0ux4e48ux53c2ux6570ux80fdux8ba9ux5f26ux4e24ux7aefux56faux5b9a}
+
+把上一节的外力换成与位移成正比的项。要找出使下面的齐次问题有非零解的参数 \(\lambda\)，
+
+\[
+-(py')'+ry=\lambda y,\qquad y(a)=y(b)=0.
+\]
+
+其中 \(p\in C^1[a,b]\)，\(p\ge c_0>0\)，\(r\) 连续且非负。用 \(\overline y\) 乘方程后作分部积分，得到
+
+\[
+\lambda=\frac{\displaystyle\int_a^b(p|y'|^2+r|y|^2)\,\mathrm dx}
+{\displaystyle\int_a^b|y|^2\,\mathrm dx}>0.
+\]
+
+分子若为零，\(y\) 必为常数，端点条件会迫使它恒为零。这也说明即使允许复值解，特征值仍然是正实数。对两个不同特征值的实特征函数分别乘上对方后积分，相减消去对称项，得 \(\int_a^b y_1y_2\,\mathrm dx=0\)。
+
+当 \(p=1\)、\(r=0\) 时，记 \(\ell=b-a\)。先满足左端条件，再令右端值为零，便得到
+
+\[
+\lambda_m=\left(\frac{m\pi}{\ell}\right)^2,\qquad
+y^{(m)}(x)=\sin\frac{m\pi(x-a)}{\ell},\quad m=1,2,\ldots .
+\]
+
+这里上标 \((m)\) 标记振形序号。一般系数下，正弦公式失效，依然能按解在区间内经过的零点个数排序。
+
+\textbf{补证（数转角）}　令 \(z=py'\)。非零解的 \(y,z\) 不能在同一点同时为零，否则初值问题的唯一性给出零解。将解按常数缩放，使 \(y(a)=0\)，\(z(a)=1\)。写成
+
+\[
+y=\rho\sin\theta,\qquad z=\rho\cos\theta,\qquad
+\rho>0,\quad\theta(a)=0,
+\]
+
+其中角度沿曲线连续选取，不在每圈结束时归零。由 \(y'=z/p\)，\(z'=(r-\lambda)y\) 得
+
+\[
+\theta'=\frac{zy'-yz'}{y^2+z^2}
+=\frac{\cos^2\theta}{p}+(\lambda-r)\sin^2\theta .
+\]
+
+右端记为 \(F(x,\theta,\lambda)\)。它对角度和参数连续可微。由初值问题对参数的可微性，\(v=\partial_\lambda\theta\) 满足 \(v'=F_\theta v+\sin^2\theta\)，\(v(a)=0\)。积分因子法给出
+
+\[
+v(b)=\int_a^b\exp\left(\int_s^b F_\theta(t,\theta(t),\lambda)\,\mathrm dt\right)
+\sin^2\theta(s)\,\mathrm ds>0.
+\]
+
+严格正性来自 \(\theta'(a)>0\)。所以终点角随 \(\lambda\) 严格增大。取 \(\lambda=0\) 时，只要 \(y\ge0\) 就有 \(z'\ge0\)，从 \(z(a)=1\) 出发，\(y\) 严格上升且 \(z\) 为正，故 \(0<\theta(b)<\pi/2\)。
+
+再设 \(P=\max p\)，\(\lambda\ge\max r+K^2\)，\(K>0\)。此时 \(\theta'\ge P^{-1}\cos^2\theta+K^2\sin^2\theta\)。角度每增加 \(\pi\)，所用的区间长度至多为
+
+\[
+\int_0^\pi\frac{\mathrm dt}{P^{-1}\cos^2t+K^2\sin^2t}
+=\frac{\pi\sqrt P}{K},
+\]
+
+其中在两个半段分别令 \(u=\tan t\)。故终点角可任意大。由连续性和严格单调性，每个 \(m\pi\) 恰对应一个正特征值 \(\lambda_m\)。在 \(\theta=k\pi\) 处总有 \(\theta'=1/p>0\)，所以只会向上穿过该值，第 \(m\) 个振形在开区间内恰有 \(m-1\) 个零点。
+
+\Needspace{6\baselineskip}\section{13.6.2 网格能容纳多少个振形}\label{ux7f51ux683cux80fdux5bb9ux7eb3ux591aux5c11ux4e2aux632fux5f62}
+
+沿用上一节的等距网格及中点通量。令 \(Y_0=Y_n=0\)，内部向量 \(Y\) 满足 \(MY=\Lambda Y\)，其中
+
+\[
+\begin{aligned}
+M_{jj}&=\frac{p_{j-1/2}+p_{j+1/2}}{h^2}+r_j,\qquad 1\le j\le n-1,\\
+M_{j,j+1}&=M_{j+1,j}=-\frac{p_{j+1/2}}{h^2},\qquad 1\le j\le n-2.
+\end{aligned}
+\]
+
+第 373 页的上下副对角元应限于这个 \((n-1)\) 阶矩阵内。它的正定性已在 §13.5 证明。给定 \(Y_1\) 后，各行可依次唯一确定 \(Y_2,\ldots,Y_{n-1}\)，因为副对角元非零。若 \(Y_1=0\)，整列皆为零。因此每个特征空间只有一维，再用实对称矩阵可正交对角化，得到 \(n-1\) 个互异的正特征值。具体求值可沿用第五章的对称矩阵算法。
+
+\Needspace{13\baselineskip}
+
+\Needspace{6\baselineskip}\section{13.6.3 残差究竟定位了谁}\label{ux6b8bux5deeux7a76ux7adfux5b9aux4f4dux4e86ux8c01}
+
+在网格上采样一个连续特征函数，记内部向量为 \(u\)，连续特征值为 \(\lambda\)。将它代入矩阵方程，得 \(T=(M-\lambda I)u\)。当 \(u\ne0\) 时，式 (13.23) 的直接结论为
+
+\[
+\min_{1\le k<n}|\lambda-\Lambda_k|
+\le\frac{\|T\|_2}{\|u\|_2}.
+\]
+
+\textbf{证明}　取 \(M\) 的标准正交特征向量组 \(v_k\)，设 \(u=\sum_k c_kv_k\)，则
+
+\[
+\|T\|_2^2=\sum_k|c_k|^2(\Lambda_k-\lambda)^2
+\ge\min_k|\Lambda_k-\lambda|^2\,\|u\|_2^2 .
+\]
+
+这就是定理 5.15 在本节的应用。要断定找到的恰是第 \(m\) 个特征值，还需编号依据，例如解析求出离散谱并证明有序。若 \(u=0\)，即使 \(T=0\) 也没有定位信息。
+
+对固定的连续振形，若有 §13.5 的光滑性，分子各项均为 \(O(h^2)\)。分母也随网格变化。由黎曼和，
+
+\[
+h\|u\|_2^2\longrightarrow\int_a^b|y(x)|^2\,\mathrm dx>0.
+\]
+
+因此分子至多为 \(O(\sqrt n\,h^2)\)，分母与 \(\sqrt n\) 同阶，商才是 \(O(h^2)\)。这里常数依赖于振形，不能据此对全部序号作统一估计。
+
+\Needspace{6\baselineskip}\section{13.6.4 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 13.8　振荡边值问题的共振}\label{ux4e60ux9898-13.8-ux632fux8361ux8fb9ux503cux95eeux9898ux7684ux5171ux632f}
+
+求 \(-y''-a^2y=0\) 在 \([0,1]\) 上满足 \(y(0)=0\)、\(y(1)=1\) 的解及中心差分解，求误差首项并说明参数限制。
+
+\textbf{解}　这里 \(a\) 是实参数。令 \(k=|a|\)。若 \(k=0\)，两解都是直线 \(y=x\)。若 \(k>0\)，左端条件要求解为正弦的倍数。于是 \(k\notin\pi\mathbb N\) 时 \(y(x)=\sin(kx)/\sin k\)，而 \(k\) 为 \(\pi\) 的正整数倍时，右端要求无法满足。
+
+离散递推为 \(Y_{j+1}-(2-k^2h^2)Y_j+Y_{j-1}=0\)。先设 \(0<kh<2\)，取 \(0<\theta<\pi\) 使
+
+\[
+\cos\theta=1-\frac{k^2h^2}{2},\qquad
+\omega=\frac{\theta}{h}=\frac2h\arcsin\frac{kh}{2}.
+\]
+
+用正弦加法公式并代入两端条件，有 \(Y_j=\sin(\omega x_j)/\sin\omega\)。这里还要排除 \(\sin\omega=0\)，即
+
+\[
+k=\frac2h\sin\frac{m\pi}{2n},\qquad 1\le m<n.
+\]
+
+此时所有满足左端的离散解都在右端取零。固定网格的共振点与连续问题的共振点不同。
+
+固定非共振的 \(k>0\)，令 \(h\to0\)。由 \(\omega=k+k^3h^2/24+O(h^4)\)，对频率作泰勒展开，
+
+\[
+Y_j-y(x_j)=\frac{k^3h^2}{24}
+\frac{x_j\cos(kx_j)\sin k-\sin(kx_j)\cos k}{\sin^2 k}
++O(h^4).
+\]
+
+对固定 \(k\)，余项关于 \(j\) 一致。若 \(k\) 逼近共振点，分母会很小。由于 \(r=-k^2<0\)，定理 13.4 的非负性条件不满足。
+
+补看粗网格。若 \(kh=2\)，重根为 \(-1\)，解为 \(Y_j=(-1)^{j-n}j/n\)。若 \(kh>2\)，令 \(\cosh\eta=k^2h^2/2-1\)，\(\eta>0\)，则 \(Y_j=(-1)^{j-n}\sinh(j\eta)/\sinh(n\eta)\)。可见 \(kh<2\) 是使用上面正弦表达式的条件。
+
+\Needspace{15\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{习题 13.9　离散正弦的误差}\label{ux4e60ux9898-13.9-ux79bbux6563ux6b63ux5f26ux7684ux8befux5dee}
+
+比较 \(-y''=\lambda y\) 在单位区间上齐次定端问题的连续谱和离散谱，证明教材给出的误差界。
+
+\textbf{解}　连续解已得 \(\lambda_m=m^2\pi^2\)，\(y(x)=\sin(m\pi x)\)。对 \(1\le m<n\)，将 \(Y_j=\sin(m\pi j/n)\) 代入差分方程。令 \(t=m\pi h\)，便得
+
+\[
+\mu_m=\frac{2(1-\cos t)}{h^2}=\frac4{h^2}\sin^2\frac t2.
+\]
+
+这些值严格递增，数目等于矩阵阶数，故正好按序配对。由 \(|\sin(t/2)|\le t/2\) 和余弦的四阶余项，
+
+\[
+0\le \lambda_m-\mu_m\le\frac{m^4\pi^4h^2}{12}.
+\]
+
+对这个采样向量，\(T=(\mu_m-\lambda_m)u\)，所以式 (13.23) 右端恰为上述同序误差。若先把四阶导数逐点用 \((m\pi)^4\) 代替，再用 \(\sum_{j=1}^{n-1}\sin^2(m\pi j/n)=n/2\)，所得上界会多一个 \(\sqrt{2(n-1)/n}\)。这个求和式来自倍角公式和单位根之和。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/mesh-spectrum.pdf}
+\par\smallskip\small 图 13.6.1　令 \(z=m\pi/32\)。蓝线为 \((\sin z/z)^2\)，橙点为 \(n=16\) 的十五个特征值比。第一阶相对误差约为 \(0.32\%\)，第十五阶约为 \(54.33\%\)。\end{minipage}\end{center}
+
+开头两组读数满足 \(\sin(15\pi j/16)=(-1)^{j+1}\sin(\pi j/16)\)。交替变号使相邻差很大。若始终取 \(m=n-1\)，即使网格不断加密，比值仍趋于 \(4/\pi^2\)。固定 \(m\) 才有误差首项 \(m^4\pi^4 h^2/12\)，教材所说第十阶误差约为第一阶的一万倍应在两者都已充分分辨时理解。
+
+\Needspace{13\baselineskip}
+
+\Needspace{6\baselineskip}\section{13.6.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　零残差的陷阱}\label{ux95eeux9898-a-ux96f6ux6b8bux5deeux7684ux9677ux9631}
+
+取 \(m=2n+1\)，采样连续振形会得到什么？能否由读数反推它的原始序号？
+
+\textbf{解}　\(\sin((2n+1)\pi j/n)=\sin(\pi j/n)\)，所以它代入第一阶离散方程的残差完全为零。所有 \(m=2kn+1\) 都给出这组数据。没有频率范围的先验信息时，原始序号无法确定。
+
+\Needspace{6\baselineskip}\subsection{问题 B　前十阶都要达到百分之一}\label{ux95eeux9898-b-ux524dux5341ux9636ux90fdux8981ux8fbeux5230ux767eux5206ux4e4bux4e00}
+
+给出保证前十个特征值的相对误差均不超过 \(1\%\) 的充分等分数。
+
+\textbf{解}　由习题 13.9，相对误差不超过 \((m\pi/n)^2/12\)。取 \(n\ge\lceil10\pi/\sqrt{0.12}\rceil=91\) 即可。这里控制的是频率平方的相对误差。
+
+\Needspace{6\baselineskip}\subsection{问题 C　加一条均匀回复力}\label{ux95eeux9898-c-ux52a0ux4e00ux6761ux5747ux5300ux56deux590dux529b}
+
+若 \(p=1\)，\(r\) 从零改为常数 \(c>0\)，离散特征值的绝对误差和相对误差怎样变化？
+
+\textbf{解}　连续算子加上 \(cI\)，矩阵也加上 \(cI\)，两列特征值均上移 \(c\)，振形不变。绝对误差不变，相对误差乘上 \(\lambda_m/(\lambda_m+c)\)。
+
+\Needspace{6\baselineskip}\subsection{问题 D　何时连方向也可信}\label{ux95eeux9898-d-ux4f55ux65f6ux8fdeux65b9ux5411ux4e5fux53efux4fe1}
+
+设 \(\|u\|_2=1\)，除 \(\Lambda_s\) 外，所有离散特征值与 \(\lambda\) 的距离至少为 \(\gamma>0\)。证明 \(u\) 到直线 \(\operatorname{span}\{v_s\}\) 的距离不超过 \(\|T\|_2/\gamma\)。
+
+\textbf{证明}　沿用正交展开，去掉第 \(s\) 项后有 \(\|T\|_2^2\ge\gamma^2\sum_{k\ne s}|c_k|^2\)。右侧的和正是所求距离的平方。谱间隔很小时，即便残差小，方向仍可能难以区分。
+
+\Needspace{6\baselineskip}\section{13.6.6 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+请分别解释三个判断需要的条件。能否将残差除以采样向量的范数，取决于采样是否全零。能否指定一个特征值的序号，需要配对依据。能否准确分辨高阶振形，则要考察每个波长内有多少个网格段。
+
+\end{document}

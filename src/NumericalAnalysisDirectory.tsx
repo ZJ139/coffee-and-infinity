@@ -33,6 +33,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const rkNote=notes.get('notes/numerical-analysis/ch12-s5.md');
   const stiffNote=notes.get('notes/numerical-analysis/ch12-s11.md');
   const implicitNote=notes.get('notes/numerical-analysis/ch12-s12.md');
+  const errorNote=notes.get('notes/numerical-analysis/ch13-s3.md');
+  const numerovNote=notes.get('notes/numerical-analysis/ch13-s8.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -635,6 +637,50 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>在教材的步长下，显式法每步把快分量乘以 −55，隐式法则乘以 1/57。没有快分量时，两法都只看到缓慢衰减。</noscript>
           <p>参看<a href={entryUrl(stiffNote)+'/'}> §12.11 刚性方程组</a>、<a href={entryUrl(implicitNote)+'/'}> §12.12 隐式龙格–库塔法</a>。</p>
           <script defer src="/stiff-modes.js"/>
+        </details>}
+        {errorNote&&numerovNote&&<details className="lecture-toc-chapter na-orbits" id="boundary-experiment">
+          <summary>边值问题实验　三点公式能算到四阶吗？</summary>
+          <p>两端固定为零，在单位区间解 −y″ = g。先用四次真解，再换成六次真解。将网格加密一倍，比较两种方法的最大误差缩小了几倍。</p>
+          <div hidden data-boundary-ui="">
+            <div className="na-controls">
+              <label>真解　<select data-case="" defaultValue="4">
+                <option value="4">x²(1 − x)²</option><option value="6">x⁶ − x</option>
+              </select></label>
+              <label>等分数 n = <output data-size=""/><input data-mesh="" type="range" min="2" max="64" step="2" defaultValue="8" aria-label="网格等分数"/></label>
+              <div className="na-controls">{[2,8,16,32,64].map(n=><button key={n} type="button" data-jump={n}>{n} 段</button>)}</div>
+            </div>
+            <svg viewBox="0 0 340 222" data-trajectory="" role="img" aria-labelledby="boundary-title boundary-reading">
+              <title id="boundary-title">横轴为位置，纵轴为绝对误差除以相应的步长幂。蓝色实线为中心差分，橙色虚线为四阶法。</title>
+              <g fontSize="15" fill="currentColor">
+                {[0,1,2,3,4,5].map(i=><g key={i}>
+                  <path d={'M47 '+(185-i*32)+'H323'} stroke="currentColor" opacity={i ? .17 : .65}/>
+                  <text data-tick={i} x="39" y={190-i*32} textAnchor="end"/>
+                </g>)}
+                {[0,.25,.5,.75,1].map(x=><text key={x} x={47+x*276} y="209" textAnchor="middle">{x}</text>)}
+              </g>
+              <polyline data-curve="0" fill="none" stroke="#10136B" strokeWidth="2.5"/>
+              <polyline data-curve="1" fill="none" stroke="#D97757" strokeWidth="2.5" strokeDasharray="6 4"/>
+              {['#10136B','#D97757'].map((color,i)=><circle key={i} data-mid={i} cx="185" r="4.5" fill={color} stroke="white"/>)}
+            </svg>
+            <p>横轴是位置，圆点标记中点。纵轴将每个节点的绝对误差除以步长的相应次幂，蓝实线除以 h²，橙虚线除以 h⁴。表中列出未经缩放的最大绝对误差。</p>
+            <div id="boundary-reading" aria-live="polite" aria-atomic="true">
+              <table>
+                <thead><tr><th scope="col">网格</th><th scope="col">中心差分</th><th scope="col">四阶法</th></tr></thead>
+                <tbody>{[0,1].map(i=><tr key={i}><th scope="row" data-n={i}/><td data-low={i}/><td data-high={i}/></tr>)}
+                  <tr><th scope="row">误差比</th><td data-ratio="0"/><td data-ratio="1"/></tr>
+                </tbody>
+              </table>
+              <p data-conclusion=""/>
+            </div>
+            <details>
+              <summary>怎样从原方程算出图中的点？</summary>
+              <p>四次与六次两例的 g 分别为 −2 + 12x − 12x² 和 −30x⁴。三对角矩阵主对角为 2，两条邻对角为 −1。中心差分在右端填入 h² 乘以该点的 g。四阶法先把左、中、右的 g 按 1、10、1 加权求和再除以 12。</p>
+              <p>对 n 段和 2n 段分别用追赶法求解，每次用时与存储量都随段数线性增长。使用双精度，中途不取整。误差比取粗网格最大误差除以细网格最大误差。理论误差为零时保留浮点计算值，不给误差比。</p>
+            </details>
+          </div>
+          <noscript>四次真解下，中心差分最大误差为 h² 的四分之一，四阶法在精确运算下没有误差。换成六次真解，四阶法最大误差等于 h⁴ 的八分之三。</noscript>
+          <p>参看<a href={entryUrl(errorNote)+'/'}> §13.3 误差分析</a>、<a href={entryUrl(numerovNote)+'/'}> §13.8 注记</a>。</p>
+          <script defer src="/boundary-mesh.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}

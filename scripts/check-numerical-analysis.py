@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–12.13。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–13.8。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1769,10 +1769,114 @@ def multistep_methods(verify_text):
     print("§12.6–12.13 亚当斯权重、四组阶条件、14 条起步轨道、表 12.1 全 13 行、BDF1–6、RK4 与高斯法复算通过。")
 
 
+def shooting_branches():
+    """§13.7：全区间 RK4 打靶与半区间能量积分独立复算。"""
+    def shoot(t, n):
+        h = 2.0/n
+        def slope(u):
+            y, v, w, z = u
+            return v, y*y, z, 2*y*w
+
+        def offset(u, k, step):
+            return tuple(a+step*b for a, b in zip(u, k))
+
+        u = (1., t, 0., 1.)
+        for j in range(n):
+            a = slope(u)
+            b = slope(offset(u, a, h/2))
+            c = slope(offset(u, b, h/2))
+            d = slope(offset(u, c, h))
+            u = offset(u, [(p+2*q+2*r+s)/6 for p, q, r, s in zip(a, b, c, d)], h)
+            if j+1 == n//2:
+                center = u[0]
+        return u[0]-1, u[2], center
+
+    def newton(t, n):
+        for k in range(12):
+            f, df, center = shoot(t, n)
+            if abs(f) <= 1e-12:
+                return t, center, df, k
+            check(abs(df) > 1e-8, "打靶导数过小")
+            t -= f/df
+        raise AssertionError("打靶迭代未达容差")
+
+    # y=m+(1-m)z² 消去能量积分的根式奇点，复化辛普森求积。
+    def duration(m, n=512):
+        def value(j):
+            y = m+(1-m)*(j/n)**2
+            return math.sqrt(6*(1-m)/(y*y+y*m+m*m))
+        return (value(0)+value(n)+math.fsum((4 if j%2 else 2)*value(j)
+                                             for j in range(1,n)))/(3*n)
+
+    for initial, lo, hi, t8, m8 in [(-7., -5., -3., -6.75568420, -4.07079994),
+                                     (-.5, .5, .9, -.65251609, .71225634)]:
+        check((duration(lo)-1)*(duration(hi)-1) < 0, "打靶半程时间包根")
+        for _ in range(44):
+            mid = (lo+hi)/2
+            if (duration(mid) > 1) == (mid > 0):
+                lo = mid
+            else:
+                hi = mid
+        m = (lo+hi)/2
+        exact = -math.sqrt(2*(1-m**3)/3)
+        check(round(m, 8) == m8 and round(exact, 8) == t8, "能量积分核对初斜率及中点")
+        check(abs(duration(m,1024)-1) < 1e-10, "能量积分加密")
+        coarse = newton(initial, 512)
+        t, center, df, k = newton(initial, 1024)
+        check(abs(t-exact) < 2e-9 and abs(center-m) < 2e-9, "独立打靶复算")
+        check(abs(coarse[0]-t) < 2e-8 and abs(coarse[1]-center) < 2e-8, "打靶步长减半")
+        check(abs(df-(shoot(t+1e-5,1024)[0]-shoot(t-1e-5,1024)[0])/2e-5) < 1e-7,
+              "变分方程与中心差商")
+
+
+def boundary_problems():
+    """Check discrete equations with exact fractions, independent of the browser solver."""
+    F = Fraction
+    for n in range(2, 65, 2):
+        h = F(1,n)
+        grid = [j*h for j in range(n+1)]
+        for degree in (4,6):
+            y = [x*x*(1-x)**2 if degree==4 else x**6-x for x in grid]
+            g = [-2+12*x*(1-x) if degree==4 else -30*x**4 for x in grid]
+            for order in (2,4):
+                rhs = [g[j] if order==2 else (g[j-1]+10*g[j]+g[j+1])/12 for j in range(1,n)]
+                # Discrete integration twice. End at zero by fixing the initial slope.
+                slope = h*sum((1-j*h)*v for j,v in enumerate(rhs,1))
+                u = [F(0),slope*h]
+                for v in rhs:
+                    u.append(2*u[-1]-u[-2]-h*h*v)
+                check(u[-1]==0, "两次离散积分的右端值")
+                e = [a-b for a,b in zip(y,u)]
+                if degree==4:
+                    expected = [-x*(1-x)*h**2 if order==2 else F(0) for x in grid]
+                elif order==4:
+                    expected = [F(3,2)*h**4*x*(1-x) for x in grid]
+                    check(max(e)==F(3,8)*h**4, "习题 13.5 反例")
+                else:
+                    expected = [h*h*(5*(x**4-x)-3*h*h*(x*x-x))/2 for x in grid]
+                check(e==expected, f"第十三章逐点误差 {degree}, {order}, {n}")
+        y0, y1 = h*h/2, h**3+h*h*(1-h)/2
+        check(2*((1+h)*y0-y1)/h**2==0, "混合边界的首行")
+        for m in range(1,n):
+            t = m*math.pi/n
+            lam, mu = (m*math.pi)**2, 4*n*n*math.sin(t/2)**2
+            check(0<lam-mu<=lam*lam/(12*n*n), "离散正弦的特征值误差")
+    # Taylor moments for three-node averaging, applied at x=0 with h=1.
+    def residual(k):
+        return (F(k*(k-1),6)-2)/math.factorial(k)
+    check([residual(k) for k in (4,6,8)]==[0,F(1,240),F(11,60480)], "习题 13.3—13.4")
+    slopes = [1/(1+F(2*j+1,8)) for j in range(4)]
+    check([round(4*float(a/sum(slopes)),3) for a in slopes]==[1.286,1.052,.890,.772],
+          "等通量折线斜率")
+    shooting_branches()
+    print("§13.1–13.8 两种多项式与 32 种网格、罗宾边界、等通量折线、离散谱、四阶余项与两支打靶解复算通过。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
     args = parser.parse_args()
+    boundary_problems()
     linear_systems()
     least_squares()
     special_matrices()

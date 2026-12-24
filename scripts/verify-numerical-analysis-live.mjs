@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=94);
+assert.ok(entries.length>=102);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -892,6 +892,72 @@ try{
     await layout('stiff-modes');
     console.log('Stiff modes: 117 states, modal and total values, graph, presets and keyboard verified.');
   }
+  {
+    const lab=page.locator('#boundary-experiment');
+    const target=directory+'#boundary-experiment';
+    await visit(note(dir+'ch13-s3.md'),async()=>assert.ok(await link(target)));
+    await visit(target,async()=>{
+      await lab.locator('[data-boundary-ui]').waitFor({state:'visible',timeout:10000});
+    });
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch13-s3.md'),note(dir+'ch13-s8.md')]);
+    const slider=lab.locator('[data-mesh]');
+    await slider.press('Home');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.getAttribute('aria-valuetext'),'4 等分');
+    for(const degree of [4,6]){
+      await lab.locator('[data-case]').selectOption(String(degree));
+      const states=await lab.evaluate(el=>{
+        const mesh=el.querySelector('[data-mesh]');
+        const read=key=>[...el.querySelectorAll('[data-'+key+']')];
+        const values=key=>read(key).map(c=>c.textContent);
+        return Array.from({length:32},(_,i)=>{
+          mesh.value=String(2*i+2);
+          mesh.dispatchEvent(new Event('input',{bubbles:true}));
+          return {curves:read('curve').map(c=>c.getAttribute('points').split(/[ ,]/).map(Number)),
+            mid:read('mid').map(c=>Number(c.getAttribute('cy'))),
+            low:values('low'),high:values('high'),n:values('n'),ratio:values('ratio')};
+        });
+      });
+      for(const [k,state] of states.entries()){
+        const n=2*k+2;
+        assert.deepEqual(state.n,[n+' 段',2*n+' 段']);
+        for(const order of [2,4]){
+          // Closed forms from the discrete error equation, independent of elimination.
+          const error=(m,j)=>{
+            const x=j/m,h=1/m;
+            if(order===4)return degree===4?0:1.5*x*(1-x)*h**4;
+            return degree===4?x*(1-x)*h*h:
+              h*h*(2.5*(x-x**4)-1.5*h*h*x*(1-x));
+          };
+          const points=state.curves[order/2-1],scale=degree===4 ? .1 : .25;
+          assert.equal(points.length,2*n+2);
+          for(let j=0;j<=n;j++){
+            const y=185-32*error(n,j)*n**order/scale;
+            assert.ok(Math.abs(points[2*j]-(47+276*j/n))<1e-8);
+            assert.ok(Math.abs(points[2*j+1]-y)<.0001);
+            if(2*j===n)assert.ok(Math.abs(state.mid[order/2-1]-y)<.0001);
+          }
+          const peaks=[n,2*n].map(m=>Math.max(...Array.from({length:m+1},(_,j)=>error(m,j))));
+          (order===2?state.low:state.high).forEach((v,i)=>{
+            const observed=Number(v.replace('−','-'));
+            assert.ok(Math.abs(observed-peaks[i])<=peaks[i]*.00051+1e-12);
+          });
+          const ratio=state.ratio[order/2-1];
+          if(!peaks[1])assert.equal(ratio,'—');
+          else assert.ok(Math.abs(Number(ratio)-peaks[0]/peaks[1])<.00051);
+        }
+      }
+      await layout('boundary-'+degree);
+    }
+    for(const n of [2,8,16,32,64]){
+      await lab.locator('[data-jump="'+n+'"]').click();
+      assert.equal(await slider.inputValue(),String(n));
+    }
+    await lab.locator('details summary').click();
+    await layout('boundary-method');
+    console.log('Boundary values: 64 states, two grid sizes, both methods, curves, controls and keyboard verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -951,7 +1017,7 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=139);
+      assert.ok(exerciseLinks.size>=148);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }
