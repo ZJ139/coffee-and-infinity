@@ -50,3 +50,13 @@ test('legacy paragraph labels style only the leading emphasis and preserve the e
     ['s-statement', 's-statement', 's-proof', 's-example', 's-proof', 's-example']);
   assert.equal(styled.replace(' data-page-style="s"', '').replace(/ class="s-(statement|example|proof)"/g, ''), plain);
 });
+
+test('only a result label’s Latin names get a lighter cut, leaving prose and math intact', () => {
+  const body = '## 1 Cauchy 不等式\n\n> **Riemann–Lebesgue 引理**\n> Riemann 正文。\n\n**定理 2（Hölder 不等式）**　正文 $x>0$。';
+  const html = renderToStaticMarkup(createElement(Markdown, {body, pageStyle:'s'}));
+  assert.deepEqual([...html.matchAll(/<span class="theorem-latin">([^<]+)<\/span>/g)].map(m=>m[1]),
+    ['Cauchy','Riemann–Lebesgue','Hölder']);
+  assert.ok(html.includes('Riemann 正文。'));
+  assert.ok(html.includes('定理 2（'));
+  assert.equal((html.match(/<math\b/g)||[]).length,1);
+});

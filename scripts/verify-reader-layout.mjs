@@ -110,6 +110,7 @@ try {
   await verifyReaderMath(browser, config.siteUrl, output);
   await verifyCourseDirectories(browser, config.siteUrl, output);
   await verifyFrames();
+  await verifyExamYearsAndTheorem();
   console.log('Reader layout passed:', url, 'sidebar, position, storage, keyboard, print, typography and PDF');
 } catch (error) {
   await capture('failure').catch(() => {});
@@ -126,7 +127,7 @@ async function verifyFrames() {
     const navy = 'rgb(16, 19, 107)', orange = 'rgb(217, 119, 87)';
     const edge = el => {
       const css = getComputedStyle(el);
-      return [css.borderTopColor,css.borderTopStyle,css.boxShadow.includes('inset')];
+      return [css.borderTopColor,css.borderTopStyle,css.borderTopWidth,css.borderTopLeftRadius,css.boxShadow];
     };
     const layout = el => {
       const css = getComputedStyle(el);
@@ -142,16 +143,17 @@ async function verifyFrames() {
       assert.ok(await cards.count() >= 2, path+' card count');
       const first = cards.first();
       const before = await first.evaluate(layout);
-      assert.deepEqual(await first.evaluate(edge),[navy,'solid',true],path+' resting frame');
+      assert.deepEqual(await first.evaluate(edge),[navy,'solid','2px','12px','none'],path+' resting frame');
       await first.tap();
       const ring = first.locator('.link-selection-ring');
       assert.equal(await ring.count(),1);
-      assert.deepEqual(await ring.evaluate(edge),[orange,'solid',false],path+' single selected frame');
+      assert.deepEqual(await ring.evaluate(edge),[orange,'solid','2px','12px','none'],path+' single selected frame');
       assert.equal(await ring.evaluate(el=>getComputedStyle(el).borderTopWidth),'2px');
       assert.deepEqual(await first.evaluate(layout),before,path+' selection moved the card');
+      await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await mobile.screenshot({path:output+'/'+path.slice(0,-1)+'-frames.png'});
       await cards.nth(1).tap();
-      assert.deepEqual(await first.evaluate(edge),[navy,'solid',true],path+' released frame');
+      assert.deepEqual(await first.evaluate(edge),[navy,'solid','2px','12px','none'],path+' released frame');
       assert.equal(await cards.nth(1).locator('.link-selection-ring').count(),1);
       await mobile.locator('body').dispatchEvent('click');
       assert.equal(await mobile.locator('.link-selection-ring').count(),0);
@@ -159,5 +161,50 @@ async function verifyFrames() {
     }
   } finally {
     await mobile.close();
+  }
+}
+
+// Use the actual English category click, including its browser history.
+// No prevented navigation or DOM fixtures for this pass.
+async function verifyExamYearsAndTheorem() {
+  const phone = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  try {
+    const years = phone.locator('.exam-year:visible');
+    const menu = phone.locator('.english-filters');
+    await phone.goto(new URL('english/',config.siteUrl).href);
+    await phone.locator('.english-primary [data-filter="exams"]').tap();
+    await years.first().waitFor();
+    assert.ok(await menu.isHidden());
+    assert.equal(await phone.locator('[data-entry]:visible').count(),0);
+    assert.equal(await phone.locator('.page-heading h1').textContent(),'往年考研真题');
+    assert.equal(await years.count(),29);
+    assert.equal(new Set(await years.locator('.exam-year-link span:first-child').allTextContents()).size,29);
+    assert.equal(await years.locator('.exam-download[download]').count(),29);
+    assert.equal(await years.locator('a[href*="/full-exams/"]').count(),7);
+    assert.equal(await years.first().locator('.exam-download').evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
+    await phone.evaluate(()=>document.fonts.ready);
+    await phone.screenshot({path:output+'/exam-years.png'});
+    await phone.locator('#query').fill('2024');
+    await phone.locator('.search-form button').tap();
+    assert.equal(await years.count(),1);
+    assert.match(await years.first().innerText(),/2024/);
+    await phone.goBack();
+    await phone.waitForFunction(()=>document.querySelectorAll('.exam-year:not([hidden])').length===29);
+    await phone.goBack();
+    await menu.waitFor();
+    assert.ok(await phone.locator('[data-exam-directory]').isHidden());
+    console.log('English exam index verified: 29 years, seven online papers, search, back and no repeated menu');
+
+    const note = sha('notes/real-functions-v1/ch04-s3.md').slice(0,24);
+    await phone.goto(new URL('notes/'+note+'/',config.siteUrl).href);
+    const name = phone.locator('.s-box-theorem .theorem-latin').filter({hasText:'Riemann–Lebesgue'}).first();
+    await name.waitFor();
+    await name.evaluate(async el=>{await document.fonts.ready;el.scrollIntoView({block:'center',behavior:'instant'});});
+    assert.deepEqual(await name.evaluate(el=>[getComputedStyle(el).fontWeight,getComputedStyle(el).webkitTextStrokeWidth]),['350','0px']);
+    assert.equal(await name.locator('xpath=..').evaluate(el=>getComputedStyle(el).fontWeight),'400');
+    await phone.screenshot({path:output+'/theorem-latin.png'});
+    console.log('Riemann–Lebesgue verified: Latin 350, CJK 400, zero stroke');
+  } finally {
+    await phone.close();
   }
 }
