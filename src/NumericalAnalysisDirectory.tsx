@@ -29,6 +29,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
   const gaussDirect=notes.get('notes/numerical-analysis/ch10-s3.md');
   const splineIntro=notes.get('notes/numerical-analysis/ch11-s1.md');
   const cubicNote=notes.get('notes/numerical-analysis/ch11-s4.md');
+  const eulerNote=notes.get('notes/numerical-analysis/ch12-s2.md');
+  const rkNote=notes.get('notes/numerical-analysis/ch12-s5.md');
   const sections=catalog.chapters.flatMap(c=>c.sections);
   const published=sections.filter(s=>notes.has(s.sourcePath));
   const next=sections.find(s=>!notes.has(s.sourcePath));
@@ -539,6 +541,48 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <noscript>自然边界下，出发速度为 −1/8，里程在六分之一时刻降至 −1/72。把终点加速度改成 6，就能还原 x³。</noscript>
           <p>参看<a href={entryUrl(splineIntro)+'/'}> §11.1 三个里程读数</a>与<a href={entryUrl(cubicNote)+'/'}> §11.4 自然三次样条</a>。</p>
           <script defer src="/spline-endpoints.js"/>
+        </details>}
+        {eulerNote&&rkNote&&<details className="lecture-toc-chapter na-orbits" id="ode-experiment">
+          <summary>单步法实验　一直在衰减的量，为什么越算越大？</summary>
+          <p>一杯热水与室温的温差从 1 开始，满足 y′ = −8y。把一小时等分成 N 步。先让显式欧拉法走 4 步，再试 3 步、8 步和 32 步。哪一次温差始终为正？</p>
+          <div hidden data-ode-ui="">
+            <div className="na-controls">
+              <label>图中方法　<select data-method="" defaultValue="0"><option value="0">显式欧拉</option><option value="1">隐式梯形</option><option value="2">经典四阶</option></select></label>
+              <label>步数 N = <output data-size=""/><input type="range" min="3" max="64" step="1" defaultValue="4" data-steps="" aria-label="一小时内的步数"/></label>
+              <div className="na-controls">
+                {[3,4,8,32].map(n=><button key={n} type="button" {...{['data-n'+n]:''}}>{n} 步</button>)}
+              </div>
+            </div>
+            <svg viewBox="0 0 340 218" data-trajectory="" role="img" aria-labelledby="ode-title ode-reading">
+              <title id="ode-title">横轴是时间，纵轴是温差。蓝线为精确解，橙色折线连接各步的数值结果。</title>
+              <path d="M40 16V184H324" stroke="currentColor" fill="none"/>
+              <line x1="40" x2="324" data-axis="" stroke="currentColor" strokeWidth=".8"/>
+              <g fill="currentColor" fontSize="15">
+                <g textAnchor="end"><text x="32" y="25" data-top=""/><text x="32" y="107" data-origin=""/><text x="32" y="189" data-low=""/></g>
+                <g textAnchor="middle"><text x="40" y="208">0</text><text x="111" y="208">1/4</text><text x="182" y="208">1/2</text><text x="253" y="208">3/4</text><text x="324" y="208">1</text></g>
+              </g>
+              <polyline data-truth="" stroke="#10136B" strokeWidth="3.5" fill="none"/>
+              <polyline data-approx="" stroke="#D97757" strokeWidth="2.2" fill="none" strokeLinejoin="round"/>
+            </svg>
+            <p>横轴为时间（小时），纵轴为温差。蓝线给出精确解，橙线依次连接数值解的节点。纵轴随取值范围调整。</p>
+            <div id="ode-reading" aria-live="polite" aria-atomic="true">
+              <p>每步乘以 <strong data-factor=""/>。<span data-behavior=""/></p>
+              <table>
+                <thead><tr><th scope="col">方法</th><th scope="col">终值</th><th scope="col">最大误差</th></tr></thead>
+                <tbody>{['欧拉','梯形','四阶'].map((name,i)=><tr key={i}><th scope="row">{name}</th>
+                  <td {...{['data-last-'+i]:''}}/><td {...{['data-max-'+i]:''}}/></tr>)}</tbody>
+              </table>
+            </div>
+            <details>
+              <summary>终值接近零，为什么仍要检查中间各步？</summary>
+              <p>精确解在一小时后约为 0.00033546。走 8 步时，显式欧拉法第一步就把温差算成零，但此时真值还约有 0.36787944。只比较终值就会漏掉这个偏差。</p>
+              <p>显式欧拉法每一步乘以 1 − 8/N。步数大于 4 才能让振幅缩小，大于 8 才始终为正。隐式梯形法每一步乘以 (N − 4)/(N + 4)，振幅总会缩小，取 3 步仍会变号。</p>
+              <p>最大误差取全部节点上近似值与真值之差的绝对值的最大值。按双精度计算，最后显示八位小数。同样的步数下，经典四阶法每步需算四次斜率。</p>
+            </details>
+          </div>
+          <noscript>显式欧拉法走 4 步时，温差在 1 与 −1 之间来回变化。增加到 8 步时，第一步就算出了零。</noscript>
+          <p>参看<a href={entryUrl(eulerNote)+'/'}> §12.2 单步法</a>、<a href={entryUrl(rkNote)+'/'}> §12.5 龙格–库塔法</a>。</p>
+          <script defer src="/ode-steps.js"/>
         </details>}
         <h2>章节目次</h2>
         {catalog.chapters.map(c=><CourseChapter key={c.number} id={'chapter-'+c.number}
