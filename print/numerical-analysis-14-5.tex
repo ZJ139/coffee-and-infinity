@@ -1,0 +1,409 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第14章　有限元法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={14.5 利用对偶性作后验误差分析},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 14.5 利用对偶性作后验误差分析\par}\vspace{6pt}
+{\large 第14章　有限元法\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把 \([0,1]\) 分成两段，用折线 \(U\) 近似两端固定的弦。已知每段内的斜率，怎样估计整条弦的误差？试把 \(\int_0^1 U'v'\,\mathrm dx\) 分成两段，再分别分部积分。中点处多出一个含左右斜率之差的项。
+
+能不能把检验函数 \(v\) 换成一个在所有节点都为零的函数，又使我们要算的误差丝毫不变？想一想，离散方程允许从 \(v\) 里减去哪一类函数。
+
+\textbf{教材范围}　第 403---412 页 §14.5，式 (14.28)---(14.50)、引理 14.1、例 14.1，另参看第 413 页图 14.6。第 417---418 页习题 14.10 包括梯形求积误差，下面分别讨论常数能否与载荷无关。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{14.5.1 从要估计的量反推方程}\label{ux4eceux8981ux4f30ux8ba1ux7684ux91cfux53cdux63a8ux65b9ux7a0b}
+
+上一讲用真解的二阶导数说明网格加密后误差会缩小。现在只给一张网格和已经算好的折线，要判断误差是否小于 \(10^{-4}\)。这个问题需要一个能在计算结束后直接求值的上界。
+
+允许方程含一阶项，考虑
+
+\[
+Lu=-(pu')'+qu'+ru=f,\qquad u(a)=A,\quad u(b)=B.
+\]
+
+沿用教材的假设，\(p,q\in C^1[a,b]\)，\(r\in C[a,b]\)，\(f\in L^2(a,b)\)，并且
+
+\[
+p\ge c_0>0,\qquad r-\tfrac12q'\ge c_1>0.
+\]
+
+\Needspace{7\baselineskip}
+
+以 \((\cdot,\cdot)\) 表示实 \(L^2(a,b)\) 内积，范数简记为 \(\|\cdot\|\)。为免与左端值混淆，把教材的双线性型记为
+
+\[
+\mathcal A(w,v)=(pw',v')+(qw',v)+(rw,v).
+\]
+
+对两端为零的 \(v\)，由 \(v'v=(v^2)'/2\) 分部积分得
+
+\[
+\mathcal A(v,v)\ge c_0\|v'\|^2+c_1\|v\|^2.
+\]
+
+这正是对 \(r-q'/2\) 提要求的原因。系数有界保证双线性型连续。减去连接端值的直线后，可在 \(H^1_0(a,b)\) 上用拉克斯--米尔格拉姆定理保证存在唯一解。离散情形中，上式直接排除了非零齐次解。
+
+记 \(U=u^h\in S_E^h\) 为连续分片一次有限元解。真解和离散解分别满足
+
+\[
+\begin{aligned}
+\mathcal A(u,v)&=(f,v), &&v\in H^1_0(a,b),\\
+\mathcal A(U,V)&=(f,V), &&V\in S_0^h.
+\end{aligned}
+\]
+
+令 \(e=u-U\)，则 \(e\) 在两端为零，且 \(\mathcal A(e,V)=0\)。一阶项通常破坏对称性，不能交换这里的两个位置。
+
+为了得到 \(\|e\|^2\)，找一个函数 \(z\) 使 \(\mathcal A(v,z)=(v,e)\) 对每个零端值的 \(v\) 成立，然后取 \(v=e\)。把 \(v'\) 上的导数移给另一因子，便读出教材式 (14.33)、(14.34) 的伴随问题
+
+\[
+L^*z=-(pz')'-(qz)'+rz=e,\qquad z(a)=z(b)=0.
+\]
+
+注意 \(-(qz)'\) 还包含 \(-q'z\)。对调双线性型的变量不改变它在对角线上的值，故同样存在唯一弱解。由方程，\((pz')'=-(qz)'+rz-e\in L^2\)，于是 \(pz'\in H^1\)。再乘以 \(1/p\in C^1\)，得到 \(z'\in H^1\)，即 \(z\in H^2\)。
+
+\Needspace{6\baselineskip}\section{14.5.2 为什么斜率跳跃消失了}\label{ux4e3aux4ec0ux4e48ux659cux7387ux8df3ux8dc3ux6d88ux5931ux4e86}
+
+设 \(T_i=(x_{i-1},x_i)\)，长度为 \(h_i\)，局部 \(L^2\) 范数记为 \(\|\cdot\|_i\)。把 \(z\) 各节点处的值用折线连接，得到 \(I^hz\in S_0^h\)。令 \(w=z-I^hz\)，则
+
+\[
+\begin{aligned}
+\|e\|^2
+&=\mathcal A(e,z)\\
+&=\mathcal A(e,w)\\
+&=(f,w)-\mathcal A(U,w).
+\end{aligned}
+\]
+
+第二行用到伽辽金正交性。这样选插值有一个额外好处。在每一段内分部积分时，边界项 \([pU'w]_{x_{i-1}}^{x_i}\) 单独为零。即使 \(U'\) 有跳跃，也无须让左右斜率相等。
+
+设第 \(i\) 段的斜率为 \(s_i\)。只在开单元内求导，得到残差
+
+\[
+\begin{aligned}
+R_i&=f+(pU')'-qU'-rU\\
+&=f+(p'-q)s_i-rU.
+\end{aligned}
+\]
+
+这里 \((U')'=0\) 只在单元内部成立。教材式 (14.36) 因而写成
+
+\[
+\|e\|^2=\sum_i\int_{T_i}R_i(z-I^hz)\,\mathrm dx.
+\]
+
+\Needspace{11\baselineskip}
+
+先在各段上用柯西不等式，再用定理 14.7 的插值估计，最后对有限和用一次柯西不等式，
+
+\[
+\begin{aligned}
+\|e\|^2
+&\le\sum_i \|R_i\|_i\,\|z-I^hz\|_i\\
+&\le\frac1{\pi^2}\sum_i h_i^2\|R_i\|_i\,\|z''\|_i\\
+&\le\frac1{\pi^2}
+\left(\sum_i h_i^4\|R_i\|_i^2\right)^{1/2}\|z''\|.
+\end{aligned}
+\]
+
+第 407 页式 (14.37) 末项的区间应与各段的并一致，取 \((a,b)\)。同页分部积分用到的零值也在 \(a,b\) 处。单位区间是后面算例的选择。
+
+\Needspace{6\baselineskip}\section{14.5.3 消去未知的对偶解}\label{ux6d88ux53bbux672aux77e5ux7684ux5bf9ux5076ux89e3}
+
+\textbf{引理 14.1（对偶问题的稳定性）} 在上述条件下有 \(\|z''\|\le K\|e\|\)。令 \(c=\min\{c_0,c_1\}\)，可取
+
+\[
+K=\frac1{c_0}\left(1+
+\frac{\sqrt{\|p'+q\|_\infty^2+\|r-q'\|_\infty^2}}{c}\right).
+\]
+
+\textbf{证明}　让伴随问题自己检验自己，
+
+\[
+c\|z\|_{H^1}^2\le\mathcal A(z,z)=(z,e)
+\le\|z\|_{H^1}\|e\|.
+\]
+
+当 \(z=0\) 时结论成立。否则约去一个范数，得到 \(\|z\|_{H^1}\le\|e\|/c\)。展开伴随方程，
+
+\[
+pz''=-e-(p'+q)z'+(r-q')z.
+\]
+
+取范数，再把后两项看成两个二维向量的内积，
+
+\[
+\begin{aligned}
+c_0\|z''\|
+&\le\|e\|+\|p'+q\|_\infty\|z'\|+\|r-q'\|_\infty\|z\|\\
+&\le\|e\|+\sqrt{\|p'+q\|_\infty^2+\|r-q'\|_\infty^2}\,\|z\|_{H^1}.
+\end{aligned}
+\]
+
+代回刚才的估计，便得所述常数。
+
+若 \(e\ne0\)，把引理代入上一节末式，约去 \(\|e\|\)。若 \(e=0\)，下式自动成立。记 \(K_0=K/\pi^2\)，教材式 (14.43) 化为
+
+\[
+\eta_i=K_0h_i^2\|R_i\|_i,\qquad
+\|u-U\|\le\eta=\left(\sum_i\eta_i^2\right)^{1/2}.
+\]
+
+对偶问题的右端恰是我们不知道的误差。整个证明只用到了这个问题的解所满足的估计，真正计算时无须求出 \(z\)。
+
+\Needspace{14\baselineskip}
+
+\Needspace{6\baselineskip}\section{14.5.4 如何决定在哪里加点}\label{ux5982ux4f55ux51b3ux5b9aux5728ux54eaux91ccux52a0ux70b9}
+
+给定正容差 \(\varepsilon\)。在初始网格上求出 \(U\)，再算各段的 \(\eta_i^2\)。若总和不超过 \(\varepsilon^2\)，便可停下。否则按照式 (14.48)，将所有满足
+
+\[
+\eta_i^2>\frac{\varepsilon^2}{n}
+\]
+
+的单元同时二等分。这里 \(n\) 是本轮的段数。重新组装、求解，再按新的段数和新的 \(U\) 判断。
+
+若没有一段超出分配额，相加就知道全局已经合格。因此全局未合格时至少有一段可分。反过来，全局合格时仍可能有单段超额，故先查总和可以避免多做一轮。这个论证说明停下时的准确性，本身没有给出终止所需的轮数。
+
+每个帽函数只与紧邻的帽函数有重叠，内点矩阵为三对角。若每段积分代价有界，采用三对角消元，每轮的运算量和存储量均为 \(O(n)\)。上界的推导假定离散方程和积分精确。机器上若要作严格保证，还须控制求积与代数求解误差，并向上估计各项。
+
+\Needspace{6\baselineskip}\section{14.5.5 一个位于右端的边界层}\label{ux4e00ux4e2aux4f4dux4e8eux53f3ux7aefux7684ux8fb9ux754cux5c42}
+
+\textbf{例 14.1（对流、扩散与反应）}　在单位区间取
+
+\[
+-u''+20u'+10u=1,\qquad u(0)=u(1)=0.
+\]
+
+从十等分开始，要求 \(\varepsilon=10^{-4}\)。取 \(c_0=1\)、\(c_1=10\)，得 \(K_0=(1+\sqrt{500})/\pi^2\)。按左、右端点排列，长为 \(t\) 的单元贡献的矩阵和列向量为
+
+\[
+\begin{aligned}
+M_i&=\frac1t\begin{pmatrix}1&-1\\-1&1\end{pmatrix}
++10\begin{pmatrix}-1&1\\-1&1\end{pmatrix}
++\frac{10t}6\begin{pmatrix}2&1\\1&2\end{pmatrix},\\
+F_i&=\frac t2\begin{pmatrix}1\\1\end{pmatrix}.
+\end{aligned}
+\]
+
+中间一项的两行相同，因为检验函数的积分都是 \(t/2\)，而试探函数的导数分别是 \(-1/t\) 和 \(1/t\)。设 \(l_i,d_i\) 是本段残差 \(1-20s_i-10U\) 的左右极限值。残差一次，平方积分可以精确写成
+
+\[
+\|R_i\|_i^2=\frac{t}{3}(l_i^2+l_id_i+d_i^2).
+\]
+
+先只用这些数据作加密。为了事后核查，用特征根 \(\lambda_\pm=10\pm\sqrt{110}\) 写出解析解
+
+\[
+\begin{aligned}
+u(x)&=\tfrac1{10}+C_+e^{\lambda_+x}+C_-e^{\lambda_-x},\\
+C_+&=\frac{e^{\lambda_-}-1}{10(e^{\lambda_+}-e^{\lambda_-})},\qquad
+C_-=-\tfrac1{10}-C_+.
+\end{aligned}
+\]
+
+其中 \(\lambda_+\) 约为 \(20.49\)。把含正根的指数改写成 \(e^{\lambda_+}e^{-\lambda_+(1-x)}\)，就能看出它在右端附近变化最快。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/fem-adapt.pdf}
+\par\smallskip\small 图 14.5.1　按式 (14.48) 逐轮复算的节点位置。同一行内，刻度越密，单元越短。橙色标出新添的节点。最后一轮最左段的长度是最右段的八倍。\end{minipage}\end{center}
+
+以下以双精度组装和求解，中间不作十进制舍入。真误差用解析解与折线之差的平方逐段数值积分，求和后开方，仅用于核对。表内保留五位有效数字。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+段数 & 上界 \(\eta\) & 真误差 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(10\) & \(5.9831\times10^{-2}\) & \(1.5706\times10^{-3}\) \\
+\(20\) & \(1.5000\times10^{-2}\) & \(4.2785\times10^{-4}\) \\
+\(40\) & \(3.7526\times10^{-3}\) & \(1.0954\times10^{-4}\) \\
+\(51\) & \(9.3881\times10^{-4}\) & \(2.7519\times10^{-5}\) \\
+\(67\) & \(2.3728\times10^{-4}\) & \(6.9163\times10^{-6}\) \\
+\(86\) & \(7.1266\times10^{-5}\) & \(2.0373\times10^{-6}\) \\
+\end{longtable}
+
+\textbf{复算校注}　第 412 页图 14.5 列出的段数依次为 \(10,12,24,34,64,86\)。在本讲明确的积分与标记方式下，首轮最小的 \(n\eta_i^2/\varepsilon^2\) 约为 \(21.85\)，每一段都要对分。末轮段数相同，中间网格有别。这里列出复算值，单凭图中的段数无法反推原程序所用的积分细节。
+
+打开\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#fem-experiment}{自适应网格实验}，留意网格有 \(51\) 段的那一轮。真误差已在容差内，算法却仍要加点。实际问题中往往没有解析解，只能依据上界来判断。
+
+\Needspace{6\baselineskip}\section{14.5.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 14.10　载荷用梯形公式会多出什么}\label{ux4e60ux9898-14.10-ux8f7dux8377ux7528ux68afux5f62ux516cux5f0fux4f1aux591aux51faux4ec0ux4e48}
+
+在 \((0,1)\) 上考虑 \(-u''+u=f\)，两端值为零，\(f\in C^2[0,1]\)。网格可不均匀，只对载荷积分逐段使用梯形公式。写出有限元方程，给出带常数的后验误差界，并说明怎样达到指定容差。
+
+\textbf{解}　记 \(f_i=f(x_i)\)、\(V_i=V(x_i)\)。求 \(U\in S_0^h\) 使对每个 \(V\in S_0^h\) 都有
+
+\[
+\begin{aligned}
+\mathcal A(U,V)&=(U',V')+(U,V)=Q(fV),\\
+Q(fV)&=\sum_i\frac{h_i}2(f_{i-1}V_{i-1}+f_iV_i).
+\end{aligned}
+\]
+
+于是第 \(j\) 个内点的载荷为 \((h_j+h_{j+1})f_j/2\)，左端保留精确质量矩阵。此时 \(\mathcal A(e,V)=(f,V)-Q(fV)\)，直接照搬伽辽金正交性会漏掉一项。
+
+仍令 \(-z''+z=e\)，两端为零，并取 \(V=I^hz\)。在 \(\mathcal A(e,z)\) 中加减 \(\mathcal A(e,V)\)，得到
+
+\[
+\begin{aligned}
+\|e\|^2&=\sum_i\int_{T_i}(f-U)(z-V)\,\mathrm dx+D(V),\\
+D(V)&=(f,V)-Q(fV).
+\end{aligned}
+\]
+
+这里可改进引理 14.1 的常数。展开平方并分部积分，
+
+\[
+\|e\|^2=\|z''\|^2+2\|z'\|^2+\|z\|^2.
+\]
+
+记 \(S^2=\sum_i h_i^4\|f-U\|_i^2\)，则第一项的绝对值不超过 \(S\|e\|/\pi^2\)。
+
+在各闭单元上令 \(A_i=\max |f''|\)，\(B_i=\max |f'|\)。对 \(g=fV\) 分段使用梯形公式的积分余项，令 \(a_i=x_{i-1}\)、\(b_i=x_i\)，有
+
+\[
+\begin{aligned}
+D_i(V)&=-\frac12\int_{a_i}^{b_i}(x-a_i)(b_i-x)g''(x)\,\mathrm dx,\\
+|D_i(V)|&\le\frac{h_i^2}{8}
+\int_{T_i}(A_i|V|+2B_i|V'|)\,\mathrm dx.
+\end{aligned}
+\]
+
+这里 \(V''\) 在段内为零。对两项用柯西不等式，再在长度为一的区间上积分，
+
+\[
+|D(V)|\le\frac18
+\left(\max_i h_i^2\sqrt{A_i^2+4B_i^2}\right)\|V\|_{H^1}.
+\]
+
+每段上 \(V'\) 是 \(z'\) 的平均值，故 \(\|V'\|\le\|z'\|\)。再由零端值的庞加莱不等式和上面的平方恒等式，
+
+\[
+\|V\|_{H^1}\le\sqrt{1+\pi^{-2}}\,\|z'\|
+\le\sqrt{\frac{1+\pi^{-2}}{2}}\,\|e\|\le\|e\|.
+\]
+
+除去零误差情形，约去 \(\|e\|\) 得到齐次估计
+
+\[
+\|e\|\le\frac{S}{\pi^2}
++\frac18\max_i h_i^2\sqrt{A_i^2+4B_i^2}.
+\]
+
+可取 \(K_0=1/\pi^2\)、\(K_1=1/8\)。第 418 页印式的根号内写作 \(A_i^2+4B_i\)。若允许常数依赖给定载荷，由 \(B_i^2\le\|f'\|_\infty B_i\) 可知印式也成立，只须改取
+
+\[
+K_1=\frac18\max\{1,\sqrt{\|f'\|_\infty}\}.
+\]
+
+\textbf{能否让印式的两个常数都与载荷和网格无关？} 仅把载荷放大还不能下结论，因为残差项也会放大。下面构造一张使残差项特别小的网格。
+
+令 \(H=1/m\)，\(m\ge2\) 为整数，首段长 \(H\)，其余各段长 \(\delta=H^2\)。取 \(f(x)=Mx\)，其中 \(M=H^{-4}\)。先证 \(0\le U(x)\le Mx\)。内点矩阵每段的非对角元为 \(-1/h_i+h_i/6<0\)，内点行和为正。因此若离散函数端值非负、内点各行作用后的值非负，它便不能有负的内部最小值。将此结论用于 \(U\) 得下界。
+
+\Needspace{8\baselineskip}
+
+再令 \(W=I^h[M(x-x^2/2)]\)。由于帽函数 \(\phi_j\) 的导数分段为常数，插值不改变导数项的积分。分部积分得
+
+\[
+(W',\phi_j')=M\int_0^1\phi_j\,\mathrm dx\ge Q(f\phi_j).
+\]
+
+加上非负的 \((W,\phi_j)\)，同理得 \(W-U\ge0\)，又 \(W\le Mx\)。于是首段用 \(|f-U|\le Mx\)，其余用 \(|f-U|\le M\)，得到
+
+\[
+S\le M\sqrt{H^7/3+\delta^4}.
+\]
+
+这次选一个已知的检验函数 \(z_*=x(1-x)\)，令 \(V_*=I^hz_*\)，\(g_*=-z_*''+z_*\)。对偶恒等式左端相应换成 \((e,g_*)\)。每段的乘积 \(fV_*\) 是二次式，故
+
+\[
+\begin{aligned}
+D(V_*)&=-\frac M6\sum_i h_i^2\bigl[z_*(x_i)-z_*(x_{i-1})\bigr]\\
+&=-\frac M6(H^2-\delta^2)H(1-H).
+\end{aligned}
+\]
+
+把残差项移到另一边，用插值估计和柯西不等式，
+
+\[
+\|e\|\,\|g_*\|\ge |D(V_*)|-\frac{2S}{\pi^2}.
+\]
+
+现在 \(|D(V_*)|\) 与 \(H^{-1}/6\) 等价，而 \(S=O(H^{-1/2})\)。印式的第二项恰为 \(2K_1H^2\sqrt M=2K_1\)。当 \(m\to\infty\)，这两项之和不可能控制上述下界。故若要求统一的常数，就要保留一阶导数上界的平方。
+
+\textbf{如何判停。} 用齐次估计，把容差平分给残差项与求积项。若两项之和已合格，即可停止。否则对超出半份容差的项分别处理。残差项采用本讲的平方分配准则，求积项则二分所有局部上界超出半份容差的单元。合并标记后重新求解。若 \(f\) 为常数，求积项为零，不需要为它预留容差。
+
+\Needspace{6\baselineskip}\section{14.5.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　伴随中的零阶项}\label{ux95eeux9898-a-ux4f34ux968fux4e2dux7684ux96f6ux9636ux9879}
+
+在 \([0,1]\) 上取 \(p=1\)、\(q=x\)、\(r=1\)。写出伴随算子。它的零阶项消失后，强制性还在吗？
+
+\textbf{解}　由 \(-(xz)'=-xz'-z\) 得 \(L^*z=-z''-xz'\)。对零端值函数分部积分，
+
+\[
+(L^*z,z)=\|z'\|^2+\tfrac12\|z\|^2.
+\]
+
+因此仍可取 \(c_1=1/2\)。若漏掉 \(-q'z\)，这里的系数会错成 \(3/2\)。
+
+\Needspace{6\baselineskip}\subsection{问题 B　只看单元内部为什么有时会失手}\label{ux95eeux9898-b-ux53eaux770bux5355ux5143ux5185ux90e8ux4e3aux4ec0ux4e48ux6709ux65f6ux4f1aux5931ux624b}
+
+对 \(-u''+u=0\) 和零端值，在中点取值 \(1\)，向两侧线性下降到零，得到折线 \(W\)。不断平分网格但保持 \(W\) 不变。若机械地把 \(W\) 代入式 (14.43)，会怎样？
+
+\textbf{解}　真解为零，误差恒为 \(\|W\|\)。段内残差是 \(-W\)，算出的指标却为 \(K_0h^2\|W\|\)，趋于零。原因是 \(W\) 没有满足离散方程，取 \(V=W\) 即得 \(\mathcal A(W,W)>0\)。不能消去 \(\mathcal A(e,I^hz)\)，斜率跳跃的信息也就不能丢掉。
+
+\Needspace{6\baselineskip}\subsection{问题 C　二分能把指标降到多少}\label{ux95eeux9898-c-ux4e8cux5206ux80fdux628aux6307ux6807ux964dux5230ux591aux5c11}
+
+假定分裂一个单元后，残差仍是原来那个函数在两半上的限制。两个新指标的平方和是原值的几倍？这能直接预报下一轮的误差吗？
+
+\textbf{解}　两半上的残差平方积分之和不变，长度的四次幂各缩为原来的 \(1/16\)。故平方和缩为 \(1/16\)，合成指标缩为 \(1/4\)。重新求解会改变 \(U\)，未分裂的单元也可能受影响，因而这个计算只能解释长度因子的作用。
+
+\Needspace{6\baselineskip}\subsection{问题 D　均匀网格上的意外抵消}\label{ux95eeux9898-d-ux5747ux5300ux7f51ux683cux4e0aux7684ux610fux5916ux62b5ux6d88}
+
+习题 14.10 中若 \(f(x)=\alpha x+\beta\) 且网格等距，梯形载荷是否一定引入误差？
+
+\textbf{解}　对任意 \(V\in S_0^h\)，各段乘积的二阶导数为 \(2\alpha V'\)。于是
+
+\[
+D(V)=-\frac{\alpha h^2}{6}\sum_i(V_i-V_{i-1})=0.
+\]
+
+所以离散解与精确组装载荷时相同。各段上的求积误差可以不为零，等长与齐次端值使它们恰好抵消。上面反例特意让首段较长，正是为了破坏这次抵消。
+
+\Needspace{6\baselineskip}\section{14.5.8 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+合上讲义，从 \(\|e\|^2\) 反推出伴随方程，再回答三个问题。为什么要减去插值折线？为什么指标中出现步长的四次幂？载荷改用梯形公式后，究竟哪一行等式失效？若能依次写出节点零值、插值误差的平方与 \(D(I^hz)\)，便可独立恢复整个推导。
+
+\end{document}

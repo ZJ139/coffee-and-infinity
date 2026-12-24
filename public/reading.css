@@ -854,12 +854,12 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 @media print{.na-course .na-controls{display:none}}
 
 #minimax-experiment [data-minimax-controls]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:.4em 1.4em;max-width:28em}
-:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;margin:0;height:44px;cursor:pointer;--track:4px;background:linear-gradient(var(--selected),var(--selected)) center/100% var(--track) no-repeat}
-:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) input[type=range]:is(:active,:focus-visible){--track:6px}
-:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:22px;border-radius:11px;background:var(--selected)}
-:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) input::-moz-range-thumb{width:36px;height:22px;border:0;border-radius:11px;background:var(--selected)}
-:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:.6em;margin-block:.5em}
-:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) button{padding-inline:.6em}
+:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;margin:0;height:44px;cursor:pointer;--track:4px;background:linear-gradient(var(--selected),var(--selected)) center/100% var(--track) no-repeat}
+:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) input[type=range]:is(:active,:focus-visible){--track:6px}
+:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:22px;border-radius:11px;background:var(--selected)}
+:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) input::-moz-range-thumb{width:36px;height:22px;border:0;border-radius:11px;background:var(--selected)}
+:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:.6em;margin-block:.5em}
+:is(#minimax-experiment,#projection-experiment,#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) button{padding-inline:.6em}
 #projection-experiment .na-controls label{flex:1 1 13em;min-width:0}
 #projection-experiment .na-controls:not([hidden]){align-items:center;max-width:29em}
 #projection-experiment [data-results]{display:grid;grid-template-columns:auto repeat(3,1fr);max-width:30em;font-size:.94em;line-height:1.35;column-gap:.55em;text-align:right}
@@ -870,9 +870,9 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 @media(max-width:460px){
   #projection-experiment [data-results]{font-size:15px;column-gap:.22em}
 }
-:is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls:not([hidden]){align-items:center;max-width:28em;gap:.4em}
-:is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls label{flex:1 1 18em;min-width:0}
-:is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls .na-controls{margin:0}
+:is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls:not([hidden]){align-items:center;max-width:28em;gap:.4em}
+:is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls label{flex:1 1 18em;min-width:0}
+:is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls .na-controls{margin:0}
 #gauss-experiment table{display:table;min-width:0;width:100%;max-width:28em;font-size:.94em;line-height:1.4;margin:.65em 0}
 #gauss-experiment :is(th,td){text-align:right;white-space:nowrap;padding:.36em .18em;border:0;border-bottom:1px solid var(--rule-ink)}
 #gauss-experiment th:first-child{text-align:left}
@@ -880,7 +880,7 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 @media(max-width:460px){
   #gauss-experiment table{font-size:15px}
   #gauss-experiment [data-times]{display:block}
-  :is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls .na-controls{justify-content:space-between;width:100%}
+  :is(#gauss-experiment,#spline-experiment,#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls .na-controls{justify-content:space-between;width:100%}
 }
 .na-orbits{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .na-orbits select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule-ink);border-radius:var(--corner-radius);min-height:44px;padding:0 .5em}
@@ -905,21 +905,21 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
   #spline-experiment .na-controls .na-controls{font-size:16px;gap:.32em}
 }
 
-:is(#ode-experiment,#stiff-experiment,#boundary-experiment) [data-behavior]{display:inline;white-space:normal}
-:is(#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls .na-controls{width:100%;justify-content:space-between}
-:is(#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls button{flex:1 1 auto;padding-inline:.28em}
-:is(#ode-experiment,#stiff-experiment,#boundary-experiment) strong,:is(#ode-experiment,#stiff-experiment,#boundary-experiment) output{color:#10136B}
-:is(#ode-experiment,#stiff-experiment,#boundary-experiment) table{display:table;width:100%;min-width:0;max-width:28em;font-size:.93em;line-height:1.5}
-:is(#ode-experiment,#stiff-experiment,#boundary-experiment) :is(td,th){text-align:right;padding:.38em .12em;border:0;border-bottom:1px solid var(--rule-ink)}
-:is(#ode-experiment,#stiff-experiment,#boundary-experiment) th:first-child{text-align:left}
+:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) [data-behavior]{display:inline;white-space:normal}
+:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls .na-controls{width:100%;justify-content:space-between}
+:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls button{flex:1 1 auto;padding-inline:.28em}
+:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) strong,:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) output{color:#10136B}
+:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) table{display:table;width:100%;min-width:0;max-width:28em;font-size:.93em;line-height:1.5}
+:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) :is(td,th){text-align:right;padding:.38em .12em;border:0;border-bottom:1px solid var(--rule-ink)}
+:is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) th:first-child{text-align:left}
 @media(max-width:460px){
-  :is(#ode-experiment,#stiff-experiment,#boundary-experiment) table{font-size:15px}
-  :is(#ode-experiment,#stiff-experiment,#boundary-experiment) .na-controls .na-controls{font-size:16px;gap:.22em}
+  :is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) table{font-size:15px}
+  :is(#ode-experiment,#stiff-experiment,#boundary-experiment,#fem-experiment) .na-controls .na-controls{font-size:16px;gap:.22em}
 }
 #stiff-experiment [data-verdict]{display:inline;white-space:normal}
-:is(#stiff-experiment,#boundary-experiment) select{max-width:100%}
-:is(#stiff-experiment,#boundary-experiment) :is(td,th){font-variant-numeric:tabular-nums}
+:is(#stiff-experiment,#boundary-experiment,#fem-experiment) select{max-width:100%}
+:is(#stiff-experiment,#boundary-experiment,#fem-experiment) :is(td,th){font-variant-numeric:tabular-nums}
 @media(max-width:430px){
   #stiff-experiment .na-controls .na-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  :is(#stiff-experiment,#boundary-experiment) :is(td,th){padding-inline:.05em;font-size:14px}
+  :is(#stiff-experiment,#boundary-experiment,#fem-experiment) :is(td,th){padding-inline:.05em;font-size:14px}
 }

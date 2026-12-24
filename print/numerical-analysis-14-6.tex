@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第14章　有限元法}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={14.6 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 14.6 注记\par}\vspace{6pt}
+{\large 第14章　有限元法\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把一根弦的左端固定，右端接弹簧。把右端的弹簧拆掉，右端的高度就应当取零吗？先画出三个等长单元的帽函数。试找出导数边界条件在矩阵中占据的位置，再算出右端帽函数的面积。
+
+\textbf{教材范围}　第 412---414 页 §14.6 与第 415---417 页习题 14.7、14.8。原书在注记中指出两条可以继续推导的误差估计。下面以一维模型补出证明，再用同一个算例检查端点、矩阵与误差。最后一节的综合题和回顾为讲义补充。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{14.6.1 留下分部积分的边界项}\label{ux7559ux4e0bux5206ux90e8ux79efux5206ux7684ux8fb9ux754cux9879}
+
+在 \([a,b]\) 上考虑 \(-(pu')'+ru=f\)。沿用 §14.1 的假设，\(p\) 连续可微且有严格正下界，\(r\) 连续非负，\(f\in L^2(a,b)\)。先用光滑函数计算，随后把等式右侧保留到弱形式里。记
+
+\[
+a_0(w,v)=\int_a^b(pw'v'+rwv)\,\mathrm dx.
+\]
+
+将原方程乘以 \(v\) 积分，移项后有
+
+\[
+a_0(u,v)=\int_a^b fv\,\mathrm dx
+           +p(b)u'(b)v(b)-p(a)u'(a)v(a).
+\]
+
+现在用手指沿弦从内部指向端点。右端朝右，左端朝左，这就是两个通量异号的原因。固定高度的端点不允许变动，相应的 \(v\) 取零。给定向外通量的端点仍能变动，通量乘以端点位移便是外力所作的虚功。若通量还含有未知的端点高度，将这一项移到左边即可。
+
+\Needspace{6\baselineskip}\section{14.6.2 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 14.7　两端都接弹簧}\label{ux4e60ux9898-14.7-ux4e24ux7aefux90fdux63a5ux5f39ux7c27}
+
+设 \(\alpha,\beta>0\)，端点条件为
+
+\[
+-p(a)u'(a)+\alpha u(a)=A,\qquad
+p(b)u'(b)+\beta u(b)=B.
+\]
+
+写出弱形式与任意剖分上的线性元方程，说明未知量数目、矩阵结构与唯一性。
+
+\textbf{解}　两处高度均未知。代入上节的等式，求 \(u\in H^1(a,b)\) 使每个 \(v\in H^1(a,b)\) 都满足 \(a_R(u,v)=\ell(v)\)，其中
+
+\[
+\begin{aligned}
+a_R(w,v)&=a_0(w,v)+\alpha w(a)v(a)+\beta w(b)v(b),\\
+\ell(v)&=\int_a^b fv\,\mathrm dx+Av(a)+Bv(b).
+\end{aligned}
+\]
+
+在 \(a=x_0<\cdots<x_n=b\) 上保留全部节点。取在第 \(i\) 个节点为一、其余节点为零的连续分段线性函数 \(\phi_i\)，端点处只剩半顶帽子。将 \(u^h=\sum_{j=0}^nU_j\phi_j\) 代入，依次取 \(v=\phi_i\)，得到 \(n+1\) 个未知量和同样多的方程。记 \(\delta_{ij}\) 为克罗内克符号，则
+
+\[
+\begin{aligned}
+M_{ij}&=a_0(\phi_j,\phi_i)
+ +\alpha\delta_{i0}\delta_{j0}+\beta\delta_{in}\delta_{jn},\\
+b_i&=\int_a^b f\phi_i\,\mathrm dx+A\delta_{i0}+B\delta_{in}.
+\end{aligned}
+\]
+
+矩阵对称。相隔至少两个编号的帽函数没有长度为正的公共支集，故矩阵是三对角的。任取向量 \(c\)，令 \(w=\sum c_j\phi_j\)，有
+
+\[
+c^{\mathsf T}Mc
+=\int_a^b\bigl(p|w'|^2+r|w|^2\bigr)\,\mathrm dx
++\alpha |w(a)|^2+\beta |w(b)|^2.
+\]
+
+若右端为零，则 \(w\) 在每段上为常数，连续性把它们连成同一个常数。端点项再令这个常数为零，于是 \(c_j=w(x_j)=0\)。正定性保证方程组存在唯一解。这里即便只保留一根正刚度的弹簧，论证也成立。
+
+\Needspace{6\baselineskip}\subsection{习题 14.8　自由端的最后一行}\label{ux4e60ux9898-14.8-ux81eaux7531ux7aefux7684ux6700ux540eux4e00ux884c}
+
+在 \((0,1)\) 上解 \(-u''+u=f\)，给定 \(u(0)=0\) 与 \(u'(1)+\alpha u(1)=0\)，其中 \(\alpha\ge0\)。求均匀网格线性元方程，并在 \(\alpha=0\)、\(f=1\)、\(h=1/3\) 时与真解比较。
+
+\textbf{解}　令 \(V\) 为 \(H^1(0,1)\) 中在零点取零的函数全体。求 \(u\in V\)，使每个 \(v\in V\) 满足
+
+\[
+\int_0^1(u'v'+uv)\,\mathrm dx+\alpha u(1)v(1)
+=\int_0^1 fv\,\mathrm dx.
+\]
+
+限制到 \(V\) 中的连续分段线性函数便得到离散问题。双线性型在 \((v,v)\) 上至少等于 \(\|v\|_{H^1}^2\)，故离散矩阵正定，解唯一。现在去掉左端帽函数，保留右端帽函数。设 \(U_0=0\)，\(h=1/n\)，\(b_i=\int_0^1 f\phi_i\,\mathrm dx\)。每段两端的局部矩阵为
+
+\[
+\frac1h\begin{pmatrix}1&-1\\-1&1\end{pmatrix}
++\frac h6\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+\]
+
+记 \(d=1/h+h/3\) 与 \(c=-1/h+h/6\)。内部节点有两段贡献，最右端只有一段，故
+
+\[
+\begin{aligned}
+cU_{i-1}+2dU_i+cU_{i+1}&=b_i,\qquad 1\le i<n,\\
+cU_{n-1}+(d+\alpha)U_n&=b_n.
+\end{aligned}
+\]
+
+代入给定数据。内部帽的面积为 \(1/3\)，最右一顶只有 \(1/6\)。乘以 \(18\) 后，整个系统化为
+
+\[
+\begin{pmatrix}112&-53&0\\-53&112&-53\\0&-53&56\end{pmatrix}
+\begin{pmatrix}U_1\\U_2\\U_3\end{pmatrix}
+=\begin{pmatrix}6\\6\\3\end{pmatrix}.
+\]
+
+第一行给出 \(U_1=(6+53U_2)/112\)，最后一行给出 \(U_3=(3+53U_2)/56\)。代入中间一行得到 \(4117U_2=1308\)，回代得
+
+\[
+(U_1,U_2,U_3)=\frac{1}{230552}(47013,73248,81675).
+\]
+
+写 \(w=1-u\)，则 \(w''=w\)，\(w'(1)=0\) 使以 \(1\) 为中心的双曲正弦项消失。由 \(w(0)=1\) 确定剩下的系数，得
+
+\[
+u(x)=1-\frac{\cosh(1-x)}{\cosh 1}.
+\]
+
+下表以有理数解和解析式分别计算，差在取整前求出，最后保留六位小数。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}lrrr@{}}
+\toprule\noalign{}
+\(x\) & \(u(x)\) & \(u^h(x)\) & \(u-u^h\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(1/6\) & 0.113600 & 0.101957 & 0.011642 \\
+\(1/3\) & 0.202520 & 0.203915 & \(-0.001395\) \\
+\(2/3\) & 0.315608 & 0.317707 & \(-0.002099\) \\
+\(1\) & 0.351946 & 0.354258 & \(-0.002313\) \\
+\end{longtable}
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/fem-robin.pdf}
+\par\smallskip\small 图 14.6.1　蓝线表示真解减去有限元解后放大一千倍的结果，橙点为节点误差。只检查节点，连误差在整段上是否同号都可能判断错。\end{minipage}\end{center}
+
+回到开头。右端虽然没有弹簧，仍有 \(U_3\approx0.354258\)。最后一段的斜率也没有精确等于零。自然边界条件通过最后一行参与平衡，不能再强加 \(U_n=U_{n-1}\)。
+
+\Needspace{6\baselineskip}\section{14.6.3 怎样多得到一个步长因子}\label{ux600eux6837ux591aux5f97ux5230ux4e00ux4e2aux6b65ux957fux56e0ux5b50}
+
+教材注记留下了一个值得亲自验证的结论。取 \(-u''=f\)，\(f\in L^2(0,1)\)，两端为零，精确积分，网格最大步长为 \(h\)。设 \(e=u-u^h\)。由最佳逼近与定理 14.7，
+
+\[
+\|e'\|_2\le\|(u-I^h u)'\|_2
+\le\frac h\pi\|u''\|_2.
+\]
+
+仅用庞加莱不等式把左边换成函数误差，仍只得到一阶。要再得到一个 \(h\)，可让误差充当另一个方程的右端。令 \(-z''=e\)，\(z(0)=z(1)=0\)。两次积分并按端点定出常数，就有 \(z\in H^2\) 且 \(\|z''\|_2=\|e\|_2\)。分部积分后，伽辽金正交性允许减掉一个离散函数，
+
+\[
+\begin{aligned}
+\|e\|_2^2
+&=\int_0^1 e'z'\,\mathrm dx\\
+&=\int_0^1 e'(z-I^h z)'\,\mathrm dx\\
+&\le \frac h\pi\|e'\|_2\|e\|_2.
+\end{aligned}
+\]
+
+若误差非零，约去一项，再用前面的导数估计。零误差时结论直接成立。于是
+
+\[
+\|u-u^h\|_2\le\frac{h^2}{\pi^2}\|f\|_2.
+\]
+
+这就是奥宾--尼采对偶论证在一维的形式。两个 \(h\) 分别来自原问题和对偶问题的插值。它控制的是均方意义下的误差，不能直接当作节点最大误差的估计。
+
+\Needspace{6\baselineskip}\section{14.6.4 不知道真解也能估计能量误差吗}\label{ux4e0dux77e5ux9053ux771fux89e3ux4e5fux80fdux4f30ux8ba1ux80fdux91cfux8befux5deeux5417}
+
+仍取上一个模型。对任意两端为零的 \(v\in H^1\)，设 \(w=v-I^h v\)。每个单元的两端都有 \(w=0\)。由于 \((u^h)'\) 在单元上为常数，逐段积分给出 \(\int (u^h)'w'=0\)。再用正交性，
+
+\[
+\int_0^1 e'v'\,\mathrm dx
+=\int_0^1 e'w'\,\mathrm dx
+=\sum_i\int_{K_i} f w\,\mathrm dx.
+\]
+
+在 \(K_i\) 上，\((I^h v)'\) 是 \(v'\) 的平均，去掉平均后平方积分只会减小。对长度为 \(h_i\) 的区间使用两端齐次的庞加莱不等式，
+
+\[
+\|w\|_{2,K_i}\le\frac{h_i}{\pi}\|w'\|_{2,K_i}
+\le\frac{h_i}{\pi}\|v'\|_{2,K_i}.
+\]
+
+在单元内及求和时各用一次柯西不等式，取 \(v=e\)，同样单列零误差情形，即得
+
+\[
+\|e'\|_2\le
+\left(\sum_i\frac{h_i^2}{\pi^2}\|f\|_{2,K_i}^2\right)^{1/2}.
+\]
+
+这里单元内部的残差恰为 \(f\)。对变系数或含反应项的方程要重新计算残差。打开\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#fem-experiment}{自适应网格实验}，比较例 14.1 中右端附近的单元和左侧等长单元。判停用全局上界，选段则看每一项的贡献。
+
+\Needspace{8\baselineskip}
+
+\textbf{延伸阅读}　教材第 412---414 页把阅读方向分为两类。需要推广到高次元和偏微分方程时，可读 Braess 的《有限元》或 Brenner 与 Scott 的有限元数学理论专著。若只关心某个输出量，如一小段上的平均温度，可读 Becker 与 Rannacher 关于目标泛函的综述，以及 Giles 与 Süli 关于伴随方法的综述。想一想，若目标改成加权积分，刚才对偶方程的右端应当换成什么？
+
+\Needspace{6\baselineskip}\section{14.6.5 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　两根弹簧同时消失}\label{ux95eeux9898-a-ux4e24ux6839ux5f39ux7c27ux540cux65f6ux6d88ux5931}
+
+习题 14.7 中令 \(\alpha=\beta=0\) 且 \(r=0\)。问离散问题何时可解，解有多大自由度？
+
+\textbf{解}　取 \(v=1\)，必要条件是 \(\int_a^b f\,\mathrm dx+A+B=0\)。刚度矩阵的二次型只有导数项，核恰为常向量张成的直线。由实对称矩阵的像等于核的正交补，上述条件也充分。解相差一个常数，再指定积分为零就唯一。
+
+\Needspace{6\baselineskip}\subsection{问题 B　材料分界点要不要放进网格}\label{ux95eeux9898-b-ux6750ux6599ux5206ux754cux70b9ux8981ux4e0dux8981ux653eux8fdbux7f51ux683c}
+
+在 \(-(pu')'=0\) 中令 \(u(0)=0\)、\(u(1)=1\)。左半段取 \(p=1\)，右半段取 \(p=4\)。只有一个单元时，线性元能否给出正确的总通量？若补上中点又如何？
+
+\textbf{解}　弱形式要求 \(pu'\) 在分界处连续。两侧斜率分别为 \(C\) 和 \(C/4\)，由总高度差得 \(C=8/5\)。若只用一个单元，折线固定为 \(x\)。对右端帽函数 \(x\) 求反力，得到 \(\int_0^1p\,\mathrm dx=5/2\)，超过真值。若加入中点，真解本身属于离散空间，中点高度为 \(4/5\)，两侧通量都等于 \(8/5\)。本例的系数有跳跃，推导只在每个光滑子区间内使用微分方程。
+
+\Needspace{6\baselineskip}\subsection{问题 C　只需要一个平均温度}\label{ux95eeux9898-c-ux53eaux9700ux8981ux4e00ux4e2aux5e73ux5747ux6e29ux5ea6}
+
+在 §14.6.3 中，若只需要左半段的平均值 \(L(u)=2\int_0^{1/2}u\,\mathrm dx\)，构造一个与真解无关的权函数，精确表示 \(L(e)\)。
+
+\textbf{解}　令 \(-z''\) 等于左半段上的 \(2\) 和右半段上的 \(0\)，令 \(z\) 两端为零，在中点保持 \(z,z'\) 连续。积分可得
+
+\[
+z(x)=\begin{cases}
+3x/4-x^2,&0\le x\le 1/2,\\
+(1-x)/4,&1/2\le x\le1.
+\end{cases}
+\]
+
+按 §14.6.4 的恒等式取 \(v=z\)，得 \(L(e)=\int_0^1 f(z-I^h z)\,\mathrm dx\)。网格若含中点，右半段插值完全准确，对这个输出量的误差没有直接贡献。
+
+\Needspace{23\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　同样多的单元怎样划分}\label{ux95eeux9898-d-ux540cux6837ux591aux7684ux5355ux5143ux600eux6837ux5212ux5206}
+
+取 \(f=1\)，用问题 B 的结论求任意 \(n\) 段网格下 \(\int_0^1(u-u^h)\,\mathrm dx\) 的最小值。把答案与导读中对 \(1+x^2\) 使用复化中点法的误差比较。
+
+\textbf{解}　真解是 \(x(1-x)/2\)。在单元的局部坐标 \(0\le t\le h_i\) 下，二次曲线与其弦的差为 \(t(h_i-t)/2\)。因此
+
+\[
+\int_0^1(u-u^h)\,\mathrm dx
+=\frac1{12}\sum_{i=1}^n h_i^3
+\ge\frac{1}{12n^2}.
+\]
+
+最后一步对严格凸函数 \(t^3\) 在正半轴上使用詹森不等式，等号恰在均匀网格成立。导读的中点法在每段也恰好漏掉 \(h_i^3/12\)。两种近似在不同位置取值，却因二次项留下了相同的积分误差。
+
+\Needspace{6\baselineskip}\section{14.6.6 闭卷自测与全书回顾}\label{ux95edux5377ux81eaux6d4bux4e0eux5168ux4e66ux56deux987e}
+
+仍用问题 D 的均匀网格。每个内部载荷读数都有不超过 \(\eta\) 的绝对偏差，用 \(h\) 乘读数作右端。若关心弦下的面积，要求误差不超过 \(10^{-4}\)，\(\eta=6\times10^{-4}\) 时至少需要多少段？忽略浮点舍入，要求对所有允许的读数都成立。
+
+\textbf{解}　由第十三章的离散比较原理，所有读数同时偏低 \(\eta\) 时给出最低折线，同时偏高时给出最高折线。由线性性，这两条折线恰是原折线的 \(1-\eta\) 倍和 \(1+\eta\) 倍。真面积为 \(1/12\)，无扰动折线的面积为 \((1-n^{-2})/12\)。最低折线把两种误差同向叠加，最坏误差恰为
+
+\[
+E_n=\frac{\eta}{12}+\frac{1-\eta}{12n^2}.
+\]
+
+故 \(n^2\ge 0.9994/0.0006\)，取 \(n=41\)。代回得到 \(E_{40}\approx1.02052\times10^{-4}\)，\(E_{41}\approx9.95439\times10^{-5}\)。即使无限加密，仍有 \(5\times10^{-5}\) 的最坏误差下限。
+
+现在可以回到\href{https://zj139.github.io/coffee-and-infinity/notes/02d32997ca02560c5a06b91a/}{课程导读}中的那根杆。第 1---5 章给出了方程的求解、稳定性和矩阵工具，第 6---11 章说明插值、积分与投影各自保留什么，第 12---14 章则把它们放回微分方程。复习时不妨给自己的每个数值答案加上一行，写清楚所求的量、误差的度量、可以检查的停止条件，以及再多花一次计算能消去哪部分误差。
+
+\end{document}

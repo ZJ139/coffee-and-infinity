@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–13.8。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–14.6。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1872,11 +1872,71 @@ def boundary_problems():
     print("§13.1–13.8 两种多项式与 32 种网格、罗宾边界、等通量折线、离散谱、四阶余项与两支打靶解复算通过。")
 
 
+def finite_elements():
+    """Check the Robin solve exactly and reproduce the adaptive run independently."""
+    F = Fraction
+    u = [0, F(47013,230552), F(1308,4117), F(81675,230552)]
+    for j in (1,2):
+        check(112*u[j]-53*(u[j-1]+u[j+1]) == 6, '14.8 interior')
+    check(56*u[3]-53*u[2] == 3, '14.8 right endpoint')
+    check(all(0 < u[j]-(1-math.cosh(1-j/3)/math.cosh(1)) < .00232 for j in (1,2,3)), '14.8 nodes')
+    # Integrate the local weak form by the two Gauss points. Integer mesh
+    # coordinates keep the marking history independent of floating-point bisection.
+    root = 10+math.sqrt(110)
+    other = 20-root
+    c = math.expm1(other)/(10*(math.exp(root)-math.exp(other)))
+    def exact(x):
+        return c*math.exp(root*x) - (.1+c)*math.exp(other*x) + .1
+    x = list(range(0,321,32))
+    eta = [.0598314619083,.0149997353344,.00375256661672,.000938811712266,.000237275454279,.0000712658438084]
+    err = [.00157061624922,.00042784829132,.000109541433134,.0000275190631261,.00000691632509141,.00000203733738617]
+    for k,n in enumerate((10,20,40,51,67,86)):
+        check(len(x)==n+1, '14.1 mesh size')
+        A = [[0.]*(n+1) for _ in x]
+        b = [0.]*(n+1)
+        for j in range(n):
+            h = (x[j+1]-x[j])/320
+            d = (-1/h,1/h)
+            for sign in (-1,1):
+                t = .5+sign/math.sqrt(12)
+                w = (1-t,t)
+                for l in (0,1):
+                    b[j+l] += h*w[l]/2
+                    for m in (0,1):
+                        A[j+l][j+m] += h*(d[l]*d[m]+w[l]*(20*d[m]+10*w[m]))/2
+        # Eliminate from the right, then substitute from the left.
+        for j in range(n-2,0,-1):
+            a = A[j][j+1]/A[j+1][j+1]
+            A[j][j] -= a*A[j+1][j]
+            b[j] -= a*b[j+1]
+        y = [0.]*(n+1)
+        for j in range(1,n):
+            y[j] = (b[j]-A[j][j-1]*y[j-1])/A[j][j]
+        marks, squared = [], []
+        for j in range(n):
+            h = (x[j+1]-x[j])/320
+            slope = (y[j+1]-y[j])/h
+            residual = 1-20*slope-5*(y[j]+y[j+1])
+            marks.append(h**5*(residual**2+(10*h*slope)**2/12)*((1+math.sqrt(500))/math.pi**2)**2)
+            for t,w in ((.1834346424956498,.3626837833783620),(.525532409916329,.3137066458778873),
+                        (.7966664774136267,.2223810344533745),(.9602898564975363,.1012285362903763)):
+                for s in ((1-t)/2,(1+t)/2):
+                    squared.append(w*h/2*(exact(x[j]/320+h*s)-y[j]-h*s*slope)**2)
+        bound = math.sqrt(math.fsum(marks))
+        actual = math.sqrt(math.fsum(squared))
+        check(abs(bound/eta[k]-1)<1e-8 and abs(actual/err[k]-1)<1e-7, ('14.1 errors', k,bound,actual))
+        check(actual<=bound and (bound<=1e-4)==(k==5), '14.1 stop')
+        if k<5:
+            x = sorted(x+[(x[j]+x[j+1])//2 for j,v in enumerate(marks) if n*v>1e-8])
+    print("§14.1–14.6 习题 14.8 精确解、例 14.1 六轮网格、误差与上界已核对。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
     args = parser.parse_args()
     boundary_problems()
+    finite_elements()
     linear_systems()
     least_squares()
     special_matrices()
