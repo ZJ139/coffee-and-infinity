@@ -1,0 +1,305 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第12章　常微分方程初值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={12.1 引言},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 12.1 引言\par}\vspace{6pt}
+{\large 第12章　常微分方程初值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　一辆小车的位置 \(y\) 满足
+
+\[
+y'=\sqrt{|y|},\qquad y(0)=0.
+\]
+
+它可以一直停在原点，也可以沿 \(y=x^2/4\) 向前行驶。能不能让它恰好停两秒再出发？若每隔 \(h\) 秒读取一次当前位置，按当前速度匀速行驶到下一次读数，减小 \(h\) 会让你看见哪一条轨迹？
+
+\textbf{教材范围}　第 310---316 页 §12.1，式 (12.1)---(12.12)、例 12.1、定理 12.1、图 12.1 及第 355 页习题 12.1---12.3。补充零点拼接、迭代余项、存在区间的最优化与次数退化的讨论。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{12.1.1 当出发时间没有被指定}\label{ux5f53ux51faux53d1ux65f6ux95f4ux6ca1ux6709ux88abux6307ux5b9a}
+
+上一章给定若干读数，要求在它们之间构造曲线。现在只给出曲线的起点，以及在平面上每一点应沿哪个方向前进。教材式 (12.1)、(12.2) 把两件事合起来，称为\textbf{初值问题}，
+
+\[
+y'(x)=f(x,y(x)),\qquad y(x_0)=y_0.
+\]
+
+我们向右求解，先问给定的条件能否确定一条曲线。若同一组数据容许不同的解，而一个算法收敛到其中一条，拿另一条去衡量它的误差，就可能得到完全不同的判断。
+
+\Needspace{10\baselineskip}
+
+\textbf{例 12.1}　设 \(0<\alpha<1\)，考虑 \(y'=|y|^\alpha\)、\(y(0)=0\)。在 \(y>0\) 的一段上可用分离变量法，得 \((y^{1-\alpha})'=1-\alpha\)。如果这一段从 \(x=c\) 开始，且 \(y(c)=0\)，由连续性可确定积分常数。记 \(r=1/(1-\alpha)\)，对任意 \(c\ge0\) 定义
+
+\[
+y_c(x)=
+\begin{cases}
+0,&0\le x\le c,\\
+[(1-\alpha)(x-c)]^r,&x>c.
+\end{cases}
+\]
+
+右段求导时 \(r(1-\alpha)=1\)，而 \(r-1=r\alpha\)，故 \(y_c'=y_c^\alpha\)。在拼接点，右差商等于 \((1-\alpha)^r h^{r-1}\)，当 \(h\downarrow0\) 时趋于零，且右段的导数也趋于零。因此每条拼接曲线都是连续可微的解。另有恒零解，在分离变量时除以 \(y^\alpha\) 会把它漏掉。
+
+题首取 \(\alpha=\frac12\)、\(c=2\) 即可。逐次读取当前速度的算法却从零出发，每次增加 \(h\sqrt0=0\)，所以任取步长都得到恒零解。决定能否出发的关键藏在零点附近，
+
+\[
+\frac{\big||u|^\alpha-0\big|}{|u-0|}
+=|u|^{\alpha-1}\longrightarrow\infty.
+\]
+
+微小的位置差距可以引起相对于它很大的速度差。下面用一个统一的上界排除这种情形。
+
+\Needspace{6\baselineskip}\section{12.1.2 在哪个矩形内研究解}\label{ux5728ux54eaux4e2aux77e9ux5f62ux5185ux7814ux7a76ux89e3}
+
+\textbf{定理 12.1（皮卡定理）}　设 \(X_M>x_0\)，\(C>0\)，函数 \(f\) 在矩形
+
+\[
+D=\{(x,u):x_0\le x\le X_M,\ |u-y_0|\le C\}
+\]
+
+上连续。设 \(|f(x,y_0)|\le K\)，并且存在常数 \(L>0\)，使同一横坐标处的任意两点 \((x,u),(x,v)\in D\) 都满足\textbf{利普希茨条件}
+
+\[
+|f(x,u)-f(x,v)|\le L|u-v|.
+\]
+
+记 \(H=X_M-x_0\)。若式 (12.3) 成立，即
+
+\[
+\frac K L\big(e^{LH}-1\big)\le C,
+\]
+
+则初值问题在 \([x_0,X_M]\) 上存在唯一的 \(C^1\) 解，其图像在 \(D\) 中。
+
+为什么只在中线 \(u=y_0\) 上控制速度？利普希茨条件已经给出 \(|f(x,u)|\le K+L|u-y_0|\)。若离中线越远，速度就按这个上界增大，那么距离 \(v\) 会满足 \(v'=K+Lv\)、\(v(x_0)=0\)。解出 \(v(X_M)\) 正好是上式左端。接下来用逐次积分把这个直觉变成证明。
+
+若 \(f\) 与 \(f_y\) 在初始点附近连续，可先选一个小闭矩形，在其中取 \(K\) 为中线上 \(|f|\) 的最大值，取 \(L\) 为 \(|f_y|\) 的正上界。对第二个变量用中值定理便得到利普希茨条件。保持 \(C\) 不变，缩短时间就能满足式 (12.3)。当 \(L=0\) 也可用时，速度与第二个变量无关，直接积分即可，上式左端的极限为 \(KH\)。
+
+\Needspace{6\baselineskip}\section{12.1.3 把一次积分反复使用}\label{ux628aux4e00ux6b21ux79efux5206ux53cdux590dux4f7fux7528}
+
+\textbf{证明}　微积分基本定理将原问题改写成积分方程。右端需要一条尚未知晓的轨迹，先放入常值函数，再把计算出的曲线放回去。为区别初值与函数，用大写 \(Y_n\) 表示式 (12.4) 的皮卡迭代，
+
+\[
+Y_0(x)=y_0,\qquad
+Y_{n+1}(x)=y_0+\int_{x_0}^x f(s,Y_n(s))\,ds.
+\]
+
+因为 \(f\) 的条件只在矩形内给出，每次代入前都要知道上一条曲线没有越界。令 \(t=x-x_0\)，同时证明式 (12.6)、(12.7) 的两个估计，
+
+\[
+\begin{aligned}
+|Y_n(x)-Y_{n-1}(x)|&\le \frac K L\frac{(Lt)^n}{n!},\\
+|Y_n(x)-y_0|&\le \frac K L\sum_{j=1}^n\frac{(Lt)^j}{j!}.
+\end{aligned}
+\]
+
+当 \(n=1\) 时，在中线上积分给出 \(Kt\)，两式均成立。第二式的右端至多是 \(K(e^{LH}-1)/L\le C\)，故可构造下一条曲线。假定已经证到 \(n\)，从两次积分相减得到式 (12.5)，利用利普希茨条件并积分，可得式 (12.8)，
+
+\[
+\begin{aligned}
+|Y_{n+1}(x)-Y_n(x)|
+&\le L\int_{x_0}^x |Y_n(s)-Y_{n-1}(s)|\,ds\\
+&\le K\int_0^t\frac{(Lu)^n}{n!}\,du\\
+&=\frac K L\frac{(Lt)^{n+1}}{(n+1)!}.
+\end{aligned}
+\]
+
+再把这个新增项与前 \(n\) 项相加，便得到式 (12.9) 的距离估计，且 \(Y_{n+1}\) 仍在矩形内。这里最后的和为 \(\sum_{j=1}^{n+1}(Lt)^j/j!\)。第 313 页该式末行的幂次和阶乘应随求和指标从 \(1\) 起，首项 \(Lt\) 不能丢失。
+
+现在求和。由于 \(\sum_{j\ge1}(LH)^j/j!\) 收敛，由魏尔斯特拉斯判别法，级数 \(\sum_{j\ge1}(Y_j-Y_{j-1})\) 绝对且一致收敛。加上 \(y_0\)，部分和恰为 \(Y_n\)。其一致极限 \(y\) 连续，且闭矩形包含极限曲线。要把极限放进积分号，只需估计
+
+\[
+\left|\int_{x_0}^x [f(s,Y_n(s))-f(s,y(s))]\,ds\right|
+\le LH\|Y_n-y\|_\infty\longrightarrow0.
+\]
+
+于是得到式 (12.10)，
+
+\[
+y(x)=y_0+\int_{x_0}^x f(s,y(s))\,ds.
+\]
+
+被积函数连续，微积分基本定理给出 \(y\in C^1\) 和微分方程，令 \(x=x_0\) 又得到初值。
+
+若另有解 \(z\)，把两个积分方程相减即得式 (12.11)，
+
+\[
+|y(x)-z(x)|\le L\int_{x_0}^x |y(s)-z(s)|\,ds.
+\]
+
+直接在右端用最大值 \(M=\|y-z\|_\infty\) 代替差值，只能推出 \(M\le LHM\)。当 \(LH\ge1\) 时，这一步不足以判定 \(M=0\)。保留积分上限 \(x\)，先得 \(MLt\)，再把它代入右端得 \(M(Lt)^2/2\)。反复代入 \(k\) 次，
+
+\[
+|y(x)-z(x)|\le M\frac{(Lt)^k}{k!}\le M\frac{(LH)^k}{k!}.
+\]
+
+固定 \(H\)，右端随 \(k\to\infty\) 趋于零，故两解相同。整个证明都利用了逐次积分产生的阶乘。
+
+回看例 12.1，若 \(\alpha\ge1\)，在 \(|u|,|v|\le C\) 时，先对 \(s^\alpha\) 在 \([0,C]\) 上使用中值定理，再用反三角不等式，可取 \(L=\alpha C^{\alpha-1}\)。此时 \(K=0\)，任意有限时间内都只有恒零解。
+
+\Needspace{6\baselineskip}\section{12.1.4 哪里是解的终点}\label{ux54eaux91ccux662fux89e3ux7684ux7ec8ux70b9}
+
+教材式 (12.12) 为 \(y'=py+q\)，其中 \(p,q\) 是常数。可取 \(K=|py_0+q|\)、\(L=|p|\)。当 \(p\ne0\) 时两者都不依赖 \(C\)，对每个有限的 \(H\) 总能把矩形加高到满足式 (12.3)。不同区间上的解由唯一性相互吻合，因而可以一直向右延伸。\(p=0\) 时直接得到直线。
+
+改看 \(y'=y^2\)、\(y(0)=1\)。此时 \(K=1\)，且仅在 \(|u-1|,|v-1|\le C\) 的范围内，才可由
+
+\[
+|u^2-v^2|=|u+v|\,|u-v|\le2(1+C)|u-v|
+\]
+
+得到所需的界。第 315 页此处的量词应限于矩形中的纵坐标，固定的 \(L\) 无法控制全体实数。加高矩形也会增大 \(L\)，式 (12.3) 现在要求
+
+\[
+X_M\le F(C)=\frac{\ln(1+2C+2C^2)}{2(1+C)}.
+\]
+
+\textbf{图 12.1 的复算}　记 \(A=1+2C+2C^2\)。求导后，\(F'\) 与 \(G=(1+C)A'/A-\ln A\) 同号，而
+
+\[
+G'(C)=-\frac{8C(1+C)^2}{A^2}<0\qquad(C>0).
+\]
+
+\(G(0)=2\)，当 \(C\to\infty\) 时 \(G(C)\to-\infty\)，故唯一零点给出全局最大值。在 \([1,2]\) 上对 \(G\) 二分，区间长度小于 \(10^{-10}\) 时取中点，得到 \(C_*\approx1.714218\)、\(F(C_*)\approx0.429715\)。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/picard-iterates.pdf}
+\par\smallskip\small 图 12.1　横坐标为矩形半高 \(C\)，纵坐标为允许的最大时间长度 \(F(C)\)。在峰值右侧，增大矩形带来的斜率上界增长占了上风。\end{minipage}\end{center}
+
+取 \(X_M=0.43\) 已略超出这一次估计能保证的长度。另一方面，分离变量给出 \(y(x)=1/(1-x)\)，它在 \([0,1)\) 上始终有定义，直到 \(x\) 趋近 \(1\) 才发散。充分条件失效的时刻与解本身发散的时刻相差很远。
+
+\Needspace{14\baselineskip}
+
+\Needspace{6\baselineskip}\section{12.1.5 从整条函数到网格读数}\label{ux4eceux6574ux6761ux51fdux6570ux5230ux7f51ux683cux8bfbux6570}
+
+皮卡迭代每轮都要计算一个上限可变的积分。若这个积分很难求出，能否只在需要的几个时刻近似求解？把 \([x_0,X_M]\) 等分为 \(N\) 段，记
+
+\[
+h=\frac{X_M-x_0}{N},\qquad x_n=x_0+nh,\quad 0\le n\le N.
+\]
+
+\(h\) 称为步长。以后用 \(y_n\) 表示数值算法对 \(y(x_n)\) 的近似值。皮卡迭代中的 \(Y_n(x)\) 是一整条函数，指标数的是迭代轮次。这里的 \(y_n\) 是一个数，指标数的是时间步。下一讲将对相邻时刻之间的积分作近似。
+
+\Needspace{6\baselineskip}\section{12.1.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 12.1　三个利普希茨常数}\label{ux4e60ux9898-12.1-ux4e09ux4e2aux5229ux666eux5e0cux8328ux5e38ux6570}
+
+在各自的横坐标范围内，验证下列三个函数关于 \(y\) 的利普希茨条件，并求常数。
+
+\textbf{解}　对每个固定的 \(x\)，只需给出 \(|f_y|\) 的统一上界。反过来，若存在利普希茨常数，对差商取极限可知它至少等于 \(|f_y|\) 的上确界。
+
+（a）\(f=2yx^{-4}\)，\(x\ge1\)。有 \(|f_y|=2x^{-4}\le2\)，在 \(x=1\) 取到。
+
+（b）\(f=e^{-x^2}\arctan y\)，\(x\ge1\)。有 \(|f_y|=e^{-x^2}/(1+y^2)\le e^{-1}\)，在 \((1,0)\) 取到。
+
+（c）\(f=2y(1+e^{-|x|})/(1+y^2)\)，\(x\in\mathbb R\)。利用 \(|1-y^2|\le1+y^2\) 得
+
+\[
+|f_y|=2(1+e^{-|x|})\frac{|1-y^2|}{(1+y^2)^2}\le4.
+\]
+
+在 \((0,0)\) 取到。故 \(2,e^{-1},4\) 也是各自最小的利普希茨常数。
+
+\Needspace{6\baselineskip}\subsection{习题 12.2　任意等待时间}\label{ux4e60ux9898-12.2-ux4efbux610fux7b49ux5f85ux65f6ux95f4}
+
+设 \(m\) 是正整数。证明 \(y'=y^{2m/(2m+1)}\)、\(y(0)=0\) 有无穷多个连续可微解，并解释与定理 12.1 的关系。
+
+\textbf{证明}　按实数奇次根理解分数幂。对任意 \(c\ge0\)，取
+
+\[
+y_c(x)=\left(\frac{\max\{x-c,0\}}{2m+1}\right)^{2m+1}.
+\]
+
+在 \(x>c\) 时求导，恰使幂次降为 \(2m\)，在其余点导数为零。不同等待时间产生不同解。右端在 \(y=0\) 处沿正半轴的差商是 \(y^{-1/(2m+1)}\)，没有有限上界，所以唯一性定理的假设不成立。
+
+\Needspace{18\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{习题 12.3　皮卡迭代与泰勒多项式}\label{ux4e60ux9898-12.3-ux76aeux5361ux8fedux4ee3ux4e0eux6cf0ux52d2ux591aux9879ux5f0f}
+
+对 \(y'=py+q\)、\(y(0)=1\) 求解，并求从常值一出发的第 \(n\) 次皮卡迭代，说明它与真解的前 \(n+1\) 项有何关系。
+
+\textbf{解}　当 \(p\ne0\) 时，\(y+q/p\) 满足齐次方程。当 \(p=0\) 时，斜率恒定。因此
+
+\[
+y(x)=
+\begin{cases}
+1+(p+q)(e^{px}-1)/p,&p\ne0,\\
+1+qx,&p=0.
+\end{cases}
+\]
+
+将 \(Y_0=1\) 代入积分可得 \(Y_1=1+(p+q)x\)。以后每一项的系数先乘 \(p\)，积分时再除以新的次数。由归纳法，
+
+\[
+Y_n(x)=1+(p+q)\sum_{j=1}^n p^{j-1}\frac{x^j}{j!}.
+\]
+
+首项的 \(p^0\) 按一处理。这正是真解在零点的 \(n\) 阶泰勒多项式。题目中的次数一般只能说至多为 \(n\)。若 \(p+q=0\)，所有迭代均为常数一。若 \(p=0\) 且 \(q\ne0\)，从第一轮起便得到一次真解。
+
+\Needspace{6\baselineskip}\section{12.1.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　由相邻两轮估计剩余误差}\label{ux95eeux9898-a-ux7531ux76f8ux90bbux4e24ux8f6eux4f30ux8ba1ux5269ux4f59ux8befux5dee}
+
+已知 \(d_n=\|Y_n-Y_{n-1}\|_\infty\)，\(n\ge1\)。不要求 \(LH<1\)，给出只用 \(d_n,L,H\) 的误差上界。
+
+\textbf{解}　把 \(d_n\) 当成第一次代入的常数。逐次积分 \(j\) 次可得 \(|Y_{n+j}(x)-Y_{n+j-1}(x)|\le d_n(Lt)^j/j!\)。从 \(j=1\) 起求和，得到 \(\|y-Y_n\|_\infty\le d_n(e^{LH}-1)\)。这里不能从 \(j=0\) 起算已经加入 \(Y_n\) 的那一项。
+
+\Needspace{6\baselineskip}\subsection{问题 B　两条解起点相差一点}\label{ux95eeux9898-b-ux4e24ux6761ux89e3ux8d77ux70b9ux76f8ux5deeux4e00ux70b9}
+
+两条解 \(y,z\) 都留在同一利普希茨矩形里，起点纵坐标之差的绝对值为 \(\delta\)。证明 \(|y(x)-z(x)|\le\delta e^{Lt}\)，并说明右侧能否取到。
+
+\textbf{证明}　积分后两解之差的绝对值至多为 \(\delta+L\int_{x_0}^x |y-z|\)。反复代入 \(k\) 次，得上界
+
+\[
+\delta\sum_{j=0}^{k-1}\frac{(Lt)^j}{j!}
++\|y-z\|_\infty\frac{(Lt)^k}{k!}.
+\]
+
+令 \(k\to\infty\) 得结论。取 \(y'=Ly\)，两解之差本身满足同一方程，故每一时刻都能取等号。
+
+\Needspace{6\baselineskip}\subsection{问题 C　矩形高度的估计能再改进吗}\label{ux95eeux9898-c-ux77e9ux5f62ux9ad8ux5ea6ux7684ux4f30ux8ba1ux80fdux518dux6539ux8fdbux5417}
+
+给定 \(K,L>0\)，只利用中线速度上界和利普希茨常数，能否把定理 12.1 中的统一位移上界改小？
+
+\textbf{解}　取 \(f(x,u)=K+L(u-y_0)\)。中线速度等于 \(K\)，且速度差恰为位置差的 \(L\) 倍。解为 \(y_0+K(e^{Lt}-1)/L\)，所以这组信息允许的最大位移确实可以达到。针对某个具体方程可以另作更精细的估计。
+
+\Needspace{22\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　如何越过图中的峰值}\label{ux95eeux9898-d-ux5982ux4f55ux8d8aux8fc7ux56feux4e2dux7684ux5cf0ux503c}
+
+对 \(y'=y^2\)、\(y(0)=1\)，只用定理 12.1 和平移、缩放，证明解至少可以延伸到 \(x=0.6\)。不使用真解公式。
+
+\textbf{解}　从任意正初值 \(a\)、时刻 \(b\) 出发，置 \(y=a u\)、\(s=a(x-b)\)，得到 \(du/ds=u^2\)、\(u(0)=1\)。取 \(C=1\)，每轮可保证前进 \((\ln5)/(4a)\)，末值不超过 \(2a\)，且由导数非负仍为正。头一轮从 \(a=1\) 开始，第二轮从头一轮的末值重新出发。两轮合计至少前进 \(3\ln5/8>0.6\)。接点处导数都等于同一个末值的平方，故两段拼接后仍连续可微。
+
+\Needspace{6\baselineskip}\section{12.1.8 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+皮卡迭代为什么要同时控制相邻两轮之差和每轮离初值的距离？若先把积分上限换成终点再反复代入，会丢掉哪个因子？
+
+给出一个连续但不能确保解唯一的右端，再给出一个局部满足利普希茨条件而解在有限时间发散的右端。怎样从所给常数判断一个区间已经获得存在性保证？
+
+\end{document}

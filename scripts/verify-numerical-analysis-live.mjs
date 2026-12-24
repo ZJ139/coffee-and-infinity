@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=81);
+assert.ok(entries.length>=86);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -766,6 +766,67 @@ try{
     assert.equal(await lab.locator('[data-speed]').textContent(),'−0.125000');
     console.log('Spline: 81 endpoint accelerations, 1053 graph coordinates, motion, minimum, presets and keyboard verified.');
   }
+  {
+    const lab=page.locator('#ode-experiment');
+    await page.goto(directory+'#ode-experiment');
+    await lab.locator('[data-ode-ui]').waitFor({state:'visible'});
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch12-s2.md'),note(dir+'ch12-s5.md')]);
+    const slider=lab.locator('[data-steps]');
+    await slider.press('Home');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.getAttribute('aria-valuetext'),'4 步');
+    for(let method=0;method<3;method++){
+      await lab.locator('[data-method]').selectOption(String(method));
+      const rows=await lab.evaluate(node=>{
+        const get=k=>node.querySelector('[data-'+k+']');
+        const read=k=>Number(get(k).textContent.replace('−','-'));
+        const points=k=>get(k).getAttribute('points').trim().split(/[ ,]+/).map(Number);
+        const slider=get('steps');
+        return Array.from({length:62},(_,i)=>{
+          slider.value=String(i+3);
+          slider.dispatchEvent(new Event('input',{bubbles:true}));
+          return {n:read('size'),r:read('factor'),top:read('top'),lo:read('low'),
+            last:[0,1,2].map(k=>read('last-'+k)),max:[0,1,2].map(k=>read('max-'+k)),
+            curve:points('approx'),truth:points('truth'),message:get('behavior').textContent};
+        });
+      });
+      for(const [i,row] of rows.entries()){
+        const n=i+3,z=-8/n;
+        const factors=[1+z,(n-4)/(n+4),1+z+z*z/2+z**3/6+z**4/24];
+        const r=factors[method],top=method===0&&n===3?5:1,lo=r<0?-top:0;
+        assert.equal(row.n,n);
+        assert.equal(row.top,top);
+        assert.equal(row.lo,lo);
+        assert.ok(Math.abs(row.r-r)<5.1e-9);
+        assert.ok(row.message.includes(r< -1?'越来越大':r===-1?'振幅不变':r<0?'逐步缩小':r===0?'到达零':'单调衰减'));
+        for(const [k,factor] of factors.entries()){
+          const errors=Array.from({length:n},(_,j)=>Math.abs(factor**(j+1)-Math.exp(z*(j+1))));
+          assert.ok(Math.abs(row.last[k]-factor**n)<5.1e-9);
+          assert.ok(Math.abs(row.max[k]-Math.max(...errors))<5.1e-9);
+        }
+        function checkPoints(points,count,value){
+          assert.equal(points.length,2*(count+1));
+          for(let j=0;j<=count;j++){
+            assert.ok(Math.abs(points[2*j]-40-284*j/count)<1e-9);
+            assert.ok(Math.abs(points[2*j+1]-184+164*(value(j)-lo)/(top-lo))<1e-9);
+          }
+        }
+        checkPoints(row.curve,n,j=>r**j);
+        checkPoints(row.truth,200,j=>Math.exp(-8*j/200));
+      }
+    }
+    await lab.locator('[data-method]').selectOption('0');
+    for(const n of [3,4,8,32]){
+      await lab.locator('[data-n'+n+']').click();
+      assert.equal(await slider.inputValue(),String(n));
+      assert.equal(await lab.locator('[data-size]').textContent(),String(n));
+    }
+    await lab.locator('[data-n3]').click();
+    await lab.locator('details summary').click();
+    await layout('ode-steps');
+    console.log('ODE: 186 trajectories, reference curves, errors, factors, presets and keyboard verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -825,7 +886,7 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=120);
+      assert.ok(exerciseLinks.size>=130);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

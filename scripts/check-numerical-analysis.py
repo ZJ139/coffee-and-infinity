@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–11.7。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–12.5。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1532,6 +1532,171 @@ def splines(verify_text):
     print("第十一章核对 81 档端点条件、线性投影、七阶以内的基函数，以及例 11.3 的 11 个内部驻点和 9 个最大误差。")
 
 
+def euler_threshold(verify_text):
+    """习题 12.6。用有理区间复核严格不等式，避免把高精度浮点数当成误差界。"""
+    Q = Fraction
+    L = 1 / (2 * D(4).ln())
+    prior = 2500 * (L.exp() - 1) / L
+    check(D("3010.3067") < prior < D("3010.3068"), "习题 12.6 先验充分步数")
+
+    # 每次嵌套前向外取整，控制分母的长度。
+    def down(x):
+        return Q(math.floor(x * 10**14), 10**14)
+
+    def log_bounds(x):
+        check(1 <= x <= 7, "对数展开的自变量范围")
+        q = (x-1) / (x+1)
+        term, total = q, Q(0)
+        for k in range(1, 82, 2):
+            total += 2*term/k
+            term *= q*q
+        remainder = 2*term/(83*(1-q*q))
+        check(remainder < Q(3, 10**12), "对数级数余项")
+        return down(total), -down(-total-remainder)
+
+    def speed(u):
+        lo, hi = log_bounds(4+u*u)
+        return log_bounds(lo)[0], log_bounds(hi)[1]
+
+    a, b, c = map(Q, ("1.54275", "1.54285", "1.54265"))
+    error = 3*Q("0.55")**3/(24*32**2)
+    for v, base in ((a, Q("0.999898")), (b, Q("1.000060"))):
+        dx = (v-1)/32
+        lo = hi = Q(0)
+        for j in range(32):
+            lower, upper = speed(1+(j+Q(1, 2))*dx)
+            lo += down(1/upper)
+            hi -= down(-1/lower)
+        check(base < dx*lo <= dx*hi < base+Q("0.000001"), f"32 段复化中点值 v={v}")
+        check(dx*hi+error < 1 if v == a else dx*lo-error > 1, "真解的终点区间")
+    f0, f1 = speed(Q(1))
+    fc, fb = speed(c)[0], speed(b)[1]
+    lower = fc * (log_bounds(fc/f1)[0]/2 - Q(1, 27*800)) / 800
+    upper = fb * (log_bounds(fb/f0)[1]/2 + Q(1, 54*801)) / 801
+    check(lower > Q("0.00010001") and upper < Q("0.00009999"), "800 步反证与 801 步保证")
+    if verify_text:
+        source = (NOTES/'ch12-s3.md').read_text()
+        for token in ("3010.3067", "0.999898,0.999899", "1.000060,1.000061",
+                      ">0.00010001", "<0.00009999", "N_0=801"):
+            check(token in source, f"习题 12.6 缺少复核值 {token}")
+        for n in (64, 128):
+            h = D(1)/n
+            local = (1-h).exp()*(h.exp()-1-h)
+            global_error = D(1).exp() - (1+h)**n
+            check(str(fixed(local, 8)) in source and str(fixed(global_error, 6)) in source,
+                  f"图 12.3.1 欧拉法误差 N={n}")
+
+
+def arctan_euler(verify_text):
+    """例 12.2。由分离变量后的凸被积函数独立夹逼真解。"""
+    def sums(z, n):
+        h = (z-1)/n
+        def g(j):
+            return 1/math.atan(1+j*h)
+        mid = h*math.fsum(g(j+0.5) for j in range(n))
+        trap = h*(math.fsum(g(j) for j in range(1, n)) + (g(0)+g(n))/2)
+        return mid, trap
+
+    check(math.ceil(math.pi*(math.e-1)/0.04) == 135 and
+          math.ceil(math.pi*math.expm1(0.5)/0.08) == 26, "例 12.2 两种先验步数")
+    trap = sums(1.95609704, 4096)[1]
+    mid = sums(1.95609705, 4096)[0]
+    check(round(trap, 12) == 0.999999997438 and round(mid, 12) == 1.000000002193,
+          "例 12.2 梯形与中点夹逼")
+    # 再加密八倍，核对误差列最后一位的舍入。
+    lo, hi = 1.9560970459, 1.9560970461
+    check(sums(lo, 32768)[1] < 1 < sums(hi, 32768)[0], "例 12.2 终点区间")
+    values = {}
+    for n in range(1, 28):
+        u = 1.
+        for _ in range(n):
+            u += math.atan(u)/n
+        values[n] = u
+    check(max(values[n] for n in range(1, 19)) == values[18] < lo-0.01 and
+          values[19] > hi-0.01, "例 12.2 最少 19 步")
+    rows = []
+    for n in (18, 19, 27):
+        y = values[n]
+        check(round(lo-y, 8) == round(hi-y, 8), "例 12.2 最大误差舍入")
+        rows.append((n, D(f"{y:.10f}"), D(f"{lo-y:.8f}")))
+    if verify_text:
+        source = (NOTES/'ch12-s2.md').read_text()
+        check(f"{mid:.12f}" in source and f"{trap:.12f}" in source, "例 12.2 讲义夹逼值")
+    return rows
+
+
+def one_step_methods(verify_text):
+    def derivative(c):
+        a = 1 + 2*c*(1+c)
+        return (1+c)*(2+4*c)/a - a.ln()
+
+    peak = root(derivative, 1, 2)
+    height = (1 + 2*peak*(1+peak)).ln() / (2*(1+peak))
+    check(fixed(peak, 6) == D("1.714218") and fixed(height, 6) == D("0.429715"), "图 12.1 峰值")
+    if verify_text:
+        source = (NOTES/'ch12-s1.md').read_text()
+        check(all(str(fixed(v, 6)) in source for v in (peak, height)), "图 12.1 峰值与讲义不符")
+    euler_rows = arctan_euler(verify_text)
+    euler_threshold(verify_text)
+
+    # 例 12.3 从真解求出非齐次项，再与印刷的四次多项式逐点比较。
+    def exact(x):
+        return x - 4 + 6/(1+x)
+
+    def rhs(x, u):
+        y = exact(x)
+        return 1 - 6/(1+x)**2 + (u-y)*(u+y)
+
+    for j in range(9):
+        x = Fraction(j, 5)
+        g = (x**4 - 6*x**3 + 12*x**2 - 14*x + 9)/(1+x)**2
+        check(rhs(x, 0) == -g, "式 (12.20) 的符号")
+
+    endpoint = D("1.6")
+    trapezium_rows, rows = [], []
+    for n in (4, 8, 16, 32, 64, 128, 256):
+        h = endpoint/n
+        u = v = w = D(2)
+        max_u, max_v, at = D(0), D(0), 0
+        for j in range(n):
+            x = j*h
+            u += h*rhs(x, u)
+            q = v + h*(rhs(x, v) + rhs(x+h, 0))/2
+            check(1-2*h*q > 0, f"例 12.3 梯形法判别式 N={n}, j={j}")
+            v = (1 - (1 - 2*h*q).sqrt())/h
+            y = exact(x+h)
+            if abs(y-u) > max_u:
+                max_u, at = abs(y-u), j+1
+            max_v = max(max_v, abs(y-v))
+            k1 = h*rhs(x, w)
+            k2 = h*rhs(x+h/2, w+k1/2)
+            k3 = h*rhs(x+h/2, w+k2/2)
+            k4 = h*rhs(x+h, w+k3)
+            w += (k1+2*k2+2*k3+k4)/6
+        if 8 <= n <= 64:
+            euler_rows.append((n, h, fixed(u, 8), fixed(max_u, 8), at))
+        if n <= 64:
+            trapezium_rows.append((n, fixed(v, 8), fixed(max_v, 8)))
+        errors = tuple(abs(exact(endpoint)-z) for z in (u, v, w))
+        check(errors[0] > errors[1] > errors[2] > 0, f"图 12.4 误差 N={n}")
+        if n >= 16:
+            rows.append((n, *(sig(e, 7) for e in errors)))
+        if n == 128:
+            coarse = errors
+    orders = [fixed((a/b).ln()/D(2).ln(), 4) for a, b in zip(coarse, errors)]
+    check([row[-1] for row in euler_rows[3:]] == [4, 9, 20, 43], "图 12.2 欧拉法最大误差位置")
+    check(trapezium_rows[0][-1] == D("0.19717236") and trapezium_rows[-1][-1] == D("0.00113720"),
+          "图 12.3 隐式梯形法最大误差")
+    check(orders == list(map(D, ("0.9586", "1.9994", "3.9815"))), "图 12.4 观测阶数")
+    if verify_text:
+        compare(2, euler_rows, chapter=12)
+        compare(4, trapezium_rows, chapter=12)
+        compare(5, rows, chapter=12)
+        text = (NOTES/'ch12-s5.md').read_text()
+        check(all(str(order) in text for order in orders), "图 12.4 讲义观测阶数")
+    print("§12.1–12.5 复算皮卡区间峰值、例 12.2 最少 19 步、习题 12.6 的 800 与 801 步界及四张数表共 17 行。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1554,6 +1719,7 @@ if __name__ == "__main__":
         mean_square(not args.numbers_only)
         gaussian(not args.numbers_only)
         splines(not args.numbers_only)
+        one_step_methods(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

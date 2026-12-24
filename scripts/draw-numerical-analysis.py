@@ -1494,6 +1494,77 @@ def spline_figures():
     save(fig,'spline-7')
 
 
+
+def ode_figures():
+    chart, save, key = comparison_tools()
+    fig, ax = chart()
+    c = np.linspace(0, 4, 401)
+    F = lambda z: np.log1p(2*z*(1+z))/(2*(1+z))
+    top = 1.71421752705998
+    ax.plot(c, F(c), color=BLUE, lw=2.2)
+    ax.vlines(top, 0, F(top), color=ORANGE, lw=1.1)
+    dot(ax, top, F(top), ORANGE, 8)
+    label(ax, top, .481, r'(1.7142,\ 0.4297)', size=15)
+    ax.set(xlim=(0,4), ylim=(0,.52), xticks=[0,1,2,3,4], xlabel=r'$C$', ylabel=r'$F(C)$')
+    save(fig, 'picard-iterates')
+
+    def y(x):
+        return (1-x)*(2-x)/(1+x)
+
+    def g(x):
+        return ((((x-6)*x+12)*x-14)*x+9)/(1+x)**2
+
+    def solve(method,n):
+        h = 1.6/n
+        values = [2.]
+        for i in range(n):
+            u, x = values[-1], i*h
+            a = u*u-g(x)
+            if method == 0:
+                v = u+h*a
+            elif method == 1:
+                b = u+h*(a-g(x+h))/2
+                v = 2*b/(1+sqrt(1-2*h*b))
+            else:
+                b = (u+h*a/2)**2-g(x+h/2)
+                c = (u+h*b/2)**2-g(x+h/2)
+                d = (u+h*c)**2-g(x+h)
+                v = u+h*(a+2*b+2*c+d)/6
+            values.append(v)
+        return np.array(values)
+
+    t = np.linspace(0,1.6,401)
+    for index,counts,name in [(0,[8,16,32],'euler-tangents'), (1,[4,8],'implicit-step')]:
+        fig, ax = chart()
+        ax.plot(t,y(t),color=BLUE,lw=2,label=r'$y(x)$')
+        for n,color,marker in zip(counts,[ORANGE,INK,BLUE],['o','s','^']):
+            x = np.linspace(0,1.6,n+1)
+            ax.plot(x,solve(index,n),color=color,lw=.85,marker=marker,markersize=5,
+                    markerfacecolor='white',markeredgewidth=1.15,label=rf'$h={1.6/n:g}$')
+        ax.set(xlabel=r'$x$',ylabel=r'$y$',xticks=np.arange(5)*.4)
+        key(ax,len(counts)+1)
+        save(fig,name)
+
+    fig, ax = chart()
+    k = np.arange(2,8)
+    n = 2**k
+    h = 1/n
+    ax.plot(k,np.log2(np.e-(1+h)**n),color=BLUE,marker='o',label=r'$\max\,|e_j|$')
+    ax.plot(k,np.log2(np.exp(1-h)*(np.expm1(h)-h)),color=ORANGE,marker='s',label=r'$\max\,|hT_j|$')
+    ax.set(xticks=k,xticklabels=n,xlabel=r'$N$',ylabel=r'$\log_2 E$')
+    key(ax,2)
+    save(fig,'ode-error')
+
+    fig, ax = chart()
+    n = 2**np.arange(3,9)
+    for i,(color,marker,method) in enumerate([(ORANGE,'o','Euler'),(INK,'s','Trapezoid'),(BLUE,'^','RK4')]):
+        errors = [log(abs(y(1.6)-solve(i,int(m))[-1])) for m in n]
+        ax.plot(np.log2(n),errors,color=color,marker=marker,lw=1.7,label=method)
+    ax.set(xticks=np.log2(n),xticklabels=n,xlabel=r'$N$',ylabel=r'$\ln|y(1.6)-y_N|$')
+    key(ax,3)
+    save(fig,'rk-stages')
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1522,3 +1593,4 @@ if __name__ == "__main__":
     projection_figures()
     gauss_figures()
     spline_figures()
+    ode_figures()

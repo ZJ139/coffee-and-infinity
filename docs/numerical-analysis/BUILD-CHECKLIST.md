@@ -144,6 +144,15 @@
 - 七节同源 PDF 依次为 5、6、6、6、6、5、5 页，共 39 页。七幅配图各有 SVG 与 PDF。逐节核对书签、页码、47 个节内目录目标、965 组公式及辅助 MathML。校注页另有 233 组公式，索引直达 120 道教材题。
 - [N13 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51347717746/job/158649788403)已通过。N14 正式站的四档视口、交互实验与全部下载文件散列见标题含“数值分析 N14”的 Publish mathematics website 工作流 verify-live 作业。
 
+## N15 校核记录
+
+- [§12.1 引言](https://zj139.github.io/coffee-and-infinity/notes/2e41fea68107ae3460514737/)、[§12.2 单步法](https://zj139.github.io/coffee-and-infinity/notes/a2ebf0096aeecfe5d1579ad3/)、[§12.3 相容性与收敛性](https://zj139.github.io/coffee-and-infinity/notes/b5858d6dafa995a40d9ae96c/)、[§12.4 一种隐式单步法](https://zj139.github.io/coffee-and-infinity/notes/764ef0b6481775b2c54ae4f7/)与[§12.5 龙格–库塔法](https://zj139.github.io/coffee-and-infinity/notes/8a7fc4cd433dddb81880f031/)对应第 310—329 页，含定义 12.1—12.2、定理 12.1—12.3、例 12.1—12.3 及第 355—357 页习题 12.1—12.10 全解。累计 84 / 106 节、130 道教材题、336 道原创进阶题。N16 从第 329 页 §12.6 线性多步法开始，计划至 §12.13 注记，习题从 12.11 续接。
+- [单步法实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#ode-experiment)比较显式欧拉、隐式梯形与经典四阶龙格–库塔法。每种方法从 3 步至 64 步逐档核对，用一步乘子的幂复算 186 条轨迹的节点、终值及最大误差。区分振幅衰减、保持正值和终值准确这三个条件。
+- 复核皮卡定理的矩形估计及迭代式的求和下标。例 12.2 由两种先验估计分别得到 135 步和 26 步，积分夹逼与逐步试算表明首次达标只需 19 步。例 12.3 按所给真解校正式 (12.20) 的符号，重算图 12.2—12.4。四张数表共 17 行。
+- 习题 12.6 用时间差估计证明最小保证步数为 801，以有理数界核对 800 步反例和所有更细网格的上界。分清隐式方程的解、求解迭代的收敛与离散解的衰减。用辛普森求积和三个预测偏差的抵消证明经典四阶法的精度。
+- 五节同源 PDF 依次为 7、7、6、7、8 页，共 35 页。五幅配图各有 SVG 与 PDF。逐节核对书签、页码、38 个节内目录目标、1084 组公式及辅助 MathML。校注页另有 260 组公式，索引直达 130 道教材题。
+- [N14 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51360584419/job/158697606409)已通过。N15 正式站的四档视口、交互实验与全部下载文件散列见标题含“数值分析 N15”的 Publish mathematics website 工作流 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。

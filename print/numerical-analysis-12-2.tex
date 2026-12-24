@@ -1,0 +1,330 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第12章　常微分方程初值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={12.2 单步法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 12.2 单步法\par}\vspace{6pt}
+{\large 第12章　常微分方程初值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　取 \(y'=2x\)、\(y(0)=0\)。在 \([0,1]\) 上每隔 \(h=1/N\) 读取一次斜率，保持这个斜率走到下一点。真解为 \(x^2\)，沿切线走一步恰好少走 \(h^2\)。到达终点时，误差是 \(h^2\)、\(h\)，还是比 \(h\) 大得多？如果斜率还依赖当前位置，以前累积的偏差会怎样影响下一次读数？
+
+\textbf{教材范围}　第 317---321 页 §12.2，式 (12.13)---(12.20)、定理 12.2、例 12.2---12.3、图 12.2 及第 355 页习题 12.5。补充步长取整、反正切方程的独立误差核查与例 12.3 的符号校注。含隐式欧拉法的习题 12.4 在 §12.4 讨论。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{12.2.1 一步需要多少历史}\label{ux4e00ux6b65ux9700ux8981ux591aux5c11ux5386ux53f2}
+
+设 \(y'=f(x,y)\)、\(y(x_0)=y_0\) 在所考虑的区间上有唯一解，令 \(x_n=x_0+nh\)，其中 \(h=(X_M-x_0)/N\)。在前后两个时刻之间积分，有
+
+\[
+y(x_{n+1})=y(x_n)+\int_{x_n}^{x_{n+1}} f(s,y(s))\,ds.
+\]
+
+我们还不知道这一小段的轨迹，却已经有了起点的近似值 \(y_n\)。用左端矩形近似这个积分，得到\textbf{显式欧拉法}
+
+\[
+y_{n+1}=y_n+h f(x_n,y_n),\qquad 0\le n<N.
+\]
+
+几何上，在 \((x_n,y_n)\) 处沿方程指定的方向走一段水平距离 \(h\)。从第二步起，这个点一般已偏离真解曲线。此时画出的线段是从新起点出发的局部解的切线。
+
+\Needspace{5\baselineskip}
+
+一般的\textbf{单步法}用斜率函数 \(\Phi\) 近似该段的平均斜率。教材式 (12.13) 为
+
+\[
+y_{n+1}=y_n+h\Phi(x_n,y_n;h).
+\]
+
+单步指更新时只需前一个网格值 \(y_n\)。计算 \(\Phi\) 时可以试探几个中间位置，多次调用 \(f\)。若还依赖 \(y_{n-1},\ldots,y_{n-k+1}\) 这组历史值，就进入了 §12.6 的多步法。
+
+\textbf{实际计算}　给定正整数 \(N\)，先计算 \(h\)，从初值开始循环 \(n=0,\ldots,N-1\)。每次用 \(x_0+nh\) 算出时间，保存旧值处的斜率后再更新 \(y_n\)。显式欧拉法走到终点共调用 \(N\) 次 \(f\)。只求末值时可覆盖旧值，只需常数个工作变量。下文的误差理论先按精确运算讨论。
+
+\Needspace{6\baselineskip}\section{12.2.2 从真值出发和从近似值出发}\label{ux4eceux771fux503cux51faux53d1ux548cux4eceux8fd1ux4f3cux503cux51faux53d1}
+
+用 \(e_n=y(x_n)-y_n\) 表示\textbf{整体误差}。要隔离这一小步自身造成的偏差，暂时把算法的输入换成真值。按式 (12.14) 定义\textbf{截断误差}
+
+\[
+T_n=\frac{y(x_{n+1})-y(x_n)}{h}
+       -\Phi(x_n,y(x_n);h).
+\]
+
+它是斜率之差。从准确起点只走一步所少算的函数值则为 \(hT_n\)。在另一些教材中，后者也被称为局部截断误差。判断阶数前，先看定义中是否除过步长。
+
+对欧拉法，\(\Phi=f\)。若 \(y\in C^2[x_0,X_M]\)，对 \(y(x_n+h)\) 作带拉格朗日余项的泰勒展开，由式 (12.18) 得
+
+\[
+\begin{aligned}
+T_n&=\frac{y(x_n+h)-y(x_n)}h-y'(x_n)\\
+&=\frac h2 y''(\xi_n),\qquad x_n<\xi_n<x_{n+1}.
+\end{aligned}
+\]
+
+这也给出了由切线近似推导欧拉法的另一条路。若解在这一段严格凸且二阶导数处处为正，从真值出发就会低估下一点。
+
+题首的 \(y''=2\)，所以 \(T_n=h\)。由于斜率只依赖 \(x\)，即使起点纵坐标算错，斜率仍然正确。每步多积累 \(h^2\)，终点误差恰为 \(Nh^2=h\)。也可以直接求和核对，
+
+\[
+y_N=2h^2\sum_{n=0}^{N-1}n=1-h.
+\]
+
+\Needspace{6\baselineskip}\section{12.2.3 一次偏差会被传递多少次}\label{ux4e00ux6b21ux504fux5deeux4f1aux88abux4f20ux9012ux591aux5c11ux6b21}
+
+\textbf{定理 12.2}　在 §12.1 的矩形 \(D\) 内考虑式 (12.13)。假定 \(\Phi\) 连续，并存在与步长无关的 \(L_\Phi>0\)，使 \(0\le h\le h_0\) 时，在同一横坐标的任意两点上都有式 (12.15)，
+
+\[
+|\Phi(x,u;h)-\Phi(x,v;h)|\le L_\Phi |u-v|.
+\]
+
+设 \(0<h\le h_0\)，真解和所有数值点均在 \(D\) 中，且初值准确。记 \(T=\max_{0\le j<N}|T_j|\)，则对 \(0\le n\le N\)，有式 (12.16)，
+
+\[
+|e_n|\le \frac{T}{L_\Phi}\left(e^{L_\Phi(x_n-x_0)}-1\right).
+\]
+
+\textbf{证明}　将真解的一步增量写成 \(h\Phi(x_n,y(x_n);h)+hT_n\)，减去数值增量得
+
+\[
+e_{n+1}=e_n+h[\Phi(x_n,y(x_n);h)-\Phi(x_n,y_n;h)]+hT_n.
+\]
+
+旧误差 \(e_n\) 在改变起点的同时也改变了计算斜率。两次取值都在矩形内，所以式 (12.15) 能控制中括号。按式 (12.17)，
+
+\[
+|e_{n+1}|\le(1+hL_\Phi)|e_n|+h|T_n|.
+\]
+
+记 \(r=1+hL_\Phi\)。在第 \(j\) 步注入的 \(h|T_j|\)，到第 \(n\) 个节点前还要经历 \(n-1-j\) 次传递。由归纳法和 \(e_0=0\)，
+
+\[
+\begin{aligned}
+|e_n|&\le h\sum_{j=0}^{n-1}r^{n-1-j}|T_j|\\
+&\le hT\frac{r^n-1}{r-1}\\
+&=\frac{T}{L_\Phi}\big((1+hL_\Phi)^n-1\big).
+\end{aligned}
+\]
+
+最后用 \(1+s\le e^s\) 和 \(nh=x_n-x_0\) 即得。若斜率不依赖纵坐标，直接累加可得 \(|e_n|\le(x_n-x_0)T\)，也是上界在 \(L_\Phi\downarrow0\) 时的极限。
+
+对欧拉法，取 \(M_2=\max_{[x_0,X_M]}|y''|\)，则 \(T\le hM_2/2\)。利用 \(f\) 的利普希茨常数 \(L\) 得式 (12.19)，
+
+\[
+|e_n|\le\frac{M_2}{2}\frac{e^{L(x_n-x_0)}-1}{L}\,h.
+\]
+
+这里固定了终点。若让区间随 \(h\) 一起变长，指数因子可能抵消减小步长的收益。另须留意，皮卡定理保证真解不越界，数值点是否留在矩形内要另行验证。
+
+\Needspace{6\baselineskip}\section{12.2.4 还没求出真解怎样选步长}\label{ux8fd8ux6ca1ux6c42ux51faux771fux89e3ux600eux6837ux9009ux6b65ux957f}
+
+\textbf{例 12.2}　设 \(y'=\arctan y\)，\(y(0)=y_0\)。右端关于 \(y\) 的导数为 \(1/(1+y^2)\)，全实轴上可取 \(L=1\)。对方程求导再代回原方程，
+
+\[
+y''=\frac{y'}{1+y^2}=\frac{\arctan y}{1+y^2},
+\qquad |y''|\le\frac{\pi}{2}.
+\]
+
+我们已经在不知道真解的情况下控制了截断误差。代入式 (12.19)，要让全程各节点误差不超过 \(\varepsilon>0\)，可以取
+
+\[
+h\le\frac{4\varepsilon}{\pi(e^{X_M}-1)},\qquad
+N\ge\left\lceil\frac{\pi X_M(e^{X_M}-1)}{4\varepsilon}\right\rceil.
+\]
+
+当 \(X_M=1\)、\(\varepsilon=0.01\) 时，应先用未舍入的阈值 \(134.953539\ldots\) 向上取整，得到 \(135\) 步。若先将步长截为 \(0.0074\) 再取倒数，就多算了一步。
+
+\Needspace{9\baselineskip}
+
+\textbf{利用初值收紧上界}　取教材的 \(y_0=1\)。真解与欧拉值均单调增加，始终不小于一，可改取 \(L=1/2\)。函数 \(q(u)=\arctan u/(1+u^2)\) 在 \(u\ge1\) 时导数的分子为 \(1-2u\arctan u<0\)。故 \(M_2=q(1)=\pi/8\)。同一估计现在只要求
+
+\[
+N\ge \left\lceil\frac{\pi(e^{1/2}-1)}{8\varepsilon}\right\rceil=26.
+\]
+
+\textbf{第 320 页的独立复算}　教材取 \(27\) 步作比较。为判断实际所需步数，先验证终点是否代表最大误差。由 \(y''>0\) 知 \(T_n>0\)。从 \(e_0=0\) 出发，\(\arctan\) 的单调性使递推式中的斜率差始终非负，故 \(e_{n+1}>e_n\)。
+
+分离变量，把未知的终点值转成一个定积分方程，
+
+\[
+J(z)=\int_1^z\frac{du}{\arctan u},\qquad J(y(1))=1.
+\]
+
+在 \(u\ge1\) 时，\(\arctan u\) 为正、递增且严格凹。它的倒数严格凸，因为对 \(v=\arctan u\) 有 \((1/v)''=2(v')^2/v^3-v''/v^2>0\)。于是复化中点和 \(M\) 与梯形和 \(P\) 满足 \(M(z)\le J(z)\le P(z)\)。这个夹逼来自每个小区间上的中点切线和端点弦线。
+
+分别把两个积分区间等分为 \(4096\) 段，按 \(40\) 位十进制有效数字计算，再保留十二位小数，得到
+
+\[
+\begin{aligned}
+P(1.95609704)&\approx0.999999997438<1,\\
+M(1.95609705)&\approx1.000000002193>1.
+\end{aligned}
+\]
+
+因此真值位于这两个自变量之间。用同样精度从一出发，每次将 \(\arctan y_n\) 除以 \(N\) 再加回旧值，走满 \(N\) 步，中间不按表中位数舍入。末列按真值区间给出近似误差。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+步数 \(N\) & 欧拉末值 \(y_N\) & 最大误差 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+18 & 1.9458916372 & 0.01020541 \\
+19 & 1.9464276042 & 0.00966944 \\
+27 & 1.9492883786 & 0.00680867 \\
+\end{longtable}
+
+逐一复算 \(1\le N\le18\)，其中最大末值出现在 \(N=18\)，仍小于 \(1.95609704-0.01\)。所以首次满足容差的是 \(19\) 步，\(27\) 步已留有余量。这里的 \(135\) 和 \(26\) 分别来自两种充分条件，实际所需步数还与初值和沿途误差的传播有关。
+
+\Needspace{6\baselineskip}\section{12.2.5 用已知解校验程序}\label{ux7528ux5df2ux77e5ux89e3ux6821ux9a8cux7a0bux5e8f}
+
+\textbf{例 12.3}　先指定真解，再反推方程，就能直接检验算法在每个节点的误差。取
+
+\[
+y(x)=\frac{(1-x)(2-x)}{1+x}=x-4+\frac6{1+x},
+\qquad y(0)=2.
+\]
+
+记
+
+\[
+g(x)=\frac{x^4-6x^3+12x^2-14x+9}{(1+x)^2}.
+\]
+
+\textbf{式 (12.20) 的符号校注}　由 \(y'=1-6/(1+x)^2\) 可验 \(y^2-y'=g\)。采用上面这个分子时，方程应写为 \(y'=y^2-g(x)\)。只代入初值便能发现问题，真解的初斜率为 \(-5\)，而 \(2^2+g(0)=13\) 会朝相反方向前进。
+
+在 \([0,1.6]\) 上用 \(h=1.6/N\)，每步先由 \(x_n=nh\) 计算 \(g(x_n)\)，再作 \(y_{n+1}=y_n+h(y_n^2-g(x_n))\)。遍历含两端的全部节点，记录 \(E_N=\max_n|e_n|\)。下表用 \(50\) 位十进制有效数字复算，末值与误差保留八位小数。最后一行是加密网格的补充试验。
+
+\renewcommand{\arraystretch}{1.2}\begin{longtable}[]{@{}rrrrr@{}}
+\toprule\noalign{}
+\(N\) & \(h\) & \(y_N\) & \(E_N\) & 最大处 \(n\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+8 & 0.2 & \(-0.54587364\) & 0.62967509 & 4 \\
+16 & 0.1 & \(-0.38543660\) & 0.35494814 & 9 \\
+32 & 0.05 & \(-0.26493020\) & 0.19403702 & 20 \\
+64 & 0.025 & \(-0.18744348\) & 0.10271799 & 43 \\
+\end{longtable}
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/euler-tangents.pdf}
+\par\smallskip\small 图 12.2　对应表中前三组网格。粗网格的第一步从 \(2\) 降至 \(1\)，而真值为 \(1.2\)。步长减半时，最大误差的比值 \(E_N/E_{2N}\) 依次约为 \(1.77\)、\(1.83\)、\(1.89\)，与一阶收敛相符。\end{minipage}\end{center}
+
+为什么误差会在中途回落？直接分解平方差得到
+
+\[
+e_{n+1}=\big[1+h(y(x_n)+y_n)\big]e_n+hT_n.
+\]
+
+虽然 \(y''=12/(1+x)^3>0\) 使每步新添的误差为正，当两条轨迹都降到负半轴，方括号里的系数却小于一。本例后段该系数仍为正，旧误差的缩减可以超过新添的部分。直接取绝对值再套用统一常数，会丢掉这种效应。
+
+在\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#ode-experiment}{单步法实验}中，将 \(y'=-8y\)、\(y(0)=1\) 的区间 \([0,1]\) 分成 \(N\) 段。先试 \(N=4\)，再试 \(N=8\)。欧拉法的倍率 \(1-8/N\) 分别为 \(-1\) 和零。前者使近似值来回变号，后者一步就把后续读数全部变成零。真解在两种情况下都保持正值。接下来可对照隐式梯形法和经典四阶龙格--库塔法。
+
+\Needspace{24\baselineskip}
+
+\Needspace{6\baselineskip}\section{12.2.6 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 12.5　带衰减的受迫方程}\label{ux4e60ux9898-12.5-ux5e26ux8870ux51cfux7684ux53d7ux8febux65b9ux7a0b}
+
+对于 \(y'=xe^{-5x}-5y\)、\(y(0)=0\)，在 \([0,1]\) 上取步长 \(h=1/N\)。写出欧拉递推并证明 \(y_N\to y(1)\)。
+
+\textbf{解}　令 \(x_n=nh\)。递推为
+
+\[
+y_0=0,\qquad y_{n+1}=(1-5h)y_n+h x_n e^{-5x_n}.
+\]
+
+方程乘以 \(e^{5x}\) 得 \((e^{5x}y)'=x\)，故 \(y=x^2e^{-5x}/2\)。二阶导数连续有界，且右端全局满足 \(L=5\) 的利普希茨条件。式 (12.19) 已给出收敛性。
+
+还可以利用衰减得到更小的界。记 \(M_2=\max_{[0,1]}|y''|\)。当 \(N\ge5\) 时，\(0\le1-5h<1\)。真值与近似值相减后保留这个精确倍率，得到
+
+\[
+\begin{aligned}
+|e_N|&\le\frac{h^2M_2}{2}\sum_{j=0}^{N-1}(1-5h)^j\\
+&=\frac{hM_2}{10}\big[1-(1-5h)^N\big]\\
+&\le\frac{hM_2}{10}\longrightarrow0.
+\end{aligned}
+\]
+
+因此 \(y_N\to e^{-5}/2\)。限制 \(N\ge5\) 只略去有限个小步数，不影响极限。
+
+\Needspace{6\baselineskip}\section{12.2.7 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　哪种方程使传播估计取等号}\label{ux95eeux9898-a-ux54eaux79cdux65b9ux7a0bux4f7fux4f20ux64adux4f30ux8ba1ux53d6ux7b49ux53f7}
+
+给定 \(L>0\)，构造一个初值问题，使欧拉法在每个节点都满足 \(e_n=h[(1+hL)^n-1]/L\)。
+
+\textbf{解}　希望每步注入 \(h^2\)，故选真解 \(y=x^2\)。又希望斜率差等于 \(Le_n\)，于是取 \(f(x,u)=2x+L(u-x^2)\)、\(y(0)=0\)。真解满足方程，且 \(T_n=h\)。由 \(e_{n+1}=(1+hL)e_n+h^2\) 求和即得。可见改用指数上界之前的几何级数估计能够精确达到。
+
+\Needspace{6\baselineskip}\subsection{问题 B　只有一阶连续可微时会怎样}\label{ux95eeux9898-b-ux53eaux6709ux4e00ux9636ux8fdeux7eedux53efux5faeux65f6ux4f1aux600eux6837}
+
+设 \(y'\) 在固定区间上一致连续，连续模为 \(\omega\)。保留定理 12.2 对欧拉法的其他假设，不再假设二阶导数存在。证明整体误差仍趋于零。
+
+\textbf{证明}　将割线斜率写成导数平均值，得
+
+\[
+|T_n|\le\frac1h\int_0^h|y'(x_n+t)-y'(x_n)|\,dt
+\le\omega(h).
+\]
+
+因 \(\omega(h)\to0\)，由定理 12.2 得一致的网格误差趋于零。若 \(\omega(h)\le Ah^\alpha\)、\(0<\alpha\le1\)，此论证给出 \(O(h^\alpha)\) 界，并未保证它总是最佳阶。
+
+\Needspace{6\baselineskip}\subsection{问题 C　每步多出一个小量}\label{ux95eeux9898-c-ux6bcfux6b65ux591aux51faux4e00ux4e2aux5c0fux91cf}
+
+若计算机每次更新的末尾附加绝对值不超过 \(\delta\) 的误差，初始偏差至多 \(\eta\)，怎样修改定理 12.2 的估计？固定 \(\delta>0\) 时能否据此断言步长越小越好？
+
+\textbf{解}　递推右端多出 \(\delta\)，可并入 \(h(T+\delta/h)\)。将初始偏差单独传递，得到
+
+\[
+|e_n|\le r^n\eta+\frac{r^n-1}{L_\Phi}
+\left(T+\frac{\delta}{h}\right),\qquad r=1+hL_\Phi.
+\]
+
+即使 \(T\) 随步长减小，\(\delta/h\) 也会增大。取 \(y'=0\) 且每步都加上同号的 \(\delta\)，终点偏差就能达到 \(N\delta\)。这是最坏情形的估计，实际舍入可能部分抵消。
+
+\Needspace{17\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 D　换一个方向比较误差}\label{ux95eeux9898-d-ux6362ux4e00ux4e2aux65b9ux5411ux6bd4ux8f83ux8befux5dee}
+
+设 \(-B\le f_y(x,u)\le-\mu<0\) 对所有相关点及其间的竖直线段成立。若 \(0<h\le1/B\)、初值准确且 \(|y''|\le M_2\)，证明欧拉法的误差有与步数无关的上界 \(hM_2/(2\mu)\)。
+
+\textbf{证明}　对更新映射 \(u\mapsto u+h f(x_n,u)\) 用中值定理，其导数介于零与 \(1-h\mu\) 之间。于是
+
+\[
+|e_{n+1}|\le(1-h\mu)|e_n|+\frac12h^2M_2.
+\]
+
+将递推展开，用无穷几何级数 \(1/(h\mu)\) 控制有限和即可。要使结论在任意长区间上都有同一常数，\(B,\mu,M_2\) 也必须能统一选取。
+
+\Needspace{6\baselineskip}\section{12.2.8 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+为什么欧拉法的 \(T_n\) 为一阶，而从准确起点走一步的函数值误差为二阶？误差在第 \(j\) 步注入后，到第 \(n\) 个节点还会被乘几次传播因子？
+
+能否只用末值验证整段区间的容差？例 12.2 和例 12.3 为什么给出不同回答？若已知 \(f_y\) 为负，在哪一步保留符号可以改善估计？
+
+\end{document}
