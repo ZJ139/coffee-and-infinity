@@ -1,0 +1,329 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第12章　常微分方程初值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={12.12 隐式龙格–库塔法},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 12.12 隐式龙格–库塔法\par}\vspace{6pt}
+{\large 第12章　常微分方程初值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　把一步缩放到 \(0\le t\le1\)。假如从起点到终点的整段数值解是一条二次曲线 \(u(t)\)，它的斜率就由两次读数确定。现在允许你自由选取两个时刻，要求这两个点的斜率都服从微分方程。
+
+为什么值得选高斯节点？提示是先别估计 \(u\) 与真解的差。对复数方程 \(y'=\lambda y\)，看一看 \(|u(t)|^2\) 的导数是几次多项式。只检查两点，能否保证走完一步后模长下降？
+
+\textbf{教材范围}　第 349---353 页 §12.12，图 12.6、式 (12.51)、布彻表、对角隐式法及第 359---360 页习题 12.19。补充高斯配点法的构造、一般阶数证明与 A 稳定性证明。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{12.12.1 四阶法的步长上限}\label{ux56dbux9636ux6cd5ux7684ux6b65ux957fux4e0aux9650}
+
+对 \(y'=\lambda y\) 记 \(z=h\lambda\)。若一步公式为 \(y_{n+1}=R(z)y_n\)，内部计算也唯一可解，则绝对稳定等价于 \(|R(z)|<1\)。由习题 12.9，经典四阶龙格--库塔法的稳定函数为
+
+\[
+R_4(z)=1+z+\frac{z^2}2+\frac{z^3}6+\frac{z^4}{24}.
+\]
+
+在负实轴上令 \(z=-r\)，\(r>0\)。由 \(e^{-r}\) 的四阶泰勒公式，余项为负，故 \(R_4(-r)>e^{-r}>0\)。于是只需检验上界。分离原点这个根，
+
+\[
+R_4(-r)-1=\frac r{24}(r^3-4r^2+12r-24).
+\]
+
+括号内的多项式严格递增，因为导数 \(3r^2-8r+12\) 恒正。直接代入有限小数可得唯一正根 \(r_*\) 满足
+
+\[
+2.78529356<r_*<2.78529357.
+\]
+
+故 RK4 在负实轴上的绝对稳定区为 \((-r_*,0)\)。以表 12.1 为例，快特征值为 \(-14000\)。在 \([0,0.048]\) 上等分时须有 \(N>672/r_*\)，至少要走 \(242\) 步。提高阶数能明显降低小步长下的误差，仍无法把步长放宽到 \(0.004\)。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/rk-stability.pdf}
+\par\smallskip\small 图 12.6　按同一坐标范围重绘 BDF4 与 RK4 的绝对稳定区。浅橙色部分满足严格衰减，蓝色边界不计入。左图由单位圆根轨迹得到，右图令 \(R_4(z)=e^{i\theta}\) 并跟踪四根。点 \(z=-4\) 位于左图稳定区内，却使右图的乘子达到 \(5\)。\end{minipage}\end{center}
+
+\Needspace{6\baselineskip}\section{12.12.2 从布彻表读出计算顺序}\label{ux4eceux5e03ux5f7bux8868ux8bfbux51faux8ba1ux7b97ux987aux5e8f}
+
+把 §12.5 的四个斜率推广为 \(s\) 个斜率。按式 (12.51)，第 \(i\) 级的取值时刻、试探高度和整步终值由三组系数决定，
+
+\[
+\begin{aligned}
+Y_i&=y_n+h\sum_{j=1}^s a_{ij}k_j,\\
+k_i&=f(x_n+hc_i,Y_i),\qquad 1\le i\le s,\\
+y_{n+1}&=y_n+h\sum_{i=1}^s b_i k_i .
+\end{aligned}
+\]
+
+把 \(c\) 写在左边，\(A=(a_{ij})\) 写在右边，权重 \(b^T\) 放在下方，就得到\textbf{布彻表}。例如 §12.5 的经典 RK4 写成
+
+\[
+\begin{array}{c|cccc}
+0&0&0&0&0\\
+\frac{1}{2}&\frac{1}{2}&0&0&0\\
+\frac{1}{2}&0&\frac{1}{2}&0&0\\
+1&0&0&1&0\\ \hline
+ &\frac{1}{6}&\frac{1}{3}&\frac{1}{3}&\frac{1}{6}
+\end{array}
+\]
+
+读第三行便知，第三次斜率在半步时刻计算，试探高度只使用第二次斜率。一般地，若 \(A\) 严格下三角，就能按行依次算出全部 \(k_i\)。若某一行用到尚未求出的斜率，就要检查是否能重排计算顺序，或需联立求解。
+
+\textbf{稳定函数}　取 \(\mathbf 1=(1,\ldots,1)^T\)，对标量试验方程把 \(k_i\) 排成列向量 \(K\)，得到
+
+\[
+(I-zA)K=\lambda y_n\mathbf 1,\qquad
+R(z)=1+zb^T(I-zA)^{-1}\mathbf 1 .
+\]
+
+公式以 \(I-zA\) 可逆为前提。即使约分后 \(R\) 在某点有意义，仍要回到内部方程检查。显式法满足 \(A^s=0\)，故逆矩阵为 \(I+zA+\cdots+z^{s-1}A^{s-1}\)。相容性给出 \(b^T\mathbf 1=1\)，因而 \(R'(0)=1\)。这个非常数多项式在 \(|z|\to\infty\) 时模趋于无穷，故每个相容的显式龙格--库塔法都只有有界的绝对稳定区。
+
+\Needspace{6\baselineskip}\section{12.12.3 用高斯节点构造一整步}\label{ux7528ux9ad8ux65afux8282ux70b9ux6784ux9020ux4e00ux6574ux6b65}
+
+在 \([0,1]\) 上选 \(s\) 个高斯节点 \(c_i\)，记相应的拉格朗日基函数为 \(\ell_j\)。斜率数据只有 \(k_1,\ldots,k_s\)，先用次数不超过 \(s-1\) 的多项式插值，再从起点积分，定义
+
+\[
+u(t)=y_n+h\sum_{j=1}^s k_j\int_0^t\ell_j(r)\,dr.
+\]
+
+这里 \(t\) 为无量纲时间，\(u'(t)\) 表示对 \(t\) 的导数。要求 \(u'(c_i)=h f(x_n+hc_i,u(c_i))\)，即曲线在所选各点满足微分方程，这就是\textbf{配点}。因为 \(u'(c_i)=hk_i\)，令 \(Y_i=u(c_i)\)、\(y_{n+1}=u(1)\)，便得到
+
+\[
+a_{ij}=\int_0^{c_i}\ell_j(t)\,dt,\qquad
+b_j=\int_0^1\ell_j(t)\,dt.
+\]
+
+后一个积分恰是第十章的高斯权重。由 \(\sum_j\ell_j=1\) 还可立即检查 \(A\mathbf 1=c\)、\(b^T\mathbf 1=1\)。
+
+\textbf{亲手算两级的表}　由 \([0,1]\) 上的二次首一正交多项式 \(t^2-t+1/6\)，得 \(c_1=1/2-d\)、\(c_2=1/2+d\)，其中 \(d=\sqrt3/6\)。于是
+
+\[
+\ell_1(t)=\frac{c_2-t}{2d},\qquad
+\ell_2(t)=\frac{t-c_1}{2d}.
+\]
+
+例如 \(a_{11}=(c_1c_2-c_1^2/2)/(2d)=1/4\)，由行和得到 \(a_{12}=1/4-d\)。对第二行同样积分，结果为
+
+\[
+\begin{array}{c|cc}
+\frac{1}{2}-d&\frac{1}{4}&\frac{1}{4}-d\\
+\frac{1}{2}+d&\frac{1}{4}+d&\frac{1}{4}\\ \hline
+ &\frac{1}{2}&\frac{1}{2}
+\end{array}
+\]
+
+注意 \(a_{12}<0\)。高斯权重 \(b_i\) 的确都正，但半途积分只覆盖了区间的一部分，不能把权重的正性直接移到矩阵 \(A\) 的元素上。两行互相依赖，须同时求两个斜率。
+
+\Needspace{18\baselineskip}
+
+\Needspace{6\baselineskip}\section{12.12.4 只在几个点检查能量}\label{ux53eaux5728ux51e0ux4e2aux70b9ux68c0ux67e5ux80fdux91cf}
+
+\textbf{结论}　任意 \(s\) 级高斯配点法都 A 稳定。
+
+\textbf{证明}　先假定内部方程有解。对 \(y'=\lambda y\)，配点条件为 \(u'(c_i)=z u(c_i)\)。把复多项式 \(u(t)\) 的模平方视为实变量 \(t\) 的多项式，其次数至多为 \(2s\)，求导后恰在高斯公式的精确范围内。因此
+
+\[
+\begin{aligned}
+|u(1)|^2-|u(0)|^2
+ &=\int_0^1\frac{d}{dt}|u(t)|^2\,dt\\
+ &=2\sum_{i=1}^s b_i\operatorname{Re}
+          \big(\overline{u(c_i)}\,u'(c_i)\big)\\
+ &=2\operatorname{Re}z\sum_{i=1}^s b_i|u(c_i)|^2.
+\end{aligned}
+\]
+
+当 \(\operatorname{Re}z<0\) 时，右端非正，因为 \(b_i=\int_0^1\ell_i(t)^2\,dt>0\)。等号要求所有 \(u(c_i)=0\)，从而 \(u'\) 在 \(s\) 个点都为零。由于 \(\deg u'\le s-1\)，必有 \(u'\equiv0\)，再由节点值知 \(u\equiv0\)。
+
+回到内部方程。若令 \(y_n=0\)，左端非负，故上式只能取等号，所有 \(k_i=u'(c_i)/h\) 都为零。这说明齐次方程只有零解，所以方阵 \(I-zA\) 可逆。对任意 \(y_n\ne0\)，解存在且等号不成立，于是 \(|y_{n+1}|<|y_n|\)，结论得证。
+
+\Needspace{6\baselineskip}\section{12.12.5 高斯配点法的阶数}\label{ux9ad8ux65afux914dux70b9ux6cd5ux7684ux9636ux6570}
+
+只有 \(s\) 个斜率，插值斜率通常只能达到 \(s\) 阶精度。终点却多出 \(s\) 阶。关键在于整步的误差可以表示成一个积分，而被积函数恰在所有高斯节点上为零。
+
+\textbf{补充证明}　设 \(f\) 在固定有限区间的真解曲线附近有连续至 \(2s\) 阶的偏导数，先从真值 \(y_n=y(x_n)\) 起步。取足够小的闭邻域，使其中的导数有界。记 \(L\) 为对高度的利普希茨常数。对充分小的 \(h\)，内部高度方程的右端把各 \(Y_i\) 在 \(y_n\) 附近的闭球之积映入自身，在最大范数下有压缩因子 \(hL\|A\|_\infty<1/2\)，故附近有唯一解。
+
+写 \(v(t)=y(x_n+ht)\)，\(F(t)=f(x_n+ht,u(t))\)，并以 \(\mathcal I\) 表示在这 \(s\) 个固定节点上的插值。则
+
+\[
+u'=h\mathcal IF,\qquad D(t)=\frac{u'(t)}h-F(t),\qquad D(c_i)=0 .
+\]
+
+\textbf{先数每次求导带来的步长因子。} 因 \(F\) 有界且节点固定，\(u'=O(h)\)。设已知 \(u^{(j)}=O(h^j)\) 直到 \(j=r-1\)，其中 \(2\le r\le s\)。由链式法则，\(F^{(r-1)}=O(h^{r-1})\)。减去 \(F\) 在零点的 \(r-2\) 次泰勒多项式 \(P\)，余项在 \([0,1]\) 上一致为 \(O(h^{r-1})\)。因为 \(\mathcal IP=P\)，
+
+\[
+u^{(r)}=h(\mathcal I(F-P))^{(r-1)}=O(h^r).
+\]
+
+最后一步只对固定的拉格朗日基函数求导。再高阶的 \(u\) 导数全为零。故链式法则给出 \(F^{(j)}=O(h^j)\)，进而 \(D^{(j)}=O(h^j)\)，\(0\le j\le2s\)。
+
+\textbf{再把内部偏差传到终点。} 令 \(e=v-u\)，在两条曲线之间沿线段积分，记
+
+\[
+B(t)=\int_0^1 f_y(x_n+ht,u(t)+q e(t))\,dq.
+\]
+
+对方程组，\(f_y\) 表示雅可比矩阵。由微积分基本定理，\(e'=hBe-hD\)。令矩阵 \(K\) 满足 \(K'=-hKB\)、\(K(1)=I\)，则 \((Ke)'=-hKD\)。由 \(e(0)=0\) 得
+
+\[
+e(1)=-h\int_0^1 K(t)D(t)\,dt.
+\]
+
+这里 \(K\) 由有界系数的线性方程确定，\(\|K\|\le\exp(h\max\|B\|)\)。真解也有 \(v^{(j)}=O(h^j)\)，故 \(B^{(j)}=O(h^j)\) 直到 \(2s-1\) 阶。逐次求导 \(K'=-hKB\) 得 \(K^{(j)}=O(h^j)\) 直到 \(2s\) 阶。于是 \((KD)^{(2s)}=O(h^{2s})\)。
+
+高斯求积作用于 \(KD\) 的各分量，求积和因 \(D(c_i)=0\) 恰为零，按第十章的余项公式，积分就是 \(O(h^{2s})\)。外面还有一个 \(h\)，故一步高度误差为 \(O(h^{2s+1})\)。
+
+对两个相邻起值，内部高度差至多为起值差的 \(1/(1-hL\|A\|_\infty)\) 倍，故整步映射的利普希茨常数至多为 \(1+2hL\sum_i|b_i|\)。在精确初值下用 §12.3 的误差递推，固定区间上全局误差为 \(O(h^{2s})\)。这些估计在真解附近一致成立，取 \(h\) 足够小即可保证误差界小于邻域半径，逐步应用到终点。
+
+最后，取 \(y'=x^{2s}\) 从零点出发，方法退为高斯求积。第十章已知它对 \(t^{2s}\) 的求积误差非零，缩放后一步误差恰为非零常数乘 \(h^{2s+1}\)，所以一般阶数恰为 \(2s\)。
+
+\Needspace{6\baselineskip}\section{12.12.6 每一步要解多大的方程组}\label{ux6bcfux4e00ux6b65ux8981ux89e3ux591aux5927ux7684ux65b9ux7a0bux7ec4}
+
+若原方程组维数为 \(m\)，隐式线性多步法每步只有一个新高度，共 \(m\) 个标量未知量。一般的 \(s\) 级隐式龙格--库塔法同时求 \(s\) 个高度，共 \(sm\) 个标量未知量。以牛顿法解内部高度方程时，第 \((i,j)\) 个雅可比块为
+
+\[
+\delta_{ij}I_m-ha_{ij} f_y(x_n+hc_j,Y_j).
+\]
+
+若 \(A\) 为下三角矩阵，就能逐级求解，每次只解 \(m\) 维问题，这叫\textbf{对角隐式龙格--库塔法}（DIRK）。若各对角元还都相等，记为 \(\gamma\)，并且在各级复用同一个近似雅可比矩阵 \(J\)，固定步长下便可以只分解一次 \(I_m-h\gamma J\)。对一般非线性方程，若每一级重新计算实际雅可比矩阵，对角元相同本身并不能保证可以复用分解。
+
+上述精度和稳定性结论以内部方程准确求解为前提。实作时还要控制求解残差。例如压缩因子不超过 \(1/2\) 时，近似高度与其代入右端所得高度之差若为 \(\varepsilon\)，按压缩估计，高度误差至多为 \(2\varepsilon\)，因而整步更新额外引入的误差至多为 \(2hL\varepsilon\sum_i|b_i|\)。在这个条件下取 \(\varepsilon=O(h^{2s})\) 足以保住高斯法的阶。进入大步长刚性情形后，须另估方程组的条件和迭代收敛性。
+
+\Needspace{6\baselineskip}\section{12.12.7 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 12.19　两级高斯法的有理乘子}\label{ux4e60ux9898-12.19-ux4e24ux7ea7ux9ad8ux65afux6cd5ux7684ux6709ux7406ux4e58ux5b50}
+
+将一般两级隐式法用于 \(y'=\lambda y\)，解出两个斜率。再对 §12.12.3 的高斯系数求稳定函数，用因式分解证明 A 稳定性。
+
+\textbf{解}　设 \(z=h\lambda\)，记 \(\Delta=\det(I-zA)\)。当 \(\Delta\ne0\) 时，用二阶矩阵求逆公式，
+
+\[
+\begin{aligned}
+\binom{k_1}{k_2}
+ &=\frac{\lambda y_n}{\Delta}
+ \begin{pmatrix}1-za_{22}&za_{12}\\za_{21}&1-za_{11}\end{pmatrix}
+ \binom11,\\
+k_1&=\frac{\lambda y_n}{\Delta}[1+z(a_{12}-a_{22})],\\
+k_2&=\frac{\lambda y_n}{\Delta}[1+z(a_{21}-a_{11})].
+\end{aligned}
+\]
+
+\Needspace{11\baselineskip}
+
+代入两级高斯法，方括号分别为 \(1-dz\) 和 \(1+dz\)。计算得
+
+\[
+\begin{aligned}
+\Delta&=(1-z/4)^2-z^2(1/4-d)(1/4+d)
+       =1-\frac z2+\frac{z^2}{12},\\
+R(z)&=1+\frac z\Delta
+     =\frac{1+z/2+z^2/12}{1-z/2+z^2/12}.
+\end{aligned}
+\]
+
+令 \(p=3+i\sqrt3\)、\(q=\overline p\)，则两极点均在右半平面。把因子交叉配对，
+
+\[
+R(z)=\frac{z+p}{z-q}\,\frac{z+q}{z-p}.
+\]
+
+若 \(\operatorname{Re}z<0\)，则 \(|z-q|^2-|z+p|^2=-12\operatorname{Re}z>0\)。交换 \(p,q\) 后同理。故两因子的模都小于一，乘积也满足要求。这里必须比较关于虚轴互为镜像的两点，若把 \(z+p\) 与 \(z-p\) 直接相配，虚部的交叉项就不能消去。
+
+\Needspace{6\baselineskip}\section{12.12.8 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　稳定函数相同是否就是同一个方法}\label{ux95eeux9898-a-ux7a33ux5b9aux51fdux6570ux76f8ux540cux662fux5426ux5c31ux662fux540cux4e00ux4e2aux65b9ux6cd5}
+
+求一级高斯法，与梯形法比较。请给出一个右端项，使两种方法在同一起点上走一步得到不同结果。
+
+\textbf{解}　节点为 \(1/2\)，权为一，\(a_{11}=1/2\)。消去斜率得隐式中点法
+
+\[
+y_{n+1}=y_n+h f\left(x_n+\frac h2,\frac{y_n+y_{n+1}}2\right).
+\]
+
+在 \(y'=\lambda y\) 上乘子为 \((1+z/2)/(1-z/2)\)，与梯形法相同。在 \(y'=x^2\) 上从 \(x=0\) 走一步，中点法增量为 \(h^3/4\)，梯形法为 \(h^3/2\)。试验方程无法识别这两种取值方式。
+
+\Needspace{6\baselineskip}\subsection{问题 B　虚轴上的振幅}\label{ux95eeux9898-b-ux865aux8f74ux4e0aux7684ux632fux5e45}
+
+设 \(z=i\omega\)，\(\omega\) 为实数。比较两级高斯法与经典 RK4 的振幅，求后者恰好保幅的全部频率。
+
+\textbf{解}　高斯法分子与分母互为共轭，且分母非零，故模恒为一。经典 RK4 则有
+
+\[
+\begin{aligned}
+|R_4(i\omega)|^2
+ &=\left(1-\frac{\omega^2}2+\frac{\omega^4}{24}\right)^2
+   +\left(\omega-\frac{\omega^3}6\right)^2\\
+ &=1+\frac{\omega^6(\omega^2-8)}{576}.
+\end{aligned}
+\]
+
+故只在 \(\omega=0,\pm2\sqrt2\) 保幅。保幅并不保证相位正确，仍须比较乘子的辐角与 \(\omega\)。
+
+\Needspace{15\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 C　四阶法能否一步抹掉快分量}\label{ux95eeux9898-c-ux56dbux9636ux6cd5ux80fdux5426ux4e00ux6b65ux62b9ux6389ux5febux5206ux91cf}
+
+在\href{https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/\#stiff-experiment}{刚性实验}中取表 12.1 的步长，求两级高斯法在快方向上的乘子。考察 \(z=-r\)、\(r\to+\infty\) 时的极限，并解释其对刚性计算的影响。
+
+\textbf{解}　直接计算
+
+\[
+R(-56)=\frac{12-336+3136}{12+336+3136}=\frac{703}{871}.
+\]
+
+这比真乘子 \(e^{-56}\) 大得多。由于分子分母同次且首项相同，\(R(-r)\to1\)。即使取很大的步长也不能指望这种方法一步消去快分量。A 稳定只保证对每个固定的左半平面点反复迭代最终衰减。
+
+\Needspace{6\baselineskip}\subsection{问题 D　设计一个能复用分解的二阶法}\label{ux95eeux9898-d-ux8bbeux8ba1ux4e00ux4e2aux80fdux590dux7528ux5206ux89e3ux7684ux4e8cux9636ux6cd5}
+
+取 \(0<\gamma<1\)，令
+
+\[
+A=\begin{pmatrix}\gamma&0\\1-\gamma&\gamma\end{pmatrix},
+\qquad b=\binom{1-\gamma}{\gamma},\qquad c=A\mathbf 1.
+\]
+
+确定使方法达到二阶的 \(\gamma\)，并证明所得方法 A 稳定且 \(R(-r)\to0\)。
+
+\textbf{解}　由 \(c=A\mathbf 1\)，从真值出发有 \(k_i=f+hc_i(f_x+f_y f)+O(h^2)\)。因 \(b^T\mathbf 1=1\)，故二阶条件为 \(b^Tc=1/2\)，即 \(2\gamma-\gamma^2=1/2\)，取 \(\gamma=1-1/\sqrt2\)。由最后一行系数恰为权重，终值就是第二级高度。依次解出两级得
+
+\[
+R(z)=\frac{1+(1-2\gamma)z}{(1-\gamma z)^2}.
+\]
+
+记 \(a=-\operatorname{Re}z>0\)、\(q=|z|^2\)。利用 \((1-2\gamma)^2=2\gamma^2\) 消去平方差中的一次 \(q\) 项，
+
+\[
+|1-\gamma z|^4-|1+(1-2\gamma)z|^2
+=2a+(2\gamma a+\gamma^2 q)^2>0.
+\]
+
+所以方法 A 稳定。分母次数比分子高一，故沿负实轴的极限为零。
+
+\Needspace{6\baselineskip}\section{12.12.9 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+为什么显式法的稳定函数必为多项式？两级高斯表中哪个系数为负？用高斯公式证明稳定性时被积函数恰好几次，证明精度时求积和又为何恰好为零？试写出这两个积分，比较它们各自需要的条件。
+
+检验 \(y'=\lambda y\) 只需跟踪一个乘子。若要判断非线性问题的两条离散轨道是否会彼此靠近，就要回到各级之间的关系。下一节从这一点引出代数稳定性。
+
+\end{document}

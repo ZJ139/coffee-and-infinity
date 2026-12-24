@@ -1565,6 +1565,198 @@ def ode_figures():
     save(fig,'rk-stages')
 
 
+def multistep_figures():
+    def chart():
+        fig, ax = plt.subplots(figsize=(6.2, 3.55), layout="constrained")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(labelsize=14)
+        return fig, ax
+
+
+    def slopes():
+        fig, ax = chart()
+        s = np.linspace(-1, 1, 201)
+        ax.fill_between(s, 1-s, 1+s*s, where=s >= 0, color=ORANGE, alpha=.18)
+        ax.plot(s, 1+s*s, color=BLUE, lw=2.1, label=r"$g(s)=1+s^2$")
+        ax.plot(s, 1-s, color=ORANGE, lw=2.1, label=r"$P(s)=1-s$")
+        ax.scatter([-1, 0], [2, 1], color=INK, s=53, zorder=5)
+        ax.text(.67, .90, r"$5/6$", ha="center")
+        ax.set(xlabel="$s$", xticks=[-1, 0, 1], yticks=[0, 1, 2], ylim=(0, 2.18))
+        ax.legend(ncol=2, loc="lower center", bbox_to_anchor=(.5, 1), frameon=False, fontsize=15)
+        export(fig, "multistep-slopes")
+
+
+    def zero_stability():
+        fig, ax = chart()
+        n = np.arange(11)
+        ax.axhline(0, color=INK, lw=.7)
+        ax.plot(n, (-1)**n*n, "s-", color=ORANGE, lw=1.5, label=r"$n(-1)^n$")
+        ax.plot(n, (-1)**n, "o-", color=BLUE, lw=1.7, label=r"$(-1)^n$")
+        ax.set(xlabel="$n$", xticks=n[::2], yticks=[-10, -5, 0, 5, 10], ylim=(-11, 11))
+        ax.legend(ncol=2, loc="lower center", bbox_to_anchor=(.5, 1), frameon=False, fontsize=16)
+        export(fig, "zero-stability")
+
+
+    def order_family():
+        fig, ax = chart()
+        for lo, hi, color in [(.5, 2, BLUE), (2, 7, ORANGE)]:
+            b = np.linspace(lo, hi, 241)
+            ax.plot(b, 1/(2*b)-1/12, color=color, lw=2.3)
+        ax.axhline(0, color=INK, lw=.85)
+        ax.plot([0, 2, 2], [1/6, 1/6, 0], color=INK, lw=.75)
+        ax.plot(2, 1/6, "o", mec=ORANGE, mfc="white", mew=2, ms=7)
+        ax.plot(6, 0, "o", color=ORANGE, ms=7)
+        ax.text(2.65, .56, r"$\dfrac{C_3}{\sigma(1)}=\dfrac{1}{2b}-\dfrac{1}{12}$", fontsize=19)
+        ax.set(xlabel="$b$", xticks=[0, 1, 2, 3, 4, 5, 6, 7], xlim=(0, 7.1),
+               yticks=[0, 1/6, .5, 1], yticklabels=["$0$", "$1/6$", "$1/2$", "$1$"], ylim=(-.09, 1.04))
+        export(fig, "order-family")
+
+    slopes()
+    zero_stability()
+    order_family()
+
+
+def dahlquist_system_figures():
+    chart, save, key = comparison_tools()
+    fig, ax = chart()
+    j = np.arange(2, 9)
+    n = 2**j
+    h = 1/n
+    ax.plot(j, np.log2(h**2+h**5), color=ORANGE, lw=1.8, marker='s',
+            label=r'$y_1=0$')
+    ax.plot(j, np.log2((2/3)*h**4), color=BLUE, lw=1.8, marker='o',
+            label=r'$y_1=y(h)$')
+    ax.set(xticks=j, xticklabels=n, xlabel=r'$N$', ylabel=r'$\log_2 E_N$',
+           yticks=np.arange(-32, 0, 4))
+    key(ax, 2)
+    save(fig, 'dahlquist-start')
+
+    # Write u+iv for the state vector and apply the respective one-step factors.
+    fig, axs = plt.subplots(1, 2, figsize=(7.5, 4.05), layout='constrained')
+    theta = np.linspace(0, 2*np.pi, 361)
+    for ax, factor, span, ticks, color, name in (
+            (axs[0], 1-.5j, 3.65, [-3, 0, 3], ORANGE, 'Euler'),
+            (axs[1], (1-.25j)/(1+.25j), 1.2, [-1, 0, 1], BLUE, 'Trapezoid')):
+        ax.set(xlim=(-span, span), ylim=(-span, span), xticks=ticks, yticks=ticks,
+               xlabel=r'$u$', ylabel=r'$v$', aspect='equal')
+        ax.tick_params(colors=INK, labelsize=12)
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.axhline(0, color=INK, alpha=.35, lw=.75)
+        ax.axvline(0, color=INK, alpha=.35, lw=.75)
+        ax.plot(np.cos(theta), np.sin(theta), color=INK, lw=1.35)
+        z = factor**np.arange(13)
+        assert np.max(np.abs([z.real, z.imag])) < span
+        ax.plot(z.real, z.imag, color=color, lw=1.4, marker='o', markersize=4.5,
+                markerfacecolor='white', markeredgewidth=1.25)
+        ax.plot(z.real[-1], z.imag[-1], color=color, marker='o', markersize=6.5)
+        ax.set_title(name, color=INK, fontsize=15)
+    save(fig, 'system-rotation')
+
+
+def stability_figures():
+    def locus(k, t):
+        u = 1 - np.exp(-1j * t)
+        return sum(u**j / j for j in range(1, k + 1))
+
+
+    def prepare(ax, xlim, ylim, title, xticks, yticks):
+        ax.set(xlim=xlim, ylim=ylim, xticks=xticks, yticks=yticks)
+        ax.set_aspect("equal", adjustable="box")
+        ax.set_title(title, color=BLUE, fontsize=14, pad=4)
+        ax.tick_params(labelsize=11, width=.7, length=3, pad=3)
+        for spine in ax.spines.values():
+            spine.set_color(INK)
+            spine.set_linewidth(.7)
+        ax.axhline(0, lw=.7, color=INK, zorder=2)
+        ax.axvline(0, lw=.7, color=INK, zorder=2)
+
+
+    def backward_differences():
+        fig, panels = plt.subplots(2, 3, figsize=(9.1, 5.0))
+        fig.subplots_adjust(left=.052, bottom=.074, right=.99, top=.936, wspace=.24, hspace=.43)
+        t = np.linspace(0., np.pi * 2, 321)
+        for k, (ax, r) in enumerate(zip(panels.flat, (1.25, 2.5, 4.5, 7.5, 13, 22)), 1):
+            # All positive-real intercepts and both lobes fit in the same aspect ratio.
+            scale = (1, 2, 4, 6, 10, 20)[k-1]
+            prepare(ax, (-.62*r, 1.84*r), (-r, r), rf"$\mathrm{{BDF}}{k}$",
+                    [0, scale, 2*scale], [-scale, 0, scale])
+            z = locus(k, t)
+            assert max(abs(z.imag)) < r and min(z.real) > -.62*r and max(z.real) < 1.84*r
+            ax.plot(z.real, z.imag, color=BLUE, lw=1.8, zorder=3)
+            ax.plot([-.62*r, 0], [0, 0], lw=2.3, color=ORANGE, zorder=3)
+            ax.plot(0, 0, marker='o', ms=4, mfc='white', mec=BLUE, zorder=5)
+        export(fig, "bdf-boundary")
+
+
+    def fourth_orders():
+        fig, panels = plt.subplots(1, 2, figsize=(7.5, 4.25))
+        fig.subplots_adjust(left=.077, bottom=.125, right=.982, top=.913, wspace=.22)
+        # The comparison uses identical scales and includes a slice of the right half-plane.
+        for ax, title in zip(panels, (r"$\mathrm{BDF}4$", r"$\mathrm{RK}4$")):
+            prepare(ax, (-5, 1), (-3.3, 3.3), title, [-5, -4, -3, -2, -1, 0, 1], [-3, -2, -1, 0, 1, 2, 3])
+            ax.set_xlabel(r"$\mathrm{Re}\,z$", fontsize=13, labelpad=2)
+        panels[0].set_ylabel(r"$\mathrm{Im}\,z$", fontsize=13, labelpad=2)
+        p = locus(4, np.linspace(0., np.pi * 2, 801))
+        panels[0].set_facecolor("#F9DCD1")
+        panels[0].fill(p.real, p.imag, color="white", zorder=1)
+        panels[0].plot(p.real, p.imag, lw=1.9, color=BLUE, zorder=3)
+        panels[0].plot([0], [0], marker='o', ms=5, mfc="white", mec=BLUE, zorder=5)
+        # Parameterize |R4(z)|=1 directly. Continue each simple root to its nearest
+        # neighbor as the phase increases. Avoid raster masks and contour artifacts.
+        segments = []
+        for theta in np.linspace(0., 2*np.pi, 121):
+            roots = np.roots([1, 4, 12, 24, 24*(1 - np.exp(1j*theta))])
+            if segments:
+                previous = segments[-1]
+                order = np.argmin(abs(previous[:, None] - roots), axis=1)
+                assert len(set(order)) == 4 and max(abs(roots[order] - previous)) < .1
+                roots = roots[order]
+            segments.append(roots)
+        arcs = np.array(segments).T
+        curve = [arcs[0]]
+        unused = [1, 2, 3]
+        while unused:
+            j = min(unused, key=lambda i: abs(curve[-1][-1] - arcs[i, 0]))
+            assert abs(curve[-1][-1] - arcs[j, 0]) < 1e-12
+            curve.append(arcs[j])
+            unused.remove(j)
+        p = np.concatenate(curve)
+        assert abs(p[-1]-p[0]) < 1e-12 and abs(p.real.min()+2.78529356)<1e-6
+        assert np.max(np.abs(np.abs(1+p+p**2/2+p**3/6+p**4/24)-1)) < 1e-12
+        panels[1].fill(p.real, p.imag, color="#F9DCD1", zorder=1)
+        panels[1].plot(p.real, p.imag, lw=1.9, color=BLUE, zorder=3)
+        panels[1].plot([-2.785293563405282, 0], [0, 0], "o", ms=5, mfc="white", mec=BLUE, zorder=5)
+        export(fig, "rk-stability")
+
+    backward_differences()
+    fourth_orders()
+
+
+def contractivity():
+    chart, save, key = comparison_tools()
+    fig, ax = chart()
+    u = np.linspace(0, 2.2, 441)
+
+    def inverse(t):
+        # Unique real solution of x + x^3 = t.
+        x = 2/np.sqrt(3)*np.sinh(np.arcsinh(1.5*np.sqrt(3)*t)/3)
+        assert np.max(abs(x+x**3-t)) < 2e-14
+        return x
+
+    for v, color, name in [(inverse(u-u**3), ORANGE, 'Trapezoid'),
+                           (2*inverse(u)-u, BLUE, 'Midpoint')]:
+        ax.plot(u, v, color=color, lw=2.1, label=name)
+        ax.scatter(u[[200, 400]], v[[200, 400]], color=color, edgecolor='white',
+                   linewidth=.8, s=65, zorder=5)
+    ax.axhline(0, color=INK, lw=.9)
+    for x in (1, 2):
+        ax.axvline(x, color=INK, lw=.7, alpha=.45)
+    ax.set(xlabel=r'$u$', ylabel=r'$w$', xlim=(0, 2.2), ylim=(-2.25, .65),
+           xticks=[0, .5, 1, 1.5, 2], yticks=[-2, -1.5, -1, -.5, 0, .5])
+    key(ax, 2)
+    save(fig, 'contractivity')
+
+
 if __name__ == "__main__":
     staircase()
     roots()
@@ -1594,3 +1786,7 @@ if __name__ == "__main__":
     gauss_figures()
     spline_figures()
     ode_figures()
+    multistep_figures()
+    dahlquist_system_figures()
+    stability_figures()
+    contractivity()

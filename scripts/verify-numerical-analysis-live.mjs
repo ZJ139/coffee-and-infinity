@@ -22,7 +22,7 @@ for(const path of paths){
   const pdf=text.match(/^attachment: "(.+)"$/m)?.[1];
   entries.push({path,text,pdf,href:note(path)});
 }
-assert.ok(entries.length>=86);
+assert.ok(entries.length>=94);
 await mkdir(reports,{recursive:true});
 async function retry(action) {
   for(let i=0;;i++){
@@ -827,6 +827,64 @@ try{
     await layout('ode-steps');
     console.log('ODE: 186 trajectories, reference curves, errors, factors, presets and keyboard verified.');
   }
+  {
+    const lab=page.locator('#stiff-experiment');
+    await visit(directory+'#stiff-experiment',async()=>{
+      await lab.locator('[data-stiff-ui]').waitFor({state:'visible',timeout:10000});
+    });
+    assert.deepEqual(await lab.locator('a').evaluateAll(as=>as.map(a=>a.href)),
+      [note(dir+'ch12-s11.md'),note(dir+'ch12-s12.md')]);
+    const slider=lab.locator('[data-step]');
+    await slider.press('Home');
+    await slider.press('ArrowRight');
+    assert.equal(await slider.getAttribute('aria-valuetext'),'第 1 步');
+    const fit=(-27776.357-.972**12)/55**12;
+    for(const q of [1.4,2,56])for(const [key,delta] of [['none',0],['tiny',1e-12],['fit',fit]]){
+      await lab.locator('[data-scale]').selectOption(String(q));
+      await lab.locator('[data-noise]').selectOption(key);
+      const rows=await lab.evaluate(el=>{
+        const pick=k=>el.querySelector('[data-'+k+']');
+        const num=k=>Number(pick(k).textContent.replaceAll('−','-'));
+        return Array.from({length:13},(_,i)=>{
+          const slider=pick('step');
+          slider.value=i;
+          slider.dispatchEvent(new Event('input',{bubbles:true}));
+          return {n:num('index'),t:num('x'),d:num('delta'),zero:pick('zero').textContent,
+            fast:[0,1,2].map(j=>num('fast="'+j+'"')),total:[0,1,2].map(j=>num('total="'+j+'"')),
+            traces:[0,1].map(j=>pick('trace="'+j+'"').getAttribute('points')),
+            dots:[0,1].map(j=>['cx','cy','opacity'].map(a=>Number(pick('dot="'+j+'"').getAttribute(a))))};
+        });
+      });
+      const near=(a,b)=>Math.abs(a-b)<=.00051*Math.abs(b);
+      for(const [n,row] of rows.entries()){
+        assert.equal(row.n,n);
+        assert.ok(near(row.d,delta)&&Math.abs(row.t-n*q/14000)<5.1e-8);
+        assert.equal(Boolean(row.zero),delta===0);
+        for(const [j,f] of [x=>(1-x)**n,x=>(1+x)**(-n),x=>Math.exp(-n*x)].entries()){
+          const fast=delta*f(q);
+          assert.ok(near(row.fast[j],fast));
+          assert.ok(Math.abs(row.total[j]-f(q/2000)-fast)<5.1e-7);
+          if(j===2)continue;
+          const [x,y,visible]=row.dots[j];
+          assert.equal(visible,delta?1:0);
+          if(!delta){assert.equal(row.traces[j],'');continue}
+          const expected=51-3.4*Math.log10(Math.abs(fast));
+          assert.ok(Math.abs(x-42-23.5*n)<1e-9&&Math.abs(y-expected)<1e-9);
+          const points=row.traces[j].split(/[ ,]+/).map(Number);
+          assert.equal(points.length,26);
+          assert.ok(Math.abs(points[2*n]-x)<1e-9&&Math.abs(points[2*n+1]-y)<1e-9);
+        }
+      }
+    }
+    for(const n of [0,8,10,12]){
+      await lab.locator('[data-jump="'+n+'"]').click();
+      assert.equal(await slider.inputValue(),String(n));
+    }
+    assert.equal(await lab.locator('[data-total="0"]').textContent(),'−27776.357000');
+    await lab.locator('details summary').click();
+    await layout('stiff-modes');
+    console.log('Stiff modes: 117 states, modal and total values, graph, presets and keyboard verified.');
+  }
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
@@ -886,7 +944,7 @@ try{
     if(id==='ch07-s5')assert.ok(await link(url('cs/computing/trapezoid/')));
     if(id==='review'){
       const links=await prose.locator('a[href*="#"]').evaluateAll(as=>as.map(a=>decodeURI(a.href)));
-      assert.ok(exerciseLinks.size>=130);
+      assert.ok(exerciseLinks.size>=139);
       for(const target of exerciseLinks)assert.ok(links.includes(target),target);
       console.log('Exercise index targets verified',exerciseLinks.size);
     }

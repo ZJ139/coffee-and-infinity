@@ -1,4 +1,4 @@
-"""独立复算《数值分析》§1.1–12.5。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
+"""独立复算《数值分析》§1.1–12.13。用 Python 3 标准库，不依赖 PDF、网络或构建结果。
 
 python3 scripts/check-numerical-analysis.py           同时核对仓库中的讲义表格
 python3 scripts/check-numerical-analysis.py --numbers-only   只复算数值
@@ -1697,6 +1697,78 @@ def one_step_methods(verify_text):
     print("§12.1–12.5 复算皮卡区间峰值、例 12.2 最少 19 步、习题 12.6 的 800 与 801 步界及四张数表共 17 行。")
 
 
+def multistep_methods(verify_text):
+    """Independent polynomial, mode and trajectory checks for §§12.6–12.13."""
+    F = Fraction
+
+    def moment(alpha, beta, j):
+        value = sum(c*i**j for i, c in enumerate(alpha))
+        if j:
+            value -= j * sum(c*i**(j-1) for i, c in enumerate(beta))
+        return F(value, math.factorial(j))
+
+    # Integrate monomials over [0,1], retaining the historical node offsets.
+    for start, weights in [(-3, [-9,37,-59,55]), (-2, [1,-5,19,9])]:
+        for j in range(4):
+            check(sum(w*x**j for x,w in enumerate(weights,start)) == F(24,j+1),
+                  f"亚当斯公式，节点 {start} 起，第 {j} 个矩")
+    for a, b, p, first in [([-1,-9,9,1], [0,6,6,0], 4, F(1,10)),
+                           ([1,-2,0,1], [0,0,1,0], 1, F(3,2)),
+                           ([-11,-27,27,11], [3,27,27,3], 6, F(-3,140)),
+                           ([1,-4,3], [0,0,2], 2, F(-2,3))]:
+        check(all(moment(a,b,j)==0 for j in range(p+1)) and moment(a,b,p+1)==first,
+              f"多步法 {a} 的精度与首项")
+    # Two-step Simpson trajectories. Compare every node, including odd mesh points.
+    for exponent in range(2,9):
+        n = 2**exponent
+        h = F(1,n)
+        y = [i**2*h**2 + i**5*h**5 for i in range(n+1)]
+        g = [2*i*h + 5*(i*h)**4 for i in range(n+1)]
+        for start, peak in [(0,y[1]), (y[1],2*h**4/3)]:
+            u = [0,start]
+            for i in range(n-1):
+                u.append(u[i]+h*(g[i]+4*g[i+1]+g[i+2])/3)
+            check(max(abs(a-b) for a,b in zip(y,u))==peak and u[-1]-y[-1]==2*h**4/3,
+                  f"图 12.9.1 起步与终点 N={n}")
+
+    # Check the matrix independently of the projection formula used in the lab.
+    for v, rate in [(4,7),(-3,14000)]:
+        check((-8003+1999*v,23988-6004*v)==(-rate,-rate*v), "快慢方向")
+    h = D(".004")
+    d = (D("-27776.357")-(1-7*h)**12)/(1-14000*h)**12
+    u, v = 1+d, 4-3*d
+    rows = []
+    for n in range(13):
+        slow = (1-7*h)**n
+        check(abs(u-slow-d*(1-14000*h)**n)<D("1e-71"), "逐步矩阵乘法与模态分解")
+        rows.append((n, fixed((-7*n*h).exp(),3), fixed(1/(1+7*h)**n,3), fixed(slow,3), fixed(u,3)))
+        u, v = u+h*(-8003*u+1999*v), v+h*(23988*u-6004*v)
+    printed = "1.000 .972 .945 .918 .893 .868 .843 .820 .794 .941 -8.430 505.769 -27776.357"
+    check([r[-1] for r in rows]==list(map(D,printed.split())), "表 12.1 末列")
+    if verify_text:
+        compare(11, rows, chapter=12)
+
+    for k in range(1,7):
+        a = [sum(F(1,j) for j in range(1,k+1))]
+        a.extend(F((-1)**r*math.comb(k,r),r) for r in range(1,k+1))
+        a.reverse()
+        b = [0]*k+[1]
+        check(all(moment(a,b,j)==0 for j in range(k+1)) and
+              moment(a,b,k+1)==F(-1,k+1), f"BDF{k} 的阶与误差常数")
+    polynomial = lambda r: r**3-4*r*r+12*r-24
+    lo, hi = D("2.78529356"), D("2.78529357")
+    check(polynomial(lo)<0<polynomial(hi) and 241*hi<672<242*lo, "RK4 稳定步数")
+    check(F(12-6*56+56**2,12+6*56+56**2)==F(703,871), "高斯法乘子")
+    # Unnormalized discrepancy in 12.15 and the variable-step formula in 12.13.
+    check([moment([1,-2,1],[F(-1,2),0,F(1,2)],q) for q in range(5)]
+          == [0,0,0,0,F(-1,12)], "习题 12.15 残差")
+    for r in [F(1,4),F(1),F(3,2),F(5)]:
+        weights = [1/(r*(1+r)), -(1+r)/r, (2+r)/(1+r)]
+        check([sum(a*t**q for a,t in zip(weights,[-1-r,-1,0])) for q in range(3)]
+              == [0,1,0], "非等距末点导数")
+    print("§12.6–12.13 亚当斯权重、四组阶条件、14 条起步轨道、表 12.1 全 13 行、BDF1–6、RK4 与高斯法复算通过。")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--numbers-only", action="store_true", help="只复算数值，不读取讲义")
@@ -1720,6 +1792,7 @@ if __name__ == "__main__":
         gaussian(not args.numbers_only)
         splines(not args.numbers_only)
         one_step_methods(not args.numbers_only)
+        multistep_methods(not args.numbers_only)
         nonlinear_systems(not args.numbers_only)
         example45(not args.numbers_only)
         alpha, beta = root(f, -2, -1), root(f, 1, 2)

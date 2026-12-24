@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第12章　常微分方程初值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={12.8 相容性},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 12.8 相容性\par}\vspace{6pt}
+{\large 第12章　常微分方程初值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　假如有两种公式，第一种对所有二次多项式解都精确，第二种连四次多项式解也能精确复现。给它们同样精确的起步值，哪一个在步长减半时更值得信赖？
+
+先想一个更小的问题。若把同一个公式两边同时乘以 \(100\)，把真解代回去得到的残差也乘了 \(100\)。怎样定义误差，才能让等价的写法给出相同的结果？
+
+\textbf{教材范围}　第 337---339 页 §12.8，式 (12.45)---(12.47)、定义 12.4---12.5、例 12.6 及第 358 页习题 12.11---12.12。补充最低光滑性下的相容性证明、对称展开与不稳定分量的定量估计。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{12.8.1 用真解检验公式}\label{ux7528ux771fux89e3ux68c0ux9a8cux516cux5f0f}
+
+对式 (12.35)，把所有高度和斜率都换成同一条真解上的精确值。记未归一化的残差为
+
+\[
+\mathcal L_h[y](x_n)
+=\sum_{j=0}^k\left[\alpha_j y(x_n+jh)-h\beta_j y'(x_n+jh)\right].
+\]
+
+以下假定 \(\sigma(1)=\sum_{j=0}^k\beta_j\ne0\)。教材式 (12.45) 定义的截断误差是
+
+\[
+T_n=\frac{\mathcal L_h[y](x_n)}{h\sigma(1)}.
+\]
+
+除以 \(h\) 使误差具有斜率的量纲。再除以 \(\sigma(1)\)，使各斜率的归一化权重相加为一。将整个公式乘以任意非零常数时，分子分母同倍变化，故 \(T_n\) 保持不变。
+
+例如辛普森两步法给出
+
+\[
+T_n=\frac{y(x_{n+2})-y(x_n)}{2h}
+-\frac{y'(x_n)+4y'(x_{n+1})+y'(x_{n+2})}6.
+\]
+
+第一项是两格上的真平均斜率。虽然求解时每次只向前推进一格，此处的分母仍是 \(2h\)，因为 \(\sigma(1)=2\)。求解时隐式方程还可能引入误差，检验公式时则不涉及任何求解迭代。
+
+\Needspace{6\baselineskip}\section{12.8.2 常数和直线足以检验相容性}\label{ux5e38ux6570ux548cux76f4ux7ebfux8db3ux4ee5ux68c0ux9a8cux76f8ux5bb9ux6027}
+
+\textbf{定义 12.4（相容性）}　若对所考虑的每条真解，在固定区间内所有容得下这 \(k+1\) 个节点的位置上，
+
+\[
+\max_{0\le n\le N-k}|T_n|\longrightarrow0
+\qquad (h\to0),
+\]
+
+就称方法相容。下文讨论对一般初值问题的相容性，允许用常数解和直线解分别检验。
+
+\textbf{判据}　对所有连续可微的解相容，当且仅当
+
+\[
+\rho(1)=0,\qquad \rho'(1)=\sigma(1)\ne0.
+\]
+
+\textbf{证明}　代入 \(y(x)=1\)，得到 \(T_n=\rho(1)/(h\sigma(1))\)，所以必须有 \(\rho(1)=0\)。再代入 \(y(x)=x\)，所有含 \(x_n\) 的项消失，留下
+
+\[
+T_n=\frac{\sum_{j=0}^k j\alpha_j-\sum_{j=0}^k\beta_j}{\sigma(1)}.
+\]
+
+这个量与步长无关，故只能为零。分子恰好是 \(\rho'(1)-\sigma(1)\)。
+
+反过来，设这两条代数条件成立。令 \(\omega(\delta)\) 表示 \(y'\) 在固定闭区间上的连续模，即距离不超过 \(\delta\) 的两点间导数之差绝对值的上确界。连续函数在紧区间上一致连续，故 \(\omega(\delta)\to0\)。由积分表示，
+
+\[
+|y(x_n+jh)-y(x_n)-jh y'(x_n)|\le jh\,\omega(kh).
+\]
+
+同时 \(|y'(x_n+jh)-y'(x_n)|\le\omega(kh)\)。常数和一次项恰由两个条件抵消，剩余各项满足
+
+\[
+|T_n|\le
+\frac{\sum_{j=0}^k(j|\alpha_j|+|\beta_j|)}{|\sigma(1)|}\,\omega(kh).
+\]
+
+右端对各步号一致趋于零，结论成立。
+
+这个判据还说明根 \(1\) 必为单根。它无法排除其他单位圆重根，也无法排除模大于一的根。只在零解上检验会漏掉更多问题，因为任何齐次线性组合代入零解都给出零。
+
+\Needspace{17\baselineskip}
+
+\Needspace{6\baselineskip}\section{12.8.3 找到第一个不消失的系数}\label{ux627eux5230ux7b2cux4e00ux4e2aux4e0dux6d88ux5931ux7684ux7cfbux6570}
+
+\textbf{定义 12.5（精度的阶）}　若 \(p\) 是使每条充分光滑的解都满足 \(\max_n|T_n|\le Kh^p\) 的最大正整数，就称方法具有 \(p\) 阶精度。常数 \(K\) 及步长上限允许依赖解，不能依赖步号与步长。
+
+以 \(x_n\) 为中心展开。高度项中 \(h^q y^{(q)}(x_n)\) 的系数来自第 \(q\) 次幂。斜率项外已有一个 \(h\)，故只需取第 \(q-1\) 次幂。式 (12.46)---(12.47) 因而给出
+
+\[
+\begin{aligned}
+C_0&=\sum_{j=0}^k\alpha_j,\\
+C_q&=\frac1{q!}\sum_{j=0}^k
+\big(j^q\alpha_j-qj^{q-1}\beta_j\big),\qquad q\ge1.
+\end{aligned}
+\]
+
+取 \(j^0=1\)，包括 \(j=0\)，这样 \(C_1\) 不会漏掉 \(\beta_0\)。若 \(C_0=\cdots=C_p=0\)，且 \(y\in C^{p+2}\)，则
+
+\[
+T_n=\frac{C_{p+1}}{\sigma(1)}h^p y^{(p+1)}(x_n)+O(h^{p+1}).
+\]
+
+只要 \(y\in C^{p+1}\) 就可保证 \(O(h^p)\)，此时用有限阶泰勒余项即可。若 \(C_{p+1}\ne0\)，取 \(y(x)=(x-x_0)^{p+1}\)，在起点精确得到 \(T_0=(p+1)!C_{p+1}h^p/\sigma(1)\)，排除了更高阶。同理，若低次某个系数未消失，用相应次数的单项式即可发现。
+
+\textbf{计算规则}　依次计算 \(C_0,C_1,C_2,\ldots\)。前两项检查相容性。若最先非零的是 \(C_{p+1}\)，则阶数是 \(p\)，误差常数是 \(C_{p+1}/\sigma(1)\)。截断误差比未归一化的残差少一个 \(h\)。
+
+\Needspace{6\baselineskip}\section{12.8.4 四阶参数为何落在稳定区间之外}\label{ux56dbux9636ux53c2ux6570ux4e3aux4f55ux843dux5728ux7a33ux5b9aux533aux95f4ux4e4bux5916}
+
+\textbf{例 12.6（一族三步法）}　取实数 \(b\ne0\)，考察
+
+\[
+y_{n+3}+(2b-3)(y_{n+2}-y_{n+1})-y_n=hb(f_{n+2}+f_{n+1}).
+\]
+
+先查零稳定性。将第一特征多项式分解为
+
+\[
+\rho(z)=(z-1)\big[z^2-2(1-b)z+1\big].
+\]
+
+二次因子的两根乘积为一。若都在闭单位圆内，就必须都在圆周上。两根若为实数，只能同为一或同为负一，两者都违反根条件。因此须有 \((1-b)^2<1\)。反过来，当 \(0<b<2\) 时，
+
+\[
+z_{2,3}=1-b\pm i\sqrt{1-(1-b)^2}
+\]
+
+互为共轭，模都为一，彼此不同且不等于一。这就证明零稳定当且仅当 \(0<b<2\)。第 339 页这对根的虚部应分别取正号与负号。边界 \(b=2\) 有二重根 \(-1\)，\(b=0\) 则出现三重根一，且 \(\sigma(1)=0\)。
+
+再查精度。这里 \(\sigma(1)=2b\)，\(C_0=0\)。对 \(q\ge1\) 有
+
+\[
+q!C_q=3^q+(2b-3)(2^q-1)-qb(2^{q-1}+1).
+\]
+
+\Needspace{9\baselineskip}
+
+由此逐次得到
+
+\[
+C_1=C_2=0,\qquad C_3=1-\frac b6,\qquad
+C_4=\frac{6-b}4,\qquad C_5=\frac{150-23b}{120}.
+\]
+
+所以 \(b=6\) 时三次项和四次项同时消失，\(C_5=1/10\)，阶数恰为四，误差常数为 \(1/120\)。但此时二次因子为 \(z^2+10z+1\)，有根 \(-5-2\sqrt6\)。这个根足以毁掉起步精度。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/order-family.pdf}
+\par\smallskip\small 图 12.8.1　横轴为 \(b\)，图中从 \(b=1/2\) 画起。蓝段对应零稳定参数，空心圈标出蓝段不能取到的端点。橙段已失去零稳定性，实心点处才消去二阶项。\end{minipage}\end{center}
+
+在 \(0<b<2\) 内，方法一律为二阶，且
+
+\[
+\frac{C_3}{\sigma(1)}=\frac1{2b}-\frac1{12}>\frac16.
+\]
+
+想把误差常数压到下确界就要令 \(b\) 逼近二，此时两个根又会在 \(-1\) 附近靠拢。逼近最小局部误差和控制扰动放大之间，已经出现了矛盾。
+
+\Needspace{6\baselineskip}\section{12.8.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 12.11　从对称性找到四阶参数}\label{ux4e60ux9898-12.11-ux4eceux5bf9ux79f0ux6027ux627eux5230ux56dbux9636ux53c2ux6570}
+
+求 \(\alpha,\beta\)，使
+
+\[
+y_{n+3}+\alpha(y_{n+2}-y_{n+1})-y_n=h\beta(f_{n+2}+f_{n+1})
+\]
+
+具有四阶精度，并判定其零稳定性。
+
+\textbf{解}　把展开中心取在 \(c=x_n+3h/2\)，以 \(t=x-c\) 表示偏移。高度项为两对对称点的差，导数项为一对对称点的和。对关于 \(t\) 的偶次单项式，两边都为零。要求精确到四次，只需再查 \(t\) 与 \(t^3\)。
+
+代入 \(t\) 得 \((3+\alpha)h=2\beta h\)。代入 \(t^3\) 得 \((27+\alpha)h^3/4=3\beta h^3/2\)。于是
+
+\[
+3+\alpha=2\beta,\qquad 27+\alpha=6\beta,
+\qquad \alpha=9,\quad \beta=6.
+\]
+
+再代入 \(t^5\)，左边是 \((243+9)h^5/16\)，右边是 \(60h^5/16\)，相差 \(12h^5\)。所以恰为四阶。所得公式正是例 12.6 的 \(b=6\)，根 \(-5-2\sqrt6\) 在单位圆外，故不零稳定。
+
+\Needspace{16\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{习题 12.12　起步误差中藏着哪个增长项}\label{ux4e60ux9898-12.12-ux8d77ux6b65ux8befux5deeux4e2dux85cfux7740ux54eaux4e2aux589eux957fux9879}
+
+对等距网格 \(x_n=nh\)，考察
+
+\[
+y_{n+1}+by_{n-1}+ay_{n-2}=hf(x_n,y_n).
+\]
+
+求使其相容的唯一参数，确定阶数，并定量展示步长很小时可能出现的不稳定解。
+
+\textbf{解}　以 \(x_n\) 为中心，四个高度的位置依次为 \(-2,-1,0,1\)。代入常数和一次函数给出
+
+\[
+1+b+a=0,\qquad 1-b-2a=1.
+\]
+
+解得 \(a=1,b=-2\)。此时导数项只取中心值，二次项系数为 \((1-2+4)/2=3/2\)。因此 \(T_n=3hy''(x_n)/2+O(h^2)\)，对一般方程恰为一阶。
+
+将下标改从最早点算起，得
+
+\[
+\rho(z)=z^3-2z+1=(z-1)(z^2+z-1).
+\]
+
+记 \(\varphi=(1+\sqrt5)/2\)，三个根是 \(1,1/\varphi,-\varphi\)。对 \(y'=0\)，数值解是 \(A+B\varphi^{-n}+C(-\varphi)^n\)。只要 \(C\ne0\)，就带有逐步交替且放大的分量。
+
+为保留精确初值，取真解 \(y\equiv y_0\)，指定任意固定 \(p>0\)，令前三个值取自下列序列，
+
+\[
+y_n=y_0+h^p\big[(-\varphi)^n-1\big].
+\]
+
+它满足递推，且 \(n=0\) 时完全准确，另两个起步值的误差都是 \(O(h^p)\)。固定 \(X>0\)，沿 \(h=X/N\) 取终点，则
+
+\[
+|y_N-y_0|\ge h^p(\varphi^{X/h}-1)\longrightarrow\infty.
+\]
+
+由此可见，任意固定代数阶的起步精度都可能被破坏。若刻意取 \(C=0\)，这一项不会出现，因此结论针对一般起步误差。
+
+\Needspace{6\baselineskip}\section{12.8.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　平移展开中心会不会改变误差常数}\label{ux95eeux9898-a-ux5e73ux79fbux5c55ux5f00ux4e2dux5fc3ux4f1aux4e0dux4f1aux6539ux53d8ux8befux5deeux5e38ux6570}
+
+把展开中心由 \(x_n\) 改成 \(x_n+ah\)，其中 \(a\) 固定。若前 \(p+1\) 个系数 \(C_0,\ldots,C_p\) 为零，证明首个非零系数保持不变。
+
+\textbf{证明}　平移后第 \(q\) 个系数可用残差作用于 \((t-a)^q/q!\) 求得，这里 \(t\) 是以 \(h\) 为单位的局部变量。二项式展开给出
+
+\[
+\widetilde C_q=\sum_{r=0}^q\frac{(-a)^{q-r}}{(q-r)!}C_r.
+\]
+
+当 \(q\le p\) 时所有项均为零。当 \(q=p+1\) 时只剩 \(C_{p+1}\)，而 \(\sigma(1)\) 没有变化。
+
+\Needspace{6\baselineskip}\subsection{问题 B　错误权重能靠缩放修好吗}\label{ux95eeux9898-b-ux9519ux8befux6743ux91cdux80fdux9760ux7f29ux653eux4feeux597dux5417}
+
+对例 12.4(b) 中印出的错误权重 \(9,19,-5,-9\)，若把分母从 \(24\) 改为 \(14\)，能恢复几阶？
+
+\textbf{解}　常数斜率的积分正确了。对偏移 \(1,0,-1,-2\)，一次矩为 \((9+5+18)/14=16/7\)，与 \(1/2\) 不等。故只有一阶。调整权重总和只能修复一个条件。
+
+\Needspace{6\baselineskip}\subsection{问题 C　为什么有些公式不能按式 (12.45) 归一化}\label{ux95eeux9898-c-ux4e3aux4ec0ux4e48ux6709ux4e9bux516cux5f0fux4e0dux80fdux6309ux5f0f-12.45-ux5f52ux4e00ux5316}
+
+若 \(\rho(1)=0\) 且 \(\rho'(1)=\sigma(1)=0\)，能否在不改变公式的前提下，同时通过根条件和教材的相容性判据？
+
+\textbf{解}　此时 \(1\) 至少为二重根，根条件已失败。再乘任何非零常数都保持这两个零值，故分母仍为零。若两个多项式有公因子，约去它会丢掉原差分方程的某些解，必须另查起步值。
+
+\Needspace{6\baselineskip}\subsection{问题 D　误差常数变小时扰动如何放大}\label{ux95eeux9898-d-ux8befux5deeux5e38ux6570ux53d8ux5c0fux65f6ux6270ux52a8ux5982ux4f55ux653eux5927}
+
+在例 12.6 中令 \(\cos\theta=1-b\)，其中 \(0<\theta<\pi\)。对零方程构造一个起步值一致有界的解，说明 \(b\) 逼近二时零稳定常数不能保持有界。
+
+\textbf{解}　由共轭根构造 \(u_n=\sin(n\theta)/\sin\theta\)，起步值是 \(0,1,2\cos\theta\)，绝对值至多为二。取 \(\theta_m=\pi-\pi/(2m)\)，则 \(b_m\to2\)，且
+
+\[
+|u_m|=\frac1{\sin(\pi/(2m))}\ge\frac{2m}{\pi}.
+\]
+
+步长取得足够小，固定区间内就能容下这 \(m\) 步。因此相应的零稳定常数至少为 \(m/\pi\)。
+
+\Needspace{6\baselineskip}\section{12.8.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+只看 \(\rho(1)\)、\(\rho'(1)\) 与 \(\sigma(1)\)，能确定哪些性质？把例 12.6 的 \(b\) 从一改成六，分别写出截断误差首项与最危险的根。为什么对多项式解的精确性不能单独保证收敛？
+
+下一节把本节的 \(h\sigma(1)T_n\) 作为 §12.7.4 的逐步残差，考察它们怎样累积成全局误差。
+
+\end{document}

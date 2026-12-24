@@ -153,6 +153,15 @@
 - 五节同源 PDF 依次为 7、7、6、7、8 页，共 35 页。五幅配图各有 SVG 与 PDF。逐节核对书签、页码、38 个节内目录目标、1084 组公式及辅助 MathML。校注页另有 260 组公式，索引直达 130 道教材题。
 - [N14 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51360584419/job/158697606409)已通过。N15 正式站的四档视口、交互实验与全部下载文件散列见标题含“数值分析 N15”的 Publish mathematics website 工作流 verify-live 作业。
 
+## N16 校核记录
+
+- [§12.6 线性多步法](https://zj139.github.io/coffee-and-infinity/notes/63312325d45958155ad922f8/)、[§12.7 零稳定性](https://zj139.github.io/coffee-and-infinity/notes/1808e5c5230fee9b84084a4a/)、[§12.8 相容性](https://zj139.github.io/coffee-and-infinity/notes/122325341c8a8285b8aae4ff/)、[§12.9 达尔奎斯特定理](https://zj139.github.io/coffee-and-infinity/notes/de3124de0bfa7a4da353070a/)、[§12.10 方程组](https://zj139.github.io/coffee-and-infinity/notes/fd21627c727f5580e6ba922a/)、[§12.11 刚性方程组](https://zj139.github.io/coffee-and-infinity/notes/82b8234dc54a1715cae4cddb/)、[§12.12 隐式龙格–库塔法](https://zj139.github.io/coffee-and-infinity/notes/f5500752cc47bc7ed1b25e8a/)与[§12.13 注记](https://zj139.github.io/coffee-and-infinity/notes/3a40af847e4d9df20b9d8083/)对应第 329—354 页，含例 12.4—12.7、引理 12.1、定义 12.3—12.8、定理 12.4—12.6 与第 358—360 页习题 12.11—12.19 全解。第十二章完结。累计 92 / 106 节、139 道教材题、368 道原创进阶题。下一批 N17 从第 361 页 §13.1 起，进入常微分方程边值问题。
+- 从已算出的斜率推导亚当斯公式。校正第 331 页的末项，补证第 335 页重根行列式及零根情形。以两种起步方式逐点比较辛普森递推的误差，补明第 340 页全局阶所需的起步精度。习题 12.15 保留印本，分别讨论不相容和归一化失效的情形。
+- 补证两条达尔奎斯特障碍、BDF1—6 在负实轴上的稳定性、高斯配点法的阶数和 A 稳定性。用两支温度计的距离区分标量绝对稳定与非线性问题的收缩性。独立复算亚当斯权重、四组阶条件、14 条起步轨道、六个 BDF 误差常数、经典四阶法稳定步数和两级高斯法乘子。
+- [刚性实验](https://zj139.github.io/coffee-and-infinity/math/numerical-analysis/#stiff-experiment)分别推进快慢两项。由表 12.1 末值拟合快分量初值，直接做矩阵乘法复核全部 13 行。该解释不唯一。三种步长、三种扰动与十三个步号组成 117 种状态，逐一检验显式欧拉、隐式欧拉、真解和曲线坐标。
+- 八份逐节 PDF 依次为 5、5、6、6、6、8、7、7 页，共 50 页。八幅配图各有 SVG 与 PDF。核对书签、页码、59 个节内目录目标、1562 组公式和辅助 MathML。校注页另有 275 组公式，索引直达 139 道教材题。
+- [N15 正式站逐篇验收](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51486621332/job/159120191687)已通过。N16 正式站的四档视口、实验、键盘与下载散列核验见标题含“数值分析 N16”的 Publish mathematics website 工作流 verify-live 作业。
+
 ## 复核与重建
 
 新增逐节稿时，将使用 CM ams 的稿件名同步加入 `scripts/cm-bea.test.ts` 的数值分析清单。保持全站默认字体测试中的精确路径比对。校注页的粗体页码与后面的说明文字分开，窄屏下检查索引全文和正文。

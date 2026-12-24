@@ -1,0 +1,346 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setCJKmainfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolSong-Regular.otf}[Path=assets/fonts/fandol/,BoldFont=FandolSong-Bold.otf]
+\xeCJKsetup{PunctStyle=quanjiao,CheckSingle=true}
+\usepackage{setspace}\setstretch{1.12}
+\setlength{\parindent}{2em}\setlength{\parskip}{3pt}
+\usepackage{titlesec,enumitem,booktabs,array,calc,needspace,graphicx,longtable}
+\usepackage[unicode,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数值分析讲义}\fancyhead[R]{\small 第12章　常微分方程初值问题}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\centering\fontsize{14.4}{20}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{17pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{本节目次}
+\widowpenalty=10000\clubpenalty=10000\displaywidowpenalty=10000
+\allowdisplaybreaks[0]\raggedbottom\emergencystretch=2em
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\hypersetup{pdftitle={12.13 注记},pdfsubject={数值分析},pdfauthor={Coffee \& Infinity}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 12.13 注记\par}\vspace{6pt}
+{\large 第12章　常微分方程初值问题\par}\vspace{5pt}
+{\small Endre S\"uli \& David F. Mayers\quad \textit{An Introduction to Numerical Analysis}\quad 2003\par}
+\end{center}
+\vspace{.6em}
+\textbf{七分钟独立思考}　让两支温度计的读数分别从 \(1\) 和 \(2\) 出发，都按 \(y'=-y^3\) 冷却。热的那支降得更快，两支的温差理应缩小。现在取步长 \(h=2\)，用隐式梯形法走一步。
+
+试把新读数记为 \(w\)，旧读数记为 \(u\)，把未知量都移到等号左侧。不必解三次方程，只需把 \(-1\) 代入左端，就能判断两支温度计的距离是否超过了 \(1\)。这与梯形法的 A 稳定性相容吗？
+
+\textbf{教材范围}　第 353---354 页 §12.13 与第 359 页习题 12.15、12.16、12.18。补证代数稳定性如何控制两条数值轨道的距离。习题 12.15 保留印本中 \(y_n\) 的系数，区分未归一的残差与定义 12.5 的精度阶。
+
+\tableofcontents
+\Needspace{6\baselineskip}\section{12.13.1 同一稳定函数的两种结果}\label{ux540cux4e00ux7a33ux5b9aux51fdux6570ux7684ux4e24ux79cdux7ed3ux679c}
+
+先算真解的距离。设 \(u,v\) 为在同一时间区间内的两条解曲线，则
+
+\[
+\frac{1}{2}\frac{\mathrm d}{\mathrm dx}(u-v)^2
+=-(u-v)^2(u^2+uv+v^2)\le 0.
+\]
+
+这只用到了立方函数的单调性。即使不知道真解公式，也能判断两条轨道不可能逐渐分开。
+
+\textbf{解}　隐式梯形法在 \(h=2\) 时给出
+
+\[
+w+w^3=u-u^3.
+\]
+
+左边严格递增，且值域是整个实轴。由 \(u=1\) 出发，下一步为 \(0\)。由 \(u=2\) 出发，右端为 \(-6\)，所以新值介于 \(-2\) 和 \(-1\) 之间。两个新值相距超过 \(1\)。各自的绝对值都减小了，彼此的距离却增大了。
+
+\Needspace{10\baselineskip}
+
+换用隐式中点法。设 \(m=(u+w)/2\)，则 \(w=u-2m^3\)，即
+
+\[
+m+m^3=u,\qquad w=2m-u.
+\]
+
+这次从 \(2\) 出发恰好走到 \(0\)，从 \(1\) 出发时 \(1/2<m<1\)，故 \(0<w<1\)。两条轨道之间的距离缩短了。
+
+\begin{center}\begin{minipage}{.90\linewidth}\centering
+\includegraphics[width=\linewidth,height=.265\textheight,keepaspectratio]{print/numerical-analysis-figures/contractivity.pdf}
+\par\smallskip\small 图 12.13.1　横轴为输入 \(u\)，纵轴为输出 \(w\)。橙线表示梯形法，蓝线表示中点法。比较同色两个圆点的纵坐标之差，就能读出一步后的距离。\end{minipage}\end{center}
+
+在标量方程 \(y'=\lambda y\) 上，端点斜率的平均值恰好等于中点状态处的斜率。两法有同一个稳定函数
+
+\[
+R(z)=\frac{1+z/2}{1-z/2},\qquad z=h\lambda.
+\]
+
+这个等式解释了 A 稳定性为什么区分不了它们。对非线性函数，先取平均再算斜率，与先算斜率再取平均，结果可以相差很大。
+
+\Needspace{6\baselineskip}\section{12.13.2 把旧值换成各级的值}\label{ux628aux65e7ux503cux6362ux6210ux5404ux7ea7ux7684ux503c}
+
+设方程组在实欧氏空间中满足耗散条件，即对同一时刻 \(x\) 的任意两个状态都有
+
+\[
+\langle u-v,f(x,u)-f(x,v)\rangle\le0.
+\]
+
+对真解之差的范数平方求导，便知距离不增。我们希望在任意正步长下，只要各级方程有解，数值解也满足同样的不等式。
+
+\textbf{代数稳定性}　设龙格--库塔法的系数为 \(A=(a_{ij})\) 和列向量 \(b=(b_i)\)，令
+
+\[
+B=\operatorname{diag}(b_1,\ldots,b_s),\qquad
+M=BA+A^{\mathsf T}B-bb^{\mathsf T}.
+\]
+
+若 \(B,M\) 都是半正定矩阵，就称这个方法代数稳定。这里 \(B\) 半正定只要求各个权重非负。第二个矩阵的来历需要从两条轨道的差中看出来。
+
+\textbf{补充命题}　对满足耗散条件的方程组，用同一代数稳定方法、同一网格推进两条轨道，若各级方程均已精确解出，则一步后的欧氏距离不超过原距离。
+
+\textbf{证明}　记旧值之差为 \(d\)，新值之差为 \(d_+\)，第 \(i\) 级状态之差为 \(D_i\)，对应的斜率之差为 \(F_i\)。将两套公式相减，
+
+\[
+D_i=d+h\sum_j a_{ij}F_j,\qquad
+d_+=d+h\sum_i b_iF_i.
+\]
+
+把第二式的平方展开，交叉项含有 \(\langle d,F_i\rangle\)。耗散条件管的是 \(\langle D_i,F_i\rangle\)，因而在第 \(i\) 项中用第一式反解 \(d\)。于是
+
+\[
+\begin{aligned}
+\|d_+\|^2-\|d\|^2
+&=2h\sum_i b_i\langle D_i,F_i\rangle\\
+&\quad+h^2\sum_{i,j}(b_ib_j-2b_i a_{ij})\langle F_i,F_j\rangle.
+\end{aligned}
+\]
+
+将最后的双重和对调 \(i,j\) 后与原式取平均，得到
+
+\[
+\|d_+\|^2-\|d\|^2
+=2h\sum_i b_i\langle D_i,F_i\rangle
+-h^2\sum_{i,j} M_{ij}\langle F_i,F_j\rangle.
+\]
+
+第一项非正。固定一个坐标 \(r\)，把各级斜率差的第 \(r\) 个分量排成向量 \(v_r\)。最后一个双重和恰等于 \(\sum_r v_r^{\mathsf T}M v_r\ge0\)。所以 \(\|d_+\|\le\|d\|\)，结论成立。
+
+取 \(d=0\) 还可看出，只要级方程存在解，所有解给出同一个输出。要证明每一级本身唯一或实际迭代能够收敛，仍需另作论证。
+
+\Needspace{6\baselineskip}\section{12.13.3 高斯方法为什么满足判据}\label{ux9ad8ux65afux65b9ux6cd5ux4e3aux4ec0ux4e48ux6ee1ux8db3ux5224ux636e}
+
+隐式中点法只有一级，\(a_{11}=1/2\)，\(b_1=1\)，所以 \(M=0\)。梯形法取起点和终点为两级，直接得到
+
+\[
+A=\begin{pmatrix}0&0\\1/2&1/2\end{pmatrix},
+\qquad b=\begin{pmatrix}1/2\\1/2\end{pmatrix},
+\qquad M=\begin{pmatrix}-1/4&0\\0&1/4\end{pmatrix}.
+\]
+
+它未通过充分条件。开头的例子进一步给出了距离确实会增大的方程。
+
+\textbf{补充证明}　一般的 \(s\) 级高斯配点法在 \([0,1]\) 上取高斯节点 \(c_i\)。记对应的拉格朗日基函数为 \(\ell_i\)，令
+
+\[
+L_i(t)=\int_0^t\ell_i(r)\,\mathrm dr,\quad
+a_{ij}=L_j(c_i),\quad b_i=L_i(1).
+\]
+
+由第十章的高斯求积公式，\(b_i=\int_0^1\ell_i(t)^2\,\mathrm dt>0\)。为找出 \(b_i a_{ij}+b_j a_{ji}\)，注意到 \(L_iL_j\) 在两个端点的差正好是 \(b_i b_j\)，而它的导数次数至多 \(2s-1\)。对这个导数作高斯求积是精确的，故
+
+\[
+\begin{aligned}
+b_i b_j
+&=\int_0^1(\ell_i L_j+L_i\ell_j)\,\mathrm dt\\
+&=\sum_k b_k\bigl(\ell_i(c_k)L_j(c_k)+L_i(c_k)\ell_j(c_k)\bigr)\\
+&=b_i a_{ij}+b_j a_{ji}.
+\end{aligned}
+\]
+
+这就逐项证明了 \(M=0\)。同一个求积精度，既决定了高斯方法的系数，也保证了非线性耗散问题的距离估计。
+
+\Needspace{6\baselineskip}\section{12.13.4 给定容差后怎样试走一步}\label{ux7ed9ux5b9aux5bb9ux5deeux540eux600eux6837ux8bd5ux8d70ux4e00ux6b65}
+
+\textbf{补充算例}　设从同一输入起步，光滑问题的一步误差有展开 \(Y_h-y(x+h)=Ch^{p+1}+O(h^{p+2})\)，其中 \(p\ge1\)。两次半步的结果记为 \(Y_{h/2,h/2}\)。第一段的误差传到终点时只差一个 \(I+O(h)\) 的传播因子，第二段的首项系数与第一段相差 \(O(h)\)。两段相加，
+
+\[
+Y_{h/2,h/2}-y(x+h)=2^{-p}Ch^{p+1}+O(h^{p+2}).
+\]
+
+消去 \(C\)，两次半步结果的局部误差范数可估为
+
+\[
+E=\frac{\|Y_{h/2,h/2}-Y_h\|}{2^p-1}.
+\]
+
+例如对 \(y'=-y\)、\(y(0)=1\) 用显式欧拉法试走 \(h=0.2\)。一次走完得 \(0.8\)，两次半步得 \(0.81\)，故 \(E=0.01\)。与 \(e^{-0.2}\) 的实际偏差约为 \(0.008731\)。若局部容差为 \(0.0025\)，拒绝这一步并从原点重算。按 \(h^{p+1}\) 缩放，试取 \(h=0.1\)，得到 \(E=0.0025\)，可以接受两次半步的结果 \(0.9025\)。
+
+实际程序还会预留安全系数，并限制步长变化率。\(E=0\) 时不能直接除以它，遇到强刚性或误差主项消失时也不能把估计当成上界。对多步法改变步长后，旧节点在新坐标中的位置已经改变，固定步长的系数通常需要重算。
+
+教材第 353---354 页将步长控制、长时间行为和非线性稳定性分开讨论。继续阅读时，步长选择可看 Hairer、Nørsett 与 Wanner 的《常微分方程求解》第一卷，刚性问题看第二卷。若关心长时间的轨道结构，可读 Stuart 与 Humphries 的著作。代数稳定性的进一步讨论见 Dekker 与 Verwer 的专著。
+
+\Needspace{6\baselineskip}\section{12.13.5 教材习题与解答}\label{ux6559ux6750ux4e60ux9898ux4e0eux89e3ux7b54}
+
+\Needspace{6\baselineskip}\subsection{习题 12.15　先用常数解检查参数}\label{ux4e60ux9898-12.15-ux5148ux7528ux5e38ux6570ux89e3ux68c0ux67e5ux53c2ux6570}
+
+对实参数 \(a\)，按第 359 页印本考察
+
+\[
+y_{n+2}-(1+a)y_{n+1}+y_n
+=\frac h4\bigl[(3-a)f_{n+2}+(1-3a)f_n\bigr].
+\]
+
+确定精度阶、零稳定性和绝对稳定性。
+
+\textbf{解}　先让 \(y\equiv1\)。左端为 \(1-a\)，右端为零。故 \(a\ne1\) 时连常数解也不能复现，方法不相容。若 \(a=1\)，则
+
+\[
+\rho(\xi)=(\xi-1)^2,\qquad
+\sigma(\xi)=\frac{\xi^2-1}{2}.
+\]
+
+这时 \(\sigma(1)=0\)，式 (12.45) 的分母为零。因而按印本和定义 12.5，没有任何实参数给出正的精度阶。在 \(x_{n+1}\) 展开，未归一的残差为 \(-h^4y^{(4)}(x_{n+1})/12+O(h^6)\)，这里假设 \(y\in C^6\)。直接据此报三阶会漏掉分母的退化。
+
+一般地，\(\rho(\xi)=\xi^2-(1+a)\xi+1\) 的根之积为 \(1\)。两根均在闭单位圆中，就必须都在圆周上，且不得重合。于是零稳定等价于 \(|1+a|<2\)，即 \(-3<a<1\)。两个端点分别在 \(-1\) 与 \(1\) 处出现重根。
+
+令 \(z=h\lambda\)。稳定多项式写作 \(A\xi^2+B\xi+C\)，其中
+
+\[
+A=1-\frac{3-a}{4}z,\quad B=-(1+a),\quad C=1-\frac{1-3a}{4}z.
+\]
+
+全复平面上的绝对稳定域由下列两个严格不等式给出，
+
+\[
+|C|<|A|,\qquad
+|\overline A B-\overline B C|<|A|^2-|C|^2.
+\]
+
+第一式也排除了不能解出新值的情形 \(A=0\)。为验证判据，设两根为 \(u,v\)，首一化后记 \(b=B/A\)，\(c=C/A\)。由 \(b=-(u+v)\)，\(c=uv\) 展开可得
+
+\[
+(1-|c|^2)^2-|b-\overline b c|^2
+=(1-|u|^2)(1-|v|^2)|1-u\overline v|^2.
+\]
+
+在 \(|uv|<1\) 下，末因子为正，两根不可能同时在圆外。因此左侧为正等价于两根都在开单位圆内。
+
+特别地，令 \(z=-t\)，\(t>0\)。实系数时上述判据化为 \(|C|<|A|\) 和 \(|B|<|A+C|\)。由于
+
+\[
+A-C=\frac{1+a}{2}t,\qquad A+C=2+(1-a)t,
+\]
+
+第一式要求这两个量同号。若 \(a\le-1\)，这一条件不可能成立。若 \(a\ge1\) 且两者同为正，则 \(A+C\le2\le |B|\)。只有 \(-1<a<1\) 时两式对每个 \(t>0\) 都成立。这道题中，即使在整条负实轴上绝对稳定，也未必能逼近原方程。
+
+\textbf{校注}　若把左端末项另改成 \(a y_n\)，将得到一道不同的题。此时 \(C_0=C_1=C_2=0\)，\(C_3=(a-1)/3\)，\(a\ne1\) 时恰为二阶。这一比较只说明一个系数的影响，不据此推定作者原意。
+
+\Needspace{6\baselineskip}\subsection{习题 12.16　由第二特征多项式反求第一特征多项式}\label{ux4e60ux9898-12.16-ux7531ux7b2cux4e8cux7279ux5f81ux591aux9879ux5f0fux53cdux6c42ux7b2cux4e00ux7279ux5f81ux591aux9879ux5f0f}
+
+给定 \(\sigma(\xi)=\xi^2\)，求使方法达到二阶的二次多项式 \(\rho\)，判断收敛性，并对 \(y'=\lambda y\)、\(y(0)=1\)、\(\lambda<0\) 证明任意正步长均绝对稳定。
+
+\textbf{解}　将 \(\rho=\alpha_0+\alpha_1\xi+\alpha_2\xi^2\) 代入前三个阶条件，
+
+\[
+\alpha_0+\alpha_1+\alpha_2=0,\quad
+\alpha_1+2\alpha_2=1,\quad
+\alpha_1+4\alpha_2=4.
+\]
+
+相减解得 \(\rho(\xi)=(3\xi^2-4\xi+1)/2\)，这正是 BDF2。\(C_3=-1/3\)，故恰为二阶。第一特征根为 \(1\) 与 \(1/3\)，符合根条件。由定理 12.5，在右端满足利普希茨条件、起步值相容时收敛。
+
+记 \(t=-h\lambda>0\)。稳定方程为 \((3+2t)\xi^2-4\xi+1=0\)。当 \(0<t\le1/2\) 时两根为
+
+\[
+\xi_{\pm}=\frac{2\pm\sqrt{1-2t}}{3+2t}.
+\]
+
+两根都为正，且较大者小于 \(1\)。当 \(t>1/2\) 时两根共轭，模均为 \(1/\sqrt{3+2t}<1\)。在 \(t=1/2\) 时重根位于圆内，仍有 \(n(1/2)^n\to0\)。这证明了负实轴上的结论。问题 C 将给出整个左半平面上的证明。
+
+\Needspace{6\baselineskip}\subsection{习题 12.18　在末节点对插值多项式求导}\label{ux4e60ux9898-12.18-ux5728ux672bux8282ux70b9ux5bf9ux63d2ux503cux591aux9879ux5f0fux6c42ux5bfc}
+
+用 \(x_n,x_{n+1},x_{n+2}\) 三个等距节点作二次插值，由此导出末节点的二阶后向差分，再用 BDF2 的截断误差核对。
+
+\textbf{解}　令 \(s=(x-x_n)/h\)，\(Y_j=y(x_{n+j})\)。插值多项式为
+
+\[
+P(x)=\frac{(s-1)(s-2)}2Y_0-s(s-2)Y_1+\frac{s(s-1)}2Y_2.
+\]
+
+先对 \(s\) 求导，再除以 \(h\)，得到 \(P'(x_{n+2})=(Y_0-4Y_1+3Y_2)/(2h)\)。不能直接对含有未知中间点的插值余项求导。设 \(x_*=x_{n+2}\)，在三个节点上使下式为零，
+
+\[
+g(x)=y(x)-P(x)-K(x-x_n)(x-x_{n+1})(x-x_*).
+\]
+
+任意 \(K\) 都有这三个零点。再选 \(K\) 使 \(g'(x_*)=0\)，则 \(2h^2K=y'(x_*)-P'(x_*)\)。由罗尔定理，\(g'\) 除末端点外还在两个开子区间中各有一个零点。再用两次罗尔定理，存在 \(\eta\in(x_n,x_*)\) 使 \(g'''(\eta)=0\)。故在 \(y\in C^3\) 下，
+
+\[
+y'(x_*)-P'(x_*)=\frac{h^2}{3}y'''(\eta).
+\]
+
+另一方面，将真解代入 BDF2 再除以 \(2h\)，截断误差为 \(P'(x_*)-y'(x_*)\)。在末点作三阶泰勒展开，所得首项正是 \(-h^2y'''(x_*)/3\)，余项为 \(o(h^2)\)。两种推导的符号相反，是因为相减的次序相反。
+
+\Needspace{6\baselineskip}\section{12.13.6 原创进阶训练}\label{ux539fux521bux8fdbux9636ux8badux7ec3}
+
+\Needspace{6\baselineskip}\subsection{问题 A　能否只在实轴上证明收缩}\label{ux95eeux9898-a-ux80fdux5426ux53eaux5728ux5b9eux8f74ux4e0aux8bc1ux660eux6536ux7f29}
+
+对开头的中点法，直接求一步映射 \(w(u)\) 的导数，判断是否有统一常数 \(q<1\) 使所有距离都至少按比例 \(q\) 缩短。
+
+\textbf{解}　由 \(m+m^3=u\) 得 \(m'=1/(1+3m^2)\)，从而
+
+\[
+w'(u)=\frac{1-3m^2}{1+3m^2}.
+\]
+
+导数绝对值不超过 \(1\)，用中值定理便得距离不增。但 \(w'(0)=1\)，且 \(|u|\to\infty\) 时导数趋于 \(-1\)，不存在这样的统一常数。
+
+\Needspace{6\baselineskip}\subsection{问题 B　内层迭代该算到多准}\label{ux95eeux9898-b-ux5185ux5c42ux8fedux4ee3ux8be5ux7b97ux5230ux591aux51c6}
+
+用隐式中点法求解耗散方程。某一步只近似解出中点 \(m\)，有 \(m=u+(h/2)f(x+h/2,m)+r\)，并按 \(w=2m-u\) 更新。求输出与精确求解这一步所得结果的距离上界。若在固定区间上要保持二阶，残差应控制到何种量级？
+
+\textbf{解}　记精确中点为 \(m_*\)。两式相减后与 \(m-m_*\) 作内积，耗散条件让斜率差项非正。因此
+
+\[
+\|m-m_*\|^2\le\langle r,m-m_*\rangle\le\|r\|\,\|m-m_*\|.
+\]
+
+即使两点重合也有 \(\|m-m_*\|\le\|r\|\)，故输出扰动不超过 \(2\|r\|\)。精确一步映射不扩大距离，前面各步的扰动传到终点后至多相加。在长度 \(H\) 的区间上取 \(H/h\) 步，若每步 \(\|r\|\le Ch^3\)，累计影响不超过 \(2CHh^2\)。对足够光滑的问题，这就保留了中点法的二阶精度。
+
+\Needspace{18\baselineskip}
+
+\Needspace{6\baselineskip}\subsection{问题 C　用一个平方项证明 BDF2 的 A 稳定性}\label{ux95eeux9898-c-ux7528ux4e00ux4e2aux5e73ux65b9ux9879ux8bc1ux660e-bdf2-ux7684-a-ux7a33ux5b9aux6027}
+
+若 \(\xi\) 是 BDF2 的稳定根，设 \(w=1/\xi\)。试把 \(\operatorname{Re}z\) 写成两个非负项的和，排除左半平面中 \(|\xi|\ge1\) 的可能。
+
+\textbf{证明}　常数项为 \(1\)，故 \(\xi\ne0\)。由稳定方程，
+
+\[
+z=\frac32-2w+\frac12w^2,
+\qquad
+\operatorname{Re}z=(1-\operatorname{Re}w)^2+\frac{1-|w|^2}{2}.
+\]
+
+如果 \(|\xi|\ge1\)，则 \(|w|\le1\)，右端非负，与 \(\operatorname{Re}z<0\) 矛盾。该半平面上首项系数 \(3-2z\) 不为零，两根都在开单位圆内。
+
+\Needspace{6\baselineskip}\subsection{问题 D　缩小步长会破坏什么}\label{ux95eeux9898-d-ux7f29ux5c0fux6b65ux957fux4f1aux7834ux574fux4ec0ux4e48}
+
+在 \(x_{n+1}\) 到 \(x_{n+2}\) 之间用步长 \(h\)，上一段长 \(rh\)，\(r>0\)。若仍套用等距的 BDF2 导数公式，对直线 \(y=x\) 会算出什么？如何恢复二阶？
+
+\textbf{解}　以末点为原点，三个横坐标依次为 \(-(1+r)h,-h,0\)，旧公式给出 \((3-r)/2\)。固定 \(r\ne1\) 时，令 \(h\to0\) 也不能使这个数趋于 \(1\)。给三个值分别配权 \(a,b,c\)，加权和除以 \(h\)。要求对常数、一次和二次多项式都精确，便有
+
+\[
+a+b+c=0,\quad -(1+r)a-b=1,\quad (1+r)^2a+b=0.
+\]
+
+解得 \(a=1/[r(1+r)]\)，\(b=-(1+r)/r\)，\(c=(2+r)/(1+r)\)。若 \(r\) 保持在正的闭有界区间内且 \(y\in C^3\)，泰勒展开表明该公式以二阶精度一致逼近一阶导数。这里只检验了局部精度，变步长递推的稳定性还需单独分析。
+
+\Needspace{6\baselineskip}\section{12.13.7 闭卷自测}\label{ux95edux5377ux81eaux6d4b}
+
+先合上讲义，分别说出三个问题中的极限。零稳定性考察固定时间区间内步长趋于零时的扰动传播。绝对稳定性固定步长，考察步数趋于无穷时的衰减。代数稳定性直接控制耗散问题上两条数值轨道的一步距离。试用开头的三次方程说明后两种判断为何不能互换。
+
+第十三章要改变给定数据的位置。若在区间两端各给一个条件，起点的斜率还未知，如何把所有内部节点同时确定下来？
+
+\end{document}
