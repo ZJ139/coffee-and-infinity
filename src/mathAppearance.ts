@@ -24,3 +24,17 @@ export function screenMathSvg(svg:string,font:ArticleMathFont='cm-bea'):string {
     .replace(/\bfill:\s*([^;"<>]+)/g,(match,fill)=>fill.trim()==='none'?match:`${match};color:${fill}`)
     .replace(/(<svg\b[^>]*>)/,`$1\n<style>${screenStyle}</style>`);
 }
+
+// Cairo exports only paths and glyph references. In path data a command
+// letter or a sign starts a new token, even without a separating space.
+// Leave unfamiliar syntax alone. No coordinate is rounded or rescaled.
+export function compactMathSvg(svg:string):string {
+  if(/<(?:text|tspan|foreignObject)\b/i.test(svg))return svg;
+  return svg.replace(/^<\?xml version="1\.0" encoding="UTF-8"\?>\s*/,'')
+    .replace(/>\s+</g,'><')
+    .replace(/ d="([MLCZmlcz\d.\s-]+)"/g,(_,d:string)=>{
+      const path=d.trim().replace(/\s*([MLCZmlcz])\s*/g,'$1')
+        .replace(/\s+-/g,'-').replace(/(?<![\d.])0\./g,'.');
+      return ' d="'+path+'"';
+    });
+}
