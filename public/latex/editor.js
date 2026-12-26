@@ -67,7 +67,8 @@ async function preview(bytes, job) {
     const viewer = await import('./pdfjs/pdf.min.mjs');
     if (job !== serial) return;
     viewer.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.min.mjs', import.meta.url).href;
-    pdfTask = viewer.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:false});
+    // Draw embedded Computer Modern outlines even when downloadable fonts are blocked.
+    pdfTask = viewer.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true});
     const doc = await pdfTask.promise;
     if (job !== serial) return;
     pdf = doc;

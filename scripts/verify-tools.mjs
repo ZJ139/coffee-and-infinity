@@ -58,7 +58,14 @@ try {
     const canvas=page.locator('#tex-output');
     try { await canvas.waitFor(); }
     catch(e){console.error(await page.locator('#tex-status').textContent(),(await page.locator('#tex-log').textContent()).slice(-500));throw e;}
-    assert.ok(await canvas.evaluate(el=>el.getContext('2d').getImageData(0,0,el.width,el.height).data.some((x,i)=>i%4===0&&x<100)));
+    // A canvas with just the horizontal fraction bars is not a successful preview.
+    const ink=await canvas.evaluate(el=>{
+      const pixels=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+      let n=0;
+      for(let i=0;i<pixels.length;i+=4) if(pixels[i]<100)n++;
+      return n;
+    });
+    assert.ok(ink>650,'Sample glyphs missing, dark pixels: '+ink);
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#tex-download').click()]);
     const pdf=await readFile(await download.path());
     assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
