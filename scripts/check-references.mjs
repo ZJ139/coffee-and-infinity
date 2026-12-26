@@ -56,25 +56,25 @@ async function status(url){
 async function run(tasks){
   try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
 }
-const url='https://dict.youdao.com/w/eng/place/#collinsResult';
-const {devices}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-async function review(device){
- const p=await browser.newPage(device?devices[device]:{});
- try{
-  const r=await p.goto(url,{waitUntil:'commit',timeout:18000});
-  await p.locator('body').waitFor({timeout:19000});
-  await p.waitForTimeout(3800);
-  const body=await p.locator('body').innerText();
-  evidence('entry',device,r.status(),p.url(),await p.title(),body.length,body.includes('If you get a place on a team'),body.includes('柯林斯'),body.includes('名额'),await p.locator('#collinsResult').count(),await p.locator('#collinsResult').isVisible());
-  const evidenceNode=await p.evaluate(()=>{
-   const a=Array.from(document.querySelectorAll('p,li,div')).filter(e=>e.textContent.includes('If you get a place on a team')).at(-1);
-   return [a?.closest('[id]')?.id,a?.innerText?.slice(0,126),...Array.from(document.querySelectorAll('[id]')).filter(e=>/collins/i.test(e.id)).map(e=>e.id).slice(0,5)];
-  });
-  evidence('matched definition',device,evidenceNode);
- }catch(e){evidence(device,e.message.split('\n')[0]);}finally{await p.close();}
+const publiclyIndexed=['https://www.nature.com/articles/498138a','https://www.nature.com/articles/498138a.pdf','https://www.nature.com/polopoly_fs/1.13172!/menu/main/topColumns/topLeftColumn/pdf/498138a.pdf','http://www.nature.com/news/young-upstarts-1.13172'];
+async function archived(url){
+ const r=await go('https://archive.org/wayback/available?url='+encodeURIComponent(url));
+ if(!r.ok)return evidence('archive',url,r.status);
+ const record=(await r.json()).archived_snapshots?.closest;
+ evidence('archive record',url,record?.status,record?.timestamp);
+ if(!record?.available)return;
+ const entry=new URL(record.url);
+ if(entry.hostname!=='web.archive.org')return;
+ entry.protocol='https:';
+ await status(entry.href);
+ await check(entry.href,/young upstarts|Editorial|Nature 498|Supplementary|Paywall|institutional access|not archived|unavailable|article access|academic|universities/i);
 }
-await run([
- async()=>{await status(url);await review(undefined);},
- async()=>{await review('iPhone 13');await review('Pixel 7');},
- async()=>{await review('iPad Pro 11');}
-]);
+await run([async()=>{for(const u of publiclyIndexed.slice(0,2))await archived(u);},
+ async()=>{for(const u of publiclyIndexed.slice(2))await archived(u);},
+ async()=>{const u='https://dict.youdao.com/w/eng/place/#collinsResult';
+ const p=await browser.newPage();
+ await p.goto(u,{waitUntil:'domcontentloaded',timeout:30000});
+ const body=await p.locator('#collinsResult').innerText({timeout:8000});
+ evidence('Collins headword and meaning',u,body.includes('If you get a place on a team'),body.includes('柯林斯'),body.includes('名额'),body.includes('place'));
+ await p.close();
+ }]);
