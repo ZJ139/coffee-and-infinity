@@ -112,6 +112,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   deploy:
+    # 三门丘赛讲义在分区容量验收通过后同批上线。保留构建检查，暂停发布。
+    if: ${{ false }}
     needs: [build, english-browser]
     runs-on: ubuntu-latest
     permissions:
