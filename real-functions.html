@@ -1144,9 +1144,12 @@ h1 .secno{white-space:nowrap;font-size:.86em;margin-right:.53em}
 .byline .external{min-height:30px}
 .read{font:400 var(--fs)/var(--lh) var(--text);overflow-wrap:anywhere}
 @media screen{
- .unit h1,.read h2,.read h3,.read p,.lecture :is(th,td,figcaption,summary),.sample,.toc .label,.toc summary,.match{-webkit-text-stroke:var(--text-edge,0)}
+ :is(.unit h1,.read h2,.read h3,.read p,.lecture th,.lecture td,.lecture figcaption,.lecture summary,.sample,.toc .label,.toc summary,.match){-webkit-text-stroke:var(--text-edge,0) currentColor}
+ /* Resolve the paper colour on the text itself so dark panels use their own ground. */
+ html[data-thin-text] :is(.unit h1,.read h2,.read h3,.read p,.lecture th,.lecture td,.lecture figcaption,.lecture summary,.sample,.toc .label,.toc summary,.match){-webkit-text-stroke-color:var(--edge-paper,#fff)}
  /* Override inherited text edges at every formula boundary, including nested scripts. */
- .katex,.katex .sizing{-webkit-text-stroke:var(--math-edge,0)}
+ .katex,.katex .sizing{-webkit-text-stroke:var(--math-edge,0) currentColor}
+ html[data-thin-math] :is(.katex,.katex .sizing){-webkit-text-stroke-color:var(--edge-paper,#fff)}
 }
 .read p{margin:.65em 0}
 .read p:last-child{margin-bottom:0}
@@ -1582,8 +1585,8 @@ function apply(){
  // Most embedded faces have only one weight. Keep glyph advances and TeX metrics unchanged.
  for(const kind of ['text','math']){
   const level=pref[kind+'-weight']
-  const edge=level<0 ? -level*.0035+'em var(--edge-paper,#fff)' : level*.008+'em currentColor'
-  root.style.setProperty('--'+kind+'-edge',edge)
+  root.toggleAttribute('data-thin-'+kind,level<0)
+  root.style.setProperty('--'+kind+'-edge',(level<0 ? -level*.0035 : level*.008)+'em')
  }
  root.style.setProperty('--fs',pref.fs+'px');root.style.setProperty('--eq',pref.eq+'px');root.style.setProperty('--lh',pref.lh)
 }
