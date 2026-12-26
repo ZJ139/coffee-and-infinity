@@ -20,6 +20,7 @@ import {sections,examTranslation,compareRecentEntries,entryUrl,type Section} fro
 import {Layout,Home,Collection,ProblemLibrary,Article,Manage,About,ExamTranslationIndex,MathOverview,WritingLibrary} from '../src/components';
 import {YauDirectory,yauUrl} from '../src/YauDirectory';
 import {YauAlgebraDirectory,yauAlgebraUrl} from '../src/YauAlgebraDirectory';
+import {YauAnalysisDirectory,yauAnalysisUrl} from '../src/YauAnalysisDirectory';
 import {examTranslationUrl} from '../src/StudyDirectory';
 import {ReadingPracticeIndex,ReadingPracticePage,readingExercises,exerciseUrl,readingPracticeUrl} from '../src/ReadingPractice';
 import {WritingPracticeIndex,WritingPracticePage,practiceExams} from '../src/WritingPractice';
@@ -111,6 +112,7 @@ execFileSync('python3',[path.join(root,'scripts/package-english-exams.py'),path.
 execFileSync(process.execPath,[path.join(root,'scripts/build-knowledge-readers.mjs')],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'scripts/build-yau-physics.mjs')],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'scripts/build-yau-algebra.mjs')],{cwd:root,stdio:'inherit'});
+execFileSync(process.execPath,[path.join(root,'scripts/build-yau-analysis.mjs')],{cwd:root,stdio:'inherit'});
 const examFolder=path.join(output,'english/full-exams');
 for(const name of await readdir(examFolder)){
   if(!/^(?:index|20\d{2})\.html$/.test(name))continue;
@@ -172,7 +174,8 @@ for(const track of tracks)await page(track.url.slice(1),track.title,<CsCourse tr
 for(const lesson of lessons)await page(lesson.url.slice(1),lesson.title+' · '+lesson.track.title,<CsLesson lesson={lesson}/>,false,lesson.summary);
 await page('cs/lab/','Python 实验室',<CsLab/>,false,'直接在浏览器里写 Python，设置标准输入，运行并下载自己的程序。');
 await page('math/','数学',<MathOverview items={items}/>);
-await page(yauUrl.slice(1),'丘赛专区',<YauDirectory/>,false,'丘赛代数与数论、数学物理自学讲义，按章学习、在线阅读与离线下载。');
+await page(yauUrl.slice(1),'丘赛专区',<YauDirectory/>,false,'丘赛代数与数论、分析与微分方程、数学物理自学讲义，按章学习、在线阅读与离线下载。');
+await page(yauAnalysisUrl.slice(1),'丘赛 · 分析与微分方程',<YauAnalysisDirectory/>,false,'实分析、复分析与微分方程共五十八讲，含大纲对照、交互图、习题详解、十二周计划和分编自测。');
 await page(yauAlgebraUrl.slice(1),'丘赛 · 代数与数论',<YauAlgebraDirectory/>,false,'代数与数论十三章五十三讲，含预备知识、分层练习和四套综合卷。');
 await page(realFunctionsUrl.slice(1),realFunctionsTitle,<RealFunctionsDirectory items={items}/>);
 await page(realFunctionsV1Url.slice(1),realFunctionsV1Title,<RealFunctionsV1Directory items={items}/>);
