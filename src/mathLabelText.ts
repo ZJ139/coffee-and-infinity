@@ -10,7 +10,7 @@ const greek:Record<string,string> = {
   Θ:'Theta',Λ:'Lambda',Ξ:'Xi',Π:'Pi',Σ:'Sigma',Υ:'Upsilon',Φ:'Phi',Ψ:'Psi',Ω:'Omega',
 };
 const symbols:Record<string,string> = {
-  'Rⁿ':'\\mathbb{R}^{n}', 'Fσ':'F_\\sigma', 'Gδ':'G_\\delta', 'L∞':'L^\\infty',
+  'Li₂':'\\operatorname{Li}_2', 'Rⁿ':'\\mathbb{R}^{n}', 'Fσ':'F_\\sigma', 'Gδ':'G_\\delta', 'L∞':'L^\\infty',
   'ℝ':'\\mathbb{R}','ℂ':'\\mathbb{C}','ℤ':'\\mathbb{Z}','ℕ':'\\mathbb{N}','ℚ':'\\mathbb{Q}',
 };
 const operators = 'arcsin|arccos|arctan|sinh|cosh|tanh|coth|sin|cos|tan|cot|sec|csc|exp|log|ln|limsup|liminf|lim|sup|inf|max|min|det|ker|dim|arg|gcd';
@@ -21,7 +21,7 @@ const token = new RegExp([
   String.raw`(?<!\\)\$([^$\n]+)\$|`,
   String.raw`(?<![\p{Script=Latin}\d_\\/.'’])(?:`,
   String.raw`(?:${operators})(?: +[a-z]|\([a-z]\)| *[${greekLetters}])?|`,
-  String.raw`LU|QR|Fσ|Gδ|L∞|B(?=\s*函数)|`,
+  String.raw`Li₂|LU|QR|Fσ|Gδ|L∞|(?<=域\s*)F(?=\s*上)|M(?=\s*矩阵)|(?<=性质\s*)N|B(?=\s*函数)|`,
   String.raw`(?:[a-zA-Zℝℂℤℕℚ][⁰¹²³⁴⁵⁶⁷⁸⁹ⁿᵖ]+|[a-zA-Z][₀-₉]+)|`,
   String.raw`(?:[a-z][′″‴']*|[A-Z][′″‴']+)(?:\([a-z]\))?|[ℝℂℤℕℚ${greekLetters}]`,
   String.raw`)(?![\p{Script=Latin}\d_/]|[.'’][\p{Script=Latin}\d])`,

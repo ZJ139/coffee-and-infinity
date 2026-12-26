@@ -48,3 +48,12 @@ test('Markdown typesets primes as superscripts and keeps code literal',()=>{
   assert.match(html,/<code>sin x<\/code>/);
   assert.match(html,/<pre><code class="language-python">f\(x\)\n<\/code><\/pre>/);
 });
+
+test('uppercase math names use their context and keep the original exercise labels',()=>{
+  const labels=mathLabelParts('数学 A 类，B 组题，域 F 上的基，M 矩阵，性质N，Li₂');
+  assert.deepEqual(labels.filter(p=>p.math).map(p=>p.text),['F','M','N','\\operatorname{Li}_2']);
+  const body='二重对数 Li₂ 与 $\\operatorname{rank} A$、$AB$';
+  const html=renderToStaticMarkup(createElement(Markdown,{body}));
+  assert.equal(html.match(/data-math-operator=/g)?.length,2);
+  assert.match(html,/<mi>A<\/mi><mi>B<\/mi>/);
+});

@@ -4,8 +4,12 @@
 // operator spacing and accents still require TeX for visual rendering.
 function normalizeMathTokens(node:any) {
   if (node.type !== 'element' || node.tagName === 'annotation') return;
+  // KaTeX puts named operators, including \operatorname{Li}, in
+  // one multi-letter identifier. Products such as AB have separate mi
+  // tokens. Preserve explicitly bold variants and single-letter variables.
   if (node.tagName==='mi' && node.children.length===1 &&
-      /^(?:arc(?:sin|cos|tan)|sinh?|cosh?|tanh?|coth?|sec|csc|exp|log|ln|lim|limsup|liminf|sup|inf|max|min|arg|det|ker|dim|gcd)$/.test(node.children[0].value)) {
+      (!node.properties?.mathvariant || node.properties.mathvariant==='normal') &&
+      /^[A-Za-z]{2,}$/.test(node.children[0].value??'')) {
     node.properties={...node.properties,'data-math-operator':''};
   }
   if (/^(mi|mo|mn|ms|mtext)$/.test(node.tagName) &&

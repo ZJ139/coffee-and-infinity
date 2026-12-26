@@ -378,6 +378,6 @@ $$
 
 以下文献用于追溯定理及其证明研究。本文所需的两个方向和关键引理均已在正文中证明，阅读正文无须预先掌握文献中的标准型方法。
 
-1. W. E. Roth, *The equations AX−YB=C and AX−XB=C in matrices*, Proceedings of the American Mathematical Society **3** (1952), 392–396。书目信息亦见下列 Flanders–Wimmer 论文的参考文献。
-2. H. Flanders and H. K. Wimmer, [*On the matrix equations AX−XB=C and AX−YB=C*](https://epubs.siam.org/doi/10.1137/0132058), SIAM Journal on Applied Mathematics **32** (1977), 707–710。该文给出不依赖标准型的证明。
+1. W. E. Roth, *The equations $AX-YB=C$ and $AX-XB=C$ in matrices*, Proceedings of the American Mathematical Society **3** (1952), 392–396。书目信息亦见下列 Flanders–Wimmer 论文的参考文献。
+2. H. Flanders and H. K. Wimmer, [*On the matrix equations $AX-XB=C$ and $AX-YB=C$*](https://epubs.siam.org/doi/10.1137/0132058), SIAM Journal on Applied Mathematics **32** (1977), 707–710。该文给出不依赖标准型的证明。
 3. F. Gerrish and A. J. B. Ward, [*Sylvester’s matrix equation and Roth’s removal rule*](https://www.cambridge.org/core/journals/mathematical-gazette/article/abs/sylvesters-matrix-equation-and-roths-removal-rule/641CCD5D4E2DE8DD6585D429EDAE75B4), The Mathematical Gazette **82** (1998), 423–430。
