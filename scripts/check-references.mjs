@@ -52,42 +52,27 @@ async function doi(doi){
 }
 const tasks=[
 async()=>{
-  const page=await browser.newPage();
-  try{
-    const res=await page.goto(flagged.at(-1),{waitUntil:'domcontentloaded',timeout:20000});
-    evidence('Original document',res.status(),res.headers()['content-type'],await res.securityDetails());
-    const input=await res.body();
-    const out=spawnSync('pdftotext',['-f','1','-l','1','-','-'],{input,timeout:4000});
-    evidence('First page',input.length,input.slice(0,5).toString(),out.stdout?.toString().replace(/\s+/g,' ').slice(0,210));
-  }catch(e){evidence(e.message.split('\n')[0]);}
-  await page.close();
+  const u='https://web.mst.edu/~bohner/sample.pdf';
+  await pdf(u);
+  await check(u);
+  const r=await fetch(u,{signal:AbortSignal.timeout(20000)});
+  if(!r.ok)return;
+  const input=Buffer.from(await r.arrayBuffer());
+  const doc=spawnSync('pdftotext',['-','-'],{input,timeout:7000}).stdout.toString();
+  const pages=doc.split('\f').filter(p=>p.trim());
+  evidence('Sample contents',pages.length,pages.slice(0,8).map((p,i)=>[i+1,p.trim().replace(/\s+/g,' ').slice(0,85)]),pages.map((p,i)=>/the time scales calculus|right-dense|forward jump|right-scattered|delta derivative/i.test(p)?i+1:0).filter(Boolean).slice(0,45));
+  evidence('Sample metadata',spawnSync('pdfinfo',['-'],{input,timeout:6000}).stdout.toString().split('\n').filter(l=>/^(Author|Title|Pages|Subject):/.test(l)));
 },
 async()=>{
-  const page=await browser.newPage();
-  try{
-    const download=page.waitForEvent('download',{timeout:10000}).catch(()=>null);
-    await page.setContent('<a download href="about:blank">PDF</a>');
-    await page.goto('https://www.math.unl.edu/~apeterson1/pub/',{timeout:15000});
-    await page.locator('a[href="bpexp.pdf"]').evaluate(a=>{a.download='bpexp.pdf';a.click()});
-    const d=await download;
-    if(d) {
-      const path=await d.path();
-      const out=spawnSync('pdftotext',['-f','1','-l','1',path,'-'],{timeout:6000});
-      evidence('PDF download',d.url(),out.status,out.stdout?.toString().replace(/\s+/g,' ').slice(0,190));
-    }
-  }catch(e){evidence(e.message.split('\n')[0]);}
-  await page.close();
-},
-async()=>{
-  for (const u of ['https://www.collinsdictionary.com/robots.txt','https://www.collinsdictionary.com/sitemap.xml']){
-    try{const r=await fetch(u,{signal:AbortSignal.timeout(14000)});const xml=await r.text();evidence(u,r.status,xml.match(/https?:[^<\s]+sitemap[^<\s]*/ig)?.slice(0,12));}catch(e){evidence(u,e.message);}
+  for (const u of ['https://doi.org/10.1007/978-1-4612-0201-1_1','https://worldview.ranenetwork.com/','https://www.stratfor.com/','https://web.mst.edu/~bohner/sample.pdf']){
+    try {const r=await fetch(u,{method:'HEAD',headers:{'User-Agent':'Coffee-Infinity-Link-Audit/1.0 (+https://zj139.github.io/coffee-and-infinity/)'},signal:AbortSignal.timeout(16000)});evidence('HTTP audit',u,r.status,r.url,r.headers.get('content-type'));}catch(e){evidence(u,e.message);}
   }
 },
 async()=>{
-  await doi('10.1007/978-1-4612-0201-1_1');
-  await check('https://link.springer.com/chapter/10.1007/978-1-4612-0201-1_1');
-  await check('https://web.mst.edu/~bohner/bope.html',/chapter 1|sample|\.pdf|time scales calculus/i);
-  await check('https://web.mst.edu/~bohner/pub.html',/the time scales calculus|bpexp/i);
+  const address=flagged.find(s=>s.includes('collinsdictionary'));
+  const r=await fetch('https://archive.org/wayback/available?url='+encodeURIComponent(address),{signal:AbortSignal.timeout(20000)});
+  if (r.ok)evidence('Archived status only, not a current 200',address,(await r.json()).archived_snapshots?.closest);
+  else evidence('Archived status unavailable',r.status);
 }
 ];
-try {await Promise.all(tasks.map(t=>t()));} finally {await browser.close();}
+try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
