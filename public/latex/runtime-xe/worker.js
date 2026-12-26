@@ -14,7 +14,7 @@ let chunkManifest;
 
 async function loadChunked(name) {
   if (!chunkManifest) {
-    const response = await nativeFetch('chunks.json');
+    const response = await nativeFetch('chunks.json?v=3');
     if (!response.ok) throw new Error('无法读取分块清单，HTTP ' + response.status);
     chunkManifest = await response.json();
   }
@@ -23,7 +23,7 @@ async function loadChunked(name) {
   const parts = [];
   let total = 0;
   for (const chunk of entry.chunks) {
-    const response = await nativeFetch(chunk);
+    const response = await nativeFetch(chunk + '?v=3');
     if (!response.ok) throw new Error('无法读取 ' + chunk + '，HTTP ' + response.status);
     const binary = atob((await response.text()).trim());
     const part = new Uint8Array(binary.length);
