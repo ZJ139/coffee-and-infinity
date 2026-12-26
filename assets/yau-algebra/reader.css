@@ -1,8 +1,8 @@
-:root{--navy:#10136B;--orange:#D97757;--ink:#141413;--line:#d7d8e3;--corner-radius:8px;--type:SourceSerif,FZShuSong,FandolSong,"Songti SC","Noto Serif CJK SC",serif;--sz:19px;--head:68px;--side:286px;--pad:clamp(22px,3.5vw,64px);--read:834px}
+:root{--navy:#10136B;--orange:#D97757;--ink:#141413;--line:#d7d8e3;--corner-radius:8px;--type:SourceSerif,FZShuSong,FandolSong,FandolSongExtra,"Songti SC","Noto Serif CJK SC",serif;--sz:19px;--head:68px;--side:286px;--pad:clamp(22px,3.5vw,64px);--read:834px}
 *{box-sizing:border-box}
 html{background:#fff;color:var(--ink);font-family:var(--type);font-synthesis:none;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--head) + 18px)}
-html[data-face=song]{--type:SourceSerif,FandolSong,"Songti SC",serif}
-html[data-face=kai]{--type:SourceSerif,FandolKai,"Kaiti SC",serif}
+html[data-face=song]{--type:SourceSerif,FandolSong,FandolSongExtra,"Songti SC",serif}
+html[data-face=kai]{--type:SourceSerif,FandolKai,FandolKaiExtra,"Kaiti SC",serif}
 html[data-face=sys]{--type:system-ui,'PingFang SC','Microsoft Yahei',sans-serif}
 body,h1,h2,h3,h4,p,figure,ol,ul,dl,dd{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -44,7 +44,9 @@ aside{align-self:start;position:sticky;top:var(--head);height:calc(100dvh - var(
 .linebar{background:#ebebf1;height:3px;margin:16px 0 9px}
 .linebar span{display:block;height:100%;background:var(--orange)}
 #total{margin:0 0 16px;line-height:1.55}
-aside{height:calc(100vh - var(--head));height:calc(100dvh - var(--head))}\n#toc details{border-top:1px solid var(--line)}
+aside{height:calc(100vh - var(--head));height:calc(100dvh - var(--head))}
+#toc details{border-top:1px solid var(--navy)}
+#toc details:focus-within{border-color:var(--orange)}
 #toc summary{list-style:none;display:flex;align-items:baseline;line-height:1.6;padding:11px 0;font-size:16.5px;color:var(--navy);gap:9px}
 summary::-webkit-details-marker{display:none}
 #toc summary:after{content:'+';margin-left:auto;padding:0 2px;font:18px Georgia}

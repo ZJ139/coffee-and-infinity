@@ -40,10 +40,10 @@ let css=[await shared('katex.css'),await shared('profiles.css'),await shared('te
   .replace('__SourceSerif__',await load('public/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2','base64'))
   .replace('__CILMath__',await face('CILMath.woff2'));
 for(const family of ['FandolSong','FandolKai']){
-  // Put the extra glyphs first so shared glyphs use the original reader font.
+  // Explicit family fallback also works when a browser only uses the last matching @font-face.
   const extra=await load('assets/yau-algebra/'+family+'-extra.woff','base64');
   const rule='@font-face{font-family:'+family+';';
-  css=css.replace(rule,rule+'src:url(data:font/woff;base64,'+extra+') format("woff");font-display:swap}\n'+rule)
+  css=css.replace(rule,'@font-face{font-family:'+family+'Extra;src:url(data:font/woff;base64,'+extra+') format("woff");font-display:swap}\n'+rule)
     .replace('__'+family+'__',await face(family+'.woff'));
 }
 const code=["'use strict';",await shared('exit.js'),await local('labs.js'),await local('reader.js')].join('\n');
