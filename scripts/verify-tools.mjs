@@ -43,8 +43,14 @@ try {
     await page.locator('#query').fill('nonexistent-phr4se-777');
     await page.locator('#query').press('Enter');
     await page.locator('#no-results').waitFor();
-    await page.locator('[aria-label="打开学习目录"]').click();
-    await page.locator('#study-menu a[href$="/latex/"]').click();
+    const menu=page.locator('[aria-label="打开学习目录"]');
+    if(await menu.isVisible()) {
+      await menu.click();
+      await page.locator('#study-menu a[href$="/latex/"]').click();
+    } else {
+      await page.goto(project+'math/');
+      await page.locator('.support-links a[href$="/latex/"]').click();
+    }
     await page.waitForURL('**/latex/');
     await fits();
     assert.ok(!requests.some(url=>url.includes('/latex/runtime/') || url.includes('/latex/pdfjs/')));

@@ -24,10 +24,35 @@ jobs:
       - run: npm run check
       - run: python3 scripts/link-audit.test.py
       - run: node scripts/latex/verify-engine.mjs public/latex/runtime
-      - name: Install rendering tools
+      - name: Install standard LaTeX rendering tools
+        timeout-minutes: 12
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get -o Acquire::Retries=3 update
-          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils poppler-data
+          # Keep only reachable official mirrors, preserving apt signature checks.
+          source /etc/os-release
+          test -f /etc/apt/apt-mirrors.txt
+          mirror_list=$(mktemp)
+          trap 'rm -f "$mirror_list"' EXIT
+          priority=0
+          for mirror in https://archive.ubuntu.com/ubuntu https://azure.archive.ubuntu.com/ubuntu https://security.ubuntu.com/ubuntu https://mirrors.kernel.org/ubuntu; do
+            if curl --fail --silent --show-error --location --connect-timeout 5 --max-time 15 \
+              "$mirror/dists/$VERSION_CODENAME/InRelease" --output /dev/null; then
+              priority=$((priority + 1))
+              printf '%s/\tpriority:%s\n' "$mirror" "$priority" >> "$mirror_list"
+            else
+              echo "::warning::Ubuntu mirror unavailable: $mirror"
+            fi
+          done
+          if [[ ! -s "$mirror_list" ]]; then
+            echo '::error::No official Ubuntu mirror is reachable; stopping before apt installation.'
+            exit 1
+          fi
+          sudo install -m 644 "$mirror_list" /etc/apt/apt-mirrors.txt
+          cat "$mirror_list"
+          apt_network=(-o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
+          sudo timeout --kill-after=15s 180s apt-get "${apt_network[@]}" -o APT::Update::Error-Mode=any update
+          sudo --preserve-env=DEBIAN_FRONTEND timeout --kill-after=15s 450s apt-get "${apt_network[@]}" install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils poppler-data
           python3 scripts/install-nt-fonts.py
       - uses: actions/cache/restore@v4
         with:
@@ -43,7 +68,8 @@ jobs:
             printf '100644 blob %s\t%s\n' "$(git hash-object -w "$file")" "$(basename "$file")"
           done | git mktree)
           echo "COURSE_REVISION=$tree" >> "$GITHUB_ENV"
-      - run: npm run build
+      - id: build
+        run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Check search and PDF in Chrome, including a mobile viewport
@@ -55,8 +81,10 @@ jobs:
           trap 'kill "$preview"' EXIT
           node scripts/verify-tools.mjs
       - run: npm run verify
+        if: success() || (failure() && steps.build.outcome == 'success')
       - run: node scripts/course-capacity.mjs --final
       - name: Inspect internal links in the complete Pages tree
+        if: always() && steps.build.outcome == 'success'
         run: python3 scripts/link-audit.py --dist dist
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
@@ -134,15 +135,17 @@ test('link verifier accepts encoded Chinese fragments and rejects missing local 
   const env={...process.env};
   delete env.GITHUB_ACTIONS;
   delete env.PLAYWRIGHT_MODULE;
+  const head=shareStandalone('<html><head><title>阅读测试</title></head><body>','');
+  const fixture=(target:string,body:string)=>writeFile(target,head+body+'</body></html>');
   const run=()=>spawnSync(process.execPath,[fileURLToPath(new URL('./verify.mjs',import.meta.url))],{cwd:temp,encoding:'utf8',env});
   try{
-    for(const dir of ['search','manage']){await mkdir(path.join(temp,'dist',dir),{recursive:true});await writeFile(path.join(temp,'dist',dir,'index.html'),'<meta name="robots" content="noindex,follow">');}
+    for(const dir of ['search','manage']){await mkdir(path.join(temp,'dist',dir),{recursive:true});await fixture(path.join(temp,'dist',dir,'index.html'),'<meta name="robots" content="noindex,follow">');}
     const file=path.join(temp,'dist','index.html');
-    await writeFile(file,`<h2 id="细节题">细节题</h2><a href="#${encodeURIComponent('细节题')}">局部</a><a href="${config.siteUrl}#细节题">完整网址</a>`);
+    await fixture(file,`<h2 id="细节题">细节题</h2><a href="#${encodeURIComponent('细节题')}">局部</a><a href="${config.siteUrl}#细节题">完整网址</a>`);
     const valid=run();
     assert.equal(valid.status,0,valid.stderr);
     for(const href of ['#不存在',config.siteUrl+'#不存在','missing/']){
-      await writeFile(file,`<a href="${href}">缺失目标</a>`);
+      await fixture(file,`<a href="${href}">缺失目标</a>`);
       const result=run();assert.notEqual(result.status,0);assert.match(result.stderr,/页内锚点不存在|链接目标不存在/);
     }
   }finally{await rm(temp,{recursive:true,force:true});}

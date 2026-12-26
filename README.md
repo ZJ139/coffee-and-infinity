@@ -4,6 +4,8 @@
 
 部署目标：https://zj139.github.io/coffee-and-infinity/
 
+[搜索分页、分享卡片、LaTeX 编译器与链接检查说明](docs/browser-tools.md)
+
 ## 复变函数讲义
 
 数学板块的 [复变函数](https://zj139.github.io/coffee-and-infinity/math/complex-functions/) 栏目依史济怀、刘太顺教材建立九章四十八节目录。已完成第一至第八章共 42 节讲义，各章依次收录 63、74、49、91、58、28、25、43 道教材原题（共 431 道），定理、性质附证明，原题疑误另列校注；第九章六节待编。各章讲义 PDF 由 `python scripts/build-complex-functions-pdf.py --chapter N` 从 Markdown 生成（需 Pandoc、XeLaTeX 与 xeCJK）；第四章的既有校审附录在重新生成时保留。中文采用 Fandol 宋体，数学采用 Computer Modern，排版参数沿用既定参考文件。
