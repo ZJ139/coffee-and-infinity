@@ -1,0 +1,54 @@
+name: Verify standalone course reader files
+on:
+  push:
+    branches: ['verify/course-readers-20261226']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Build seven standalone documents and confirm independent store bytes
+        run: |
+          node scripts/build-knowledge-readers.mjs
+          test "$(git hash-object dist/knowledge/abstract-algebra.html)" = '6c316be9847085c569a5e93c810e3296f32978dd'
+          test "$(git hash-object dist/knowledge/all.html)" = 'bedc6841b5d5edc5908a1fec4c22bef5e1927d23'
+          test "$(git hash-object dist/knowledge/complex-functions.html)" = '00400446dcfeafa6f7d767658226f1ab25c4ed9e'
+          test "$(git hash-object dist/knowledge/differential-geometry.html)" = '04dce4c23af9c2a8954c271e550d5c943b0f4f0c'
+          test "$(git hash-object dist/knowledge/numerical-analysis.html)" = 'd35885c80d323ccdcce4d270a10e06e6490950eb'
+          test "$(git hash-object dist/knowledge/real-functions-v1.html)" = '76754ab6d1fced935a1afdf4bf0d35c2e288f341'
+          test "$(git hash-object dist/knowledge/real-functions.html)" = '8c00e6abfd90f074474b772f00c8d5c23ff52f6b'
+      - name: Render the reader entry component on all seven paths
+        run: |
+          cat > preview-readers.tsx <<'TYPESCRIPT'
+          import {mkdir,writeFile} from 'node:fs/promises';
+          import {renderToStaticMarkup} from 'react-dom/server';
+          import {KnowledgeReaderLinks} from './src/KnowledgeReaderLinks';
+          import config from './site.config.json';
+          const prefix=new URL(config.siteUrl).pathname;
+          for (const slug of ['all','real-functions','real-functions-v1','complex-functions','abstract-algebra','differential-geometry','numerical-analysis'] as const) {
+            const entry=renderToStaticMarkup(<KnowledgeReaderLinks slug={slug}/>).replaceAll('href="/','href="'+prefix);
+            const path=slug==='all'?'dist/math/':'dist/math/'+slug+'/';
+            await mkdir(path,{recursive:true});
+            await writeFile(path+'index.html','<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="'+prefix+'reader.css">'+entry);
+          }
+          TYPESCRIPT
+          cp public/reader.css dist/
+          node --import tsx preview-readers.tsx
+      - name: Check links, offline downloads, fonts, primes, sliders, progress and viewport sizes in Chrome
+        run: node scripts/preflight-knowledge-readers.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reader-browser-check
+          path: artifacts/knowledge-readers
+          if-no-files-found: warn
+          retention-days: 2
