@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
     const path=new URL(req.url,'http://localhost').pathname;
     if(!path.startsWith(basePath))return res.writeHead(404).end();
     let file=resolve(root,decodeURIComponent(path.slice(basePath.length)));
-    if(!file.startsWith(root+sep))return res.writeHead(404).end();
+    if(file!==root && !file.startsWith(root+sep))return res.writeHead(404).end();
     if((await stat(file)).isDirectory())file=join(file,'index.html');
     const data=await readFile(file);
     res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
