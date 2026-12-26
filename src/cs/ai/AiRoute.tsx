@@ -1,4 +1,5 @@
 import React from 'react';
+import {DigitReference,Projection,Today} from './Experiments';
 import {CourseChapter,CourseRow} from '../../CourseToc';
 import {aiUrl,aiTitle,monthUrl,monthTitle,months,aiLessons,downloads} from './course';
 
@@ -18,7 +19,7 @@ function Resources(){
     <a href={downloads.notebook} download="">第 1 周练习本 · Jupyter</a>
   </nav>;
 }
-export function AiRoute(){
+export function AiRoute({digits}:{digits:string}){
   return <section className="wrap cs cs-course cs-ai" data-ai-plan="">
     <Intro/>
     <header>
@@ -48,6 +49,8 @@ export function AiRoute(){
             <p>{task}</p><p><span className="cs-caption">验收　</span>{pass}</p>
             {m.number===1&&<a className="cs-project-link" href={monthUrl+'#week-'+(j+1)}>进入第 {j+1} 周实训</a>}
           </section>)}
+          {m.number===5&&<DigitReference source={digits}/>}
+          {m.number===10&&<Projection/>}
           <h3>教材与课程</h3>
           <ul>{m.book.map(r=><li key={r.href}><a href={r.href} target="_blank" rel="noopener noreferrer">{r.title}</a>　{r.part}</li>)}</ul>
           <label>月末复盘<textarea disabled data-ai-note={m.number} rows={3} maxLength={12000} placeholder="本月完成的作品、独立写不出来的部分、下一步要验证的猜想。"/></label>
@@ -84,6 +87,7 @@ export function AiMonth({children}:{children:React.ReactNode}){
       <Resources/>
       <p className="cs-note">每次约 2 小时。先用 20 分钟补对应的 <a href="/cs/python/">Python 基础</a>，用 25 分钟预测和修改示例，55 分钟独立做题，最后 20 分钟自测与复盘。会的部分可以直接做题。</p>
     </header>
+    <Today/>
     <nav className="na-course lecture-toc" aria-label="第一个月实训目录">
       <div className="lecture-toc-shortcuts">{weeks.map((w,i)=><a key={i} href={'#week-'+(i+1)}>第 {i+1} 周</a>)}</div>
       {weeks.map(([title,question,pass],i)=><CourseChapter id={'week-'+(i+1)} key={i} title={'第 '+(i+1)+' 周　'+title} open>

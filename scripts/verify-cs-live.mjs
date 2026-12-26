@@ -470,9 +470,21 @@ try {
   assert.equal(await locate('#cs-ai-total').textContent(),'已完成 1 / 52 周');
   await locate('a[href="#month-10"]').click();
   await locate('#month-10 .ai-month').waitFor({state:'visible'});
+  await locate('#cs-ai-scale').fill('2');
+  assert.equal(await locate('#cs-ai-ratio').textContent(),'80.00%');
+  await locate('#cs-ai-scale').fill('20');
+  assert.equal(await locate('#cs-ai-ratio').textContent(),'99.75%');
   await fit('AI route expanded',true);
   await visit('cs/ai/month-01/',true);
   assert.equal(await locate('[data-cs-lesson]').count(),20);
+  await locate('#today > summary').click();
+  await locate('#cs-ai-today').fill('3');
+  assert.equal(await locate('#cs-ai-frozen').textContent(),'0.00');
+  assert.equal(await locate('#cs-ai-mixed').textContent(),'0.00');
+  await locate('#cs-ai-today').fill('7');
+  assert.equal(await locate('#cs-ai-frozen').textContent(),'2.83');
+  assert.equal(await locate('#cs-ai-mixed').textContent(),'1.69');
+  await fit('AI first month interactive',true);
   await screenshot('ai-month-one');
   for(const name of ['month-01.zip','week-01.ipynb']){
     const ready=page.waitForEvent('download');

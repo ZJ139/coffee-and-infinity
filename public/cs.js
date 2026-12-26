@@ -342,6 +342,33 @@
     };
     drawBudget();
   }
+  const today=get('ai-today');
+  if(today){
+    today.disabled=false;
+    today.oninput=()=>{
+      const x=Number(today.value), values=[1,2,3,4,5,x];
+      const mean=values.reduce((a,b)=>a+b,0)/values.length;
+      const variance=values.reduce((v,y)=>v+(y-mean)**2,0)/values.length;
+      get('ai-number').textContent=String(x);
+      get('ai-frozen').textContent=((x-3)/Math.sqrt(2)).toFixed(2);
+      get('ai-mixed').textContent=((x-mean)/Math.sqrt(variance)).toFixed(2);
+      today.style.setProperty('--fill',10*x+'%');
+    };
+    today.oninput();
+  }
+  const scale=get('ai-scale');
+  if(scale){
+    scale.disabled=false;
+    scale.oninput=()=>{
+      const a=Number(scale.value);
+      get('ai-extent').textContent=String(a);
+      get('ai-ratio').textContent=(100*a*a/(a*a+1)).toFixed(2)+'%';
+      scale.style.setProperty('--fill',100*(a-2)/28+'%');
+      for(const g of root.querySelectorAll('[data-ai-sign]'))
+        g.setAttribute('transform','translate('+(Number(g.dataset.aiSign)*(8+2*a))+' 0)');
+    };
+    scale.oninput();
+  }
   // Keep the yearly checklist interoperable with the downloadable plan.
   const inAI=root.hasAttribute('data-ai-track');
   const lastKey=inAI?'ai:last':'last';

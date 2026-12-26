@@ -324,7 +324,7 @@ for n in range(4):
 
 test('the 52-week AI route keeps twenty practicals separate and connects both ways to Python',()=>{
   assert.deepEqual(months.map(m=>m.rows.length),[4,4,5,4,4,5,4,4,5,4,4,5]);
-  const route=render(createElement(AiRoute));
+  const route=render(createElement(AiRoute,{digits:readFileSync('src/cs/ai/digits.py','utf8')}));
   const program=readFileSync('src/cs/ai/project/scores.py','utf8');
   const month=render(createElement(CsAiMonth,{program}));
   const home=render(createElement(CsHome)),python=render(createElement(CsCourse,{track:tracks[0]}));

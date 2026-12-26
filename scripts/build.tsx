@@ -155,7 +155,8 @@ async function redirect(route:string,target:string){
 await page('','Study Menu',<Home items={items}/>);
 await page('cs/','计算机科学',<CsHome/>,false,'用 Python 学习编程、算法与数据结构、科学计算。在线运行示例并练习。');
 execFileSync('python3',[path.join(root,'scripts/package-ai-python.py'),path.join(output,downloads.bundle.slice(1))],{stdio:'inherit'});
-await page(aiUrl.slice(1),aiTitle,<AiRoute/>,false,'从 Python 到统计学习、神经网络和 Transformer，按 52 周安排实验与自测。');
+const aiDigits=await readFile(path.join(root,'src/cs/ai/digits.py'),'utf8');
+await page(aiUrl.slice(1),aiTitle,<AiRoute digits={aiDigits}/>,false,'从 Python 到统计学习、神经网络和 Transformer，按 52 周安排实验与自测。');
 const aiProgram=await readFile(path.join(root,'src/cs/ai/project/scores.py'),'utf8');
 await page(monthUrl.slice(1),monthTitle,<CsAiMonth program={aiProgram}/>,false,'四周二十讲，从第一列数据到能复查的成绩汇总程序。');
 for(const lesson of aiLessons)await page(lesson.url.slice(1),lesson.title+' · '+monthTitle,<CsLesson lesson={lesson}/>,false,lesson.summary);

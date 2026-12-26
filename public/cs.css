@@ -29,10 +29,10 @@
 .cs-squares p {font-size:17px;margin:4px 0 0}
 .cs-squares output {font:var(--title-weight) clamp(24px,2.65vw,34px)/1.45 var(--book);display:block;color:var(--s-navy);margin:4px 0 10px}
 .cs-squares label {font-size:16px}
-:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget){display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
+:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget,#cs-ai-today,#cs-ai-scale){display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
  background:linear-gradient(var(--selected),var(--selected)) left center/var(--fill) 6px no-repeat,linear-gradient(#d1d0dd,#d1d0dd) center/100% 4px no-repeat}
-:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget)::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
-:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget)::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget,#cs-ai-today,#cs-ai-scale)::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget,#cs-ai-today,#cs-ai-scale)::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
 .cs-tracks {display:grid;gap:clamp(24px,3.2vw,44px);grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:36px}
 .cs-track {border-top:3px solid var(--s-navy);padding:16px 0 0}
 .cs-meta {display:flex;align-items:baseline;gap:12px;font-size:16px;color:var(--ink)}
@@ -263,6 +263,15 @@
   .cs-budget-buttons .button {padding-inline:7px}
 }
 
+.cs-ai .ai-experiment {margin:12px 0 20px;padding:10px clamp(12px,2vw,20px);border:1px solid var(--s-navy);border-radius:var(--corner-radius);min-width:0}
+.cs-ai .ai-experiment[open] {border-color:var(--selected)}
+.cs-ai .ai-experiment :is(summary,figcaption) {color:var(--s-navy);font-size:var(--reading-size);font-weight:var(--title-weight)}
+.cs-ai .ai-experiment p {font-size:var(--reading-size);line-height:1.65}
+.cs-ai .ai-experiment output {color:var(--s-navy);font:inherit;font-variant-numeric:tabular-nums}
+.cs-ai .ai-experiment svg {width:100%;max-width:520px;display:block;margin:4px auto 12px}
+.cs-ai .ai-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:16px}
+.cs-ai .ai-comparison output {display:block;font:var(--title-weight) 27px/1.5 var(--book)}
+.cs-ai .ai-experiment pre {max-width:100%;overflow:auto;white-space:pre;box-sizing:border-box}
 /* AI follows the existing course directory, reader controls and Python editor. */
 .cs .ai-entry {margin-top:14px;gap:0 18px}
 .cs .ai-entry a:first-child {font-size:19px}
