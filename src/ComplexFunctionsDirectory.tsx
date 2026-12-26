@@ -1,3 +1,4 @@
+import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {CourseChapter,TextbookRows} from './CourseToc';
 import type {PublicEntry} from './content';
 
@@ -24,6 +25,7 @@ export function ComplexFunctionsDirectory({items}:{items:PublicEntry[]}) {
     <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
     <div className="reading-page">
       <header className="article-header"><h1>{complexFunctionsTitle}</h1><p>史济怀、刘太顺《复变函数》</p></header>
+      <KnowledgeReaderLinks slug="complex-functions"/>
       <div className="prose na-course">
         <p>沿教材九章、四十八节建立讲义。以理解结构、重建证明和独立解决综合题为目标；沿用教材符号，保留定义、定理、性质、推论，定理和性质均给出证明。习题按原节次、原题号归入各章，只列原题；本书没有独立的章末复习题。页码均为上传教材的印刷页。</p>
         <p>全书以 Cauchy 的积分理论、Weierstrass 的级数理论和 Riemann 的几何理论为主线，同时保留教材的一维非齐次 Cauchy–Riemann 方程、次调和函数和多复变内容。各节说明关键构造、适用条件及与前后内容的联系。</p>

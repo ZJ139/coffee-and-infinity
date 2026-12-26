@@ -1097,3 +1097,9 @@ if ((await fs.stat('content/problems/lou-analysis-b-46.md').catch(() => null))?.
     console.log('Verified Lou B' + first + '–B' + last + ': ' + (inline + display) + ' formulas, anchors and PDF.');
   }
 }
+
+// Pages runs on Ubuntu with Chrome preinstalled. The offline readers are
+// validated on the rendered directory pages before upload, then again live.
+if(process.env.GITHUB_ACTIONS==='true' || process.env.PLAYWRIGHT_MODULE){
+  await import('./preflight-knowledge-readers.mjs');
+}

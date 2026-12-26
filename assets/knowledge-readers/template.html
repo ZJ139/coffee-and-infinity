@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hans" data-math-face="cm">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
+<title>__TITLE__</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath fill='%2310136B' d='M2 7Q14 5 21 11V39Q14 33 2 34ZM42 7Q30 5 23 11V39Q30 33 42 34Z'/%3E%3Cpath fill='%23D97757' d='M29 4H37V26L33 22L29 26Z'/%3E%3C/svg%3E">
+<style>__STYLES__</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<button id="brand" data-do="books" aria-label="课程与下载"><svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M3 11Q14 9 24 16Q34 9 45 11V36Q34 34 24 41Q14 34 3 36ZM24 16V40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M30 8L39 6V27L34.5 23L30 28Z" fill="#D97757"/><path d="M9 19Q14 19 18 22M9 25Q14 25 18 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg><span id="brandname"></span><i data-icon="down"></i></button>
+<button class="findBar outline" data-do="find"><i data-icon="search"></i><span>搜索知识点、方法或节号</span><kbd>/</kbd></button>
+<nav class="ttools" aria-label="阅读工具">
+<button data-do="books"><i data-icon="books"></i><span>课程</span></button>
+<button data-do="saved"><i data-icon="mark"></i><span>书签</span></button>
+<button data-do="settings" aria-label="阅读设置" title="阅读设置"><span class="aa">Aa</span></button>
+<button type="button" class="reader-exit" data-site-exit aria-label="退出阅读器" title="退出阅读器"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+
+</nav></div></header>
+<div class="layout">
+<aside id="side"><div id="shelf"></div></aside>
+<main id="main" tabindex="-1"></main>
+</div>
+<nav class="dock" aria-label="移动端阅读工具">
+<button data-do="toc"><i data-icon="menu"></i>目录</button>
+<button data-do="find"><i data-icon="search"></i>搜索</button>
+<button data-do="saved"><i data-icon="mark"></i>书签</button>
+<button data-do="books"><i data-icon="books"></i>课程</button>
+</nav>
+<dialog id="dialog" aria-labelledby="dtitle" closedby="closerequest">
+<div class="dhead"><h2 id="dtitle"></h2><button data-do="close" data-reader-close class="reader-exit" aria-label="关闭面板"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div><div id="pane"></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<noscript>请下载 HTML 并使用支持 JavaScript 的浏览器打开。阅读内容和公式均已内置。</noscript>
+<script type="application/json" id="books">__DATA__</script>
+<script src="data:text/javascript;base64,__KATEX__"></script>
+<script>__LEAVE__</script>
+<script id="logic">__LOGIC__</script>
+</body>
+</html>

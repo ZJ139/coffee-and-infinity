@@ -1,3 +1,4 @@
+import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {InlineMath,MathLabel} from './MathLabel';
 import {CourseChapter,CourseRow,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
@@ -50,6 +51,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
         <h1>数值分析</h1>
         <p>Endre Süli 与 David F. Mayers 著，<em lang="en">An Introduction to Numerical Analysis</em>，剑桥大学出版社，2003 年。</p>
       </header>
+      <KnowledgeReaderLinks slug="numerical-analysis"/>
       <div className="prose na-course">
         <p>一台计算器给出十位小数，你能证明其中几位可靠吗？从一个方程的根出发，学习构造近似、估计误差，再比较算法的稳定性和计算量。</p>
         <nav className="lecture-toc-shortcuts" aria-label="数值分析学习入口">

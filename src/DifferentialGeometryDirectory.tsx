@@ -1,3 +1,4 @@
+import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {MathLabel} from './MathLabel';
 import {CourseChapter,CourseRow,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
@@ -16,6 +17,7 @@ export function DifferentialGeometryDirectory({items}:{items:PublicEntry[]}) {
     <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
     <div className="reading-page">
       <header className="article-header"><h1>微分几何</h1><p>从标架与不变量，走向曲线、曲面和内蕴几何</p></header>
+      <KnowledgeReaderLinks slug="differential-geometry"/>
       <div className="prose na-course">
         <p>依据《微分几何1.pdf》的原章节次序，逐节建立定义、完整证明、思想分析、例题与习题解答。网页和 A4 PDF 使用同一数学正文。网页沿用 S 样式。绪论、§1.1 和 §2.2 使用 CM bea，§1.2 使用 NT，§2.1、§2.3—§2.8、§3.1—§3.6、§4.1—§4.6、§5.1—§5.5、§6.1—§6.9 和 §7.1—§7.6 使用标准 Computer Modern。第二章起已发布各节的 PDF 均沿用指定参考讲义版式。</p>
         <p><strong>正文验收进度：{accepted.length} / {catalog.total} 节</strong>。已编写并提供入口：{sections.filter(s=>notes.has(s.sourcePath)).length} 节。{next?<>下一节：§{next.number}《{next.title}》。</>:accepted.length===catalog.total?<>七章正文均已验收。</>:<>七章正文已提供，待验收 {catalog.total-accepted.length} 节。</>}</p>
