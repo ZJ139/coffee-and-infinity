@@ -10,7 +10,7 @@ import React from 'react';
 import {EnglishStudyPage} from '../src/EnglishStudy';
 import {englishStudyYears} from '../src/englishStudyYears';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {cp,mkdir,writeFile,readFile,rm,readdir,stat,rename} from 'node:fs/promises';
+import {cp,mkdir,writeFile,readFile,rm,readdir,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
@@ -253,15 +253,9 @@ await writeFile(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="U
 await writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml',site).href}\n`);
 await writeFile(path.join(output,'.nojekyll'),'');
 await writeFile(path.join(output,'storage.json'),JSON.stringify(storage,null,2)+'\n');
-async function outputBytes(dir:string):Promise<number>{let total=0;for(const item of await readdir(dir,{withFileTypes:true})){const file=path.join(dir,item.name);total+=item.isDirectory()?await outputBytes(file):(await stat(file)).size;}return total;}
-const size=await outputBytes(output);
-// Pages serves up to 1 GB. This is independent of the 50 GB material library.
-const pagesLimit=1_000_000_000;
-const headroom=pagesLimit-size;
-console.log(`Pages: ${size} / ${pagesLimit} bytes; remaining: ${Math.max(0,headroom)} bytes.`);
-if(headroom<0)throw new Error(`发布包超过 GitHub Pages 的 1 GB 上限 ${-headroom} 字节。可将大附件迁至 Releases，保留网站中的下载入口。`);
-if(size>900_000_000)console.warn(`::warning::Pages 发布包已超过 900 MB，剩余 ${(headroom/1_000_000).toFixed(2)} MB。新增大附件建议使用 Releases。`);
-console.log(`Storage: ${storage.usedBytes} / ${storage.totalBytes} bytes; maximum file: ${storage.maxFileBytes} bytes; site output: ${size} bytes.`);
+// Generate and verify the independent 1 GB course and 1 GB Pages partitions.
+execFileSync(process.execPath,[path.join(root,'scripts/course-capacity.mjs')],{cwd:root,stdio:'inherit'});
+console.log(`Storage: ${storage.usedBytes} / ${storage.totalBytes} bytes; maximum file: ${storage.maxFileBytes} bytes.`);
 console.log(`Built ${urls.length+3} pages, ${items.length} published entries → ${config.siteUrl}`);
 
 

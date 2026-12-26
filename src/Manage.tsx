@@ -12,6 +12,14 @@ export default function Manage({items,storage}:{items:PublicEntry[];storage:Stor
     <header className="page-heading"><h1>管理资料</h1><p>每个文件最多 500 MB，书房总容量 50 GB。先检查文件，再到 GitHub 完成上传。</p><div className="actions"><a className="button" href="#start-writing">开始写作</a><a className="button" href={`${repo}/releases`} target="_blank" rel="noopener">管理附件</a><a className="text-link" href={`${repo}/actions/workflows/pages.yml`} target="_blank" rel="noopener">查看发布进度</a></div></header>
     <p className="notice">这里是公开书房。上传的文件、正文与历史版本均可被访问，请只提交准备公开的资料。</p>
     <section className="storage-panel" aria-labelledby="storage-title"><div className="section-heading"><h2 id="storage-title">书房空间</h2><button className="plain-button" type="button" id="refresh-storage">刷新容量</button></div><p className="storage-amount"><strong id="storage-used">{formatSize(storage.usedBytes)}</strong><span> / 50 GB</span></p><meter id="storage-meter" min={0} max={storage.totalBytes} value={storage.usedBytes} low={40_000_000_000} high={45_000_000_000} optimum={0} aria-label="已用空间"/><p className="field-hint" id="storage-summary">剩余 {formatSize(storage.totalBytes-storage.usedBytes)} · 单文件上限 500 MB</p><p className="field-hint" id="storage-status" role="status" aria-live="polite">统计时间：{new Date(storage.checkedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}。准备上传时会重新核对。</p><p className="field-hint">容量包含当前仓库资料和 Releases 附件；保留的附件版本也计入。上传前显示公开附件的实时用量，草稿容量以最近发布检查为准。</p></section>
+    <section className="storage-panel" aria-labelledby="publication-title">
+      <div className="section-heading"><h2 id="publication-title">网站发布空间</h2></div>
+      <div id="publication-capacity" role="status" aria-live="polite" aria-atomic="true">
+        <p className="field-hint">正在读取本次发布的容量记录…</p>
+      </div>
+      <p className="field-hint">主站与知识阅读器各有独立上限，余量不能互借。主站保留的单科阅读器副本按实际大小计入主站用量。书房的 50 GB 资料空间另计。</p>
+      <script defer src="/publication-capacity.js"/>
+    </section>
     <section className="upload-panel" id="upload" aria-labelledby="upload-title"><h2 id="upload-title">上传资料</h2><form id="upload-form"><div className="form-grid">
       <label className="field">资料栏目<select id="upload-section" name="section">{Object.entries(sections).filter(([key])=>key!=='links').map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label>
       <label className="field" id="upload-category-field" hidden>英语分类<select id="upload-category" name="category"><option value="">待分类</option>{englishCategories.map(c=><option value={c.id} key={c.id}>{c.label}</option>)}</select></label>

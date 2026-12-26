@@ -44,7 +44,14 @@
 
 GitHub 原生 Releases 上传不受网站控制，无法在 GitHub 平台层拦截超限上传。若绕过书房入口或并发上传导致超限，附件可能已保存在 GitHub，但书房不会更新；需在 Releases 删除超限附件并重新运行发布。检查流程不会擅自删除用户文件。
 
-网站构建仅读取 Release 元数据，下载链接使用 GitHub 实际返回的附件地址。网站发布包按 [GitHub Pages 容量上限](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) 单独计量。每次构建记录发布包大小和剩余空间，超过 900 MB 时提醒，超过 1 GB（1,000,000,000 字节）时停止发布。大附件可放在 Releases 中，保留原文件和站内下载入口。
+### 网站发布空间
+
+[管理资料](https://zj139.github.io/coffee-and-infinity/manage/) 显示两个独立分区，合计 **2 GB**。这里按十进制计量。主站和课程分区各有 1 GB 上限，余量不能互借。50 GB 书房资料配额另计，构建仅读取 Release 元数据。
+
+- 主站遵守 [GitHub Pages 单站上限](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)。原始公式图、丘赛三份完整讲义及现有附件继续在主站。构建完成与写入发布清单后都会检查大小，超过 900 MB 提醒，超过 1 GB 停止部署。
+- 知识阅读器使用同仓库独立的 [course-readers 分支](https://github.com/ZJ139/coffee-and-infinity/tree/course-readers)，本项目为当前版本设置 1 GB 预算。每份 HTML 内置正文、公式和字体。单文件控制在 90 MB 以内，历史版本仅占用 Git 仓库空间。构建与分发隔离，只有写入此分支的作业有内容写权限。文件不变时复用现有提交，旧版主站继续引用原来的固定版本。
+- 发布时逐文件比对分区与本次构建。主站优先保留直接访问的副本，副本也计入 Pages 用量。主站超过 970 MB 后自动从最大的单科副本起移出重复文件，尽量保留本地合订版。原网址不变，在线阅读与“下载网页版”优先使用能逐字节还原的同站合订版，否则从固定版本读取，校验 SHA-256 后再打开或下载。分流时需要浏览器启用 JavaScript，请使用目录里的下载按钮保存完整 HTML。离线打开已下载的文件不需要网络。
+- 新增课程时在 `scripts/build-knowledge-readers.mjs` 中生成 `dist/knowledge/<slug>.html`，同步登记课程目录 `math/<slug>/`、阅读器链接和验收数据。分支自动收录生成的独立 HTML。每次发布会在 Chromium 内强制测试空间紧张时的读取和下载。两分区精确用量与版本见 `publication-capacity.json`。若主站自身超限，优先将新增大附件放在 Releases 中。
 
 ### Release 资料说明格式
 

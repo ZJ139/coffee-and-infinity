@@ -62,7 +62,6 @@ jobs:
         run: bash scripts/publish-course-store.sh "$RUNNER_TEMP/offline-readers"
   build:
     needs: [prepare-readers, course-store]
-    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
@@ -70,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          ref: ${{ needs.prepare-readers.outputs.revision }}
           fetch-depth: 0
       - name: Record the source commit actually checked out
         id: source
@@ -125,23 +124,27 @@ jobs:
         run: node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/github-test-reporter.mjs --test-reporter-destination=stdout scripts/*.test.ts
       - run: npm run build
         env:
+          COURSE_REVISION: ${{ needs.course-store.outputs.revision }}
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm run verify
       - name: Record daily exercise source and published HTML hashes
         env:
           SOURCE_REVISION: ${{ steps.source.outputs.revision }}
         run: node scripts/daily-pages-manifest.mjs
+      - name: Check the final Pages payload including the publication manifest
+        run: node scripts/course-capacity.mjs --final
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
   english-browser:
+    needs: [prepare-readers, course-store]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          ref: ${{ needs.prepare-readers.outputs.revision }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -153,6 +156,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/english-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-english-exams.mjs
+      - name: Verify reader overflow, fallback and standalone downloads in Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/english-browser/node_modules/playwright/index.mjs
+          COURSE_REVISION: ${{ needs.course-store.outputs.revision }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$COURSE_REVISION"
+          node scripts/verify-course-store.mjs
       - name: Preserve English browser acceptance results
         if: always()
         uses: actions/upload-artifact@v4
@@ -162,7 +172,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   deploy:
-    if: ${{ false }}
     needs: [build, english-browser]
     runs-on: ubuntu-latest
     permissions:
@@ -176,7 +185,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
   verify-live:
-    needs: [build, deploy]
+    needs: [build, deploy, course-store]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -205,6 +214,11 @@ jobs:
           EXAM_BASE_URL: https://zj139.github.io/coffee-and-infinity/english/full-exams/
           EXAM_ARTIFACT_DIR: artifacts/daily-live/english-exams
         run: node scripts/verify-english-exams.mjs
+      - name: Verify live publication capacity and pinned reader revision
+        env:
+          COURSE_REVISION: ${{ needs.course-store.outputs.revision }}
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-course-store.mjs --live
       - name: Check lecture sidebar and type sizes on the production website
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
