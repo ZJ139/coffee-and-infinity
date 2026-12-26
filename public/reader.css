@@ -111,7 +111,7 @@ summary::marker {color:var(--selected)}
 #reader-settings fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;border:0;padding:0;margin:13px 0 0}
 #reader-settings legend {padding:0 0 6px;color:var(--s-navy)}
 #reader-settings fieldset button {min-height:44px;padding:3px 0;border:1px solid var(--line);background:white;font-size:15px}
-#reader-settings button[value=katex]:has(+ button[hidden]) {grid-column:1/-1}
+#reader-settings button[value=original][hidden]+button[value=katex] {grid-column:1/-1}
 #reader-settings button[value=sans] {font-family:var(--ui-sans)}
 #reader-settings button[aria-pressed=true] {background:var(--s-navy);color:white;border-color:var(--s-navy)}
 #reader-settings :focus-visible {outline:2px solid var(--selected);outline-offset:2px}
@@ -681,4 +681,13 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
  .knowledge-entry a.knowledge-download{font-size:16px;padding-inline:12px}
 }
 @media(max-width:475px){.knowledge-entry a.knowledge-download{width:100%}}
+.home-reader {border-color:var(--s-navy);gap:8px}
+.home-reader:is(:hover,:focus-visible,:active) {border-color:var(--selected)}
+.home-reader-title {color:var(--s-navy);font-size:clamp(19px,1.6vw,22px);line-height:1.5}
+.home-reader .knowledge-count {margin:0;color:#141413}
+.home-reader-action {
+  display:inline-flex;align-items:center;min-height:44px;padding:6px clamp(10px,1.6vw,18px);
+  font-size:clamp(16px,1.25vw,17px);background:var(--s-navy);color:#fff;border-radius:var(--corner-radius)
+}
+@media(max-width:650px){.home-reader{padding:10px 12px}}
 @media print{.knowledge-entry{display:none}}

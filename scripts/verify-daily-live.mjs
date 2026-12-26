@@ -281,6 +281,25 @@ try {
   await page.locator('.type-button').click();
   const settings = page.locator('#reader-settings');
   assert.ok(await settings.isVisible());
+  // A push-time audit may be looking at the previous Pages revision.
+  const choices = await settings.locator('[data-choice=math] button:visible')
+    .evaluateAll(buttons => buttons.map(b => b.value));
+  const firstChoice = choices[0];
+  if (sameRevision) {
+    assert.equal(firstChoice,'lm');
+    assert.equal(choices.at(-1),'katex');
+  }
+  async function checkDefaultMath() {
+    assert.equal(await settings.locator('[data-choice=math] button[aria-pressed=true]').getAttribute('value'),firstChoice);
+    if (firstChoice === 'lm') {
+      const native = page.locator('.daily-exercise .reader-native math:visible').first();
+      await native.waitFor();
+      assert.match(await native.evaluate(el => getComputedStyle(el).fontFamily), /Latin Modern Math/);
+    } else {
+      assert.ok(await page.locator('.daily-exercise .latex-svg').first().isVisible());
+    }
+  }
+  await checkDefaultMath();
   await page.locator('#reader-size').press('ArrowRight');
   await page.locator('#reader-scale').press('ArrowRight');
   await page.locator('#reader-spacing').press('Home');
@@ -408,8 +427,7 @@ try {
   await page.emulateMedia({media:'screen'});
   await page.locator('.type-button').click();
   await page.locator('.reader-reset').click();
-  assert.equal(await settings.locator('button[value=cm]').getAttribute('aria-pressed'),'true');
-  assert.ok(await svg.isVisible());
+  await checkDefaultMath();
   assert.doesNotMatch(await paragraph.evaluate(el => getComputedStyle(el).fontFamily),/system-ui/);
   assert.equal(await page.locator('#reader-size').inputValue(),'20');
   assert.equal(await page.locator('#reader-scale').inputValue(),'110');

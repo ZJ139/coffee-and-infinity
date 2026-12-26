@@ -1,10 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {SiteHeader} from '../src/ReaderHeader';
 import rehypeMathTypography from '../src/mathTypography';
 
 const text=(value:string)=>({type:'text',value});
 const formula=()=>({type:'element',tagName:'span',properties:{className:['katex']},children:[text('p')]});
 const plain=(node:any):string=>node.type==='text'?node.value:(node.children||[]).map(plain).join('');
+
+test('the first choice used by the reader and reset is Latin Modern, and KaTeX stays last',()=>{
+  const header=renderToStaticMarkup(createElement(SiteHeader,{path:'/math/'}));
+  const group=header.match(/<fieldset data-choice="math">([\s\S]*?)<\/fieldset>/)?.[1];
+  assert.ok(group);
+  const options=[...group.matchAll(/<button value="([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(options[0],'lm');
+  assert.equal(options.at(-1),'katex');
+  assert.ok(options.includes('original'));
+});
 
 test('inline math keeps adjacent punctuation together without changing text',()=>{
   const math=formula();

@@ -312,12 +312,18 @@
       if (name === 'math') mathStyle(selected.value);
     }
     for (const group of groups) {
-      choose(group,read(group.dataset.choice));
+      const name = group.dataset.choice;
+      // Old resets also saved CM. Give those readers the new default once,
+      // then honour subsequent choices including a deliberate return to KaTeX.
+      const storageKey = name === 'math' ? 'math-v2' : name;
+      const previous = read(name);
+      const legacyChoice = name === 'math' && ['cm','katex'].includes(previous) ? null : previous;
+      choose(group,read(storageKey) ?? legacyChoice);
       group.onclick = event => {
         const button = event.target.closest('button');
         if (!button) return;
         choose(group,button.value);
-        remember(group.dataset.choice,button.value);
+        remember(storageKey,button.value);
       };
     }
     settings.querySelector('.reader-reset').onclick = () => {

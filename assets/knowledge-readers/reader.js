@@ -41,8 +41,23 @@ const keyBase='coffee.knowledge.2026.12.'
 function get(k,fallback){try{return JSON.parse(localStorage.getItem(keyBase+k))??fallback}catch{storeOk=false;return fallback}}
 function set(k,obj){try{localStorage.setItem(keyBase+k,JSON.stringify(obj))}catch{storeOk=false}}
 const narrow=()=>window.innerWidth<780
-const defaults=()=>({font:'fz',math:'cm',fs:narrow()?18:20,eq:narrow()?20:22,lh:1.8})
-let pref=Object.assign(defaults(),get('options',{}))
+const labels={font:[['fz','方正书宋（本机）'],['song','Fandol 宋体'],['kai','楷体'],['system','系统字体']],math:[['lm','Latin Modern'],['bea','CM bea'],['amm','AMM'],['cm','KaTeX · CM']]}
+const weights=['纤细','较细','稍细','标准','稍粗','较粗','加粗']
+const defaults=()=>({version:2,font:'fz',math:'lm',fs:narrow()?18:20,eq:narrow()?20:22,lh:1.8,'text-weight':0,'math-weight':0})
+function preferences(){
+ const saved=get('options',{}),out=defaults()
+ for(const k of ['font','math']){
+  // The earlier reader saved the implicit CM default even on a size-only change.
+  if(k==='math' && saved.version!==2 && saved.math==='cm')continue
+  if(labels[k].some(([id])=>id===saved[k]))out[k]=saved[k]
+ }
+ for(const [k,min,max] of [['fs',15,30],['eq',15,36],['lh',1.5,2.3],['text-weight',-3,3],['math-weight',-3,3]]){
+  const n=saved[k]
+  if(Number.isFinite(n) && n>=min && n<=max && (k==='lh'||Number.isInteger(n)))out[k]=n
+ }
+ return out
+}
+let pref=preferences()
 let b=DATA.find(x=>x.key===get('last',''))||DATA[0],pos=0,mode='single',studyFilter='star',query='',searchAll=false
 const states={}
 for(let course of DATA){
@@ -56,6 +71,12 @@ function toast(txt){
 }
 function apply(){
  root.dataset.mathFace=pref.math;root.dataset.font=pref.font
+ // Most embedded faces have only one weight. Keep glyph advances and TeX metrics unchanged.
+ for(const kind of ['text','math']){
+  const level=pref[kind+'-weight']
+  const edge=level<0 ? -level*.0035+'em #fff' : level*.008+'em currentColor'
+  root.style.setProperty('--'+kind+'-edge',edge)
+ }
  root.style.setProperty('--fs',pref.fs+'px');root.style.setProperty('--eq',pref.eq+'px');root.style.setProperty('--lh',pref.lh)
 }
 let frame
@@ -167,6 +188,7 @@ function move(n,how='single',target=null){
  mode=how;pos=n;st().pos=n;save();set('last',b.key);render(target)
 }
 function modal(title,html,which){
+ dialog.dataset.panel=which
  $('#dtitle').textContent=title;pane.innerHTML=html
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0;fit()
@@ -196,14 +218,18 @@ function slider(key,label,low,high,step){
 }
 function showValue(el){
  const key=el.dataset.range
- el.style.setProperty('--pct',(el.value-el.min)/(el.max-el.min)*100+'%')
- $('#v-'+key).textContent=key==='lh'?Number(el.value).toFixed(2):el.value+' px'
+ const fill=(el.value-el.min)/(el.max-el.min)
+ el.style.setProperty('--pct','calc('+fill*100+'% + '+(18-36*fill)+'px)')
+ const label=key.endsWith('-weight')?weights[el.valueAsNumber+3]:key==='lh'?Number(el.value).toFixed(2):el.value+' px'
+ $('#v-'+key).textContent=label
+ el.setAttribute('aria-valuetext',label)
 }
-const labels={font:[['fz','方正书宋（本机）'],['song','Fandol 宋体'],['kai','楷体'],['system','系统字体']],math:[['cm','KaTeX · CM'],['bea','CM bea'],['lm','Latin Modern'],['amm','AMM']]}
 function options(k){return '<div class="options">'+labels[k].map(([id,label])=>option(k,id,label,pref[k]===id)).join('')+'</div>'}
 function settings(){
  modal('阅读设置',`<div class="sample">${tx("设函数 $f$ 可微，若 $f'(x)=2x$，则")}${eq("f(x)=x^2+C,\\quad x\\in\\mathbb R",true)}</div>
- <h3>正文字体</h3>${options('font')}<p class="note">设备上没有方正书宋时，自动使用内置的 Fandol 宋体。</p><h3>公式字体</h3>${options('math')}
+ <div class="ink-controls">${slider('text-weight','文字粗细',-3,3,1)}${slider('math-weight','公式粗细',-3,3,1)}</div>
+ <h3>公式字体</h3>${options('math')}
+ <h3>正文字体</h3>${options('font')}<p class="note">设备上没有方正书宋时，自动使用内置的 Fandol 宋体。</p>
  <h3>字号与行距</h3>${slider('fs','正文大小',15,30,1)}${slider('eq','公式大小',15,36,1)}${slider('lh','正文行距',1.5,2.3,.05)}
  <div class="between">${act('reset','恢复默认','outline')}${act('close','完成','solid')}</div>
  <p class="note">${storeOk?'设置、书签和掌握记录保存在当前浏览器。':'当前浏览器禁止本地存储，设置和记录仅在本次打开期间保留。'}独立公式过宽时可在公式内左右滑动。</p>`,'settings')
@@ -268,7 +294,11 @@ function choose(k,id,el){
 }
 document.addEventListener('input',e=>{
  const el=e.target
- if(el.dataset.range){pref[el.dataset.range]=Number(el.value);apply();set('options',pref);showValue(el);fit()}
+ if(el.dataset.range){
+  const key=el.dataset.range
+  pref[key]=el.valueAsNumber;apply();set('options',pref);showValue(el)
+  if(!key.endsWith('-weight'))fit()
+ }
  else if(el.id==='q'){query=el.value;results()}
 })
 document.addEventListener('click',ev=>{

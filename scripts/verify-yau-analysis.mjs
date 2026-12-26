@@ -96,6 +96,8 @@ async function settle(page){
 
 async function fonts(page,output){
   await page.locator('#type').click();
+  assert.equal(await page.locator('html').getAttribute('data-math-face'),'lm','Default math font');
+  assert.deepEqual(await page.locator('#tool [data-math]').allTextContents(),['Latin Modern','CM bea','AMM','KaTeX · CM']);
   const families=new Set();
   for(const choice of ['song','kai','sys','fz']){
     await page.locator('#tool [data-font="'+choice+'"]').click();

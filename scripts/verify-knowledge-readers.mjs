@@ -85,6 +85,30 @@ async function settle(page) {
 
 async function verifySettings(page,slug,output) {
   await control(page,'settings').click();
+  const face = () => page.locator('html').getAttribute('data-math-face');
+  assert.equal(await face(),'lm',slug+' initial math');
+  const options=page.locator('#pane button[data-do^="math:"]');
+  assert.deepEqual(await options.allTextContents(),['Latin Modern','CM bea','AMM','KaTeX · CM']);
+  assert.equal(await options.first().getAttribute('aria-pressed'),'true');
+  const stroke = () => page.evaluate(()=>[
+    'main .read p','main .read .inline .katex','main .formula .katex'
+  ].map(selector=>parseFloat(getComputedStyle(document.querySelector(selector)).webkitTextStrokeWidth)));
+  const words = page.locator('[data-range="text-weight"]');
+  const math = page.locator('[data-range="math-weight"]');
+  assert.deepEqual(await stroke(),[0,0,0]);
+  await words.press('End');
+  const [heavy] = await stroke();
+  assert.ok(heavy>0);
+  assert.deepEqual(await stroke(),[heavy,0,0]);
+  await math.press('Home');
+  const [textEdge,inline,display] = await stroke();
+  assert.ok(textEdge===heavy && inline>0 && display>0,slug+' independent weights');
+  assert.equal(await math.getAttribute('aria-valuetext'),'纤细');
+  await control(page,'reset').click();
+  assert.deepEqual(await stroke(),[0,0,0]);
+  assert.equal(await face(),'lm');
+  await words.press('ArrowLeft');
+  await math.press('ArrowRight');
   const size = ()=>page.evaluate(()=>['main .read p','main .read .inline .katex'].map(s=>parseFloat(getComputedStyle(document.querySelector(s)).fontSize)));
   const [text,eq] = await size();
   await page.locator('[data-range="fs"]').press('ArrowRight');
@@ -125,6 +149,12 @@ async function verifySettings(page,slug,output) {
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('main .read').first().waitFor();
   assert.deepEqual(await size(),[text+1,eq+1],slug+' saved preferences');
+  assert.equal(await face(),'cm',slug+' manual KaTeX choice persists');
+  await control(page,'settings').click();
+  assert.deepEqual([await words.inputValue(),await math.inputValue()],['-1','1']);
+  await control(page,'reset').click();
+  assert.equal(await face(),'lm');
+  await control(page,'close').click();
 }
 
 async function verifyCard(page,slug) {
@@ -164,7 +194,39 @@ async function verifyLayout(page,slug,output) {
   }
 }
 
+async function verifyHomeReader(browser,base,output) {
+  const context=await browser.newContext({hasTouch:true,reducedMotion:'reduce',
+    extraHTTPHeaders:{'Cache-Control':'no-cache'}});
+  try {
+    const page=await context.newPage();
+    const response=await page.goto(base,{waitUntil:'domcontentloaded',timeout:60000});
+    assert.ok(response?.ok(),'Missing home page at '+base);
+    const open=page.locator('main [data-knowledge-reader="all"] a[data-open-reader]');
+    const expected=new URL('knowledge/all.html',base).href;
+    assert.equal(await open.evaluate(a=>a.href),expected);
+    for(const [width,height] of [[1440,900],[1024,768],[320,568],[390,844]]) {
+      await page.setViewportSize({width,height});
+      await settle(page);
+      const fits=await open.evaluate(a=>{
+        const {left,top,right,bottom,height}=a.getBoundingClientRect();
+        const hit=document.elementFromPoint((left+right)/2,(top+bottom)/2);
+        return left>=0 && top>=0 && right<=innerWidth+1 && bottom<=innerHeight &&
+          height>=44 && a.contains(hit) && a.scrollWidth<=a.clientWidth+1;
+      });
+      assert.ok(fits,'Knowledge reader must be accessible without scrolling at '+width);
+      if(width!==320)await page.screenshot({path:join(output,'home-reader-'+width+'.png')});
+    }
+    const [reader]=await Promise.all([page.waitForEvent('popup'),open.tap()]);
+    await reader.waitForURL(expected,{waitUntil:'domcontentloaded'});
+    await reader.locator('main .card .formula .katex').first().waitFor();
+    assert.deepEqual(JSON.parse(await reader.locator('#books').textContent()).map(c=>c.key).sort(),
+      Object.keys(courses).sort(),'Home must open the complete combined edition');
+    console.log('Home reader link verified at desktop, tablet and phone widths');
+  } finally { await context.close(); }
+}
+
 export async function verifyKnowledgeReaders(browser,base,output) {
+  await verifyHomeReader(browser,base,output);
   await verifyYauPhysics(browser,base,output);
   await verifyYauAnalysis(browser,base,output);
   for(const slug of ['all',...Object.keys(courses)]){

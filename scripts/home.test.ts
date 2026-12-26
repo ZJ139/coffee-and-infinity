@@ -79,6 +79,17 @@ test('home exposes four fixed study areas and the English study destinations wit
   for(const href of ['/books/','/links/','/about/','/manage/'])assert.ok(html.includes(`href="${href}"`));
 });
 
+test('the home page opens the combined reader directly before the study areas',()=>{
+  const home=renderToStaticMarkup(createElement(Home,{items:[]}));
+  const intro=home.split('class="study-grid"')[0];
+  const reader=intro.match(/<nav data-knowledge-reader="all"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(reader);
+  assert.match(reader,/<a [^>]*data-open-reader="true"[^>]*href="\/knowledge\/all\.html"[^>]*>/);
+  assert.match(reader,/知识阅读器/);
+  assert.doesNotMatch(reader,/download=/);
+  assert.equal(home.split('href="/knowledge/all.html"').length,2);
+});
+
 test('math overview preserves real articles and home retains the true recent entries',async()=>{
   const items=await loadEntries(fileURLToPath(new URL('../content/',import.meta.url)));
   const selected=selectHomeEntries(items);

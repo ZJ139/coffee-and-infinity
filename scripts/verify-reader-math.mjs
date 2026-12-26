@@ -210,6 +210,13 @@ async function verifyPrimesAndLinks(browser,base,output) {
   }
   try {
     await visit('numerical-analysis/ch06-s5');
+    const choices=page.locator('#reader-settings [data-choice=math] button');
+    assert.equal(await choices.first().getAttribute('value'),'lm');
+    assert.equal(await choices.last().getAttribute('value'),'katex');
+    assert.equal(await choices.first().getAttribute('aria-pressed'),'true');
+    const defaultMath=page.locator('.prose .reader-native math').first();
+    await defaultMath.waitFor();
+    assert.match(await defaultMath.evaluate(el=>getComputedStyle(el).fontFamily),/Latin Modern Math/);
     const all=page.locator('.prose .katex');
     const prime=all.filter({hasText:'′'}).first();
     const svg=prime.locator('.latex-svg');

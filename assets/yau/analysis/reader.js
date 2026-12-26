@@ -21,8 +21,8 @@ function M(t){
  return out+esc(String(t).slice(k))
 }
 const paragraphs=(s,prefix='')=>s.split('~~').map((x,i)=>'<p>'+(i===0?prefix:'')+M(x)+'</p>').join('');
-const defaultStyle={size:19,line:1.98,scale:1.08,width:810,font:'fz',math:'cm',collapse:false};
-const typefaces={font:{fz:'方正书宋',song:'Fandol 宋体',kai:'Fandol 楷体',sys:'系统字体'},math:{cm:'CM ams',bea:'CM bea',lm:'Latin Modern',amm:'AMM'}};
+const defaultStyle={size:19,line:1.98,scale:1.08,width:810,font:'fz',math:'lm',mathVersion:2,collapse:false};
+const typefaces={font:{fz:'方正书宋',song:'Fandol 宋体',kai:'Fandol 楷体',sys:'系统字体'},math:{lm:'Latin Modern',bea:'CM bea',amm:'AMM',cm:'KaTeX · CM'}};
 let db={done:{},marks:{},notes:{},tasks:{},test:{},positions:{},last:'',...defaultStyle},persistent=true;
 function restore(d){
  const D={};for(const id of ids){if(d.done?.[id]===true)D[id]=true}db.done=D;
@@ -38,7 +38,9 @@ function restore(d){
  // Older exports used "song" for BookSong and had no separate math preference.
  const face=d.font==='system'?'sys':d.font==='song'&&d.math==null?'fz':d.font;
  db.font=Object.keys(typefaces.font).includes(face)?face:defaultStyle.font;
- db.math=Object.keys(typefaces.math).includes(d.math)?d.math:defaultStyle.math;
+ // Earlier editions saved cm automatically, even for untouched preferences.
+ const oldDefault=d.math==='cm'&&!d.mathVersion;
+ db.math=!oldDefault&&Object.keys(typefaces.math).includes(d.math)?d.math:defaultStyle.math;
  db.collapse=d.collapse===true;
  db.last=ids.includes(d.last)?d.last:'';
 }

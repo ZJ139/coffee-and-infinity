@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),all=(s,d=document)=>[...d.querySelectorAll(
 const panel=$('#panel'),page=$('#page'),toc=$('#toc'),n2=n=>String(n).padStart(2,'0'),icon=(id)=>`<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`
 const get=id=>DB.find(x=>x.id===id),isLesson=r=>!r.exam,core=DB.filter(r=>!r.exam&&r.v>0&&r.v<7),lessons=DB.filter(isLesson),part=i=>DB.filter(r=>(r.exam?7:r.v)===i),pid=(v,n)=>v+'.'+n2(n),ch=['预备篇','第一篇','第二篇','第三篇','第四篇','第五篇','第六篇','自测','拓展篇'],fixed=['guide','map','review','methods']
 const order=[...part(0),...[1,2,3,4,5,6].flatMap(v=>[...part(v),get('E'+v)]),...part(8)].map(r=>r.id)
-const key='ci.mp.2026.3',base=()=>({done:{},bookmarks:{},notes:{},checks:{},marks:{},last:'1.01',scroll:{},pref:{size:19,gap:1.92,factor:1.08,width:820,font:'fz',math:'cm'}})
+const key='ci.mp.2026.3',base=()=>({done:{},bookmarks:{},notes:{},checks:{},marks:{},last:'1.01',scroll:{},pref:{size:19,gap:1.92,factor:1.08,width:820,font:'fz',math:'lm',mathVersion:2}})
 let state=base(),current='1.01',r,volOpen=new Set(),tab='review',revV=0,quiz=null,quizMark=0,saveok=true
 const compact=()=>matchMedia('(max-width:860px)').matches
 function accept(x){
@@ -23,7 +23,8 @@ function accept(x){
   if(get(x.last))d.last=x.last
   for(let [p,min,max] of [['size',16,27],['gap',1.55,2.35],['factor',.95,1.25],['width',650,1000]])if(x.pref[p]>=min&&x.pref[p]<=max)d.pref[p]=+x.pref[p]
   if(['fz','song','kai','system'].includes(x.pref.font))d.pref.font=x.pref.font
-  if(['cm','bea','lm','amm'].includes(x.pref.math))d.pref.math=x.pref.math
+  // Earlier editions saved cm automatically. Keep explicit choices made since the change.
+  if(['lm','bea','amm'].includes(x.pref.math)||(x.pref.math==='cm'&&x.pref.mathVersion===2))d.pref.math=x.pref.math
   return d
 }
 try{let prev=localStorage.getItem(key);if(prev)state=accept(JSON.parse(prev));localStorage.setItem(key,JSON.stringify(state))}catch(e){saveok=false}
@@ -204,7 +205,7 @@ function settings(){
  const p=state.pref
  const slider=(code,title,min,max,step)=>`<div class="labslider"><label for="set-${code}">${title}</label><input type="range" id="set-${code}" data-pref="${code}" min="${min}" max="${max}" step="${step}" value="${p[code]}"><output>${p[code]}</output></div>`
  const choices=(key,list)=>list.map(([id,name])=>cmd(key,name,'btn '+(p[key]===id?'chosen':''),'data-'+key+'="'+id+'" aria-pressed="'+(p[key]===id)+'"')).join('')
- dialog('阅读设置','<div class="prefs"><h3>正文字体</h3><div class="row">'+choices('font',[['fz','方正书宋'],['song','Fandol 宋体'],['kai','Fandol 楷体'],['system','系统字体']])+'</div><h3>数学字体</h3><div class="row">'+choices('math',[['cm','CM ams'],['bea','CM bea'],['lm','Latin Modern'],['amm','AMM']])+'</div>'+
+ dialog('阅读设置','<div class="prefs"><h3>正文字体</h3><div class="row">'+choices('font',[['fz','方正书宋'],['song','Fandol 宋体'],['kai','Fandol 楷体'],['system','系统字体']])+'</div><h3>数学字体</h3><div class="row">'+choices('math',[['lm','Latin Modern'],['bea','CM bea'],['amm','AMM'],['cm','KaTeX · CM']])+'</div>'+
  '<div class="plate" style="font-size:var(--size);line-height:var(--gap)">'+math("设 $t$ 为时间，比较函数与导数。$$f'(t)=\\frac{d}{dt}\\sin(\\omega t)=\\omega\\cos(\\omega t).$$")+'</div>'+
  slider('size','正文字号',16,27,.5)+slider('gap','正文行距',1.55,2.35,.01)+slider('factor','公式比例',.95,1.25,.01)+slider('width','最大行宽',650,1000,10)+
  ` <div class="row">${cmd('resetPrefs','恢复默认','ghost')}${cmd('print','打印当前页','btn')}${r&&!r.exam?cmd('printpart','打印本篇','btn'):''}</div>

@@ -69,6 +69,8 @@ async function checkDownload(context,bytes,payload) {
 
 async function checkFonts(reader,output){
   await reader.locator('header [data-do="prefs"]').click();
+  assert.equal(await reader.locator('html').getAttribute('data-math-face'),'lm','Default math font');
+  assert.deepEqual(await reader.locator('#panel [data-math]').allTextContents(),['Latin Modern','CM bea','AMM','KaTeX · CM']);
   const families=new Set();
   for(const name of ['song','kai','system','fz']){
     await reader.locator('#panel [data-font="'+name+'"]').click();

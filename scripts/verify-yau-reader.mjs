@@ -93,6 +93,8 @@ async function checkFonts(page, tag) {
   const families = new Set();
   await page.locator('#setting').tap();
   await page.locator('#prefs').waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-math-face'),'lm','Default math font');
+  assert.deepEqual(await page.locator('#mathface option').allTextContents(),['Latin Modern','CM bea','AMM','KaTeX · CM']);
   for (const [face,math,family] of fonts) {
     await page.locator('#face').selectOption(face);
     await page.locator('#mathface').selectOption(math);

@@ -84,10 +84,10 @@ export function SiteHeader({path}:{path:string}) {
         <div lang="en">The derivative of a function</div>
       </div>
       <fieldset data-choice="math"><legend>数学公式</legend>
-        <button value="cm">CM + AMS</button><button value="sans">CM 无衬线</button>
         <button value="lm">Latin Modern</button><button value="stix">STIX Two</button>
-        <button value="katex">KaTeX · CM ams</button>
+        <button value="cm">CM + AMS</button><button value="sans">CM 无衬线</button>
         <button value="original" hidden>原稿 LaTeX</button>
+        <button value="katex">KaTeX · CM ams</button>
       </fieldset>
       <div className="reader-message katex-hint">含公式的文章使用系统字体，其他文章沿用原有字体设置。</div>
       <div className="reader-message" role="status" data-math-message=""></div>

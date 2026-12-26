@@ -8,9 +8,26 @@ const courses={
   'numerical-analysis':['数值分析',106,106],
 } as const;
 
+const readerUrl=(slug:keyof typeof courses)=>'/knowledge/'+slug+'.html';
+
+// The stable reading URL works for both local and offloaded books. Downloads
+// stay in the course directories, where the build installs the offline loader.
+export function HomeReaderLink(){
+  const [,sections,cards]=courses.all;
+  return <nav data-knowledge-reader="all" aria-label="数学知识阅读器">
+    <a className="knowledge-entry home-reader" data-open-reader="true" href={readerUrl('all')} target="_blank" rel="noopener">
+      <span className="knowledge-intro">
+        <span className="home-reader-title">数学知识阅读器</span>
+        <span className="knowledge-count">{sections} 节 · {cards} 张知识卡</span>
+      </span>
+      <span className="home-reader-action">打开合订版</span>
+    </a>
+  </nav>;
+}
+
 export function KnowledgeReaderLinks({slug}:{slug:keyof typeof courses}){
   const [name,sections,cards]=courses[slug];
-  const href='/knowledge/'+slug+'.html';
+  const href=readerUrl(slug);
   return <nav className="knowledge-entry" data-knowledge-reader={slug} aria-label={name+'知识阅读器'}>
     <div className="knowledge-intro">
       <a data-open-reader="true" href={href} target="_blank" rel="noopener">

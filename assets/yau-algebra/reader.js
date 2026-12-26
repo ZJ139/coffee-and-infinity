@@ -1,7 +1,14 @@
 const $=q=>document.querySelector(q),$$=(q,el=document)=>Array.from(el.querySelectorAll(q)),main=$('#main'),D=JSON.parse($('#data').textContent),{less,exam,pre,topics}=D;
-const SKEY='coffee.yau.algebra.nt.v1',state0=()=>({done:{},mark:{},quiz:{},notes:{},saved:{},last:'',size:19,face:'fz',math:'cm',reveal:'no',fold:false}),small=matchMedia('(max-width:900px)');
+const SKEY='coffee.yau.algebra.nt.v1',state0=()=>({done:{},mark:{},quiz:{},notes:{},saved:{},last:'',size:19,face:'fz',math:'lm',mathVersion:2,reveal:'no',fold:false}),small=matchMedia('(max-width:900px)');
 let st=state0(),localOK=true,route='home',timer=0,frame=0,opened=false;
-try{Object.assign(st,JSON.parse(localStorage.getItem(SKEY)||'{}'));localStorage.setItem(SKEY,JSON.stringify(st))}catch{localOK=false}
+try{
+ const previous=JSON.parse(localStorage.getItem(SKEY))||{};
+ // Earlier editions saved cm even if the reader never changed any settings.
+ if(previous.math==='cm'&&!previous.mathVersion)delete previous.math;
+ Object.assign(st,previous);
+ if(!['lm','bea','amm','cm'].includes(st.math))st.math='lm';
+ localStorage.setItem(SKEY,JSON.stringify(st));
+}catch{localOK=false}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(st))}catch{localOK=false}}
 function say(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2300)}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),num=n=>('0'+n).slice(-2),letters='ABCDEF',roman=['I','II','III','IV'],docset={},dbkeys=[];

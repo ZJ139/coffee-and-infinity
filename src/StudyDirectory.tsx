@@ -1,5 +1,5 @@
 import {yauUrl} from './YauDirectory';
-import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
+import {HomeReaderLink,KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {MathLabel} from './MathLabel';
 import {complexFunctionsTitle,complexFunctionsUrl} from './ComplexFunctionsDirectory';
 import React from 'react';
@@ -44,6 +44,7 @@ export function MathNavigation({section}:{section?:string}) {
 export function StudyDirectory({items}:{items:PublicEntry[]}) {
   return <section className="study-directory wrap" aria-labelledby="directory-heading">
     <header className="directory-heading"><div className="directory-intro" lang="en"><h1 id="directory-heading">Study Menu</h1><p className="coffee-note">Fresh coffee. Infinite ideas.</p></div><a href="/search/">查找资料</a></header>
+    <HomeReaderLink/>
     <div className="study-grid">
       <section className="study-room" aria-labelledby="math-heading">
         <div className="room-heading"><span className="room-number" aria-hidden="true">01</span><h2 id="math-heading"><a href="/math/">数学</a></h2></div>
