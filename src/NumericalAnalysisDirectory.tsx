@@ -1,3 +1,4 @@
+import {InlineMath,MathLabel} from './MathLabel';
 import {CourseChapter,CourseRow,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
@@ -125,13 +126,13 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
         </details>}
         {conditionNote&&<details className="lecture-toc-chapter na-orbits" id="condition-experiment">
           <summary>残差实验　同样的偏差，解会差多少？</summary>
-          <p>在<a href={entryUrl(conditionNote)+'/'}> §2.7 的方程组</a>中，第一行是 x₁ = 1，第二行是 t x₂ = 0。把一个右端项增加 δ。甲只改第一行，乙只改第二行。两人的解代回原方程，相对残差都是 δ。</p>
+          <p>在<a href={entryUrl(conditionNote)+'/'}> §2.7 的方程组</a>中，第一行是 <InlineMath tex="x_1=1"/>，第二行是 <InlineMath tex="t x_2=0"/>。把一个右端项增加 <InlineMath tex="\delta"/>。甲只改第一行，乙只改第二行。两人的解代回原方程，相对残差都是 <InlineMath tex="\delta"/>。</p>
           <div hidden data-condition-ui="">
             <div className="na-controls" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 9em),1fr))"}}>
-              <label>系数 t　<select data-scale="" defaultValue="6">
+              <label>系数 <InlineMath tex="t"/>　<select data-scale="" defaultValue="6">
                 {['1','10⁻²','10⁻⁴','10⁻⁶','10⁻⁸'].map((v,i)=><option key={i} value={2*i}>{v}</option>)}
               </select></label>
-              <label>偏差 δ　<select data-noise="" defaultValue="6">
+              <label>偏差 <InlineMath tex="\delta"/>　<select data-noise="" defaultValue="6">
                 {['10⁻²','10⁻⁴','10⁻⁶','10⁻⁸','10⁻¹⁰'].map((v,i)=><option key={i} value={2*i+2}>{v}</option>)}
               </select></label>
               <button type="button" data-reset-condition="">重置</button>
@@ -155,20 +156,20 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
                 <circle data-point="" cy={29+i*36} r="6" fill={i?'#D97757':'#10136B'}/>
               </g>)}
             </svg>
-            <p>横轴为相对误差，每向右一大格增大一万倍。竖线处的误差恰好等于真解的长度。先固定 δ，逐次减小 t，再试试让两者一起减小。</p>
+            <p>横轴为相对误差，每向右一大格增大一万倍。竖线处的误差恰好等于真解的长度。先固定 <InlineMath tex="\delta"/>，逐次减小 <InlineMath tex="t"/>，再试试让两者一起减小。</p>
           </div>
-          <noscript>当 t 和 δ 都是百万分之一时，甲的相对误差是百万分之一，乙的相对误差是 1。见 §2.7。</noscript>
+          <noscript>当 <InlineMath tex="t"/> 和 <InlineMath tex="\delta"/> 都是百万分之一时，甲的相对误差是百万分之一，乙的相对误差是 1。见 §2.7。</noscript>
           <script defer src="/condition-number.js"/>
         </details>}
         {greenNote&&<details className="lecture-toc-chapter na-orbits" id="green-experiment">
           <summary>点载荷实验　折线为什么只在一点转弯？</summary>
-          <p>取<a href={entryUrl(greenNote)+'/'}> §3.4 习题 3.4 的三对角矩阵</a>，两端固定为零。右端项只在第 k 点取 1，其余取 0。把载荷从中点移向端点，猜猜峰值和两侧的斜率会怎样变。</p>
+          <p>取<a href={entryUrl(greenNote)+'/'}> §3.4 习题 3.4 的三对角矩阵</a>，两端固定为零。右端项只在第 <InlineMath tex="k"/> 点取 1，其余取 0。把载荷从中点移向端点，猜猜峰值和两侧的斜率会怎样变。</p>
           <div hidden data-green-ui="">
             <div className="na-controls" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 9em),1fr))"}}>
-              <label>内点数 n　<select data-green-order="" defaultValue="5">
+              <label>内点数 <InlineMath tex="n"/>　<select data-green-order="" defaultValue="5">
                 {[3,4,5,6,7,10,15].map(n=><option key={n} value={n}>{n}</option>)}
               </select></label>
-              <label>载荷点 k　<select data-green-index="" defaultValue="3">
+              <label>载荷点 <InlineMath tex="k"/>　<select data-green-index="" defaultValue="3">
                 {[1,2,3,4,5].map(k=><option key={k} value={k}>{k}</option>)}
               </select></label>
               <button type="button" data-reset-green="">重置</button>
@@ -187,7 +188,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
         </details>}
         {secantNote&&tangentNote&&<details className="lecture-toc-chapter na-orbits" id="circle-experiment">
           <summary>牛顿法实验　直线与圆相切时，为什么慢了？</summary>
-          <p>固定圆 x² + y² = 2。从同一点出发，甲求圆与直线 x = y 的交点，乙求圆与直线 x + y = 2 的切点。先算一步，再猜哪一边的误差会先降到千分之一以下。</p>
+          <p>固定圆 <InlineMath tex="x^2+y^2=2"/>。从同一点出发，甲求圆与直线 <InlineMath tex="x=y"/> 的交点，乙求圆与直线 <InlineMath tex="x+y=2"/> 的切点。先算一步，再猜哪一边的误差会先降到千分之一以下。</p>
           <div data-circle-ui="" hidden>
             <label>共同起点　<select data-circle-start="" defaultValue="2,0">
               {[[2,0],[0,2],[3,1],[-2,0],[1,-1],[2,2],[0,0],[1,1]].map(([x,y])=>
@@ -257,8 +258,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           <script defer src="/jacobi-rotation.js"/>
         </details>}
         {shiftNote&&<details className="lecture-toc-chapter na-orbits" id="shift-experiment">
-          <summary>QR 移位实验　第一步降得快，是否先收敛？</summary>
-          <p>对同一个二阶对称矩阵，甲每步取右下角的数作移位，乙始终用同一个数。观察副对角元 b 的正负和大小。若只看右下角，能发现两步一循环吗？</p>
+          <summary><InlineMath tex="QR"/> 移位实验　第一步降得快，是否先收敛？</summary>
+          <p>对同一个二阶对称矩阵，甲每步取右下角的数作移位，乙始终用同一个数。观察副对角元 <InlineMath tex="b"/> 的正负和大小。若只看右下角，能发现两步一循环吗？</p>
           <div data-shift-ui="" hidden>
             <label>初始矩阵　<select data-shift-case="" defaultValue="0">
               <option value="0">习题 5.8　交换矩阵</option>
@@ -295,7 +296,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
               <circle r="4" fill="#10136B"/>
               <rect width="12" height="12" fill="none" stroke="#D97757" strokeWidth="2.2"/>
             </svg>
-            <p>横轴为步数，纵轴为 b 的绝对值。蓝色圆点和橙色方框分别标记甲、乙。每下降一格缩小一千倍。按双精度计算，首次低于百万分之一即停，最多走十四步。停止后保留该步读数。</p>
+            <p>横轴为步数，纵轴为 <InlineMath tex="b"/> 的绝对值。蓝色圆点和橙色方框分别标记甲、乙。每下降一格缩小一千倍。按双精度计算，首次低于百万分之一即停，最多走十四步。停止后保留该步读数。</p>
           </div>
           <noscript>习题 5.8 的末元移位令副对角元在 1 和 −1 之间交替。改为固定移位 0.5，第十四步便小于百万分之一。习题 5.9 的对比曲线见图 5.5。</noscript>
           <p>对照<a href={entryUrl(shiftNote)+'/'}> §5.7 的习题 5.8、5.9 和问题 A</a>，用末元移位的精确递推解释两次实验的差别。</p>
@@ -303,7 +304,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
         </details>}
         {rungeNote&&<details className="lecture-toc-chapter na-orbits" id="runge-experiment">
           <summary>龙格现象　检查了 21 个点，为什么没发现误差？</summary>
-          <p>在 [−5, 5] 上，用 n + 1 个节点插值龙格函数。先保留 n = 20，对照橙色一栏的两个读数。把检查点增至 101 个，哪一个数变了？</p>
+          <p>在 <InlineMath tex="[-5,5]"/> 上，用 <InlineMath tex="n+1"/> 个节点插值龙格函数。先保留 <InlineMath tex="n=20"/>，对照橙色一栏的两个读数。把检查点增至 101 个，哪一个数变了？</p>
           <div data-runge-ui="" hidden>
             <div className="na-controls">
               <button type="button" data-lower="">降 2 次</button>
@@ -335,7 +336,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
               <circle r="4.5" fill="#10136B"/>
               <rect width="10" height="10" fill="none" stroke="#D97757" strokeWidth="2.3"/>
             </svg>
-            <p>横轴是次数 n，纵轴是全区间最大绝对误差，每升一格扩大十倍。蓝色圆点代表切比雪夫零点，橙色方框代表等距节点。试把次数从 10 提高到 20，比较两条曲线。</p>
+            <p>横轴是次数 <InlineMath tex="n"/>，纵轴是全区间最大绝对误差，每升一格扩大十倍。蓝色圆点代表切比雪夫零点，橙色方框代表等距节点。试把次数从 10 提高到 20，比较两条曲线。</p>
             <p>抽查包含两个端点。全段最大值用双精度计算，逐段二分误差对数的导数，至多 60 次，另查两端。读数保留六位小数。极值点左右对称，只列正值。</p>
           </div>
           <noscript>次数为 20 时，21 个等距检查点就是全部等距插值节点，抽查误差为零。两点之间的误差却能达到 59.822309。</noscript>
@@ -379,7 +380,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
         </details>}
         {bestNote&&chebNote&&<details className="lecture-toc-chapter na-orbits" id="minimax-experiment">
           <summary>最佳直线实验　两端都准确，为什么还能改进？</summary>
-          <p>用直线 y = ax + b 逼近区间 [−1, 2] 上的绝对值函数。初始直线连接两个端点。调节斜率和截距，让深蓝色误差折线落在两条橙线之间。</p>
+          <p>用直线 <InlineMath tex="y=ax+b"/> 逼近区间 <InlineMath tex="[-1,2]"/> 上的绝对值函数。初始直线连接两个端点。调节斜率和截距，让深蓝色误差折线落在两条橙线之间。</p>
           <div hidden data-minimax-ui="">
             <svg data-trajectory="" viewBox="0 0 368 258" role="img" aria-label="横轴为位置，纵轴为函数值减去直线值。橙线在正负三分之二处。">
               <path d="M42 22H345 M42 91H345 M42 160H345 M42 229H345 M143 14V235" stroke="currentColor" opacity=".28" fill="none"/>
@@ -394,8 +395,8 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
               {[42,143,345].map(x=><circle key={x} cx={x} r="5" fill="#10136B" stroke="white" strokeWidth="1.2"/>)}
             </svg>
             <div data-minimax-controls="">
-              <label>斜率 a　<output data-a=""/><input type="range" min="-6" max="6" step="1" defaultValue="2" data-slope="" aria-label="斜率 a"/></label>
-              <label>截距 b　<output data-b=""/><input type="range" min="0" max="24" step="1" defaultValue="16" data-intercept="" aria-label="截距 b"/></label>
+              <label>斜率 <InlineMath tex="a"/>　<output data-a=""/><input type="range" min="-6" max="6" step="1" defaultValue="2" data-slope="" aria-label="斜率 a"/></label>
+              <label>截距 <InlineMath tex="b"/>　<output data-b=""/><input type="range" min="0" max="24" step="1" defaultValue="16" data-intercept="" aria-label="截距 b"/></label>
             </div>
             <div className="na-controls">
               <button type="button" data-equalize="">两端等高</button>
@@ -419,7 +420,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
         </details>}
         {weightNote&&projectionNote&&<details className="lecture-toc-chapter na-orbits" id="projection-experiment">
           <summary>加权投影实验　右边用得多，直线会怎样倾斜？</summary>
-          <p>在区间 [−1, 1] 上用直线代替黑色曲线 y = x²。权函数为 1 + tx。把 t 从 0 调到 1，观察左端读数和两项误差各自怎样变化。</p>
+          <p>在区间 <InlineMath tex="[-1,1]"/> 上用直线代替黑色曲线 <InlineMath tex="y=x^2"/>。权函数为 <InlineMath tex="1+tx"/>。把 <InlineMath tex="t"/> 从 0 调到 1，观察左端读数和两项误差各自怎样变化。</p>
           <div hidden data-projection-ui="">
             <svg viewBox="0 0 340 218" data-trajectory="" role="img" aria-labelledby="project-title project-description">
               <title id="project-title">抛物线与三条最佳直线</title>
@@ -438,7 +439,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
               </g>
             </svg>
             <div className="na-controls">
-              <label>权重参数 t　<output data-weight-value=""/><input type="range" min="-20" max="20" step="1" defaultValue="0" data-weight="" aria-label="权重参数 t"/></label>
+              <label>权重参数 <InlineMath tex="t"/>　<output data-weight-value=""/><input type="range" min="-20" max="20" step="1" defaultValue="0" data-weight="" aria-label="权重参数 t"/></label>
               <button type="button" data-reverse="">左右互换</button>
               <button type="button" data-reset="">恢复等权</button>
             </div>
@@ -454,11 +455,11 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
             </div>
             <details>
               <summary>图上的空心圆为什么只沿水平线移动？</summary>
-              <p>最佳直线经过平均输入与平均输出构成的点。平均输入为 t 的三分之一，平均输出始终为三分之一。空心圆标出这个点。</p>
-              <p>三行都按当前权函数计算误差平方的积分。总权重为 2，除以 2 才是平均损失。前两条直线的误差平方为偶函数，其中带 tx 的积分恒为零。最大误差取自整个区间，与权值无关。每格改变 0.05，表中数值保留四位小数。</p>
+              <p>最佳直线经过平均输入与平均输出构成的点。平均输入为 <InlineMath tex="t"/> 的三分之一，平均输出始终为三分之一。空心圆标出这个点。</p>
+              <p>三行都按当前权函数计算误差平方的积分。总权重为 2，除以 2 才是平均损失。前两条直线的误差平方为偶函数，其中带 <InlineMath tex="tx"/> 的积分恒为零。最大误差取自整个区间，与权值无关。每格改变 0.05，表中数值保留四位小数。</p>
             </details>
           </div>
-          <noscript>取 t = 1，加权投影的斜率为 0.4，截距为 0.2。加权平方误差积分降到约 0.1067，左端的绝对误差却升到 1.2。</noscript>
+          <noscript>取 <InlineMath tex="t=1"/>，加权投影的斜率为 0.4，截距为 0.2。加权平方误差积分降到约 0.1067，左端的绝对误差却升到 1.2。</noscript>
           <p>参看<a href={entryUrl(weightNote)+'/'}> §9.1 直线的支点</a>与<a href={entryUrl(projectionNote)+'/'}> §9.5 两种逼近的比较</a>。</p>
           <script defer src="/weighted-projection.js"/>
         </details>}
@@ -492,28 +493,28 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
                 <button type="button" data-reset="">两端点</button>
               </div>
             </div>
-            <p>半间距的平方为 k / 240，k = <output data-step=""/>。</p>
+            <p>半间距的平方为 <InlineMath tex="\frac{k}{240}"/>，<InlineMath tex="k"/> = <output data-step=""/>。</p>
             <div aria-live="polite" aria-atomic="true">
               <p data-verdict=""/>
               <table aria-label="两点等权求积值及准确积分减去求积值的误差">
                 <thead><tr><th scope="col">函数</th><th scope="col">求积值</th><th scope="col">积分减求积</th></tr></thead>
-                <tbody>{['x²','x³','x⁴',<span>e<sup>x</sup></span>].map((name,i)=><tr key={i}><th scope="row">{name}</th><td data-estimate={i}/><td data-difference={i}/></tr>)}</tbody>
+                <tbody>{['x^2','x^3','x^4','e^x'].map((name,i)=><tr key={i}><th scope="row"><InlineMath tex={name}/></th><td data-estimate={i}/><td data-difference={i}/></tr>)}</tbody>
               </table>
             </div>
             <details>
               <summary>为什么两个误差同时变成零？</summary>
-              <p>横坐标按秒标记。把一分钟记作一个单位，令 x 为经过的分钟数，d 为读数时刻到中点的距离。图中的抛物线是 (x − 1/2)²，橙线高度为 d²，虚线高度为 1/12。用 k 表示滑块读数，每格让 d² 改变 1/240，取 k = 20 时恰好得到高斯点。</p>
-              <p>关于中点的奇次项都相消，常数项总能算准。橙线到达虚线时，二次项也算准了，所以任意三次多项式都能算准。四次项还差 1/180。</p>
-              <p>计算用未舍入的时刻，每点权重均为 1/2。表中积分区间为 [0, 1]，误差为正表示少算。结果保留六位小数。</p>
+              <p>横坐标按秒标记。把一分钟记作一个单位，令 <InlineMath tex="x"/> 为经过的分钟数，<InlineMath tex="d"/> 为读数时刻到中点的距离。图中的抛物线是 <InlineMath tex="\left(x-\frac{1}{2}\right)^2"/>，橙线高度为 <InlineMath tex="d^2"/>，虚线高度为 <InlineMath tex="\frac{1}{12}"/>。用 <InlineMath tex="k"/> 表示滑块读数，每格让 <InlineMath tex="d^2"/> 改变 <InlineMath tex="\frac{1}{240}"/>，取 <InlineMath tex="k=20"/> 时恰好得到高斯点。</p>
+              <p>关于中点的奇次项都相消，常数项总能算准。橙线到达虚线时，二次项也算准了，所以任意三次多项式都能算准。四次项还差 <InlineMath tex="\frac{1}{180}"/>。</p>
+              <p>计算用未舍入的时刻，每点权重均为 <InlineMath tex="\frac{1}{2}"/>。表中积分区间为 <InlineMath tex="[0,1]"/>，误差为正表示少算。结果保留六位小数。</p>
             </details>
           </div>
-          <noscript>两个高斯点约在第 12.68 秒和第 47.32 秒。取精确的两个时刻，三次及以下多项式都能算准，四次单项式的积分会少算 1/180。</noscript>
+          <noscript>两个高斯点约在第 12.68 秒和第 47.32 秒。取精确的两个时刻，三次及以下多项式都能算准，四次单项式的积分会少算 <InlineMath tex="\frac{1}{180}"/>。</noscript>
           <p>参看<a href={entryUrl(gaussIntro)+'/'}> §10.1 两次测速</a>与<a href={entryUrl(gaussDirect)+'/'}> §10.3 从矩条件求节点</a>。</p>
           <script defer src="/gauss-nodes.js"/>
         </details>}
         {splineIntro&&cubicNote&&<details className="lecture-toc-chapter na-orbits" id="spline-experiment">
           <summary>样条端点实验　里程表怎么会倒退？</summary>
-          <p>时间和路程都以全程为单位。出发、半程时刻、结束时的里程是 0、1/8、1。固定起点加速度为零，只调终点加速度 r。试着让橙线从一开始就向上走。</p>
+          <p>时间和路程都以全程为单位。出发、半程时刻、结束时的里程是 0、<InlineMath tex="\frac{1}{8}"/>、1。固定起点加速度为零，只调终点加速度 <InlineMath tex="r"/>。试着让橙线从一开始就向上走。</p>
           <div hidden data-spline-ui="">
             <svg viewBox="0 0 340 226" data-trajectory="" role="img" aria-labelledby="spline-title spline-reading">
               <title id="spline-title">出发后前三分之一时间的里程。蓝线为时间的三次方，橙线为调整后的样条，圆点是四分之一时刻的读数。</title>
@@ -529,9 +530,9 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
               </g>
               <circle data-quarter="" cx="249" r="5" fill="#D97757" stroke="#fff" strokeWidth="1.4"/>
             </svg>
-            <p>横轴为时间，纵轴为里程。图中只放大最初三分之一段时间。蓝线是 x³，橙线是当前样条，圆点标出四分之一时刻。</p>
+            <p>横轴为时间，纵轴为里程。图中只放大最初三分之一段时间。蓝线是 <InlineMath tex="x^3"/>，橙线是当前样条，圆点标出四分之一时刻。</p>
             <div className="na-controls">
-              <label>终点加速度 r = <output data-end-value=""/><input type="range" min="0" max="80" step="1" defaultValue="0" data-end="" aria-label="终点加速度"/></label>
+              <label>终点加速度 <InlineMath tex="r"/> = <output data-end-value=""/><input type="range" min="0" max="80" step="1" defaultValue="0" data-end="" aria-label="终点加速度"/></label>
               <div className="na-controls">
                 <button type="button" data-natural="">自然边界</button>
                 <button type="button" data-zero="">圆点归零</button>
@@ -544,21 +545,21 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
             </div>
             <details>
               <summary>怎样判断全程都没有倒退？</summary>
-              <p>每段加速度都是直线。中点加速度为 (18 − r) / 4，滑块范围内它始终为正。两个端点的加速度也非负，所以速度最低时就是出发时。</p>
-              <p>出发速度是 (r − 6) / 48。圆点归零只需 r = 2，直到 r = 6，速度才不再为负。滑块每格为 0.1，显示值保留六位小数，判定使用未舍入值。</p>
+              <p>每段加速度都是直线。中点加速度为 <InlineMath tex="\frac{18-r}{4}"/>，滑块范围内它始终为正。两个端点的加速度也非负，所以速度最低时就是出发时。</p>
+              <p>出发速度是 <InlineMath tex="\frac{r-6}{48}"/>。圆点归零只需 <InlineMath tex="r=2"/>，直到 <InlineMath tex="r=6"/>，速度才不再为负。滑块每格为 0.1，显示值保留六位小数，判定使用未舍入值。</p>
             </details>
           </div>
-          <noscript>自然边界下，出发速度为 −1/8，里程在六分之一时刻降至 −1/72。把终点加速度改成 6，就能还原 x³。</noscript>
+          <noscript>自然边界下，出发速度为 <InlineMath tex="-\frac{1}{8}"/>，里程在六分之一时刻降至 <InlineMath tex="-\frac{1}{72}"/>。把终点加速度改成 6，就能还原 <InlineMath tex="x^3"/>。</noscript>
           <p>参看<a href={entryUrl(splineIntro)+'/'}> §11.1 三个里程读数</a>与<a href={entryUrl(cubicNote)+'/'}> §11.4 自然三次样条</a>。</p>
           <script defer src="/spline-endpoints.js"/>
         </details>}
         {eulerNote&&rkNote&&<details className="lecture-toc-chapter na-orbits" id="ode-experiment">
           <summary>单步法实验　一直在衰减的量，为什么越算越大？</summary>
-          <p>一杯热水与室温的温差从 1 开始，满足 y′ = −8y。把一小时等分成 N 步。先让显式欧拉法走 4 步，再试 3 步、8 步和 32 步。哪一次温差始终为正？</p>
+          <p>一杯热水与室温的温差从 1 开始，满足 <InlineMath tex="y'=-8y"/>。把一小时等分成 <InlineMath tex="N"/> 步。先让显式欧拉法走 4 步，再试 3 步、8 步和 32 步。哪一次温差始终为正？</p>
           <div hidden data-ode-ui="">
             <div className="na-controls">
               <label>图中方法　<select data-method="" defaultValue="0"><option value="0">显式欧拉</option><option value="1">隐式梯形</option><option value="2">经典四阶</option></select></label>
-              <label>步数 N = <output data-size=""/><input type="range" min="3" max="64" step="1" defaultValue="4" data-steps="" aria-label="一小时内的步数"/></label>
+              <label>步数 <InlineMath tex="N"/> = <output data-size=""/><input type="range" min="3" max="64" step="1" defaultValue="4" data-steps="" aria-label="一小时内的步数"/></label>
               <div className="na-controls">
                 {[3,4,8,32].map(n=><button key={n} type="button" {...{['data-n'+n]:''}}>{n} 步</button>)}
               </div>
@@ -586,7 +587,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
             <details>
               <summary>终值接近零，为什么仍要检查中间各步？</summary>
               <p>精确解在一小时后约为 0.00033546。走 8 步时，显式欧拉法第一步就把温差算成零，但此时真值还约有 0.36787944。只比较终值就会漏掉这个偏差。</p>
-              <p>显式欧拉法每一步乘以 1 − 8/N。步数大于 4 才能让振幅缩小，大于 8 才始终为正。隐式梯形法每一步乘以 (N − 4)/(N + 4)，振幅总会缩小，取 3 步仍会变号。</p>
+              <p>显式欧拉法每一步乘以 <InlineMath tex="1-\frac{8}{N}"/>。步数大于 4 才能让振幅缩小，大于 8 才始终为正。隐式梯形法每一步乘以 <InlineMath tex="\frac{N-4}{N+4}"/>，振幅总会缩小，取 3 步仍会变号。</p>
               <p>最大误差取全部节点上近似值与真值之差的绝对值的最大值。按双精度计算，最后显示八位小数。同样的步数下，经典四阶法每步需算四次斜率。</p>
             </details>
           </div>
@@ -596,13 +597,13 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
         </details>}
         {stiffNote&&implicitNote&&<details className="lecture-toc-chapter na-orbits" id="stiff-experiment">
           <summary>刚性实验　真值还有 0.715，为什么会算出 −27776？</summary>
-          <p>表 12.1 的方程组有快慢两种衰减速度。慢分量起初是 1，快分量起初只有 δ。先看第 8 步，再往前走到第 12 步。把扰动关掉，再看两种方法的第一读数。</p>
+          <p>表 12.1 的方程组有快慢两种衰减速度。慢分量起初是 1，快分量起初只有 <InlineMath tex="\delta"/>。先看第 8 步，再往前走到第 12 步。把扰动关掉，再看两种方法的第一读数。</p>
           <div hidden data-stiff-ui="">
             <div className="na-controls">
-              <label>步长 h　<select data-scale="" defaultValue="56">
+              <label>步长 <InlineMath tex="h"/>　<select data-scale="" defaultValue="56">
                 <option value="56">0.004（教材）</option><option value="2">1 / 7000（临界）</option><option value="1.4">0.0001（衰减）</option>
               </select></label>
-              <label>初始扰动 δ　<select data-noise="" defaultValue="fit">
+              <label>初始扰动 <InlineMath tex="\delta"/>　<select data-noise="" defaultValue="fit">
                 <option value="fit">由表末值反推</option><option value="none">无扰动</option><option value="tiny">正的万亿分之一</option>
               </select></label>
               <label>第 <output data-index=""/> 步<input data-step="" type="range" min="0" max="12" step="1" defaultValue="8" aria-label="观察第几步"/></label>
@@ -626,7 +627,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
             </svg>
             <p>横轴为步数，纵轴为快分量绝对值的常用对数。橙线表示显式欧拉，蓝线表示隐式欧拉。纵坐标到达 0 时，快分量的绝对值已达到 1。</p>
             <div id="stiff-reading" aria-live="polite" aria-atomic="true">
-              <p>δ = <strong data-delta=""/>。第 <strong data-now=""/> 步，时间为 <strong data-x=""/>。<span data-verdict=""/></p>
+              <p><InlineMath tex="\delta"/> = <strong data-delta=""/>。第 <strong data-now=""/> 步，时间为 <strong data-x=""/>。<span data-verdict=""/></p>
               <table>
                 <thead><tr><th scope="col">方法</th><th scope="col">快分量</th><th scope="col">第一读数</th></tr></thead>
                 <tbody>{['显式','隐式','真解'].map((name,i)=><tr key={name}><th scope="row">{name}</th>
@@ -635,24 +636,24 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
             </div>
             <details>
               <summary>如何复算图中的数？</summary>
-              <p>第一读数等于慢、快两项之和，两项分别满足 y′ = −7y 和 y′ = −14000y。每走一步，把衰减率乘步长记作 q，显式法乘 1 − q，隐式法乘 1 / (1 + q)，真解乘 exp(−q)。改变步长后，同一步数对应的实际时间也会改变。</p>
-              <p>教材步长下，令显式法第 12 步等于表末的 −27776.357，便可反推 δ。这个假设能解释表中读数，原机各次舍入的细节仍未知。切换步长会保留同一个 δ。分开计算两项可避免初始加法把微小扰动舍掉。</p>
-              <p>使用双精度递推，不在中途取整。快分量用科学记数法，第一读数保留六位小数。δ 为零时快分量始终为零，对数无定义，因此不画曲线。</p>
+              <p>第一读数等于慢、快两项之和，两项分别满足 <InlineMath tex="y'=-7y"/> 和 <InlineMath tex="y'=-14000y"/>。每走一步，把衰减率乘步长记作 <InlineMath tex="q"/>，显式法乘 <InlineMath tex="1-q"/>，隐式法乘 <InlineMath tex="\frac{1}{1+q}"/>，真解乘 <InlineMath tex="\exp(-q)"/>。改变步长后，同一步数对应的实际时间也会改变。</p>
+              <p>教材步长下，令显式法第 12 步等于表末的 −27776.357，便可反推 <InlineMath tex="\delta"/>。这个假设能解释表中读数，原机各次舍入的细节仍未知。切换步长会保留同一个 <InlineMath tex="\delta"/>。分开计算两项可避免初始加法把微小扰动舍掉。</p>
+              <p>使用双精度递推，不在中途取整。快分量用科学记数法，第一读数保留六位小数。<InlineMath tex="\delta"/> 为零时快分量始终为零，对数无定义，因此不画曲线。</p>
             </details>
           </div>
-          <noscript>在教材的步长下，显式法每步把快分量乘以 −55，隐式法则乘以 1/57。没有快分量时，两法都只看到缓慢衰减。</noscript>
+          <noscript>在教材的步长下，显式法每步把快分量乘以 −55，隐式法则乘以 <InlineMath tex="\frac{1}{57}"/>。没有快分量时，两法都只看到缓慢衰减。</noscript>
           <p>参看<a href={entryUrl(stiffNote)+'/'}> §12.11 刚性方程组</a>、<a href={entryUrl(implicitNote)+'/'}> §12.12 隐式龙格–库塔法</a>。</p>
           <script defer src="/stiff-modes.js"/>
         </details>}
         {errorNote&&numerovNote&&<details className="lecture-toc-chapter na-orbits" id="boundary-experiment">
           <summary>边值问题实验　三点公式能算到四阶吗？</summary>
-          <p>两端固定为零，在单位区间解 −y″ = g。先用四次真解，再换成六次真解。将网格加密一倍，比较两种方法的最大误差缩小了几倍。</p>
+          <p>两端固定为零，在单位区间解 <InlineMath tex="-y''=g"/>。先用四次真解，再换成六次真解。将网格加密一倍，比较两种方法的最大误差缩小了几倍。</p>
           <div hidden data-boundary-ui="">
             <div className="na-controls">
               <label>真解　<select data-case="" defaultValue="4">
                 <option value="4">x²(1 − x)²</option><option value="6">x⁶ − x</option>
               </select></label>
-              <label>等分数 n = <output data-size=""/><input data-mesh="" type="range" min="2" max="64" step="2" defaultValue="8" aria-label="网格等分数"/></label>
+              <label>等分数 <InlineMath tex="n"/> = <output data-size=""/><input data-mesh="" type="range" min="2" max="64" step="2" defaultValue="8" aria-label="网格等分数"/></label>
               <div className="na-controls">{[2,8,16,32,64].map(n=><button key={n} type="button" data-jump={n}>{n} 段</button>)}</div>
             </div>
             <svg viewBox="0 0 340 222" data-trajectory="" role="img" aria-labelledby="boundary-title boundary-reading">
@@ -668,7 +669,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
               <polyline data-curve="1" fill="none" stroke="#D97757" strokeWidth="2.5" strokeDasharray="6 4"/>
               {['#10136B','#D97757'].map((color,i)=><circle key={i} data-mid={i} cx="185" r="4.5" fill={color} stroke="white"/>)}
             </svg>
-            <p>横轴是位置，圆点标记中点。纵轴将每个节点的绝对误差除以步长的相应次幂，蓝实线除以 h²，橙虚线除以 h⁴。表中列出未经缩放的最大绝对误差。</p>
+            <p>横轴是位置，圆点标记中点。纵轴将每个节点的绝对误差除以步长的相应次幂，蓝实线除以 <InlineMath tex="h^2"/>，橙虚线除以 <InlineMath tex="h^4"/>。表中列出未经缩放的最大绝对误差。</p>
             <div id="boundary-reading" aria-live="polite" aria-atomic="true">
               <table>
                 <thead><tr><th scope="col">网格</th><th scope="col">中心差分</th><th scope="col">四阶法</th></tr></thead>
@@ -680,17 +681,17 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
             </div>
             <details>
               <summary>怎样从原方程算出图中的点？</summary>
-              <p>四次与六次两例的 g 分别为 −2 + 12x − 12x² 和 −30x⁴。三对角矩阵主对角为 2，两条邻对角为 −1。中心差分在右端填入 h² 乘以该点的 g。四阶法先把左、中、右的 g 按 1、10、1 加权求和再除以 12。</p>
-              <p>对 n 段和 2n 段分别用追赶法求解，每次用时与存储量都随段数线性增长。使用双精度，中途不取整。误差比取粗网格最大误差除以细网格最大误差。理论误差为零时保留浮点计算值，不给误差比。</p>
+              <p>四次与六次两例的 <InlineMath tex="g"/> 分别为 <InlineMath tex="-2+12x-12x^2"/> 和 <InlineMath tex="-30x^4"/>。三对角矩阵主对角为 2，两条邻对角为 −1。中心差分在右端填入 <InlineMath tex="h^2"/> 乘以该点的 <InlineMath tex="g"/>。四阶法先把左、中、右的 <InlineMath tex="g"/> 按 1、10、1 加权求和再除以 12。</p>
+              <p>对 <InlineMath tex="n"/> 段和 <InlineMath tex="2n"/> 段分别用追赶法求解，每次用时与存储量都随段数线性增长。使用双精度，中途不取整。误差比取粗网格最大误差除以细网格最大误差。理论误差为零时保留浮点计算值，不给误差比。</p>
             </details>
           </div>
-          <noscript>四次真解下，中心差分最大误差为 h² 的四分之一，四阶法在精确运算下没有误差。换成六次真解，四阶法最大误差等于 h⁴ 的八分之三。</noscript>
+          <noscript>四次真解下，中心差分最大误差为 <InlineMath tex="h^2"/> 的四分之一，四阶法在精确运算下没有误差。换成六次真解，四阶法最大误差等于 <InlineMath tex="h^4"/> 的八分之三。</noscript>
           <p>参看<a href={entryUrl(errorNote)+'/'}> §13.3 误差分析</a>、<a href={entryUrl(numerovNote)+'/'}> §13.8 注记</a>。</p>
           <script defer src="/boundary-mesh.js"/>
         </details>}
         {dualNote&&finalNote&&<details className="lecture-toc-chapter na-orbits" id="fem-experiment">
           <summary>自适应网格实验　该把哪一段再分成两半</summary>
-          <p>例 14.1 中，弦的两端取零，方程为 −u″ + 20u′ + 10u = 1。从十等分开始，先找出变化最剧烈的地方，再看误差上界选中了哪些单元。</p>
+          <p>例 14.1 中，弦的两端取零，方程为 <InlineMath tex="-u''+20u'+10u=1"/>。从十等分开始，先找出变化最剧烈的地方，再看误差上界选中了哪些单元。</p>
           <div hidden data-fem-ui="">
             <div className="na-controls">
               <label>容许误差　<select data-tol="" defaultValue="0.0001">
@@ -742,7 +743,7 @@ export function NumericalAnalysisDirectory({items}:{items:PublicEntry[]}) {
           title={'第'+c.number+'章　'+c.title} open={c.sections.some(s=>notes.has(s.sourcePath))}>
           {c.sections.map(s=><CourseSection key={s.number} number={s.number} title={s.title}
             page={s.page} note={notes.get(s.sourcePath)}>
-            {s.subsections?.map(sub=><div key={sub.number}>§{sub.number} {sub.title}（第 {sub.page} 页）</div>)}
+            {s.subsections?.map(sub=><div key={sub.number}>§{sub.number} <MathLabel text={sub.title}/>（第 {sub.page} 页）</div>)}
           </CourseSection>)}
           <CourseRow page={c.exercises}>
             {review&&exerciseIds?.[c.number-1]?<a href={entryUrl(review)+'/#'+exerciseIds[c.number-1]}>本章习题与解答</a>:'本章习题'}

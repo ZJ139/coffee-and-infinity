@@ -1,3 +1,4 @@
+import {MathLabel} from './MathLabel';
 import React from 'react';
 import {sections, tagsOf, formatDate, formatSize} from './model';
 import type {PublicEntry} from './content';
@@ -58,6 +59,9 @@ export function SiteHeader({path}:{path:string}) {
       <defs>
         <filter id="reader-math-ink" colorInterpolationFilters="sRGB">
           <feComponentTransfer><feFuncA id="reader-math-alpha" type="gamma" exponent="1"/></feComponentTransfer>
+        </filter>
+        <filter id="reader-light-ink" colorInterpolationFilters="sRGB">
+          <feComponentTransfer><feFuncA type="gamma" exponent="1.18"/></feComponentTransfer>
         </filter>
       </defs>
     </svg>
@@ -122,7 +126,7 @@ export function ArticleHeading({entry,attachment}:{entry:PublicEntry;attachment:
   return <>
     <header className="article-header">
       <span className="eyebrow">{split ? [title[0],title[1],title[3]].join(' · ') : entry.subject || sections[entry.section]}</span>
-      <h1>{split ? title[2] : entry.title}</h1>
+      <h1>{split ? title[2] : entry.section==='english'?entry.title:<MathLabel text={entry.title} mathFont={entry.mathFont}/>}</h1>
     </header>
     <div className="article-tools">
       <details className="article-info">

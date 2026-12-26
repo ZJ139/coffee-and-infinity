@@ -914,5 +914,5 @@ $$
 
 - 主来源为所提供的[《数学类 CMC 真题汇总》对应两页](/files/problems/数学类CMC真题汇总.pdf#page=116)，逐题保留其题意与参数范围。原附件字节保持不变。
 - 另核对[第十四届数学 A 类试题及参考答案下载页](https://www.cmathc.org.cn/stxz/247.html)所链接的十页扫描件：首页记录 150 分钟与各题分值，第九页明确给出第六题积分上限为 $3$，第十页区分周期平均值的两种情形。该站是资料转载站，本文不将其表述为官方发布渠道。
-- 第四题的倒数多项式方法可参看 Keith Conrad 的[《Irreducibility of xⁿ − x − 1》](https://kconrad.math.uconn.edu/blurbs/ringtheory/irredselmerpoly.pdf)。本文把所需恒等式、整系数约束与互素性论证完整写出；教学说明与考场建议为本文整理，不宣称首创这一方法。
+- 第四题的倒数多项式方法可参看 Keith Conrad 的[《Irreducibility of $x^n-x-1$》](https://kconrad.math.uconn.edu/blurbs/ringtheory/irredselmerpoly.pdf)。本文把所需恒等式、整系数约束与互素性论证完整写出；教学说明与考场建议为本文整理，不宣称首创这一方法。
 - 第五题采用整数格与余数格的重新编号证明；第六题在所需有界性下证明统一估计，并用间隔 $3/2$ 上的无界增量处理零平均值分支。数值检查仅用于排错，不作为证明。

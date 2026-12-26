@@ -1034,11 +1034,11 @@ try{
   const exerciseLinks=new Set();
   for(const {path,text,pdf,href} of entries){
     const id=path.slice(dir.length,-3);
-    const prose=page.locator('article .prose[data-math-font="cm-ams"]');
+    const prose=page.locator('article div.prose[data-math-font="cm-ams"]');
     await visit(href,async()=>{
       assert.ok(await link(directory),path);
       assert.equal(await prose.count(),1);
-      assert.equal((await page.locator('article h1').innerText()).trim(),text.match(/^title: "(.+)"$/m)[1]);
+      assert.equal(await page.locator('article h1').evaluate(h=>h.querySelector('[data-plain-label]')?.dataset.plainLabel??h.innerText.trim()),text.match(/^title: "(.+)"$/m)[1]);
     });
     const result=await retry(async()=>{
       const state=await prose.evaluate(async node=>{
@@ -1049,6 +1049,7 @@ try{
         return {
           missing:images.filter((img,i)=>loaded[i].status==='rejected'||!img.naturalWidth).map(i=>i.src),
           svg:node.querySelectorAll('img.latex-svg').length,
+          labels:node.querySelectorAll('[data-math-label] img.latex-svg').length,
           mathml:node.querySelectorAll('math').length,
           figures:node.querySelectorAll('img.article-figure').length,
           errors:node.querySelectorAll('.katex-error').length,
@@ -1064,7 +1065,7 @@ try{
       }
       return state;
     });
-    assert.equal(result.svg,(text.match(/\$\$?/g)||[]).length/2);
+    assert.equal(result.svg-result.labels,(text.match(/\$\$?/g)||[]).length/2);
     assert.equal(result.svg,result.mathml);
     assert.equal(result.errors,0);
     assert.equal(result.figures,(text.match(/^!\[/gm)||[]).length);

@@ -1,3 +1,4 @@
+import {MathLabel} from './MathLabel';
 import {CourseChapter,CourseRow} from './CourseToc';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
@@ -33,7 +34,7 @@ function ExerciseLinks({chapters}: {chapters: number[]}) {
           const section=number+'.'+(i+1);
           return <CourseRow key={section} id={'exercise-'+number+'-'+(i+1)} page={page}
             resource={<a aria-label={'§'+section+' 习题 PDF'} href={'/files/problems/'+encodeURIComponent(file)+'#page='+page}>PDF</a>}>
-            §{section} {label}
+            §{section} <MathLabel text={label}/>
           </CourseRow>;
         })}
       </div>;
@@ -58,7 +59,7 @@ export function UstcAnalysisDirectory({items}: {items: PublicEntry[]}) {
             return <CourseChapter key={topic.id} id={topic.id} title={topic.title} open={chapters.length>0}>
               {chapters.length?chapters.map(entry=><CourseRow key={entry.id}
                 resource={entry.attachmentPath&&<a aria-label={entry.title+' PDF'} href={'/files/'+entry.attachmentPath}>PDF</a>}>
-                <a href={entryUrl(entry)+'/'}>{entry.title}</a>
+                <a href={entryUrl(entry)+'/'}><MathLabel text={entry.title}/></a>
               </CourseRow>):<p>知识讲义待编入</p>}
               <ExerciseLinks chapters={topic.exercises}/>
             </CourseChapter>;

@@ -37,6 +37,33 @@ test('CS indexes, search and lesson links agree and remain readable without clie
   }
 });
 
+test('Python unit shortcuts cover every lesson once, with a separate closed self-check',()=>{
+  const track=tracks.find(t=>t.id==='python')!;
+  const course=lessons.filter(l=>l.track===track);
+  assert.equal(course.length,17);
+  const directory=render(createElement(CsCourse,{track}));
+  const fragments=(html:string)=>[...html.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
+  const units=[...directory.matchAll(/<details class="lecture-toc-chapter" id="([^"]+)"[^>]*>(.*?)<\/details>/gs)];
+  assert.deepEqual(units.map(m=>m[1]),['lessons','python-functions','python-motion','python-weather','python-campus','python-budget']);
+  assert.deepEqual(fragments(directory),units.map(m=>m[1]));
+  const groups=units.map(m=>[...m[2].matchAll(/data-cs-lesson="([^"]+)"/g)].map(link=>link[1]));
+  assert.deepEqual(groups.map(g=>g.length),[3,3,2,3,3,3]);
+  assert.deepEqual(groups.flat(),course.map(l=>l.key));
+  for(const l of course){
+    assert.ok(l.review,l.key);
+    for(const text of [l.review.question,l.review.answer]){
+      assert.ok(text.trim(),l.key);
+      assert.equal(text.split('`').length%2,1,l.key);
+    }
+    const html=render(createElement(CsLesson,{lesson:l}));
+    assert.deepEqual(fragments(html),['cs-sample','cs-editor-title','cs-review'],l.key);
+    for(const id of fragments(html))assert.equal(html.split('id="'+id+'"').length,2,l.key);
+    const review=html.split('id="cs-review">')[1].split('</section>')[0];
+    assert.match(review,/<p>.+?<\/p><details><summary>核对答案<\/summary><p>.+?<\/p><\/details>/s,l.key);
+    assert.match(review,/<details><summary>进阶思考<\/summary>/,l.key);
+  }
+});
+
 test('the motion project reuses existing lesson URLs, progress keys and public checks',()=>{
   const project=render(createElement(CsMotion));
   assert.ok(render(createElement(CsHome)).includes('href="'+motionUrl+'"'));

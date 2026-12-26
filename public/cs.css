@@ -54,6 +54,12 @@
 .cs-text h1 {font-size:clamp(26px,3.2vw,36px);margin-block:8px 20px}
 .cs-text p,.cs-studio p,.cs-more p {margin:0 0 calc(.8em * var(--flow));white-space:pre-line}
 .cs-text h2:not(:first-child) {margin:1.25em 0 .5em}
+.cs-shortcuts {display:flex;flex-wrap:wrap;gap:0 1.25em;margin:-.35em 0 .65em;font-size:17px}
+.cs-shortcuts a {display:inline-flex;align-items:center;min-height:44px;color:var(--s-navy)}
+.cs-steps {margin:0;padding-inline-start:1.6em;list-style:decimal}
+.cs-steps li {padding-inline-start:.3em}
+.cs-steps li::marker {font-weight:400;color:var(--rust)}
+.cs-lesson :is(#cs-review,#cs-sample,#cs-editor-title) {scroll-margin-top:24px}
 .cs :is(pre,textarea,code) {font-family:var(--mono);font-variant-ligatures:none;letter-spacing:normal}
 .cs p code {color:var(--s-navy);font-size:.89em;white-space:pre-wrap}
 .cs pre {margin:0;font-size:16px;line-height:1.65;tab-size:4}
@@ -116,7 +122,7 @@
   .cs-filename label {font-size:14px}
 }
 @media print {
-  .cs button,.cs-start,.cs-bottom,#cs-side,.cs-status,#cs-save {display:none}
+  .cs button,.cs-start,.cs-bottom,#cs-side,.cs-status,#cs-save,.cs-shortcuts {display:none}
   .cs-hero,.cs-tracks,.cs-duo,.cs-lab .cs-duo {display:block}
   .cs pre.cs-code {white-space:pre-wrap}
 }

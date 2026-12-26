@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 // sans option needs to typeset Greek subscripts and large operators.
 export async function verifyReaderMath(browser, base, output) {
   await verifyResidualBounds(browser, base, output);
+  await verifyPrimesAndLinks(browser, base, output);
   const pages = [
     ['real-functions', 'ch01-s1', '\\varlimsup', '⋂⋃⋃⋂'],
     ['real-functions-v1', 'ch01-s1', '(1.1.12)', '⋂⋃⋃⋂'],
@@ -187,6 +188,63 @@ export async function verifyResidualBounds(browser,base,output) {
     await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.locator('.reader-native,.reader-typeset,.reader-tex:visible').count(),0);
     assert.ok(await img.isVisible());
+    assert.deepEqual(errors,[]);
+  } finally {await page.close()}
+}
+
+// Keep the original baseline of prime-bearing expressions even after
+// switching back from KaTeX. Use real links that move between containers.
+async function verifyPrimesAndLinks(browser,base,output) {
+  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  async function visit(source) {
+    const id=createHash('sha256').update('notes/'+source+'.md').digest('hex').slice(0,24);
+    const response=await page.goto(new URL('notes/'+id+'/',base).href,{waitUntil:'domcontentloaded'});
+    assert.equal(response.status(),200);
+  }
+  async function choose(mode) {
+    await page.locator('.type-button').click();
+    await page.locator('[data-choice=math] button[value='+mode+']').click();
+    await page.locator('[aria-label="关闭阅读设置"]').click();
+  }
+  try {
+    await visit('numerical-analysis/ch06-s5');
+    const all=page.locator('.prose .katex');
+    const prime=all.filter({hasText:'′'}).first();
+    const svg=prime.locator('.latex-svg');
+    const src=await svg.getAttribute('src');
+    await choose('katex');
+    await prime.scrollIntoViewIfNeeded();
+    await prime.locator('.reader-tex').waitFor();
+    for(const [mode,width] of [['lm',390],['stix',1440]]) {
+      await page.setViewportSize({width,height:850});
+      await choose(mode);
+      await page.locator('.prose .reader-native math').first().waitFor();
+      await svg.evaluate(img=>img.decode());
+      const annotations=await all.evaluateAll(nodes=>nodes.filter(el=>
+        /[′″‴⁗]/u.test(el.querySelector('semantics').firstElementChild.textContent)
+      ).map(el=>el.querySelector('.latex-svg').getBoundingClientRect().width>0?
+        el.querySelector('annotation').textContent:null));
+      assert.ok(!annotations.includes(null),mode+' hidden derivative');
+      for(const needle of ["f'","f''","p_n'"])assert.ok(annotations.some(s=>s.includes(needle)),needle);
+      assert.equal(await svg.getAttribute('src'),src);
+      assert.ok(await page.locator('.prose [data-math-operator]').filter({hasText:'sin'}).count()>0);
+      await prime.locator('..').screenshot({path:output+'/prime-'+mode+'.png'});
+    }
+    await visit('real-functions-v1/ch01-s4');
+    const link=page.locator('.chapter-sidebar .toc-list a:has(.katex)').first();
+    await link.waitFor();
+    assert.equal(await link.locator('.katex').count(),2);
+    assert.ok(await link.evaluate(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))!==null));
+    assert.deepEqual(await link.evaluate(a=>[getComputedStyle(a).fontWeight,getComputedStyle(a).webkitTextStrokeWidth]),['350','0px']);
+    await choose('lm');
+    await link.locator('.reader-native math').first().waitFor();
+    await choose('sans');
+    await link.locator('.latex-svg').first().waitFor();
+    assert.equal(await page.locator('[data-math-message]').textContent(),'');
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.prose .toc-list .latex-svg').first().waitFor();
     assert.deepEqual(errors,[]);
   } finally {await page.close()}
 }

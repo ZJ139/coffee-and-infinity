@@ -297,7 +297,7 @@ $$
 
 有限的 $\lambda$ 不表示点 $B$。
 
-[![图4：定比采用教材的有向向量约定：$\overrightarrow{AC}=\lambda\overrightarrow{CB}$；正比内分，负比外分。](/figures/analytic-geometry/theorems/ch1-section-ratio.svg)](/figures/analytic-geometry/theorems/ch1-section-ratio.svg)
+[![图4：有向线段 AC 与 CB 的比例关系。正比对应内分，负比对应外分。](/figures/analytic-geometry/theorems/ch1-section-ratio.svg)](/figures/analytic-geometry/theorems/ch1-section-ratio.svg)
 
 图4：定比采用教材的有向向量约定：$\overrightarrow{AC}=\lambda\overrightarrow{CB}$；正比内分，负比外分。
 
@@ -377,7 +377,7 @@ $$
 
 $\mathbf a_1$ 称为沿 $\mathbf e$ 的内射影，记为 $\mathcal P_{\mathbf e}(\mathbf a)$；$\mathbf a_2$ 称为沿 $\mathbf e$ 的外射影。唯一实数 $\mu$ 使 $\mathbf a_1=\mu\mathbf e$，称为 $\mathbf a$ 在方向 $\mathbf e$ 上的分量，记作 $\Pi_{\mathbf e}(\mathbf a)$。内射影是向量，分量是有正负号的实数。
 
-[![图7：向量的内射影与外射影：实线箭头为 $\mathbf a,\mathbf a_1$，虚线箭头为平移后的 $\mathbf a_2$；分量是 $\mathbf a_1$ 沿单位方向 $\mathbf e$ 的带符号长度。](/figures/analytic-geometry/theorems/ch1-projection.svg)](/figures/analytic-geometry/theorems/ch1-projection.svg)
+[![图7：实线箭头表示原向量和内射影，虚线箭头表示平移后的外射影。分量是内射影沿单位方向的带符号长度。](/figures/analytic-geometry/theorems/ch1-projection.svg)](/figures/analytic-geometry/theorems/ch1-projection.svg)
 
 图7：向量的内射影与外射影：实线箭头为 $\mathbf a,\mathbf a_1$，虚线箭头为平移后的 $\mathbf a_2$；分量是 $\mathbf a_1$ 沿单位方向 $\mathbf e$ 的带符号长度。
 
@@ -465,9 +465,9 @@ $$
 
 非退化三角形的三条高所在的直线交于一点。该点称为垂心；结论适用于锐角、直角、钝角三角形，高线允许延长到三角形外部。
 
-[![图8：以锐角三角形为示意，三条高交于同一点 M；一般结论同样适用于直角和钝角三角形。](/figures/analytic-geometry/theorems/ch1-orthocenter.svg)](/figures/analytic-geometry/theorems/ch1-orthocenter.svg)
+[![图8：锐角三角形的三条高交于垂心 M。](/figures/analytic-geometry/theorems/ch1-orthocenter.svg)](/figures/analytic-geometry/theorems/ch1-orthocenter.svg)
 
-图8：以锐角三角形为示意，三条高交于同一点 M；一般结论同样适用于直角和钝角三角形。
+图8：以锐角三角形为示意，三条高交于同一点 $M$；一般结论同样适用于直角和钝角三角形。
 
 #### 1.3.9 仿射坐标中的内积
 
@@ -763,9 +763,9 @@ $$
 S_{ABC}^2=S_{OAB}^2+S_{OBC}^2+S_{OCA}^2.
 $$
 
-[![图11：三条侧棱两两垂直的三棱锥；蓝色面为斜面 ABC。](/figures/analytic-geometry/theorems/ch1-right-tetrahedron.svg)](/figures/analytic-geometry/theorems/ch1-right-tetrahedron.svg)
+[![图11：三条侧棱两两垂直，蓝色三角形 ABC 是三棱锥的斜面。](/figures/analytic-geometry/theorems/ch1-right-tetrahedron.svg)](/figures/analytic-geometry/theorems/ch1-right-tetrahedron.svg)
 
-图11：三条侧棱两两垂直的三棱锥；蓝色面为斜面 ABC。
+图11：三条侧棱两两垂直的三棱锥；蓝色面为斜面 $ABC$。
 
 #### 1.5.10 球面三角形的余弦公式与正弦公式
 
@@ -791,9 +791,9 @@ $$
 
 这里 $0<A,B,C<\pi$，故分母非零；边的 $\alpha,\beta,\gamma$ 为弧度量，不是直接以长度单位量得的弧长。
 
-[![图12：球面三角形的三边是大圆弧；边 $\alpha$、$\beta$、$\gamma$ 分别与顶点 A、B、C 相对。](/figures/analytic-geometry/theorems/ch1-spherical-triangle.svg)](/figures/analytic-geometry/theorems/ch1-spherical-triangle.svg)
+[![图12：球面三角形的三边都是大圆弧，分别与三个顶点相对。](/figures/analytic-geometry/theorems/ch1-spherical-triangle.svg)](/figures/analytic-geometry/theorems/ch1-spherical-triangle.svg)
 
-图12：球面三角形的三边是大圆弧；边 $\alpha$、$\beta$、$\gamma$ 分别与顶点 A、B、C 相对。
+图12：球面三角形的三边是大圆弧；边 $\alpha$、$\beta$、$\gamma$ 分别与顶点 $A$、$B$、$C$ 相对。
 
 [返回目录](#讲义目录)
 
@@ -1237,9 +1237,9 @@ $$
 
 $R$固定为正数时，$(\theta,\varphi)^{\mathrm T}$为球面上点的曲纹坐标，除两极外唯一。允许$R\geq0$变化，就得到点的球面坐标$(R,\theta,\varphi)^{\mathrm T}$（空间极坐标）；在$z$轴上经度不唯一，原点的角度也不唯一。纬度是$OM$与其在$Oxy$平面上投影的夹角，上方为正。
 
-[![图26：球面坐标中 $\theta$ 为纬度，$\varphi$ 为经度；N 为 M 在 Oxy 平面的垂足。](/figures/analytic-geometry/theorems/ch3-spherical.svg)](/figures/analytic-geometry/theorems/ch3-spherical.svg)
+[![图26：从球面上的点 M 向水平坐标平面作垂线，垂足为 N。图中标出了纬度和经度。](/figures/analytic-geometry/theorems/ch3-spherical.svg)](/figures/analytic-geometry/theorems/ch3-spherical.svg)
 
-图26：球面坐标中 $\theta$ 为纬度，$\varphi$ 为经度；N 为 M 在 Oxy 平面的垂足。
+图26：球面坐标中 $\theta$ 为纬度，$\varphi$ 为经度；$N$ 为 $M$ 在 $Oxy$ 平面的垂足。
 
 #### 3.1.3 曲面与空间曲线的方程形式
 
@@ -1311,9 +1311,9 @@ $$
 
 条件$0<r<a$对应教材所画的不自交环面。
 
-[![图27：小圆半径 r，圆心距旋转轴 a，且 0<r<a；橙色小圆为一条经线。](/figures/analytic-geometry/theorems/ch3-torus.svg)](/figures/analytic-geometry/theorems/ch3-torus.svg)
+[![图27：小圆绕与它共面的轴旋转形成环面。小圆的半径小于圆心到轴的距离，橙色小圆表示一条经线。](/figures/analytic-geometry/theorems/ch3-torus.svg)](/figures/analytic-geometry/theorems/ch3-torus.svg)
 
-图27：小圆半径 r，圆心距旋转轴 a，且 0<r<a；橙色小圆为一条经线。
+图27：小圆半径 $r$，圆心距旋转轴 $a$，且 $0<r<a$；橙色小圆为一条经线。
 
 #### 3.1.9 异面直线旋转生成单叶双曲面
 
@@ -1381,9 +1381,9 @@ $$
 
 固定$r>0$时有两个曲面参数$\theta,u$。允许$r\geq0$变化，$(r,\theta,u)^{\mathrm T}$称为点的柱面坐标，与直角坐标按上式转换；$r=\sqrt{x^2+y^2}$，$u=z$。当$r=0$时角度$\theta$不唯一。
 
-[![图28：柱面坐标 (r,$\theta$,u)：r 为距 z 轴的距离，u=z。](/figures/analytic-geometry/theorems/ch3-cylindrical.svg)](/figures/analytic-geometry/theorems/ch3-cylindrical.svg)
+[![图28：柱面坐标的三个分量依次表示点到竖直轴的距离、水平投影的极角和点的高度。](/figures/analytic-geometry/theorems/ch3-cylindrical.svg)](/figures/analytic-geometry/theorems/ch3-cylindrical.svg)
 
-图28：柱面坐标 (r,$\theta$,u)：r 为距 z 轴的距离，u=z。
+图28：柱面坐标 $(r,\theta,u)$ 中，$r$ 为距 $z$ 轴的距离，$u=z$。
 
 #### 3.2.5 缺少一个变量的方程与柱面
 
@@ -1403,9 +1403,9 @@ $$
 
 其与$Oxy$平面的交线依次为椭圆、双曲线、抛物线，可作准线。
 
-[![图29：三种实二次柱面：椭圆柱面、双曲柱面与抛物柱面；所有母线平行 z 轴。](/figures/analytic-geometry/theorems/ch3-cylinders.svg)](/figures/analytic-geometry/theorems/ch3-cylinders.svg)
+[![图29：椭圆柱面、双曲柱面与抛物柱面的母线都平行于竖直坐标轴。](/figures/analytic-geometry/theorems/ch3-cylinders.svg)](/figures/analytic-geometry/theorems/ch3-cylinders.svg)
 
-图29：三种实二次柱面：椭圆柱面、双曲柱面与抛物柱面；所有母线平行 z 轴。
+图29：三种实二次柱面：椭圆柱面、双曲柱面与抛物柱面；所有母线平行 $z$ 轴。
 
 #### 3.2.7 锥面的生成与准线
 
@@ -1437,7 +1437,7 @@ $$
 
 此式包含两叶及顶点。特别地，顶点为原点、轴为$z$轴时，$x^2+y^2=z^2\tan^2\alpha$。
 
-[![图30：圆锥面的整条母线经过顶点，包含上下两叶；$\alpha$ 为母线与轴的锐夹角。](/figures/analytic-geometry/theorems/ch3-cone.svg)](/figures/analytic-geometry/theorems/ch3-cone.svg)
+[![图30：圆锥面包含上下两叶。整条母线经过顶点，图中标出母线与轴的锐夹角。](/figures/analytic-geometry/theorems/ch3-cone.svg)](/figures/analytic-geometry/theorems/ch3-cone.svg)
 
 图30：圆锥面的整条母线经过顶点，包含上下两叶；$\alpha$ 为母线与轴的锐夹角。
 
@@ -1487,9 +1487,9 @@ $$
 
 三个坐标面均为对称平面，三根坐标轴均为对称轴，原点为对称中心。范围为$|x|\leq a,|y|\leq b,|z|\leq c$；坐标轴上的顶点为$(\pm a,0,0)^{\mathrm T},(0,\pm b,0)^{\mathrm T},(0,0,\pm c)^{\mathrm T}$。
 
-[![图31：椭球面与三个坐标面的椭圆截线；a、b、c 为三个半轴长。](/figures/analytic-geometry/theorems/ch3-ellipsoid.svg)](/figures/analytic-geometry/theorems/ch3-ellipsoid.svg)
+[![图31：三组椭圆截线标出椭球面沿三个坐标轴的半轴长。](/figures/analytic-geometry/theorems/ch3-ellipsoid.svg)](/figures/analytic-geometry/theorems/ch3-ellipsoid.svg)
 
-图31：椭球面与三个坐标面的椭圆截线；a、b、c 为三个半轴长。
+图31：椭球面与三个坐标面的椭圆截线；$a$、$b$、$c$ 为三个半轴长。
 
 #### 3.3.2 椭球面的截口与等高线
 
@@ -1667,9 +1667,9 @@ $$
 
 两式均取$(\mu,\nu)\in\mathbb R^2\setminus\{(0,0)\}$。每个参数对确定一条整直线，且整条线位于曲面上；各族均覆盖整个曲面。
 
-[![图35：蓝、橙两色分别表示两族直母线。所有曲线段均按齐次参数公式生成直线，并包含 $\mu$=0 的母线。](/figures/analytic-geometry/theorems/ch3-ruled-hyperboloid.svg)](/figures/analytic-geometry/theorems/ch3-ruled-hyperboloid.svg)
+[![图35：单叶双曲面的两族直母线分别用蓝色和橙色表示，图中也画出了齐次参数对的第一个分量为零时的母线。](/figures/analytic-geometry/theorems/ch3-ruled-hyperboloid.svg)](/figures/analytic-geometry/theorems/ch3-ruled-hyperboloid.svg)
 
-图35：蓝、橙两色分别表示两族直母线。所有曲线段均按齐次参数公式生成直线，并包含 $\mu$=0 的母线。
+图35：蓝、橙两色分别表示两族直母线。所有曲线段均按齐次参数公式生成直线，并包含 $\mu=0$ 的母线。
 
 #### 3.4.4 齐次参数比例与不能漏掉的特殊母线
 
@@ -1699,7 +1699,7 @@ $$
 
 勘误：所用第三版扫描本p.105式(4.13)第二式印为$2\lambda(x/\sqrt p-y/\sqrt q)=0$，漏印了$2\lambda$后的加号。上式按$(x/\sqrt p+y/\sqrt q)(x/\sqrt p-y/\sqrt q)=2z$校正；若照误式相乘则不能得到一族完整直母线。
 
-[![图36：双曲抛物面的两族直母线；每条彩线均为直线，参数 $\lambda$ 遍历实数。](/figures/analytic-geometry/theorems/ch3-ruled-saddle.svg)](/figures/analytic-geometry/theorems/ch3-ruled-saddle.svg)
+[![图36：双曲抛物面的两族直母线用不同颜色表示。每条彩线都是直线，参数遍历全体实数。](/figures/analytic-geometry/theorems/ch3-ruled-saddle.svg)](/figures/analytic-geometry/theorems/ch3-ruled-saddle.svg)
 
 图36：双曲抛物面的两族直母线；每条彩线均为直线，参数 $\lambda$ 遍历实数。
 
@@ -1753,9 +1753,9 @@ $$
 
 点$M(x,y,z)^{\mathrm T}$在三个坐标面上的正投影分别为$M_1(x,y,0)^{\mathrm T}$、$M_2(x,0,z)^{\mathrm T}$、$M_3(0,y,z)^{\mathrm T}$。在$M,M_1,M_2,M_3$四点中，任意已知两点，即可依据坐标一致性确定其余两点；在利用两个投影恢复点时应保留对应关系。曲线$\Gamma$上各点在某坐标面上的投影组成其投影线。
 
-[![图38：空间曲线 Γ 及其在 Oxy 平面的投影；竖直虚线表示对应点投影，不能丢失同一参数的对应关系。](/figures/analytic-geometry/theorems/ch3-projection.svg)](/figures/analytic-geometry/theorems/ch3-projection.svg)
+[![图38：空间曲线及其在水平坐标平面上的投影，竖直虚线连接同一参数对应的两点。](/figures/analytic-geometry/theorems/ch3-projection.svg)](/figures/analytic-geometry/theorems/ch3-projection.svg)
 
-图38：空间曲线 Γ 及其在 Oxy 平面的投影；竖直虚线表示对应点投影，不能丢失同一参数的对应关系。
+图38：空间曲线 $\Gamma$ 及其在 $Oxy$ 平面上的投影；竖直虚线表示对应点投影，不能丢失同一参数的对应关系。
 
 #### 3.5.5 投影柱面、消元与实数范围
 
@@ -2310,11 +2310,11 @@ $$
 | [图5](#1212-四面体对棱中点连线共点) | 四面体三组对棱中点的连线具有同一个中点。 | [1.2.12](#1212-四面体对棱中点连线共点) |
 | [图6](#1213-门内劳斯定理) | 左：门内劳斯定理，三分点共线；右：切瓦定理，三个内分点的对顶点连线共点。 | [1.2.13](#1213-门内劳斯定理) |
 | [图7](#131-内射影外射影与分量) | 向量的内射影与外射影：实线箭头为 $\mathbf a,\mathbf a_1$，虚线箭头为平移后的 $\mathbf a_2$；分量是 $\mathbf a_1$ 沿单位方向 $\mathbf e$ 的带符号长度。 | [1.3.1](#131-内射影外射影与分量) |
-| [图8](#138-三角形三条高共点) | 以锐角三角形为示意，三条高交于同一点 M；一般结论同样适用于直角和钝角三角形。 | [1.3.8](#138-三角形三条高共点) |
+| [图8](#138-三角形三条高共点) | 以锐角三角形为示意，三条高交于同一点 $M$；一般结论同样适用于直角和钝角三角形。 | [1.3.8](#138-三角形三条高共点) |
 | [图9](#141-外积共线判据与面积) | 外积垂直于两向量所在平面，按右手规则定向；其长度等于阴影平行四边形的面积。 | [1.4.1](#141-外积共线判据与面积) |
 | [图10](#151-混合积定向体积与左右手系) | 混合积是有向底面积与有向高度之积；绝对值为平行六面体的体积。 | [1.5.1](#151-混合积定向体积与左右手系) |
-| [图11](#159-直角三棱锥的面积平方关系) | 三条侧棱两两垂直的三棱锥；蓝色面为斜面 ABC。 | [1.5.9](#159-直角三棱锥的面积平方关系) |
-| [图12](#1510-球面三角形的余弦公式与正弦公式) | 球面三角形的三边是大圆弧；边 $\alpha$、$\beta$、$\gamma$ 分别与顶点 A、B、C 相对。 | [1.5.10](#1510-球面三角形的余弦公式与正弦公式) |
+| [图11](#159-直角三棱锥的面积平方关系) | 三条侧棱两两垂直的三棱锥；蓝色面为斜面 $ABC$。 | [1.5.9](#159-直角三棱锥的面积平方关系) |
+| [图12](#1510-球面三角形的余弦公式与正弦公式) | 球面三角形的三边是大圆弧；边 $\alpha$、$\beta$、$\gamma$ 分别与顶点 $A$、$B$、$C$ 相对。 | [1.5.10](#1510-球面三角形的余弦公式与正弦公式) |
 | [图13](#211-平面的参数方程与行列式方程) | 一个点与两个不共线的方向向量确定平面；每一点对应唯一的一对参数。 | [2.1.1](#211-平面的参数方程与行列式方程) |
 | [图14](#215-两个平面的三种位置关系) | 三种位置关系依次为相交、平行且不重合、重合；第三幅用一张平面表示两个重合平面。 | [2.1.5](#215-两个平面的三种位置关系) |
 | [图15](#216-三个平面恰交于一点) | 三个系数方向独立的平面恰有一个公共点。 | [2.1.6](#216-三个平面恰交于一点) |
@@ -2328,19 +2328,19 @@ $$
 | [图23](#243-公垂线的定义存在性与唯一性) | 两条异面直线有唯一公垂线；公垂线段两端分别位于两条直线上。 | [2.4.3](#243-公垂线的定义存在性与唯一性) |
 | [图24](#246-两直线所成的角) | 把两个方向移到同一点后，取不大于直角的夹角；原直线即使异面也有此夹角。 | [2.4.6](#246-两直线所成的角) |
 | [图25](#247-直线与平面所成的角) | 直线与其在平面上的正射影形成线面角；它与直线方向和法向量的锐夹角互余。 | [2.4.7](#247-直线与平面所成的角) |
-| [图26](#312-球面的参数方程与球面坐标) | 球面坐标中 $\theta$ 为纬度，$\varphi$ 为经度；N 为 M 在 Oxy 平面的垂足。 | [3.1.2](#312-球面的参数方程与球面坐标) |
-| [图27](#318-环面方程) | 小圆半径 r，圆心距旋转轴 a，且 0<r<a；橙色小圆为一条经线。 | [3.1.8](#318-环面方程) |
-| [图28](#324-圆柱面参数方程与柱面坐标) | 柱面坐标 (r,$\theta$,u)：r 为距 z 轴的距离，u=z。 | [3.2.4](#324-圆柱面参数方程与柱面坐标) |
-| [图29](#326-三种实二次柱面) | 三种实二次柱面：椭圆柱面、双曲柱面与抛物柱面；所有母线平行 z 轴。 | [3.2.6](#326-三种实二次柱面) |
+| [图26](#312-球面的参数方程与球面坐标) | 球面坐标中 $\theta$ 为纬度，$\varphi$ 为经度；$N$ 为 $M$ 在 $Oxy$ 平面的垂足。 | [3.1.2](#312-球面的参数方程与球面坐标) |
+| [图27](#318-环面方程) | 小圆半径 $r$，圆心距旋转轴 $a$，且 $0<r<a$；橙色小圆为一条经线。 | [3.1.8](#318-环面方程) |
+| [图28](#324-圆柱面参数方程与柱面坐标) | 柱面坐标 $(r,\theta,u)$ 中，$r$ 为距 $z$ 轴的距离，$u=z$。 | [3.2.4](#324-圆柱面参数方程与柱面坐标) |
+| [图29](#326-三种实二次柱面) | 三种实二次柱面：椭圆柱面、双曲柱面与抛物柱面；所有母线平行 $z$ 轴。 | [3.2.6](#326-三种实二次柱面) |
 | [图30](#329-圆锥面及其距离角度条件) | 圆锥面的整条母线经过顶点，包含上下两叶；$\alpha$ 为母线与轴的锐夹角。 | [3.2.9](#329-圆锥面及其距离角度条件) |
-| [图31](#331-椭球面的方程对称性与范围) | 椭球面与三个坐标面的椭圆截线；a、b、c 为三个半轴长。 | [3.3.1](#331-椭球面的方程对称性与范围) |
+| [图31](#331-椭球面的方程对称性与范围) | 椭球面与三个坐标面的椭圆截线；$a$、$b$、$c$ 为三个半轴长。 | [3.3.1](#331-椭球面的方程对称性与范围) |
 | [图32](#333-单叶双曲面的方程与几何性质) | 单叶与双叶双曲面；深色曲线为横截口，浅灰曲面为共同的渐近锥面。 | [3.3.3](#333-单叶双曲面的方程与几何性质) |
 | [图33](#336-椭圆抛物面的方程与截口) | 椭圆抛物面与双曲抛物面；标出坐标面中的抛物线与水平截口。 | [3.3.6](#336-椭圆抛物面的方程与截口) |
 | [图34](#3311-二次曲面的十七类二次柱面九类) | 退化实二次曲面：点、直线、相交平面、平行平面、重合平面；三种虚类均没有实点，用空集符号表示。 | [3.3.11](#3311-二次曲面的十七类二次柱面九类) |
-| [图35](#343-单叶双曲面的两族直母线) | 蓝、橙两色分别表示两族直母线。所有曲线段均按齐次参数公式生成直线，并包含 $\mu$=0 的母线。 | [3.4.3](#343-单叶双曲面的两族直母线) |
+| [图35](#343-单叶双曲面的两族直母线) | 蓝、橙两色分别表示两族直母线。所有曲线段均按齐次参数公式生成直线，并包含 $\mu=0$ 的母线。 | [3.4.3](#343-单叶双曲面的两族直母线) |
 | [图36](#345-双曲抛物面的两族直母线及原书勘误) | 双曲抛物面的两族直母线；每条彩线均为直线，参数 $\lambda$ 遍历实数。 | [3.4.5](#345-双曲抛物面的两族直母线及原书勘误) |
 | [图37](#351-斜二测法与正等测法) | 斜二测、正等测、正二测三种轴测图；标注 1 的位置表示各坐标轴的一个空间单位。 | [3.5.1](#351-斜二测法与正等测法) |
-| [图38](#354-空间曲线的坐标投影) | 空间曲线 Γ 及其在 Oxy 平面的投影；竖直虚线表示对应点投影，不能丢失同一参数的对应关系。 | [3.5.4](#354-空间曲线的坐标投影) |
+| [图38](#354-空间曲线的坐标投影) | 空间曲线 $\Gamma$ 及其在 $Oxy$ 平面上的投影；竖直虚线表示对应点投影，不能丢失同一参数的对应关系。 | [3.5.4](#354-空间曲线的坐标投影) |
 | [图39](#511-一般二次方程及其两个矩阵) | 同一椭圆在原坐标轴与主轴坐标中具有不同方程。 | [5.1.1](#511-一般二次方程及其两个矩阵) |
 | [图40](#514-非零特征值情形的移轴与三种椭圆型曲线) | 九类二次曲线；虚椭圆和虚平行直线没有实轨迹。 | [5.1.4](#514-非零特征值情形的移轴与三种椭圆型曲线) |
 | [图41](#531-直线代入式与全部交点情形) | 割线、切线及无实交点的直线；二次方程的判别式区分三种情形。 | [5.3.1](#531-直线代入式与全部交点情形) |

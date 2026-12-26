@@ -1,3 +1,4 @@
+import {MathLabel} from './MathLabel';
 import React from 'react';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
@@ -75,7 +76,7 @@ export function LouChapterPage({items,chapter}:{items:PublicEntry[];chapter:numb
     <nav className="lou-section-jumps" aria-label="本章节次">{groups.map(g=><a key={g.section} href={'#'+sectionAnchor(g.section)}>{g.section}.B<span>{g.problems.length} 题</span></a>)}</nav>
     {groups.map(g=><section className="lou-section" key={g.section} aria-labelledby={sectionAnchor(g.section)}>
       <header><h2 id={sectionAnchor(g.section)}>习题 {g.section}.B</h2><span>{problemCount(g.problems)}</span></header>
-      <ol className="lou-problem-list">{g.problems.map(p=><li key={p.code}><a href={p.url}><span className="lou-problem-code">{p.code}</span><span className="lou-problem-title">{p.title}</span><span className="lou-original-number">原书第 {p.original}{p.starred?'*':''} 题{p.skipped?' · 暂跳过':''}</span></a></li>)}</ol>
+      <ol className="lou-problem-list">{g.problems.map(p=><li key={p.code}><a href={p.url}><span className="lou-problem-code">{p.code}</span><span className="lou-problem-title"><MathLabel text={p.title}/></span><span className="lou-original-number">原书第 {p.original}{p.starred?'*':''} 题{p.skipped?' · 暂跳过':''}</span></a></li>)}</ol>
     </section>)}
     <p className="lou-progress">本章当前收录至习题 {latest.section}.B 第 {latest.original}{latest.starred?'*':''} 题。</p>
     <p className="year-return"><a href={louDirectoryUrl}>返回 B 组章节目录</a></p>
@@ -92,7 +93,7 @@ export function LouBatchArticle({entry}:{entry:PublicEntry}){
   const summaryHeading = body.match(/^## ([\p{Script=Han}]*方法总结)\s*$/mu)?.[1];
   return <div className="lou-batch-article"><Markdown body={intro} mathFont={entry.mathFont}/>
     <nav className="lou-batch-toc" aria-labelledby="题号导航"><h2 id="题号导航">题号导航</h2>
-      {sections(problems).map(g=><section key={g.section}><div className="lou-batch-section-heading"><h3>习题 {g.section}.B</h3><a href={louChapterUrl(g.problems[0].chapter)+'#'+sectionAnchor(g.section)}>本节全部题解</a></div><ul>{g.problems.map(p=><li key={p.code}><a href={'#'+p.anchor}>{p.code} · 原书第 {p.original}{p.starred?'*':''} 题 · {p.title}{p.skipped?' · 暂跳过':''}</a></li>)}</ul></section>)}
+      {sections(problems).map(g=><section key={g.section}><div className="lou-batch-section-heading"><h3>习题 {g.section}.B</h3><a href={louChapterUrl(g.problems[0].chapter)+'#'+sectionAnchor(g.section)}>本节全部题解</a></div><ul>{g.problems.map(p=><li key={p.code}><a href={'#'+p.anchor}>{p.code} · 原书第 {p.original}{p.starred?'*':''} 题 · <MathLabel text={p.title} mathFont={entry.mathFont}/>{p.skipped?' · 暂跳过':''}</a></li>)}</ul></section>)}
       {summaryHeading && <a className="lou-summary-link" href={'#' + summaryHeading}>本批方法总结</a>}
     </nav><Markdown body={body} mathFont={entry.mathFont}/></div>;
 }

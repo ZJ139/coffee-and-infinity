@@ -7,6 +7,8 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
+import remarkMathLabels from '../src/remarkMathLabels';
+import remarkGfm from 'remark-gfm';
 import remarkStackedFractions from '../src/stackedFractions';
 import katex from 'katex';
 import {loadEntries, type ArticleMathFont} from '../src/content';
@@ -52,7 +54,7 @@ if(process.argv[2]==='--worker'){
   // Use the same Markdown math parser as the site; fenced code is not math.
   for(const entry of await loadEntries(path.join(root,'content'))){
     selectedFont=entry.mathFont||'cm-bea';
-    renderToStaticMarkup(createElement(ReactMarkdown,{skipHtml:true,remarkPlugins:[remarkMath,remarkStackedFractions,collectMath],children:entry.body}));
+    renderToStaticMarkup(createElement(ReactMarkdown,{skipHtml:true,remarkPlugins:[remarkMath,remarkGfm,...(entry.section==='english'?[]:[remarkMathLabels]),remarkStackedFractions,collectMath],children:entry.body}));
   }
   await mkdir(path.join(root,'.latex-cache'),{recursive:true});
   const work=await mkdtemp(path.join(root,'.latex-cache/precompile-'));

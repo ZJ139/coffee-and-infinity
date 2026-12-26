@@ -10,7 +10,7 @@ export function CsSearchRows() {
   return <div className="entry-list">{lessons.map(l=>
     <article className="entry-row" key={l.key} data-entry="" data-entry-id={'cs/'+l.key}
       data-category={'cs/'+l.track.id} data-reading-topics="[]"
-      data-search={['计算机科学 Python 编程',projectFor(l.key)?.title,projectFor(l.key)?.stage,l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.extension].join(' ').toLowerCase()}>
+      data-search={['计算机科学 Python 编程',projectFor(l.key)?.title,projectFor(l.key)?.stage,l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.review?.question,l.review?.answer,l.extension].join(' ').toLowerCase()}>
       <div className="entry-meta"><span>计算机科学</span><span>{l.track.title}</span></div>
       <h2><a href={l.url}>{l.title}</a></h2><p>{l.summary}</p>
     </article>)}</div>;
@@ -89,21 +89,42 @@ export function CsHome(){
   </section>;
 }
 
+const pythonUnits=[
+  {first:1,id:'lessons',label:'算式与判断',title:'先会算，再做判断'},
+  {first:4,id:'python-functions',label:'循环与函数',title:'用循环处理列表，把计算写成函数'},
+  {first:7,id:'python-motion',label:'小车',title:'小车行程 · 相邻差与字典计数'},
+  {first:9,id:'python-weather',label:'气象站',title:'气象站 · 读取、检查和合并数据'},
+  {first:12,id:'python-campus',label:'校园地图',title:'校园地图 · 邻接表、队列与递归'},
+  {first:15,id:'python-budget',label:'采购清单',title:'器材采购 · 枚举方案和自动测试'}
+];
+
 export function CsCourse({track:t}:{track:Track}){
   const index=tracks.indexOf(t)+1;
+  const python=t.id==='python';
+  const units=python?pythonUnits:[{first:1,id:'lessons',label:'',title:'课程目录'}];
   return <section className="wrap cs cs-course"><Trail/>
     <header><h1>{t.title}</h1><p>{t.description}</p>
       <p className="cs-note">共 {t.lessons.length} 讲 · 约 {t.minutes} 分钟 · {index===1?'零基础起步':<>先修 <a href="/cs/python/">Python 基础</a></>}</p>
       <Start track={t}/></header>
     <Notice/>
     <nav className="na-course lecture-toc" aria-label={t.title+'目录'}>
-      <CourseChapter id="lessons" title="课程目录" open>
-        {t.lessons.map(l=>
-          <CourseRow key={l.key} id={'section-'+l.number} resource={<><Status id={l.key}/>{l.minutes} 分钟</>}>
-            <a href={l.url} data-cs-lesson={l.key}>§{index}.{l.number} {l.title}</a>
-            <p>{l.summary}</p>
-          </CourseRow>)}
-      </CourseChapter>
+      {python&&<>
+        <h2>从哪里开始？</h2>
+        <p>第一次写程序，先用前 3 讲学会计算和判断。已经会写函数，可以直接选一个项目。复习时，先答每讲的自测题，再回看示例。</p>
+        <div className="lecture-toc-shortcuts">{units.map(u=><a key={u.id} href={'#'+u.id}>{u.label}</a>)}</div>
+      </>}
+      {units.map((unit,i)=>{
+        const last=units[i+1]?units[i+1].first-1:t.lessons.length;
+        const rows=t.lessons.slice(unit.first-1,last);
+        const title=python?'第 '+unit.first+'–'+last+' 讲　'+unit.title:unit.title;
+        return <CourseChapter key={unit.id} id={unit.id} title={title} open>
+          {rows.map(l=>
+            <CourseRow key={l.key} id={'section-'+l.number} resource={<><Status id={l.key}/>{l.minutes} 分钟</>}>
+              <a href={l.url} data-cs-lesson={l.key}>§{index}.{l.number} {l.title}</a>
+              <p>{l.summary}</p>
+            </CourseRow>)}
+        </CourseChapter>;
+      })}
     </nav>
     <nav className="cs-bottom" aria-label="相关课程">
       {projects.map(p=><a key={p.url} href={p.url}>{p.title}</a>)}
@@ -303,8 +324,15 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
       <section className="cs-text">
         <div className="cs-caption">第 {l.number} 讲 / 共 {l.track.lessons.length} 讲 · 约 {l.minutes} 分钟</div>
         <h1>{l.title}</h1>
-        {l.paragraphs.map((p,i)=><p key={i}>{rich(p)}</p>)}
-        <h2>读一段程序</h2>
+        {l.review?<><p>{rich(l.paragraphs[0])}</p>
+          <nav className="cs-shortcuts" aria-label="本讲导航">
+            <a href="#cs-sample">看示例</a>
+            <a href="#cs-editor-title">动手练习</a>
+            <a href="#cs-review">直接自测</a>
+          </nav>
+          <ol className="cs-steps">{l.paragraphs.slice(1).map((p,i)=><li key={i}><p>{rich(p)}</p></li>)}</ol>
+        </>:l.paragraphs.map((p,i)=><p key={i}>{rich(p)}</p>)}
+        <h2 id="cs-sample">{l.review?'先猜输出，再运行':'读一段程序'}</h2>
         <PythonCode code={l.example}/>
         <textarea id="cs-demo" aria-label="修改示例代码" hidden spellCheck={false} autoCapitalize="off"
           autoCorrect="off" rows={l.example.split('\n').length+1} defaultValue={l.example} wrap="off"/>
@@ -317,7 +345,11 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
       </section>
       <Editor lesson={l}/>
     </div>
-    <section className="cs-more"><h2>再想一想</h2><p>{rich(l.extension)}</p>
+    <section className="cs-more" id="cs-review">
+      {l.review?<><h2>独立自测</h2><p>{rich(l.review.question)}</p>
+        <details><summary>核对答案</summary><p>{rich(l.review.answer)}</p></details>
+        <details><summary>进阶思考</summary><p>{rich(l.extension)}</p></details>
+      </>:<><h2>再想一想</h2><p>{rich(l.extension)}</p></>}
       {project&&<nav className="cs-stage-links" aria-label="综合实验">
         <a href={project.url}>{project.title} · {stage+1} / {project.units.length}</a>
         {(project.units===weatherLessons||project.units===campusLessons||project.units===budgetLessons)&&!following&&<a href={project.url+'#cs-report'}>运行综合程序</a>}

@@ -71,6 +71,7 @@
         // Limit thinning so small subscripts and fraction bars stay legible.
         mathAlpha.setAttribute('exponent',(n < 0 ? 1 - n * .22 : .75 ** n).toFixed(4));
         css.setProperty('--reader-math-filter',n ? 'url(#reader-math-ink)' : 'none');
+        css.setProperty('--reader-light-filter',n ? 'url(#reader-math-ink)' : 'url(#reader-light-ink)');
         // Fade out the regular CM correction towards the original heaviest stop.
         css.setProperty('--reader-cm-trim',1 - Math.max(n,0) / 3);
         label = weightLabels[n + 3];
@@ -110,7 +111,9 @@
     const sample = settings.querySelector('.sample-formula');
     const sampleText = [...sample.childNodes];
     const original = settings.querySelector('[value=original]');
-    const sources = new Set(formulas.map(el => el.closest('.prose').dataset.mathFont));
+    // Capture the source before the table of contents moves to its sidebar.
+    const sourceFont = new Map(formulas.map(el => [el,el.closest('.prose').dataset.mathFont]));
+    const sources = new Set(sourceFont.values());
     if (sources.has('nt') || sources.has('stix-two')) {
       original.hidden = false;
       original.textContent = sources.has('nt') ? '原稿 · NT' : '原稿 · STIX Two';
@@ -147,6 +150,10 @@
       )) return false;
       const body = math.querySelector('semantics')?.firstElementChild;
       const tex = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+      // A prime is already raised in some OpenType fonts. Native msup /
+      // msubsup can raise it a second time or lose the italic correction.
+      // Keep the original TeX box (including its depth and any subscripts).
+      if (body && /[′″‴⁗]/u.test(body.textContent)) return false;
       // Combining negation strokes, private glyphs and AMS variants do
       // not reliably survive a change of OpenType math font.
       return !!body && !!tex && !/[\u0338\u02c9\u203e\ue000-\uf8ff\ufffd]/.test(body.textContent) &&
@@ -184,7 +191,8 @@
         // KaTeX SansSerif has no lowercase Greek or dotless math glyphs.
         // Only switch complete, ordinary ASCII leaves, never their parents.
         if (/^[A-Za-z0-9]+$/.test(text)) atom.dataset.sansGlyph = '';
-        if (/^[A-Za-z0-9\u0370-\u03ff.,]+$/.test(text)) atom.dataset.cmGlyph = 'regular';
+        if (atom.classList.contains('mop') && /^[A-Za-z]{2,}$/.test(text)) atom.dataset.cmGlyph = 'operator';
+        else if (/^[A-Za-z0-9\u0370-\u03ff.,]+$/.test(text)) atom.dataset.cmGlyph = 'regular';
         else if (text === '(' || text === ')') atom.dataset.cmGlyph = 'paren';
       }
       return glyphs;
@@ -267,7 +275,7 @@
         } else {
           const requested = mode === 'sans' ? 'cm-bea' : 'cm-ams';
           // The explicit KaTeX choice also replaces matching CM ams SVGs.
-          const pending = katex ? formulas : formulas.filter(el => el.closest('.prose').dataset.mathFont !== requested);
+          const pending = katex ? formulas : formulas.filter(el => sourceFont.get(el) !== requested);
           if (!pending.length && !katex) return;
           const {render} = await loadTypesetter();
           if (id !== generation) return;
@@ -472,6 +480,7 @@
   const prose = list.parentElement;
   const sidebar = document.createElement('nav');
   sidebar.className = 'chapter-sidebar';
+  sidebar.style.setProperty('--math-bleed',prose.style.getPropertyValue('--math-bleed'));
   sidebar.setAttribute('aria-label', title);
   const toggle = document.createElement('button');
   toggle.type = 'button';

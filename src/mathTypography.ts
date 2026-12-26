@@ -4,6 +4,10 @@
 // operator spacing and accents still require TeX for visual rendering.
 function normalizeMathTokens(node:any) {
   if (node.type !== 'element' || node.tagName === 'annotation') return;
+  if (node.tagName==='mi' && node.children.length===1 &&
+      /^(?:arc(?:sin|cos|tan)|sinh?|cosh?|tanh?|coth?|sec|csc|exp|log|ln|lim|limsup|liminf|sup|inf|max|min|arg|det|ker|dim|gcd)$/.test(node.children[0].value)) {
+    node.properties={...node.properties,'data-math-operator':''};
+  }
   if (/^(mi|mo|mn|ms|mtext)$/.test(node.tagName) &&
       node.children.some((child:any) => child.type === 'element')) {
     node.tagName = 'mrow';
@@ -21,7 +25,14 @@ export default function rehypeMathTypography(){
       const children=node.children;
       if(!children)return;
       for(let i=0;i<children.length;i++){
-        const child=children[i];
+        let child=children[i];
+        // Remove the temporary label wrapper so the same punctuation
+        // and line-breaking rules apply to both kinds of inline math.
+        if(child.properties?.['data-math-label']!==undefined && child.children?.length===1 &&
+            child.children[0].properties?.className?.includes('katex')){
+          child=children[i]=child.children[0];
+          child.properties['data-math-label']='';
+        }
         if(child.properties?.className?.includes('katex')){
           normalizeMathTokens(child);
           if(node.properties?.className?.includes('katex-display'))continue;

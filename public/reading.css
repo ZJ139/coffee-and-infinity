@@ -7,8 +7,8 @@
 /* Transparent SVG bleed protects oblique overhang and round-glyph overshoot.
    Compensating margins preserve TeX's advance, line height and exact baseline;
    the scroll viewport retains the bleed, including at either end of a swipe. */
-.prose .katex{position:relative;display:inline-block;max-width:calc(100% + 2*var(--math-bleed));overflow-x:auto;overflow-y:hidden;vertical-align:var(--math-baseline,0em);padding:0;margin:calc(-1*var(--math-bleed));font-size:1em;font-weight:400;font-synthesis:none;line-height:0;text-indent:0;scrollbar-width:none}
-.prose .katex::-webkit-scrollbar{display:none}
+:is(.prose,.chapter-sidebar) .katex{position:relative;display:inline-block;max-width:calc(100% + 2*var(--math-bleed));overflow-x:auto;overflow-y:hidden;vertical-align:var(--math-baseline,0em);padding:0;margin:calc(-1*var(--math-bleed));font-size:1em;font-weight:400;font-synthesis:none;line-height:0;text-indent:0;scrollbar-width:none}
+:is(.prose,.chapter-sidebar) .katex::-webkit-scrollbar{display:none}
 .katex .latex-svg{display:block;max-width:none}
 .math-inline-group{white-space:nowrap}
 .prose .math-inline-group>.katex{max-width:calc(100% - var(--math-punctuation-width,0em) + 2*var(--math-bleed))}
@@ -387,7 +387,7 @@ a:is(:hover,:active,:focus-visible,[aria-current=page]) :is(span,small,h1,h2,h3,
 /* Algebra indexes: keep the original Markdown tables readable on narrow screens. */
 .algebra-chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;margin:24px 0}
 .algebra-chapter-grid>a{padding:18px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.algebra-chapter-grid span{display:block;font-size:16px;margin-top:5px;color:var(--muted)}
+.algebra-chapter-grid a>span:last-child{display:block;font-size:16px;margin-top:5px;color:var(--muted)}
 .algebra-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:24px 0;padding:18px 0;border-block:1px solid var(--line)}
 .algebra-filters label{display:flex;flex-direction:column;gap:6px;flex:1 1 240px;min-width:0}
 .algebra-filters input,.algebra-filters select{font:inherit;width:100%;min-height:44px;min-width:0;padding:8px;border-radius:var(--corner-radius);border:1px solid var(--line);background:var(--paper);color:var(--ink)}
@@ -627,7 +627,7 @@ html:not(.fragment-navigation) .reading-answers a.pink-evidence:target,.reading-
 .lecture-toc{margin:28px 0 38px;padding:24px 28px;border-radius:var(--corner-radius);border:1px solid var(--line);border-top:2px solid var(--rule-ink)}
 .lecture-toc h2{font-size:25px;margin:0 0 10px}.lecture-toc>p{font-size:17px;margin:0 0 14px;color:var(--muted)}
 .lecture-toc-shortcuts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:18px;font-size:18px}
-.lecture-toc-chapter{border-top:1px solid var(--line);padding:11px 0}.lecture-toc summary{cursor:pointer;font-size:19px;font-weight:700;line-height:1.6}
+.lecture-toc-chapter{border-top:1px solid var(--line);padding:11px 0}.lecture-toc summary{cursor:pointer;font-size:19px;font-weight:400;line-height:1.6}
 .lecture-toc-start{display:inline-block;margin:10px 0 5px;font-size:17px;text-decoration:underline;text-underline-offset:.2em}
 .lecture-toc-section{margin:10px 0 0 18px;padding-left:12px;border-left:1px solid var(--line)}
 .lecture-toc-section summary{font-size:18px;font-weight:400}.lecture-toc-section summary span{font-size:15px;color:var(--muted);margin-left:12px;white-space:nowrap}
@@ -823,13 +823,13 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 }
 
 /* Screen-only alternatives are never printed alongside the original SVG. */
-.prose .katex>.reader-tex {display:none}
+:is(.prose,.chapter-sidebar) .katex>.reader-tex {display:none}
 
 /* Course directories share the numerical analysis layout. A long title
    wraps within its own column. Large text can move the whole resource
    group to the next line without separating a PDF from its page number. */
 .na-course :is(.lecture-toc-chapter,.course-supplement)>summary{cursor:pointer;min-height:44px;line-height:1.55;padding:7px 0}
-.na-course .lecture-toc-chapter>summary{font-weight:700}
+.na-course .lecture-toc-chapter>summary{font-weight:400}
 .na-course .course-supplement>summary{color:var(--s-navy);font-size:.95em}
 .na-course .course-supplement>p{margin-block:.4em}
 .na-course .na-line,.na-controls:not([hidden]){display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
@@ -889,13 +889,13 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
 .na-orbits [data-right]{border-color:#D97757}
 .na-orbits .na-controls:not([hidden]){gap:.45em;justify-content:flex-start;max-width:none}
 @media print{.na-orbits [data-orbit-ui]{display:none}}
-.na-orbits [aria-live] span{display:inline-block;white-space:nowrap}
+.na-orbits [aria-live] span:not(:where(.math-label,.math-label *)){display:inline-block;white-space:nowrap}
 @media screen and (max-width:480px){
   .na-orbits .na-controls:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em}
   .na-orbits [data-count]{grid-row:1;grid-column:1/-1;text-align:center}
   .na-orbits .na-controls button{padding-inline:0}
   .na-orbits [data-left],.na-orbits [data-right]{padding-left:.38em}
-  .na-orbits [aria-live] span{display:block}
+  .na-orbits [aria-live] span:not(:where(.math-label,.math-label *)){display:block}
 }
 
 #spline-experiment .na-controls .na-controls{width:100%;justify-content:flex-start}
@@ -923,3 +923,7 @@ a[data-link-selected] :where(span,strong,small,h1,h2,h3,h4,h5,h6){color:inherit}
   #stiff-experiment .na-controls .na-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   :is(#stiff-experiment,#boundary-experiment,#fem-experiment) :is(td,th){padding-inline:.05em;font-size:14px}
 }
+
+
+/* Inline labels keep the surrounding heading, link or table's line box. */
+:root body .prose.math-label {display:inline;margin:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-indent:0}

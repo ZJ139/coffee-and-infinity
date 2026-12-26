@@ -1,3 +1,4 @@
+import {MathLabel} from './MathLabel';
 import React from 'react';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
@@ -13,7 +14,7 @@ export function AlgebraCollectionNav({entry}:{entry:PublicEntry}) {
   const url = entryUrl(entry) + '/';
   return <section className="algebra-collection" aria-label="高等代数章节目录">
     <p><a className="text-link" href={url}>题号检索与 PDF 下载</a></p>
-    <nav className="algebra-chapter-grid" aria-label="按章浏览">{chapters.map(c=><a key={c.number} href={`${url}#${c.anchor}`}>{c.title}<span>{c.groups.length} 组 · {c.groups.reduce((n,g)=>n+g.exercises.length,0)} 题</span></a>)}</nav>
+    <nav className="algebra-chapter-grid" aria-label="按章浏览">{chapters.map(c=><a key={c.number} href={`${url}#${c.anchor}`}><MathLabel text={c.title}/><span>{c.groups.length} 组 · {c.groups.reduce((n,g)=>n+g.exercises.length,0)} 题</span></a>)}</nav>
   </section>;
 }
 

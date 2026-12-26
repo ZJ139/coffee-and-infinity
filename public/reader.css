@@ -303,7 +303,21 @@ summary::marker {color:var(--selected)}
 .article-shell:has(.prose[data-math-font=nt]) {--serif:var(--book);--heading-serif:var(--book);font-family:var(--book)}
 .article-shell .prose[data-page-style=s] :is(.toc-list,.lecture-toc-shortcuts) {font-size:clamp(15px,.88em,20px)}
 .article-shell .prose[data-page-style=s] .toc-list {gap:0 1.3em}
-.toc-list a[aria-current=location] {color:var(--s-navy);font-weight:500}
+/* Source Serif has a light cut for section signs, numbers and names.
+   Song remains at its native regular weight. Highlight by color only. */
+:root :is(.toc-list,.lecture-toc,.lou-batch-toc,.lou-problem-list,.chapter-sidebar)
+  :is(a,summary,strong,b,.heading-label),
+:root .na-course .lecture-toc-chapter>summary, :root .na-course .na-line a,
+:root .prose>p:has(+ .toc-list) strong, :root .chapter-sidebar>p strong,
+:root .na-line>div:first-child, .toc-list a[aria-current=location] {
+  font-weight:350;-webkit-text-stroke:0;font-synthesis:none;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale
+}
+:root :is(.lecture-toc,.na-course) summary::marker {font-size:.75em;font-weight:400}
+.toc-list a[aria-current=location] {color:var(--s-navy)}
+/* Keep prose fragments and formulas on a shared baseline, not separate flex items. */
+:root .toc-list a:has(.katex) {display:block;align-content:center}
+
 @media(min-width:1100px) {
   .article-shell:has(>.chapter-sidebar) {
     display:grid;grid-template-columns:clamp(264px,23vw,296px) minmax(0,39em);
@@ -510,7 +524,8 @@ mark.writing-slot {border-radius:4px;padding:.04em .2em;color:var(--ink);backgro
 .article-shell .prose[data-math-font=cm-ams] blockquote:not(.s-box)>p:first-child {background:white;color:var(--s-navy);border-bottom:1px solid var(--s-navy);-webkit-text-stroke:0}
 .article-shell .prose[data-math-font=cm-ams] blockquote:not(.s-box)>p:first-child strong {font-weight:inherit}
 .article-shell .prose .toc-list a {color:var(--s-navy)}
-/* Only the Latin text of named results uses the lighter Source Serif cut. */
+/* Use the lighter Source Serif cut for names in headings and theorems. */
+.article-shell:not([data-section=english]) .prose .heading-label,
 .article-shell:not([data-section=english]) .prose .theorem-latin {
   font-weight:350;
   -webkit-text-stroke:0;
@@ -553,32 +568,32 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
 :root[data-reader-letters=serif] :is(.article-shell[data-section=english],.reading-edition) .prose :is([lang=en],blockquote:lang(en),.reading-options>li>p:first-child:lang(en)) {
   font-weight:calc(430 + var(--reader-weight-shift));-webkit-text-stroke:0
 }
-.reader-sample .sample-formula,.prose .katex>.latex-svg,
-.prose .reader-typeset>.reader-tex,.prose .reader-native>.katex-mathml {
+.reader-sample .sample-formula,:is(.prose,.chapter-sidebar) .katex>.latex-svg,
+:is(.prose,.chapter-sidebar) .reader-typeset>.reader-tex,:is(.prose,.chapter-sidebar) .reader-native>.katex-mathml {
   filter:var(--reader-math-filter)
 }
 
 /* Scale the display container or the inline box once, including TeX depth.
    Leave punctuation sized in the surrounding text's em units. */
-.prose .katex,.prose .katex-display {font-size:var(--formula-scale)}
-.prose .katex-display>.katex {font-size:1em}
+:is(.prose,.chapter-sidebar) .katex,:is(.prose,.chapter-sidebar) .katex-display {font-size:var(--formula-scale)}
+:is(.prose,.chapter-sidebar) .katex-display>.katex {font-size:1em}
 /* Adjacent formulas followed by punctuation must break between groups
    in Gecko. Keep the group's own line box free of paragraph indentation. */
-.prose .math-inline-group {display:inline-block;max-width:100%;text-indent:0;vertical-align:baseline}
-.prose .math-inline-group>.katex {
+:is(.prose,.chapter-sidebar) .math-inline-group {display:inline-block;max-width:100%;text-indent:0;vertical-align:baseline}
+:is(.prose,.chapter-sidebar) .math-inline-group>.katex {
   max-width:calc(100% - var(--math-punctuation-width,0em) / var(--formula-factor,1.1) + 2 * var(--math-bleed))
 }
-.prose .katex-display {text-indent:0}
-.prose .katex:where(.reader-native,.reader-typeset) {
+:is(.prose,.chapter-sidebar) .katex-display {text-indent:0}
+:is(.prose,.chapter-sidebar) .katex:where(.reader-native,.reader-typeset) {
   display:inline-flex;align-items:baseline;vertical-align:baseline;
   padding:var(--math-bleed);text-indent:0;white-space:nowrap;color:var(--ink)
 }
-.prose .katex-display>.katex:is(.reader-native,.reader-typeset) {display:flex;padding:0;justify-content:center}
-.prose .katex:is(.reader-native,.reader-typeset)>.latex-svg {display:none}
-.prose .katex.reader-native>.katex-mathml {
+:is(.prose,.chapter-sidebar) .katex-display>.katex:is(.reader-native,.reader-typeset) {display:flex;padding:0;justify-content:center}
+:is(.prose,.chapter-sidebar) .katex:is(.reader-native,.reader-typeset)>.latex-svg {display:none}
+:is(.prose,.chapter-sidebar) .katex.reader-native>.katex-mathml {
   position:static;clip-path:none;overflow:visible;width:max-content;height:auto;flex:none;line-height:normal
 }
-.reader-native math {font-family:var(--math-face),var(--song);font-size:1em;line-height:normal}
+.reader-native math {font-weight:400;font-style:normal;font-family:var(--math-face),var(--song);font-size:1em;line-height:normal}
 .reader-native math,.reader-typeset .reader-tex {
   white-space:nowrap;overflow-wrap:normal;word-break:normal;
   letter-spacing:normal;word-spacing:normal;font-variant-numeric:normal
@@ -592,7 +607,7 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
    an mrow offsets each token again, even beyond the neighbouring column.
    Nested tables must still be free to align their own cells. */
 .reader-native mtd :where(:not(mtd)) {text-align:initial}
-.prose .reader-typeset .reader-tex {font-size:1em;line-height:1.2;white-space:nowrap;flex:none}
+:is(.prose,.chapter-sidebar) .reader-typeset .reader-tex {font-size:1em;line-height:1.2;white-space:nowrap;flex:none}
 /* KaTeX regular letters carry about .015em more ink across a stem than
    CM 10. Work in the atom's own em, including in nested scripts. The
    selector follows the current choice when cached markup is reused. */
@@ -603,20 +618,39 @@ body .practice-page .prompt-copy {font:400 var(--reading-size)/var(--reader-line
   :root:is([data-reader-math=katex],[data-reader-math=cm]) .reader-tex [data-cm-glyph] {
     -webkit-text-stroke:calc(var(--reader-cm-trim,1) * .015em) var(--paper)
   }
+  /* Use the operator's own em, including within scripts. Do not thin
+     large integral signs, delimiters, fractions or explicit bold symbols. */
+  :root .reader-tex [data-cm-glyph=operator],
+  :root .reader-native [data-math-operator] {
+    font-weight:400;font-style:normal;
+    -webkit-text-stroke:calc(var(--reader-cm-trim,1) * .022em) var(--paper)
+  }
+  :root:is([data-reader-math=katex],[data-reader-math=cm]) .reader-tex [data-cm-glyph=operator] {
+    -webkit-text-stroke-width:calc(var(--reader-cm-trim,1) * .022em)
+  }
   :root:is([data-reader-math=katex],[data-reader-math=cm]) .reader-tex [data-cm-glyph=paren] {
     -webkit-text-stroke-width:calc(var(--reader-cm-trim,1) * .02em)
   }
 }
-.prose .reader-typeset .reader-tex :is(.cjk_fallback,.cjk-fallback) {font-family:var(--song)}
-.prose .reader-typeset.reader-sans .reader-tex [data-sans-glyph] {
+:is(.prose,.chapter-sidebar) .reader-typeset .reader-tex :is(.cjk_fallback,.cjk-fallback) {font-family:var(--song)}
+:is(.prose,.chapter-sidebar) .reader-typeset.reader-sans .reader-tex [data-sans-glyph] {
   font-family:KaTeX_SansSerif,KaTeX_Main
 }
 @media(max-width:540px){
   .article-shell:not([data-section=english]) .article-header h1 {font-size:1.35em}
   .article-shell:not([data-section=english]) .prose h2 {font-size:1.2em}
 }
-.prose .katex.reader-typeset>.reader-tex {display:block}
+:is(.prose,.chapter-sidebar) .katex.reader-typeset>.reader-tex {display:block}
 @supports not selector(:popover-open) {
   .site-header .type-button:not([hidden]) {display:grid}
   .site-header #reader-settings:not([hidden]) {display:block;position:fixed;z-index:10;border:1px solid var(--line);overflow:auto}
+}
+
+/* External SVGs have no addressable text nodes. Adjust antialiased
+   edges only, keeping solid ink, the original metrics and print intact. */
+@media not (forced-colors:active) {
+  :root :is(.toc-list,.lecture-toc,.lou-batch-toc,.lou-problem-list,.na-line,.na-course summary) .katex>.latex-svg,
+  :root .katex:has([data-math-operator])>.latex-svg {
+    filter:var(--reader-light-filter,url(#reader-light-ink));
+  }
 }

@@ -345,6 +345,12 @@ try {
   for(const [track,lessons] of Object.entries(tracks)){
     const base='cs/'+track+'/';
     await visit(base,true);
+    if(track==='python'){
+      const units=await locate('.na-course .lecture-toc-chapter').evaluateAll(nodes=>nodes.map(n=>'#'+n.id));
+      assert.equal(units.length,6);
+      assert.deepEqual(await locate('.lecture-toc-shortcuts a').evaluateAll(as=>as.map(a=>a.hash)),units);
+      assert.deepEqual(await locate('[data-cs-lesson]').evaluateAll(as=>as.map(a=>a.dataset.csLesson)),python.map(l=>'python/'+l.id));
+    }
     const links=await locate('main a').evaluateAll(as=>as.map(a=>a.href));
     for(const lesson of lessons){
       const path=base+lesson.id+'/';
@@ -355,6 +361,20 @@ try {
       assert.equal(await editor.inputValue(),lesson.starter,path);
       if(first){
         await screenshot('first-lesson');
+        const draft=lesson.starter+'\n# 先猜结果';
+        await editor.fill(draft);
+        await locate('.cs-shortcuts a[href="#cs-review"]').click();
+        const answer=locate('#cs-review details').first();
+        const text=answer.locator('p');
+        assert.equal(await text.isVisible(),false);
+        await answer.locator('summary').click();
+        assert.ok(await text.isVisible());
+        assert.equal(await text.textContent(),lesson.review.answer.replaceAll('`',''));
+        assert.equal(await editor.inputValue(),draft);
+        await answer.locator('summary').click();
+        assert.equal(await text.isVisible(),false);
+        assert.equal(await editor.inputValue(),draft);
+        await editor.fill(lesson.starter);
         await locate('#cs-edit-example').click();
         await locate('#cs-demo').fill('print(11 ** 2 - 10 ** 2)');
         await locate('#cs-example').click();

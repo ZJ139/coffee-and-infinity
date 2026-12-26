@@ -1,3 +1,4 @@
+import {MathLabel} from './MathLabel';
 import {CourseChapter,CourseRow,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
@@ -36,7 +37,7 @@ export function DifferentialGeometryDirectory({items}:{items:PublicEntry[]}) {
         <CourseChapter id="appendices" title="附录">
           {catalog.appendices.map(a=><CourseRow key={a.number} page={a.page}>附录 {a.number}　{a.title}</CourseRow>)}
         </CourseChapter>
-        <p>§7.3 的“三维欧氏空间”对应教材标题中的 E³；附录 C 的教材原题为“用 MATHEMATICA 做的课件”。只规范显示文字，保留原章、节顺序与内容范围。</p>
+        <p>§7.3 的“三维欧氏空间”对应教材标题中的 <MathLabel text="E³"/>；附录 C 的教材原题为“用 MATHEMATICA 做的课件”。只规范显示文字，保留原章、节顺序与内容范围。</p>
       </div>
     </div>
   </article>;

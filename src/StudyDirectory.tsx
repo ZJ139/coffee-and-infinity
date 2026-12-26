@@ -1,3 +1,4 @@
+import {MathLabel} from './MathLabel';
 import {complexFunctionsTitle,complexFunctionsUrl} from './ComplexFunctionsDirectory';
 import React from 'react';
 import {tracks} from './cs/catalog';
@@ -72,7 +73,7 @@ export function MathOverview({items}:{items:PublicEntry[]}) {
       const entries=items.filter(e=>e.section===section);
       return <section className="math-shelf" key={section} aria-labelledby={'shelf-'+section}>
         <div className="section-heading"><h2 id={'shelf-'+section}><a href={`/${section}/`}>{section==='problems'?'题库':sections[section]}</a></h2><span className="muted">{entries.length} 份</span></div>
-        {section==='problems'?<ProblemCollectionCards items={entries}/>:entries.length?<ul>{entries.slice(0,3).map(e=><li key={e.id}><a href={entryUrl(e)+'/'}>{e.title}</a></li>)}</ul>:<p className="shelf-empty">暂无资料</p>}
+        {section==='problems'?<ProblemCollectionCards items={entries}/>:entries.length?<ul>{entries.slice(0,3).map(e=><li key={e.id}><a href={entryUrl(e)+'/'}><MathLabel text={e.title}/></a></li>)}</ul>:<p className="shelf-empty">暂无资料</p>}
         {section!=='problems'&&entries.length>3&&<a className="room-more" href={`/${section}/`}>查看全部</a>}
       </section>;
     })}</div>
@@ -83,6 +84,6 @@ export function MathOverview({items}:{items:PublicEntry[]}) {
 export function ProblemIndex({items}:{items:PublicEntry[]}) {
   const groups=items.map(entry=>({entry,ids:problemLinks(entry.body)})).filter(group=>group.ids.length);
   return <section className="problem-index" id="problem-index" aria-labelledby="problem-index-heading"><h2 id="problem-index-heading">按题号查找</h2>
-    {groups.length?groups.map(({entry,ids})=><div className="problem-group" key={entry.id}><h3><a href={entryUrl(entry)+'/'}>{entry.title}</a></h3><nav aria-label={entry.title+'题号'}>{ids.map(id=><a key={id} href={entryUrl(entry)+'/#'+id.toLowerCase()}>{id}</a>)}</nav></div>):<p className="muted">暂无按题号编排的专题，可在下方浏览全部题目。</p>}
+    {groups.length?groups.map(({entry,ids})=><div className="problem-group" key={entry.id}><h3><a href={entryUrl(entry)+'/'}><MathLabel text={entry.title}/></a></h3><nav aria-label={entry.title+'题号'}>{ids.map(id=><a key={id} href={entryUrl(entry)+'/#'+id.toLowerCase()}>{id}</a>)}</nav></div>):<p className="muted">暂无按题号编排的专题，可在下方浏览全部题目。</p>}
   </section>;
 }

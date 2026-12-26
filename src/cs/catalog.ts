@@ -6,14 +6,15 @@ import budget from './budget.json';
 import campus from './campus.json';
 import weather from './weather.json';
 
-export type Lesson = (typeof python)[number];
+type PythonLesson = (typeof python)[number];
+export type Lesson = Omit<PythonLesson,'review'> & {review?:PythonLesson['review']};
 function course(id:string,title:string,description:string,items:Lesson[]) {
   const url='/cs/'+id+'/';
   return {id,title,description,url,minutes:items.reduce((n,l)=>n+l.minutes,0),
     lessons:items.map((lesson,i)=>({...lesson,url:url+lesson.id+'/',key:id+'/'+lesson.id,number:i+1}))};
 }
 export const tracks=[
-  course('python','Python 基础','从一行算式写起，学会用函数、列表和字典处理数据，再用队列探索路网，用生成器枚举采购方案。',python),
+  course('python','Python 基础','前 6 讲从打印一个数到写出自己的函数。接着用小车、气象站、校园地图和采购清单练习处理数据。',python),
   course('algorithms','算法与数据结构','从查找、栈和滑动窗口出发，学习排序与归并，用图搜索找最短路，再用动态规划解决背包问题。',algorithms),
   course('computing','科学计算','从浮点误差、求根、微分与积分出发，估计缺失的气温，比较路线长度，判断测量与舍入误差会不会改变选择。',computing),
 ];
