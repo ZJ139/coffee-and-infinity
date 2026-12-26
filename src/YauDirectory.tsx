@@ -1,4 +1,5 @@
 import React from 'react';
+import {YauAnalysisEntry} from './YauAnalysisDirectory';
 import {YauAlgebraLinks,yauAlgebraReader,yauAlgebraUrl} from './YauAlgebraDirectory';
 
 export const yauUrl='/math/yau/';
@@ -20,6 +21,7 @@ export function YauDirectory() {
     </header>
     <nav className="section-tabs" aria-label="丘赛科目">
       <a href="#yau-ant-title">代数与数论</a>
+      <a href="#yau-ade-title">分析与微分方程</a>
       <a href="#yau-mp-title">数学物理</a>
     </nav>
     <section aria-labelledby="yau-ant-title">
@@ -32,6 +34,7 @@ export function YauDirectory() {
           <a key={id} href={yauAlgebraReader+'#'+id} target="_blank" rel="noopener">{label}</a>)}
       </nav>
     </section>
+    <YauAnalysisEntry/>
     <section aria-labelledby="yau-mp-title">
       <div className="section-heading"><h2 id="yau-mp-title">数学物理 · 自学讲义</h2></div>
       <p>从自由粒子的轨迹出发，沿着作用量、对称性与守恒律，读到黑洞与量子场的散射。六篇正文另配预备知识和跨篇专题。</p>

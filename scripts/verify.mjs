@@ -37,13 +37,15 @@ async function walk(dir){
       pages++;
       const html=await fs.readFile(file,'utf8');
       const count=(html.match(/class="katex"/g)||[]).length;
-      // The self-contained Yau reader ships a native KaTeX no-script edition.
+      // These Yau readers ship a native KaTeX no-script edition.
       // Its visual DOM must pair one-to-one with MathML and a TeX annotation.
       const physics=relative==='math/yau/mathematical-physics.html';
+      const analysis=relative==='math/yau/analysis-differential-equations/reader.html';
+      if(analysis && count<3649)throw new Error('分析与微分方程静态讲义公式不完整');
       if(physics && count<3246)throw new Error('数学物理静态讲义公式不完整');
       if(count || html.includes('class="katex-error"')){
         if(html.includes('class="katex-error"') ||
-          (html.match(physics?/class="katex-html"/g:/class="latex-svg"/g)||[]).length!==count ||
+          (html.match((physics||analysis)?/class="katex-html"/g:/class="latex-svg"/g)||[]).length!==count ||
           (html.match(/class="katex-mathml"/g)||[]).length!==count ||
           (html.match(/<annotation encoding="application\/x-tex">/g)||[]).length!==count)
           throw new Error('公式、原稿图和数学标记数量不符：'+relative);
