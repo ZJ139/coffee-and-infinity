@@ -36,7 +36,7 @@ import {releaseEntries} from '../src/releases';
 import {copyCMAmsMathAssets} from '../src/cmAmsMath';
 import {copyCMBeaMathAssets} from '../src/cmBeaMath';
 import {mathTextColor,colorMathSvg} from '../src/mathColor';
-import {screenMathSvg,mathAppearanceVersion} from '../src/mathAppearance';
+import {screenMathSvg,mathAppearanceVersion,compactMathSvg} from '../src/mathAppearance';
 import {availableProblemYears,ProblemYearPage} from '../src/ProblemYears';
 import {populatedCollections,collectionRoute,collectionDestination} from '../src/ProblemCollections';
 import {finalExamEntries,cohortRoute,cohortDestination} from '../src/FinalExamDirectory';
@@ -246,7 +246,8 @@ copyCMBeaMathAssets(mathOutput);
 const articleMathFonts=copyCMAmsMathAssets(mathOutput);
 for(const file of await readdir(mathOutput)){
   const target=path.join(mathOutput,file);
-  await writeFile(target,colorMathSvg(screenMathSvg(await readFile(target,'utf8'),articleMathFonts.get(file)),mathInk));
+  const painted=colorMathSvg(screenMathSvg(await readFile(target,'utf8'),articleMathFonts.get(file)),mathInk);
+  await writeFile(target,compactMathSvg(painted));
 }
 const xml=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
 await writeFile(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`<url><loc>${xml(url)}</loc></url>`).join('\n')+'\n</urlset>\n');
