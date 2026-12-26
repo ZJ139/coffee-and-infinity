@@ -1,4 +1,5 @@
 import React from 'react';
+import {YauAlgebraLinks,yauAlgebraReader,yauAlgebraUrl} from './YauAlgebraDirectory';
 
 export const yauUrl='/math/yau/';
 const reader=yauUrl+'mathematical-physics.html';
@@ -17,6 +18,20 @@ export function YauDirectory() {
       <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a><span>/</span><span>丘赛专区</span></div>
       <h1>丘赛专区</h1>
     </header>
+    <nav className="section-tabs" aria-label="丘赛科目">
+      <a href="#yau-ant-title">代数与数论</a>
+      <a href="#yau-mp-title">数学物理</a>
+    </nav>
+    <section aria-labelledby="yau-ant-title">
+      <div className="section-heading"><h2 id="yau-ant-title"><a href={yauAlgebraUrl}>代数与数论 · 自学讲义</a></h2></div>
+      <p>从群作用、环与模出发，学习域扩张、同调代数、表示论与 Lie 理论。数论从整数与同余起步，逐步进入解析数论、数域与局部域。</p>
+      <YauAlgebraLinks/>
+      <nav className="section-tabs" aria-label="代数与数论学习工具">
+        <a href={yauAlgebraUrl}>章节目次</a>
+        {([['prep','预备知识'],['l1','代数第一讲'],['l32','数论第一讲'],['index','大纲索引'],['exams','综合训练']] as const).map(([id,label])=>
+          <a key={id} href={yauAlgebraReader+'#'+id} target="_blank" rel="noopener">{label}</a>)}
+      </nav>
+    </section>
     <section aria-labelledby="yau-mp-title">
       <div className="section-heading"><h2 id="yau-mp-title">数学物理 · 自学讲义</h2></div>
       <p>从自由粒子的轨迹出发，沿着作用量、对称性与守恒律，读到黑洞与量子场的散射。六篇正文另配预备知识和跨篇专题。</p>

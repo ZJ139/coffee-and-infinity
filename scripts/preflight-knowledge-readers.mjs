@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {resolve,join,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import config from '../site.config.json' with {type:'json'};
+import {verifyYauReader} from './verify-yau-reader.mjs';
 import {verifyKnowledgeReaders} from './verify-knowledge-readers.mjs';
 
 const output='artifacts/knowledge-readers';
@@ -39,6 +40,7 @@ try{
   browser=await chromium.launch(options);
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   await verifyKnowledgeReaders(browser,'http://127.0.0.1:'+server.address().port+basePath,output);
+  await verifyYauReader(browser,'http://127.0.0.1:'+server.address().port+basePath,output);
 }finally{
   await browser?.close();
   server.close();
