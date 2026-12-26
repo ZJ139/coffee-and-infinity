@@ -50,29 +50,19 @@ async function doi(doi){
     evidence(doi,meta.status,m.title,m.resource?.primary?.URL,r.status,r.headers.get('location'));
   }catch(e){evidence(doi,e.message);}
 }
-const tasks=[
-async()=>{
-  const u='https://web.mst.edu/~bohner/sample.pdf';
-  await pdf(u);
-  await check(u);
-  const r=await fetch(u,{signal:AbortSignal.timeout(20000)});
-  if(!r.ok)return;
-  const input=Buffer.from(await r.arrayBuffer());
-  const doc=spawnSync('pdftotext',['-','-'],{input,timeout:7000}).stdout.toString();
-  const pages=doc.split('\f').filter(p=>p.trim());
-  evidence('Sample contents',pages.length,pages.slice(0,8).map((p,i)=>[i+1,p.trim().replace(/\s+/g,' ').slice(0,85)]),pages.map((p,i)=>/the time scales calculus|right-dense|forward jump|right-scattered|delta derivative/i.test(p)?i+1:0).filter(Boolean).slice(0,45));
-  evidence('Sample metadata',spawnSync('pdfinfo',['-'],{input,timeout:6000}).stdout.toString().split('\n').filter(l=>/^(Author|Title|Pages|Subject):/.test(l)));
-},
-async()=>{
-  for (const u of ['https://doi.org/10.1007/978-1-4612-0201-1_1','https://worldview.ranenetwork.com/','https://www.stratfor.com/','https://web.mst.edu/~bohner/sample.pdf']){
-    try {const r=await fetch(u,{method:'HEAD',headers:{'User-Agent':'Coffee-Infinity-Link-Audit/1.0 (+https://zj139.github.io/coffee-and-infinity/)'},signal:AbortSignal.timeout(16000)});evidence('HTTP audit',u,r.status,r.url,r.headers.get('content-type'));}catch(e){evidence(u,e.message);}
-  }
-},
-async()=>{
-  const address=flagged.find(s=>s.includes('collinsdictionary'));
-  const r=await fetch('https://archive.org/wayback/available?url='+encodeURIComponent(address),{signal:AbortSignal.timeout(20000)});
-  if (r.ok)evidence('Archived status only, not a current 200',address,(await r.json()).archived_snapshots?.closest);
-  else evidence('Archived status unavailable',r.status);
+import {writeFileSync} from 'node:fs';
+const url='https://web.mst.edu/~bohner/sample.pdf';
+const r=await fetch(url,{signal:AbortSignal.timeout(18000)});
+if(!r.ok)throw Error('PDF unavailable');
+const filename=process.env.RUNNER_TEMP+'/chapter.pdf';
+writeFileSync(filename,Buffer.from(await r.arrayBuffer()));
+const tasks=[1,2,4,6,8,9,10,11,12,13,14,16,18,20,22,24,28,30,35,40,50,60,69];
+for(const i of tasks){
+  const img=spawnSync('pdftoppm',['-gray','-f',String(i),'-l',String(i),'-r','120','-singlefile',filename],{maxBuffer:10000000,timeout:6000});
+  if(img.status!==0)throw Error(img.stderr);
+  const out=spawnSync('tesseract',['stdin','stdout','-l','eng'],{input:img.stdout,timeout:9000,env:{...process.env,OMP_THREAD_LIMIT:'1'}});
+  const lines=out.stdout?.toString().trim().split('\n').map(x=>x.trim()).filter(Boolean)||[];
+  const head=lines.slice(0,3).join(' ').slice(0,83);
+  evidence('Sample page',i,head,lines.filter(l=>/(time scales calculus|right.scattered|right.dense|forward jump|delta derivative|^chapter 1)/i.test(l)).slice(0,2).map(l=>l.slice(0,76)));
 }
-];
-try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
+await browser.close();
