@@ -29,6 +29,7 @@ jobs:
       - name: Render the reader entry component on all seven paths
         run: |
           cat > preview-readers.tsx <<'TYPESCRIPT'
+          import React from 'react';
           import {mkdir,writeFile} from 'node:fs/promises';
           import {renderToStaticMarkup} from 'react-dom/server';
           import {KnowledgeReaderLinks} from './src/KnowledgeReaderLinks';
