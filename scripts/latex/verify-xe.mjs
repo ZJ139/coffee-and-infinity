@@ -113,6 +113,15 @@ assert.ok(!/LatinModernMath-Bold|CMMI.*[Bb]old|Math-Bold/.test(bytes.toString('l
   'bold math font embedded');
 console.log('Chinese XeLaTeX PDF verified,', bytes.length, 'bytes');
 
+// The Fandol fonts embed as Adobe-GB1 CID-keyed CFF, which PDF.js path
+// rendering cannot draw (Chinese blank in the canvas preview). XeTeX
+// PDFs must therefore preview through the browser's native renderer.
+const editor = readFileSync(join(site, '..', 'editor.js'), 'utf8');
+assert.match(editor, /nativePreview/, 'native XeTeX preview missing');
+assert.match(editor, /preview\(new Uint8Array\(data\.pdf\),job,xe\)/,
+  'XeTeX flag not passed to preview');
+console.log('Native XeTeX preview route verified');
+
 const missing = await compileXe(String.raw`\documentclass{article}
 \usepackage{NotInstalledHere}
 \begin{document}Test\end{document}`);
