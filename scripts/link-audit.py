@@ -11,6 +11,7 @@ import os
 import re
 import socket
 import ssl
+import subprocess
 import time
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -18,7 +19,9 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = json.loads((ROOT / 'site.config.json').read_text(encoding='utf8'))['siteUrl']
+CONFIG = json.loads((ROOT / 'site.config.json').read_text(encoding='utf8'))
+BASE = CONFIG['siteUrl']
+GITHUB_REPO = 'https://github.com/' + CONFIG['repository'] + '/'
 SITEMAP = urljoin(BASE, 'sitemap.xml')
 TLS = ssl.create_default_context()
 LIMIT = 96_000_000  # larger than the site's 90 MB single-reader limit
@@ -157,8 +160,34 @@ def probe(url):
         time.sleep(1)
 
 
+def tracked_files():
+    # Reading the commit tree works in Actions' sparse checkout, without
+    # fetching the contents of every paper, or logging in to the web editor.
+    names = subprocess.check_output(
+        ['git', 'ls-tree', '-r', '--name-only', '-z', 'HEAD'], cwd=ROOT)
+    return {name.decode('utf-8') for name in names.split(b'\0') if name}
+
+
+def repository_status(url, files):
+    if files is None or not url.startswith(GITHUB_REPO):
+        return None
+    relative = urlsplit(url).path[len(urlsplit(GITHUB_REPO).path):]
+    match = re.fullmatch(r'(edit|blob|new)/main/(.+)', relative)
+    if not match:
+        return None
+    path = unquote(match[2])
+    if match[1] == 'new':
+        # New-file links can also create a directory not present yet.
+        return 200 if any(k.startswith(path.rstrip('/')+'/') for k in files) else None
+    return 200 if path in files else 404
+
+
 class Audit:
-    def __init__(self, root=None):
+    def __init__(self, root=None, files=None):
+        self.files = files
+        self.repo_checks = {}
+        self.github_next = 0
+        self.github_limited = False
         self.root = root
         self.targets = collections.defaultdict(set)
         self.ids = {}
@@ -218,6 +247,23 @@ class Audit:
             for href, image in parser.links:
                 self.add(target, href, base, image)
 
+    def github_probe(self, target):
+        status = repository_status(target, self.files)
+        if status is not None:
+            self.repo_checks[target] = status
+            return status, target, b''
+        # The remaining commit and workflow links share a single rate budget.
+        if self.github_limited:
+            return 'GitHub 限流，本轮暂缓访问', target, b''
+        delay = self.github_next - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        result = probe(target)
+        self.github_next = time.monotonic() + 1.5
+        if result[0] == 429:
+            self.github_limited = True
+        return result
+
     def run(self):
         self.add(BASE, BASE)
         self.add(BASE, SITEMAP)
@@ -239,7 +285,9 @@ class Audit:
                     if self.root:
                         results = (local(self.root, t) if t.startswith(BASE) else ('offline', t, b'') for t in batch)
                     else:
-                        results = pool.map(probe, batch)
+                        normal = [t for t in batch if urlsplit(t).hostname != 'github.com']
+                        running = {t: pool.submit(probe, t) for t in normal}
+                        results = (running[t].result() if t in running else self.github_probe(t) for t in batch)
                     for target, result in zip(batch, results):
                         self.inspect(target, result)
         # Defer issues until all inbound links have been discovered.
@@ -250,7 +298,10 @@ class Audit:
                     continue
                 if not isinstance(status, int) or not 200 <= status < 300:
                     level = 'error' if target.startswith(BASE) or status in (404, 410) else 'warning'
-                    self.issue(source, href, f'HTTP {status}' if isinstance(status, int) else status, level)
+                    reason = f'HTTP {status}' if isinstance(status, int) else status
+                    if target in self.repo_checks:
+                        reason = '仓库中不存在该路径'
+                    self.issue(source, href, reason, level)
                 elif anchor and anchor.lower() != 'top' and target in self.ids and anchor not in self.ids[target]:
                     self.issue(source, href, '页面锚点不存在')
         self.issues.sort(key=lambda i: (i['level'], i['source'], i['link']))
@@ -265,7 +316,10 @@ def write_report(audit, directory):
     note = (f'离线检查所有页面和公式图片。跳过 {external} 个外部目标。' if audit.root else
             f'从站点地图和首页遍历，含 {external} 个外部目标。外链 404、410 计入错误，其他访问失败列入待复核。'
             f'逐公式 SVG 图片（{len(audit.formulas)} 个）由发布前的 verify 检查，不重复联网请求。')
-    report = dict(site=BASE, summary=summary, note=note, issues=audit.issues, targets=audit.responses)
+    if audit.repo_checks:
+        note += f' 其中 {len(audit.repo_checks)} 个本仓库文件或目录入口直接按 Git 提交中的路径核对。'
+    report = dict(site=BASE, summary=summary, note=note, issues=audit.issues,
+                  targets=audit.responses, repositoryPaths=audit.repo_checks)
     (directory/'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf8')
     lines = ['## Coffee & Infinity 全站链接检查', '', summary, '', note, '']
     if audit.issues:
@@ -290,6 +344,8 @@ if __name__ == '__main__':
     args = cli.parse_args()
     audit = Audit(None if args.live else args.dist.resolve())
     try:
+        if args.live and os.environ.get('GITHUB_ACTIONS') == 'true':
+            audit.files = tracked_files()
         audit.run()
     except Exception as exc:
         audit.issue(BASE, '(检查中断)', str(exc))

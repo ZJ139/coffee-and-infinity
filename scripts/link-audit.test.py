@@ -78,6 +78,32 @@ class AuditTests(unittest.TestCase):
             self.assertEqual([(i['level'], i['reason']) for i in audit.issues],
                              [('error', 'HTTP 404'), ('warning', 'HTTP 429')])
 
+    def test_repo_files_checked_by_path_even_with_sparse_checkout(self):
+        repo = checker.GITHUB_REPO
+        with patch.object(checker.subprocess, 'check_output', return_value='content/notes/第一 讲.md\0README.md\0'.encode()):
+            files = checker.tracked_files()
+        audit = checker.Audit(files=files)
+        edit = repo+'edit/main/'+quote('content/notes/第一 讲.md')
+        new = repo+'new/main/content/notes?filename=test.md'
+        missing = repo+'blob/main/content/notes/removed.md'
+        with patch.object(checker, 'probe', side_effect=AssertionError):
+            self.assertEqual(audit.github_probe(edit)[0], 200)
+            self.assertEqual(audit.github_probe(new)[0], 200)
+            self.assertEqual(audit.github_probe(missing)[0], 404)
+        self.assertEqual(len(audit.repo_checks), 3)
+        for link in [repo+'edit/other/README.md',repo+'pull/1',repo+'new/main/newdir',
+                     'https://github.com/another/site/blob/main/README.md']:
+            self.assertIsNone(checker.repository_status(link, files))
+
+    def test_respect_github_rate_limit(self):
+        audit = checker.Audit(files={'README.md'})
+        link = checker.GITHUB_REPO+'pull/1'
+        with patch.object(checker, 'probe', return_value=(429,link,b'')) as mock:
+            self.assertEqual(audit.github_probe(link)[0],429)
+            self.assertIn('限流', audit.github_probe(link+'0')[0])
+            self.assertEqual(audit.github_probe(checker.GITHUB_REPO+'edit/main/README.md')[0],200)
+            self.assertEqual(mock.call_count,1)
+
     def test_redirect_and_get_fallback(self):
         with patch.object(checker, 'request', side_effect=[
             (302, 'new.pdf', b''), (404, None, b''), (200, None, b'')
