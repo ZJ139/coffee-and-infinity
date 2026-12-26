@@ -27,7 +27,7 @@ export function LatexLab() {
     <header className="page-heading">
       <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a><span>/</span><span>LaTeX</span></div>
       <h1>LaTeX 编译器</h1>
-      <p>在浏览器里把源码编译为 PDF。文稿留在本机，首次编译和预览约需加载 10.2 MB。</p>
+      <p>在浏览器里把源码编译为 PDF。文稿留在本机，英文首次编译和预览约需加载 10.2 MB，中文首次约需加载 30 MB。</p>
     </header>
     <noscript>请启用 JavaScript 后使用编译器。</noscript>
     <div className="tex-workspace">
@@ -40,7 +40,7 @@ export function LatexLab() {
         </div>
         <textarea id="tex-source" rows={21} defaultValue={sample} autoComplete="off" spellCheck={false}
           autoCapitalize="off" autoCorrect="off" aria-describedby="tex-help" />
-        <p className="result-count" id="tex-help">使用 pdfLaTeX，支持英文和数学公式。按 Ctrl / ⌘ + Enter 编译。</p>
+        <p className="result-count" id="tex-help">英文用 pdfLaTeX，中文自动用 XeLaTeX。按 Ctrl / ⌘ + Enter 编译。</p>
         <details id="tex-log" hidden><summary>编译日志</summary><pre/></details>
       </section>
       <section aria-label="PDF 预览">
@@ -58,7 +58,7 @@ export function LatexLab() {
       </section>
     </div>
     <details><summary>支持的文档和宏包</summary>
-      <p>可用 article、report、book 及常用 AMS 数学宏包，也包含 geometry、mathtools、bm 和 xcolor。仅编译单个文档，不支持中文正文、XeLaTeX、外部图片或自行安装宏包。</p>
+      <p>可用 article、report、book 及常用 AMS 数学宏包，也包含 geometry、mathtools、bm 和 xcolor。含中文或 ctex、xeCJK、fontspec、unicode-math 的文稿自动改用 XeLaTeX，中文字体为 Fandol 宋体与黑体，数学字体为 Latin Modern Math 正常字重；英文文稿的数学字体为 Computer Modern 正常字重。仅编译单个文档，不支持外部图片或自行安装宏包。</p>
       <p>手机建议从短文档开始。源码只保留在本页，离开前请保存。遇到错误时可打开编译日志查看行号。</p>
       <p><a href="/latex/runtime/NOTICE.txt">SwiftLaTeX 源码与许可</a> · <a href="/latex/pdfjs/LICENSE">PDF.js 许可</a></p>
     </details>
