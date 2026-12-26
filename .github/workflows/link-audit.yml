@@ -1,0 +1,41 @@
+name: Audit published links
+on:
+  workflow_run:
+    workflows: ["Publish mathematics website"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '17 19 * * 6' # Sunday 03:17 in Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: published-link-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            site.config.json
+            scripts/link-audit.py
+            scripts/link-audit.test.py
+      - name: Test the checker offline
+        run: python3 scripts/link-audit.test.py
+      - name: Check the sitemap, pages, anchors, downloads and external links
+        run: python3 scripts/link-audit.py --live
+        timeout-minutes: 32
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: link-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/link-audit/
+          retention-days: 30
+          if-no-files-found: error

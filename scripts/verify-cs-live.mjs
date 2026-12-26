@@ -61,14 +61,25 @@ try {
   for(const parent of ['.study-grid','header.site-header nav','#study-menu']){
     assert.ok(await locate(parent+' a[href$="/cs/"]').count(),parent+' missing CS');
   }
-  await visit('search/?q=Python');
-  await locate('[data-entry]:visible a[href*="/cs/"]').first().waitFor();
-  await visit('search/?q='+encodeURIComponent('气象站缺测的一小时'));
-  await locate('[data-entry]:visible a[href$="/cs/python/parse-readings/"]').first().waitFor();
-  await visit('search/?q='+encodeURIComponent('校园最短路'));
-  await locate('[data-entry]:visible a[href$="/cs/algorithms/dijkstra/"]').first().waitFor();
-  await visit('search/?q='+encodeURIComponent('受限预算下的最优方案'));
-  await locate('[data-entry]:visible a[href$="/cs/algorithms/knapsack/"]').first().waitFor();
+  async function findSearchResult(query,selector) {
+    await visit('search/?q='+encodeURIComponent(query));
+    const ready=locate('[data-search-page][aria-busy="false"]');
+    const next=locate('[data-pagination]:visible a[rel="next"]:visible');
+    const seen=new Set();
+    for(;;){
+      await ready.waitFor({timeout:30000});
+      assert.ok(!seen.has(page.url()),'Search paging loop');
+      seen.add(page.url());
+      assert.ok(await locate('[data-entry]').count()<=24,'Search must only render the active page');
+      if(await locate('[data-entry]:visible '+selector).count())return;
+      assert.ok(await next.count(),query+' missing '+selector);
+      await next.click();
+    }
+  }
+  await findSearchResult('Python','a[href*="/cs/"]');
+  await findSearchResult('气象站缺测的一小时','a[href$="/cs/python/parse-readings/"]');
+  await findSearchResult('校园最短路','a[href$="/cs/algorithms/dijkstra/"]');
+  await findSearchResult('受限预算下的最优方案','a[href$="/cs/algorithms/knapsack/"]');
   await visit('cs/',true);
   assert.equal(await locate('main a[href$="/cs/budget/"]').count(),1);
   assert.equal(await locate('[data-cs-lesson]').count(),45);
@@ -457,8 +468,7 @@ try {
   assert.equal(await locate('main a[href$="/cs/ai/"]').count(),1);
   await visit('cs/python/');
   assert.equal(await locate('main a[href$="/cs/ai/month-01/"]').count(),1);
-  await visit('search/?q='+encodeURIComponent('数学转 AI'));
-  await locate('[data-entry]:visible a[href$="/cs/ai/"]').first().waitFor();
+  await findSearchResult('数学转 AI','a[href$="/cs/ai/"]');
   await visit('cs/ai/',true);
   assert.equal(await locate('[data-ai-week]').count(),52);
   assert.equal(await locate('[data-ai-note]').count(),12);

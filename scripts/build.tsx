@@ -1,3 +1,5 @@
+import {LatexLab} from '../src/LatexLab';
+import {articleSummary,shareStandalone} from '../src/sharing.mjs';
 import {OdeDirectory,odeUrl} from '../src/OdeDirectory';
 import {AiRoute} from '../src/cs/ai/AiRoute';
 import {aiLessons,aiUrl,aiTitle,monthUrl,monthTitle,downloads} from '../src/cs/ai/course';
@@ -18,7 +20,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadEntries} from '../src/content';
 import {sections,examTranslation,compareRecentEntries,entryUrl,type Section} from '../src/model';
-import {Layout,Home,Collection,ProblemLibrary,Article,Manage,About,ExamTranslationIndex,MathOverview,WritingLibrary} from '../src/components';
+import {buildSearch} from './build-search';
+import {Layout,Home,Collection,searchRoute,searchPages,ProblemLibrary,Article,Manage,About,ExamTranslationIndex,MathOverview,WritingLibrary} from '../src/components';
 import {YauDirectory,yauUrl} from '../src/YauDirectory';
 import {YauAlgebraDirectory,yauAlgebraUrl} from '../src/YauAlgebraDirectory';
 import {YauAnalysisDirectory,yauAnalysisUrl} from '../src/YauAnalysisDirectory';
@@ -114,11 +117,20 @@ execFileSync(process.execPath,[path.join(root,'scripts/build-knowledge-readers.m
 execFileSync(process.execPath,[path.join(root,'scripts/build-yau-physics.mjs')],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'scripts/build-yau-algebra.mjs')],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'scripts/build-yau-analysis.mjs')],{cwd:root,stdio:'inherit'});
+for (const [file,summary] of [
+  ['cmc/senior-finals.html',''],
+  ['math/yau/mathematical-physics.html','丘赛数学物理自学讲义，含分章课程、例题与综合测验。'],
+  ['math/yau/algebra-number-theory/reader.html','代数与数论自学讲义，按十三章研读概念、证明与练习。'],
+  ['math/yau/analysis-differential-equations/reader.html','实分析、复分析与微分方程自学讲义，含五十八讲与配套练习。'],
+]) {
+  const target=path.join(output,file);
+  await writeFile(target,shareStandalone(await readFile(target,'utf8'),file,summary));
+}
 const examFolder=path.join(output,'english/full-exams');
 for(const name of await readdir(examFolder)){
   if(!/^(?:index|20\d{2})\.html$/.test(name))continue;
   const file=path.join(examFolder,name);
-  await writeFile(file,onlineExam(await readFile(file,'utf8')));
+  await writeFile(file,onlineExam(await readFile(file,'utf8'),name));
 }
 // Include the drawer and frame rules in the existing fingerprinted screen stylesheet.
 const readerSheet=path.join(output,'reader.css');
@@ -129,7 +141,7 @@ await rename(path.join(output,'word-review.js'),path.join(output,reviewScript));
 await writeFile(path.join(output,siteScript),siteCode);
 await rename(path.join(output,'reading-practice.js'),path.join(output,readingScript));
 await rename(path.join(output,'writing-practice.js'),path.join(output,practiceScript));
-await rm(path.join(output,'algebra-index.js'));
+// buildSearch moves the shared algebra module into the search worker bundle.
 await rm(path.join(output,'fragment-navigation.js'));
 await rm(path.join(output,'link-selection.js'));
 const fonts=await readFile(path.join(output,'fonts.css'),'utf8');
@@ -175,6 +187,7 @@ for(const track of tracks)await page(track.url.slice(1),track.title,<CsCourse tr
 for(const lesson of lessons)await page(lesson.url.slice(1),lesson.title+' · '+lesson.track.title,<CsLesson lesson={lesson}/>,false,lesson.summary);
 await page('cs/lab/','Python 实验室',<CsLab/>,false,'直接在浏览器里写 Python，设置标准输入，运行并下载自己的程序。');
 await page('math/','数学',<MathOverview items={items}/>);
+await page('latex/','LaTeX 编译器',<LatexLab/>,false,'在浏览器中编写 LaTeX、编译数学公式并预览和下载 PDF。文稿留在本机。');
 await page(odeUrl.slice(1),'常微分方程',<OdeDirectory/>,false,'解的存在唯一性、线性方程组、稳定性理论、相平面与边值问题。在线阅读讲义，下载离线网页版、PDF 和 LaTeX 源码。');
 await page(yauUrl.slice(1),'丘赛专区',<YauDirectory/>,false,'丘赛代数与数论、分析与微分方程、数学物理自学讲义，按章学习、在线阅读与离线下载。');
 await page(yauAnalysisUrl.slice(1),'丘赛 · 分析与微分方程',<YauAnalysisDirectory/>,false,'实分析、复分析与微分方程共五十八讲，含大纲对照、交互图、习题详解、十二周计划和分编自测。');
@@ -231,12 +244,15 @@ for (const group of readingGroups(items)) {
     await page(readingYearUrl(year, kind).slice(1), `${year} 年${kind}`, <ReadingYearPage items={items} year={year} kind={kind}/>);
   }
 }
-await page('search/','搜索书房',<Collection items={items}/>,true);
+const searchClient=await buildSearch(output,items,prefix);
+for(let i=1;i<=searchPages(items);i++) {
+  await page(searchRoute(i).slice(1),i===1?'搜索书房':'搜索书房 · 第 '+i+' 页',<Collection items={items} page={i} client={searchClient}/>,true);
+}
 await page('manage/','管理资料',<Manage items={items} storage={storage}/>,true);
 await page('about/','关于这间书房',<About/>);
 await page('404.html','没有找到这页',<section className="wrap collection-page"><header className="page-heading"><h1>这页暂时不在书架上。</h1><p>它可能已被移动，或还没有公开。</p><a className="button" href="/">返回书房</a></header></section>,true);
 for(const e of items){
-  await page(`${e.section}/${e.id}/`,e.title,<Article entry={e} items={items}/>,false,e.description||e.title);
+  await page(`${e.section}/${e.id}/`,e.title,<Article entry={e} items={items}/>,false,articleSummary(e));
   if(e.attachmentPath){
     const target=path.join(output,'files',e.attachmentPath);
     await mkdir(path.dirname(target),{recursive:true});
@@ -258,6 +274,6 @@ await writeFile(path.join(output,'storage.json'),JSON.stringify(storage,null,2)+
 // Generate and verify the independent 1 GB course and 1 GB Pages partitions.
 execFileSync(process.execPath,[path.join(root,'scripts/course-capacity.mjs')],{cwd:root,stdio:'inherit'});
 console.log(`Storage: ${storage.usedBytes} / ${storage.totalBytes} bytes; maximum file: ${storage.maxFileBytes} bytes.`);
-console.log(`Built ${urls.length+3} pages, ${items.length} published entries → ${config.siteUrl}`);
+console.log(`Built ${urls.length+2+searchPages(items)} pages, ${items.length} published entries → ${config.siteUrl}`);
 
 

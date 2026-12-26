@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFile,writeFile,readdir,stat,appendFile} from 'node:fs/promises';
@@ -45,8 +46,9 @@ async function route(root,info) {
   const directory=join(root,'math',info.slug==='all'?'':info.slug,'index.html');
   const html=await readFile(directory,'utf8');
   assert(html.includes('data-knowledge-reader="'+info.slug+'"') && html.includes('</body>'),'缺少课程目录 '+info.slug);
-  const loader='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>知识阅读器 · Coffee &amp; Infinity</title></head><body><p role="status">正在读取课程…</p><p><a href="../math/">返回数学目录</a></p>'+
-    deliveryCode(info,false)+'</body></html>';
+  const title=info.title || '知识阅读器';
+  const loader=shareStandalone('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title></head><body><p role="status">正在读取课程…</p><p><a href="../math/">返回数学目录</a></p>'+
+    deliveryCode(info,false)+'</body></html>','knowledge/'+info.slug+'.html');
   await writeFile(join(root,'knowledge',info.slug+'.html'),loader);
   const code=deliveryCode(info,true);
   await writeFile(directory,html.replace('</body>',()=>code+'</body>'));
@@ -83,7 +85,8 @@ export async function partition(root,revision,cacheCeiling=970_000_000) {
     const keepCombined=size-sum(singles)+12_000*files.length<=cacheCeiling;
     for(const file of [...singles,combined]) {
       if(size<=cacheCeiling) break;
-      const data={...file,revision,repo:config.repository};
+      const title=(await readFile(join(dir,file.slug+'.html'),'utf8')).match(/<title>([^<]*)<\/title>/)?.[1];
+      const data={...file,revision,repo:config.repository,title};
       if(keepCombined && file!==combined) {
         let restored;
         try {restored=fromCollection(all,file.slug);} catch { /* separate course */ }

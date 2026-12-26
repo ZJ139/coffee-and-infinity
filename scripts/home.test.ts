@@ -6,7 +6,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {loadEntries,type PublicEntry} from '../src/content';
 import {selectHomeEntries} from '../src/home';
 import {compareRecentEntries,entryUrl,englishStudyCategories,type Section} from '../src/model';
-import {Home,Collection,Layout,MathOverview} from '../src/components';
+import {Home,Collection,Layout,MathOverview,searchPages} from '../src/components';
 
 function entry(id:string,section:Section,updated_at='2026-10-20T00:00:00.000Z',category=''):PublicEntry {
   return {id,section,updated_at,category,title:id,owner_id:'',description:'',subject:'',tags:'[]',body:'',source_url:'',status:'published',file_key:null,file_name:null,file_type:null,file_size:null,version:1,created_at:updated_at,deleted_at:null,sourcePath:`${section}/${id}.md`,attachmentPath:null};
@@ -111,7 +111,8 @@ test('math overview preserves real articles and home retains the true recent ent
   const originalWriting=writing.filter(item=>item.sourcePath.startsWith('english/writing/article-v0-'));
   assert.equal(originalWriting.length,32);
   for(const section of ['english',undefined] as const){
-    const collection=renderToStaticMarkup(createElement(Collection,{items:section?items.filter(item=>item.section===section):items,section}));
+    const collection=Array.from({length:section?1:searchPages(items)},(_,i)=>
+      renderToStaticMarkup(createElement(Collection,{items:section?items.filter(item=>item.section===section):items,section,page:i+1}))).join('');
     for(const item of writing)assert.ok(collection.includes(`href="${entryUrl(item)}/"`));
   }
 });

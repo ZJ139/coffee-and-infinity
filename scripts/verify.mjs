@@ -36,6 +36,12 @@ async function walk(dir){
     if(item.name.endsWith('.html')){
       pages++;
       const html=await fs.readFile(file,'utf8');
+      const head=html.slice(0, html.indexOf('</head>'));
+      for(const key of ['og:title','og:description','og:url','og:image','twitter:title','twitter:description','twitter:image','twitter:card']){
+        const tags=[...head.matchAll(new RegExp('<meta (?:property|name)="'+key+'" content="([^"]+)"','g'))];
+        if(tags.length!==1)throw new Error('分享元数据缺失或重复 '+relative+' '+key);
+        if(key.endsWith(':image') && tags[0][1]!==new URL('icons/share.png',base).href)throw new Error('分享图地址错误 '+relative);
+      }
       const count=(html.match(/class="katex"/g)||[]).length;
       // These Yau readers ship a native KaTeX no-script edition.
       // Its visual DOM must pair one-to-one with MathML and a TeX annotation.
@@ -70,7 +76,7 @@ async function walk(dir){
           if(!rules.some(rule=>/\bbackground(?:-color)?\s*:\s*(?:#fff(?:fff)?|white)\s*(?:;|$)/i.test(rule[1])))
             throw new Error(`独立英语练习页面缺少纯白底色：${relative} (${selector})`);
         }
-        if(html!==onlineExam(await fs.readFile(path.join('public',relative),'utf8')))
+        if(html!==onlineExam(await fs.readFile(path.join('public',relative),'utf8'),item.name))
           throw new Error(`整卷练习页面与含学习目录的原稿不一致：${relative}`);
       }
       if(/chatgpt\.site|cloudflare:workers|OWNER_EMAIL|\/api\/entries|\/api\/files/.test(html))throw new Error(`旧平台依赖：${relative}`);

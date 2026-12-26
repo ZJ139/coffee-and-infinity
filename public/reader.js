@@ -102,7 +102,7 @@
 
     // TeX SVGs stay in the page for print, no-script access and any failed
     // switch. Only the selected face is loaded. Never replace the MathML.
-    const formulas = [...document.querySelectorAll('.prose .katex')];
+    let formulas = [...document.querySelectorAll('.prose .katex')];
     for (const p of document.querySelectorAll('.article-shell:not([data-section=english]) .prose>p')) {
       if (p.firstChild?.nodeType === Node.TEXT_NODE && !p.matches('.s-lead,.exercise-equation') &&
           !p.previousElementSibling?.classList.contains('katex-display')) p.classList.add('reader-paragraph');
@@ -299,6 +299,14 @@
         if (generation === id) note.textContent = '当前数学字体加载失败，已保留原稿公式。';
       }
     }
+    // Global search replaces only the visible page. Drop the old card references
+    // and apply the existing font choice to the incoming math labels.
+    document.querySelector('[data-search-page]')?.addEventListener('search-results-change', () => {
+      formulas = [...document.querySelectorAll('.prose .katex')];
+      sourceFont.clear();
+      for (const el of formulas) sourceFont.set(el, el.closest('.prose').dataset.mathFont);
+      mathStyle(root.dataset.readerMath);
+    });
     const groups = [...settings.querySelectorAll('fieldset[data-choice]')];
     if (!formulas.length) trigger.addEventListener('click', () => requestAnimationFrame(() => {
       if (root.dataset.readerMath === 'katex' && !sample.querySelector('.reader-tex')) mathStyle('katex');

@@ -1,0 +1,25 @@
+/* This sheet is only requested by the compiler. Keep shared controls and type. */
+#latex-lab .tex-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-block:24px}
+#latex-lab .tex-workspace section {min-width:0}
+#latex-lab .tex-tools {display:flex;align-items:center;gap:10px;min-height:48px;flex-wrap:wrap;margin-bottom:12px}
+#latex-lab .tex-tools>:first-child {margin-right:auto}
+#latex-lab [hidden] {display:none!important}
+#latex-lab .button {min-height:44px}
+#latex-lab button:disabled {cursor:default}
+#latex-lab textarea,#latex-lab canvas,#latex-lab pre {display:block;width:100%;max-width:100%;border:1px solid var(--rule-ink);border-radius:var(--corner-radius);background:var(--paper);color:var(--ink)}
+#latex-lab canvas {height:auto}
+#latex-lab textarea,#latex-lab pre {font:16px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2;resize:vertical;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#latex-lab textarea:focus-visible {outline:2px solid var(--selected);outline-offset:2px}
+#latex-lab pre {max-height:19rem;overflow:auto}
+#latex-lab details {margin:1em 0}
+#latex-lab summary {cursor:pointer;color:var(--rule-ink)}
+#latex-lab p {font-size:1em;line-height:1.6;margin:10px 0;overflow-wrap:anywhere}
+#latex-lab .result-count {font-size:.87em}
+#latex-lab #tex-pages {justify-content:center}
+#latex-lab #tex-pages>:first-child {margin-right:0}
+@media(max-width:820px){
+  #latex-lab .tex-workspace {grid-template-columns:minmax(0,1fr)}
+  #latex-lab textarea {height:clamp(245px,40svh,440px)}
+  #latex-lab .tex-tools {gap:8px}
+  #latex-lab .button {padding-inline:12px}
+}

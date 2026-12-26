@@ -9,20 +9,27 @@ import {BudgetLab,budgetProgram} from './BudgetLab';
 import {CampusMap,campusProgram} from './CampusMap';
 import {WeatherPlot,weatherProgram} from './WeatherPlot';
 
-export const csEntryCount=lessons.length+aiLessons.length+aiIndex.length;
+export const csSearchEntries = [
+  ...aiIndex.map(row=>({
+    id:'cs/'+row.id, category:'cs/ai', label:'AI 学习路线', title:row.title, summary:row.summary, url:row.url,
+    text:['计算机科学 人工智能 AI Python',row.title,row.summary,row.keywords].join(' ').toLowerCase(),
+  })),
+  ...[...lessons,...aiLessons].map(l=>({
+    id:'cs/'+l.key, category:'cs/'+l.track.id, label:l.track.title, title:l.title, summary:l.summary, url:l.url,
+    text:['计算机科学 Python 编程',l.key.startsWith('ai/')?'数学转 AI 人工智能':'',projectFor(l.key)?.title,projectFor(l.key)?.stage,l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.review?.question,l.review?.answer,l.extension].join(' ').toLowerCase(),
+  })),
+];
+export const csEntryCount=csSearchEntries.length;
+
+export function CsSearchRow({row}:{row:typeof csSearchEntries[number]}) {
+  return <article className="entry-row" data-entry="" data-entry-id={row.id} data-category={row.category} data-reading-topics="[]">
+    <div className="entry-meta"><span>计算机科学</span><span>{row.label}</span></div>
+    <h2><a href={row.url}>{row.title}</a></h2><p>{row.summary}</p>
+  </article>;
+}
+
 export function CsSearchRows() {
-  return <div className="entry-list">{aiIndex.map(row=>
-    <article key={row.id} className="entry-row" data-entry="" data-entry-id={'cs/'+row.id} data-category="cs/ai" data-reading-topics="[]"
-      data-search={['计算机科学 人工智能 AI Python',row.title,row.summary,row.keywords].join(' ').toLowerCase()}>
-      <div className="entry-meta"><span>计算机科学</span><span>AI 学习路线</span></div>
-      <h2><a href={row.url}>{row.title}</a></h2><p>{row.summary}</p>
-    </article>)}{[...lessons,...aiLessons].map(l=>
-    <article className="entry-row" key={l.key} data-entry="" data-entry-id={'cs/'+l.key}
-      data-category={'cs/'+l.track.id} data-reading-topics="[]"
-      data-search={['计算机科学 Python 编程',l.key.startsWith('ai/')?'数学转 AI 人工智能':'',projectFor(l.key)?.title,projectFor(l.key)?.stage,l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.review?.question,l.review?.answer,l.extension].join(' ').toLowerCase()}>
-      <div className="entry-meta"><span>计算机科学</span><span>{l.track.title}</span></div>
-      <h2><a href={l.url}>{l.title}</a></h2><p>{l.summary}</p>
-    </article>)}</div>;
+  return <div className="entry-list">{csSearchEntries.map(row=><CsSearchRow key={row.id} row={row}/>)}</div>;
 }
 
 function Trail({track,page}:{track?:Track;page?:string}){

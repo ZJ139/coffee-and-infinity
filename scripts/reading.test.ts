@@ -4,7 +4,7 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {loadEntries} from '../src/content';
 import {matchesCategory,tagsOf} from '../src/model';
-import {Collection} from '../src/components';
+import {Collection,entrySearchText} from '../src/components';
 import Markdown from '../src/Markdown';
 import {readFile,mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -68,7 +68,7 @@ test('reading guide loads in its parent category and every internal link resolve
   // These terms occur in the body, rather than only the title/tags.
   for(const section of ['english',undefined] as const){
     const collection=renderToStaticMarkup(createElement(Collection,{items:[entry],section}));
-    const search=collection.match(/data-search="([^"]+)"/)?.[1]||'';
+    const search=section?(collection.match(/data-search="([^"]+)"/)?.[1]||''):entrySearchText(entry);
     for(const query of ['过度推断','qualified success','张冠李戴','必要条件'])assert.ok(search.includes(query));
     assert.match(collection,/data-category="reading-types"/);
     for(const topic of entry.readingTopics||[])assert.ok(collection.includes('/#'+encodeURIComponent(topicLabel(topic))));

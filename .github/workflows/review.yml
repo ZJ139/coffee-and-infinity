@@ -1,6 +1,8 @@
 name: Verify website without deployment
 on:
   workflow_dispatch:
+  push:
+    branches: ['review/**']
 permissions:
   contents: read
 concurrency:
@@ -20,6 +22,8 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run check
+      - run: python3 scripts/link-audit.test.py
+      - run: node scripts/latex/verify-engine.mjs public/latex/runtime
       - name: Install rendering tools
         run: |
           sudo apt-get -o Acquire::Retries=3 update
@@ -42,5 +46,25 @@ jobs:
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Check search and PDF in Chrome, including a mobile viewport
+        run: |
+          npm install --prefix "$RUNNER_TEMP/review" --ignore-scripts --no-package-lock playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/review/node_modules/playwright-core/index.mjs"
+          node scripts/preview.mjs &
+          preview=$!
+          trap 'kill "$preview"' EXIT
+          node scripts/verify-tools.mjs
       - run: npm run verify
       - run: node scripts/course-capacity.mjs --final
+      - name: Inspect internal links in the complete Pages tree
+        run: python3 scripts/link-audit.py --dist dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-audit-${{ github.run_id }}
+          path: |
+            artifacts/link-audit/
+            artifacts/tools/
+            dist/publication-capacity.json
+          if-no-files-found: warn
+          retention-days: 14
