@@ -1,3 +1,4 @@
+import {compactFormulaSvg} from '../src/compactFormulaSvg';
 import {AiRoute} from '../src/cs/ai/AiRoute';
 import {aiLessons,aiUrl,aiTitle,monthUrl,monthTitle,downloads} from '../src/cs/ai/course';
 import {CsHome,CsAiMonth,CsCourse,CsLesson,CsLab,CsMotion,CsWeather,CsCampus,CsBudget} from '../src/cs/ComputerScience';
@@ -244,9 +245,13 @@ for(const e of items){
 const mathOutput=path.join(output,mathDirectory);
 copyCMBeaMathAssets(mathOutput);
 const articleMathFonts=copyCMAmsMathAssets(mathOutput);
+let savedSvgBytes=0;
 for(const file of await readdir(mathOutput)){
   const target=path.join(mathOutput,file);
-  await writeFile(target,colorMathSvg(screenMathSvg(await readFile(target,'utf8'),articleMathFonts.get(file)),mathInk));
+  const original=colorMathSvg(screenMathSvg(await readFile(target,'utf8'),articleMathFonts.get(file)),mathInk);
+  const compact=compactFormulaSvg(original);
+  savedSvgBytes+=Buffer.byteLength(original)-Buffer.byteLength(compact);
+  await writeFile(target,compact);
 }
 const xml=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
 await writeFile(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`<url><loc>${xml(url)}</loc></url>`).join('\n')+'\n</urlset>\n');
@@ -255,6 +260,7 @@ await writeFile(path.join(output,'.nojekyll'),'');
 await writeFile(path.join(output,'storage.json'),JSON.stringify(storage,null,2)+'\n');
 async function outputBytes(dir:string):Promise<number>{let total=0;for(const item of await readdir(dir,{withFileTypes:true})){const file=path.join(dir,item.name);total+=item.isDirectory()?await outputBytes(file):(await stat(file)).size;}return total;}
 const size=await outputBytes(output);
+console.log('Formula SVG bytes saved:',savedSvgBytes,'Final site bytes:',size);
 if(size>900_000_000)throw new Error('网站发布包超过 900 MB 安全阈值，请将 content 内的大附件迁至 Releases 后再发布。');
 console.log(`Storage: ${storage.usedBytes} / ${storage.totalBytes} bytes; maximum file: ${storage.maxFileBytes} bytes; site output: ${size} bytes.`);
 console.log(`Built ${urls.length+3} pages, ${items.length} published entries → ${config.siteUrl}`);
