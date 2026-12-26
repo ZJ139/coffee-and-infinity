@@ -14,11 +14,16 @@ function stopWorker() {
   run.hidden = false;
 }
 
+let nativePreview;
 function resetPreview() {
   renderTask?.cancel();
   pdfTask?.destroy().catch(() => {});
   renderTask = pdfTask = pdf = null;
   pages.hidden = output.hidden = savePDF.hidden = true;
+  if (nativePreview) {
+    nativePreview.hidden = true;
+    nativePreview.removeAttribute('src');
+  }
   output.width = output.height = 1;
   if (savePDF.hasAttribute('href')) URL.revokeObjectURL(savePDF.href);
   savePDF.removeAttribute('href');
@@ -59,9 +64,29 @@ async function display(n, job) {
   }
 }
 
-async function preview(bytes, job) {
+async function preview(bytes, job, xe) {
   savePDF.href = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
   savePDF.hidden = false;
+  if (xe) {
+    // XeTeX embeds the Fandol CJK fonts as Adobe-GB1 CID-keyed CFF.
+    // PDF.js path rendering (disableFontFace below) cannot draw those
+    // glyphs, so Chinese came out blank in the canvas preview even
+    // though the PDF itself is correct. Hand XeTeX PDFs to the
+    // browser's built-in PDF renderer, which draws them correctly.
+    // English pdfLaTeX documents keep the PDF.js canvas preview.
+    if (!nativePreview) {
+      nativePreview = document.createElement('iframe');
+      nativePreview.title = '编译后的 PDF 预览';
+      nativePreview.style.cssText =
+        'width:100%;height:min(85vh,1100px);border:2px solid #10136B;border-radius:12px;background:#fff';
+      output.after(nativePreview);
+    }
+    pages.hidden = output.hidden = true;
+    nativePreview.src = savePDF.href;
+    nativePreview.hidden = false;
+    note(source.value === lastSource ? '编译成功。' : '源码已修改，预览仍为上次编译结果。');
+    return;
+  }
   note('PDF 已生成，正在打开预览…');
   try {
     const viewer = await import('./pdfjs/pdf.min.mjs');
@@ -209,7 +234,7 @@ function compile() {
         stopWorker();
         log.querySelector('pre').textContent = xeLog || text;
         log.hidden = !(xeLog || text);
-        void preview(new Uint8Array(data.pdf),job);
+        void preview(new Uint8Array(data.pdf),job,xe);
         return;
       }
       const line = text.match(/^l\.(\d+)/m)?.[1];

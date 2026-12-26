@@ -23,7 +23,7 @@ Letting \(n \to \infty\), we obtain
 export function LatexLab() {
   return <section className="collection-page wrap" id="latex-lab">
     <link rel="stylesheet" href="/latex/editor.css"/>
-    <script type="module" src="/latex/editor.js"/>
+    <script type="module" src="/latex/editor.js?v=2"/>
     <header className="page-heading">
       <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a><span>/</span><span>LaTeX</span></div>
       <h1>LaTeX 编译器</h1>
