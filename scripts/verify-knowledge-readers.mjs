@@ -1,3 +1,4 @@
+import {verifyYauPhysics} from './verify-yau-physics.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -163,6 +164,7 @@ async function verifyLayout(page,slug,output) {
 }
 
 export async function verifyKnowledgeReaders(browser,base,output) {
+  await verifyYauPhysics(browser,base,output);
   for(const slug of ['all',...Object.keys(courses)]){
     await withReader(browser,base,slug,async page=>{
       const counts = await page.evaluate(checkAll=>{
