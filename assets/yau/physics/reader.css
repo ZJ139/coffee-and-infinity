@@ -1,3 +1,6 @@
+/* Fandol Song and Kai (Fandol font project), supplementary book glyphs. */
+@font-face{font-family:FandolSongExtra;src:url(data:font/woff;base64,__SongExtra__) format('woff');font-display:swap}
+@font-face{font-family:FandolKaiExtra;src:url(data:font/woff;base64,__KaiExtra__) format('woff');font-display:swap}
 @font-face{font-family:BookSong;src:url(data:font/woff;base64,SHUSONG_DATA) format('woff');font-display:swap}
 :root{--corner-radius:8px;--ink:#141413;--navy:#10136B;--orange:#D97757;--line:#d9dced;--paper:white;--rail:292px;--head:66px;--size:19px;--factor:1.08;--gap:1.92;--width:820px;--font:BookSong,FZShuSong,FandolSong,"Songti SC",SimSun,"Noto Serif CJK SC",serif;--serif:KaTeX_Main,'Times New Roman',var(--font);--ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;color-scheme:light}
 *{box-sizing:border-box}
@@ -182,8 +185,8 @@ body.printing main{display:none}
 #staticDoc .qdetails{display:block}
 @media print{#staticDoc .static-unit{break-before:page}#staticDoc{padding:0;font-size:11pt}}
 
-html[data-font="song"]{--font:FandolSong,BookSong,"Songti SC",serif}
-html[data-font="kai"]{--font:FandolKai,"Kaiti SC",BookSong,serif}
+html[data-font="song"]{--font:FandolSong,FandolSongExtra,BookSong,"Songti SC",serif}
+html[data-font="kai"]{--font:FandolKai,FandolKaiExtra,"Kaiti SC",BookSong,serif}
 html[data-font="system"]{--serif:var(--ui)}
 html:not([data-math-face="cm"]) .katex .mord.ci-nucleus{font-family:KaTeX_Math;font-style:italic;font-weight:400}
 html:not([data-math-face="cm"]) .katex .mord.ci-prime{font-family:KaTeX_Main;font-style:normal;font-weight:400}
