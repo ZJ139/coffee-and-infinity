@@ -1,0 +1,42 @@
+{
+ "swiftlatexdvipdfm.wasm": {
+  "chunks": [
+   "swiftlatexdvipdfm.wasm.b64.00"
+  ],
+  "size": 700674,
+  "sha256": "1bf8c0d424c87c1548d9d22d29251aa3308506fa6acc29d4f08dcd77ccc1f9b1"
+ },
+ "swiftlatexxetex.wasm": {
+  "chunks": [
+   "swiftlatexxetex.wasm.b64.00",
+   "swiftlatexxetex.wasm.b64.01",
+   "swiftlatexxetex.wasm.b64.02"
+  ],
+  "size": 3073718,
+  "sha256": "dd7f4f8fe8b07b64c058683edd0298afa1998cfae461cab71bd2571e27ffb673"
+ },
+ "texlive-xe.bin": {
+  "chunks": [
+   "texlive-xe.bin.b64.00",
+   "texlive-xe.bin.b64.01",
+   "texlive-xe.bin.b64.02",
+   "texlive-xe.bin.b64.03",
+   "texlive-xe.bin.b64.04",
+   "texlive-xe.bin.b64.05",
+   "texlive-xe.bin.b64.06",
+   "texlive-xe.bin.b64.07",
+   "texlive-xe.bin.b64.08",
+   "texlive-xe.bin.b64.09",
+   "texlive-xe.bin.b64.10",
+   "texlive-xe.bin.b64.11",
+   "texlive-xe.bin.b64.12",
+   "texlive-xe.bin.b64.13",
+   "texlive-xe.bin.b64.14",
+   "texlive-xe.bin.b64.15",
+   "texlive-xe.bin.b64.16",
+   "texlive-xe.bin.b64.17"
+  ],
+  "size": 26115819,
+  "sha256": "1d4fe45492964bd5efb19ea3b31c327e716b1c213ce70dc903c6dfd21f932db7"
+ }
+}
