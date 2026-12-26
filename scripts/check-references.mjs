@@ -56,25 +56,30 @@ async function status(url){
 async function run(tasks){
   try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
 }
-const publiclyIndexed=['https://www.nature.com/articles/498138a','https://www.nature.com/articles/498138a.pdf','https://www.nature.com/polopoly_fs/1.13172!/menu/main/topColumns/topLeftColumn/pdf/498138a.pdf','http://www.nature.com/news/young-upstarts-1.13172'];
-async function archived(url){
- const r=await go('https://archive.org/wayback/available?url='+encodeURIComponent(url));
- if(!r.ok)return evidence('archive',url,r.status);
- const record=(await r.json()).archived_snapshots?.closest;
- evidence('archive record',url,record?.status,record?.timestamp);
- if(!record?.available)return;
- const entry=new URL(record.url);
- if(entry.hostname!=='web.archive.org')return;
- entry.protocol='https:';
- await status(entry.href);
- await check(entry.href,/young upstarts|Editorial|Nature 498|Supplementary|Paywall|institutional access|not archived|unavailable|article access|academic|universities/i);
+const primary='https://web.archive.org/web/20261011131606/https://www.nature.com/articles/498138a';
+const other='https://web.archive.org/web/20170806013819/http://www.nature.com:80/news/young-upstarts-1.13172';
+const {devices}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+async function article(url,device){
+ const page=await browser.newPage(device?devices[device]:{});
+ try {
+  const r=await page.goto(url,{waitUntil:'commit',timeout:32000});
+  await page.locator('body').waitFor({timeout:19000});
+  await page.waitForTimeout(3600);
+  const body=await page.locator('body').innerText({timeout:4000});
+  const identity=['10.1038/498138a','Young upstarts','Nobel','Milner','prize','physics','three','prestige','recipients','subscribe to this journal','access through your institution','purchase this article','sign in to read'];
+  const paras=await page.locator('p').allInnerTexts();
+  const selected=paras.filter(s=>s.length>115);
+  const fingerprints=selected.map(p=>createHash('sha256').update(p.replace(/[^a-z]/gi,'').toLowerCase()).digest('hex').slice(0,12));
+  evidence(device||'desktop',url,r.status(),page.url(),await page.title(),identity.filter(w=>body.toLowerCase().includes(w.toLowerCase())),selected.map(p=>p.length),fingerprints);
+  return fingerprints;
+ } catch(e){evidence('archive',device,e.message.split('\n')[0]);return [];}finally{await page.close();}
 }
-await run([async()=>{for(const u of publiclyIndexed.slice(0,2))await archived(u);},
- async()=>{for(const u of publiclyIndexed.slice(2))await archived(u);},
- async()=>{const u='https://dict.youdao.com/w/eng/place/#collinsResult';
- const p=await browser.newPage();
- await p.goto(u,{waitUntil:'domcontentloaded',timeout:30000});
- const body=await p.locator('#collinsResult').innerText({timeout:8000});
- evidence('Collins headword and meaning',u,body.includes('If you get a place on a team'),body.includes('柯林斯'),body.includes('名额'),body.includes('place'));
- await p.close();
- }]);
+await run([
+ async()=>{
+  const current=await article(primary);
+  const old=await article(other);
+  evidence('matching editorial paragraphs',current.filter(h=>old.includes(h)).length);
+  await article(primary,'iPhone 13');
+  await status(primary);
+ }
+]);
