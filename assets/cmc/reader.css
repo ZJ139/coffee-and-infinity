@@ -1,0 +1,90 @@
+/* Keep the lesson's single orange task frame and the navy problem inside it. */
+:root{--rust:#a9482a}
+#main .read>.card{border:2px solid var(--orange);border-radius:14px;padding:clamp(16px,2vw,20px);background:#fff}
+#main .core{border:2px solid var(--navy);border-radius:12px;padding:clamp(16px,2vw,20px);margin:14px 0 12px}
+#main .core p:first-child,.box>p:first-child{margin-top:0}
+#main .card .lecture{margin:0}
+#main .card .proof{padding:0}
+#main .proof+details{border-top:1px solid var(--navy);border-radius:0}
+#main .proof[open]{padding-bottom:12px}
+#main .actions{margin-top:10px;gap:8px 16px}
+#main .lecture .proof summary{font-size:clamp(17px,.95em,22px);padding-inline:3px}
+#main .reveal{border-radius:12px}
+#main .warn{border-left:3px solid var(--orange);padding-left:.7em}
+#main :is(.read,.box,.lesson,.item,.totals){line-break:strict;word-break:normal;overflow-wrap:break-word;text-align:left;hyphens:none}
+#main .read p,#main .read summary,#main .read .inline,#main .read .formula{font-kerning:normal}
+#main .read .formula :is(.katex,.katex-display){overflow-wrap:normal;word-break:normal}
+#main .read .inline.wide{display:inline-block;max-width:100%;vertical-align:baseline}
+#readQ:empty,#sol:empty{display:none}
+#main .formula>.katex-display{padding-block:.15em}
+#main .bar h2{font-size:1.08em}
+#main .bar:before{align-self:center}
+#main .byline,.minor,.meta,.note,.light,.sp{font:400 16px/1.7 var(--ui);color:var(--ink)}
+#main .meta,.minor{color:var(--rust)}
+#main .turns{margin:20px 0 24px;flex-wrap:wrap}
+.turns button:disabled{color:var(--ink);cursor:default}
+.turns button[aria-pressed=true],#main .actions button[aria-pressed=true]{border-color:var(--orange);color:var(--rust)}
+.toggles a,.ref,.bare,.site,.sfoot>a{color:var(--navy);align-content:center;min-height:44px}
+.site{display:inline;color:var(--rust);overflow-wrap:anywhere}
+#main .bare{padding-inline:4px;color:var(--rust)}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+.sections a,.files a{display:flex;align-items:center;justify-content:center;font-size:16px;min-height:44px;border:2px solid transparent;color:var(--navy);line-height:1.35}
+.sections [aria-current=location]{border-color:var(--orange)}
+#side .toc .row,.toc .row{min-height:44px}
+#side{padding-top:18px}
+#side .toc .label{line-break:strict}
+.files{display:grid;gap:12px}
+.files a{border-color:var(--navy);gap:10px;justify-content:flex-start}
+.files a:focus-visible,.files a:hover,.files a:active{border-color:var(--orange)}
+.original{width:100%;overflow:auto}
+.original img{display:block;width:100%;height:auto}
+.original.zoom img{width:max(100%,830px);max-width:none}
+.box,.lesson,.item,.table,.toolbar,.group-title,.tags,.refs,.pager,.sp,.note{margin-block:14px}
+.box,.lesson,.item{padding:16px 18px;border-radius:12px;border:2px solid var(--navy);background:white;min-width:0}
+.lesson:target,.box.accent,.box:has(>summary):is([open]),.lesson.selected{border-color:var(--orange)}
+.item h3,.group-title,.toolbar,.tags,.refs,.pager{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.item h3>a:last-child{flex:1;min-width:170px}
+.item h3,.group-title h2,.lesson h2,.box h3,.lesson h3,.box summary,.group-title h3{font:400 21px/1.48 var(--text);margin-block:4px}
+#main .box p,#main .lesson p,#main .item p{margin-block:.6em}
+#main .box>summary{min-height:44px;align-content:center;color:var(--navy)}
+#main .box>summary::after{content:'展开';float:right;color:var(--rust);font-size:16px;margin:4px 0 0 10px}
+#main .box[open]>summary::after{content:'收起'}
+#main .toolbar button:not(.bare),#main .tag,.pager button,#main [data-mark=again],#main .group-title button{border:2px solid var(--navy);padding:6px 12px}
+#main :is(.toolbar,.tags,.group-title,.pager) button:is(.active,:hover,:focus-visible,:active),#main [data-mark=again][aria-pressed=true]{border-color:var(--orange)}
+#main .toolbar .active{color:var(--rust)}
+#main .toolbar input{flex:1;min-width:145px;width:15em}
+#main .toolbar :is(select,input){font:400 16px/1.4 var(--ui);padding:7px 10px;min-height:44px;border:2px solid var(--navy);border-radius:8px;max-width:100%;background:white;color:var(--ink);box-sizing:border-box}
+#main .toolbar :is(select,input):focus{border-color:var(--orange);outline:none}
+#main .toolbar input::placeholder{color:var(--ink);opacity:1}
+.group-title{justify-content:space-between}
+.table{overflow:auto;max-width:100%;overscroll-behavior-x:contain}
+.totals{width:100%;border-collapse:collapse;font-size:16px}
+.totals :is(th,td){border-bottom:1px solid var(--navy);padding:8px 10px;vertical-align:middle}
+.totals th{color:var(--navy);border-top:2px solid var(--navy);font-weight:400;white-space:nowrap}
+.totals td:last-child{min-width:8em}
+.totals td:has(.refs){min-width:13em}
+.totals .refs{margin:0}
+.totals td .bare{text-align:left}
+.ref{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:44px;font:400 17px/1 var(--ui)}
+.refs{gap:0 8px}
+.refs .ref:focus-visible,.refs .ref:active{outline:2px solid var(--orange);outline-offset:-2px}
+#pane h3{margin-top:1em}
+.tocHead{position:sticky;top:-18px;background:white;z-index:2}
+@media(max-width:779px){
+ #main .read>.card,#main .core,#main .quiz,.box,.lesson,.item{padding:15px}
+ #main .toggles{gap:6px}
+ #main .bar h2{font-size:20px}
+ #main .meta,#main .byline{font-size:15px}
+ .toolbar,.group-title,.tags{gap:8px}
+ #main .toolbar input{flex-basis:140px}
+ #main .turns{gap:3px;justify-content:space-between}
+ #main .turns button{gap:3px;font-size:16px}
+ .turns .ico{width:16px}
+ .table{padding-bottom:5px}
+ .sections{grid-template-columns:1fr 1fr}
+ #dialog[data-panel=toc]{margin:0 auto 0 0;width:min(92vw,390px);height:100dvh;max-height:100dvh;border-radius:0}
+}
+@media print{
+ .core .actions,.sections,.toolbar,.pager,.files{display:none}
+ #main .card,#main .core{break-inside:auto}
+}

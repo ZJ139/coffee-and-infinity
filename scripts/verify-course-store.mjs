@@ -1,3 +1,4 @@
+import {verifyCmcReader} from './verify-cmc-reader.mjs';
 import {verifyCmc} from './verify-cmc.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -82,6 +83,7 @@ async function stress(){
 try {
   const live=process.argv.includes('--live');
   await verifyCmc(browser,base,live);
+  await verifyCmcReader(browser,base,live);
   if(live)await checkLive();else await stress();
 }
 finally {await browser.close();}
