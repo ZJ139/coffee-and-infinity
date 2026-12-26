@@ -74,8 +74,8 @@ function apply(){
  // Most embedded faces have only one weight. Keep glyph advances and TeX metrics unchanged.
  for(const kind of ['text','math']){
   const level=pref[kind+'-weight']
-  const edge=level<0 ? -level*.0035+'em var(--edge-paper,#fff)' : level*.008+'em currentColor'
-  root.style.setProperty('--'+kind+'-edge',edge)
+  root.toggleAttribute('data-thin-'+kind,level<0)
+  root.style.setProperty('--'+kind+'-edge',(level<0 ? -level*.0035 : level*.008)+'em')
  }
  root.style.setProperty('--fs',pref.fs+'px');root.style.setProperty('--eq',pref.eq+'px');root.style.setProperty('--lh',pref.lh)
 }
