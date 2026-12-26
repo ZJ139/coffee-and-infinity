@@ -20,13 +20,13 @@
 | `public/latex/runtime/` | SwiftLaTeX 的 pdfTeX、启动代码和压缩宏包，不含许可文件 | 8,425,205 字节 |
 | `public/latex/pdfjs/` | Mozilla PDF.js 5.6.205 的两个预览模块，不含许可文件 | 1,789,872 字节 |
 
-首次点击编译加载 8.43 MB，成功后预览再加载 1.79 MB。主站新增编译工具目录约 10.31 MB，数字按十进制计算，网络压缩和缓存会改变实际流量。其他页面不加载这些运行文件。已内置的宏包数据解压后约 17.85 MB，运行时内存还要容纳 WASM、文件系统和预览画布。
+英文文稿首次点击编译加载 8.43 MB，成功后预览再加载 1.79 MB。含中文或 ctex、xeCJK、fontspec、unicode-math 的文稿改用 XeLaTeX，首次另加载 `public/latex/runtime-xe/` 约 30 MB（XeTeX 与 xdvipdfmx 引擎、宏包和 Fandol 中文字体），英文文稿不加载这一目录。其中引擎 `.wasm` 与宏包 `texlive-xe.bin` 以 base64 文本分块存放（清单见该目录 `chunks.json`），worker 加载时解码拼回原字节。其他页面不加载这些运行文件。运行时内存还要容纳 WASM、文件系统和预览画布，手机建议中文文稿先从短文档开始。
 
 现代手机浏览器须支持 WebAssembly、Web Worker 和 DecompressionStream 的 gzip 解压。建议使用新版 Safari 或 Chrome，先尝试短文档。低内存设备可能被系统回收标签页，编译前可先保存源码。预览只绘制当前页，预览模块不兼容时仍可下载 PDF。
 
-引擎是 pdfLaTeX。支持英文、数学公式、article、report、book、amsmath、amssymb、amsthm、geometry、mathtools、bm、xcolor 等。它不包含中文字体、ctex、XeLaTeX、完整 TeX Live、外部图片或自定义文件上传。Shell Escape 已禁用。源代码、许可及版本见 `public/latex/runtime/NOTICE.txt` 和 `public/latex/pdfjs/LICENSE`。PDF.js 取自 pdfjs-dist 5.6.205 的 legacy/build 目录，保留原始文件。
+英文引擎是 pdfLaTeX，中文引擎是 XeLaTeX 加 xdvipdfmx。支持英文、中文、数学公式、article、report、book、amsmath、amssymb、amsthm、geometry、mathtools、bm、xcolor、ctex、xeCJK、fontspec、unicode-math 等。中文字体为开源 Fandol 宋体（常规与粗体）和黑体（常规），楷体、仿宋和黑体粗体请求会映射到这三份字体；数学字体为 Latin Modern Math 正常字重，英文文稿为 Computer Modern 正常字重，不使用粗体数学字体。不包含完整 TeX Live、外部图片或自定义文件上传。Shell Escape 已禁用。源代码、许可及版本见 `public/latex/runtime/NOTICE.txt` 和 `public/latex/pdfjs/LICENSE`。PDF.js 取自 pdfjs-dist 5.6.205 的 legacy/build 目录，保留原始文件。
 
-日常构建直接复制静态文件。仅在更新宏包时使用 `node scripts/latex/pack.mjs public/latex/runtime /usr/share/texlive/texmf-dist`，复核许可、数据摘要和体积，再运行 `node scripts/latex/verify-engine.mjs public/latex/runtime`。请用网站或本地 HTTP 预览，直接双击 HTML 文件会遇到浏览器的 Worker 跨源限制。
+日常构建直接复制静态文件。仅在更新宏包时使用 `node scripts/latex/pack.mjs public/latex/runtime /usr/share/texlive/texmf-dist` 和 `node scripts/latex/pack-xe.mjs public/latex/runtime-xe /usr/share/texlive/texmf-dist`，复核许可、数据摘要和体积，再运行 `node scripts/latex/verify-engine.mjs public/latex/runtime` 与 `node scripts/latex/verify-xe.mjs public/latex/runtime-xe`。请用网站或本地 HTTP 预览，直接双击 HTML 文件会遇到浏览器的 Worker 跨源限制。
 
 ## 验收与报告
 

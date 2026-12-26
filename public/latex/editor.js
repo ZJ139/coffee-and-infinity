@@ -78,6 +78,63 @@ async function preview(bytes, job) {
   }
 }
 
+// Documents with Chinese text or XeTeX-only packages (ctex, xeCJK,
+// fontspec, unicode-math) compile with XeLaTeX in runtime-xe/, which is
+// fetched only for those documents. Everything else keeps the original
+// pdfLaTeX path in runtime/ unchanged.
+const xeNeeded = src =>
+  /[㐀-䶿一-鿿豈-﫿]/.test(src) ||
+  /\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{(?:ctex|xeCJK|fontspec|unicode-math)\}/.test(src) ||
+  /\\documentclass(?:\[[^\]]*\])?\{ctex/.test(src);
+
+// The bundled Chinese fonts are Fandol Song (regular/bold) and Fandol Hei
+// (regular) at normal weight; mathematics uses Latin Modern Math at normal
+// weight. Point ctex at fontset=none and set those fonts explicitly,
+// unless the document already sets its own CJK or math fonts. Injected
+// lines go just before \begin{document}, so error line numbers after
+// that point shift by the number of injected lines.
+function prepareXe(src) {
+  let out = src;
+  const hasCtex = /\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{ctex\}/.test(out) ||
+    /\\documentclass(?:\[[^\]]*\])?\{ctex/.test(out);
+  if (/\\documentclass\[[^\]]*\]\{ctex/.test(out) && !/fontset\s*=/.test(out)) {
+    out = out.replace(/\\documentclass\[([^\]]*)\](\{ctex)/, '\\documentclass[$1,fontset=none]$2');
+  } else if (/\\documentclass\{ctex/.test(out)) {
+    out = out.replace(/\\documentclass(\{ctex)/, '\\documentclass[fontset=none]$1');
+  }
+  if (/\\usepackage\[([^\]]*)\]\{ctex\}/.test(out) && !/fontset\s*=/.test(out)) {
+    out = out.replace(/\\usepackage\[([^\]]*)\]\{ctex\}/, '\\usepackage[$1,fontset=none]{ctex}');
+  } else if (/\\usepackage\{ctex\}/.test(out)) {
+    out = out.replace(/\\usepackage\{ctex\}/, '\\usepackage[UTF8,fontset=none]{ctex}');
+  }
+  const setup = [];
+  if (!hasCtex && !/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{xeCJK\}/.test(out)) {
+    setup.push('\\usepackage[UTF8,fontset=none]{ctex}');
+  }
+  if (!/\\setCJKmainfont/.test(out)) {
+    setup.push(
+      '\\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]',
+      '\\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Regular.otf]',
+      '\\setCJKmonofont{FandolHei-Regular.otf}',
+      '\\setCJKfamilyfont{zhsong}{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]',
+      '\\setCJKfamilyfont{zhhei}{FandolHei-Regular.otf}',
+      '\\setCJKfamilyfont{zhkai}{FandolSong-Regular.otf}',
+      '\\setCJKfamilyfont{zhfs}{FandolHei-Regular.otf}',
+      '\\providecommand{\\songti}{\\CJKfamily{zhsong}}',
+      '\\providecommand{\\heiti}{\\CJKfamily{zhhei}}',
+      '\\providecommand{\\kaishu}{\\CJKfamily{zhkai}}',
+      '\\providecommand{\\fangsong}{\\CJKfamily{zhfs}}'
+    );
+  }
+  if (!/unicode-math|\\setmathfont/.test(out)) {
+    setup.push('\\usepackage{unicode-math}', '\\setmathfont{latinmodern-math.otf}');
+  }
+  if (!setup.length) return out;
+  const at = out.indexOf('\\begin{document}');
+  if (at < 0) return out;
+  return out.slice(0, at) + setup.join('\n') + '\n' + out.slice(at);
+}
+
 function compile() {
   if (worker) return;
   if (!source.value.trim()) return note('请输入一份完整的 LaTeX 文档。');
@@ -91,27 +148,34 @@ function compile() {
   log.hidden = true;
   run.hidden = true;
   stop.hidden = false;
-  note('正在加载本机编译所需的引擎和宏包…');
+  const xe = xeNeeded(lastSource);
+  const src = xe ? prepareXe(lastSource) : lastSource;
+  note(xe ? '正在加载中文编译所需的 XeLaTeX 引擎和字体，首次约 30 MB…' : '正在加载本机编译所需的引擎和宏包…');
   function finish(message) {
     stopWorker();
     note(message);
   }
   try {
     // Start each run in a fresh virtual filesystem. Abort loops by terminating it.
-    worker = new Worker(new URL('./runtime/worker.js',import.meta.url));
-    timer = setTimeout(() => finish('加载超时，请检查网络后重试。'),90000);
+    worker = new Worker(new URL(xe ? './runtime-xe/worker.js?engine=xetex' : './runtime/worker.js',import.meta.url));
+    timer = setTimeout(() => finish('加载超时，请检查网络后重试。'),xe ? 240000 : 90000);
     worker.onerror = () => finish('引擎加载失败，请检查网络和设备可用内存后重试。');
-    let pass = 0;
-    worker.onmessage = ({data}) => {
+    let pass = 0, stage = 'tex', xeLog = '';
+    const onMessage = ({data}) => {
       if (serial !== job || !worker) return;
       if (data.result === 'ok' && !data.cmd) {
         clearTimeout(timer);
-        timer = setTimeout(() => finish('编译超过 30 秒，已停止。请检查循环或缩短文稿。'),30000);
+        timer = setTimeout(() => finish('编译超过 ' + (xe ? 60 : 30) + ' 秒，已停止。请检查循环或缩短文稿。'),xe ? 60000 : 30000);
         note('正在编译 main.tex…');
-        worker.postMessage({cmd:'writefile',url:'main.tex',src:lastSource});
+        worker.postMessage({cmd:'writefile',url:'main.tex',src});
         return;
       }
       if (data.result === 'ok' && data.cmd === 'writefile') {
+        if (stage === 'dvipdfm') {
+          worker.postMessage({cmd:'setmainfile',url:'main.xdv'});
+          worker.postMessage({cmd:'compilepdf'});
+          return;
+        }
         pass++;
         worker.postMessage({cmd:'compilelatex'});
         return;
@@ -123,9 +187,28 @@ function compile() {
           worker.postMessage({cmd:'compilelatex'});
           return;
         }
+        if (xe && stage === 'tex') {
+          // XeTeX produces XDV; convert it to PDF in a second worker.
+          xeLog = text;
+          stage = 'dvipdfm';
+          const xdv = data.pdf;
+          worker.terminate();
+          note('正在把排版结果转换为 PDF…');
+          worker = new Worker(new URL('./runtime-xe/worker.js?engine=dvipdfm',import.meta.url));
+          worker.onerror = () => finish('PDF 转换引擎加载失败，请检查网络和设备可用内存后重试。');
+          worker.onmessage = event => {
+            if (event.data.result === 'ok' && !event.data.cmd) {
+              worker.onmessage = onMessage;
+              worker.postMessage({cmd:'writefile',url:'main.xdv',src:new Uint8Array(xdv)});
+              return;
+            }
+            onMessage(event);
+          };
+          return;
+        }
         stopWorker();
-        log.querySelector('pre').textContent = text;
-        log.hidden = !text;
+        log.querySelector('pre').textContent = xeLog || text;
+        log.hidden = !(xeLog || text);
         void preview(new Uint8Array(data.pdf),job);
         return;
       }
@@ -136,6 +219,7 @@ function compile() {
       log.open = Boolean(text);
       finish((line ? '第 ' + line + ' 行' : '') + '编译失败。' + (first || '请检查文稿、宏包和网络连接。'));
     };
+    worker.onmessage = onMessage;
   } catch {
     finish('浏览器无法启动编译器，请检查站点权限。');
   }

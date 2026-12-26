@@ -1605,3 +1605,34 @@ FSF commentary on existing licenses: https://gnu.org/licenses/license-list.html
 
 LPPL: https://latex-project.org/lppl.html
 LPPL rationale: https://latex-project.org/help/documentation/modguide.pdf
+
+------------------------------------------------------------
+三、中文编译（XeLaTeX）补充说明
+
+含中文或 ctex、xeCJK、fontspec、unicode-math 的文稿改用同一
+SwiftLaTeX v20022022 发布中的 XeTeX 与 xdvipdfmx 引擎，原始文件
+未修改，位于 public/latex/runtime-xe/，只在编译这类文稿时加载。
+worker.js 是本站的适配层，pack-xe.mjs 是打包脚本，均采用 AGPL
+第 3 版。四个引擎文件的 SHA-256：
+238181805c9d8ffbb231d2ba09323145d485cf85847fc34b8c2168e7b886adb3  swiftlatexxetex.js
+dd7f4f8fe8b07b64c058683edd0298afa1998cfae461cab71bd2571e27ffb673  swiftlatexxetex.wasm
+80d0620536e0a13afaf7ddcf0ccc00c758a6735313a4e962b3a5c8779058ac40  swiftlatexdvipdfm.js
+1bf8c0d424c87c1548d9d22d29251aa3308506fa6acc29d4f08dcd77ccc1f9b1  swiftlatexdvipdfm.wasm
+
+texlive-xe.bin 是精简宏包集，选取与打包步骤见
+scripts/latex/pack-xe.mjs，格式文件由同一版 SwiftLaTeX 在虚拟
+文件系统中生成。解压方式与 texlive.bin 相同：首行 JSON 列出
+文件名与字节数，其后字节按顺序组成各文件。
+1d4fe45492964bd5efb19ea3b31c327e716b1c213ce70dc903c6dfd21f932db7  texlive-xe.bin
+
+中文字体为 Fandol 宋体（常规、粗体）与 Fandol 黑体（常规），
+按 GPL 加字体例外授权；不包含方正字体。拉丁字体为 Latin
+Modern Roman/Sans/Mono，数学字体为 Latin Modern Math，均按
+GUST Font License 授权。ctex、xeCJK、fontspec、unicode-math
+等宏包多采用 LPPL，原文件中的声明仍然有效，完整版及源码可
+按包名从 CTAN 获取：
+https://ctan.org/pkg/ctex
+https://ctan.org/pkg/xecjk
+https://ctan.org/pkg/fontspec
+https://ctan.org/pkg/unicode-math
+https://ctan.org/pkg/fandol
