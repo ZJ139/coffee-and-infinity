@@ -27,7 +27,7 @@ async function enter(context,base){
   assert.ok(await entry.isVisible(),'Missing Yau section on mathematics index');
   await entry.click();
   await page.waitForURL(url=>url.origin+url.pathname===zone.href,{waitUntil:'domcontentloaded'});
-  const links=page.locator('[data-yau-reader]');
+  const links=page.locator('[data-yau-reader="physics"]');
   const open=links.locator('a[data-open-reader]'), save=links.locator('a[download]');
   for(const link of [open,save]){
     assert.ok(await link.isVisible(),'Missing mathematical physics reader link');
@@ -77,13 +77,15 @@ async function checkFonts(reader,output){
     families.add(family);
     if(name==='song'||name==='kai'){
       const expected=name==='song'?'FandolSong':'FandolKai';
-      assert.ok(family.includes(expected) && await reader.evaluate(async font=>
-        (await document.fonts.load('20px "'+font+'"','物理')).some(f=>f.status==='loaded'),expected),
-        'Missing Chinese typeface '+expected);
+      const loaded=await reader.evaluate(async font=>Promise.all([font,font+'Extra'].map(async(f,i)=>
+        (await document.fonts.load('20px "'+f+'"',i?'物熵磁':'函数')).some(face=>face.status==='loaded'))),expected);
+      assert.ok(family.includes(expected+'Extra')&&loaded.every(Boolean),'Missing Chinese typeface '+expected);
+    }else if(name==='fz'){
+      assert.ok(family.includes('BookSong') && await reader.evaluate(async()=>
+        (await document.fonts.load('20px BookSong','物理')).some(face=>face.status==='loaded')),'Missing embedded Founder Song');
     }
   }
-  // Founder may resolve to the same Song fallback on hosts without that font.
-  assert.ok(families.size>=3,'Chinese typeface did not change');
+  assert.equal(families.size,4,'Chinese typeface did not change');
   for(const [face,font] of [['cm','KaTeX_Math'],['bea','CIBIt'],['amm','CIAIt'],['lm','CILIt']]){
     await reader.locator('#panel [data-math="'+face+'"]').click();
     await settled(reader);
@@ -143,6 +145,12 @@ async function checkLayout(reader,output){
   await side.waitFor({state:'hidden'});
   await reader.locator('#page .mathblock .katex').first().waitFor();
   assert.equal(await reader.locator('.katex-error').count(),0,'Mobile math after navigation');
+  await reader.setViewportSize({width:768,height:1024});
+  await side.waitFor({state:'hidden'});
+  await reader.setViewportSize(tablet);
+  await side.waitFor({state:'visible'});
+  await settled(reader);
+  assert.equal(await side.locator('[aria-current="page"]').getAttribute('data-to'),'1.02','Rotation preserved active lesson');
 }
 
 export async function verifyYauPhysics(browser,base,output){

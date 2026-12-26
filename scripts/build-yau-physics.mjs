@@ -23,6 +23,8 @@ const styles=(base+fonts+profiles+style)
  .replace('__FandolSong__',await data(shared+'FandolSong.woff'))
  .replace('__FandolKai__',await data(shared+'FandolKai.woff'))
  .replace('__SourceSerif__',await data('public/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2'))
+ .replace('__SongExtra__',await data(dir+'FandolSong-extra.woff'))
+ .replace('__KaiExtra__',await data(dir+'FandolKai-extra.woff'))
  .replace('SHUSONG_DATA',await data(dir+'book-song.woff'));
 assert.ok(!/url\(['"]?(?!data:)[a-zA-Z./]/.test(styles),'offline fonts must be embedded');
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
