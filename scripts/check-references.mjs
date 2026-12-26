@@ -57,43 +57,30 @@ async function run(tasks){
   try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
 }
 const y='https://dict.youdao.com/result?word=place&lang=en';
-const d2='https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf';
-const op='https://content.openalex.org/works/W4230394800.pdf';
-async function word(phone) {
- const p=await browser.newPage(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{});
+const legacy='https://dict.youdao.com/w/eng/place/#collinsResult';
+const alt='https://www.youdao.com/result?word=place&lang=en';
+const {devices}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+async function word(url,device){
+ const page=await browser.newPage(device?devices[device]:{});
  try{
-  await p.route(/\.(png|jpe?g|gif|mp4|webp|woff2?)(\?|$)/i,r=>r.abort());
-  const res=await p.goto(y,{waitUntil:'commit',timeout:30000});
-  const tab=p.getByText('柯林斯',{exact:true}).first();
-  await tab.waitFor({timeout:25000});
-  evidence('Youdao',phone,p.url(),res.status(),await p.title());
-  await tab.click({timeout:10000});
-  await p.getByText(/If you get a place on a team/).first().waitFor({timeout:7000});
-  const body=await p.locator('body').innerText();
-  evidence('Collins tab',phone,p.url(),body.includes('If you get a place on a team'),body.includes('柯林斯'),body.match(/.{0,5}If you get a place on a team[^\n]{0,160}/)?.[0]);
- }catch(e){evidence('dictionary',phone,e.message.split('\n')[0]);}finally{await p.close();}
-}
-async function pageNumbers(){
- const r=await go(d2,{signal:AbortSignal.timeout(50000)});
- const input=Buffer.from(await r.arrayBuffer());
- const out=spawnSync('pdftotext',['-layout','-','-'],{input,timeout:25000,maxBuffer:30000000});
- const pages=out.stdout.toString().normalize('NFKC').split('\f').map(p=>p.replace(/\s+/g,''));
- const hits=['3.4softmax回归','3.4.1','3.5图像分类数据集','6卷积神经网络','10.3注意力评分函数','10.5多头注意力','10.6自注意力和位置编码','10.7Transformer'];
- evidence('Exact references',r.status,r.url,hits.map(heading=>[heading,pages.map((p,i)=>i>50&&p.includes(heading)?i+1:0).filter(Boolean).slice(0,5)]));
- evidence('chapter text',pages.flatMap((p,i)=>(i>=92&&i<=145||i>=409&&i<=432)&&/3\.4softmax|3\.4\.1|10\.3注意力评分函数|10\.5多头注意力|10\.6自注意力和位置编码|10\.7Transformer/.test(p)?[[i+1,p.slice(0,20)]]:[]).slice(0,18));
-}
-async function repositories(doi){
- const url='https://api.openaire.eu/search/publications?doi='+doi+'&format=json';
- try{
- const r=await go(url);const obj=await r.json();
- const entries=JSON.stringify(obj).match(/https?:[^"\s]+/g)||[];
- evidence('OpenAIRE',doi,r.status,[...new Set(entries)].filter(x=>!x.includes('w3.org')&&!x.includes('openaire.eu')).slice(0,14));
- }catch(e){evidence('OpenAIRE',doi,e.message);}
+  const res=await page.goto(url,{waitUntil:'commit',timeout:26000});
+  const tab=page.getByText('柯林斯',{exact:true}).first();
+  await page.locator('body').waitFor({timeout:17000});
+  await page.waitForTimeout(4500);
+  const b=await page.locator('body').innerText({timeout:5000});
+  evidence('opened',device,url,res.status(),page.url(),await page.title(),b.length,b.includes('If you get a place on a team'),b.includes('名额'),await tab.count(),b.split('\n').filter(l=>/柯林斯|下载App|打开APP|打开应用/i.test(l)).slice(0,4).map(l=>l.slice(0,28)));
+  if(await tab.count()){
+   await tab.click({timeout:7000});
+   const ok=await page.getByText(/If you get a place on a team/).first().waitFor({timeout:9000}).then(()=>true,()=>false);
+   const c=await page.locator('body').innerText({timeout:3000});
+   evidence('Collins',device,page.url(),ok,c.includes('If you get a place on a team'),c.length,await tab.getAttribute('class'));
+  }
+ }catch(e){evidence('word',device,url,e.message.split('\n')[0]);}finally{await page.close();}
 }
 await run([
-  async()=>{await doc(op);await check(op,/required|forbidden|access/i);},
-  async()=>{await status(y);await status(op);await repositories(young);await repositories(siam);},
-  async()=>{await word(false);await word(true);},
-  async()=>{await pageNumbers();},
-  async()=>{for(const u of ['https://openalex.org/works/W4230394800','https://www.semanticscholar.org/paper/DOI:10.1038/498138a','https://www.mathematik.uni-wuerzburg.de/mitarbeiter/wimmer/','https://zbmath.org/?q=doi%3A10.1137%2F0132058'])await check(u,/Young upstarts|Flanders|Harald|Wimmer|On the matrix equations|Publication|free PDF|login required/i,true);}
+ async()=>{await word(y,'Pixel 7');await word(y,'iPhone 13');},
+ async()=>{await word(legacy,null);await word(alt,null);},
+ async()=>{await word(y,null);},
+ async()=>{for(const u of [y,'https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=123',eth+'#page=2'])await status(u);},
+ async()=>{for(const u of ['https://zbmath.org/3598590','https://openalex.org/works/W1983247438','https://www.nature.com/nature/journal/v498/n7453/full/498138a.html'])await check(u,/Young upstarts|Flanders|Wimmer|On the matrix equations|Publication|free PDF|login required/i,true);}
 ]);
