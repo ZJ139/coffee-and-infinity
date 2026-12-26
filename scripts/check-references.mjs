@@ -53,31 +53,41 @@ async function doi(doi){
 const tasks=[
 async()=>{
   const page=await browser.newPage();
-  for(const u of ['https://web.mst.edu/~bohner/','https://www.math.unl.edu/~apeterson1/']){
-    try{
-      const r=await page.goto(u,{waitUntil:'domcontentloaded',timeout:16000});
-      const links=await page.locator('a[href],area[href],frame[src]').evaluateAll(aa=>aa.map(a=>[a.innerText?.trim().slice(0,34)||a.title||a.alt||a.querySelector('img')?.alt,a.href||a.src]));
-      evidence(u,r.status(),links.filter(i=>i[1]?.includes('~bohner/')||i[1]?.includes('~apeterson')).slice(0,50));
-    }catch(e){evidence(u,e.message.split('\n')[0]);}
-  }
+  try{
+    const res=await page.goto(flagged.at(-1),{waitUntil:'domcontentloaded',timeout:20000});
+    evidence('Original document',res.status(),res.headers()['content-type'],await res.securityDetails());
+    const input=await res.body();
+    const out=spawnSync('pdftotext',['-f','1','-l','1','-','-'],{input,timeout:4000});
+    evidence('First page',input.length,input.slice(0,5).toString(),out.stdout?.toString().replace(/\s+/g,' ').slice(0,210));
+  }catch(e){evidence(e.message.split('\n')[0]);}
   await page.close();
 },
 async()=>{
-  await check('https://worldview.ranenetwork.com/');
-  await check(flagged.at(-1));
-  await check('https://www.math.unl.edu/~apeterson1/pub/');
+  const page=await browser.newPage();
+  try{
+    const download=page.waitForEvent('download',{timeout:10000}).catch(()=>null);
+    await page.setContent('<a download href="about:blank">PDF</a>');
+    await page.goto('https://www.math.unl.edu/~apeterson1/pub/',{timeout:15000});
+    await page.locator('a[href="bpexp.pdf"]').evaluate(a=>{a.download='bpexp.pdf';a.click()});
+    const d=await download;
+    if(d) {
+      const path=await d.path();
+      const out=spawnSync('pdftotext',['-f','1','-l','1',path,'-'],{timeout:6000});
+      evidence('PDF download',d.url(),out.status,out.stdout?.toString().replace(/\s+/g,' ').slice(0,190));
+    }
+  }catch(e){evidence(e.message.split('\n')[0]);}
+  await page.close();
 },
 async()=>{
   for (const u of ['https://www.collinsdictionary.com/robots.txt','https://www.collinsdictionary.com/sitemap.xml']){
-    try{const r=await fetch(u,{signal:AbortSignal.timeout(13000)});const xml=await r.text();evidence(u,r.status(),xml.split('\n').filter(l=>l.toLowerCase().includes('sitemap')&&l.length<250).slice(0,10));}catch(e){evidence(u,e.message);}
+    try{const r=await fetch(u,{signal:AbortSignal.timeout(14000)});const xml=await r.text();evidence(u,r.status,xml.match(/https?:[^<\s]+sitemap[^<\s]*/ig)?.slice(0,12));}catch(e){evidence(u,e.message);}
   }
 },
 async()=>{
-  try{
-    const r=await fetch('https://api.crossref.org/works?query.bibliographic=Bohner%20Peterson%20The%20Time%20Scales%20Calculus&rows=8',{signal:AbortSignal.timeout(20000)});
-    evidence('Bohner Peterson',r.status,(await r.json()).message.items.map(x=>[x.title?.[0],x.DOI,x.author?.map(a=>a.family)]));
-  }catch(e){evidence(e.message);}
-  await check('https://web.mst.edu/~bohner/papers/',/the time scales calculus|bpexp|tsc\.pdf/i);
+  await doi('10.1007/978-1-4612-0201-1_1');
+  await check('https://link.springer.com/chapter/10.1007/978-1-4612-0201-1_1');
+  await check('https://web.mst.edu/~bohner/bope.html',/chapter 1|sample|\.pdf|time scales calculus/i);
+  await check('https://web.mst.edu/~bohner/pub.html',/the time scales calculus|bpexp/i);
 }
 ];
 try {await Promise.all(tasks.map(t=>t()));} finally {await browser.close();}
