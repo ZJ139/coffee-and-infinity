@@ -185,7 +185,7 @@ qualified 修饰 instructor，后面的定语从句补充培训条件，因此�
 
 **相近表达仍需比较。** *win a place on a course* 强调取得参加资格或名额；*take one's place in a room* 可表示在房间里就位。*a free place* 脱离语境可能让人想到空闲位置或免费名额。若后文是 *no tuition fee*，才有明确依据落实“免费”；若是 *an empty chair*，则在谈座位。不能把 free 单独看成解决歧义的万能线索。
 
-[词义核对：Collins Dictionary — place](https://www.collinsdictionary.com/dictionary/english/place)。该词在课程、团队等语境中可以表示获准加入的名额；是否实际参加、是否完成，仍是另外的问题。
+[词义核对：Collins Dictionary — place](https://dict.youdao.com/w/eng/place/#collinsResult)。该词在课程、团队等语境中可以表示获准加入的名额；是否实际参加、是否完成，仍是另外的问题。
 
 ### mark：做记号、评分与标志变化
 
@@ -654,7 +654,7 @@ valid 在这里评价答案是否成立，不是评价证件是否过期；*unus
 
 ### 词义资料与使用说明
 
-本文重点核对了 Cambridge Dictionary 的 [qualified](https://dictionary.cambridge.org/dictionary/english/qualified)、[address](https://dictionary.cambridge.org/dictionary/english/address)、[mark](https://dictionary.cambridge.org/dictionary/english/mark)、[trial](https://dictionary.cambridge.org/dictionary/english/trial)，以及 Collins Dictionary 的 [place](https://www.collinsdictionary.com/dictionary/english/place) 词条中的相关义项。词典用于确认某种用法成立；某道题该选哪一义、能推出多强的结论，仍以题中句子为依据。本文没有沿用词典例句，也没有把词典的义项排列当作考试出现频率。
+本文重点核对了 Cambridge Dictionary 的 [qualified](https://dictionary.cambridge.org/dictionary/english/qualified)、[address](https://dictionary.cambridge.org/dictionary/english/address)、[mark](https://dictionary.cambridge.org/dictionary/english/mark)、[trial](https://dictionary.cambridge.org/dictionary/english/trial)，以及 Collins Dictionary 的 [place](https://dict.youdao.com/w/eng/place/#collinsResult) 词条中的相关义项。词典用于确认某种用法成立；某道题该选哪一义、能推出多强的结论，仍以题中句子为依据。本文没有沿用词典例句，也没有把词典的义项排列当作考试出现频率。
 
 复盘时把“词典确认的用法”“本段直接支持的解释”和“尚待核对的猜测”分开记录。真正需要掌握的不是“熟词总要换一个意思”，而是能够说明：**这个词在这里为什么这样理解，以及这样的理解到哪里为止。**
 

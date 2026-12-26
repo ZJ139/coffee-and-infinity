@@ -249,7 +249,7 @@
       },
       {
         "title": "《动手学深度学习》",
-        "href": "https://zh.d2l.ai/",
+        "href": "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=123",
         "part": "第 3、4 章选读 softmax 回归和多层感知机，选 PyTorch 版。"
       }
     ],
@@ -291,7 +291,7 @@
     "book": [
       {
         "title": "《动手学深度学习》",
-        "href": "https://zh.d2l.ai/",
+        "href": "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=235",
         "part": "第 6 章卷积、填充、步幅与汇聚。"
       },
       {
@@ -343,7 +343,7 @@
       },
       {
         "title": "《动手学深度学习》",
-        "href": "https://zh.d2l.ai/",
+        "href": "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=411",
         "part": "注意力机制一章，先看注意力评分函数和自注意力。"
       }
     ],
@@ -390,7 +390,7 @@
       },
       {
         "title": "《动手学深度学习》",
-        "href": "https://zh.d2l.ai/",
+        "href": "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=422",
         "part": "选读多头注意力、位置编码和 Transformer。"
       }
     ],

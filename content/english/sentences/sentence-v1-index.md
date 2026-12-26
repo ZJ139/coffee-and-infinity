@@ -320,7 +320,7 @@ This 概括的是“规则阻止小企业进入市场”这一整件事，不是
 - [F19](/english/763d209b98baad661c9aaca6/)：them 指诺贝尔奖，而非新设奖项。
 - [F27](/english/19cd408a709c48b903de6c85/)：at least when 不等于 only when；证据范围不可任意扩大，也不能缩成排他条件。
 
-2014年 Text 3 的报刊题源还可参见 Nature 编辑部文章 [Young upstarts](https://www.nature.com/articles/498138a)（2013，Nature 498, 138；DOI: 10.1038/498138a）。原卷为选编文本，不能把期刊正文段落号直接替代试卷段落号。
+2014年 Text 3 的报刊题源还可参见 Nature 编辑部文章 [Young upstarts](https://web.archive.org/web/20261011131606/https://www.nature.com/articles/498138a)（2013，Nature 498, 138；DOI: 10.1038/498138a）。原卷为选编文本，不能把期刊正文段落号直接替代试卷段落号。
 
 ## 公开版说明
 

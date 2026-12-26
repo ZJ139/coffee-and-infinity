@@ -1,5 +1,21 @@
 # Coffee & Infinity 外链复核记录
 
+## 访问受限的 5 处引用，第二轮复核
+
+本轮核对[发布后巡检](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51930717146)中在 Chrome 仍受限的 5 个网址。核对标题、版本和正文后，4 个网址有可阅读的对应内容，共更新 9 个链接。保留期刊引用文字、课程路径和下载入口。下方首轮记录保留当时的检查结果。
+
+| 来源 | 处理 | 读者打开后看到的内容 |
+|---|---|---|
+| [AI 学习路线](https://zj139.github.io/coffee-and-infinity/cs/ai/) | 更新 4 处 | 《动手学深度学习》官方中文 PyTorch 版 2.0.0，约 30.9 MB。分别定位到 [softmax 回归](https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=123)、[卷积神经网络](https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=235)、[注意力评分函数](https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=411)、[多头注意力](https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=422)。若阅读器忽略页码参数，可手动跳到 PDF 第 123、235、411、422 页。 |
+| [城市树木降温研究](https://zj139.github.io/coffee-and-infinity/english/72a0d01f93d035a78730c340/) | 更新 2 处 | [ETH Zürich 馆藏正式版](https://www.research-collection.ethz.ch/server/api/core/bitstreams/8d4445f8-73dd-4d88-916d-8e8f5962737f/content#page=2)第 2 页是论文首页。标题和 DOI 10.1038/s43247-024-01908-4 吻合，摘要包含 182 项研究、110 个城市或地区。文中的馆藏说明和完整 PDF 入口保留。 |
+| [熟词生义](https://zj139.github.io/coffee-and-infinity/english/f620a9049b98b14133fa0ec8/) | 更新 2 处 | [有道收录的 Collins 双解词条](https://dict.youdao.com/w/eng/place/#collinsResult)，可直接查看 place 表示获准加入团队或机构的义项。桌面、手机和平板尺寸均在 Chrome 中验证。 |
+| [2014 年阅读 Text 3 题源](https://zj139.github.io/coffee-and-infinity/english/916747702448d83a5aa03737/) | 更新 1 处 | [Nature 的公开网页存档](https://web.archive.org/web/20261011131606/https://www.nature.com/articles/498138a)保留 Young upstarts 的正文和 DOI 10.1038/498138a。2017 年和 2026 年两个存档的六个正文段落文字一致。Chrome 可读，自动请求遇到 HTTP 429 限流。 |
+| [Roth 消去定理](https://zj139.github.io/coffee-and-infinity/essays/475ab189790df47f4acbd98c/) | 保留 | Flanders 与 Wimmer 的 1977 年论文 DOI 10.1137/0132058 在 OpenAlex 和 Semantic Scholar 均标为非开放获取。未找到可直接阅读的同一论文全文，保留 [SIAM 原址](https://epubs.siam.org/doi/10.1137/0132058)。 |
+
+[期刊全文索引核对](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51931520349) · [教材及论文 PDF 验证](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51931970325) · [章节起始页](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51932208845) · [词典跨设备验证](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51932510739) · [社论正文核对](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51932830766)
+
+## 首轮记录
+
 2026 年 12 月 26 日按[上次全站巡检](https://github.com/ZJ139/coffee-and-infinity/actions/runs/51925736536)的顺序复核了 12 个页面上的 16 处记录，共 13 个不同网址。按来源页和目标网址计数，同一页指向同一网址的多处链接只计一次。
 
 ## 复核结果
