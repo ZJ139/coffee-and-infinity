@@ -29,10 +29,10 @@
 .cs-squares p {font-size:17px;margin:4px 0 0}
 .cs-squares output {font:var(--title-weight) clamp(24px,2.65vw,34px)/1.45 var(--book);display:block;color:var(--s-navy);margin:4px 0 10px}
 .cs-squares label {font-size:16px}
-:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget){display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
+:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget,#cs-ai-today,#cs-ai-scale){display:block;appearance:none;width:100%;min-width:0;cursor:pointer;margin:0;height:44px;--fill:22.22%;
  background:linear-gradient(var(--selected),var(--selected)) left center/var(--fill) 6px no-repeat,linear-gradient(#d1d0dd,#d1d0dd) center/100% 4px no-repeat}
-:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget)::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
-:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget)::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget,#cs-ai-today,#cs-ai-scale)::-webkit-slider-thumb {appearance:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
+:is(#cs-side,#cs-width,#cs-from,#cs-hour,#cs-budget,#cs-ai-today,#cs-ai-scale)::-moz-range-thumb {border:none;width:36px;height:22px;border-radius:22px;background:var(--selected)}
 .cs-tracks {display:grid;gap:clamp(24px,3.2vw,44px);grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:36px}
 .cs-track {border-top:3px solid var(--s-navy);padding:16px 0 0}
 .cs-meta {display:flex;align-items:baseline;gap:12px;font-size:16px;color:var(--ink)}
@@ -261,4 +261,56 @@
   .cs-budget-lab table,.cs-budget-lab select {font-size:16px}
   .cs-budget-buttons {gap:6px}
   .cs-budget-buttons .button {padding-inline:7px}
+}
+
+.cs-ai .ai-experiment {margin:12px 0 20px;padding:10px clamp(12px,2vw,20px);border:1px solid var(--s-navy);border-radius:var(--corner-radius);min-width:0}
+.cs-ai .ai-experiment[open] {border-color:var(--selected)}
+.cs-ai .ai-experiment :is(summary,figcaption) {color:var(--s-navy);font-size:var(--reading-size);font-weight:var(--title-weight)}
+.cs-ai .ai-experiment p {font-size:var(--reading-size);line-height:1.65}
+.cs-ai .ai-experiment output {color:var(--s-navy);font:inherit;font-variant-numeric:tabular-nums}
+.cs-ai .ai-experiment svg {width:100%;max-width:520px;display:block;margin:4px auto 12px}
+.cs-ai .ai-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:16px}
+.cs-ai .ai-comparison output {display:block;font:var(--title-weight) 27px/1.5 var(--book)}
+.cs-ai .ai-experiment pre {max-width:100%;overflow:auto;white-space:pre;box-sizing:border-box}
+/* AI follows the existing course directory, reader controls and Python editor. */
+.cs .ai-entry {margin-top:14px;gap:0 18px}
+.cs .ai-entry a:first-child {font-size:19px}
+.cs-ai .cs-caption {margin-bottom:8px}
+.cs-ai :is(.lecture-toc-chapter,.ai-week,#project){scroll-margin-top:24px}
+.cs-ai .ai-month {font-size:var(--reading-size);line-height:1.65;padding-block:8px 24px}
+.cs-ai .ai-month p {margin:0 0 .65em;font-size:1em}
+.cs-ai .ai-month h3 {font-size:1.06em;color:var(--s-navy);margin:12px 0 6px}
+.cs-ai dl {border-left:3px solid var(--selected);padding-inline-start:16px;margin:16px 0}
+.cs-ai dl>div {display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:10px;margin-block:6px}
+.cs-ai dt {color:var(--s-navy)}
+.cs-ai dd {margin:0}
+.cs-ai .ai-week {border-top:1px solid var(--line);padding-bottom:8px}
+.cs-ai .ai-week label {display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.cs-ai input[type=checkbox] {flex:none;width:21px;height:21px;margin:0;accent-color:var(--s-navy)}
+.cs-ai .ai-week:has(:checked) {border-color:var(--selected)}
+.cs-ai .ai-week a {margin:0}
+.cs-ai input[type=file] {display:block;max-width:100%;font-size:16px}
+.cs-ai .cs-start label {min-width:0;max-width:100%}
+.cs-ai .ai-month textarea {display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;resize:vertical;background:white;border:1px solid var(--s-navy);border-radius:var(--corner-radius);font:inherit;color:var(--ink)}
+.cs-ai .ai-month textarea:focus {outline:2px solid var(--selected)}
+.cs-ai .ai-month ul {list-style:none;padding:0;margin:0 0 18px}
+.cs-ai .ai-month li {margin:6px 0}
+.cs-ai .ai-month li a {color:var(--s-navy);text-decoration:underline;text-underline-offset:4px}
+.cs-ai #project {margin-bottom:24px}
+.cs-ai #project li {margin:8px 0}
+.cs-ai #project .cs-studio {margin-top:24px}
+.cs-ai .na-line>div:empty {display:none}
+.cs-ai [data-cs-status][hidden] {display:none}
+.cs .ai-support {margin:0 0 12px}
+.cs [data-ai-resume],.cs-ai output {font-size:17px}
+.cs[data-ai-track] :is(.cs-more,.cs-text,.cs-studio) code {overflow-wrap:anywhere}
+.cs[data-ai-track] .cs-text .math-label {font-size:inherit}
+@media(max-width:550px){
+  .cs-ai dl>div {display:block}
+  .cs-ai .na-line {display:block}
+  .cs-ai .na-line>div {max-width:100%;white-space:normal}
+  .cs-ai .cs-start {gap:10px}
+  .cs[data-ai-track] .cs-filename label {width:100%;margin-bottom:0}
+  .cs[data-ai-track] .cs-filename {flex-wrap:wrap}
+  .cs[data-ai-track] .cs-bottom a {max-width:100%}
 }

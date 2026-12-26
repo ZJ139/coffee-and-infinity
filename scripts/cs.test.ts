@@ -1,3 +1,6 @@
+import {AiRoute} from '../src/cs/ai/AiRoute';
+import {months,aiLessons,monthUrl,aiUrl,downloads} from '../src/cs/ai/course';
+import {CsAiMonth,csEntryCount} from '../src/cs/ComputerScience';
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
 import {createElement} from 'react';
@@ -197,8 +200,10 @@ assert dijkstra(g, "A", "G") == (math.inf, [])
 test('Python examples, starters, solutions and console errors run through the same wrapper as the worker',()=>{
   const worker=readFileSync('public/cs-worker.js','utf8');
   const wrapper=worker.split('py.runPython(`')[1].split('`);')[0];
-  const cases=lessons.flatMap(l=>{
-    const checks=checksFor(l.key);
+  const units=[...lessons,...aiLessons];
+  const checksOf=(key:string)=>checksFor(key)??aiLessons.find(l=>l.key===key)?.checks;
+  const cases=units.flatMap(l=>{
+    const checks=checksOf(l.key);
     return [{code:l.example},{code:l.starter,checks},{code:l.solution,checks}];
   });
   cases.push({code:'print("sample")',checks:motionChecks.get('python/differences')},
@@ -212,13 +217,13 @@ for program in json.load(sys.stdin):
     print(ns["result"])
 `;
   const results=execFileSync('python3',['-c',harness],{input:JSON.stringify(cases),encoding:'utf8',timeout:10000}).trim().split('\n').map(s=>JSON.parse(s));
-  lessons.forEach((l,i)=>{
+  units.forEach((l,i)=>{
     const [example,initial,answer]=results.slice(i*3,i*3+3);
     for(const result of [example,initial,answer])assert.equal(result.error,'',l.key);
     assert.ok(example.output.trim().length);
     assert.notEqual(initial.output.trimEnd(),l.expected,l.key);
     assert.equal(answer.output.trimEnd(),l.expected,l.key);
-    assert.equal(answer.results.length,checksFor(l.key)?.length??0,l.key);
+    assert.equal(answer.results.length,checksOf(l.key)?.length??0,l.key);
     for(const result of answer.results)assert.equal(result.pass,true,l.key);
     if(answer.results.length)assert.ok(initial.results.some((result:{pass:boolean})=>!result.pass),l.key);
   });
@@ -315,4 +320,41 @@ for n in range(4):
             assert stable(data, p, q, 1) == all(s[p] > s[q] for s in corners), (data, p, q)
 `;
   execFileSync('python3',['-c',harness],{input:budgetProgram,timeout:10000});
+});
+
+test('the 52-week AI route keeps twenty practicals separate and connects both ways to Python',()=>{
+  assert.deepEqual(months.map(m=>m.rows.length),[4,4,5,4,4,5,4,4,5,4,4,5]);
+  const route=render(createElement(AiRoute,{digits:readFileSync('src/cs/ai/digits.py','utf8')}));
+  const program=readFileSync('src/cs/ai/project/scores.py','utf8');
+  const month=render(createElement(CsAiMonth,{program}));
+  const home=render(createElement(CsHome)),python=render(createElement(CsCourse,{track:tracks[0]}));
+  const search=render(createElement(CsSearchRows));
+  assert.equal((search.match(/data-entry-id=/g)||[]).length,csEntryCount);
+  for(const index of [home,python,search]){
+    assert.ok(index.includes('href="'+aiUrl+'"'));
+    assert.ok(index.includes('href="'+monthUrl+'"'));
+  }
+  assert.equal((route.match(/data-ai-week=/g)||[]).length,52);
+  assert.equal((route.match(/data-ai-note=/g)||[]).length,12);
+  assert.equal(aiLessons.length,20);
+  assert.equal(new Set([...lessons,...aiLessons].map(l=>l.key)).size,65);
+  assert.equal((month.match(/data-cs-lesson=/g)||[]).length,20);
+  for(const path of Object.values(downloads))assert.ok(month.includes('href="'+path+'"'));
+  for(const [index,l] of aiLessons.entries()){
+    assert.equal(l.number,index+1);
+    assert.equal(l.checks.length,4,l.key);
+    assert.ok(l.related.length>0);
+    assert.ok(month.includes('href="'+l.url+'"')&&search.includes('href="'+l.url+'"'));
+    assert.match(l.id,/^[a-z][a-z-]+$/);
+    const html=render(createElement(CsLesson,{lesson:l}));
+    assert.equal((html.match(/data-cs-call=/g)||[]).length,4);
+    assert.ok(html.includes('href="'+(aiLessons[index+1]?.url??monthUrl+'#project')+'"'));
+    assert.ok(html.includes('data-cs-key="'+l.key+'"'));
+    for(const ref of l.related){
+      assert.ok(html.includes('href="'+ref.url+'"'));
+      assert.ok(render(createElement(CsLesson,{lesson:ref})).includes('href="'+l.url+'"'));
+    }
+  }
+  assert.match(execFileSync('python3',['-c',program],{encoding:'utf8'}),/有效 10 条，跳过 3 条/);
+  assert.match(execFileSync('python3',['-B','src/cs/ai/project/test_scores.py'],{encoding:'utf8'}),/10 项检查全部通过/);
 });

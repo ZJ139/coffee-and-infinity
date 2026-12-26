@@ -1,0 +1,232 @@
+[
+  {
+    "id": "read-score-csv",
+    "title": "一行成绩里为什么会有三个逗号？",
+    "summary": "用 csv.reader 读进成绩表，分清表头、数据行和带引号的字段。",
+    "paragraphs": [
+      "上周能直接拿到 `(\"甲\", \"数学\", 80)`。这次收到的是一张 CSV 成绩表。科目名叫“阅读,写作”时，按每个逗号切开，会多出哪一列？",
+      "CSV 用英文逗号分隔各列。字段本身含逗号时，用英文双引号把整个字段括起来。约定第一行是 `name,subject,score`，后面一行一条记录，字段内没有换行。",
+      "用 `import csv` 请 Python 帮忙识别这些引号。再用 `io.StringIO(text)` 把字符串当作内存中的文本文件，网页上就可以练习读取，不需要上传自己的成绩单。",
+      "调用 `csv.reader` 得到一个逐行读取的对象。`next(reader, None)` 取走当前第一行，读完时返回 `None`。接着用 `list(reader)` 收集余下的行。",
+      "此时每一列仍是字符串。分数 `\"80\"` 后面还有转换和检查的步骤，先原样保留。"
+    ],
+    "example": "import csv\nimport io\n\ntext = 'name,subject,score\\n甲,\"阅读,写作\",80\\n'\nprint(text.splitlines()[1].split(\",\"))\n\nreader = csv.reader(io.StringIO(text))\nprint(next(reader, None))\nprint(list(reader))",
+    "explanation": "第一行按每个逗号切开，得到四项，其中两项还带着半边引号。第二行显示表头。第三行是 `[['甲', '阅读,写作', '80']]`，里面只有一条记录，科目名完整保留。外层列表装的是记录，内层列表装的是各列。",
+    "task": "补全 `read_rows(text)`。本题保证非空输入有正确表头。跳过表头，按原顺序返回其余各行的字符串列表。空文本或只有表头时返回 `[]`。保留空字段和重复记录。",
+    "starter": "import csv\nimport io\n\ndef read_rows(text):\n    reader = csv.reader(io.StringIO(text))\n    # 在这里取走表头\n    return list(reader)\n\nhead = \"name,subject,score\\n\"\nprint(read_rows(head + '甲,\"阅读,写作\",80\\n乙,数学,\\n'))\nprint(read_rows(head))\nprint(read_rows(\"\"))",
+    "expected": "[['甲', '阅读,写作', '80'], ['乙', '数学', '']]\n[]\n[]",
+    "hint": "先原样运行，找出输出中多出的那一行。把 `next(reader, None)` 放在收集剩余行之前。最后一行末尾的逗号会保留空的第三列。",
+    "solution": "import csv\nimport io\n\ndef read_rows(text):\n    reader = csv.reader(io.StringIO(text))\n    next(reader, None)\n    return list(reader)\n\nhead = \"name,subject,score\\n\"\nprint(read_rows(head + '甲,\"阅读,写作\",80\\n乙,数学,\\n'))\nprint(read_rows(head))\nprint(read_rows(\"\"))",
+    "extension": "试着在 `list(reader)` 后再次调用它。第二次得到空列表，因为第一次已经把数据读完了。要读两遍，可以保存第一次得到的列表，或用原文重新创建读取对象。",
+    "review": {
+      "question": "同样一条记录，`乙,数学,` 与 `乙,数学` 读出来有几列？",
+      "answer": "前者有三列，第三列是空字符串。后者只有两列。后续要分别报告“分数缺失”和“列数错误”。"
+    },
+    "checks": [
+      {
+        "call": "read_rows(\"name,subject,score\\n丙,物理,0\\n\")",
+        "expected": "[['丙', '物理', '0']]"
+      },
+      {
+        "call": "read_rows('name,subject,score\\n\"甲,乙\",英语,99')",
+        "expected": "[['甲,乙', '英语', '99']]"
+      },
+      {
+        "call": "read_rows(\"name,subject,score\\r\\n甲,数学,\\r\\n甲,数学,\\r\\n\")",
+        "expected": "[['甲', '数学', ''], ['甲', '数学', '']]"
+      },
+      {
+        "call": "read_rows(\"\")",
+        "expected": "[]"
+      }
+    ],
+    "links": [
+      "parse-readings",
+      "lists"
+    ]
+  },
+  {
+    "id": "parse-score",
+    "title": "零分和空白，程序能分清吗？",
+    "summary": "清除首尾空白，检查整数与分数范围，让真实的零分参与统计。",
+    "paragraphs": [
+      "某科只收到两次有效分数 0 和 90，另有一格空白。保留零分，平均是 45。把空白也填成 0 会得到 30。把零分也删掉会得到 90。一个判断就能改变统计结果。",
+      "每次先处理一个字符串。`raw.strip()` 去掉两端的空格和制表符。`\" 0 \"` 变成 `\"0\"`，只有空格的字段会变成 `\"\"`。",
+      "把转换写在 `try` 里。若 `int(text)` 不能直接把整段文字转成整数，例如遇见 `\"82.5\"` 或 `\"缺考\"`，就由 `except ValueError` 接住这个错误，继续处理下一行。",
+      "能转换还要检查范围。`0 <= score <= 100` 包括两个端点。暂用 `None` 代表无法计入统计的值，用 `score is not None` 筛选时才能保留零分。"
+    ],
+    "example": "fields = [\" 0 \", \"  \", \"90\", \"82.5\", \"101\"]\nfor raw in fields:\n    text = raw.strip()\n    try:\n        score = int(text)\n    except ValueError:\n        print(\"无法转换\")\n        continue\n    if 0 <= score <= 100:\n        print(score)\n    else:\n        print(\"越界\")",
+    "explanation": "按顺序得到 `0`、`无法转换`、`90`、`无法转换`、`越界`。遇到 `continue` 会直接处理下一个字段，这样转换失败时就不会误用上一次的分数。",
+    "task": "补全 `parse_score(raw)`。输入是字符串。去掉两端空白后，用 `int` 直接转换，结果在 0 到 100 之间时返回整数。转换失败或超出范围都返回 `None`。不要把小数截断。",
+    "starter": "def parse_score(raw):\n    text = raw.strip()\n    # 尝试转换，再检查范围\n    return None\n\nfor field in [\" 0 \", \"  \", \"90\", \"82.5\", \"101\", \"100\"]:\n    print(parse_score(field))",
+    "expected": "0\nNone\n90\nNone\nNone\n100",
+    "hint": "先写出 `try` 与 `except ValueError`，只让合法整数进入后面的范围检查。判断有效时用 `return score`，其余路径返回 `None`。",
+    "solution": "def parse_score(raw):\n    text = raw.strip()\n    try:\n        score = int(text)\n    except ValueError:\n        return None\n    if 0 <= score <= 100:\n        return score\n    return None\n\nfor field in [\" 0 \", \"  \", \"90\", \"82.5\", \"101\", \"100\"]:\n    print(parse_score(field))",
+    "extension": "把 `\"80.0\"` 与 `\"080\"` 分别交给函数。前者不符合本题的整数文本约定，后者能直接转为 80。若接受小数，需要先重新约定数据格式和范围。",
+    "review": {
+      "question": "在 `[0, None, 90]` 中使用 `if score:` 会留下谁？",
+      "answer": "只留下 90。零分也会被当作假值。改用 `if score is not None:`，分母才会正确地等于 2。"
+    },
+    "checks": [
+      {
+        "call": "parse_score(\" 100 \")",
+        "expected": "100"
+      },
+      {
+        "call": "parse_score(\"-1\")",
+        "expected": "None"
+      },
+      {
+        "call": "parse_score(\"0\")",
+        "expected": "0"
+      },
+      {
+        "call": "list(map(parse_score, [\" \", \"75.0\", \"缺考\", \" 62 \"]))",
+        "expected": "[None, None, None, 62]"
+      }
+    ],
+    "links": [
+      "validate-readings",
+      "branches"
+    ]
+  },
+  {
+    "id": "validate-score-row",
+    "title": "一条成绩为什么被跳过？",
+    "summary": "把一行文字变成可用的三元组，或给出明确的拒绝原因。",
+    "paragraphs": [
+      "空白成绩要找人补录，105 分则要核对原表。上一讲都返回 `None`，现在需要多带回一句原因。",
+      "约定函数返回一对结果。有效时返回 `((\"甲\", \"数学\", 80), \"\")`，异常时返回 `(None, \"分数缺失\")`。调用方用 `record, reason = check_row(row)` 一次取出两项。",
+      "检查顺序很重要。先确认正好三列，才能安全地用 `name, subject, text = row`。三列都去掉首尾空白，依次检查姓名、科目、分数是否为空。",
+      "最后尝试转换分数并检查范围。每发现一处问题就 `return`，同一行只报告最先遇到的原因。这样所有输出都有统一的含义。"
+    ],
+    "example": "def first_problem(row):\n    if len(row) != 3:\n        return None, \"列数错误\"\n    name, subject, text = row\n    if text.strip() == \"\":\n        return None, \"分数缺失\"\n    return row, \"\"\n\nfor row in [[\"乙\", \"数学\"], [\"乙\", \"数学\", \" \"],\n            [\"乙\", \"数学\", \"0\"]]:\n    record, reason = first_problem(row)\n    if reason:\n        print(reason)\n    else:\n        print(record)",
+    "explanation": "示例只检查列数和空白分数。先显示“列数错误”，再显示“分数缺失”。最后一行的 `\"0\"` 会被保留，当前仍是字符串。练习里还要把它变为整数。",
+    "task": "补全 `check_row(row)`。先检查列数，再去掉各列两端空白。依次采用“列数错误”“姓名为空”“科目为空”“分数缺失”“分数非整数”“分数越界”六种原因。用 `int` 直接转换分数，允许 0 到 100。失败返回 `(None, 原因)`，成功返回 `((姓名, 科目, 整数分数), \"\")`。",
+    "starter": "def check_row(row):\n    if len(row) != 3:\n        return None, \"列数错误\"\n    name, subject, text = row\n    name = name.strip()\n    subject = subject.strip()\n    text = text.strip()\n    # 依次检查姓名、科目、分数\n    return None, \"待检查\"\n\nfor row in [[\" 甲 \", \" 数学 \", \" 0 \"], [\"乙\", \"英语\", \"\"],\n            [\"丙\", \"物理\", \"A\"], [\"丁\", \"数学\", \"-2\"]]:\n    print(check_row(row))",
+    "expected": "(('甲', '数学', 0), '')\n(None, '分数缺失')\n(None, '分数非整数')\n(None, '分数越界')",
+    "hint": "空字符串应当在 `int(text)` 之前单独判断，否则空白分数和字母都会落入同一个 `except` 分支。成功时注意内层三元组的括号。",
+    "solution": "def check_row(row):\n    if len(row) != 3:\n        return None, \"列数错误\"\n    name, subject, text = row\n    name = name.strip()\n    subject = subject.strip()\n    text = text.strip()\n    if name == \"\":\n        return None, \"姓名为空\"\n    if subject == \"\":\n        return None, \"科目为空\"\n    if text == \"\":\n        return None, \"分数缺失\"\n    try:\n        score = int(text)\n    except ValueError:\n        return None, \"分数非整数\"\n    if not 0 <= score <= 100:\n        return None, \"分数越界\"\n    return (name, subject, score), \"\"\n\nfor row in [[\" 甲 \", \" 数学 \", \" 0 \"], [\"乙\", \"英语\", \"\"],\n            [\"丙\", \"物理\", \"A\"], [\"丁\", \"数学\", \"-2\"]]:\n    print(check_row(row))",
+    "extension": "若要一次性报告多个问题，可以先检查列数，再把各项原因追加到列表。某一列空白时跳过该列后续转换，避免一格空白被重复报告。",
+    "review": {
+      "question": "若输入是 `[\"  \", \"数学\", \"101\"]`，本题会报告什么？",
+      "answer": "返回 `(None, \"姓名为空\")`。姓名检查在前，函数已经返回，因此还没走到分数范围检查。"
+    },
+    "checks": [
+      {
+        "call": "check_row([\"甲\", \"语文\"])",
+        "expected": "(None, '列数错误')"
+      },
+      {
+        "call": "check_row([\" \", \" \", \"\"])",
+        "expected": "(None, '姓名为空')"
+      },
+      {
+        "call": "check_row([\"乙\", \"  \", \"80\"])",
+        "expected": "(None, '科目为空')"
+      },
+      {
+        "call": "list(map(check_row, [[\" 丙 \", \" 物理 \", \"100\"], [\"丁\", \"英语\", \"3.5\"], [\"戊\", \"数学\", \"  \"], [\"己\", \"英语\", \"105\"]]))",
+        "expected": "[(('丙', '物理', 100), ''), (None, '分数非整数'), (None, '分数缺失'), (None, '分数越界')]"
+      }
+    ],
+    "links": [
+      "validate-readings",
+      "plan-totals"
+    ]
+  },
+  {
+    "id": "audit-score-csv",
+    "title": "给每条坏记录标出原表行号",
+    "summary": "逐行调用检查函数，把有效成绩和带行号的问题清单分开保存。",
+    "paragraphs": [
+      "原表第 3 行缺分，第 5 行又多出一列。怎样让录入者不必从第一行重新找？这次同时交付可用于统计的成绩和可以回查的问题清单。",
+      "先核对表头。若表头是 `name,score,subject`，按旧顺序处理会把数字当成科目。约定第一行必须严格等于 `name,subject,score`，否则停止整表处理。",
+      "表头已占第 1 行。用 `enumerate(reader, start=2)` 让第一条数据的编号从 2 开始。约定一行一条记录，字段内部没有换行。空行也要保留其行号。",
+      "每读一行，调用上一讲的 `check_row`。有原因就保存 `(line, reason)`，其余记录直接保存三元组。两边都保留原始顺序，重复记录照常计入。",
+      "最后对账。表头正确时，有效记录数加上问题记录数，应恰好等于读到的数据行数。这个检查能发现丢行或重复处理的程序错误。"
+    ],
+    "example": "import csv\nimport io\n\ntext = \"name,subject,score\\n甲,数学,80\\n\\n乙,英语,0\\n\"\nreader = csv.reader(io.StringIO(text))\nnext(reader, None)\nfor line, row in enumerate(reader, start=2):\n    print(line, row)",
+    "explanation": "程序依次打印 2、3、4 三个行号。第 3 行是空列表 `[]`，交给检查函数时应当归入“列数错误”。如果先删掉空行，再给剩余行编号，乙的记录就会被误报为第 3 行。",
+    "task": "已给出 `check_row` 和表头检查。只修改底部的 `clean(text)` 循环，让函数返回 `(有效记录列表, 问题列表)`。问题列表中每项为 `(原表行号, 原因)`。表头错误时保留已有处理。",
+    "starter": "import csv\nimport io\n\ndef check_row(row):\n    if len(row) != 3:\n        return None, \"列数错误\"\n    name, subject, text = row\n    name = name.strip()\n    subject = subject.strip()\n    text = text.strip()\n    if name == \"\":\n        return None, \"姓名为空\"\n    if subject == \"\":\n        return None, \"科目为空\"\n    if text == \"\":\n        return None, \"分数缺失\"\n    try:\n        score = int(text)\n    except ValueError:\n        return None, \"分数非整数\"\n    if not 0 <= score <= 100:\n        return None, \"分数越界\"\n    return (name, subject, score), \"\"\n\ndef clean(text):\n    reader = csv.reader(io.StringIO(text))\n    if next(reader, None) != [\"name\", \"subject\", \"score\"]:\n        return [], [(1, \"表头错误\")]\n    records, errors = [], []\n    for line, row in enumerate(reader, start=2):\n        record, reason = check_row(row)\n        # 从这里开始改。每一行只能放进一个列表\n        records.append(record)\n    return records, errors\n\ntext = (\"name,subject,score\\n\"\n        \"甲,数学,80\\n乙,数学,\\n丙,英语,0\\n\"\n        \"丁,物理,100,迟交\\n戊,数学,101\\n\")\nrecords, errors = clean(text)\nprint(records)\nprint(errors)\nprint(len(records) + len(errors))",
+    "expected": "[('甲', '数学', 80), ('丙', '英语', 0)]\n[(3, '分数缺失'), (5, '列数错误'), (6, '分数越界')]\n5",
+    "hint": "检查 `reason` 是否非空。把问题加到 `errors` 时要用两层括号，内层打包行号和原因，外层调用 `append`。循环全部结束后再返回两个列表。",
+    "solution": "import csv\nimport io\n\ndef check_row(row):\n    if len(row) != 3:\n        return None, \"列数错误\"\n    name, subject, text = row\n    name = name.strip()\n    subject = subject.strip()\n    text = text.strip()\n    if name == \"\":\n        return None, \"姓名为空\"\n    if subject == \"\":\n        return None, \"科目为空\"\n    if text == \"\":\n        return None, \"分数缺失\"\n    try:\n        score = int(text)\n    except ValueError:\n        return None, \"分数非整数\"\n    if not 0 <= score <= 100:\n        return None, \"分数越界\"\n    return (name, subject, score), \"\"\n\ndef clean(text):\n    reader = csv.reader(io.StringIO(text))\n    if next(reader, None) != [\"name\", \"subject\", \"score\"]:\n        return [], [(1, \"表头错误\")]\n    records, errors = [], []\n    for line, row in enumerate(reader, start=2):\n        record, reason = check_row(row)\n        if reason:\n            errors.append((line, reason))\n        else:\n            records.append(record)\n    return records, errors\n\ntext = (\"name,subject,score\\n\"\n        \"甲,数学,80\\n乙,数学,\\n丙,英语,0\\n\"\n        \"丁,物理,100,迟交\\n戊,数学,101\\n\")\nrecords, errors = clean(text)\nprint(records)\nprint(errors)\nprint(len(records) + len(errors))",
+    "extension": "若今后允许一个字段跨多行，记录序号和文件行号就可能不同。可以用 `reader.line_num` 取得当前记录结束的物理行号，再结合上一条记录的结束行推算起始行。",
+    "review": {
+      "question": "输入只有正确的表头时，和完全空白的文本有什么区别？",
+      "answer": "前者有列名但没有数据，得到 `([], [])`。后者连列名也没有，得到 `([], [(1, \"表头错误\")])`，应先核对文件。"
+    },
+    "checks": [
+      {
+        "call": "clean(\"name,subject,score\\n\")",
+        "expected": "([], [])"
+      },
+      {
+        "call": "clean(\"name,score,subject\\n甲,80,数学\")",
+        "expected": "([], [(1, '表头错误')])"
+      },
+      {
+        "call": "clean(\"name,subject,score\\n\\n甲,数学,90\\n甲,数学,90\")",
+        "expected": "([('甲', '数学', 90), ('甲', '数学', 90)], [(2, '列数错误')])"
+      },
+      {
+        "call": "clean('name,subject,score\\n甲,\"阅读,写作\", 0 \\n,数学,80\\n乙,语文,缺考\\n')",
+        "expected": "([('甲', '阅读,写作', 0)], [(3, '姓名为空'), (4, '分数非整数')])"
+      }
+    ],
+    "links": [
+      "parse-readings",
+      "validate-readings",
+      "group-readings"
+    ]
+  },
+  {
+    "id": "write-summary-csv",
+    "title": "把各科均分写成一张新表",
+    "summary": "复用上周的分组函数，生成有固定列名、顺序和小数位数的 summary.csv。",
+    "paragraphs": [
+      "上周的 `summarize(rows)` 会返回形如 `{\"数学\": (2, 85.0)}` 的字典。现在把通过检查的记录交给它，再把结果写成另一张表。原始成绩和问题清单都留着，便于回查。",
+      "准备空的 `io.StringIO()`，让 `csv.writer` 把每一行写进去。`lineterminator=\"\\n\"` 指定每行用一个换行符结束。`writer.writerow` 接受一行各列组成的列表，科目里有逗号时会自动加引号。",
+      "按 `sorted(stats)` 给科目名排序。Python 默认按字符串的 Unicode 顺序比较，因此数学、物理、英语依次出现。固定顺序后，打乱输入也能得到相同的结果。",
+      "需要保留末尾的零时，用 `f\"{mean:.2f}\"` 把均分格式化成两位小数的文字。只在最后写出时格式化，计算中保留原来的值。最后用 `buf.getvalue()` 取回整张表。",
+      "在自己的电脑上，可用 `with open(\"scores.csv\", encoding=\"utf-8-sig\", newline=\"\") as src:` 打开输入，缩进一层调用 `records, errors = clean(src.read())`。核对问题清单后，用 `with open(\"summary.csv\", \"x\", encoding=\"utf-8\", newline=\"\") as dst:` 创建新文件，缩进一层调用 `dst.write(summary_csv(records))`。模式 `\"x\"` 会拒绝覆盖已有文件。"
+    ],
+    "example": "import csv\nimport io\n\nbuf = io.StringIO()\nwriter = csv.writer(buf, lineterminator=\"\\n\")\nwriter.writerow([\"subject\", \"count\", \"mean\"])\nmean = (90 + 91) / 2\nwriter.writerow([\"阅读,写作\", 2, f\"{mean:.2f}\"])\nprint(buf.getvalue(), end=\"\")",
+    "explanation": "首行是表头，第二行是 `\"阅读,写作\",2,90.50`。双引号让第一列里的逗号成为科目名的一部分。因为表格末尾已有换行，`print` 的 `end=\"\"` 避免再多打印一个空行。",
+    "task": "在 `summary_csv(records)` 中补上逐科写入的循环。输入已通过检查。按科目升序，每科一行，三列为科目、有效记录数、保留两位小数的均分。返回含末尾换行的整段文字。输入为空时仍保留表头。",
+    "starter": "import csv\nimport io\n\ndef summarize(rows):\n    groups = {}\n    for name, subject, score in rows:\n        if subject not in groups:\n            groups[subject] = []\n        groups[subject].append(score)\n    result = {}\n    for subject, scores in groups.items():\n        result[subject] = (len(scores), sum(scores) / len(scores))\n    return result\n\ndef summary_csv(records):\n    stats = summarize(records)\n    buf = io.StringIO()\n    writer = csv.writer(buf, lineterminator=\"\\n\")\n    writer.writerow([\"subject\", \"count\", \"mean\"])\n    # 在这里逐科写入，别忘了格式化均分\n    return buf.getvalue()\n\nrows = [(\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90), (\"甲\", \"物理\", 85),\n        (\"丙\", \"数学\", 70), (\"乙\", \"英语\", 80),\n        (\"丁\", \"数学\", 80), (\"乙\", \"物理\", 95),\n        (\"丙\", \"英语\", 70), (\"戊\", \"数学\", 80)]\nprint(summary_csv(rows), end=\"\")",
+    "expected": "subject,count,mean\n数学,5,80.00\n物理,2,90.00\n英语,3,70.00",
+    "hint": "只需在已有的表头和 `return` 之间加三行。第一行遍历排好序的科目，第二行用 `count, mean = stats[subject]` 取出两项，第三行写入三个字段。",
+    "solution": "import csv\nimport io\n\ndef summarize(rows):\n    groups = {}\n    for name, subject, score in rows:\n        if subject not in groups:\n            groups[subject] = []\n        groups[subject].append(score)\n    result = {}\n    for subject, scores in groups.items():\n        result[subject] = (len(scores), sum(scores) / len(scores))\n    return result\n\ndef summary_csv(records):\n    stats = summarize(records)\n    buf = io.StringIO()\n    writer = csv.writer(buf, lineterminator=\"\\n\")\n    writer.writerow([\"subject\", \"count\", \"mean\"])\n    for subject in sorted(stats):\n        count, mean = stats[subject]\n        writer.writerow([subject, count, f\"{mean:.2f}\"])\n    return buf.getvalue()\n\nrows = [(\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90), (\"甲\", \"物理\", 85),\n        (\"丙\", \"数学\", 70), (\"乙\", \"英语\", 80),\n        (\"丁\", \"数学\", 80), (\"乙\", \"物理\", 95),\n        (\"丙\", \"英语\", 70), (\"戊\", \"数学\", 80)]\nprint(summary_csv(rows), end=\"\")",
+    "extension": "把上一讲的 `check_row`、`clean` 和本讲的两个函数放进同一段代码，试着从原始文本生成汇总表。核对每科人数之和是否等于有效记录数。下周将把这些函数拆成模块，配上自动测试和运行说明，再打包交付。",
+    "review": {
+      "question": "用 `round(90.5, 2)` 写入 CSV，为什么看不到末尾的零？",
+      "answer": "`round` 返回数值，通常会显示为 `90.5`。两位小数属于输出格式，`f\"{90.5:.2f}\"` 才能得到字符串 `\"90.50\"`。"
+    },
+    "checks": [
+      {
+        "call": "summary_csv([])",
+        "expected": "'subject,count,mean\\n'"
+      },
+      {
+        "call": "summary_csv([(\"甲\", \"阅读,写作\", 0)])",
+        "expected": "'subject,count,mean\\n\"阅读,写作\",1,0.00\\n'"
+      },
+      {
+        "call": "summary_csv([(\"甲\",\"B\",80), (\"乙\",\"A\",90), (\"丙\",\"B\",81)])",
+        "expected": "'subject,count,mean\\nA,1,90.00\\nB,2,80.50\\n'"
+      },
+      {
+        "call": "summary_csv([(\"甲\",\"数学\",0), (\"乙\",\"数学\",100), (\"丙\",\"数学\",100)])",
+        "expected": "'subject,count,mean\\n数学,3,66.67\\n'"
+      }
+    ],
+    "links": [
+      "group-readings",
+      "plan-totals",
+      "valid-plan"
+    ]
+  }
+]

@@ -1,4 +1,6 @@
-import {CsHome,CsCourse,CsLesson,CsLab,CsMotion,CsWeather,CsCampus,CsBudget} from '../src/cs/ComputerScience';
+import {AiRoute} from '../src/cs/ai/AiRoute';
+import {aiLessons,aiUrl,aiTitle,monthUrl,monthTitle,downloads} from '../src/cs/ai/course';
+import {CsHome,CsAiMonth,CsCourse,CsLesson,CsLab,CsMotion,CsWeather,CsCampus,CsBudget} from '../src/cs/ComputerScience';
 import {tracks,lessons,motionUrl,motionTitle,weatherUrl,weatherTitle,campusUrl,campusTitle,budgetUrl,budgetTitle} from '../src/cs/catalog';
 import {NumericalAnalysisDirectory,numericalAnalysisUrl} from '../src/NumericalAnalysisDirectory';
 import {AbstractAlgebraDirectory,abstractAlgebraUrl} from '../src/AbstractAlgebraDirectory';
@@ -152,6 +154,12 @@ async function redirect(route:string,target:string){
 }
 await page('','Study Menu',<Home items={items}/>);
 await page('cs/','计算机科学',<CsHome/>,false,'用 Python 学习编程、算法与数据结构、科学计算。在线运行示例并练习。');
+execFileSync('python3',[path.join(root,'scripts/package-ai-python.py'),path.join(output,downloads.bundle.slice(1))],{stdio:'inherit'});
+const aiDigits=await readFile(path.join(root,'src/cs/ai/digits.py'),'utf8');
+await page(aiUrl.slice(1),aiTitle,<AiRoute digits={aiDigits}/>,false,'从 Python 到统计学习、神经网络和 Transformer，按 52 周安排实验与自测。');
+const aiProgram=await readFile(path.join(root,'src/cs/ai/project/scores.py'),'utf8');
+await page(monthUrl.slice(1),monthTitle,<CsAiMonth program={aiProgram}/>,false,'四周二十讲，从第一列数据到能复查的成绩汇总程序。');
+for(const lesson of aiLessons)await page(lesson.url.slice(1),lesson.title+' · '+monthTitle,<CsLesson lesson={lesson}/>,false,lesson.summary);
 await page(motionUrl.slice(1),motionTitle,<CsMotion/>,false,'移动时间窗口，比较路程和净位移。用六讲 Python 实验学习差分、计数、前缀和、滑动窗口、速度估计与梯形积分。');
 await page(weatherUrl.slice(1),weatherTitle,<CsWeather/>,false,'用九讲 Python 实验整理气温记录，寻找缺测时刻两侧的读数，用分段线性插值估计气温，再留出一个实测点核对误差。');
 await page(campusUrl.slice(1),campusTitle,<CsCampus/>,false,'在七个地点之间选路，比较广度优先搜索与 Dijkstra 算法。关闭路段，检查可达性、路径和测量误差。');

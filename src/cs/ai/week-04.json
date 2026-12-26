@@ -1,0 +1,232 @@
+[
+  {
+    "id": "separate-steps",
+    "title": "把一段长程序拆成两步",
+    "summary": "先算各科人数和均分，再决定报告长什么样。学会区分计算、返回和显示。",
+    "links": [
+      "functions",
+      "plan-totals",
+      "group-readings"
+    ],
+    "paragraphs": [
+      "你刚做出成绩表，老师又要一版简报，格式是“数学 2 人次，均分 85.00”。如果你在求平均值的那一刻就把结果打印了，谁来把它交给写文件的程序？",
+      "给每一步约定输入和输出。函数 `stats` 接收非空的分数列表，返回人数和平均值。函数 `format_line` 接收科目和这对数字，返回一句话。最外层才调用 `print`。",
+      "先看这一行 `count, mean = result`。它把一对数拆开。格式串 `f\"{mean:.2f}\"` 只改变显示出来的小数位，后面做统计时仍可用未舍入的值。",
+      "把两个函数放进文件 `scores.py`，这个文件就是一个模块。在同目录的另一个文件里写 `from scores import stats` 就能复用它。网页每次启动新环境，本课把相关函数写在同一处。"
+    ],
+    "example": "def stats(xs):\n    return len(xs), sum(xs) / len(xs)\n\ndef format_line(subject, result):\n    count, mean = result\n    return f\"{subject} {count} 人次，均分 {mean:.2f}\"\n\nprint(format_line(\"数学\", stats([80, 90])))",
+    "explanation": "先算内层，得到 `(2, 85.0)`。外层根据这两个数拼出字符串。最后屏幕出现“数学 2 人次，均分 85.00”。把最外层的打印去掉再试，两个函数仍然会执行。",
+    "task": "实现 `stats(xs)` 和 `line(subject, xs)`。空列表让前者返回 `(0, None)`，后者返回科目名加一个空格和“暂无记录”。有数据时返回示例中的简报。用同一个函数处理真实的零分。",
+    "starter": "def stats(xs):\n    pass\n\ndef line(subject, xs):\n    pass\n\nprint(line(\"数学\", [80, 90]))\nprint(line(\"物理\", []))\nprint(line(\"英语\", [0]))",
+    "hint": "先看长度能否做分母。若人数为零，直接返回提示。这时不要把 `None` 放进 `:.2f`。",
+    "solution": "def stats(xs):\n    if not xs:\n        return 0, None\n    return len(xs), sum(xs) / len(xs)\n\ndef line(subject, xs):\n    count, mean = stats(xs)\n    if count == 0:\n        return f\"{subject} 暂无记录\"\n    return f\"{subject} {count} 人次，均分 {mean:.2f}\"\n\nprint(line(\"数学\", [80, 90]))\nprint(line(\"物理\", []))\nprint(line(\"英语\", [0]))",
+    "expected": "数学 2 人次，均分 85.00\n物理 暂无记录\n英语 1 人次，均分 0.00",
+    "checks": [
+      {
+        "call": "stats([])",
+        "expected": "(0, None)"
+      },
+      {
+        "call": "stats([0, 80, 100])",
+        "expected": "(3, 60.0)"
+      },
+      {
+        "call": "line(\"甲\", [])",
+        "expected": "'甲 暂无记录'"
+      },
+      {
+        "call": "line(\"乙\", [0, 1, 1])",
+        "expected": "'乙 3 人次，均分 0.67'"
+      }
+    ],
+    "review": {
+      "question": "只把显示格式从两位小数改为一位，应该改哪个函数？",
+      "answer": "改 `line` 里的格式说明。计算函数仍返回未舍入的均分，其他人可以继续使用。"
+    },
+    "extension": "试着分开写两个函数，分别返回中文简报和一行 CSV。两种显示都读取相同的统计结果，就不会各算出一个均分。"
+  },
+  {
+    "id": "catch-boundaries",
+    "title": "五个断言能抓住什么错误？",
+    "summary": "把零分、满分、越界和缺测变成可以反复运行的测试。",
+    "links": [
+      "valid-plan",
+      "branches",
+      "validate-readings"
+    ],
+    "paragraphs": [
+      "上周的汇总表看起来很正常，但一个人明明考了零分，却被算成缺考。只用 80 分做测试，这个错误永远不会出现。",
+      "断言就是一条能执行的预言。写下 `assert valid(0)`，意思是你预计函数承认 0 是有效分数。若结果为假，程序会在这一行停下并报告 `AssertionError`。",
+      "从范围的两头选样本。0 和 100 应当通过，−1 和 101 刚好越界，再补一个 `None` 代表缺测。先手写预期，再看程序结果。",
+      "注意 `bool` 是 `int` 的子类。本题只收类型恰为整数的数据，所以用 `type(x) is int`。逻辑与 `and` 在左边为假时会跳过右边，避免比较空值和数字。"
+    ],
+    "example": "def valid(x):\n    return type(x) is int and 0 < x <= 100\n\nfor x in [0, 100, -1, 101, None]:\n    print(x, valid(x))",
+    "explanation": "第一行是 `0 False`。想一想严格小于号排除了谁。把 `0 < x` 改为 `0 <= x` 后，重复运行，确认其他四项也符合预期。",
+    "task": "修正 `valid(x)`，只接受 0 到 100 的整数，排除布尔值。再给五个指定样本各写一条断言，全部通过后打印“5 项通过”。",
+    "starter": "def valid(x):\n    return type(x) is int and 0 < x < 100\n\n# 修正上面一行，再写五条 assert\nprint(\"待检查\")",
+    "hint": "通过的样本用 `assert valid(...)`。不应通过的样本用 `assert not valid(...)`。",
+    "solution": "def valid(x):\n    return type(x) is int and 0 <= x <= 100\n\nassert valid(0)\nassert valid(100)\nassert not valid(-1)\nassert not valid(101)\nassert not valid(None)\nprint(\"5 项通过\")",
+    "expected": "5 项通过",
+    "checks": [
+      {
+        "call": "valid(0)",
+        "expected": "True"
+      },
+      {
+        "call": "valid(100)",
+        "expected": "True"
+      },
+      {
+        "call": "[valid(x) for x in [True, 1.5, \"82\", None]]",
+        "expected": "[False, False, False, False]"
+      },
+      {
+        "call": "[valid(x) for x in [-1, 42, 101]]",
+        "expected": "[False, True, False]"
+      }
+    ],
+    "review": {
+      "question": "已经有了断言，为什么读 CSV 时还要写条件判断？",
+      "answer": "断言用来检验我们的程序，遇到用户填错的数据则要给出行号和原因。此外，用优化模式运行 Python 时，断言可能被关闭。"
+    },
+    "extension": "故意把一个闭区间改成开区间，再观察最先失败的断言。找出这条测试所保护的边界。"
+  },
+  {
+    "id": "audit-counts",
+    "title": "少掉的一条成绩去哪了？",
+    "summary": "用记录数核对清洗结果，再检查同一行是否同时被接收和拒绝。",
+    "links": [
+      "validate-readings",
+      "first-visits",
+      "valid-plan"
+    ],
+    "paragraphs": [
+      "输入文件有 4 行数据，汇总显示 3 条有效、1 条无效。两数相加正好等于 4。看起来对吗？试着找出同一条记录被算了两次的情况。",
+      "本题用原表行号标识一条记录。表头占第 1 行，所以 4 条数据的编号是 2、3、4、5。范围函数 `range(2, 6)` 的右端不取。",
+      "把有效和无效行号拼在一起，用 `sorted` 排序。如果结果恰好等于完整行号表，就既没有遗漏，也没有重复。输入假设为正整数行号，数据条数是非负整数。",
+      "用集合检查覆盖也很方便，但集合会丢掉重复次数。只检查集合相等时，还要额外核对总长度。"
+    ],
+    "example": "good = [2, 3, 4]\nbad = [4]\nprint(len(good) + len(bad))\nprint(sorted(good + bad))\nprint(list(range(2, 6)))",
+    "explanation": "总数是 4，第二行却出现两个 4。原表第 4 行既算有效又算无效，第 5 行完全消失。比较排好序的完整列表能同时发现这两个错误。",
+    "task": "改写 `audit(n, good, bad)`。只有原表的每条数据恰好出现一次才返回 `True`。允许两个列表内的顺序任意。假定一条数据只占一行。",
+    "starter": "def audit(n, good, bad):\n    return len(good) + len(bad) == n\n\nprint(audit(4, [2, 3, 4], [4]))\nprint(audit(4, [5, 3, 2], [4]))",
+    "hint": "共 `n` 条记录时，最后一个行号是 `n + 1`。把理应出现的行号用 `list(range(...))` 展开。",
+    "solution": "def audit(n, good, bad):\n    expected = list(range(2, n + 2))\n    return sorted(good + bad) == expected\n\nprint(audit(4, [2, 3, 4], [4]))\nprint(audit(4, [5, 3, 2], [4]))",
+    "expected": "False\nTrue",
+    "checks": [
+      {
+        "call": "audit(0, [], [])",
+        "expected": "True"
+      },
+      {
+        "call": "audit(3, [2, 2], [4])",
+        "expected": "False"
+      },
+      {
+        "call": "audit(3, [], [4, 3, 2])",
+        "expected": "True"
+      },
+      {
+        "call": "audit(2, [1], [3])",
+        "expected": "False"
+      }
+    ],
+    "review": {
+      "question": "两行成绩恰好同名、同科、同分，应该删掉一行吗？",
+      "answer": "仅凭这些信息无法判断是否重复录入。两行可能来自两次测验。先保留，等取得考试编号等证据后再决定。"
+    },
+    "extension": "如果训练集和测试集都出现同一张照片的拷贝，测试准确率可能虚高。可依据原始样本编号分组，再划分数据。"
+  },
+  {
+    "id": "report-diff",
+    "title": "改一行数据，哪些结果应该变？",
+    "summary": "对照两次报告定位变化，在电脑上用 Git 留下可复查的版本。",
+    "links": [
+      "group-readings",
+      "frequencies",
+      "valid-plan"
+    ],
+    "paragraphs": [
+      "更正一张数学试卷的分数后，英语均分也变了。是改错了数据，还是分组程序有问题？先把前后两张表中不同的科目列出来。",
+      "把各科汇总表表示成字典。键是科目名，值为一对数字，分别表示人数和均分。用 `set(old) | set(new)` 得到在任一张表出现的所有科目。",
+      "对每个科目调用 `get`。如果它在旧表缺失，就得到 `None`，不会因为不存在而中断。表中的有效结果总是一对数。因此增加、删除和修改都可以按同一规则判断。",
+      "在本机练习包的项目目录运行 `git init`，再用 `git add scores.py test_scores.py scores.csv` 和 `git commit -m \"保存基准样本\"` 留下第一版。修改样本后运行 `git diff` 查看改动。终端命令放在电脑上执行，网页编辑器只运行 Python。"
+    ],
+    "example": "old = {\"数学\": (2, 85.0), \"英语\": (1, 70.0)}\nnew = {\"数学\": (2, 90.0), \"英语\": (1, 70.0)}\nfor subject in sorted(set(old) | set(new)):\n    print(subject, old.get(subject) == new.get(subject))",
+    "explanation": "“数学 False”说明数学记录变化了。“英语 True”说明英语这对数字保持一致。这次比较使用准确给定的数值。若数据来自不同浮点算法，可单独用近似比较检查均分。",
+    "task": "完成 `changed(old, new)`。按名称升序返回新增、移除或统计结果改变的科目列表。人数改变而均分未变也要报告。",
+    "starter": "def changed(old, new):\n    return []\n\na = {\"数学\": (2, 85.0), \"英语\": (1, 70.0)}\nb = {\"数学\": (2, 90.0), \"物理\": (1, 90.0)}\nprint(changed(a, b))",
+    "hint": "先在循环外创建空列表，每遇到一对不相等的结果，就将科目名添加进去。",
+    "solution": "def changed(old, new):\n    result = []\n    for subject in sorted(set(old) | set(new)):\n        if old.get(subject) != new.get(subject):\n            result.append(subject)\n    return result\n\na = {\"数学\": (2, 85.0), \"英语\": (1, 70.0)}\nb = {\"数学\": (2, 90.0), \"物理\": (1, 90.0)}\nprint(changed(a, b))",
+    "expected": "['数学', '物理', '英语']",
+    "checks": [
+      {
+        "call": "changed({}, {})",
+        "expected": "[]"
+      },
+      {
+        "call": "changed({\"A\": (1, 90)}, {\"A\": (2, 90)})",
+        "expected": "['A']"
+      },
+      {
+        "call": "changed({\"B\": (2, 80)}, {\"A\": (1, 60)})",
+        "expected": "['A', 'B']"
+      },
+      {
+        "call": "changed({\"A\": (1, 60)}, {\"A\": (1, 60)})",
+        "expected": "[]"
+      }
+    ],
+    "review": {
+      "question": "两个人的分数互换了，函数会报告变化吗？",
+      "answer": "若同科两人成绩互换，人数和均分都没变，函数就检测不到。想追溯个人成绩需要逐条对照原表。"
+    },
+    "extension": "验证程序时可以固定一个样本保留作对照，另存副本再改动。Git 只在本地用即可，练习请使用虚构数据。"
+  },
+  {
+    "id": "new-score",
+    "title": "月末挑战 · 新成绩到底提高了多少？",
+    "summary": "冻结历史均值和标准差，再评价新成绩。把统计程序接到机器学习的第一步。",
+    "links": [
+      "functions",
+      "group-readings",
+      "valid-plan"
+    ],
+    "paragraphs": [
+      "数学 90 分和英语 90 分，哪个更出人意料？先把这两次测验与各自过去的记录比较。用同一把尺子量过去和现在，才有可比性。",
+      "机器学习里常把“根据历史数据确定参数”叫作 `fit`，把“拿这些参数去换算新数”叫作 `transform`。本题的两个参数就是历史均值和总体标准差。",
+      "只用历史数据计算 $\\mu$ 和 $\\sigma$。当 $\\sigma>0$ 时，新成绩 $x$ 对应 $z=\\frac{x-\\mu}{\\sigma}$。如果把新成绩也算进均值，新数据就悄悄改变了评价它自己的规则。",
+      "历史数据为空或完全相同时，无法用原来的标准差衡量新成绩偏离了多少。本题用 `None` 明确表示无法判断。第 1 周把同一常数列变成全零是另一项任务，两种约定分别适用。"
+    ],
+    "example": "import math\n\nhistory = [70, 80, 90]\nmean = sum(history) / len(history)\nv = sum((x - mean) ** 2 for x in history) / len(history)\nprint(mean, round(math.sqrt(v), 2))\nprint(round((90 - mean) / math.sqrt(v), 2))",
+    "explanation": "过去的均值为 80，总体标准差约为 8.16。90 比均值高 10 分，约为 1.22 个标准差。计算第二行时仍使用未舍入的标准差。",
+    "task": "实现 `relative(rows, subject, new_score)`。从已清洗的三元组列表中只取指定科目的历史分数。无记录或历史分数全相同时返回 `None`，其余返回标准分数，最后才用 `round(..., 2)`。不要改动历史列表。完成后回到月末项目，下载并运行汇总器与测试。",
+    "starter": "import math\n\ndef relative(rows, subject, new_score):\n    pass\n\nrows = [(\"甲\", \"数学\", 70), (\"乙\", \"数学\", 90),\n        (\"甲\", \"英语\", 85), (\"乙\", \"英语\", 95)]\nprint(relative(rows, \"数学\", 90))\nprint(relative(rows, \"英语\", 90))\nprint(relative(rows, \"物理\", 90))",
+    "hint": "可以先写一个循环，用科目名筛选成绩。空列表必须先处理，再比较最大值和最小值。不要把新分数追加到历史中。",
+    "solution": "import math\n\ndef relative(rows, subject, new_score):\n    xs = [score for name, s, score in rows if s == subject]\n    if not xs or min(xs) == max(xs):\n        return None\n    mean = sum(xs) / len(xs)\n    v = sum((x - mean) ** 2 for x in xs) / len(xs)\n    return round((new_score - mean) / math.sqrt(v), 2)\n\nrows = [(\"甲\", \"数学\", 70), (\"乙\", \"数学\", 90),\n        (\"甲\", \"英语\", 85), (\"乙\", \"英语\", 95)]\nprint(relative(rows, \"数学\", 90))\nprint(relative(rows, \"英语\", 90))\nprint(relative(rows, \"物理\", 90))",
+    "expected": "1.0\n0.0\nNone",
+    "checks": [
+      {
+        "call": "relative([], \"物理\", 80)",
+        "expected": "None"
+      },
+      {
+        "call": "relative([(\"甲\",\"英语\",70),(\"乙\",\"英语\",70)], \"英语\", 90)",
+        "expected": "None"
+      },
+      {
+        "call": "relative([(\"甲\",\"A\",0),(\"乙\",\"A\",100),(\"丙\",\"B\",50)], \"A\", 0)",
+        "expected": "-1.0"
+      },
+      {
+        "call": "relative([(\"甲\",\"A\",70),(\"乙\",\"A\",80),(\"丙\",\"A\",90)], \"A\", 90)",
+        "expected": "1.22"
+      }
+    ],
+    "review": {
+      "question": "只有各科人数和均分的 summary.csv，能直接算出这个标准分数吗？",
+      "answer": "不能。分数列 `[70, 90]` 与 `[80, 80]` 的人数、均分相同，标准差分别为 10 和 0。需要保留原记录，或另外存下每科的总体标准差。"
+    },
+    "extension": "月末加练。给汇总器多写一列总体标准差，比较旧表与新表，并写一个测试，专门区分上面两列成绩。第 2 月可以改用 NumPy 一次处理多列。"
+  }
+]

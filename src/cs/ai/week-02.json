@@ -1,0 +1,232 @@
+[
+  {
+    "id": "subject-scores",
+    "title": "从三列成绩里挑出数学分数",
+    "summary": "把一条记录拆成姓名、科目和分数，按条件挑出你想要的那一列。",
+    "paragraphs": [
+      "上周求均值时，手里已经有了一列数。现在，数学和英语成绩混在一张表里。要算数学均分，第一步该收集哪些数？",
+      "一行写成 `(\"甲\", \"数学\", 80)`。这三个值按固定次序放在一起，叫作元组。把若干行放进方括号，就得到一张用列表表示的成绩表。人名都用代号，分数暂时都是有效整数。",
+      "读一行。执行 `name, subject, score = rows[0]`，三个名字依次接住第一行的三个值。这个动作叫解包。把它放进 `for`，每轮就能读一行。",
+      "选分数。用 `subject == \"数学\"` 判断科目是否匹配。只有匹配时才用 `append` 将分数添到结果列表末尾。零分也要保留。"
+    ],
+    "example": "rows = [(\"甲\", \"数学\", 80),\n        (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90)]\nname, subject, score = rows[0]\nprint(subject, score)\n\nfor name, subject, score in rows:\n    if subject == \"数学\":\n        print(name, score)",
+    "explanation": "第一行输出 `数学 80`。接着循环从头读表，第一、三条通过判断，依次显示 `甲 80` 和 `乙 90`。第二条虽然也是甲的记录，科目却是英语。",
+    "task": "修正 `scores_for(rows, target)`。只返回科目等于 `target` 的分数列表，保留原有顺序和重复分数。没有匹配的科目就返回空列表。试着先运行一次，看看目前多收了哪些数。",
+    "starter": "def scores_for(rows, target):\n    scores = []\n    for name, subject, score in rows:\n        scores.append(score)\n    return scores\n\nrows = [(\"甲\", \"数学\", 80),\n        (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90)]\nprint(scores_for(rows, \"数学\"))\nprint(scores_for(rows, \"英语\"))\nprint(scores_for(rows, \"物理\"))",
+    "expected": "[80, 90]\n[60]\n[]",
+    "hint": "把 `if subject == target:` 放在循环内，再把添加分数的那行向右缩进一层。不要把目标科目写死成数学，否则第二次调用会失败。",
+    "solution": "def scores_for(rows, target):\n    scores = []\n    for name, subject, score in rows:\n        if subject == target:\n            scores.append(score)\n    return scores\n\nrows = [(\"甲\", \"数学\", 80),\n        (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90)]\nprint(scores_for(rows, \"数学\"))\nprint(scores_for(rows, \"英语\"))\nprint(scores_for(rows, \"物理\"))",
+    "extension": "按姓名筛选，把甲的科目和分数一起取出。在循环中判断 `name == \"甲\"`，再用 `result.append((subject, score))` 一次添加一对值。外层括号用于调用函数，内层括号把两项组成元组。",
+    "review": {
+      "question": "把 `return scores` 缩进到循环内、和 `if` 对齐，第一行恰好是英语，查找数学时会怎样？",
+      "answer": "函数第一轮就返回了空列表，后面的数学成绩没有机会被检查。让 `return` 和 `for` 对齐才能等到循环结束。"
+    },
+    "checks": [
+      {
+        "call": "scores_for([], \"数学\")",
+        "expected": "[]"
+      },
+      {
+        "call": "scores_for([(\"乙\", \"英语\", 75)], \"数学\")",
+        "expected": "[]"
+      },
+      {
+        "call": "scores_for([(\"甲\", \"物理\", 0), (\"乙\", \"物理\", 0)], \"物理\")",
+        "expected": "[0, 0]"
+      },
+      {
+        "call": "scores_for([(\"甲\", \"语文\", 93), (\"乙\", \"生物\", 87), (\"丙\", \"语文\", 65)], \"语文\")",
+        "expected": "[93, 65]"
+      }
+    ],
+    "links": [
+      "lists",
+      "branches",
+      "functions"
+    ]
+  },
+  {
+    "id": "subject-counts",
+    "title": "每科有几条记录？",
+    "summary": "用科目作为字典的键，逐行更新次数。分清一条记录、一个人和一门课。",
+    "paragraphs": [
+      "老师只想知道每科收齐了几份答卷。逐科调用上节的函数也能做到，但要先知道有哪些科目。能否从头到尾只读一遍？",
+      "准备空字典 `counts = {}`。用科目作键、记录数作值。写下 `counts[\"数学\"] = 1`，就能通过 `counts[\"数学\"]` 取回 1。",
+      "遇到新科目时，直接取值会报 `KeyError`。用 `counts.get(subject, 0)` 可以在没有旧记录时先得到 0。只读这一步不会改动字典。",
+      "读一条，加一次。旧次数加 1 后写回同一个键。每一轮都可以检查，字典中所有次数的总和是否等于已读的行数。"
+    ],
+    "example": "counts = {}\nfor subject in [\"数学\", \"英语\", \"数学\"]:\n    old = counts.get(subject, 0)\n    counts[subject] = old + 1\n    print(subject, old, counts[subject])\n\nprint(counts)",
+    "explanation": "前两轮都是第一次见到这个科目，次数从 0 变成 1。第三轮又读到数学，旧值为 1，更新成 2。最后得到数学 2 份、英语 1 份，英语的计数没有受到影响。",
+    "task": "修正 `subject_counts(rows)`，按科目第一次出现的顺序返回记录数。每一行都计入，即便分数为零，或者姓名和科目曾经出现过。空表返回 `{}`。",
+    "starter": "def subject_counts(rows):\n    counts = {}\n    for name, subject, score in rows:\n        counts[subject] = 1\n    return counts\n\nrows = [(\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90), (\"甲\", \"物理\", 85),\n        (\"丙\", \"数学\", 70)]\nprint(subject_counts(rows))\nprint(subject_counts([]))",
+    "expected": "{'数学': 3, '英语': 1, '物理': 1}\n{}",
+    "hint": "每次都写入 1 会覆盖旧次数。先看清本次循环中的 `subject`，再用它去取旧次数。注意不要把分数当成了次数。",
+    "solution": "def subject_counts(rows):\n    counts = {}\n    for name, subject, score in rows:\n        old = counts.get(subject, 0)\n        counts[subject] = old + 1\n    return counts\n\nrows = [(\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90), (\"甲\", \"物理\", 85),\n        (\"丙\", \"数学\", 70)]\nprint(subject_counts(rows))\nprint(subject_counts([]))",
+    "extension": "如果任务变成按姓名统计交卷数，试着把查找和写入时使用的键一起换成 `name`。再用 `sum(counts.values())` 核对两个版本统计的总记录数。",
+    "review": {
+      "question": "同一名同学的数学记录先后出现两次，能直接说有两位同学参加了数学考试吗？",
+      "answer": "不能。这里只统计记录条数。同一人可能补考，也可能被重复登记。若要统计人数，需要先明确如何识别同一人，再按科目去重。"
+    },
+    "checks": [
+      {
+        "call": "subject_counts([])",
+        "expected": "{}"
+      },
+      {
+        "call": "subject_counts([(\"甲\", \"英语\", 0)])",
+        "expected": "{'英语': 1}"
+      },
+      {
+        "call": "subject_counts([(\"甲\", \"物理\", 12), (\"甲\", \"物理\", 18)])",
+        "expected": "{'物理': 2}"
+      },
+      {
+        "call": "subject_counts([(\"甲\", \"B\", 70), (\"甲\", \"A\", 80), (\"乙\", \"B\", 60)])",
+        "expected": "{'B': 2, 'A': 1}"
+      }
+    ],
+    "links": [
+      "frequencies",
+      "loops"
+    ]
+  },
+  {
+    "id": "subject-means",
+    "title": "怎样一次求出各科均分？",
+    "summary": "为每科单独保留分数，等全部记录到齐，再复用求均值的函数。",
+    "paragraphs": [
+      "数学有三份答卷，英语只有一份。把数学总分除以整张表的行数，英语那一份也进了分母。怎样让分子和分母始终来自同一科？",
+      "把每科的所有成绩放在一起。过去字典里存一个次数，现在每个键都对应一个分数列表。用 `if subject not in groups:` 检查这个科目是否首次出现。",
+      "第一次见到某科，给它建一个新列表。接着把分数添进去。添加的那一行要放在判断外、循环内，这样第二次、第三次的成绩也能进入列表。",
+      "分好组后，`groups.items()` 每次给出一对值，分别是科目和这一科的分数列表。只给出现过的科目建组，所以每组至少有一条记录。"
+    ],
+    "example": "rows = [(\"甲\", \"数学\", 80),\n        (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90)]\ngroups = {}\nfor name, subject, score in rows:\n    if subject not in groups:\n        groups[subject] = []\n    groups[subject].append(score)\n\nfor subject, scores in groups.items():\n    print(subject, scores, len(scores))",
+    "explanation": "第一行输出 `数学 [80, 90] 2`，第二行输出 `英语 [60] 1`。遇到第二个数学成绩时，原列表还在，90 就接到了 80 后面。",
+    "task": "修正 `subject_means(rows)`，按科目首次出现的顺序返回各自的平均分。用 `/` 保留小数，暂时不做四舍五入。空表返回 `{}`。先用手算检查只有一份答卷的那一科。",
+    "starter": "def subject_means(rows):\n    groups = {}\n    for name, subject, score in rows:\n        if subject not in groups:\n            groups[subject] = []\n        groups[subject].append(score)\n    means = {}\n    for subject, scores in groups.items():\n        means[subject] = sum(scores) / len(rows)\n    return means\n\nrows = [(\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90), (\"丙\", \"数学\", 70)]\nprint(subject_means(rows))\nprint(subject_means([]))",
+    "expected": "{'数学': 80.0, '英语': 60.0}\n{}",
+    "hint": "看求平均值的那一行。分子用的是这一科的 `scores`，分母也要数这一科的分数。能否直接调用上周写过的均值函数？",
+    "solution": "def mean(values):\n    return sum(values) / len(values)\n\ndef subject_means(rows):\n    groups = {}\n    for name, subject, score in rows:\n        if subject not in groups:\n            groups[subject] = []\n        groups[subject].append(score)\n    means = {}\n    for subject, scores in groups.items():\n        means[subject] = mean(scores)\n    return means\n\nrows = [(\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90), (\"丙\", \"数学\", 70)]\nprint(subject_means(rows))\nprint(subject_means([]))",
+    "extension": "若只关心每科均分，能否省掉全部分数列表？试着分别维护总分字典和次数字典。等下一节比较两种平均方式后，周末会用这个方法重写成绩汇总器。",
+    "review": {
+      "question": "如果每一轮都执行 `groups[subject] = []`，示例中的数学列表会剩下什么？",
+      "answer": "只剩 `[90]`。读到第二条数学记录时，刚建的空列表替换了原来的 `[80]`。因此只有第一次遇到这个科目才应该建列表。"
+    },
+    "checks": [
+      {
+        "call": "subject_means([])",
+        "expected": "{}"
+      },
+      {
+        "call": "subject_means([(\"甲\", \"数学\", 0)])",
+        "expected": "{'数学': 0.0}"
+      },
+      {
+        "call": "subject_means([(\"乙\", \"英语\", 75), (\"丙\", \"英语\", 80)])",
+        "expected": "{'英语': 77.5}"
+      },
+      {
+        "call": "subject_means([(\"甲\", \"A\", 10), (\"乙\", \"B\", 80), (\"丙\", \"A\", 30)])",
+        "expected": "{'A': 20.0, 'B': 80.0}"
+      }
+    ],
+    "links": [
+      "group-readings",
+      "functions",
+      "lists"
+    ]
+  },
+  {
+    "id": "average-weights",
+    "title": "同一张表，为什么会算出两个均分？",
+    "summary": "比较每科等权和每份答卷等权，学会用记录数还原总分。",
+    "paragraphs": [
+      "数学三份答卷的均分为 80，英语一份答卷得了 60。两科的均分再平均得到 70。四份答卷放在一起算却得到 75。该把哪一个数字写进报告？",
+      "如果随机选一门课，每门课的机会相同，关心的是两科均分的平均值。80 和 60 各占一半。",
+      "如果随机抽一份答卷，数学会占四分之三。先用份数乘以该科均分还原总分，再除以总份数。这就是按份数加权的平均。",
+      "写成程序时，每科只需要两个数。比如 `(3, 80)` 依次保存答卷数和未舍入的平均分。遇到空表，本课约定返回 `None`，表示没有可报告的均分。"
+    ],
+    "example": "groups = [(3, 80), (1, 60)]\nmean_sum = 0\ntotal = 0\ncount = 0\nfor n, avg in groups:\n    mean_sum += avg\n    total += n * avg\n    count += n\n\nprint(mean_sum / len(groups))\nprint(total / count)",
+    "explanation": "第一行输出 `70.0`，每门课占一半。第二行先还原总分 300，再除以 4，输出 `75.0`。例如第一份数学答卷的分数增加 4 分，所有答卷的均分只增加 1 分。",
+    "task": "修正 `paper_mean(groups)`，按答卷份数加权求均分。每组是 `(正整数份数, 未舍入均分)`。空列表返回 `None`。先预测把两科的份数对调后，答案会更靠近哪一科。",
+    "starter": "def paper_mean(groups):\n    if not groups:\n        return None\n    total = 0\n    for n, avg in groups:\n        total += avg\n    return total / len(groups)\n\nprint(paper_mean([(3, 80), (1, 60)]))\nprint(paper_mean([(1, 80), (3, 60)]))\nprint(paper_mean([]))",
+    "expected": "75.0\n65.0\nNone",
+    "hint": "单独准备一个计数器，累加的是每组的 `n`。总分每次增加 `n * avg`。若 `groups` 是空列表，`if not groups:` 会成立，函数在相除之前返回。",
+    "solution": "def paper_mean(groups):\n    if not groups:\n        return None\n    total = 0\n    count = 0\n    for n, avg in groups:\n        total += n * avg\n        count += n\n    return total / count\n\nprint(paper_mean([(3, 80), (1, 60)]))\nprint(paper_mean([(1, 80), (3, 60)]))\nprint(paper_mean([]))",
+    "extension": "两个类别各有 90 和 10 个样本，模型分别认对了 81 和 1 个。把每类认对的比例看作本课的均分。按类别平均得到 50%，按样本平均得到 82%。前者是宏平均召回率，后者是这次单标签分类的准确率。试着解释为什么少数类的糟糕表现容易被掩盖。",
+    "review": {
+      "question": "什么情况下两个平均数一定相等？用每科的份数给出一个充分条件。",
+      "answer": "每科答卷数量都相同就足够了。每科的权重相同，公共份数可以约掉。这个条件并非必要，例如所有科目均分相同时，即便份数不同也会相等。"
+    },
+    "checks": [
+      {
+        "call": "paper_mean([])",
+        "expected": "None"
+      },
+      {
+        "call": "paper_mean([(2, 0), (3, 100)])",
+        "expected": "60.0"
+      },
+      {
+        "call": "paper_mean([(7, 81.5)])",
+        "expected": "81.5"
+      },
+      {
+        "call": "paper_mean([(5, 80), (3, 70), (2, 90)])",
+        "expected": "79.0"
+      }
+    ],
+    "links": [
+      "plan-totals",
+      "loops",
+      "branches"
+    ]
+  },
+  {
+    "id": "grade-report",
+    "title": "周末实训 · 做一份经得起乱序检查的成绩表",
+    "summary": "从十条记录生成各科份数和均分，倒序重算，再用总行数和总分复核。",
+    "paragraphs": [
+      "收到两份内容相同的成绩表，一份按交卷先后排列，一份按相反顺序排列。两次汇总应该给出一样的科目、份数和均分。先试一个容易出错的写法。",
+      "同一科目可能隔几行再次出现。用两个字典记住每一科的总分和份数。读到一行，只更新与它对应的两个值。分数都是整数，累加时无需舍入。",
+      "读完再做除法。给每门课返回一对数 `(份数, 平均分)`。例如数学的总分为 400，份数为 5，就应保存 `(5, 80.0)`。",
+      "用 `rows[::-1]` 得到逆序的新列表。字典打印时的先后次序可以不同。判断两个字典是否相等时，Python 会检查每个键及其对应的值。",
+      "乱序检查只能捉住一部分错误。还要对照原表，检查各科份数相加是否为 10，各科总分相加是否为 790。"
+    ],
+    "example": "def last_score(rows):\n    result = {}\n    for name, subject, score in rows:\n        result[subject] = score\n    return result\n\nrows = [(\"甲\", \"数学\", 80),\n        (\"甲\", \"英语\", 60),\n        (\"乙\", \"数学\", 90)]\nprint(last_score(rows))\nprint(last_score(rows[::-1]))\nprint(last_score(rows) == last_score(rows[::-1]))",
+    "explanation": "正序时数学留下 90，倒序时留下 80，最后一行显示 `False`。每次赋值都覆盖同科旧分数，所以这段程序只能找出各科最后一条成绩。用只有一条记录的科目测试，就看不到这个问题。",
+    "task": "完成 `summarize(rows)`。每行含姓名、科目和有效整数分数。按科目首次出现的顺序返回字典，值为 `(份数, 平均分)`。保留零分和重复记录，空表返回 `{}`，不修改原表。保留三行打印，先手算，再核对反序汇总与总份数。",
+    "starter": "def summarize(rows):\n    totals = {}\n    counts = {}\n    for name, subject, score in rows:\n        # 给这门课增加分数和份数\n        pass\n    result = {}\n    for subject in totals:\n        # 写入这一科的份数和均分\n        pass\n    return result\n\nrows = [\n    (\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n    (\"乙\", \"数学\", 90), (\"甲\", \"物理\", 85),\n    (\"丙\", \"数学\", 70), (\"乙\", \"英语\", 80),\n    (\"丁\", \"数学\", 80), (\"乙\", \"物理\", 95),\n    (\"丙\", \"英语\", 70), (\"戊\", \"数学\", 80)\n]\nreport = summarize(rows)\nprint(report)\nprint(report == summarize(rows[::-1]))\npapers = 0\nfor pair in report.values():\n    papers += pair[0]\nprint(papers)",
+    "expected": "{'数学': (5, 80.0), '英语': (3, 70.0), '物理': (2, 90.0)}\nTrue\n10",
+    "hint": "第一轮循环用 `totals.get(subject, 0)` 取原总分，再加 `score`。更新份数时每行只加 1。第二轮令 `n = counts[subject]`，再存入 `(n, totals[subject] / n)`。示例里 `pair[0]` 就是这对数的第一项。",
+    "solution": "def summarize(rows):\n    totals = {}\n    counts = {}\n    for name, subject, score in rows:\n        totals[subject] = totals.get(subject, 0) + score\n        counts[subject] = counts.get(subject, 0) + 1\n    result = {}\n    for subject in totals:\n        n = counts[subject]\n        result[subject] = (n, totals[subject] / n)\n    return result\n\nrows = [\n    (\"甲\", \"数学\", 80), (\"甲\", \"英语\", 60),\n    (\"乙\", \"数学\", 90), (\"甲\", \"物理\", 85),\n    (\"丙\", \"数学\", 70), (\"乙\", \"英语\", 80),\n    (\"丁\", \"数学\", 80), (\"乙\", \"物理\", 95),\n    (\"丙\", \"英语\", 70), (\"戊\", \"数学\", 80)\n]\nreport = summarize(rows)\nprint(report)\nprint(report == summarize(rows[::-1]))\npapers = 0\nfor pair in report.values():\n    papers += pair[0]\nprint(papers)",
+    "extension": "把 `list(report.values())` 交给上节的 `paper_mean`，记得先把函数定义复制过来。按答卷平均得 79，按科目平均得 80。再把最后一个 80 改成字符串 `\"缺考\"`。程序会在哪一行停下？下周从 CSV 读表时，我们会把检查和换算放在汇总之前。",
+    "review": {
+      "question": "如果程序只返回一个空字典，倒序检查能发现问题吗？怎样再补一个能抓住这种错误的检查？",
+      "answer": "发现不了。两个空字典相等。对这张非空表，检查 `papers == len(rows)` 就会发现问题。还可以核对 `report[\"英语\"] == (3, 70.0)`，避免只算对数量却算错均分。"
+    },
+    "checks": [
+      {
+        "call": "summarize([])",
+        "expected": "{}"
+      },
+      {
+        "call": "summarize([(\"乙\", \"英语\", 0)])",
+        "expected": "{'英语': (1, 0.0)}"
+      },
+      {
+        "call": "summarize([(\"甲\", \"数学\", 80), (\"甲\", \"数学\", 80), (\"乙\", \"数学\", 50)])",
+        "expected": "{'数学': (3, 70.0)}"
+      },
+      {
+        "call": "summarize([(\"甲\", \"A\", 3), (\"乙\", \"B\", 0), (\"丙\", \"A\", 8)])",
+        "expected": "{'A': (2, 5.5), 'B': (1, 0.0)}"
+      }
+    ],
+    "links": [
+      "group-readings",
+      "plan-totals",
+      "valid-plan"
+    ]
+  }
+]

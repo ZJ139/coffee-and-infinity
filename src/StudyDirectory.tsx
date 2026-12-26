@@ -59,6 +59,7 @@ export function StudyDirectory({items}:{items:PublicEntry[]}) {
         <div className="room-heading"><span className="room-number" aria-hidden="true">04</span><h2 id="cs-heading"><a href="/cs/">计算机科学</a></h2></div>
         <nav className="directory-links" aria-label="计算机科学入口">
           {tracks.map(track=><a key={track.id} href={track.url}><span>{track.title}</span></a>)}
+          <a href="/cs/ai/"><span>数学转 AI · 12 个月学习路线</span></a>
           <a href="/cs/lab/"><span>Python 实验室</span></a>
         </nav>
       </section>
