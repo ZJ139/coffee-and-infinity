@@ -28,9 +28,9 @@ async function check(url,match,extra=false){
 async function doc(url,book=false){
   const r=await go(url);
   const type=r.headers.get('content-type');
-  if(!r.ok||!type?.includes('pdf'))return evidence(url,r.status,type);
+  if(!r.ok||!(type?.includes('pdf')||type?.includes('octet-stream')))return evidence(url,r.status,type);
   const input=Buffer.from(await r.arrayBuffer());
-  const out=spawnSync('pdftotext',['-f','1','-l',book?'24':'1','-','-'],{input,timeout:12000,maxBuffer:2*1024*1024});
+  const out=spawnSync('pdftotext',['-f','1','-l',book?'24':'2','-','-'],{input,timeout:12000,maxBuffer:2*1024*1024});
   const text=out.stdout.toString();
   evidence(url,r.status,type,r.headers.get('content-disposition')?.slice(0,55),input.length,createHash('sha256').update(input).digest('hex'),text.replace(/\s+/g,' ').slice(0,145),
     book?text.split('\n').filter(l=>/softmax回归|多层感知机|填充和步幅|多头注意力|Transformer|汇聚层|注意力评分函数|卷积神经网络|位置编码|自注意力/.test(l.replaceAll(' ',''))).slice(0,15).map(l=>l.slice(0,48)):[text.includes(cooling),text.includes('Haiwei Li')]);
@@ -56,12 +56,17 @@ async function status(url){
 async function run(tasks){
   try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
 }
-const dictionaries=['https://www.wordreference.com/definition/place','https://www.thefreedictionary.com/place','https://www.collinsdictionary.com/dictionary/english/place','https://www.collinsdictionary.com/dictionary/english-chinese/place','https://dictionary.cambridge.org/dictionary/english/place'];
+const cpdf='https://www.repository.cam.ac.uk/bitstreams/7ecc94dd-f3ac-4bde-a7e4-157061b89cbf/download';
+const ypdf='https://www.nature.com/polopoly_fs/1.13172!/menu/main/topColumns/topLeftColumn/pdf/498138a.pdf';
+const zpdf='https://zh.d2l.ai/d2l-zh-pytorch.pdf';
+const collins=['https://www.iciba.com/word?w=place','https://dict.youdao.com/result?word=place&lang=en','https://www.yourdictionary.com/place','https://www.collinsdictionary.com/us/dictionary/english/place'];
+const other=['https://pubmed.ncbi.nlm.nih.gov/23776948/','https://europepmc.org/article/MED/23776948','https://www.repository.cam.ac.uk/handle/1810/377335','https://www.semanticscholar.org/paper/314754','https://www.semanticscholar.org/paper/120431296'];
+const match=/Collins|柯林斯|入学|录取|名额|团队|team or on a course|on a course|place on |accepted as a member|position in a|course.*team|university/i;
 await run([
-  async()=>{for(const doi of [siam,young,cooling])await inspect(doi);},
-  async()=>{for(const url of dictionaries)await check(url,words);},
-  async()=>{for(const url of [officialBook,eth,...dictionaries])await status(url);},
-  async()=>{await doc(officialBook,true);},
-  async()=>{await doc(eth);},
-  async()=>{for(const url of ['https://www.research-collection.ethz.ch/items/18abab27-8575-47c4-a76f-1d70c4c287b3','https://www.nature.com/articles/498138a.pdf','https://epubs.siam.org/doi/pdf/10.1137/0132058'])await check(url,/Cooling efficacy|Young upstarts|matrix equations|Haiwei Li/i,true);}
+  async()=>{await doc(officialBook,true);await doc(zpdf,true);},
+  async()=>{await doc(cpdf);await doc(ypdf);},
+  async()=>{for(const url of collins)await check(url,match);},
+  async()=>{for(const url of [ypdf,cpdf,zpdf,...collins])await status(url);},
+  async()=>{for(const url of other)await check(url,/young upstarts|this article|version of record|cooling efficacy|matrix equations|availability|open access|publisher.s pdf|full text links|No abstract/i,true);},
+  async()=>{for(const url of [zpdf,ypdf,cpdf])await check(url,/no pdf|access denied/i);}
 ]);
