@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hans" data-math-face="cm"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>代数与数论 · 丘赛自学讲义</title>
+<style>@@MATHCSS@@</style>
+<style>
+@@MAINCSS@@
+</style>
+<noscript><style>header,aside,#search,#toast,#backdrop{display:none!important}.shell{display:block}html{scroll-padding-top:14px}</style></noscript>
+</head>
+<body>
+<header>
+<div class="mast">
+<button id="menub" class="icon" aria-label="展开或收起目录" title="展开或收起目录" aria-controls="side"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M9 4v16M5 8h1M5 12h1M5 16h1"/></svg></button>
+<a class="brand" href="#home" aria-label="Coffee and Infinity 自学讲义首页"><svg viewBox="0 0 30 30"><path d="M4 11h18v5a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM22 12h2a3.5 3.5 0 0 1 0 7h-2M3 27h21M9 8c-2-3 3-3 1-6M15 8c-2-3 3-3 1-6"/></svg><span>Coffee <i>&amp;</i> Infinity</span></a>
+<nav class="nav">
+<a href="#home">全书</a><a href="#index">大纲索引</a><a href="#exams">综合训练</a><a href="#review">复习夹</a>
+</nav>
+<button class="icon" id="searchb" aria-label="搜索全书" title="搜索全书"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l6 6"/></svg></button>
+<button class="icon aa" id="setting" aria-label="阅读设置" aria-expanded="false">Aa</button>
+<button type="button" class="reader-exit" data-site-exit title="退出讲义" aria-label="退出讲义"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+</div>
+<div id="prefs" hidden>
+<div class="pfrow"><span>正文字号</span><output id="sizeNum"></output></div>
+<input type="range" min="16" max="25" id="size" aria-label="字号">
+<div class="pfrow"><span>中文字体</span><select id="face" aria-label="中文字体"><option value="fz">方正书宋</option><option value="song">Fandol 宋体</option><option value="kai">楷体</option><option value="sys">系统字体</option></select></div>
+<div class="pfrow"><span>数学字体</span><select id="mathface" aria-label="数学字体"><option value="cm">KaTeX · CM</option><option value="bea">CM bea</option><option value="lm">Latin Modern</option><option value="amm">AMM</option></select></div>
+<div class="minor">方正书宋优先调用本机字体。未安装时用内置的 Fandol 宋体。</div>
+<div class="pfrow"><span>显示解答</span><select id="reveal" aria-label="显示解答"><option value="no">按题展开</option><option value="yes">全部展开</option></select></div>
+<button class="outline wide" onclick="window.print()">打印当前页</button>
+<div class="minor">打印时会一并展开提示和解答。</div>
+</div>
+<div id="scrollmeter"></div>
+</header>
+<div class="shell">
+<aside id="side"><div class="sideinner">
+<div class="sidecap"><span>目次</span><div><button id="alltoc">展开全部</button><button id="sclose" aria-label="关闭目录">×</button></div></div>
+<div class="linebar"><span id="pct"></span></div>
+<div id="total" class="minor"></div>
+<nav class="mobnav"><a href="#home">全书</a><a href="#index">大纲索引</a><a href="#exams">综合训练</a><a href="#review">复习夹</a></nav>
+<div id="toc"></div>
+</div></aside>
+<div id="backdrop"></div>
+<main id="main" tabindex="-1"><noscript>@@NOSCRIPT@@</noscript></main>
+</div>
+<dialog id="search"><form method="dialog"><div class="shead"><input type="search" id="query" autocomplete="off" placeholder="查讲次、定理、英文考点或习题" aria-label="搜索内容"><button data-reader-close aria-label="关闭搜索" id="searchclose">×</button></div></form><div id="result"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="data:text/javascript;base64,@@KATEX@@"></script>
+<script type="application/json" id="data">@@DATA@@</script>
+<script src="data:text/javascript;base64,@@JS@@"></script>
+</body></html>
