@@ -449,6 +449,83 @@ try {
   await locate('#cs-stop').click();
   await locate('#cs-run:enabled').waitFor();
   await run('print(42 + 1)','43');
+  // A distinct namespace prevents the new track from overwriting the original 45 lessons.
+  const aiUnits=(await Promise.all(['01','02','03','04'].map(async n=>
+    JSON.parse(await readFile('src/cs/ai/week-'+n+'.json','utf8'))))).flat();
+  assert.equal(aiUnits.length,20);
+  await visit('cs/',true);
+  assert.equal(await locate('main a[href$="/cs/ai/"]').count(),1);
+  await visit('cs/python/');
+  assert.equal(await locate('main a[href$="/cs/ai/month-01/"]').count(),1);
+  await visit('search/?q='+encodeURIComponent('数学转 AI'));
+  await locate('[data-entry]:visible a[href$="/cs/ai/"]').first().waitFor();
+  await visit('cs/ai/',true);
+  assert.equal(await locate('[data-ai-week]').count(),52);
+  assert.equal(await locate('[data-ai-note]').count(),12);
+  await locate('[data-ai-week="1"]').check();
+  await locate('[data-ai-note="1"]').fill('保留零分，标记缺测');
+  await page.reload({waitUntil:'load'});
+  assert.equal(await locate('[data-ai-week="1"]').isChecked(),true);
+  assert.equal(await locate('[data-ai-note="1"]').inputValue(),'保留零分，标记缺测');
+  assert.equal(await locate('#cs-ai-total').textContent(),'已完成 1 / 52 周');
+  await locate('a[href="#month-10"]').click();
+  await locate('#month-10 .ai-month').waitFor({state:'visible'});
+  await fit('AI route expanded',true);
+  await visit('cs/ai/month-01/',true);
+  assert.equal(await locate('[data-cs-lesson]').count(),20);
+  await screenshot('ai-month-one');
+  for(const name of ['month-01.zip','week-01.ipynb']){
+    const ready=page.waitForEvent('download');
+    await locate('main a[download][href$="/'+name+'"]').click();
+    const attachment=await ready;
+    const bytes=await readFile(await attachment.path());
+    assert.equal(attachment.suggestedFilename(),name);
+    if(name.endsWith('.zip')){
+      assert.equal(bytes.subarray(0,2).toString(),'PK');
+      for(const asset of ['scores.csv','check.py','starter/20.py','solutions/20.py'])assert.ok(bytes.includes(asset));
+    }else assert.equal(JSON.parse(bytes.toString()).nbformat,4);
+  }
+  const scores=await editor.inputValue();
+  await run(scores,/有效 10 条，跳过 3 条/);
+  await run(scores.replace('己,英语,\n','己,英语,0\n'),/英语,4,52\.50/);
+  for(const [i,l] of aiUnits.entries()){
+    const path='cs/ai/month-01/'+l.id+'/';
+    await visit(path,true);
+    assert.equal(await editor.inputValue(),l.starter,path);
+    assert.deepEqual(await locate('[data-cs-call]').allTextContents(),l.checks.map(c=>c.call));
+    assert.ok(await locate('.ai-support a').count());
+    if(i===2){
+      assert.ok(await locate('.cs-text .katex').count());
+      await locate('.type-button').click();
+      await locate('[data-choice="math"] [value="katex"]').click();
+      await page.keyboard.press('Escape');
+      await fit('AI statistics with math',true);
+    }
+    if(i%5===0){
+      await locate('.ai-support summary').click();
+      await locate('.cs-help details:last-child summary').click();
+      await locate('#cs-checks summary').click();
+      await fit(path+' expanded',true);
+      await locate('#cs-example').click();
+      await locate('#cs-example:enabled').waitFor({timeout:30000});
+      assert.doesNotMatch(await locate('#cs-example-result').textContent(),/Traceback|加载失败|运行环境中断/);
+    }
+    await run(l.solution,l.expected);
+    assert.equal(await locate('[data-cs-actual][data-pass=true]').count(),4,path);
+    await locate('#cs-complete').click();
+    if(i===0){
+      await page.reload({waitUntil:'load'});
+      assert.equal(await editor.inputValue(),l.solution);
+      assert.equal(await locate('#cs-complete').getAttribute('aria-pressed'),'true');
+      await page.setViewportSize({width:390,height:960});
+      await screenshot('ai-first-phone');
+    }
+  }
+  await visit('cs/ai/month-01/');
+  assert.equal(await locate('[data-cs-progress]').textContent(),'已学完 20 / 20 讲');
+  await visit('cs/');
+  assert.equal(await locate('[data-cs-progress]').textContent(),'已学完 45 / 45 讲');
+  console.log('AI route verified 52 weeks, 20 Python exercises, 80 checks, downloads, drafts, progress and CSV report');
   assert.deepEqual(errors,[]);
   console.log('CS verified',Object.values(tracks).flat().length,'lessons, search, slider, lab errors, stop and recovery');
 }finally{

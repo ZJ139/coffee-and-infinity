@@ -342,13 +342,87 @@
     };
     drawBudget();
   }
+  // Keep the yearly checklist interoperable with the downloadable plan.
+  const inAI=root.hasAttribute('data-ai-track');
+  const lastKey=inAI?'ai:last':'last';
+  if(root.hasAttribute('data-ai-plan')){
+    const weeks=[...root.querySelectorAll('[data-ai-week]')],notes=[...root.querySelectorAll('[data-ai-note]')];
+    const resume=root.querySelector('[data-ai-resume]');
+    const ids=resume.dataset.aiResume.split(' ');
+    const month=new URL('../',resume.href);
+    const msg=get('ai-message');
+    const valid=p=>p?.v===1&&Array.isArray(p.done)&&p.done.length===weeks.length&&p.done.every(x=>typeof x==='boolean')
+      &&Array.isArray(p.notes)&&p.notes.length===notes.length&&p.notes.every(x=>typeof x==='string'&&x.length<=12000)
+      &&Number.isInteger(p.month)&&p.month>=0&&p.month<notes.length;
+    const capture=()=>({v:1,done:weeks.map(w=>w.checked),notes:notes.map(n=>n.value),month:Math.max(0,notes.findIndex(n=>n.closest('details').open))});
+    function refresh(){
+      get('ai-total').textContent='已完成 '+weeks.filter(w=>w.checked).length+' / '+weeks.length+' 周';
+      const remaining=ids.filter(id=>read('done:ai/month-01/'+id)!=='yes');
+      const last=read('ai:last');
+      const next=remaining.find(id=>'ai/month-01/'+id===last)??remaining[0];
+      resume.href=new URL((next??ids[0])+'/',month).href;
+      resume.textContent=!next?'复习第 1 讲':last||remaining.length!==ids.length?'继续第 '+(ids.indexOf(next)+1)+' 讲':'从第 1 讲开始';
+    }
+    function apply(p){
+      weeks.forEach((w,i)=>w.checked=p.done[i]);
+      notes.forEach((n,i)=>n.value=p.notes[i]);
+      refresh();
+    }
+    function restore(){
+      try{
+        const p=JSON.parse(read('ai:year'));
+        if(valid(p))apply(p);
+      }catch{msg.textContent='周进度记录无法读取，可导入备份。'}
+      refresh();
+    }
+    for(const field of [...weeks,...notes]){
+      field.disabled=false;
+      field.oninput=()=>{save('ai:year',JSON.stringify(capture()));refresh()};
+    }
+    const file=get('ai-import'),download=get('ai-export');
+    file.disabled=download.disabled=false;
+    file.onchange=async()=>{
+      const f=file.files[0];
+      if(!f)return;
+      try{
+        if(f.size>1500000)throw Error();
+        const p=JSON.parse(await f.text());
+        if(!valid(p))throw Error();
+        if(confirm('用备份替换当前 52 周的勾选和月末复盘？各讲的草稿和学习标记会保留。')){
+          apply(p);
+          msg.textContent=save('ai:year',JSON.stringify(capture()))?'已导入周进度与复盘。':'已载入当前页面，请在离开前导出备份。';
+        }
+      }catch{msg.textContent='未能识别备份，保留原有进度。'}
+      file.value='';
+    };
+    download.onclick=()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(capture())],{type:'application/json'}));
+      a.download='ai-study-progress.json';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    };
+    restore();
+    addEventListener('pageshow',restore);
+    addEventListener('storage',e=>{if(e.key===key+'ai:year')restore();else refresh()});
+  }
+  if(inAI||root.hasAttribute('data-ai-plan')){
+    function reveal(){
+      const target=document.getElementById(location.hash.slice(1));
+      if(!target||!root.contains(target))return;
+      const group=target.closest('details.lecture-toc-chapter');
+      if(group){group.open=true;target.scrollIntoView({block:'start'})}
+    }
+    addEventListener('hashchange',reveal);
+    reveal();
+  }
   const start=root.querySelector('[data-cs-start]');
   if(start){
     const links=[...root.querySelectorAll('[data-cs-lesson]')];
     const done=id=>read('done:'+id)==='yes';
     const original=start.textContent;
     function update(){
-      const last=read('last'),remaining=links.filter(a=>!done(a.dataset.csLesson));
+      const last=read(lastKey),remaining=links.filter(a=>!done(a.dataset.csLesson));
       const next=remaining.find(a=>a.dataset.csLesson===last)??remaining[0]??links[0];
       start.href=next.href;
       const count=links.length-remaining.length;
@@ -386,7 +460,7 @@
   editor.value=read('draft:'+id)??starter;
   if(stdin)stdin.value=read('input:'+id)??'';
   if(complete){
-    save('last',id);
+    save(lastKey,id);
     function mark(value){
       complete.setAttribute('aria-pressed',String(value));
       complete.textContent=value?'已学完 · 撤销':'标记学完';
@@ -507,7 +581,7 @@
                   node.hidden=false;
                 });
                 checks.open=count!==cases.length;
-                feedback.textContent+=' · 函数检查 '+count+' / '+cases.length;
+                feedback.textContent+=(inAI?' · 练习检查 ':' · 函数检查 ')+count+' / '+cases.length;
               }
             }
           }

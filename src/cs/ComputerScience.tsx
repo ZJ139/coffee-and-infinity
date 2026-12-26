@@ -1,4 +1,7 @@
 import React from 'react';
+import {MathLabel} from '../MathLabel';
+import {aiIndex,aiLessons,aiUrl,aiTitle,monthUrl} from './ai/course';
+import {AiMonth} from './ai/AiRoute';
 import {CourseChapter,CourseRow} from '../CourseToc';
 import {tracks,lessons,projects,projectFor,checksFor,motionLessons,motionTitle,weatherLessons,weatherTitle,campusLessons,campusTitle,budgetLessons,budgetTitle,type Chapter,type Track} from './catalog';
 import {MotionPlot} from './MotionPlot';
@@ -6,11 +9,17 @@ import {BudgetLab,budgetProgram} from './BudgetLab';
 import {CampusMap,campusProgram} from './CampusMap';
 import {WeatherPlot,weatherProgram} from './WeatherPlot';
 
+export const csEntryCount=lessons.length+aiLessons.length+aiIndex.length;
 export function CsSearchRows() {
-  return <div className="entry-list">{lessons.map(l=>
+  return <div className="entry-list">{aiIndex.map(row=>
+    <article key={row.id} className="entry-row" data-entry="" data-entry-id={'cs/'+row.id} data-category="cs/ai" data-reading-topics="[]"
+      data-search={['计算机科学 人工智能 AI Python',row.title,row.summary,row.keywords].join(' ').toLowerCase()}>
+      <div className="entry-meta"><span>计算机科学</span><span>AI 学习路线</span></div>
+      <h2><a href={row.url}>{row.title}</a></h2><p>{row.summary}</p>
+    </article>)}{[...lessons,...aiLessons].map(l=>
     <article className="entry-row" key={l.key} data-entry="" data-entry-id={'cs/'+l.key}
       data-category={'cs/'+l.track.id} data-reading-topics="[]"
-      data-search={['计算机科学 Python 编程',projectFor(l.key)?.title,projectFor(l.key)?.stage,l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.review?.question,l.review?.answer,l.extension].join(' ').toLowerCase()}>
+      data-search={['计算机科学 Python 编程',l.key.startsWith('ai/')?'数学转 AI 人工智能':'',projectFor(l.key)?.title,projectFor(l.key)?.stage,l.track.title,l.title,l.summary,...l.paragraphs,l.example,l.explanation,l.task,l.review?.question,l.review?.answer,l.extension].join(' ').toLowerCase()}>
       <div className="entry-meta"><span>计算机科学</span><span>{l.track.title}</span></div>
       <h2><a href={l.url}>{l.title}</a></h2><p>{l.summary}</p>
     </article>)}</div>;
@@ -61,6 +70,9 @@ export function CsHome(){
       <div><h1>计算机科学</h1>
         <p>用 Python 做数学实验。先猜一猜结果，再改几行代码，看看你的判断能否经得住检验。</p>
         <Start/>
+        <nav className="cs-stage-links ai-entry" aria-label="人工智能">
+          <a href={aiUrl}>{aiTitle}</a><a href={monthUrl}>第 1 月实训</a>
+        </nav>
         <nav className="cs-projects" aria-label="综合实验">{projects.map(p=>
           <a className="cs-project-link" key={p.url} href={p.url}>{p.stage} · {p.title}（{p.units.length} 讲）</a>)}</nav>
       </div>
@@ -105,7 +117,10 @@ export function CsCourse({track:t}:{track:Track}){
   return <section className="wrap cs cs-course"><Trail/>
     <header><h1>{t.title}</h1><p>{t.description}</p>
       <p className="cs-note">共 {t.lessons.length} 讲 · 约 {t.minutes} 分钟 · {index===1?'零基础起步':<>先修 <a href="/cs/python/">Python 基础</a></>}</p>
-      <Start track={t}/></header>
+      <Start track={t}/>
+      {python&&<nav className="cs-stage-links ai-entry" aria-label="Python 实训">
+        <a href={aiUrl}>{aiTitle}</a><a href={monthUrl}>用 Python 做第一份数据报告</a>
+      </nav>}</header>
     <Notice/>
     <nav className="na-course lecture-toc" aria-label={t.title+'目录'}>
       {python&&<>
@@ -257,7 +272,7 @@ export function CsBudget(){
 }
 
 function rich(text:string){
-  return text.split('`').map((part,i)=>i%2?<code key={i}>{part}</code>:part);
+  return text.split('`').map((part,i)=>i%2?<code key={i}>{part}</code>:part.includes('$')?<MathLabel key={i} text={part}/>:part);
 }
 function PythonCode({code}:{code:string}){
   const tokens=code.split(/("[^"\n]*"|'[^'\n]*'|#[^\n]*|\b(?:def|return|yield|assert|lambda|from|import|break|continue|if|elif|else|for|in|while|True|False|None|try|except|ValueError|not|or|and|is|int|float|print|range|len|abs|round)\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g);
@@ -268,7 +283,7 @@ const scratch='a, b = 0, 1\nfor i in range(10):\n    print(a)\n    a, b = b, a +
 function Editor({lesson:l,program}:{lesson?:Chapter;program?:{source:string;key:string;title:string}}){
   const starter=l?.starter??program?.source??scratch;
   const programId=program?.key??'lab';
-  const checks=l&&checksFor(l.key);
+  const checks=l&&(checksFor(l.key)??aiLessons.find(unit=>unit.key===l.key)?.checks);
   return <section className="cs-studio" data-cs-key={l?.key??programId} aria-labelledby="cs-editor-title">
     <div className="cs-toolbar">
       <h2 id="cs-editor-title">{l?'动手练习':(program?.title??'自由编程')}</h2>
@@ -299,8 +314,8 @@ function Editor({lesson:l,program}:{lesson?:Chapter;program?:{source:string;key:
     </div>
     {l&&<div className="cs-help">
       {checks&&<details id="cs-checks">
-        <summary>函数检查 · {checks.length} 组</summary>
-        <p>运行代码后再逐项调用你的函数。对照返回值，检查换一组输入后是否仍然成立。</p>
+        <summary>{l.key.startsWith('ai/')?'练习':'函数'}检查 · {checks.length} 组</summary>
+        <p>运行代码后再逐项检查。对照实际值和预期值，找出需要修改的地方。</p>
         <ol>{checks.map(c=><li key={c.call}>
           <code data-cs-call="">{c.call}</code>
           <div>预期返回 <code data-cs-want="">{c.expected}</code></div>
@@ -311,18 +326,26 @@ function Editor({lesson:l,program}:{lesson?:Chapter;program?:{source:string;key:
       <details><summary>提示</summary><p>{rich(l.hint)}</p></details>
       <details><summary>参考解法</summary><PythonCode code={l.solution}/></details>
     </div>}
-    <p className="cs-note">首次运行需加载 Python。仅运行你信任的代码。{program?'可以下载完整程序，修改会单独保存在本浏览器。':!l?'标准输入与代码仅在本浏览器保存。':checks?'样例核对打印输出，函数检查另用四组输入核对返回值。':'样例只核对给定输入的输出。'}</p>
+    <p className="cs-note">首次运行需加载 Python。仅运行你信任的代码。{program?'可以下载完整程序，修改会单独保存在本浏览器。':!l?'标准输入与代码仅在本浏览器保存。':checks?'样例核对打印输出，另有四项检查核对变量或函数返回值。':'样例只核对给定输入的输出。'}</p>
   </section>;
 }
 
+export function CsAiMonth({program}:{program:string}){
+  return <AiMonth><Editor program={{source:program,key:'ai-month-01-scores',title:'运行成绩报告'}}/></AiMonth>;
+}
+
 export function CsLesson({lesson:l}:{lesson:Chapter}){
-  const i=lessons.indexOf(l),prev=lessons[i-1],next=lessons[i+1];
+  const ai=aiLessons.find(unit=>unit.key===l.key);
+  const sequence:Chapter[]=ai?aiLessons:lessons;
+  const i=sequence.indexOf(l),prev=sequence[i-1],next=sequence[i+1];
+  const practice=l.track.id==='python'?aiLessons.filter(unit=>unit.links.includes(l.id)):[];
   const project=projectFor(l.key),stage=project?.units.indexOf(l)??-1,following=project?.units[stage+1];
-  return <article className="wrap cs cs-lesson"><Trail track={l.track}/>
+  return <article className="wrap cs cs-lesson" data-ai-track={ai?'':undefined}><Trail track={l.track}/>
     <Notice/>
     <div className="cs-duo">
       <section className="cs-text">
-        <div className="cs-caption">第 {l.number} 讲 / 共 {l.track.lessons.length} 讲 · 约 {l.minutes} 分钟</div>
+        <div className="cs-caption">{ai?'第 '+ai.week+' 周 · 第 '+ai.day+' 次实训 · 含练习约 2 小时':
+          <>第 {l.number} 讲 / 共 {l.track.lessons.length} 讲 · 约 {l.minutes} 分钟</>}</div>
         <h1>{l.title}</h1>
         {l.review?<><p>{rich(l.paragraphs[0])}</p>
           <nav className="cs-shortcuts" aria-label="本讲导航">
@@ -330,6 +353,9 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
             <a href="#cs-editor-title">动手练习</a>
             <a href="#cs-review">直接自测</a>
           </nav>
+          {ai&&<details className="ai-support"><summary>需要复习的 Python 基础</summary>
+            <nav className="cs-stage-links">{ai.related.map(ref=><a key={ref.key} href={ref.url}>§1.{ref.number} {ref.title}</a>)}</nav>
+          </details>}
           <ol className="cs-steps">{l.paragraphs.slice(1).map((p,i)=><li key={i}><p>{rich(p)}</p></li>)}</ol>
         </>:l.paragraphs.map((p,i)=><p key={i}>{rich(p)}</p>)}
         <h2 id="cs-sample">{l.review?'先猜输出，再运行':'读一段程序'}</h2>
@@ -350,6 +376,12 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
         <details><summary>核对答案</summary><p>{rich(l.review.answer)}</p></details>
         <details><summary>进阶思考</summary><p>{rich(l.extension)}</p></details>
       </>:<><h2>再想一想</h2><p>{rich(l.extension)}</p></>}
+      {ai&&<nav className="cs-stage-links" aria-label="实训回顾">
+        <a href={monthUrl+'#week-'+ai.week}>第 {ai.week} 周目录</a><a href={monthUrl+'#project'}>月末项目</a><a href={aiUrl}>全年路线</a>
+      </nav>}
+      {practice.length>0&&<details><summary>把本讲用到 AI 实训</summary><nav className="cs-stage-links">
+        {practice.map(p=><a key={p.key} href={p.url}>§{p.week}.{p.day} {p.title}</a>)}
+      </nav></details>}
       {project&&<nav className="cs-stage-links" aria-label="综合实验">
         <a href={project.url}>{project.title} · {stage+1} / {project.units.length}</a>
         {(project.units===weatherLessons||project.units===campusLessons||project.units===budgetLessons)&&!following&&<a href={project.url+'#cs-report'}>运行综合程序</a>}
@@ -359,7 +391,7 @@ export function CsLesson({lesson:l}:{lesson:Chapter}){
     <nav className="cs-bottom" aria-label="课程进度">
       <a href={prev?.url??l.track.url}>{prev?'上一讲':'课程目录'}</a>
       <button id="cs-complete" className="button" aria-pressed="false" disabled>标记学完</button>
-      <a href={next?.url??'/cs/'}>{next?(next.track===l.track?'下一讲 · '+next.title:'进入'+next.track.title):'回到计算机科学'}</a>
+      <a href={next?.url??(ai?monthUrl+'#project':'/cs/')}>{next?(next.track===l.track?'下一讲 · '+next.title:'进入'+next.track.title):ai?'完成月末项目':'回到计算机科学'}</a>
     </nav>
   </article>;
 }

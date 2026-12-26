@@ -1,0 +1,235 @@
+[
+  {
+    "id": "read-a-list",
+    "title": "从五天的记录中读出变化",
+    "summary": "把一列数据交给一个变量，按位置取值，再用切片一次取出连续几项。",
+    "paragraphs": [
+      "连续五天，你每天分别解出 1、2、3、4、5 道题。若想知道第二天做了几道、最后一天比第一天多几道，怎样把这五个数交给计算机？先把两个答案写在纸上。",
+      "把五个数放在方括号里，用英文逗号隔开，就得到一个列表。执行 `xs = [1, 2, 3, 4, 5]` 时，程序先读等号右边，再把这个列表交给左边的名字 `xs`。以后看到 `xs`，就可以用它拿到这列数据。",
+      "程序按从上到下的顺序执行。`len(xs)` 数一数有多少项，`print(...)` 把括号内表达式的值显示出来。给变量赋值的那一行通常不会显示任何东西。",
+      "列表位置从 0 开始数。第一项写成 `xs[0]`，第二项写成 `xs[1]`。从末尾往前数时，`xs[-1]` 是最后一项。把位置标在五个数下方，再猜猜示例的四行输出。",
+      "连续取几项叫切片。`xs[1:4]` 从位置 1 开始，到位置 4 之前停下，包含位置 1、2、3。注意取一项得到一个数，切片得到一个新列表。"
+    ],
+    "example": "xs = [1, 2, 3, 4, 5]\nprint(len(xs))\nprint(xs[1])\nprint(xs[1:4])\nprint(xs[-1] - xs[0])",
+    "explanation": "第一行输出 `5`，说明有五天记录。第二行输出 `2`，来自位置 1。第三行输出 `[2, 3, 4]`，切片恰好取出三项。最后从末项 5 减去首项 1，输出 `4`。",
+    "task": "换成五天的新记录。把四个 `None` 分别改成列表长度、第二项、中间三项、末项减首项的表达式，保留原变量名和打印顺序。`None` 在这里用来占住待填的位置。通过后把记录倒过来，预测差值的符号，再改回原数据自测。",
+    "starter": "ys = [2, 4, 6, 8, 10]\ncount = None\nsecond = None\nmiddle = None\ngap = None\nprint(count)\nprint(second)\nprint(middle)\nprint(gap)",
+    "expected": "5\n4\n[4, 6, 8]\n8",
+    "hint": "第二项的下标是 1。要取三项，切片的终点应比起点大 3。减法可以直接写在两个带方括号的表达式之间。",
+    "solution": "ys = [2, 4, 6, 8, 10]\ncount = len(ys)\nsecond = ys[1]\nmiddle = ys[1:4]\ngap = ys[-1] - ys[0]\nprint(count)\nprint(second)\nprint(middle)\nprint(gap)",
+    "extension": "如果今天没有记录，`ys = []`。此时 `len(ys)` 得到 `0`，`ys[1:4]` 得到 `[]`。直接读取 `ys[0]` 会触发 `IndexError`，因为空列表没有第一项。以后在取首项前先检查长度。",
+    "review": {
+      "question": "为什么五项列表的 `ys[5]` 会越界，而 `ys[:5]` 能取出全部数据？",
+      "answer": "合法位置为 0 到 4。前者要求读取位置 5，后者从开头取到位置 5 之前，正好包括最后一项。"
+    },
+    "checks": [
+      {
+        "call": "count",
+        "expected": "5"
+      },
+      {
+        "call": "second",
+        "expected": "4"
+      },
+      {
+        "call": "middle",
+        "expected": "[4, 6, 8]"
+      },
+      {
+        "call": "gap",
+        "expected": "8"
+      }
+    ],
+    "links": [
+      "assignment",
+      "lists",
+      "expressions"
+    ]
+  },
+  {
+    "id": "sum-of-squares",
+    "title": "把重复的加法写成一个函数",
+    "summary": "手动追踪累计值，用循环求平方和，分清打印结果与返回结果。",
+    "paragraphs": [
+      "三次预测比实际值分别多 2、少 1、多 4，记为 `[2, -1, 4]`。直接相加，正负误差会部分抵消。若把每项先平方再相加，结果是多少？先算出两种总和。",
+      "先练习普通求和。令 `total = 0`。每经过一个数，执行一次 `total = total + x`，拿旧值加上当前数，再把结果存回去。把每一步的旧值、新值各写一列。",
+      "用 `for x in values:` 逐个取数。以英文冒号结束这一行，接下来多缩进四个空格的语句会对每个数执行一次。遇到退回原来缩进的位置，循环体就结束了。",
+      "用 `def add_values(values):` 定义函数。调用 `add_values([2, -1, 4])` 时，这个列表在函数里叫作 `values`。`return` 把结果交还给调用者，并立即结束本次调用。先猜猜示例一共会显示几行。"
+    ],
+    "example": "def add_values(values):\n    total = 0\n    for x in values:\n        total = total + x\n        print(total)\n    return total\n\nanswer = add_values([2, -1, 4])\nprint(2 * answer)",
+    "explanation": "循环内的打印执行三次，依次显示 `2`、`1`、`5`。`return total` 和 `for` 左对齐，等三个数都处理完才把 5 交给 `answer`。最后一行打印两倍的和 `10`。",
+    "task": "`pass` 是一句什么也不做的占位语句。把它换成函数体，让 `square_sum(values)` 返回每项的平方之和。平方写成 `x ** 2`。只保留函数外的三行打印，依次检验带负数的列表、单个数和空列表。规定空和为 0。先猜出三行输出再运行。",
+    "starter": "def square_sum(values):\n    pass\n\nprint(square_sum([2, -1, 4]))\nprint(square_sum([3]))\nprint(square_sum([]))",
+    "expected": "21\n9\n0",
+    "hint": "在循环前把累计值设成 0，循环内每次加上 `x ** 2`，循环后再返回。若第一行只得到 4，检查 `return` 有没有多缩进四个空格。",
+    "solution": "def square_sum(values):\n    total = 0\n    for x in values:\n        total = total + x ** 2\n    return total\n\nprint(square_sum([2, -1, 4]))\nprint(square_sum([3]))\nprint(square_sum([]))",
+    "extension": "把 `return total` 暂时移入循环。第一组输入只得到首项的平方，空列表甚至不会进入循环。函数执行到末尾仍没有返回值时，调用结果为 `None`。把缩进恢复后再自测。",
+    "review": {
+      "question": "为什么只在函数里写 `print(total)`，外面的 `2 * answer` 可能报错？",
+      "answer": "打印只把数显示在屏幕上。函数若没有返回数值，`answer` 得到的是 `None`，不能拿来与 2 相乘。"
+    },
+    "checks": [
+      {
+        "call": "square_sum([2, -1, 4])",
+        "expected": "21"
+      },
+      {
+        "call": "square_sum([-3])",
+        "expected": "9"
+      },
+      {
+        "call": "square_sum([])",
+        "expected": "0"
+      },
+      {
+        "call": "square_sum([0, -2, 0, 3])",
+        "expected": "13"
+      }
+    ],
+    "links": [
+      "loops",
+      "functions"
+    ]
+  },
+  {
+    "id": "population-variance",
+    "title": "平均水平相同，波动也相同吗？",
+    "summary": "用两个函数分别求均值和总体方差，把空列表与全零数据区分开。",
+    "paragraphs": [
+      "甲连续五天各做 3 道题，乙依次做了 1、2、3、4、5 道。两人平均每天都做 3 道。先猜谁的记录更稳定，再试着用一个数把差别说清楚。",
+      "把整列数据当作本次要描述的总体。共有 $n>0$ 项时，均值是 $\\mu=\\frac{1}{n}\\sum_{i=1}^{n}x_i$。代码里的 `sum(xs)` 求和，`len(xs)` 计数，`/` 表示除法。",
+      "第 $i$ 项与均值的差叫离差。把离差平方后取平均，得到总体方差 $v=\\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\mu)^2$。这次描述手里整列数，分母用 $n$。先把乙的五个离差列出来。",
+      "用 `[]` 建立空列表，`squares.append(value)` 把一个值添到末尾。示例把每项的离差平方都留下，便于检查。练习时只保留累计值也可以。",
+      "当 `len(xs) == 0` 成立时，均值没有定义。用 `if` 检查条件，在分支里写 `raise ValueError(\"列表不能为空\")`，主动说明输入不合要求。`==` 判断是否相等，`=` 给变量赋值。"
+    ],
+    "example": "xs = [1, 2, 3, 4, 5]\nmu = sum(xs) / len(xs)\nsquares = []\nfor x in xs:\n    squares.append((x - mu) ** 2)\nprint(mu)\nprint(squares)\nprint(sum(squares) / len(xs))",
+    "explanation": "总和 15 除以 5 得到 `3.0`。离差依次是负二、负一、零、一、二，平方后输出 `[4.0, 1.0, 0.0, 1.0, 4.0]`。最后把 10 除以 5，输出 `2.0`。甲每天的离差都为零，所以总体方差为零。",
+    "task": "补全 `mean(xs)` 和 `pop_var(xs)`。均值函数先拒绝空列表，方差函数先调用均值函数，再逐项累计离差平方。保留末尾的检验代码。`try` 让程序尝试调用函数，`except ValueError` 在收到指定错误时显示提示。先判断单个数的总体方差应是多少。",
+    "starter": "def mean(xs):\n    pass\n\ndef pop_var(xs):\n    pass\n\nprint(mean([1, 2, 3, 4, 5]))\nprint(pop_var([1, 2, 3, 4, 5]))\nprint(pop_var([7]))\ntry:\n    pop_var([])\nexcept ValueError:\n    print(\"空列表没有方差\")",
+    "expected": "3.0\n2.0\n0.0\n空列表没有方差",
+    "hint": "先在 `mean` 里处理长度为零的情况。`pop_var` 只需在循环前写一次 `mu = mean(xs)`。每轮计算 `(x - mu) ** 2`，最后把累计值除以长度。",
+    "solution": "def mean(xs):\n    if len(xs) == 0:\n        raise ValueError(\"列表不能为空\")\n    return sum(xs) / len(xs)\n\ndef pop_var(xs):\n    mu = mean(xs)\n    total = 0.0\n    for x in xs:\n        total = total + (x - mu) ** 2\n    return total / len(xs)\n\nprint(mean([1, 2, 3, 4, 5]))\nprint(pop_var([1, 2, 3, 4, 5]))\nprint(pop_var([7]))\ntry:\n    pop_var([])\nexcept ValueError:\n    print(\"空列表没有方差\")",
+    "extension": "把每个数都加上 10，再运行两个函数。均值增加 10，离差保持不变，所以方差不变。若把分母改成 $n-1$，原来五项的结果变成 $2.5$，单个样本还会出现除零。判断分母前先说清楚要算哪一种方差。",
+    "review": {
+      "question": "`[]` 和 `[0]` 的和都为 0，为什么要区别处理？",
+      "answer": "前者没有观测，长度为零，求均值时会除以零。后者有一个真实的零，均值和总体方差都是零。"
+    },
+    "checks": [
+      {
+        "call": "mean([-2, -1, 0])",
+        "expected": "-1.0"
+      },
+      {
+        "call": "pop_var([1, 2, 3, 4, 5])",
+        "expected": "2.0"
+      },
+      {
+        "call": "pop_var([7])",
+        "expected": "0.0"
+      },
+      {
+        "call": "round(pop_var([-2, -1, 0]), 6)",
+        "expected": "0.666667"
+      }
+    ],
+    "links": [
+      "functions",
+      "branches",
+      "validate-readings"
+    ]
+  },
+  {
+    "id": "standardize-values",
+    "title": "把差距换算成标准差的倍数",
+    "summary": "计算标准分数，处理空列表和常数列，用近似比较验证结果。",
+    "paragraphs": [
+      "一场考试比平均分高 10 分，另一场高 6 分。若两场的标准差分别是 20 分和 3 分，在哪一场离平均分更远？先把两个差值分别除以对应的标准差。",
+      "总体方差为 $v$，标准差为 $\\sigma=\\sqrt{v}$。标准差与原数据单位相同。若 $\\sigma>0$，则标准分数 $z_i=(x_i-\\mu)/\\sigma$ 表示该项比均值高或低了多少个标准差。刚才两次成绩分别高出 $0.5$ 和 $2$ 个标准差。",
+      "先写 `import math`，便能调用标准库里的 `math.sqrt(v)` 求平方根。示例直接使用已经算出的均值和方差。在纸上预测第一、第三和最后一项各自的正负，再运行。",
+      "先检查空列表并抛出 `ValueError`。非空列表若满足 `min(xs) == max(xs)`，所有项都相同，标准差为零，公式没有定义。本课约定返回 `[0.0] * len(xs)`，得到等长的全零列表。单个数也走这一分支。",
+      "打印时用 `round(x, 4)` 把结果舍入到小数点后四位。计算中保留原精度。验证一个浮点数是否接近零，可用 `math.isclose(x, 0, abs_tol=1e-10)`，允许极小的舍入误差。"
+    ],
+    "example": "import math\n\nxs = [1, 2, 3, 4, 5]\nmu = 3.0\nsigma = math.sqrt(2.0)\nzs = []\nfor x in xs:\n    zs.append((x - mu) / sigma)\nprint(round(zs[0], 4))\nprint(zs[2])\nprint(round(zs[-1], 4))\nprint(math.isclose(sum(zs), 0, abs_tol=1e-10))",
+    "explanation": "首项的离差为 $-2$，除以 $\\sqrt{2}$ 后显示 `-1.4142`。第三项恰好等于均值，显示 `0.0`。末项显示 `1.4142`。最后检查五项之和是否接近零，输出 `True`。",
+    "task": "练习已给出均值和总体方差函数。补全 `standardize(xs)`，返回一个新列表，保留原始数据。按空列表、常数列、普通数据的顺序处理。先预测 `[2, 4]` 和 `[7, 7, 7]` 的输出，再用末尾代码检查。",
+    "starter": "import math\n\ndef mean(xs):\n    if len(xs) == 0:\n        raise ValueError(\"列表不能为空\")\n    return sum(xs) / len(xs)\n\ndef pop_var(xs):\n    mu = mean(xs)\n    total = 0.0\n    for x in xs:\n        total = total + (x - mu) ** 2\n    return total / len(xs)\n\ndef standardize(xs):\n    pass\n\nprint(standardize([2, 4]))\nprint(standardize([7, 7, 7]))\ntry:\n    standardize([])\nexcept ValueError:\n    print(\"空列表不能标准化\")",
+    "expected": "[-1.0, 1.0]\n[0.0, 0.0, 0.0]\n空列表不能标准化",
+    "hint": "第一行可写 `mu = mean(xs)`，空列表会在这里被拒绝。常数列提前返回全零列表。其余情况在循环外求一次标准差，用 `append` 逐项保存标准分数。",
+    "solution": "import math\n\ndef mean(xs):\n    if len(xs) == 0:\n        raise ValueError(\"列表不能为空\")\n    return sum(xs) / len(xs)\n\ndef pop_var(xs):\n    mu = mean(xs)\n    total = 0.0\n    for x in xs:\n        total = total + (x - mu) ** 2\n    return total / len(xs)\n\ndef standardize(xs):\n    mu = mean(xs)\n    if min(xs) == max(xs):\n        return [0.0] * len(xs)\n    sigma = math.sqrt(pop_var(xs))\n    zs = []\n    for x in xs:\n        zs.append((x - mu) / sigma)\n    return zs\n\nprint(standardize([2, 4]))\nprint(standardize([7, 7, 7]))\ntry:\n    standardize([])\nexcept ValueError:\n    print(\"空列表不能标准化\")",
+    "extension": "先用普通数据验证输出的均值接近零、总体方差接近一，再试常数列。常数列按约定得到的都是零，方差依然为零。试试 `[0.1, 0.1, 0.1]`，比较最大值和最小值还能避免把浮点舍入误差当成真实波动。",
+    "review": {
+      "question": "为什么要在循环外求标准差？",
+      "answer": "所有项共用同一个标准差。把统计量放到循环外只需扫描几遍整列。若每处理一项都重新计算它，就要为每一项再次扫描整列。"
+    },
+    "checks": [
+      {
+        "call": "standardize([2, 4])",
+        "expected": "[-1.0, 1.0]"
+      },
+      {
+        "call": "round(standardize([1, 2, 3, 4, 5])[0], 6)",
+        "expected": "-1.414214"
+      },
+      {
+        "call": "standardize([0.1, 0.1, 0.1])",
+        "expected": "[0.0, 0.0, 0.0]"
+      },
+      {
+        "call": "standardize([7])",
+        "expected": "[0.0]"
+      }
+    ],
+    "links": [
+      "branches",
+      "functions",
+      "lists"
+    ]
+  },
+  {
+    "id": "test-and-reuse",
+    "title": "合上示例，给新样本打分",
+    "summary": "独立重写三个函数，用断言自测，再把训练数据的均值和标准差用到新样本上。",
+    "paragraphs": [
+      "过去五天的记录是 1、2、3、4、5，今天解出 7 道题。这个 7 比过去的平均水平高多少个标准差？如果把今天的记录单独放进 `[7]` 再标准化，会得到什么？先写下两个预测。",
+      "把过去的五天称作训练数据。用它们求出均值 $3$ 和标准差 $\\sqrt{2}$，保存下来。今天的标准分数为 $(7-3)/\\sqrt{2}=2\\sqrt{2}$。单独处理 `[7]` 时，常数列规则只会给出零，过去五天的信息就丢掉了。",
+      "训练结束后，新样本沿用训练时的均值和标准差。若为了评价模型而把验证集或测试集也加进来重算参数，评估数据就参与了训练前的处理，这是一种数据泄漏。",
+      "用 `assert 条件` 把预期结果写进程序。条件成立时程序继续运行，失败时抛出 `AssertionError`。先试着把示例里的 2.8284 改成 2.8，观察程序停在哪里，再还原。示例假设训练数据的标准差大于零。",
+      "这次请合上前四课，自己写出三个函数。先用小数据手算，再做测试。如果断言失败，先打印实际值，查清是哪一步与预期不同，再修改实现。"
+    ],
+    "example": "import math\n\nmu = 3.0\nsigma = math.sqrt(2.0)\ntoday = 7\nz = (today - mu) / sigma\nassert round(z, 4) == 2.8284\nprint(round(z, 4))",
+    "explanation": "先保存训练数据的均值与标准差，再把今天的 7 减去 3，除以标准差。断言通过时没有额外输出，最后只显示 `2.8284`。若断言失败，最后一行不会执行。",
+    "task": "补全 `my_mean`、`my_var` 和 `my_standardize`。三者遇到空列表都抛出 `ValueError`。常数列标准化返回等长全零列表，普通列返回未舍入的新列表。保留底部测试，用通过自测的函数求过去五天的统计量，再用它们给今天的 7 打分。最后另加一条自己的断言。",
+    "starter": "import math\n\ndef my_mean(xs):\n    pass\n\ndef my_var(xs):\n    pass\n\ndef my_standardize(xs):\n    pass\n\ntrain = [1, 2, 3, 4, 5]\nmu = my_mean(train)\nv = my_var(train)\nzs = my_standardize(train)\nif mu is None or v is None or zs is None:\n    print(\"请先完成三个函数\")\nelse:\n    assert mu == 3 and v == 2\n    assert math.isclose(my_mean(zs), 0, abs_tol=1e-10)\n    assert math.isclose(my_var(zs), 1, abs_tol=1e-10)\n    assert my_standardize([7]) == [0.0]\n    for fn in [my_mean, my_var, my_standardize]:\n        try:\n            fn([])\n        except ValueError:\n            continue\n        raise AssertionError(\"空列表应抛出 ValueError\")\n    print(mu, v)\n    print(round((7 - mu) / math.sqrt(v), 4))\n    print(\"自测通过\")",
+    "expected": "3.0 2.0\n2.8284\n自测通过",
+    "hint": "先写均值并检查空列表，再写总体方差，最后写标准化。底部的 `for fn in ...` 会依次取出三个函数。若 `fn([])` 抛出预期错误，`continue` 就让程序继续检查下一个函数。",
+    "solution": "import math\n\ndef my_mean(xs):\n    if len(xs) == 0:\n        raise ValueError(\"列表不能为空\")\n    return sum(xs) / len(xs)\n\ndef my_var(xs):\n    mu = my_mean(xs)\n    total = 0.0\n    for x in xs:\n        total = total + (x - mu) ** 2\n    return total / len(xs)\n\ndef my_standardize(xs):\n    mu = my_mean(xs)\n    if min(xs) == max(xs):\n        return [0.0] * len(xs)\n    sigma = math.sqrt(my_var(xs))\n    zs = []\n    for x in xs:\n        zs.append((x - mu) / sigma)\n    return zs\n\ntrain = [1, 2, 3, 4, 5]\nmu = my_mean(train)\nv = my_var(train)\nzs = my_standardize(train)\nif mu is None or v is None or zs is None:\n    print(\"请先完成三个函数\")\nelse:\n    assert mu == 3 and v == 2\n    assert math.isclose(my_mean(zs), 0, abs_tol=1e-10)\n    assert math.isclose(my_var(zs), 1, abs_tol=1e-10)\n    assert my_standardize([7]) == [0.0]\n    for fn in [my_mean, my_var, my_standardize]:\n        try:\n            fn([])\n        except ValueError:\n            continue\n        raise AssertionError(\"空列表应抛出 ValueError\")\n    assert my_standardize([-2, 2]) == [-1.0, 1.0]\n    print(mu, v)\n    print(round((7 - mu) / math.sqrt(v), 4))\n    print(\"自测通过\")",
+    "extension": "明天又来了两个数 3 和 5。保持训练参数不变，依次得到零和根号二。若训练列本身没有波动，标准差为零，就要预先另定处理办法，例如跳过这一列。下一周把同学们的成绩按科目整理，用字典为每科保存一个列表，再复用本周写好的均值函数。",
+    "review": {
+      "question": "今天和明天的样本一起到达，今天的标准分数应该改变吗？",
+      "answer": "只要使用同一套训练统计量，就不会变。每个新样本都减去训练均值并除以训练标准差，结果与同时到达的其他样本无关。"
+    },
+    "checks": [
+      {
+        "call": "my_mean([-2, 0, 5])",
+        "expected": "1.0"
+      },
+      {
+        "call": "my_var([1, 3])",
+        "expected": "1.0"
+      },
+      {
+        "call": "my_standardize([0.1, 0.1])",
+        "expected": "[0.0, 0.0]"
+      },
+      {
+        "call": "round(my_standardize([1, 2, 3, 4, 5])[-1], 6)",
+        "expected": "1.414214"
+      }
+    ],
+    "links": [
+      "valid-plan",
+      "functions",
+      "group-readings"
+    ]
+  }
+]
