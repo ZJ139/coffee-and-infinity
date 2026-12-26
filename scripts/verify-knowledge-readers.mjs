@@ -185,7 +185,58 @@ export async function verifyKnowledgeReaders(browser,base,output) {
       await verifySettings(page,slug,output);
       await verifyCard(page,slug);
       await verifyLayout(page,slug,output);
+      if(slug==='all')await exerciseChapters(page,slug);
       console.log('Knowledge reader verified',slug,JSON.stringify(counts));
     });
   }
+}
+
+// Only in the isolated browser check. Traverse all 47 chapters at phone
+// widths and verify both ends of every wide display at enlarged sizes.
+async function exerciseChapters(page,slug) {
+  await page.setViewportSize({width:320,height:780});
+  await control(page,'settings').click();
+  for(const name of ['fs','eq'])await page.locator('[data-range="'+name+'"]').press('End');
+  await control(page,'math:lm').click();
+  await control(page,'close').click();
+  const outcome=await page.evaluate(async ()=>{
+    const click=a=>document.querySelector('[data-do="'+a+'"]').click();
+    const ready=async()=>{
+      await new Promise(requestAnimationFrame);
+      await document.fonts.ready;
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    };
+    const issues=[];
+    let sections=0,cards=0,scrolled=0;
+    const books=JSON.parse(document.querySelector('#books').textContent);
+    for(const [i,book] of books.entries()) {
+      click('books');click('course:'+i);
+      for(const [index,chapter] of book.chapters.entries()){
+        const pos=book.secs.findIndex(s=>s.ch===index+1);
+        click('jump:'+pos);click('long');
+        document.querySelectorAll('main .openArrow').forEach(e=>e.click());
+        await ready();
+        const scope=book.key+' '+chapter;
+        sections+=document.querySelectorAll('main .unit').length;
+        cards+=document.querySelectorAll('main .card').length;
+        if(document.querySelector('.katex-error')||document.documentElement.scrollWidth>innerWidth+2)
+          issues.push([scope,'page overflow or parse failure',document.documentElement.scrollWidth]);
+        for(const box of document.querySelectorAll('main .formula,main .inline.wide')){
+          const max=box.scrollWidth-box.clientWidth;
+          if(max<=1)continue;
+          scrolled++;
+          box.scrollLeft=max;
+          if(Math.abs(box.scrollLeft-max)>1 || getComputedStyle(box).overflowX!=='auto')issues.push([scope,'right edge',max,box.scrollLeft]);
+          box.scrollLeft=0;
+          if(Math.abs(box.scrollLeft)>1)issues.push([scope,'left edge']);
+        }
+      }
+    }
+    return {sections,cards,scrolled,issues};
+  });
+  console.log('Max font sizes, 320px viewport', JSON.stringify(outcome));
+  assert.equal(outcome.sections,279);
+  assert.equal(outcome.cards,307);
+  assert.ok(outcome.scrolled>0);
+  assert.deepEqual(outcome.issues,[]);
 }
