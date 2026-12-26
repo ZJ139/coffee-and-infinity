@@ -1,85 +1,77 @@
 import {pathToFileURL} from 'node:url';
-import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const browser=await chromium.launch({channel:'chrome'});
-const evidence=(...args)=>console.log('RECHECK',JSON.stringify(args));
-const go=(url,opts={})=>fetch(url,{signal:AbortSignal.timeout(25000),...opts});
-const officialBook='https://github.com/d2l-ai/d2l-zh/releases/download/v2.0.0/d2l-zh-pytorch-2.0.0.pdf';
-const eth='https://www.research-collection.ethz.ch/server/api/core/bitstreams/8d4445f8-73dd-4d88-916d-8e8f5962737f/content';
-const siam='10.1137/0132058', young='10.1038/498138a', cooling='10.1038/s43247-024-01908-4';
-const words=/collins (english|concise|cobuild)|place (on|in|at)|university|a course|team|[a-z] position in|school |membership|a vacancy|a space in|available position/i;
-const audit={method:'HEAD',headers:{'User-Agent':'Coffee-Infinity-Link-Audit/1.0 (+https://zj139.github.io/coffee-and-infinity/)'}};
-async function check(url,match,extra=false){
-  const page=await browser.newPage({acceptDownloads:false});
-  await page.route(/\.(png|jpe?g|gif|mp4|webp|woff2?)(\?|$)/i,r=>r.abort());
-  try{
-    const res=await page.goto(url,{waitUntil:'domcontentloaded',timeout:23000});
-    await page.waitForTimeout(1300);
-    const body=await page.locator('body').innerText({timeout:3500});
-    evidence(url,res?.status(),page.url().split('?')[0],await page.title(),body.length,body.split('\n').map(l=>l.trim()).filter(l=>l&&match?.test(l)).slice(0,12).map(l=>l.slice(0,108)));
-    if(extra){
-      const links=await page.locator('a[href]').evaluateAll(aa=>aa.map(a=>[a.innerText.trim().slice(0,45),a.href.split('?')[0].slice(0,128)]));
-      evidence('sources',url,links.filter(i=>/full.text|\.pdf|download|open.access|digital copy/i.test(i.join(' '))).slice(0,6));
-    }
-  }catch(e){evidence(url,e.message.split('\n')[0]);}
-  finally{await page.close();}
-}
-async function doc(url,book=false){
-  const r=await go(url);
-  const type=r.headers.get('content-type');
-  if(!r.ok||!(type?.includes('pdf')||type?.includes('octet-stream')))return evidence(url,r.status,type);
-  const input=Buffer.from(await r.arrayBuffer());
-  const out=spawnSync('pdftotext',['-f','1','-l',book?'24':'2','-','-'],{input,timeout:12000,maxBuffer:2*1024*1024});
-  const text=out.stdout.toString();
-  evidence(url,r.status,type,r.headers.get('content-disposition')?.slice(0,55),input.length,createHash('sha256').update(input).digest('hex'),text.replace(/\s+/g,' ').slice(0,145),
-    book?text.split('\n').filter(l=>/softmax回归|多层感知机|填充和步幅|多头注意力|Transformer|汇聚层|注意力评分函数|卷积神经网络|位置编码|自注意力/.test(l.replaceAll(' ',''))).slice(0,15).map(l=>l.slice(0,48)):[text.includes(cooling),text.includes('Haiwei Li')]);
-}
-async function inspect(doi){
-  const requests=[
-   ['openalex','https://api.openalex.org/works/https://doi.org/'+doi,j=>[j.title,j.open_access,j.ids?.pmid,j.locations?.map(l=>[l.landing_page_url,l.pdf_url]).slice(0,9)]],
-   ['semantic','https://api.semanticscholar.org/graph/v1/paper/DOI:'+doi+'?fields=title,openAccessPdf,externalIds',j=>[j.title,j.openAccessPdf,j.externalIds]],
-   ['europepmc','https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:'+doi+'&format=json&resultType=core',j=>j.resultList?.result?.map(m=>[m.title,m.pmid,m.pmcid,m.fullTextUrlList]).slice(0,1)],
-   ['crossref','https://api.crossref.org/works/'+doi,j=>[j.message?.title,j.message?.link?.map(l=>l.URL),j.message?.relation]]
-  ];
-  for(const [src,url,format] of requests){
-    try{const r=await go(url);evidence(src,doi,r.status,r.ok?format(await r.json()):'');}catch(err){evidence(src,doi,err.message);}
+const config=[
+  [
+    "https://zj139.github.io/coffee-and-infinity/cs/ai/",
+    "https://zh.d2l.ai/",
+    [
+      "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=123",
+      "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=235",
+      "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=411",
+      "https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=422"
+    ],
+    "fac78e499020795c81c8f57932760b27345f2e8f9966ed2b927fffce3cb24821"
+  ],
+  [
+    "https://zj139.github.io/coffee-and-infinity/english/72a0d01f93d035a78730c340/",
+    "https://www.nature.com/articles/s43247-024-01908-4",
+    [
+      "https://www.research-collection.ethz.ch/server/api/core/bitstreams/8d4445f8-73dd-4d88-916d-8e8f5962737f/content#page=2",
+      "https://www.research-collection.ethz.ch/server/api/core/bitstreams/8d4445f8-73dd-4d88-916d-8e8f5962737f/content#page=2"
+    ],
+    "a7a144ef3cd2626a9dc405255d4114ec41b6d66fab0c84d8de6d6eb4a67cc83f"
+  ],
+  [
+    "https://zj139.github.io/coffee-and-infinity/english/916747702448d83a5aa03737/",
+    "https://www.nature.com/articles/498138a",
+    [
+      "https://web.archive.org/web/20261011131606/https://www.nature.com/articles/498138a"
+    ],
+    "b4a751f9fa751bca50700c5ea3690d1dda6a4700abfaee72b55ede602decec38"
+  ],
+  [
+    "https://zj139.github.io/coffee-and-infinity/english/f620a9049b98b14133fa0ec8/",
+    "https://www.collinsdictionary.com/dictionary/english/place",
+    [
+      "https://dict.youdao.com/w/eng/place/#collinsResult",
+      "https://dict.youdao.com/w/eng/place/#collinsResult"
+    ],
+    "bae2478d0c7cf5e4bab5122a5157ef2bb0ca8762319e4e62bb55a3809fe1b701"
+  ],
+  [
+    "https://zj139.github.io/coffee-and-infinity/essays/475ab189790df47f4acbd98c/",
+    "https://epubs.siam.org/doi/10.1137/0132058",
+    [
+      "https://epubs.siam.org/doi/10.1137/0132058"
+    ],
+    "c1db8549fa26c8095928dff4c0048b47d61ae912d3e7dacde9207be104c5ba7b"
+  ]
+];
+let total=0;
+try{
+  const page=await browser.newPage({javaScriptEnabled:false});
+  await page.route('**/*',r=>r.request().resourceType()==='document'?r.continue():r.abort());
+  for(const [url,old,expected,before] of config){
+    const res=await page.goto(url,{waitUntil:'domcontentloaded',timeout:22000});
+    assert.equal(res.status(),200,url);
+    const {targets,structure}=await page.evaluate(({old,expected})=>{
+      const targets=Array.from(document.querySelectorAll('a[href]'),a=>a.getAttribute('href')).filter(h=>expected.includes(h)||h===old);
+      const root=document.querySelector('.prose')||document.querySelector('main');
+      for(const a of root.querySelectorAll('a[href]')){
+        if(expected.includes(a.getAttribute('href')))a.setAttribute('href',old);
+      }
+      const css=Array.from(document.querySelectorAll('link[rel=stylesheet]'),l=>l.href);
+      return {targets,structure:root.outerHTML+JSON.stringify(css)};
+    },{old,expected});
+    assert.deepEqual(targets,expected,url);
+    const digest=createHash('sha256').update(structure).digest('hex');
+    console.log('RECHECK',JSON.stringify([url,targets.length,digest===before]));
+    assert.equal(digest,before,'Rendered content or CSS changed at '+url);
+    if(targets[0]!==old)total+=targets.length;
   }
-}
-async function status(url){
-  try{
-    let r=await go(url,audit);
-    if(!r.ok)r=await go(url,{headers:audit.headers});
-    evidence('audit',url,r.status,r.headers.get('content-type'));
-  }catch(e){evidence(url,e.message);}
-}
-async function run(tasks){
-  try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
-}
-const primary='https://web.archive.org/web/20261011131606/https://www.nature.com/articles/498138a';
-const other='https://web.archive.org/web/20170806013819/http://www.nature.com:80/news/young-upstarts-1.13172';
-const {devices}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-async function article(url,device){
- const page=await browser.newPage(device?devices[device]:{});
- try {
-  const r=await page.goto(url,{waitUntil:'commit',timeout:32000});
-  await page.locator('body').waitFor({timeout:19000});
-  await page.waitForTimeout(3600);
-  const body=await page.locator('body').innerText({timeout:4000});
-  const identity=['10.1038/498138a','Young upstarts','Nobel','Milner','prize','physics','three','prestige','recipients','subscribe to this journal','access through your institution','purchase this article','sign in to read'];
-  const paras=await page.locator('p').allInnerTexts();
-  const selected=paras.filter(s=>s.length>115);
-  const fingerprints=selected.map(p=>createHash('sha256').update(p.replace(/[^a-z]/gi,'').toLowerCase()).digest('hex').slice(0,12));
-  evidence(device||'desktop',url,r.status(),page.url(),await page.title(),identity.filter(w=>body.toLowerCase().includes(w.toLowerCase())),selected.map(p=>p.length),fingerprints);
-  return fingerprints;
- } catch(e){evidence('archive',device,e.message.split('\n')[0]);return [];}finally{await page.close();}
-}
-await run([
- async()=>{
-  const current=await article(primary);
-  const old=await article(other);
-  evidence('matching editorial paragraphs',current.filter(h=>old.includes(h)).length);
-  await article(primary,'iPhone 13');
-  await status(primary);
- }
-]);
+  assert.equal(total,9);
+  console.log('RECHECK',JSON.stringify(['replaced',total,'pages',config.length]));
+}finally{await browser.close();}
