@@ -5,6 +5,14 @@ import Markdown from './Markdown';
 
 export const cmcSourcePath='problems/cmc-mathematics-papers.md';
 
+function SeniorFinalsLink() {
+  const url = '/cmc/senior-finals.html';
+  return <p className="cmc-senior-links">
+    <a className="text-link" href={url}>CMC 决赛高年级组真题分析 · 第 5—17 届 168 题</a>
+    {'　'}<a className="text-link" href={url} download="CMC决赛高年级组真题分析.html">下载网页版</a>
+  </p>;
+}
+
 // The existing Markdown remains the source of titles, page links and anchors.
 // Split only this archive's explicit headings; do not infer stages from keywords.
 export function cmcSections(body:string) {
@@ -28,6 +36,7 @@ export function CmcCollectionNav({entry}:{entry:PublicEntry}) {
   return <section className="cmc-collection" aria-label="CMC 届次目录">
     <p className="result-count">{editions.length} 届 · {editions.reduce((sum,e)=>sum+e.stages.reduce((n,s)=>n+s.count,0),0)} 套试卷</p>
     <p><a className="text-link" href={url}>完整目录与 PDF 下载</a></p>
+    <SeniorFinalsLink/>
     <div className="cmc-edition-grid">{editions.map(({edition,stages})=><section key={edition}>
       <h2><a href={`${url}#第-${edition}-届`}>第 {edition} 届</a></h2>
       <nav aria-label={`第 ${edition} 届比赛阶段`}>{stages.map(({stage,count})=>count?<a key={stage} href={`${url}#第-${edition}-届${stage}`}>{stage} · {count} 套</a>:<span key={stage}>{stage}未收录</span>)}</nav>
@@ -39,6 +48,7 @@ export function CmcDirectory({body}:{body:string}) {
   const {intro,editions}=cmcSections(body);
   const total=editions.reduce((sum,e)=>sum+e.stages.reduce((n,s)=>n+s.count,0),0);
   return <div id="cmc-directory" className="cmc-directory" data-cmc-directory="">
+    <SeniorFinalsLink/>
     <form className="cmc-filters" hidden aria-label="筛选 CMC 试卷">
       <label htmlFor="cmc-edition">届次<select id="cmc-edition" name="edition"><option value="">全部届次</option>{editions.map(({edition})=><option key={edition} value={edition}>第 {edition} 届</option>)}</select></label>
       <label htmlFor="cmc-stage">比赛阶段<select id="cmc-stage" name="stage"><option value="">初赛与决赛</option><option value="初赛">初赛（含补赛）</option><option value="决赛">决赛</option></select></label>

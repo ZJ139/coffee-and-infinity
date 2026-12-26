@@ -1,3 +1,4 @@
+import {verifyCmc} from './verify-cmc.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
@@ -78,5 +79,9 @@ async function stress(){
     console.log('Verified forced overflow, online reading and byte-identical offline HTML:',revision,key,original.length);
   } finally {await rm(tmp,{force:true,recursive:true});}
 }
-try {if(process.argv.includes('--live'))await checkLive();else await stress();}
+try {
+  const live=process.argv.includes('--live');
+  await verifyCmc(browser,base,live);
+  if(live)await checkLive();else await stress();
+}
 finally {await browser.close();}
