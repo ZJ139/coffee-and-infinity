@@ -37,6 +37,7 @@ const payload=JSON.stringify(data).replaceAll('<','\\u003c');
 const fallback=staticReader(data);
 const face=async name=>load('assets/knowledge-readers/'+name,'base64');
 let css=[await shared('katex.css'),await shared('profiles.css'),await shared('text.css'),await local('reader.css')].join('\n')
+  .replace('__BookSong__',await load('assets/yau-algebra/book-song.woff','base64'))
   .replace('__SourceSerif__',await load('public/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2','base64'))
   .replace('__CILMath__',await face('CILMath.woff2'));
 for(const family of ['FandolSong','FandolKai']){
@@ -51,7 +52,7 @@ const runtime=await load('node_modules/katex/dist/katex.min.js','base64');
 const html=(await local('template.html')).replace('@@MATHCSS@@',()=>css).replace('@@MAINCSS@@','')
   .replace('@@NOSCRIPT@@',()=>fallback).replace('@@KATEX@@',()=>runtime)
   .replace('@@JS@@',()=>Buffer.from(code,'utf8').toString('base64')).replace('@@DATA@@',()=>payload);
-assert.ok(!/@@\w+@@|__(?:CILMath|SourceSerif|FandolSong|FandolKai)__/.test(html));
+assert.ok(!/@@\w+@@|__(?:CILMath|SourceSerif|BookSong|FandolSong|FandolKai)__/.test(html));
 assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:|url\(["']?https?:/.test(html));
 const target='dist/math/yau/algebra-number-theory/';
 await mkdir(target,{recursive:true});

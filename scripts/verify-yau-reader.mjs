@@ -111,7 +111,8 @@ async function checkFonts(page, tag) {
       return {
         body,
         face:document.documentElement.dataset.mathFace,
-        cjk: !cjk || (body.includes(cjk+'Extra') && await loaded(cjk,'定理') && await loaded(cjk+'Extra','蛇歧')),
+        cjk: face==='fz' ? (body.includes('BookSong') && await loaded('BookSong','蛇引理')) :
+          !cjk || (body.includes(cjk+'Extra') && await loaded(cjk,'定理') && await loaded(cjk+'Extra','蛇歧')),
         type:css.fontFamily.split(',')[0].trim().replace(/["']/g,''),
         glyph:glyph.width>0 && glyph.height>0 && await loaded(family,letter.textContent,css.fontStyle),
         formulas:article.querySelectorAll('.katex').length,
@@ -129,7 +130,7 @@ async function checkFonts(page, tag) {
     assert.ok(result.face===math && result.type===family && result.cjk && result.glyph &&
       result.formulas>10 && result.errors===0 && result.layout,tag+' '+face+'/'+math+' '+JSON.stringify(result));
   }
-  assert.ok(families.size>=3,tag+' body typeface did not change');
+  assert.ok(families.size===4,tag+' body typeface did not change');
   await page.locator('#setting').tap();
 }
 
