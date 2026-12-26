@@ -1,3 +1,4 @@
+import {CmcHub,cmcHubUrl,cmcHubTitle} from '../src/CmcHub';
 import {LatexLab} from '../src/LatexLab';
 import {articleSummary,shareStandalone} from '../src/sharing.mjs';
 import {OdeDirectory,odeUrl} from '../src/OdeDirectory';
@@ -188,6 +189,7 @@ for(const lesson of lessons)await page(lesson.url.slice(1),lesson.title+' · '+l
 await page('cs/lab/','Python 实验室',<CsLab/>,false,'直接在浏览器里写 Python，设置标准输入，运行并下载自己的程序。');
 await page('math/','数学',<MathOverview items={items}/>);
 await page('latex/','LaTeX 编译器',<LatexLab/>,false,'在浏览器中编写 LaTeX、编译数学公式并预览和下载 PDF。文稿留在本机。');
+await page(cmcHubUrl.slice(1),cmcHubTitle,<CmcHub/>,false,'第 5 至 17 届决赛高年级组 168 题，含逐题解答、课程章节、考点频次与专题训练。');
 await page(odeUrl.slice(1),'常微分方程',<OdeDirectory/>,false,'解的存在唯一性、线性方程组、稳定性理论、相平面与边值问题。在线阅读讲义，下载离线网页版、PDF 和 LaTeX 源码。');
 await page(yauUrl.slice(1),'丘赛专区',<YauDirectory/>,false,'丘赛代数与数论、分析与微分方程、数学物理自学讲义，按章学习、在线阅读与离线下载。');
 await page(yauAnalysisUrl.slice(1),'丘赛 · 分析与微分方程',<YauAnalysisDirectory/>,false,'实分析、复分析与微分方程共五十八讲，含大纲对照、交互图、习题详解、十二周计划和分编自测。');
@@ -259,6 +261,8 @@ for(const e of items){
     await cp(path.join(root,'content',e.attachmentPath),target);
   }
 }
+execFileSync(process.execPath,[path.join(root,'scripts/build-cmc.mjs')],{cwd:root,stdio:'inherit'});
+urls.push(new URL('math/cmc/reader.html',site).href);
 const mathOutput=path.join(output,mathDirectory);
 copyCMBeaMathAssets(mathOutput);
 const articleMathFonts=copyCMAmsMathAssets(mathOutput);

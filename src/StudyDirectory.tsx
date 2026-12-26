@@ -1,3 +1,4 @@
+import {CmcEntry,cmcHubTitle,cmcHubUrl} from './CmcHub';
 import {yauUrl} from './YauDirectory';
 import {HomeReaderLink,KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {MathLabel} from './MathLabel';
@@ -33,6 +34,7 @@ export function MathNavigation({section}:{section?:string}) {
     <a href="/math/" aria-current={section?undefined:'page'}>数学总览</a>
     <a href={ustcAnalysisUrl}>{ustcAnalysisTitle}</a>
     <a href={yauUrl}>丘赛专区</a>
+    <a href={cmcHubUrl}>{cmcHubTitle}</a>
     <a href={realFunctionsUrl}>{realFunctionsTitle}</a>
     <a href={realFunctionsV1Url}>{realFunctionsV1Title}</a>
     <a href={complexFunctionsUrl}>{complexFunctionsTitle}</a>
@@ -49,7 +51,7 @@ export function StudyDirectory({items}:{items:PublicEntry[]}) {
     <div className="study-grid">
       <section className="study-room" aria-labelledby="math-heading">
         <div className="room-heading"><span className="room-number" aria-hidden="true">01</span><h2 id="math-heading"><a href="/math/">数学</a></h2></div>
-        <nav className="directory-links" aria-label="数学入口"><a href={ustcAnalysisUrl}><span>{ustcAnalysisTitle}</span></a><a href={yauUrl}><span>丘赛专区</span></a><a href={realFunctionsUrl}><span>{realFunctionsTitle}</span></a><a href={realFunctionsV1Url}><span>{realFunctionsV1Title}</span></a><a href={complexFunctionsUrl}><span>{complexFunctionsTitle}</span></a>{pendingMathCourses.map(course=><a key={course.url} href={course.url}><span>{course.title}</span></a>)}<a href="/math/ordinary-differential-equations/"><span>常微分方程</span></a>{mathSections.map(key=><a key={key} href={`/${key}/`}><span>{key==='problems'?'题库':sections[key]}</span></a>)}</nav>
+        <nav className="directory-links" aria-label="数学入口"><a href={ustcAnalysisUrl}><span>{ustcAnalysisTitle}</span></a><a href={yauUrl}><span>丘赛专区</span></a><a href={cmcHubUrl}><span>{cmcHubTitle}</span></a><a href={realFunctionsUrl}><span>{realFunctionsTitle}</span></a><a href={realFunctionsV1Url}><span>{realFunctionsV1Title}</span></a><a href={complexFunctionsUrl}><span>{complexFunctionsTitle}</span></a>{pendingMathCourses.map(course=><a key={course.url} href={course.url}><span>{course.title}</span></a>)}<a href="/math/ordinary-differential-equations/"><span>常微分方程</span></a>{mathSections.map(key=><a key={key} href={`/${key}/`}><span>{key==='problems'?'题库':sections[key]}</span></a>)}</nav>
       </section>
       <section className="study-room" aria-labelledby="problems-heading">
         <div className="room-heading"><span className="room-number" aria-hidden="true">02</span><h2 id="problems-heading"><a href="/problems/">题库与作答</a></h2></div>
@@ -76,6 +78,7 @@ export function MathOverview({items}:{items:PublicEntry[]}) {
     <header className="page-heading"><div className="breadcrumb"><a href="/">首页</a><span>/</span><span>数学</span></div><h1>数学</h1></header>
     <MathNavigation/>
     <KnowledgeReaderLinks slug="all"/>
+    <CmcEntry/>
     <div className="math-grid">{mathSections.map(section=>{
       const entries=items.filter(e=>e.section===section);
       return <section className="math-shelf" key={section} aria-labelledby={'shelf-'+section}>

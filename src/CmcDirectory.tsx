@@ -1,4 +1,5 @@
 import React from 'react';
+import {CmcEntry} from './CmcHub';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
 import Markdown from './Markdown';
@@ -36,6 +37,7 @@ export function CmcCollectionNav({entry}:{entry:PublicEntry}) {
   return <section className="cmc-collection" aria-label="CMC 届次目录">
     <p className="result-count">{editions.length} 届 · {editions.reduce((sum,e)=>sum+e.stages.reduce((n,s)=>n+s.count,0),0)} 套试卷</p>
     <p><a className="text-link" href={url}>完整目录与 PDF 下载</a></p>
+    <CmcEntry/>
     <SeniorFinalsLink/>
     <div className="cmc-edition-grid">{editions.map(({edition,stages})=><section key={edition}>
       <h2><a href={`${url}#第-${edition}-届`}>第 {edition} 届</a></h2>
@@ -48,6 +50,7 @@ export function CmcDirectory({body}:{body:string}) {
   const {intro,editions}=cmcSections(body);
   const total=editions.reduce((sum,e)=>sum+e.stages.reduce((n,s)=>n+s.count,0),0);
   return <div id="cmc-directory" className="cmc-directory" data-cmc-directory="">
+    <CmcEntry/>
     <SeniorFinalsLink/>
     <form className="cmc-filters" hidden aria-label="筛选 CMC 试卷">
       <label htmlFor="cmc-edition">届次<select id="cmc-edition" name="edition"><option value="">全部届次</option>{editions.map(({edition})=><option key={edition} value={edition}>第 {edition} 届</option>)}</select></label>

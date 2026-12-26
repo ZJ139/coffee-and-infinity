@@ -58,6 +58,17 @@ function preferences(){
  return out
 }
 let pref=preferences()
+let frame,notifyTimer
+// Competition volumes use the book shell and the same typography settings.
+if(DATA.kind==='cmc'){
+  apply()
+  window.startCompetition({DATA,$,all,root,side,shelf,main,pane,dialog,home,icon,esc,eq,act,get,set,
+    fit,keepVisible,modal,toast,settings,choose,showValue,copy,
+    reset(){pref=defaults();set('options',pref);apply();settings()},
+    adjust(el){pref[el.dataset.range]=el.valueAsNumber;apply();set('options',pref);showValue(el);fit()}
+  })
+  return
+}
 let b=DATA.find(x=>x.key===get('last',''))||DATA[0],pos=0,mode='single',studyFilter='star',query='',searchAll=false
 const states={}
 for(let course of DATA){
@@ -65,7 +76,6 @@ for(let course of DATA){
  course.secs.forEach((s,i)=>{s.i=i;s.match=flat([s.n,s.title,course.chapters[s.ch-1],...s.cards.flat(),...(s.lesson||[]).flatMap(d=>Object.values(d))].join(' '))})
 }
 const st=()=>states[b.key],sec=()=>b.secs[pos],save=()=>set(b.key,st())
-let notifyTimer
 function toast(txt){
  const n=$('#notice');n.textContent=txt;n.hidden=false;clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>n.hidden=true,1800)
 }
@@ -79,7 +89,6 @@ function apply(){
  }
  root.style.setProperty('--fs',pref.fs+'px');root.style.setProperty('--eq',pref.eq+'px');root.style.setProperty('--lh',pref.lh)
 }
-let frame
 function fit(){
  cancelAnimationFrame(frame)
  frame=requestAnimationFrame(()=>{
@@ -88,6 +97,7 @@ function fit(){
   for(let el of all('main .inline,#pane .inline')){
    let parent=el.parentElement
    if(!parent.clientWidth)continue
+   if(el.classList.contains('cmc-bound')&&el.scrollWidth>el.clientWidth+1){wide.push(el);continue}
    let k=el.firstElementChild
    if(Array.from(k.querySelectorAll('.katex-html>.katex-base,.katex-html>.base')).some(x=>x.getBoundingClientRect().width>parent.clientWidth-5))wide.push(el)
   }
