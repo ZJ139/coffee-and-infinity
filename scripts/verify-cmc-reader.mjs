@@ -173,6 +173,7 @@ export async function verifyCmcReader(browser,base,live){
         return {nextTo:side.width>0&&side.right<=main.left,overflow:document.documentElement.scrollWidth-innerWidth};
       });
       assert(layout.nextTo&&layout.overflow<=1,'目录或页面溢出 '+width+' '+JSON.stringify(layout));
+      assert.equal(await page.locator('#readQ .formula').evaluateAll(nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+1).length),0,'平板公式超宽 '+width);
       await capture('tablet-'+width);
     }
     await page.setViewportSize({width:390,height:844});
@@ -182,6 +183,12 @@ export async function verifyCmcReader(browser,base,live){
     await el('#dialog [data-reader-close]').click();
     await el('#dialog').waitFor({state:'hidden'});
     await readCard();
+    const stops=await page.locator('#readQ p:first-child .cmc-bound').evaluateAll(nodes=>nodes.map(n=>{
+      const r=document.createRange();r.selectNodeContents(n.lastChild);
+      return [n.lastChild.textContent,r.getBoundingClientRect().left,n.getBoundingClientRect().left];
+    }));
+    assert(stops.length>=3&&stops.every(([p,x,start])=>p==='，'&&x>start+3),'数学标点脱行 '+JSON.stringify(stops));
+    await page.waitForSelector('#readQ .formula[tabindex="0"]+.cmc-pan');
     await capture('phone');
     await page.setViewportSize({width:1180,height:820});
     for(const route of ['index','years','level','course','plan']){

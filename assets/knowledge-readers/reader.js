@@ -97,6 +97,7 @@ function fit(){
   for(let el of all('main .inline,#pane .inline')){
    let parent=el.parentElement
    if(!parent.clientWidth)continue
+   if(el.classList.contains('cmc-bound')&&el.scrollWidth>el.clientWidth+1){wide.push(el);continue}
    let k=el.firstElementChild
    if(Array.from(k.querySelectorAll('.katex-html>.katex-base,.katex-html>.base')).some(x=>x.getBoundingClientRect().width>parent.clientWidth-5))wide.push(el)
   }

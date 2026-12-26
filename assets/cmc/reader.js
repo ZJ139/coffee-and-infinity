@@ -14,12 +14,25 @@ const norm=s=>String(s).toLowerCase().replace(/[\s$]/g,'').replace(/[—–－]/
 let current='',qid=byId[stored.id]?stored.id:'5-01',pool=rows.map(q=>q.id),origin='',f={},page=1,mode='rank',courseMode='gaps',hidden=!!stored.hidden,zoom=false,book=null,links=[],lastPage='',previousY=0;
 function save(){set(storage,{stars:[...stars],mark,id:qid,hidden})}
 function math(src,display=false){return eq(fractions[src]??src,display)}
-// Word joiners hold Chinese stops and closing marks against the last math atom.
-// Keep all punctuation out of MathML, copied source and the formula's width.
-function M(s){return String(s).split('$').map((part,i)=>i%2?math(part):esc(part)
-  .replace(/^([，。；：、？！）】》”’]+)/u,'\u2060$1')
-  .replace(/([（【《“‘])$/u,'$1\u2060')).join('')}
-const paragraph=s=>s.split('\n').filter(Boolean).map(l=>l.startsWith('$$')?math(l.slice(2,-2),true):'<p>'+M(l)+'</p>').join('');
+// Browsers can break after a KaTeX inline-block even at a word joiner.
+// Keep CJK punctuation outside MathML but in the same typographic unit.
+function M(s){
+ const text=String(s).split('$');
+ for(let i=1;i<text.length;i+=2){
+  const left=text[i-1].match(/[（【《“‘]+$/u)?.[0]||'';
+  const right=(text[i+1]||'').match(/^[，。；：、？！）】》”’]+/u)?.[0]||'';
+  if(left)text[i-1]=text[i-1].slice(0,-left.length);
+  if(right)text[i+1]=text[i+1].slice(right.length);
+  let html=math(text[i]);
+  if(left||right)html=html.replace('<span class="inline">','<span class="inline cmc-bound">'+left).slice(0,-7)+right+'</span>';
+  text[i]=html
+ }
+ return text.map((part,i)=>i%2?part:esc(part)).join('')
+}
+function display(tex){
+ return math(tex,true)+'<small class="cmc-pan" aria-hidden="true">公式可横向滑动</small>'
+}
+const paragraph=s=>s.split('\n').filter(Boolean).map(l=>l.startsWith('$$')?display(l.slice(2,-2)):'<p>'+M(l)+'</p>').join('');
 const inp=(k,s,opts,val)=>'<select aria-label="'+s+'" data-pick="'+k+'">'+(s.startsWith('全部')?'<option value="">'+s+'</option>':'')+opts.map(a=>{let [v,t]=Array.isArray(a)?a:[a,a];return '<option value="'+esc(v)+'" '+(String(v)===String(val)?'selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>';
 const ref=id=>'<a class="ref" href="#q/'+id+'" title="'+esc(byId[id].clean)+'">'+id+'</a>';
 const refs=arr=>'<div class="refs">'+(Array.isArray(arr)?arr:arr.split(' ')).map(ref).join('')+'</div>';

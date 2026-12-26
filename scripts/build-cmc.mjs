@@ -56,6 +56,10 @@ with ZipFile(BytesIO(sys.stdin.buffer.read())) as z:
       assert(anchor,'缺少题目对应的小节 '+q.id+' '+q[name]);
       q[url]=q[url].split('#')[0]+'#'+anchor;
     }
+    // Break the long identity at minus signs without changing its terms.
+    if(q.id==='17-06')q.question=q.question
+      .replace('^\\top-(I-AA^','^\\top\\\\&\\quad{}-(I-AA^')
+      .replace('^{-1}-(I-BB^','^{-1}\\\\&\\quad{}-(I-BB^');
     if(ode[q.id])q.link+='#section-'+ode[q.id].replace('.','-');
     if(q.id==='12-12')q.chapter='概率论（建议） §3.3 独立和的极限定理';
     assert(q.question&&q.sol&&q.chapter&&q.tags.length&&q.imgs.every(([n])=>paper[n]));

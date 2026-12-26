@@ -14,6 +14,11 @@
 #main :is(.read,.box,.lesson,.item,.totals){line-break:strict;word-break:normal;overflow-wrap:break-word;text-align:left;hyphens:none}
 #main .read p,#main .read summary,#main .read .inline,#main .read .formula{font-kerning:normal}
 #main .read .formula :is(.katex,.katex-display){overflow-wrap:normal;word-break:normal}
+.inline.cmc-bound{display:inline-block;max-width:100%;vertical-align:baseline;white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+.cmc-pan{display:none}
+@media screen{
+ .formula[tabindex="0"]+.cmc-pan{display:block;color:var(--rust);font:400 15px/1.5 var(--text);text-align:right;margin-top:-.44em}
+}
 #main .read .inline.wide{display:inline-block;max-width:100%;vertical-align:baseline}
 #readQ:empty,#sol:empty{display:none}
 #main .formula>.katex-display{padding-block:.15em}
