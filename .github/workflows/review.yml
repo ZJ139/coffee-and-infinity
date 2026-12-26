@@ -38,7 +38,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   build-only:
-    runs-on: ubuntu-24.04
+    # Match the production TeX Live and fontspec versions used in pages.yml.
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
@@ -87,6 +88,8 @@ jobs:
           path: .latex-cache
           key: latex-${{ runner.os }}-${{ hashFiles('src/latexMath.ts', 'src/fractionSize.ts', 'src/stackedFractions.ts', 'src/cmBeaMath.ts', 'src/cmAmsMath.ts', 'assets/tex/cm-bea.sty', 'assets/fonts/fandol/*.otf', 'content/**/*.md') }}
           restore-keys: latex-${{ runner.os }}-
+      - name: Verify math fonts before precompiling the catalogue
+        run: node --import tsx --test --test-name-pattern="standard LaTeX" scripts/math.test.ts
       - run: node --import tsx scripts/precompile-math.ts
       - run: npm test
       - name: Build reader tree locally without updating any branches
@@ -108,6 +111,9 @@ jobs:
           preview=$!
           trap 'kill "$preview"' EXIT
           node scripts/verify-tools.mjs
+      - name: Record initial search page and on-demand index sizes
+        if: always() && steps.build.outcome == 'success'
+        run: wc -c dist/search/index.html dist/search/*/index.json
       - run: npm run verify
         if: success() || (failure() && steps.build.outcome == 'success')
       - run: node scripts/course-capacity.mjs --final
