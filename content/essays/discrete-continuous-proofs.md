@@ -1381,4 +1381,4 @@ $$
 | §15 本质差异 | §15逐项索引 | 更正“维数导致绝对收敛”和“级数特有”的过强表述。 |
 | §16 统一视角 | §16.1—§16.6 | 条件收敛不等于计数测度有限积分；补全时标稠密点定义。 |
 
-本讲义以原上传文件为内容清单，正文证明独立写出。以下仅供核对标准名称与约定，不代替文中的证明：[NIST DLMF：Gamma函数渐近展开](https://dlmf.nist.gov/5.11)、[Jonathan Pila：Note on Carlson's theorem](https://people.maths.ox.ac.uk/pila/carlson.pdf)、[Martin Bohner 与 Allan Peterson：The Time Scales Calculus](https://www.math.unl.edu/~apeterson1/pub/bpexp.pdf)。
+本讲义以原上传文件为内容清单，正文证明独立写出。以下仅供核对标准名称与约定，不代替文中的证明：[NIST DLMF：Gamma函数渐近展开](https://dlmf.nist.gov/5.11)、[Jonathan Pila：Note on Carlson's theorem](https://people.maths.ox.ac.uk/pila/carlson.pdf)、[Martin Bohner 与 Allan Peterson：The Time Scales Calculus](https://web.mst.edu/~bohner/sample.pdf#page=9)。

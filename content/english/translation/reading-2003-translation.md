@@ -24,7 +24,7 @@ The latest revolution isn’t simply a matter of gentlemen reading other gentlem
 
 **第 3 段**
 
-Among the firms making the biggest splash in the new world is Straitford, Inc., a private intelligence-analysis firm based in Austin, Texas. Straitford makes money by selling the results of spying (covering nations from Chile to Russia) to corporations like energy-services firm McDermott International. Many of its predictions are available online at www.Straitford.com.
+Among the firms making the biggest splash in the new world is Straitford, Inc., a private intelligence-analysis firm based in Austin, Texas. Straitford makes money by selling the results of spying (covering nations from Chile to Russia) to corporations like energy-services firm McDermott International. Many of its predictions are available online at [www.Straitford.com](https://worldview.ranenetwork.com/ "保留试卷原文拼写，前往 Stratfor 现用的 RANE Worldview 网站").
 
 **直译**　在这个新领域中，影响最大的公司之一是Straitford 公司，一家总部位于得克萨斯州奥斯汀的私营情报分析公司。它把情报搜集成果—— 涉及从智利到俄罗斯等国家—— 卖给麦克德莫特国际公司这样的能源服务企业，以此赚钱。它的许多预测可在www.Straitford.com 上查到。
 
