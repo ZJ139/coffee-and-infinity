@@ -68,11 +68,10 @@ async function preview(bytes, job, xe) {
   savePDF.href = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
   savePDF.hidden = false;
   if (xe) {
-    // XeTeX embeds the Fandol CJK fonts as Adobe-GB1 CID-keyed CFF.
-    // PDF.js path rendering (disableFontFace below) cannot draw those
-    // glyphs, so Chinese came out blank in the canvas preview even
-    // though the PDF itself is correct. Hand XeTeX PDFs to the
-    // browser's built-in PDF renderer, which draws them correctly.
+    // Hand XeTeX PDFs to the browser's built-in PDF renderer. The
+    // bundled Fandol fonts are de-CID-converted so they embed as
+    // Identity-H with ToUnicode (see scripts/latex/decid-fandol.py);
+    // the native renderer draws them reliably on every platform.
     // English pdfLaTeX documents keep the PDF.js canvas preview.
     if (!nativePreview) {
       nativePreview = document.createElement('iframe');
@@ -182,7 +181,7 @@ function compile() {
   }
   try {
     // Start each run in a fresh virtual filesystem. Abort loops by terminating it.
-    worker = new Worker(new URL(xe ? './runtime-xe/worker.js?engine=xetex' : './runtime/worker.js',import.meta.url));
+    worker = new Worker(new URL(xe ? './runtime-xe/worker.js?engine=xetex&v=3' : './runtime/worker.js',import.meta.url));
     timer = setTimeout(() => finish('加载超时，请检查网络后重试。'),xe ? 240000 : 90000);
     worker.onerror = () => finish('引擎加载失败，请检查网络和设备可用内存后重试。');
     let pass = 0, stage = 'tex', xeLog = '';
@@ -219,7 +218,7 @@ function compile() {
           const xdv = data.pdf;
           worker.terminate();
           note('正在把排版结果转换为 PDF…');
-          worker = new Worker(new URL('./runtime-xe/worker.js?engine=dvipdfm',import.meta.url));
+          worker = new Worker(new URL('./runtime-xe/worker.js?engine=dvipdfm&v=3',import.meta.url));
           worker.onerror = () => finish('PDF 转换引擎加载失败，请检查网络和设备可用内存后重试。');
           worker.onmessage = event => {
             if (event.data.result === 'ok' && !event.data.cmd) {

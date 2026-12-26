@@ -46,7 +46,7 @@ function runWorker(engine, messages) {
       },
       location: { href: root + 'worker.js?engine=' + engine, search: '?engine=' + engine },
       async fetch(url) {
-        const href = new URL(url, root).href;
+        const href = new URL(url, root).href.split('?')[0];
         assert.ok(assets.has(href), 'Unexpected request to ' + href);
         return new Response(assets.get(href), {
           headers: { 'Content-Type': href.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' }
@@ -108,6 +108,13 @@ assert.ok(bytes.subarray(-16).includes('%%EOF'));
 // Chinese glyphs and normal-weight Latin Modern Math must be embedded;
 // no bold math font may appear.
 assert.ok(bytes.includes('FandolSong'), 'Fandol Song not embedded');
+// The bundled Fandol fonts are de-CID-converted (see decid-fandol.py).
+// The CID-keyed originals embed as Adobe-GB1 without ToUnicode and
+// render blank in PDF.js/Poppler; require Identity-H + ToUnicode.
+assert.ok(!bytes.includes('Adobe-GB1') && !bytes.includes('/Ordering(GB1)'),
+  'CID-keyed Adobe-GB1 font embedded');
+assert.ok((bytes.toString('latin1').match(/\/ToUnicode/g) || []).length >= 4,
+  'missing ToUnicode maps');
 assert.ok(bytes.includes('LatinModernMath-Regular'), 'Latin Modern Math not embedded');
 assert.ok(!/LatinModernMath-Bold|CMMI.*[Bb]old|Math-Bold/.test(bytes.toString('latin1')),
   'bold math font embedded');
@@ -121,6 +128,39 @@ assert.match(editor, /nativePreview/, 'native XeTeX preview missing');
 assert.match(editor, /preview\(new Uint8Array\(data\.pdf\),job,xe\)/,
   'XeTeX flag not passed to preview');
 console.log('Native XeTeX preview route verified');
+
+// Exact editor-prepared form of a user's Chinese document: 12pt article,
+// amsmath/amssymb before ctex, font setup injected before
+// \begin{document} with unicode-math last (see editor.js prepareXe).
+const userDoc = String.raw`\documentclass[12pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[UTF8,fontset=none]{ctex}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Regular.otf]
+\setCJKmonofont{FandolHei-Regular.otf}
+\setCJKfamilyfont{zhsong}{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
+\setCJKfamilyfont{zhhei}{FandolHei-Regular.otf}
+\setCJKfamilyfont{zhkai}{FandolSong-Regular.otf}
+\setCJKfamilyfont{zhfs}{FandolHei-Regular.otf}
+\providecommand{\songti}{\CJKfamily{zhsong}}
+\providecommand{\heiti}{\CJKfamily{zhhei}}
+\providecommand{\kaishu}{\CJKfamily{zhkai}}
+\providecommand{\fangsong}{\CJKfamily{zhfs}}
+\usepackage{unicode-math}
+\setmathfont{latinmodern-math.otf}
+\begin{document}
+\section*{问题}
+设 $A,B$ 为复方阵，满足 $A^2B=A$。证明 $A^2B=ABA$。
+\section*{解答}
+由 $A=A^2B$ 得 $\operatorname{im}A\subseteq\operatorname{im}A^2\subseteq\operatorname{im}A$，故 $\operatorname{rank}A^2=\operatorname{rank}A$。证毕。
+\end{document}`;
+const userResult = await compileXe(userDoc);
+assert.equal(userResult.result, 'ok', userResult.log);
+const userBytes = Buffer.from(new Uint8Array(userResult.pdf));
+assert.ok(userBytes.includes('FandolSong-Regular-Identity-H'), 'user doc: Fandol not Identity-H');
+assert.ok(!userBytes.includes('/Ordering(GB1)'), 'user doc: Adobe-GB1 embedded');
+assert.ok(userBytes.includes('LatinModernMath-Regular'), 'user doc: math font missing');
+console.log('Editor-prepared Chinese document verified,', userBytes.length, 'bytes');
 
 const missing = await compileXe(String.raw`\documentclass{article}
 \usepackage{NotInstalledHere}

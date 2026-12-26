@@ -87,6 +87,10 @@ add('tex/latex/ctex/fd', /\.(fd|def)$/);
 // first Chinese compile download bounded; editor.js maps italic, sans
 // bold, Kai and Fang requests onto these three files.
 add('fonts/opentype/public/fandol', /^Fandol(Song-Regular|Song-Bold|Hei-Regular)\.otf$/);
+// NOTE: the shipped bundle replaces these three files with de-CID
+// conversions (scripts/latex/decid-fandol.py). The CID-keyed originals
+// embed as Adobe-GB1 without ToUnicode and render Chinese blank in
+// PDF.js/Poppler. Re-run the conversion after repacking.
 // Latin text and mathematics: Latin Modern Roman/Sans/Mono and
 // Latin Modern Math at their normal weight. No bold math font is bundled.
 add('fonts/opentype/public/lm-math', /\.otf$/);
