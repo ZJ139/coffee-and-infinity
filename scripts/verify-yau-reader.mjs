@@ -41,6 +41,8 @@ async function linksAndDownload(page, base, file) {
   const open = await directory(page,base,course,'a[data-open-yau]:visible');
   assert.equal(await page.locator('.lecture-toc-chapter').count(),13,'Yau chapters');
   assert.equal(await page.locator('.lecture-toc-chapter .na-line').count(),53,'Yau lessons');
+  const targets=await page.locator('.lecture-toc-chapter .na-line a').evaluateAll(links=>links.map(a=>a.href));
+  assert.deepEqual(targets,Array.from({length:53},(_,i)=>new URL(course+'reader.html#l'+(i+1),base).href));
   const save = page.locator('a[download][href*="reader.html"]:visible').first();
   const expected = new URL(course+'reader.html',base);
   for (const link of [open,save]) {
@@ -109,7 +111,7 @@ async function checkFonts(page, tag) {
       return {
         body,
         face:document.documentElement.dataset.mathFace,
-        cjk: !cjk || (body.includes(cjk) && await loaded(cjk,'定理')),
+        cjk: !cjk || (body.includes(cjk+'Extra') && await loaded(cjk,'定理') && await loaded(cjk+'Extra','蛇歧')),
         type:css.fontFamily.split(',')[0].trim().replace(/["']/g,''),
         glyph:glyph.width>0 && glyph.height>0 && await loaded(family,letter.textContent,css.fontStyle),
         formulas:article.querySelectorAll('.katex').length,
@@ -165,6 +167,17 @@ export async function verifyYauReader(browser,base,output) {
         await settle(page);
         await checkToc(page,width>900);
         await checkFonts(page,tag);
+        if (width===1024) {
+          // Match portrait to landscape rotation while the reader stays on the same lesson.
+          for (const [w,h,open] of [[768,1024,false],[1024,768,true]]) {
+            await page.setViewportSize({width:w,height:h});
+            await page.locator('#menub[aria-expanded="'+open+'"]').waitFor();
+            await settle(page);
+            assert.equal(await page.locator('#side').isVisible(),open);
+            assert.ok(page.url().endsWith('#l17'));
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+          }
+        }
         if (output) await page.screenshot({path:join(output,tag+'.png')});
         assert.deepEqual(errors,[],tag+' JS or offline errors');
         console.log('Yau reader verified',tag,'53 lessons, directory, body fonts and math');
