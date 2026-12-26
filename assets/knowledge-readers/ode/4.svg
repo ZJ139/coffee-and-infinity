@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 320" preserveAspectRatio="xMidYMid meet" lang="zh-CN" role="img" aria-labelledby="ode4-title ode4-desc" font-family="Latin Modern Roman, Times New Roman, serif" font-size="32" stroke-linecap="round" stroke-linejoin="round">
+<title id="ode4-title">零端点问题的 Green 函数</title>
+<desc id="ode4-desc">固定 0 &lt; s &lt; π。G(x, s) 在 0 和 π 两端为零。在 x = s 处，图像达到峰值 s(π − s)/π，斜率由 (π − s)/π 变为 −s/π，右导数减左导数等于 −1。</desc>
+<rect width="580" height="320" fill="#FFFFFF"/>
+<path fill="none" stroke="#141413" stroke-width="2" d="M32 260 H533 M62 273 V53"/>
+<path fill="#141413" d="M544.9 260L526.9 266L530.68 260L526.9 254Z"/>
+<path fill="#141413" d="M62 42.1L68 60.1L62 56.32L56 60.1Z"/>
+<text x="560" y="269" font-size="32" font-style="italic" fill="#141413" text-anchor="middle">x</text>
+<text x="62" y="30" font-size="32" font-style="normal" fill="#141413" text-anchor="middle"><tspan font-style="italic">G</tspan>(<tspan font-style="italic">x</tspan>, <tspan font-style="italic">s</tspan>)</text>
+<path fill="none" stroke="#141413" stroke-width="1.85" d="M220.12 96.434V268"/>
+<path fill="none" stroke="#10136B" stroke-width="4.3" d="M62 260L220.12 96.434L482.973 260"/>
+<circle cx="220.12" cy="96.434" r="6.6" fill="#D97757"/>
+<circle cx="62" cy="260" r="4.5" fill="#141413"/>
+<circle cx="482.973" cy="260" r="4.5" fill="#141413"/>
+<text x="46" y="296" font-size="32" font-style="normal" fill="#141413" text-anchor="middle">0</text>
+<text x="220.12" y="296" font-size="32" font-style="italic" fill="#141413" text-anchor="middle">s</text>
+<text x="482.973" y="296" font-size="32" font-style="italic" fill="#141413" text-anchor="middle">π</text>
+</svg>

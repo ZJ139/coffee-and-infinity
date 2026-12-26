@@ -1,0 +1,877 @@
+% !TeX program = xelatex
+% UTF-8。推荐安装完整版 TeX Live，用 XeLaTeX 编译两次。所有图形均由 TikZ 绘制。
+% 精确重现字体：将 FZSSJW.TTF 和 SourceSerif4-Regular.ttf 放在本文件旁，
+% 或在本机安装方正书宋简体（FZShuSong-Z01S）及 Source Serif 4 的静态常规体。
+% 若缺字体，分别回退到 Fandol 宋体及 Latin Modern Roman，换行与页数可能变化。
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath}
+\usepackage{xeCJK}
+\usepackage{unicode-math}
+\IfFileExists{SourceSerif4-Regular.ttf}
+  {\setmainfont{SourceSerif4-Regular.ttf}[Ligatures=TeX]}
+  {\IfFontExistsTF{Source Serif 4}
+   {\setmainfont{Source Serif 4}[Ligatures=TeX]}
+   {\setmainfont{Latin Modern Roman}[Ligatures=TeX]}}
+\IfFileExists{FZSSJW.TTF}
+  {\setCJKmainfont{FZSSJW.TTF}}
+  {\IfFontExistsTF{FZShuSong-Z01S}
+   {\setCJKmainfont{FZShuSong-Z01S}}
+   {\setCJKmainfont{FandolSong-Regular.otf}}}
+\setmathfont{latinmodern-math.otf}
+\usepackage[a4paper,margin=23mm,headheight=23pt,headsep=25pt,footskip=30pt]{geometry}
+\usepackage{fancyhdr,titlesec,indentfirst,booktabs,array,tabularx,needspace}
+\usepackage[table]{xcolor}
+\usepackage{tikz,tcolorbox}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\definecolor{Navy}{HTML}{10136B}
+\definecolor{Terra}{HTML}{D97757}
+\definecolor{Ochre}{HTML}{A9482A}
+\definecolor{Ink}{HTML}{141413}
+\definecolor{Mist}{HTML}{EDEFF8}
+\definecolor{Apricot}{HTML}{F5A080}
+\usepackage[unicode,colorlinks=true,linkcolor=Ochre,bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\hypersetup{pdftitle={常微分方程专题讲义},pdfsubject={解的存在唯一性、线性方程组、稳定性理论、相平面分析、边值问题}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\hyperlink{beginning}{\textcolor{Navy}{常微分方程专题讲义}}}
+\fancyhead[R]{\small\color{Navy}\nouppercase{\leftmark}}
+\fancyfoot[C]{\color{Navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to \headwidth{\color{Navy}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\sectionmark}[1]{\markboth{\textcolor{Ochre}{\thesection}\quad #1}{}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3.6pt plus .3pt minus .8pt}
+\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{1.8em}
+\titleformat{\section}[block]{\normalfont\fontsize{17}{23}\selectfont\color{Navy}}{\textcolor{Ochre}{\thesection}}{.7em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}[block]{\normalfont\fontsize{13.2}{18.6}\selectfont\color{Navy}}{\textcolor{Ochre}{\thesubsection}}{.7em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{5pt}
+\raggedbottom
+\widowpenalty=9500
+\clubpenalty=9500
+\newcommand{\bodytype}[2]{\fontsize{#1}{#2}\selectfont
+  \setlength{\abovedisplayskip}{7pt plus 1pt minus 2pt}
+  \setlength{\belowdisplayskip}{7pt plus 1pt minus 2pt}
+  \setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}
+  \setlength{\belowdisplayshortskip}{5pt plus 1pt minus 2pt}}
+\newcommand{\normalbody}{\bodytype{10.6}{16.5}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\lead}[1]{\par\addvspace{5pt}\noindent\textcolor{Ochre}{#1。}\enspace\ignorespaces}
+\newcommand{\proofidea}{\lead{证明思路}}
+\newcommand{\solution}{\lead{解}}
+\newcommand{\hint}{\lead{想法}}
+\newcommand{\pit}[1]{\par\noindent\textcolor{Navy}{#1}\enspace\ignorespaces}
+\newcounter{result}[section]
+\newcounter{example}[section]
+\renewcommand{\theresult}{\thesection.\arabic{result}}
+\renewcommand{\theexample}{\thesection.\arabic{example}}
+\newcommand{\thm}[1]{\par\addvspace{7pt}\refstepcounter{result}\noindent\textcolor{Ochre}{定理 \theresult}\enspace\textcolor{Navy}{#1。}\enspace\ignorespaces}
+\newcommand{\ex}[1]{\par\addvspace{8pt}\refstepcounter{example}\label{ex:\theexample}\noindent{\fontsize{11.4}{16}\selectfont\textcolor{Ochre}{例 \theexample}\enspace\textcolor{Navy}{#1。}}\enspace\ignorespaces}
+\newcommand{\figline}[1]{\par\smallskip\begingroup\centering\small\color{Navy} #1\par\endgroup\smallskip}
+\newcommand{\openpage}[1]{\clearpage\normalbody\subsection{#1}}
+\newcommand{\unit}[2]{\clearpage\normalbody\section{#1}\label{#2}}
+\tcbset{lecture/.style={arc=6pt,boxrule=.94pt,colframe=Navy,colback=white,colupper=Ink,
+  boxsep=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt,before skip=7pt,after skip=5pt}}
+\newenvironment{keyresult}[1]{\begin{tcolorbox}[lecture]
+  \refstepcounter{result}\noindent{\fontsize{12.2}{16.5}\selectfont\color{Navy}#1}\hfill
+  {\small\color{Ochre}定理 \theresult}\par\nobreak\vskip 2pt\noindent\ignorespaces}{\end{tcolorbox}}
+\newenvironment{exercise}[2]{\begin{tcolorbox}[lecture,colframe=Terra,arc=7pt,top=15pt,bottom=16pt,left=15pt,right=15pt,before skip=17pt,after skip=8pt]
+  \hypertarget{q#1}{}{\color{Ochre}第 #1 题}\quad\textcolor{Navy}{#2}\hfill
+  \hyperlink{a#1}{\small 查看解答}\par\nobreak\vskip 6pt\noindent\ignorespaces}{\end{tcolorbox}}
+\newcommand{\answer}[2]{\par\addvspace{12pt}\noindent\hypertarget{a#1}{}{\color{Ochre}第 #1 题}\quad\textcolor{Navy}{#2}\hfill\hyperlink{q#1}{\small 返回题目}\par\nobreak\noindent\ignorespaces}
+\newcommand{\saddlepic}{%
+\begin{tikzpicture}[x=13mm,y=13mm,font=\small,
+  ax/.style={line width=.32pt,-{Stealth[length=1.65mm,width=1.1mm]}},
+  flow/.style={Navy,line width=.48pt,postaction={decorate},decoration={
+    markings,mark=at position .675 with {\arrow{Stealth[length=1.85mm,width=1.25mm]}}}}]
+  \draw[ax] (-2.34,0)--(2.34,0) node[right,inner sep=1pt] {$x$};
+  \draw[ax] (0,-1.78)--(0,1.82) node[right,inner sep=1pt] {$y$};
+  \foreach \s in {-1,1}{
+    \draw[flow,Terra,line width=.72pt] (0,0)--({1.65*\s},{1.65*\s});
+    \draw[flow,Terra,line width=.72pt] ({-1.65*\s},{1.65*\s})--(0,0);
+    \foreach \a in {.88,1.48}{
+      \pgfmathsetmacro{\spanx}{sqrt(1.65*1.65-\a*\a)}
+      \draw[flow] plot[domain=-1.65:1.65,samples=47,variable=\t]
+        ({\s*sqrt(\a*\a+\t*\t)},{\s*\t});
+      \draw[flow] plot[domain=-\spanx:\spanx,samples=47,variable=\t]
+        ({\s*\t},{\s*sqrt(\a*\a+\t*\t)});
+    }
+  }
+  \fill[Ochre] (0,0) circle[radius=1.3pt];
+\end{tikzpicture}%
+}
+
+\newcommand{\duffingpic}{%
+\begin{tikzpicture}[x=25mm,y=25mm,font=\small,
+  ax/.style={line width=.32pt,-{Stealth[length=1.65mm,width=1.1mm]}},
+  flow/.style={Navy,line width=.46pt,postaction={decorate},decoration={
+    markings,mark=at position .25 with {\arrow{Stealth[length=1.9mm,width=1.2mm]}},
+    mark=at position .75 with {\arrow{Stealth[length=1.9mm,width=1.2mm]}}}}]
+  \draw[ax] (-1.80,0)--(1.80,0) node[right,inner sep=1pt] {$x$};
+  \draw[ax] (0,-.98)--(0,.98) node[right,inner sep=1pt] {$y$};
+  \foreach \s in {-1,1}{
+    \draw[flow] plot[domain=0:180,samples=101,variable=\t]
+      ({\s*sqrt(2.32)*cos(\t)},{-\s*sin(\t)*sqrt(1.16*(.32+2.32*cos(\t)*cos(\t)))});
+    \draw[flow,Terra,line width=.78pt] plot[domain=-90:90,samples=97,variable=\t]
+      ({\s*sqrt(2)*cos(\t)},{-\s*sin(2*\t)/sqrt(2)});
+    \draw[flow] plot[domain=0:360,samples=101,variable=\t]
+      ({\s*sqrt(1+.68*cos(\t))},{-\s*.68*sin(\t)/sqrt(2)});
+    \fill[Ochre] (\s,0) circle[radius=1.3pt] node[below,inner sep=2pt] {$\s$};
+  }
+  \fill[Ochre] (0,0) circle[radius=1.3pt];
+\end{tikzpicture}%
+}
+
+\newcommand{\cyclepic}{%
+\begin{tikzpicture}[x=15mm,y=15mm,font=\small,
+  ax/.style={line width=.32pt,-{Stealth[length=1.65mm,width=1.1mm]}},
+  flow/.style={Navy,line width=.48pt,postaction={decorate},decoration={
+    markings,mark=at position .53 with {\arrow{Stealth[length=1.8mm,width=1.2mm]}}}}]
+  \draw[ax] (-1.82,0)--(1.82,0) node[right,inner sep=1pt] {$x$};
+  \draw[ax] (0,-1.47)--(0,1.47) node[right,inner sep=1pt] {$y$};
+  \foreach \a in {0,90,180,270}{
+    \draw[flow,Terra,line width=.8pt] (\a:1) arc[start angle=\a,delta angle=90,radius=1];
+    \draw[flow] plot[domain=-2.25:1.14,samples=76,variable=\t]
+      ({\a+20+deg(\t)}:{1/sqrt(1+exp(-2*\t))});
+  }
+  \foreach \a in {22,136,202,316}{
+    \draw[flow] plot[domain=.235:1.30,samples=75,variable=\t]
+      ({\a+deg(\t-.235)}:{1/sqrt(1-exp(-2*\t))});
+  }
+  \fill[Ochre] (0,0) circle[radius=1.3pt];
+\end{tikzpicture}%
+}
+\begin{document}
+\color{Ink}\normalbody\arrayrulecolor{Navy}
+\markboth{专题导读}{}
+\hypertarget{beginning}{}\pdfbookmark[1]{专题导读}{intro}
+\begingroup\centering\setlength{\parskip}{0pt}
+{\color{Navy}Coffee \& Infinity\par}\vspace{8pt}
+{\fontsize{23}{29}\selectfont\color{Navy}常微分方程专题讲义\par}
+\vspace{8pt}{\large\color{Ochre} 从初值问题到两点边值问题\par}
+\vspace{7pt}{\small 核心定理、证明思路与十五道例题\par}
+\endgroup
+\vspace{16pt}
+
+\noindent\textcolor{Navy}{导读。}\quad 同一个微分方程，给定一个时刻的位置和速度，往往能确定唯一的运动。若只给出两个时刻的位置，结果可能完全不同。先用一个振子看清差别，再分别研究解能存在多久、怎样计算、受到扰动后会怎样变化。
+
+\section*{一个方程，五个问题}
+考虑无阻尼振子 $u''+u=0$。记速度为 $v=u'$，则
+\[
+ \binom{u}{v}'=\begin{pmatrix}0&1\\-1&0\end{pmatrix}\binom{u}{v},
+ \qquad u(t)=a\cos t+b\sin t.
+\]
+初值 $u(0)=a$ 和 $u'(0)=b$ 恰好确定两个常数。把初值稍微改动，两个运动之间的距离会怎样变化？设位置差为 $w$，则 $w''+w=0$，因而
+\[
+ \frac{\mathrm d}{\mathrm dt}\bigl(w^2+(w')^2\bigr)=2w'(w+w'')=0.
+\]
+两条解在相平面中的距离始终等于初始距离。特别地，原点稳定，但附近的非零解不会趋向原点。对非零初值，相点 $(u,v)$ 沿圆周顺时针运动。零初值对应静止的原点。
+
+现在把条件改为 $u(0)=0$ 和 $u(T)=c$，只剩一个方程 $b\sin T=c$。若 $T=\pi/2$，有唯一解 $u=c\sin t$。若 $T=\pi$，则 $c\ne0$ 时无解，$c=0$ 时任意 $b$ 都可以。可见，两个条件能否独立地确定两个常数，取决于条件放在哪里。
+
+\section*{目次}
+\begingroup\renewcommand{\arraystretch}{1.34}
+\noindent\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+\textcolor{Navy}{专题} & \textcolor{Navy}{读完后能回答的问题} & \textcolor{Navy}{页码}\\
+\midrule
+\hyperref[ivp]{1.\enspace \textcolor{Navy}{解的存在唯一性}} & 两条解能从同一点出发吗？解能延拓多远？ & \pageref{ivp}\\
+\hyperref[linear]{2.\enspace \textcolor{Navy}{线性方程组}} & 怎样由一组齐次解算出受外力作用的解？ & \pageref{linear}\\
+\hyperref[stable]{3.\enspace \textcolor{Navy}{稳定性理论}} & 小扰动会一直很小，还是会逐渐消失？ & \pageref{stable}\\
+\hyperref[phase]{4.\enspace \textcolor{Navy}{相平面分析}} & 怎样判断轨线的方向、分界线和周期运动？ & \pageref{phase}\\
+\hyperref[bvp]{5.\enspace \textcolor{Navy}{边值问题}} & 哪些边界条件会导致无解或多解？ & \pageref{bvp}\\
+\hyperref[review]{\textcolor{Navy}{专题自测}} & 五道短题与\hyperref[sol]{参考解答} & \pageref{review}\\
+\bottomrule
+\end{tabularx}\par\endgroup
+\medskip
+\begin{tcolorbox}[lecture,colback=Navy,colupper=white,top=9pt,bottom=9pt,left=12pt,right=12pt]
+\textcolor{Apricot}{读例题时。}\enspace 先遮住解答，试着说出题目中哪个条件起关键作用。比如把 $u'(0)$ 换成 $u(\pi)$ 后，哪一个常数不再能被确定？能说清这一步，再读定理的证明会容易得多。
+\end{tcolorbox}
+\unit{解的存在唯一性}{ivp}
+\subsection{把微分方程改写成积分方程}
+考虑 $x(t)\in\R^n$ 的初值问题
+\begin{equation}\label{eq:ivp}
+ x'=f(t,x),\qquad x(t_0)=x_0.
+\end{equation}
+当 $f$ 连续时，对方程积分，或对下式求导，可知求解 \eqref{eq:ivp} 等价于求连续函数 $x$ 使
+\begin{equation}\label{eq:integral}
+ x(t)=x_0+\int_{t_0}^t f(s,x(s))\dd s.
+\end{equation}
+这个改写的好处是，右边可以先代入一条猜测的曲线，再用积分给出一条新曲线。两条曲线即使不能求导，也能比较它们之间的最大距离。
+
+设 $a,b>0$，闭柱体 $D=\{(t,x):|t-t_0|\le a,\ \norm{x-x_0}\le b\}$ 位于方程的定义域内。若 $f$ 在 $D$ 上连续，记 $M=\max_D\norm{f}$。取 $0<h\le a$ 且 $Mh\le b$，令 $I=[t_0-h,t_0+h]$。这里 $Mh$ 是以最大速度运动 $h$ 个时间单位所能走过的距离上界。
+
+\thm{Peano 存在定理}在上述条件下，问题 \eqref{eq:ivp} 在 $I$ 上至少有一个解。这个结论只用到连续性，没有断言解的条数。
+
+\proofidea 从初值向两边作 Euler 折线，每小段都取该段出发点的斜率。折线斜率的范数不超过 $M$，所以整族折线一致有界且等度连续。由 Arzelà--Ascoli 定理，网格趋于零时可选出一致收敛的子列。由于 $f$ 在 $D$ 上一致连续，用小段起点的斜率代替实际斜率所造成的积分误差一致趋于零。取极限就得到 \eqref{eq:integral}。
+
+\begin{keyresult}{Picard--Lindelöf 局部存在唯一性定理}
+若再有常数 $L\ge0$ 使得对 $D$ 中同一时刻的任意两点都有
+\[
+ \norm{f(t,x)-f(t,y)}\le L\norm{x-y},
+\]
+则 \eqref{eq:ivp} 有唯一的局部解。称上式为 $f$ 对状态变量 $x$ 的 Lipschitz 条件。
+\end{keyresult}
+\proofidea 必要时缩小 $h$，使 $q=Lh<1$。在连续函数空间中取闭球
+$B=\{u:\max_I\norm{u(t)-x_0}\le b\}$，把 \eqref{eq:integral} 右边记为 $(Tu)(t)$。直接估计得
+\[
+ \norm{Tu-x_0}_{\infty}\le Mh\le b,\qquad
+ \norm{Tu-Tv}_{\infty}\le q\norm{u-v}_{\infty}.
+\]
+第一式保证迭代不离开 $B$，第二式保证两次迭代的差按几何级数衰减。$B$ 在一致范数下完备，由压缩映射原理，$T$ 有唯一不动点。任一过初值的解在充分短的时间内都落在这个球中，故局部唯一。
+ 
+\lead{迭代的误差}令 $u_{k+1}=Tu_k$，$u_0\in B$。若极限为 $x$，把相邻两次迭代之差逐项相加，便有
+\[
+ \norm{x-u_k}_\infty\le\sum_{j=k}^\infty\norm{u_{j+1}-u_j}_\infty
+ \le\frac{q^k}{1-q}\norm{u_1-u_0}_\infty .
+\]
+只要第一次迭代算完，就能估计还要迭代多少次才能达到指定精度。
+
+\lead{怎样验条件}若 $D_x f$ 连续，在闭柱体上取其算子范数的最大值即可作为 $L$，因为固定 $t$ 后可以沿 $x$ 到 $y$ 的线段积分。这里并不要求 $f$ 对 $t$ 可导。
+
+\openpage{初值误差与最大存在区间}
+\begin{keyresult}{Gronwall 不等式}
+设 $u,b$ 在 $[t_0,T]$ 上连续且非负，$A\ge0$ 为常数。如果
+\[
+ u(t)\le A+\int_{t_0}^t b(s)u(s)\dd s,\qquad
+ \text{则}\quad u(t)\le A\exp\left(\int_{t_0}^t b(s)\dd s\right).
+\]
+\end{keyresult}
+\proofidea 记第一个不等式的右边为 $v(t)$，则 $v'=bu\le bv$。乘以积分因子 $\exp(-\int_{t_0}^t b(s)\dd s)$ 后，乘积的导数非正。由 $v(t_0)=A$ 即得结论。整个过程没有除以 $A$，所以 $A=0$ 时仍然有效。
+
+\lead{两个初值的距离}设 $x,y$ 为同一方程的两条解，在共同区间内满足 $\norm{f(t,x(t))-f(t,y(t))}\le L\norm{x(t)-y(t)}$。将两个积分方程相减，令 $u(t)=\norm{x(t)-y(t)}$，得到
+\begin{equation}\label{eq:gr}
+ \norm{x(t)-y(t)}\le \norm{x(t_0)-y(t_0)} e^{L|t-t_0|}.
+\end{equation}
+向左的时间可通过反向计时处理。初值相同就得到唯一性。初值不同时，这个界说明在固定的有限时间内初值误差可控。由于右边可能随时间增长，它不能直接证明稳定性。
+
+\thm{解的延拓}设 $f$ 在开集 $\Omega\subset\R\times\R^n$ 上连续，且在每一点附近对 $x$ 有一致的局部 Lipschitz 常数。过给定初值的解有唯一的最大存在区间 $(\alpha,\beta)$。若 $\beta<\infty$，则当 $t\uparrow\beta$ 时，$(t,x(t))$ 最终离开 $\Omega$ 的每个紧子集。
+
+\proofidea 由唯一性，所有局部解可在重叠部分拼接。若有 $t_k\uparrow\beta$ 且 $(t_k,x(t_k))$ 留在同一紧集内，取子列使之收敛到 $\Omega$ 内的一点。在该点附近选定一个小闭柱体，对充分大的 $k$，从 $(t_k,x(t_k))$ 出发都能解出一段长度统一为正的时间。这就能越过 $\beta$，与最大性矛盾。
+
+\lead{一个常用推论}若 $\Omega=\R\times\R^n$，且 $\norm{f(t,x)}\le a(t)+b(t)\norm{x}$，其中 $a,b$ 非负连续，则解在全实轴上存在。事实上，对任意有限的 $T>t_0$，在解已存在且 $t_0\le t\le T$ 的范围内有
+\[
+ \norm{x(t)}\le\left(\norm{x_0}+\int_{t_0}^T a(s)\dd s\right)
+             \exp\left(\int_{t_0}^T b(s)\dd s\right).
+\]
+因此有限右端点处不可能离开所有紧集。向左同理。若定义域本身有边界，还必须检查解是否靠近边界。
+
+\ex{从迭代读出解}求 $y'=t+y,\ y(0)=0$ 的前三次 Picard 迭代，并求极限。
+
+\solution 取 $y_0=0$，递推式是 $y_{k+1}=t^2/2+\int_0^t y_k(s)\dd s$。每一步恰好多出一项，故
+\[
+ y_1=\frac{t^2}{2!},\quad y_2=\frac{t^2}{2!}+\frac{t^3}{3!},\quad
+ y_3=\frac{t^2}{2!}+\frac{t^3}{3!}+\frac{t^4}{4!}.
+\]
+归纳得 $y_k=\sum_{j=2}^{k+1}t^j/j!$。级数在每个有界闭区间上一致收敛，故 $y=e^t-1-t$。回代可见 $y'=e^t-1=t+y$，且初值为零。
+
+在 $|t|\le 1/2$ 上，可取 $q=1/2$，且 $\norm{y_1-y_0}_\infty=1/8$，所以 $\norm{y-y_k}_\infty\le 2^{-k-2}$。例如要把绝对误差控制在 $10^{-3}$ 以内，按这个估计做八次就够了。实际的阶乘余项衰减更快。
+
+\openpage{连续性、唯一性和全局存在的区别}
+\ex{可以在原点等多久}考虑 $y'=2\sqrt{|y|},\ y(0)=0$。求出 $t\ge0$ 上的全部解。
+
+\hint 连续性已经保证有解。若一开始就除以 $\sqrt{|y|}$，会把解等于零的整段时间抹掉。先找出零点集，再在非零区间上分离变量。
+
+\solution 因 $y'\ge0$，所以 $t\ge0$ 时 $y(t)\ge0$。它或者始终为零，或者先在 $[0,c]$ 上为零，随后为正，其中 $c\ge0$。在 $t>c$ 时有
+\[
+ (\sqrt y)'=\frac{y'}{2\sqrt y}=1.
+\]
+由 $y(c)=0$ 和连续性，得到全部非恒零解
+\[
+ y_c(t)=\begin{cases}0,&0\le t\le c,\\(t-c)^2,&t>c.\end{cases}
+\]
+在拼接点 $c$ 处，两侧导数都为零，恰好等于方程右端。任取 $c$ 都得到一个解。这里 $2\sqrt h/h=2/\sqrt h\to\infty$，所以零点附近没有统一的 Lipschitz 常数。
+
+\lead{反过来想}缺少 Lipschitz 条件时也可能唯一。把右端改成 $-2\sqrt[3]{y}$，则 $(y^2)'=-4|y|^{4/3}\le0$。若 $y(0)=0$，由 $0\le y(t)^2\le y(0)^2=0$ 知向前只有零解。这个论证只处理了 $t\ge0$。
+
+\ex{光滑右端也会出现有限时刻爆破}求 $y'=y^2,\ y(0)=a$ 的最大存在区间。
+
+\solution 方程右端光滑，过每一点都有唯一局部解。先取 $a=0$，得全局零解。若 $a\ne0$，唯一性保证解不能碰到零解，于是
+\[
+ \left(\frac1y\right)'=-1,\qquad
+ y(t)=\frac{a}{1-at}.
+\]
+含 $0$ 的最大存在区间随 $a$ 的符号而变，具体为
+\[
+ I_a=\begin{cases}(-\infty,1/a),&a>0,\\
+ \R,&a=0,\\(1/a,\infty),&a<0.\end{cases}
+\]
+在有限端点处 $|y|\to\infty$，不能接上有限的函数值。即使同一个表达式在极点另一侧有意义，也不能把两侧合成同一个初值解的存在区间。
+
+\subsection{易错点}
+\pit{（1）把充分条件当成必要条件。}偏导数无界时，先看能否直接估计两个解的差，或利用单调性。要证明不唯一，最直接的做法是写出两个满足同一初值的不同解。
+\pit{（2）把定理给出的时间当成最大时间。}$Mh\le b$ 和 $Lh<1$ 给出一次迭代能保证的范围。例~\ref{ex:1.1} 的解在全实轴上存在，尽管压缩论证只需从短区间开始。
+\pit{（3）忽略定义域。}例如 $y'=-1,\ y(0)=1$ 若只定义在 $y>0$ 上，解 $1-t$ 在 $t=1$ 时到达边界。当 $t\uparrow1$ 时，解趋于有限值 $0$，仍不能在原定义域内继续。
+\unit{线性方程组}{linear}
+\subsection{用一组解表示所有解}
+设 $A(t)$ 为 $n$ 阶实矩阵，$g(t)\in\R^n$，二者在区间 $I$ 上连续。考虑
+\begin{equation}\label{eq:linear}
+ x'=A(t)x+g(t),\qquad x(t_0)=x_0,\qquad t_0\in I.
+\end{equation}
+在 $I$ 的任一紧子区间上，$\norm{A(t)x+g(t)}\le\norm{A(t)}\norm{x}+\norm{g(t)}$。由第一节的延拓估计，解在整个 $I$ 上存在且唯一。这里的“整个”指系数连续的区间，不能随意跨过系数的奇点。
+
+\thm{齐次解空间与基解矩阵}齐次方程 $x'=A(t)x$ 的解构成 $n$ 维线性空间。取 $n$ 个解作列组成矩阵 $X(t)$。只要某个 $t_0$ 有 $\det X(t_0)\ne0$，就称 $X$ 为基解矩阵。此时每个齐次解都能唯一写成 $X(t)c$，其中 $c$ 为常向量。
+
+\proofidea 在时刻 $t_0$ 对解取值，得到线性映射 $x(\cdot)\mapsto x(t_0)$。存在性说明它是满射，唯一性说明它是单射，因而是到 $\R^n$ 的同构。这个论证对每个时刻都成立，所以基解矩阵一旦在某时刻可逆，就处处可逆。
+
+\begin{keyresult}{Liouville 公式}
+记 $W(t)=\det X(t)$，则
+\begin{equation}\label{eq:liouville}
+ W(t)=W(t_0)\exp\left(\int_{t_0}^t\tr A(s)\dd s\right).
+\end{equation}
+\end{keyresult}
+\proofidea 由行列式的求导公式和 $X'=AX$，
+\[
+ W'=W\tr(X^{-1}X')=W\tr(X^{-1}AX)=W\tr A.
+\]
+解这个标量方程就得到 \eqref{eq:liouville}。若列解本来就线性相关，则 $W$ 恒为零，公式仍成立。迹能控制体积的变化，单个方向上是伸长还是缩短则要另作判断。
+
+\begin{keyresult}{常数变易公式}
+定义从时刻 $s$ 到 $t$ 的状态转移矩阵 $\Phi(t,s)=X(t)X(s)^{-1}$。则 \eqref{eq:linear} 的解为
+\begin{equation}\label{eq:variation}
+ x(t)=\Phi(t,t_0)x_0+\int_{t_0}^t\Phi(t,s)g(s)\dd s .
+\end{equation}
+\end{keyresult}
+\proofidea 齐次解是 $X(t)c$，有外力时让 $c$ 随时间变化。把 $x=X(t)c(t)$ 代入，两边的 $AXc$ 抵消，留下 $Xc'=g$。于是
+\[
+ c(t)=X(t_0)^{-1}x_0+\int_{t_0}^t X(s)^{-1}g(s)\dd s .
+\]
+再左乘 $X(t)$ 即得。积分中，$g(s)\dd s$ 表示短时间内外力带来的增量，这个增量还要从 $s$ 传到 $t$，所以它前面乘的是 $\Phi(t,s)$。
+
+\lead{验算}任一正确的转移矩阵都满足 $\Phi(s,s)=I_n$、$\partial_t\Phi(t,s)=A(t)\Phi(t,s)$ 以及 $\Phi(t,r)\Phi(r,s)=\Phi(t,s)$。把 $X$ 换成 $XC$，其中 $C$ 为常可逆矩阵，$\Phi$ 不变。
+
+\openpage{常系数情形下怎样算矩阵指数}
+当 $A$ 是常矩阵时，幂级数可在有界时间区间上逐项求导，故
+\[
+ e^{At}=\sum_{k=0}^{\infty}\frac{t^kA^k}{k!},\qquad
+ (e^{At})'=Ae^{At},\qquad e^{A\cdot 0}=I_n.
+\]
+由唯一性，$\Phi(t,s)=e^{A(t-s)}$。若 $A=PDP^{-1}$ 且 $D=\diag(\lambda_1,\ldots,\lambda_n)$，就有
+\[
+ e^{At}=P\diag(e^{\lambda_1t},\ldots,e^{\lambda_nt})P^{-1}.
+\]
+遇到重根或共轭复根，先试着寻找 $A$ 满足的低次多项式，常可少算许多步。
+
+\ex{重特征值与多项式因子}求方程组的解，并判断它是否趋于零。
+\[
+ x'=\begin{pmatrix}-1&2\\0&-1\end{pmatrix}x,\qquad x(0)=\binom{1}{3}.
+\]
+\hint 矩阵只有一个线性无关的特征向量。减去特征值对应的数量矩阵后，余下的矩阵平方为零。
+
+\solution 记 $A=-I_2+N$，则 $N=\left(\begin{smallmatrix}0&2\\0&0\end{smallmatrix}\right)$。由于 $-I_2$ 与 $N$ 可交换，
+\[
+ e^{At}=e^{-t}(I_2+tN)=e^{-t}\begin{pmatrix}1&2t\\0&1\end{pmatrix},
+ \qquad x(t)=e^{-t}\binom{1+6t}{3}.
+\]
+虽然第一分量在 $t=0$ 处的导数为 $5>0$，但 $te^{-t}\to0$，所以两分量最终都趋于零。一般地，若 $J=\lambda I+N$ 且 $N^m=0$，则
+\begin{equation}\label{eq:jordan}
+ e^{Jt}=e^{\lambda t}\left(I+tN+\cdots+\frac{t^{m-1}}{(m-1)!}N^{m-1}\right).
+\end{equation}
+这也说明了为什么研究稳定性时，要特别留意实部为零的特征值对应的 Jordan 块。
+
+\ex{给振子施加同频外力}求 $u''+u=\cos t,\ u(0)=u'(0)=0$ 的解。
+
+\solution 取 $x=(u,u')^{\symup{T}}$，则 $x'=Ax+g$，其中
+\[
+ A=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad
+ g=\binom{0}{\cos t},\qquad
+ e^{At}=I_2\cos t+A\sin t.
+\]
+最后一式来自 $A^2=-I_2$，把指数级数按奇偶次幂分开即可。由 \eqref{eq:variation} 取第一分量，得
+\[
+ \begin{aligned}
+ u(t)&=\int_0^t\sin(t-s)\cos s\dd s\\
+     &=\frac12\int_0^t\bigl(\sin t+\sin(t-2s)\bigr)\dd s
+       =\frac{t}{2}\sin t .
+ \end{aligned}
+\]
+第二个正弦项在 $s=t/2$ 两侧相互抵消。虽然外力有界，解的振幅仍随时间增大，这就是共振。直接代回可得 $u''=\cos t-(t/2)\sin t$，两项初值也都为零。
+
+\openpage{变系数时先找基解矩阵}
+\ex{上三角系统与不交换的系数矩阵}求初值问题
+\[
+ x'=\begin{pmatrix}0&t\\0&1\end{pmatrix}x+\binom{0}{1},
+ \qquad x(0)=\binom{0}{0}
+\]
+的解，并说明为什么不能直接把 $A(t)$ 积分后取矩阵指数。
+
+\hint 第二个方程只含 $x_2$。先解出 $x_2$，再把它代入第一个方程，就能得到齐次系统的两个列解。计算时选 $X(0)=I_2$ 最方便。
+
+\solution 先去掉外力。由 $x_2'=x_2$ 和 $x_1'=tx_2$ 得
+\[
+ x_2=c_2e^t,\qquad x_1=c_1+c_2 H(t),\qquad
+ H(t)=\int_0^t se^s\dd s=(t-1)e^t+1.
+\]
+取 $(c_1,c_2)=(1,0),(0,1)$，分别作第一、第二列。于是
+\[
+ X(t)=\begin{pmatrix}1&H(t)\\0&e^t\end{pmatrix},\qquad
+ X(t)^{-1}=\begin{pmatrix}1&-H(t)e^{-t}\\0&e^{-t}\end{pmatrix}.
+\]
+检查 $\det X=e^t$，与 $\tr A=1$ 及 \eqref{eq:liouville} 一致。用常数变易法，
+\[
+ c(t)=\int_0^t\binom{-H(s)e^{-s}}{e^{-s}}\dd s
+ =\binom{-t^2/2+t-1+e^{-t}}{1-e^{-t}}.
+\]
+最后作矩阵乘法 $x(t)=X(t)c(t)$，得到
+\[
+ x_1(t)=(t-1)e^t+1-\frac{t^2}{2},\qquad x_2(t)=e^t-1.
+\]
+求导得 $x_1'=t(e^t-1)=tx_2$，$x_2'=e^t=x_2+1$，初值也正确。
+
+\lead{直接取指数错在哪里}若所有 $A(t)$ 与 $A(s)$ 两两可交换，则 $B(t)=\int_0^t A(s)\dd s$ 与 $B'(t)$ 可交换，此时逐项求导确实有 $(e^B)'=B'e^B$。本题中 $A(t)A(s)$ 和 $A(s)A(t)$ 的右上角分别为 $t$ 和 $s$。更直接地，计算得
+\[
+ B=\begin{pmatrix}0&t^2/2\\0&t\end{pmatrix},\qquad
+ (e^B)_{12}=\frac{t}{2}(e^t-1)
+ =\frac{t^2}{2}+\frac{t^3}{4}+O(t^4).
+\]
+而 $H(t)=t^2/2+t^3/3+O(t^4)$，三次项已经不同。缺少可交换性时，必须另作验证。
+
+\subsection{易错点}
+\pit{（1）把基解矩阵当作单位初值的解。}要对任意初值 $x_0$ 都直接写成 $X(t)x_0$，必须有 $X(t_0)=I_n$。一般要先乘 $X(t_0)^{-1}$。
+\pit{（2）颠倒乘法顺序。}先把时刻 $s$ 的状态换成系数，再由系数恢复时刻 $t$ 的状态，因此从右向左依次作用的是 $X(s)^{-1}$ 与 $X(t)$。
+\pit{（3）看见重根就添 $t$。}若 $A=\lambda I_2$，即使特征值是二重的，也没有 $te^{\lambda t}$ 项。多项式因子来自非零的幂零部分。
+\unit{稳定性理论}{stable}
+\subsection{稳定、吸引与指数衰减}
+考虑自治系统 $\dot x=F(x)$，其中 $F$ 局部 Lipschitz，$F(0)=0$。点表示对时间求导。若要研究平衡点 $p$，可先令 $z=x-p$，把它移到原点。记从 $x_0$ 出发的解为 $x(t;x_0)$，初始时刻取为零。
+
+\lead{稳定}对任意 $\varepsilon>0$，存在 $\delta>0$，使得只要 $\norm{x_0}<\delta$，解就对所有 $t\ge0$ 存在且满足
+\[
+ \norm{x(t;x_0)}<\varepsilon\qquad(t\ge0).
+\]
+关键在于同一个 $\delta$ 要管住全部未来时刻。若这一点做不到，就称原点不稳定。
+
+\lead{渐近稳定}原点稳定，并且存在 $r>0$，使得 $\norm{x_0}<r$ 时都有 $x(t;x_0)\to0$。后一个性质称为局部吸引性。若吸引范围是整个 $\R^n$，就称为全局渐近稳定。
+
+\lead{指数稳定}存在 $C,\gamma,r>0$，对 $\norm{x_0}<r$ 有
+\[
+ \norm{x(t;x_0)}\le Ce^{-\gamma t}\norm{x_0}\qquad(t\ge0).
+\]
+指数稳定蕴含渐近稳定，渐近稳定蕴含稳定。导读中无阻尼振子的原点稳定，附近非零轨线却一直在圆周上运动。
+
+\begin{keyresult}{常系数线性系统的谱判据}
+对 $\dot x=Ax$，原点的稳定性由全部特征值以及实部为零的特征值所对应的 Jordan 块决定。
+\par\smallskip
+\begingroup\renewcommand{\arraystretch}{1.32}
+\noindent\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+特征值与 Jordan 块 & 原点的性质\\
+\midrule
+所有特征值的实部均为负 & 全局指数稳定\\
+实部均非正，至少一个实部为零，且实部为零的块均为一阶 & 稳定但不渐近稳定\\
+有正实部特征值，或有实部为零的块阶数大于一 & 不稳定\\
+\bottomrule
+\end{tabularx}\par\endgroup
+\end{keyresult}
+\proofidea 由 \eqref{eq:jordan}，解由 $t^ke^{\lambda t}$ 型的项组成。负实部带来的指数衰减可以压住任何固定次数的多项式。若 $\operatorname{Re}\lambda=0$，则 $|e^{\lambda t}|=1$，此时 $k=0$ 给出有界而不衰减的项，$k\ge1$ 会造成无界增长。只要有一条无界解，把它乘上任意小的非零常数，就能得到从原点任意近处出发而最终离开固定邻域的解。
+
+\ex{阻尼大小怎样影响稳定性}对实参数 $a$，判断 $u''+2au'+u=0$ 的零解是否稳定。
+
+\solution 状态取 $(u,u')$。特征根为 $\lambda_\pm=-a\pm\sqrt{a^2-1}$。当 $a>0$ 时，若根为共轭复数，则实部为 $-a$。若根为实数，则两根之积为 $1$、和为 $-2a<0$，两根均负。因此零解指数稳定，包括 $a=1$ 时出现的 $te^{-t}$ 项。
+
+当 $a=0$ 时，特征根为 $\pm i$，二者不同，故稳定但不渐近稳定。当 $a<0$ 时，至少有一个根的实部为正，故不稳定。阻尼从正变到负，正好对应着能量从耗散变为增加。
+
+\openpage{非线性系统的线性化与直接法}
+\thm{线性化判据}设 $F$ 在原点附近为 $C^1$，且 $F(0)=0$。写成
+\[
+ \dot x=Ax+R(x),\qquad A=DF(0),\qquad
+ \lim_{x\to0}\frac{\norm{R(x)}}{\norm{x}}=0.
+\]
+若 $A$ 的特征值实部全部为负，原点局部指数稳定。若至少一个实部为正，原点不稳定。若没有正实部特征值，却有实部为零的特征值，仅凭线性化一般无法判定。
+
+\proofidea 在第一种情形，由谱判据得 $\norm{e^{At}}\le Me^{-\gamma t}$，其中 $M\ge1$。取小球使其中 $\norm{R(x)}\le\eta\norm{x}$ 且 $M\eta<\gamma$。在解尚未离开小球时，用常数变易公式得到
+\[
+ e^{\gamma t}\norm{x(t)}\le M\norm{x_0}
+    +M\eta\int_0^t e^{\gamma s}\norm{x(s)}\dd s .
+\]
+由 Gronwall 不等式，$\norm{x(t)}\le M\norm{x_0}e^{-(\gamma-M\eta)t}$。只要 $M\norm{x_0}$ 小于球半径，就排除了第一次离开小球的可能，估计因此始终成立。
+
+对不稳定的情形，可用局部不稳定流形定理。正实部特征值给出非零的不稳定子空间，在与它相切的局部不稳定流形上，存在非平衡轨线沿负时间趋于原点。固定这条轨线上的一个非零点，从足够早的时刻出发，初态可以任意靠近原点，却会沿正时间到达该固定点。这就否定了稳定性。
+
+\begin{keyresult}{Lyapunov 直接法}
+设 $V$ 在原点附近为 $C^1$，满足 $V(0)=0$，且 $x\ne0$ 时 $V(x)>0$，称 $V$ 正定。沿解计算
+\[
+ \dot V(x)=\nabla V(x)\cdot F(x).
+\]
+若邻域中 $\dot V\le0$，则原点稳定。若除原点外处处 $\dot V<0$，则原点渐近稳定。若这组严格条件在全空间成立，且 $\norm{x}\to\infty$ 时 $V(x)\to\infty$，则原点全局渐近稳定。
+\end{keyresult}
+\proofidea 在一个足够小的球面 $\norm{x}=\varepsilon$ 上，$V$ 的最小值 $m$ 为正。初值取得足够近，就有 $V(x_0)<m$。由于 $V$ 不增，轨线不可能碰到球面。若 $\dot V$ 严格为负而 $V(x(t))$ 趋于某个正数，轨线就会留在避开原点的紧集上。此时 $\dot V\le-c<0$，与 $V\ge0$ 矛盾。因此 $V\to0$，由紧性及正定性得 $x(t)\to0$。全局情形用紧的子水平集代替小球。
+
+\lead{什么时候能读出衰减速度}若在原点附近还有常数 $m,M,c>0$ 使
+\[
+ m\norm{x}^2\le V(x)\le M\norm{x}^2,\qquad \dot V(x)\le-cV(x),
+\]
+那么从充分小的初值出发，稳定性保证解一直留在上述邻域。对 $e^{ct}V(x(t))$ 求导得 $V(x(t))\le e^{-ct}V(x_0)$，所以
+\[
+ \norm{x(t)}\le\sqrt{M/m}\,e^{-ct/2}\norm{x_0}.
+\]
+这里的指数要除以 $2$，因为 $V$ 控制的是距离的平方。
+
+\ex{同一个线性化，三种结论}比较 $\dot x=-x^3$、$\dot x=0$ 与 $\dot x=x^3$ 在原点的稳定性。
+
+\solution 三者在零点的导数都是零。第一式取 $V=x^2/2$，则 $\dot V=-x^4$，故全局渐近稳定。对 $x_0\ne0$，分离变量得 $x(t)=x_0/\sqrt{1+2x_0^2t}$，只按幂次衰减，因而不指数稳定。第二式的解恒为 $x_0$，故稳定但不吸引。第三式把分母中的加号改成减号，任意小的正初值也会在有限时间内离开固定小邻域，故不稳定。
+
+\openpage{能量导数有时为零，怎样继续判断}
+\begin{keyresult}{LaSalle 不变性原理}
+设 $K$ 是自治系统的紧正向不变集，即从 $K$ 中出发的解始终留在 $K$。设 $V$ 在 $K$ 的邻域内为 $C^1$ 且 $\dot V\le0$ 于 $K$。令
+\[
+ E=\{x\in K:\dot V(x)=0\},\qquad
+ M=\{x\in E:\text{过 }x\text{ 的整条轨线都留在 }E\}.
+\]
+则对每个 $x_0\in K$，都有 $\operatorname{dist}(x(t;x_0),M)\to0$。其中 $M$ 称为 $E$ 中的最大不变集。若 $M$ 只有一个点，轨线就收敛到该点。
+\end{keyresult}
+\proofidea 由于 $V(x(t))$ 单调不增且有下界，它趋于某个数 $\ell$。取 $t_k\to\infty$，由紧性可选子列让 $x(t_k)$ 收敛。所有这样得到的极限点组成的集合是不变的，这可由解对初值的连续依赖看出。该集合上 $V$ 恒等于 $\ell$，故其中每一条轨线都满足 $\dot V=0$。于是所有极限点都在 $M$ 中。如果轨线不趋近 $M$，便可再取一列与 $M$ 相距至少某个正数的点，由紧性得到矛盾。
+
+\ex{只有速度直接受到阻尼}设 $c>0$，证明非线性振子
+\[
+ u''+cu'+u+u^3=0
+\]
+的零解全局渐近稳定。
+
+\hint 令 $v=u'$，将方程乘以 $v$。此时加速度项、线性回复力和非线性回复力都变成全导数，剩下的 $cv^2$ 正好代表能量损耗。
+
+\solution 系统为 $\dot u=v,\ \dot v=-cv-u-u^3$。取
+\[
+ V(u,v)=\frac{v^2}{2}+\frac{u^2}{2}+\frac{u^4}{4}.
+\]
+它正定，且 $\norm{(u,v)}\to\infty$ 时趋于无穷。沿解有
+\[
+ \dot V=v(-cv-u-u^3)+(u+u^3)v=-cv^2\le0.
+\]
+由直接法知原点稳定。给任意初值，取 $R>V(u_0,v_0)$，则 $K=\{V\le R\}$ 紧且正向不变，解对所有正时间存在。现在还要证明吸引性。
+
+$\dot V=0$ 只说明当时 $v=0$。要使一条轨线始终留在这条直线上，还要有
+\[
+ \dot v=-u-u^3=-u(1+u^2)=0.
+\]
+这迫使 $u=0$，故最大不变集只有原点。由 LaSalle 原理，每个初值对应的解都趋于原点。结合稳定性，即得全局渐近稳定。
+
+\subsection{易错点}
+\pit{（1）由 $\dot V\le0$ 直接推出收敛。}若令上题 $c=0$，则能量守恒，所有非零初值都有正能量，根本不可能趋于原点。
+\pit{（2）把瞬时静止看成平衡。}在 $(u,v)=(1,0)$ 处，$\dot u=0$ 而 $\dot v=-2$，轨线立刻离开 $v=0$。求最大不变集要把约束代回原系统。
+\pit{（3）从局部结论跳到全局。}线性化只提供平衡点附近的信息。要推广到全空间，必须给出限制所有轨线的估计，并排除其他可能的极限行为。
+\unit{相平面分析}{phase}
+\subsection{先找平衡点，再看方向}
+考虑平面自治系统 $\dot x=P(x,y),\ \dot y=Q(x,y)$，假设 $P,Q$ 在所研究的开集上为 $C^1$。平衡点满足 $P=Q=0$。在 $P=0$ 而 $Q\ne0$ 处，切向量竖直。在 $Q=0$ 而 $P\ne0$ 处，切向量水平。这两类曲线把平面分成若干区域，各区内由 $(P,Q)$ 的符号确定箭头。
+
+\begin{keyresult}{平面线性系统的迹与行列式判据}
+对 $\dot z=Az$，记 $\tau=\tr A$、$D=\det A$、$\Delta=\tau^2-4D$。若 $D\ne0$，原点为孤立平衡点。
+\par\smallskip
+\begingroup\renewcommand{\arraystretch}{1.29}
+\noindent\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+条件 & 类型 & 轨线的行为\\
+\midrule
+$D<0$ & 鞍点 & 一条特征直线指向原点，另一条背离原点\\
+$D>0,\ \Delta>0$ & 结点 & $\tau<0$ 时趋入，$\tau>0$ 时趋出\\
+$D>0,\ \Delta=0$ & 重根结点 & 由 $\tau$ 判进出，再看有几个独立特征向量\\
+$D>0,\ \Delta<0,\ \tau\ne0$ & 焦点 & $\tau<0$ 时螺旋趋入，$\tau>0$ 时螺旋趋出\\
+$D>0,\ \tau=0$ & 中心 & 非零轨线是围绕原点的闭合椭圆\\
+\bottomrule
+\end{tabularx}\par\endgroup
+\end{keyresult}
+\proofidea 特征方程为 $\lambda^2-\tau\lambda+D=0$。根的乘积决定两个实根是否异号，判别式区分实根与共轭复根。复根情形下，实坐标变换可把系统化为旋转与伸缩的组合，伸缩因子为 $e^{\tau t/2}$。若 $D=0$，线性系统的核非平凡，原点不再孤立。
+
+非线性系统在平衡点 $p$ 处可以先算 $A=D(P,Q)(p)$。若所有特征值实部都非零，称 $p$ 为双曲平衡点。由 Hartman--Grobman 定理，附近的轨线与线性系统局部拓扑等价，时间方向保持。纯虚根情形不在此定理范围内，不能据此断言非线性系统有中心。
+
+\ex{鞍点的稳定方向}画出 $\dot x=y,\ \dot y=x$ 的相图，找出向前趋于原点的全部初值。
+
+\solution 令 $u=x+y,\ v=x-y$，则 $\dot u=u,\ \dot v=-v$，从而
+\[
+ u(t)=u(0)e^t,\qquad v(t)=v(0)e^{-t},\qquad x^2-y^2=uv=u(0)v(0).
+\]
+\noindent\begin{minipage}[c]{.44\linewidth}
+\centering\saddlepic\par
+\small\color{Navy}\textcolor{Ochre}{图 1}\quad 鞍点与双曲线轨道
+\end{minipage}\hfill
+\begin{minipage}[c]{.53\linewidth}
+两分量都趋于零，当且仅当 $u(0)=0$。故 $y=-x$ 是稳定直线，$y=x$ 是不稳定直线。其余轨线是双曲线的各支。
+
+\medskip
+由 $\dot x=y$，上半平面的箭头向右，下半平面的箭头向左。在 $y=0$ 且 $x\ne0$ 处，轨线有竖直切线。两条直线虽然交于原点，解却不能穿过这个平衡点，否则就违反唯一性。
+\end{minipage}
+
+\openpage{能量曲线、周期轨道与分界线}
+\begin{keyresult}{保守系统的能量判据}
+设 $U\in C^2$，考虑 $\ddot x+U'(x)=0$。写成 $\dot x=y,\ \dot y=-U'(x)$，则
+\[
+ H(x,y)=\frac{y^2}{2}+U(x)
+\]
+沿每条轨线保持不变。若能量水平集 $H=E$ 的一个连通分支是光滑简单闭曲线，且其上没有平衡点，那么该分支是一条周期轨道。
+\end{keyresult}
+\proofidea 直接计算 $\dot H=y\dot y+U'(x)\dot x=0$。因此向量场沿等能线的切线方向。闭曲线紧且速度处处非零，所以速率有正下界，走完有限的弧长只需有限时间。回到出发点后，由唯一性，运动按原来的方式重复。
+
+\ex{“$8$”字形曲线是不是一条周期轨道}研究
+\[
+ \dot x=y,\qquad \dot y=x-x^3.
+\]
+找出平衡点、周期轨道和分隔不同运动的轨线。
+
+\solution 方程给出 $U(x)=-x^2/2+x^4/4$。平衡点为 $(0,0)$ 与 $(\pm1,0)$。原点处的线性化特征值为 $\pm1$，故为鞍点。在 $x=\pm1$ 处，势能取严格极小值 $-1/4$，附近的等能线是闭合曲线，由上面的判据知这两点均为中心。具体地，
+\[
+ y^2=2E+x^2-\frac{x^4}{2}=2E+\frac12-\frac{(x^2-1)^2}{2}.
+\]
+\begin{center}
+\duffingpic\par
+{\small\color{Navy}\textcolor{Ochre}{图 2}\quad 粗线为 $E=0$ 的分界线，内、外细线分别对应负能量与正能量。}
+\end{center}
+\pit{（1）$E<0$。}当 $E<-1/4$ 时无点可取，$E=-1/4$ 时只有两个中心。若 $-1/4<E<0$，不等式 $(x^2-1)^2\le1+4E$ 给出左右分离的两个区间，各对应一条周期轨道。
+\pit{（2）$E=0$。}有 $y^2=x^2(1-x^2/2)$。左右两叶在鞍点 $(0,0)$ 相接。每一叶去掉原点后是一条同宿轨道，即当 $t\to\pm\infty$ 时都趋于同一个平衡点。事实上，靠近原点时 $|y|\sim|x|$，而 $\dd t=\dd x/y$，走到原点需要的时间与发散积分 $\int_0^\delta\dd x/x$ 同阶。因此任一叶都不能在有限时间内走完。
+\pit{（3）$E>0$。}允许的 $x$ 合为一个区间，两个端点分别是最左和最右的转向点。整条等能线围住三个平衡点，曲线上没有平衡点，因而是一条周期轨道。
+
+\lead{读图}沿上半平面向右、下半平面向左。能量由负变正时，运动从局限在一侧变为往返于两侧。临界能量正是中间鞍点的能量。
+
+\openpage{怎样排除或找到周期轨道}
+\begin{keyresult}{Bendixson 判据}
+在单连通开区域 $G$ 内，若散度 $P_x+Q_y$ 处处为正或处处为负，则 $G$ 内没有完全包含于其中的非平凡周期轨道。
+\end{keyresult}
+\proofidea 假如存在周期轨道，由唯一性可取其为简单闭曲线 $\Gamma$。单连通性保证 $\Gamma$ 围成的区域 $D$ 也在 $G$ 内。向量场沿曲线相切，法向通量为零，由 Green 公式有
+\[
+ 0=\oint_\Gamma (P,Q)\cdot n\dd s=\iint_D (P_x+Q_y)\dd x\dd y,
+\]
+其中 $n$ 是外单位法向量。这与散度严格同号矛盾。例如例~\ref{ex:3.3} 中散度为 $-c$，故有阻尼时不可能保持非平凡的周期振动。
+
+\thm{Poincaré--Bendixson 定理的常用形式}若平面自治系统的一条正半轨线留在定义域内的某个紧集中，且它的 $\omega$ 极限集不含平衡点，则这个极限集是一条周期轨道。这里 $\omega$ 极限集指所有沿 $t_k\to+\infty$ 得到的状态极限组成的集合。
+
+\proofidea 在非平衡的极限点附近取一条与向量场横截的短线段。平面上不同轨线不能相交，结合简单闭曲线分割平面的性质，可以证明同一轨线依次穿过横截段的交点按顺序排列，从而在足够短的横截段上至多有一个极限交点。再取极限集内一条完整轨线，对它的极限点作横截段，重复相交时只能回到同一点，于是得到周期轨道。横截段上的有序性还保证原极限集就是该轨道。
+
+\ex{圆周为何能吸引两侧的轨线}设 $r^2=x^2+y^2$，研究
+\[
+ \dot x=x(1-r^2)-y,\qquad \dot y=y(1-r^2)+x.
+\]
+\solution 原点是平衡点。对 $r>0$，由 $x=r\cos\theta,\ y=r\sin\theta$ 得
+\[
+ \dot r=\frac{x\dot x+y\dot y}{r}=r(1-r^2),\qquad
+ \dot\theta=\frac{x\dot y-y\dot x}{r^2}=1.
+\]
+\noindent\begin{minipage}[c]{.43\linewidth}
+\centering\cyclepic\par
+\small\color{Navy}\textcolor{Ochre}{图 3}\quad 吸引两侧轨线的单位圆
+\end{minipage}\hfill
+\begin{minipage}[c]{.54\linewidth}
+若 $0<r<1$，半径递增。若 $r>1$，半径递减。由唯一性，半径不能穿过 $1$。两侧的极限都只能是 $1$，否则 $\dot r$ 最终会与零保持正距离。
+
+\medskip
+单位圆上以角速度 $1$ 逆时针运动，最小正周期是 $2\pi$。其余非平衡轨道的半径严格单调，不会返回。故单位圆是唯一的周期轨道，且是轨道渐近稳定的极限环。
+\end{minipage}
+
+\subsection{易错点}
+\pit{（1）把所有闭轨都叫作极限环。}极限环是孤立的周期轨道。图 2 中中心附近的闭轨成族出现，任一条附近都有别的闭轨。图 3 中趋于零的是点到单位圆的距离，角度一直在变化。
+\pit{（2）用散度变号证明有闭轨。}变号只表示上述排除法失效。要证明存在，可找边界向内、内部和边界都没有平衡点的紧环域，再用 Poincaré--Bendixson 定理。
+\unit{边值问题}{bvp}
+\subsection{把右端的边界条件看成一个代数方程}
+考虑区间 $[a,b]$ 上的二阶线性问题，其中 $a<b$，$p,q,f$ 连续，
+\begin{equation}\label{eq:generalbvp}
+ u''+p(x)u'+q(x)u=f(x),\qquad u(a)=A,\quad u(b)=B.
+\end{equation}
+给定左端的值后，初始斜率 $u'(a)$ 还可以自由选取。问题在于，能否调整这个斜率，让解到达右端时恰好取值 $B$？这种思路叫作打靶法。
+
+\begin{keyresult}{两点边值问题的唯一可解判据}
+问题 \eqref{eq:generalbvp} 对任意 $f,A,B$ 都有唯一解，当且仅当对应的齐次问题
+\[
+ w''+pw'+qw=0,\qquad w(a)=w(b)=0
+\]
+只有零解。若齐次问题有非零解，则给定的非齐次问题或者无解，或者有无穷多解。
+\end{keyresult}
+\proofidea 设 $v$ 解非齐次方程，$v(a)=A,\ v'(a)=0$。设 $s$ 解齐次方程，$s(a)=0,\ s'(a)=1$。由初值问题的唯一性，满足左端条件的全部解为
+\[
+ u=v+cs,\qquad c=u'(a).
+\]
+把右端条件代入，得到 $c\,s(b)=B-v(b)$。若 $s(b)\ne0$，则 $c$ 唯一。若 $s(b)=0$，则 $s$ 是满足零边界条件的非零齐次解。这时 $B=v(b)$ 就允许一切 $c$，不相等就没有符合要求的 $c$。反过来，任何满足左端零值的齐次解都形如 $cs$，所以这个判据也确实是必要的。
+
+\lead{有时可以省去求通解}若方程为 $-w''+q(x)w=0$，且 $q\ge0$、两端为零，把方程乘以 $w$ 后积分，利用分部积分得
+\[
+ 0=\int_a^b(-w''+qw)w\dd x
+ =\int_a^b\bigl((w')^2+qw^2\bigr)\dd x .
+\]
+被积函数连续非负，故 $w'\equiv0$，由端点值知 $w\equiv0$。结合上面的定理，非齐次问题的存在性和唯一性同时得到。
+
+\ex{找出使唯一性失效的参数}下文固定 $f\in C[0,\pi]$，考虑
+\begin{equation}\label{eq:lambda}
+ L_\lambda u:=-u''-\lambda u=f(x),\qquad u(0)=u(\pi)=0,\qquad \lambda\in\R.
+\end{equation}
+求使问题对每个 $f$ 都有唯一解的全部 $\lambda$。
+
+\solution 按 $\lambda$ 的符号求齐次解 $s_\lambda$，使 $s_\lambda(0)=0,\ s_\lambda'(0)=1$。计算得到
+\[
+ s_\lambda(x)=
+ \begin{cases}
+ \sinh(\sqrt{-\lambda}\,x)/\sqrt{-\lambda},&\lambda<0,\\
+ x,&\lambda=0,\\
+ \sin(\sqrt{\lambda}\,x)/\sqrt{\lambda},&\lambda>0.
+ \end{cases}
+\]
+前两种情形都有 $s_\lambda(\pi)>0$。最后一种情形，$s_\lambda(\pi)=0$ 当且仅当 $\sqrt{\lambda}=n$，其中 $n=1,2,\ldots$。故唯一可解的条件是 $\lambda\notin\{1,4,9,\ldots\}$。使齐次问题有非零解的参数称为特征值，对应的特征函数可取 $\sin(nx)$。
+
+\openpage{共振时，外力必须满足什么条件}
+\thm{Sturm--Liouville 问题的正交性}设 $p\in C^1[a,b]$，$q,w$ 为实连续函数，且 $p,w>0$。考虑零端点条件下的特征值问题
+\[
+ Lu:=-(pu')'+qu=\lambda wu,\qquad u(a)=u(b)=0.
+\]
+若 $u_m,u_n$ 是对应于不同实特征值 $\lambda_m,\lambda_n$ 的实特征函数，则它们关于权函数 $w$ 正交，即 $\int_a^b w u_m u_n\dd x=0$。
+
+\proofidea 将两个方程分别乘以另一个特征函数，再相减积分。零阶项抵消，分部积分后只剩端点项，
+\[
+ \begin{aligned}
+ (\lambda_m-\lambda_n)\int_a^b w u_m u_n\dd x
+ &=\int_a^b \bigl((Lu_m)u_n-u_m(Lu_n)\bigr)\dd x\\
+ &=\bigl[p(u_m u_n'-u_m'u_n)\bigr]_a^b=0.
+ \end{aligned}
+\]
+由于特征值不同，即得正交性。对 \eqref{eq:lambda}，$p=w=1,\ q=0$，由此可知不同频率的正弦函数在 $[0,\pi]$ 上正交。
+
+\begin{keyresult}{正弦特征值处的相容条件}
+若 $\lambda=n^2$，$n$ 为正整数，则 \eqref{eq:lambda} 有解的充要条件为
+\begin{equation}\label{eq:compatibility}
+ \int_0^\pi f(x)\sin(nx)\dd x=0.
+\end{equation}
+有解时，给任意一个特解加上 $C\sin(nx)$ 就得到全部解。
+\end{keyresult}
+\proofidea 必要性来自上面的分部积分恒等式，把 $u_n$ 取为 $\sin(nx)$ 即可。为证明充分性，直接写出 $u(0)=0,\ u'(0)=c$ 对应的初值解
+\[
+ u(x)=\frac{c}{n}\sin(nx)-\frac1n\int_0^x\sin\bigl(n(x-s)\bigr)f(s)\dd s.
+\]
+由 $\sin(n(\pi-s))=(-1)^{n+1}\sin(ns)$ 得
+$u(\pi)=\frac{(-1)^n}{n}\int_0^\pi f(s)\sin(ns)\dd s$。结果与 $c$ 无关。因此 \eqref{eq:compatibility} 一旦成立，所有初始斜率都满足右端条件。
+
+\ex{调节外力使方程有解}取 $\lambda=1$，$f(x)=1+a\sin x$。求使 \eqref{eq:lambda} 有解的 $a$，并求全部解。
+
+\solution 齐次问题留下了方向 $\sin x$。将外力沿这个方向的积分算出来，
+\[
+ \int_0^\pi (1+a\sin x)\sin x\dd x=2+\frac{\pi a}{2}.
+\]
+因此必须且只须 $a=-4/\pi$。为了求解，注意 $L_1(-1)=1$，而 $L_1(\sin x)=0$。试用 $x\cos x$，直接求导得到 $L_1(x\cos x)=2\sin x$。所以通解为
+\[
+ u(x)=-1-\frac{2x}{\pi}\cos x+B\cos x+C\sin x .
+\]
+左端要求 $B=1$，此时右端自动为零。故全部解是
+\[
+ u(x)=-1+\left(1-\frac{2x}{\pi}\right)\cos x+C\sin x,\qquad C\in\R .
+\]
+若 $a\ne-4/\pi$，则任意调整初始斜率都无法满足第二个边界条件。
+
+\openpage{用 Green 函数求解}
+在 \eqref{eq:lambda} 中取 $\lambda=0$。若许多题只改变右端函数 $f$，就可以先求出一个只由算子和边界条件决定的函数 $G(x,s)$，然后通过积分一次性写出解。
+
+\begin{keyresult}{零端点问题的 Green 表示}
+对任意连续函数 $f$，问题 $-u''=f,\ u(0)=u(\pi)=0$ 有唯一解
+\[
+ u(x)=\int_0^\pi G(x,s)f(s)\dd s,\qquad
+ G(x,s)=\frac{1}{\pi}
+ \begin{cases}x(\pi-s),&0\le x\le s,\\
+ s(\pi-x),&s\le x\le\pi .
+ \end{cases}
+\]
+\end{keyresult}
+\proofidea 固定 $0<s<\pi$。在 $x=s$ 两侧解齐次方程 $-G_{xx}=0$，各得到一条直线。为了满足端点值，左段写成 $Ax$，右段写成 $B(\pi-x)$。两段在 $s$ 处连续，所以 $As=B(\pi-s)$。要使积分给出的解满足 $-u''=f$，在 $s$ 处应规定斜率的跳跃为
+\[
+ G_x(s+,s)-G_x(s-,s)=-1,\qquad\text{即}\quad A+B=1 .
+\]
+解得 $A=(\pi-s)/\pi,\ B=s/\pi$。下面将积分拆开求导，直接验证这个跳跃条件。
+
+\noindent\begin{minipage}[c]{.40\linewidth}
+\centering
+\begin{tikzpicture}[x=1.40cm,y=2.85cm,font=\small]
+\draw[thin,-Stealth] (-.12,0)--(3.58,0) node[right] {$x$};
+\draw[thin,-Stealth] (0,-.06)--(0,1.05) node[above] {$G(x,s)$};
+\draw[Navy,line width=1pt] (0,0)--(1.18,.73677)--(3.14159,0);
+\draw[Terra,semithick] (1.18,.73677)--(1.18,-.032);
+\fill[Ochre] (1.18,.73677) circle[radius=1.1pt];
+\node[below left] at (0,0) {$0$};
+\node[below] at (1.18,0) {$s$};
+\node[below] at (3.14159,0) {$\pi$};
+\end{tikzpicture}\par
+\small\color{Navy}\textcolor{Ochre}{图 4}\quad 固定 $s$ 时的分段直线
+\end{minipage}\hfill
+\begin{minipage}[c]{.58\linewidth}
+令 $I(x)=\int_0^x sf(s)\dd s$，$J(x)=\int_x^\pi(\pi-s)f(s)\dd s$。按 $s$ 与 $x$ 的大小将积分拆开，得到
+\[
+ u(x)=\frac{\pi-x}{\pi}I(x)+\frac{x}{\pi}J(x).
+\]
+第一次求导时，两个变上、下限带来的项正好抵消，故 $u'(x)=(J(x)-I(x))/\pi$。再求导得 $u''(x)=-f(x)$。
+\end{minipage}
+
+两端取值为零，唯一性由例~\ref{ex:5.1} 保证。由此还能判断解的符号。由于 $G\ge0$，若 $f\ge0$，则 $u\ge0$，这与 $u''\le0$ 时图像位于端点连线之上吻合。
+
+\ex{同一外力在非共振情形下的响应}仍取 $f(x)=1+a\sin x$，这次求 $-u''=f$ 的零端点解。
+
+\solution 由上面的积分式，分部积分得
+\[
+ \begin{aligned}
+ I(x)&=\frac{x^2}{2}+a(\sin x-x\cos x),\\
+ J(x)&=\frac{(\pi-x)^2}{2}+a\bigl((\pi-x)\cos x+\sin x\bigr).
+ \end{aligned}
+\]
+代回时含 $\cos x$ 的项相消，故 $u(x)=x(\pi-x)/2+a\sin x$。此时每个实数 $a$ 都给出唯一解。与例~\ref{ex:5.2} 比较，外力相同，算子变了，解的个数也随之改变。
+
+\subsection{易错点}
+\pit{（1）只数边界条件的个数。}先看齐次问题的核。核非零时要再查相容条件，不能直接说无解。
+\pit{（2）漏掉 $\lambda=0$。}在除以 $\sqrt{\lambda}$ 之前单独讨论零值。若改成 $u'(0)=u'(\pi)=0$，常数函数是齐次问题的解，零就成为特征值。
+\pit{（3）写反跳跃的符号。}跳跃一律按右极限减左极限计算。对 $-u''$ 是 $-1$，对 $+u''$ 是 $+1$。共振时不存在对任意外力给出唯一解的普通逆算子。
+\clearpage
+\phantomsection\label{review}\pdfbookmark[1]{专题自测}{selftest}
+\markboth{专题自测}{}
+\bodytype{11.6}{20.5}\section*{专题自测}
+\noindent 先独立判断每道题应当使用哪个定理，再写出决定结论的那一步计算。第 3、4 题都涉及纯虚特征值，可放在一起比较。
+
+\begin{exercise}{1}{解的存在唯一性}
+考虑 $y'=\sin(t^2+y),\ y(0)=a$。不求显式解，证明解在全实轴上存在且唯一。初值由 $a$ 改为 $b$ 后，估计 $|t|\le2$ 时两解之差。
+\end{exercise}
+
+\begin{exercise}{2}{线性方程组}
+设 $A=\left(\begin{smallmatrix}2&1\\-1&0\end{smallmatrix}\right)$。不用求特征向量，算出 $e^{At}$，并用行列式检查结果。
+\end{exercise}
+
+\begin{exercise}{3}{稳定性理论}
+设 $\dot x=-y-x(x^2+y^2),\ \dot y=x-y(x^2+y^2)$。原点的线性化有一对纯虚特征值。判断原点是否渐近稳定，能否得到指数稳定。
+\end{exercise}
+
+\begin{exercise}{4}{相平面分析}
+对 $\dot x=-2y,\ \dot y=8x$，求过 $(1,0)$ 的轨道方程、运动方向和最小正周期。它是不是极限环？
+\end{exercise}
+
+\begin{exercise}{5}{边值问题}
+设 $f\in C[0,1]$。求 $-u''=f,\ u'(0)=u'(1)=0$ 有解的充要条件。条件成立时，增加什么约束就能使解唯一？
+\end{exercise}
+
+\begin{tcolorbox}[lecture,colback=Mist,colframe=Mist,top=10pt,bottom=10pt]
+\textcolor{Navy}{核对方法。}\enspace
+每题先写出所用定理的条件，再核对计算。若结论是唯一、稳定或周期，试着指出去掉哪一条条件会使论证失效。
+\end{tcolorbox}
+\clearpage
+\phantomsection\label{sol}\pdfbookmark[1]{参考解答}{answers}\markboth{参考解答}{}
+\bodytype{11.6}{21.5}\section*{参考解答}
+
+\answer{1}{用有界性控制解，用初值估计控制误差}
+由中值定理，$|\sin(t^2+y)-\sin(t^2+z)|\le|y-z|$，所以可取 $L=1$。又 $|y'|\le1$，因而 $|y(t)|\le |a|+|t|$，不可能有限时间爆破。由延拓定理得全局存在唯一性。由 \eqref{eq:gr}，
+\[
+ \max_{|t|\le2}|y_a(t)-y_b(t)|\le e^2|a-b|.
+\]
+
+\answer{2}{分离幂零部分}
+计算 $N=A-I_2$，容易验证 $N^2=0$，于是
+\[
+ e^{At}=e^t\begin{pmatrix}1+t&t\\-t&1-t\end{pmatrix},\qquad
+ \det(e^{At})=e^{2t}(1-t^2+t^2)=e^{2t}.
+\]
+这与 $\tr A=2$ 一致。再看 $t=0$ 时的矩阵值及导数，分别为 $I_2$ 和 $A$。
+
+\answer{3}{比较径向衰减与指数衰减}
+取 $V=(x^2+y^2)/2$，则 $\dot V=-(x^2+y^2)^2$，故原点全局渐近稳定。对 $r_0>0$，由 $\dot r=-r^3$ 得 $r(t)=r_0/\sqrt{1+2r_0^2t}$。固定任一小的 $r_0>0$，对每个 $\gamma>0$ 都有 $e^{\gamma t}r(t)/r_0\to\infty$，不可能指数稳定。
+
+\answer{4}{用守恒量确定轨道}
+沿解有 $(4x^2+y^2)'=0$，故轨道为 $4x^2+y^2=4$。在 $(1,0)$ 处速度为 $(0,8)$，方向逆时针。由 $x''=-16x$ 得 $x=\cos4t,\ y=2\sin4t$，最小正周期为 $\pi/2$。邻近的正能量也给出闭合椭圆，所以这条轨道不孤立。
+
+\answer{5}{积分后检验端点条件}
+积分得 $u'(x)=-\int_0^x f(s)\dd s$，故充要条件为 $\int_0^1 f(s)\dd s=0$。若成立，再积分得
+\[
+ u(x)=C-\int_0^x(x-s)f(s)\dd s.
+\]
+任意两个解只差一个常数。补充 $u(0)=0$ 或 $\int_0^1u(x)\dd x=0$ 中的任一条件即可唯一确定 $C$。
+\end{document}

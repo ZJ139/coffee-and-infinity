@@ -8,6 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 const courses = {
   'real-functions':[22,30], 'real-functions-v1':[31,40], 'complex-functions':[48,48],
   'abstract-algebra':[30,33], 'differential-geometry':[42,50], 'numerical-analysis':[106,106],
+  'ordinary-differential-equations':[15,15],
 };
 const landscape = {width:1024,height:768};
 const control = (page,action) => page.locator('[data-do="'+action+'"]').first();
@@ -250,6 +251,20 @@ export async function verifyKnowledgeReaders(browser,base,output) {
       assert.deepEqual(counts,slug==='all'?courses:{[slug]:courses[slug]});
       await verifySettings(page,slug,output);
       await verifyCard(page,slug);
+      if(slug==='ordinary-differential-equations'){
+        const files=page.locator('main .book-files a');
+        assert.equal(await files.count(),2);
+        for(const [i,ext] of ['pdf','tex'].entries()){
+          const [item]=await Promise.all([page.waitForEvent('download'),files.nth(i).click()]);
+          assert.ok(item.suggestedFilename().endsWith('.'+ext));
+          const actual=await readFile(await item.path());
+          const expected=await readFile('public/math/'+slug+'/lecture.'+ext);
+          assert.ok(actual.equals(expected),slug+' '+ext+' download differs');
+        }
+        await page.locator('main .lecture details').evaluateAll(nodes=>nodes.forEach(node=>node.open=true));
+        assert.ok(await page.locator('main [data-lesson="proof"]').first().isVisible());
+        assert.equal(await page.locator('main .lecture .katex-error').count(),0);
+      }
       await verifyLayout(page,slug,output);
       console.log('Knowledge reader verified',slug,JSON.stringify(counts));
     });

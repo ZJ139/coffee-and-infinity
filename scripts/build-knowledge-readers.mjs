@@ -1,15 +1,45 @@
-// One maintained source for the six courses and their combined offline edition.
+// One maintained source for the courses and their combined offline edition.
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import katex from 'katex';
 
-const keys=['real-functions','real-functions-v1','complex-functions','abstract-algebra','differential-geometry','numerical-analysis'];
+const keys=['real-functions','real-functions-v1','complex-functions','abstract-algebra','differential-geometry','numerical-analysis','ordinary-differential-equations'];
 const text=file=>readFile(new URL('../assets/knowledge-readers/'+file,import.meta.url),'utf8');
 const base64=file=>readFile(new URL('../'+file,import.meta.url),'base64');
 const target=path.resolve('dist/knowledge');
 const courses=await Promise.all(keys.map(async key=>JSON.parse(await text(key+'.json'))));
+const ode=courses.find(book=>book.key==='ordinary-differential-equations');
+const figures=[
+  ['两条特征直线和双曲线轨道','鞍点的稳定直线与不稳定直线',460],
+  ['左右两个中心与同宿分界线','橙线为 $E=0$ 的分界线，内、外蓝线分别对应负能量与正能量。',640],
+  ['单位圆两侧的轨线逆时针趋向圆周','吸引两侧轨线的单位圆',460],
+  ['端点值为零、在分界处连续的两段直线','固定 $s$ 时的 Green 函数',420]
+];
+ode.figures=await Promise.all(figures.map(async ([alt,caption,width],i)=>({
+  alt,caption,width,data:await base64('assets/knowledge-readers/ode/'+(i+1)+'.svg')
+})));
+ode.files={
+  pdf:await base64('public/math/'+ode.key+'/lecture.pdf'),
+  tex:await base64('public/math/'+ode.key+'/lecture.tex')
+};
 let total=0;
+function validateText(s) {
+  const prose=s.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+)\$/g,(_,block,phrase)=>{
+    check(block||phrase,Boolean(block));return '';
+  });
+  assert.ok(!prose.includes('$')&&!prose.includes('\\'),'Unparsed lecture text '+prose);
+}
+for (const f of ode.figures)validateText(f.caption);
+const blocks=ode.secs.flatMap(s=>s.lesson);
+for(const [kind,count] of [['thm',19],['ex',15],['test',5]])
+  assert.equal(blocks.filter(d=>d.kind===kind).length,count);
+assert.deepEqual(blocks.filter(d=>d.fig).map(d=>d.fig),[1,2,3,4]);
+for(const d of blocks){
+  for(const field of ['title','body','proofidea','hint','solution'])if(d[field])validateText(d[field]);
+  if(d.kind==='thm')assert.ok(d.proofidea);
+  if(['test','ex'].includes(d.kind))assert.ok(d.solution);
+}
 function check(tex,displayMode=false) {
   katex.renderToString(tex,{displayMode,strict:'error',throwOnError:true,trust:false});
   total++;

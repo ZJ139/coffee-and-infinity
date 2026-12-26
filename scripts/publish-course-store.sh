@@ -9,7 +9,7 @@ die() { printf 'course-readers: %s\n' "$*" >&2; exit 1; }
 dir=$(realpath -e -- "$1")
 [[ $dir == "$(realpath -es -- "$1")" ]] || die 'symlink in reader directory path'
 ref=refs/heads/course-readers
-required=(all real-functions real-functions-v1 complex-functions abstract-algebra differential-geometry numerical-analysis)
+required=(all real-functions real-functions-v1 complex-functions abstract-algebra differential-geometry numerical-analysis ordinary-differential-equations)
 for slug in "${required[@]}"; do
   [[ -f "$dir/$slug.html" && ! -L "$dir/$slug.html" ]] || die "missing regular file: $slug.html"
 done

@@ -62,7 +62,7 @@ let b=DATA.find(x=>x.key===get('last',''))||DATA[0],pos=0,mode='single',studyFil
 const states={}
 for(let course of DATA){
  states[course.key]=Object.assign({pos:0,star:[],done:[]},get(course.key,{}))
- course.secs.forEach((s,i)=>{s.i=i;s.match=flat([s.n,s.title,course.chapters[s.ch-1],...s.cards.flat()].join(' '))})
+ course.secs.forEach((s,i)=>{s.i=i;s.match=flat([s.n,s.title,course.chapters[s.ch-1],...s.cards.flat(),...(s.lesson||[]).flatMap(d=>Object.values(d))].join(' '))})
 }
 const st=()=>states[b.key],sec=()=>b.secs[pos],save=()=>set(b.key,st())
 let notifyTimer
@@ -130,22 +130,67 @@ function doneBtn(s){
 function foldButton(id,a,z,cls){
  return act('toggle:'+id,a+icon('down'),cls+' openArrow',`aria-controls="${id}" data-label="${a}" data-alt="${z}" aria-expanded="false"`)
 }
+// Full-text lectures extend the review cards without changing their saved IDs.
+function materials(){
+ if(!b.files)return ''
+ return '<span class="book-files">'+['pdf','tex'].map((ext,i)=>
+  `<a download="${esc(b.name)}专题讲义.${ext}" href='data:${i?'application/x-tex':'application/pdf'};base64,${b.files[ext]}'>${icon('download')}${i?'LaTeX 源码':'PDF 讲义'}</a>`).join('')+'</span>'
+}
+function passages(raw){
+ return raw.split(/(\$\$[\s\S]*?\$\$)/).map((part,index)=>{
+  if(index%2){
+   const tex=part.slice(2,-2),number=tex.match(/\\tag\{(\d+)\}$/)
+   return number?`<div class="numbered">${eq(tex.slice(0,number.index),true)}<span>（${number[1]}）</span></div>`:eq(tex,true)
+  }
+  const lines=part.split('\n').map(t=>t.trim()).filter(Boolean)
+  let html=''
+  for(let i=0;i<lines.length;i++){
+   if(!lines[i].includes('｜')){html+='<p>'+tx(lines[i])+'</p>';continue}
+   const rows=[]
+   while(i<lines.length&&lines[i].includes('｜'))rows.push(lines[i++].split('｜'))
+   i--
+   const row=(r,cell)=>'<tr>'+r.map(x=>'<' + cell + '>'+tx(x)+'</'+cell+'>').join('')+'</tr>'
+   html+='<div class="lesson-table" data-reader-horizontal tabindex="0"><table><thead>'+row(rows.shift(),'th')+'</thead><tbody>'+rows.map(r=>row(r,'td')).join('')+'</tbody></table></div>'
+  }
+  return html
+ }).join('')
+}
+function lecture(s,short){
+ const text=s.lesson.map((d,j)=>{
+  if(short&&d.kind!=='test')return ''
+  const fold=(key,label,content)=>`<details class="proof" data-lesson="${key}"><summary>${label}${icon('down')}</summary><div>${content}</div></details>`
+  const content=passages(d.body)
+  if(d.kind==='intro')return fold('intro',tx(d.title),content)
+  const parts={thm:'定理',ex:'例',test:'章末',lead:'',text:''}
+  const title=d.title?`<h3>${parts[d.kind]?`<span>${parts[d.kind]} ${d.n||''}</span>`:''}${tx(d.title)}</h3>`:''
+  const fig=d.fig?b.figures[d.fig-1]:null
+  const image=fig?`<figure><img alt="${esc(fig.alt)}" src='data:image/svg+xml;base64,${fig.data}' width="${fig.width}"><figcaption>图 ${d.fig}　${tx(fig.caption)}</figcaption></figure>`:''
+  return `<section class="part part-${d.kind}">${title}${content}${image}
+   ${d.proofidea?fold('proof','证明思路',passages(d.proofidea)):''}
+   ${d.hint?fold('hint','怎么想到',passages(d.hint)):''}
+   ${d.solution?fold('solution',d.kind==='test'?'查看答案':'完整解答',passages(d.solution)):''}</section>`
+ }).join('')
+ return '<div class="lecture">'+text+'</div>'
+}
+main.addEventListener('toggle',event=>{if(event.target.matches('details.proof'))fit()},true)
+
+
 function article(s,c,j){
  const [name,statement,math,method,pit,q,a]=c
  const id=s.n+'-'+j, short=mode==='test'
  const qhead=`<h3>${icon('test')}${short?'自测 '+(j+1):'闭卷自测'}</h3>`
- let card=`<div class="card"><div class="bar">${s.cards.length>1?'<span class="seq">'+(j+1).toString().padStart(2,'0')+'</span>':''}<h2>${tx(name)}</h2>${bookBtn(s,j)}</div>
+ let card=`<div class="card"><div class="bar" ${s.lesson?`data-index="${s.n.split('.')[1]}"`:''}>${s.cards.length>1?'<span class="seq">'+(j+1).toString().padStart(2,'0')+'</span>':''}<h2>${tx(name)}</h2>${bookBtn(s,j)}</div>
  <p>${tx(statement)}</p>${eq(math,true)}<p class="tip"><b>注意</b>${tx(pit)}</p>
  <div class="actions">${foldButton('how-'+id,'展开思路','收起思路','solid')}${act('tex:'+s.i+':'+j,icon('copy')+'LaTeX','','title="查看并复制核心公式"')}</div>
  <p class="reveal" id="how-${id}" hidden><b>思路</b>${tx(method)}</p></div>`
- return `<article id="card-${id}" class="read">${short?'':card}<section class="quiz ${short?'card quizOnly':''}">
+ return `<article id="card-${id}" class="read">${short?'':card}${s.lesson?lecture(s,short):''}<section class="quiz ${short?'card quizOnly':''}">
  ${short?'<div class="bar">'+qhead+bookBtn(s,j)+'</div>':qhead}<p>${tx(q)}</p>
  <div class="actions">${foldButton('answer-'+id,'查看解答','收起解答',short?'solid':'outline')}${short?act('jump:'+s.i+':'+j,'回看知识点'):''}</div>
  <p class="answer" id="answer-${id}" hidden><b>解答</b>${tx(a)}</p></section></article>`
 }
 function heading(s){
  return `<section class="unit" id="unit-${s.n}"><h1><span class="secno">§${s.n}</span>${tx(s.title)}</h1>
- <div class="byline"><span>${s.url?(s.pg?'教材第 '+s.pg+' 页　·　':'')+s.cards.length+(mode==='test'?' 道自测':' 张知识卡'):'按网站目次独立补写，本节尚无站内讲义'}</span>${s.url?link(s.url,'网站讲义'):link(home+'math/'+b.key+'/#section-'+s.n.replace('.','-'),'网站目次')}</div>
+ ${s.lesson?`<div class="byline"><span>例 ${s.n}　·　${mode==='test'?'自测':'讲义与自测'}</span>${materials()}${link(home+'math/'+b.key+'/#section-'+s.n.replace('.','-'),'课程目录')}</div>`:`<div class="byline"><span>${s.url?(s.pg?'教材第 '+s.pg+' 页　·　':'')+s.cards.length+(mode==='test'?' 道自测':' 张知识卡'):'按网站目次独立补写，本节尚无站内讲义'}</span>${s.url?link(s.url,'网站讲义'):link(home+'math/'+b.key+'/#section-'+s.n.replace('.','-'),'网站目次')}</div>`}
  ${s.cards.map((c,j)=>article(s,c,j)).join('')}
  ${mode==='all'?'<div class="unitDone">'+doneBtn(s)+'</div>':''}</section>`
 }
@@ -154,6 +199,7 @@ function render(target=null){
  const s=sec(),multi=mode==='all',test=mode==='test'
  document.title=b.name+' · §'+s.n+' · 知识阅读器'
  $('#brandname').textContent=b.name
+ main.toggleAttribute('data-lecture',!!s.lesson)
  const rows=multi?b.secs.filter(x=>x.ch===s.ch):[s]
  const prev=rows[0].i-1,next=rows.at(-1).i+1
  const via=multi?'chapter:':'move:'
@@ -198,7 +244,7 @@ function books(){
  modal(DATA.length===1?'课程与下载':'切换课程',DATA.map((course,i)=>{
  const t=course.key===b.key
  return `<div class="bookrow">${act('course:'+i,'<span>'+course.name+'</span><small>'+course.chapters.length+' 章 · '+course.secs.length+' 节　'+course.tag+'</small>','outline '+(t?'on':''),`aria-pressed="${t}"`)}${act('download:'+i,icon('download')+'下载','download',`aria-label="下载${course.name}网页版"`)}</div>`
- }).join('')+'<p class="note">单科 HTML 已内置正文、字体和公式。网站讲义链接需联网。方正书宋调用本机字体，未安装时自动使用内置的 Fandol 宋体。</p><h3>'+b.name+'</h3><p class="note">'+b.source+'。复习卡按网站目录重新编写，原讲义与习题可从各节进入。'+(b.key==='real-functions-v1'?'第七章依目录补写。':'')+'</p>'+link(home+'math/'+b.key+'/','打开网站课程目录'),'books')
+ }).join('')+'<p class="note">单科 HTML 已内置正文、字体和公式。网站讲义链接需联网。方正书宋调用本机字体，未安装时自动使用内置的 Fandol 宋体。</p><h3>'+b.name+'</h3>'+materials()+'<p class="note">'+b.source+(b.files?'。讲义、图示和两份下载文件均已内置，可离线使用。':'。复习卡按网站目录重新编写，原讲义与习题可从各节进入。')+(b.key==='real-functions-v1'?'第七章依目录补写。':'')+'</p>'+link(home+'math/'+b.key+'/','打开网站课程目录'),'books')
 }
 function download(i){
  const course=DATA[i]
@@ -362,5 +408,8 @@ window.addEventListener('reader:pause',save)
 document.fonts?.addEventListener?.('loadingdone',fit)
 if(get('fold',false))document.body.classList.add('fold')
 apply()
-move(b.secs[st().pos]?st().pos:0)
+const entry=new URLSearchParams(location.search).get('section')
+const requested=b.secs.find(s=>s.n===entry)
+move(requested?.i??(b.secs[st().pos]?st().pos:0))
+if(requested)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
 })()

@@ -1,10 +1,11 @@
 const courses={
-  all:['后续数学课程合订版',279,307],
+  all:['后续数学课程合订版',294,322],
   'real-functions':['实变函数',22,30],
   'real-functions-v1':['实变函数-v1',31,40],
   'complex-functions':['复变函数',48,48],
   'abstract-algebra':['抽象代数',30,33],
   'differential-geometry':['微分几何',42,50],
+  'ordinary-differential-equations':['常微分方程',15,15],
   'numerical-analysis':['数值分析',106,106],
 } as const;
 
