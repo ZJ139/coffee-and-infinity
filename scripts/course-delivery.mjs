@@ -7,7 +7,12 @@ export function fromCollection(html, slug) {
   const course = JSON.parse(data[2]).find(row => row.key === slug);
   if (!course) throw new Error('合订版未收录本课程');
   const json = JSON.stringify([course]).replaceAll('<', '\\u003c');
-  return html.replace(/<title>[^<]*<\/title>/, () => '<title>' + course.name + ' · 知识阅读器</title>')
+  // The standalone metadata repeats the course title and canonical filename.
+  // Change only that contiguous block, leaving the embedded book bytes alone.
+  return html.replace(/<\/title>(?:<meta [^>]+>)+/, block => block
+    .replaceAll('后续数学课程合订版 · 知识阅读器', () => course.name + ' · 知识阅读器')
+    .replaceAll('/knowledge/all.html','/knowledge/'+slug+'.html'))
+    .replace(/<title>[^<]*<\/title>/, () => '<title>' + course.name + ' · 知识阅读器</title>')
     .replace(pattern, (_, head, body, tail) => head + json + tail);
 }
 

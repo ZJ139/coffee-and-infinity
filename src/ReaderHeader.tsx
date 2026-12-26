@@ -13,6 +13,7 @@ const shortcuts = [
   ['/english/translation/', '文章与直译', 'columns'], ['/english/reading-answers/', '真题阅读解答', 'answers'],
   ['/english/writing/', '作文', 'pen'], ['/english/reading-practice/', '阅读训练', 'clock'],
   ['/notes/', '讲义', 'notebook'], ['/essays/', '数学文章', 'lines'], ['/papers/', '论文', 'paper'],
+  ['/latex/', 'LaTeX 编译器', 'code'],
 ] as const;
 const icons = {
   code: 'm7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',

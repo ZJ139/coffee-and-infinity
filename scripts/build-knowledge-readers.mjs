@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 // One maintained source for the courses and their combined offline edition.
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
@@ -81,6 +82,6 @@ for(const book of [...courses,null]){
   const data=JSON.stringify(book?[book]:courses).replaceAll('<','\\u003c');
   const html=common.replace('__TITLE__',(book?.name??'后续数学课程合订版')+' · 知识阅读器').replace('__DATA__',()=>data);
   assert.ok(!/__\w+__/.test(html.slice(0,html.indexOf('<body>')).replace(/data:[^"')]+/g,'')),slug+' unresolved placeholders');
-  await writeFile(path.join(target,slug+'.html'),html);
+  await writeFile(path.join(target,slug+'.html'),shareStandalone(html,'knowledge/'+slug+'.html'));
 }
 console.log('Knowledge readers built:',courses.length+1,'HTML files,',total,'strict KaTeX checks');

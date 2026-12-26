@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 // The public reader and the offline copy share one HTML file.
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
@@ -5,7 +6,7 @@ import {createHash} from 'node:crypto';
 
 export async function verifyCmc(browser,base,live) {
   const file='cmc/senior-finals.html';
-  const bytes=await readFile('public/'+file);
+  const bytes=Buffer.from(shareStandalone(await readFile('public/'+file,'utf8'),file));
   const context=await browser.newContext({viewport:{width:1180,height:820}});
   try {
     const page=await context.newPage();

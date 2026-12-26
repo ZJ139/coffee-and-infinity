@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 // The archive is authoritative. Only the downloadable file, never the parts,
 // is served. Building in verification and in publication uses the same input.
 import assert from 'node:assert/strict';
@@ -83,7 +84,8 @@ with ZipFile(BytesIO(sys.stdin.buffer.read())) as z:
     .replace('__DATA__',()=>safeJson(data)).replace('__LEAVE__',()=>leave)
     .replace('<script id="logic">__LOGIC__</script>',()=>anchors+'<script type="application/json" id="paper">'+safeJson(paper)+'</script>'+
       '<script id="logic" src="data:text/javascript;base64,'+Buffer.from(cmc+'\n;'+logic).toString('base64')+'"></script>');
-  return {data,pack,html};
+  return {data,pack,html:shareStandalone(html,'math/cmc/reader.html',
+    '全国大学生数学竞赛第 5 至 17 届高年级组决赛 168 题，按届次、考点和课程查阅题解与专题训练。')};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const root=resolve('dist'), dir=join(root,'math/cmc');

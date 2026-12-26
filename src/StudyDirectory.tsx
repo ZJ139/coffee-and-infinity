@@ -90,7 +90,7 @@ export function MathOverview({items}:{items:PublicEntry[]}) {
         {section!=='problems'&&entries.length>3&&<a className="room-more" href={`/${section}/`}>查看全部</a>}
       </section>;
     })}</div>
-    <nav className="support-links" aria-label="数学参考资料"><a href="/books/">书架</a><a href="/links/">参考链接</a></nav>
+    <nav className="support-links" aria-label="数学参考资料"><a href="/books/">书架</a><a href="/links/">参考链接</a><a href="/latex/">LaTeX 编译器</a></nav>
   </section>;
 }
 

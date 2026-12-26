@@ -17,7 +17,7 @@ if(base){
 }
 async function expectedPaper(name){
   const bytes=await readFile(path.join(source,name));
-  return onlineExam ? Buffer.from(onlineExam(bytes.toString('utf8'))) : bytes;
+  return onlineExam ? Buffer.from(onlineExam(bytes.toString('utf8'),name)) : bytes;
 }
 if(!base){
   server=createServer(async(req,res)=>{try{const name=new URL(req.url,'http://localhost').pathname.slice(1);if(!/^(?:index|202[0-6])\.html$/.test(name)){res.writeHead(404).end();return;}res.setHeader('Content-Type','text/html; charset=utf-8');res.end(await readFile(path.join(source,name)));}catch{res.writeHead(500).end();}});

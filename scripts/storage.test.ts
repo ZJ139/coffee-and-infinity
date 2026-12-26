@@ -3,39 +3,62 @@ import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,truncate,rm} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import {MAX_FILE_BYTES,TOTAL_STORAGE_BYTES,validateUpload,validateCapacity,fetchReleaseInventory} from '../public/storage-policy.js';
+import {MAX_FILE_BYTES,MAX_REPOSITORY_FILE_BYTES,meterBytes,refreshedUsage,validateUpload,validateCapacity,fetchReleaseInventory} from '../public/storage-policy.js';
 import {releaseEntries,type LibraryRelease,type ReleaseAsset} from '../src/releases';
 import {measureContent} from '../src/storage';
 import {loadEntries} from '../src/content';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {Article} from '../src/components';
+import {Article,Manage} from '../src/components';
 
 const asset=(id:number,size=MAX_FILE_BYTES):ReleaseAsset=>({id,name:'讲义.pdf',size,state:'uploaded',browser_download_url:`https://github.com/vincent-arqain/Math/releases/download/library-1/notes-${id}.pdf`,content_type:'application/pdf',created_at:'2026-10-12T00:00:00Z',updated_at:'2026-10-12T00:00:00Z'});
 const release=(assets=[asset(1)]):LibraryRelease=>({id:1,tag_name:'library-1',name:'Release title',body:'---\nlibrary: true\nsection: english\ncategory: reading-types/inference\ntitle: 推理题\n---\n原始推导 $x^2$\n',draft:false,prerelease:false,html_url:'https://github.com/vincent-arqain/Math/releases/tag/library-1',assets});
 
-test('500 MB per file and 50 GB total are inclusive decimal limits',()=>{
-  assert.equal(MAX_FILE_BYTES,500_000_000);assert.equal(TOTAL_STORAGE_BYTES,50_000_000_000);
-  assert.doesNotThrow(()=>validateUpload({name:'book.PDF',size:MAX_FILE_BYTES},TOTAL_STORAGE_BYTES-MAX_FILE_BYTES));
-  assert.throws(()=>validateUpload({name:'book.pdf',size:MAX_FILE_BYTES+1},0),/500 MB/);
-  assert.throws(()=>validateUpload({name:'book.pdf',size:MAX_FILE_BYTES},TOTAL_STORAGE_BYTES-MAX_FILE_BYTES+1),/50 GB/);
+test('each release file must be below 2 GiB, with no site-imposed total quota',()=>{
+  assert.equal(MAX_FILE_BYTES,2_147_483_647);
+  for(const used of [0,50_000_000_000,1_000_000_000_000]) {
+    assert.doesNotThrow(()=>validateUpload({name:'book.PDF',size:MAX_FILE_BYTES},used));
+    assert.throws(()=>validateUpload({name:'book.pdf',size:MAX_FILE_BYTES+1},used),/小于 2 GiB/);
+  }
   assert.throws(()=>validateUpload({name:'empty.pdf',size:0},0),/空文件/);
   assert.throws(()=>validateUpload({name:'program.exe',size:1},0));
-  assert.doesNotThrow(()=>validateCapacity(TOTAL_STORAGE_BYTES));
-  assert.throws(()=>validateCapacity(TOTAL_STORAGE_BYTES+1));
-  for(const size of [-1,NaN,Infinity,0.5])assert.throws(()=>validateCapacity(size));
+  assert.throws(()=>validateCapacity(Number.MAX_SAFE_INTEGER,1));
+  for(const size of [-1,NaN,Infinity,0.5]){
+    assert.throws(()=>validateCapacity(size));
+    assert.throws(()=>validateCapacity(0,size));
+  }
 });
 
-test('current content counts files once; accepts 500 MB originals and rejects one byte above',async()=>{
+test('the usage meter grows past 50 GB, preserving the latest authenticated draft count',()=>{
+  const snapshot={sourceBytes:100,releaseBytes:60_000_000_000,draftBytes:31,usedBytes:60_000_000_100,
+    maxFileBytes:MAX_FILE_BYTES,meterBytes:64_000_000_000,includesDrafts:true,checkedAt:'2026-10-12T00:00:00Z'};
+  const refreshed=refreshedUsage(snapshot,64_000_000_000);
+  assert.equal(refreshed,64_000_000_131);
+  assert.equal(meterBytes(refreshed),128_000_000_000);
+  assert.equal(meterBytes(0),1_000_000_000);
+  assert.equal(meterBytes(Number.MAX_SAFE_INTEGER),Number.MAX_SAFE_INTEGER);
+  for(const wrong of [{includesDrafts:false},{maxFileBytes:500_000_000},{sourceBytes:-1},
+     {releaseBytes:NaN},{draftBytes:60_000_000_001},{usedBytes:100},{meterBytes:5}]) {
+    assert.throws(()=>refreshedUsage({...snapshot,...wrong},1));
+  }
+  assert.throws(()=>refreshedUsage(snapshot,Number.MAX_SAFE_INTEGER));
+  const html=renderToStaticMarkup(createElement(Manage,{items:[],storage:snapshot}));
+  assert.match(html,/max="64000000000" value="60000000100"/);
+  assert.match(html,/小于 2 GiB/);
+  assert.match(html,/已用 60.00 GB/);
+  assert.doesNotMatch(html,/50 GB|500 MB/);
+});
+
+test('current content counts files once; accepts 100 MiB originals and rejects one byte above',async()=>{
   const temp=await mkdtemp(path.join(os.tmpdir(),'math-storage-test-'));
   try{
     const root=path.join(temp,'content');await mkdir(path.join(root,'notes'),{recursive:true});
-    const file=path.join(root,'notes','original.pdf');await writeFile(file,'%PDF');await truncate(file,MAX_FILE_BYTES);
+    const file=path.join(root,'notes','original.pdf');await writeFile(file,'%PDF');await truncate(file,MAX_REPOSITORY_FILE_BYTES);
     const md='---\nattachment: notes/original.pdf\n---\nOriginal $x^2$';await writeFile(path.join(root,'notes','original.md'),md);
-    assert.equal(await measureContent(root),MAX_FILE_BYTES+Buffer.byteLength(md));
-    const entries=await loadEntries(root);assert.equal(entries.length,1);assert.equal(entries[0].file_size,MAX_FILE_BYTES);
-    await truncate(file,MAX_FILE_BYTES+1);
-    await assert.rejects(measureContent(root),/500 MB/);await assert.rejects(loadEntries(root),/500 MB/);
+    assert.equal(await measureContent(root),MAX_REPOSITORY_FILE_BYTES+Buffer.byteLength(md));
+    const entries=await loadEntries(root);assert.equal(entries.length,1);assert.equal(entries[0].file_size,MAX_REPOSITORY_FILE_BYTES);
+    await truncate(file,MAX_REPOSITORY_FILE_BYTES+1);
+    await assert.rejects(measureContent(root),/100 MiB/);await assert.rejects(loadEntries(root),/100 MiB/);
   }finally{await rm(temp,{recursive:true,force:true});}
 });
 
@@ -55,8 +78,18 @@ test('all release and asset pages count including drafts and retained versions',
 
 test('API failures and malformed capacity fail closed, including later pages',async()=>{
   await assert.rejects(fetchReleaseInventory('vincent-arqain/Math',{fetcher:(async()=>new Response('',{status:403})) as typeof fetch}),/HTTP 403/);
-  await assert.rejects(fetchReleaseInventory('vincent-arqain/Math',{fetcher:(async(input)=>String(input).includes('/assets')?Response.json([{id:1,size:-1}]):Response.json([{id:1}])) as typeof fetch}),/大小无效/);
+  await assert.rejects(fetchReleaseInventory('vincent-arqain/Math',{fetcher:(async(input)=>String(input).includes('/assets')?Response.json([{id:1,size:-1}]):Response.json([{id:1,draft:false}])) as typeof fetch}),/大小无效/);
   await assert.rejects(fetchReleaseInventory('vincent-arqain/Math',{fetcher:(async(input)=>String(input).includes('page=2')?new Response('',{status:502}):Response.json(Array.from({length:100},(_,i)=>({id:i+1})))) as typeof fetch}),/HTTP 502/);
+});
+
+test('unclassified, draft and duplicate assets cannot bypass inventory validation',async()=>{
+  for(const rows of [
+    [{id:1,draft:true,assets:[asset(1,2**31)]}],
+    [{id:1,draft:false,assets:[asset(1,2**31)]}],
+    [{id:1,assets:[]}],
+    [{id:1,draft:false,assets:[]},{id:1,draft:false,assets:[]}],
+    [{id:1,draft:false,assets:[asset(1),asset(1)]}],
+  ])await assert.rejects(fetchReleaseInventory('vincent-arqain/Math',{fetcher:async()=>Response.json(rows)}));
 });
 
 test('a large library reuses embedded asset metadata instead of making one call per file',async()=>{
@@ -78,6 +111,6 @@ test('published Release assets become stable classified entries with real downlo
   const html=renderToStaticMarkup(createElement(Article,{entry}));assert.ok(html.includes(r.assets[0].browser_download_url));assert.doesNotMatch(html,/href="\/files\//);
   assert.equal(releaseEntries([{...r,draft:true},{...r,prerelease:true},{...r,body:'ordinary release'}],'vincent-arqain/Math').length,0);
   assert.throws(()=>releaseEntries([{...r,assets:[]}],'vincent-arqain/Math'),/尚未附加/);
-  assert.throws(()=>releaseEntries([release([asset(1,MAX_FILE_BYTES+1)])],'vincent-arqain/Math'),/500 MB/);
+  assert.throws(()=>releaseEntries([release([asset(1,MAX_FILE_BYTES+1)])],'vincent-arqain/Math'),/小于 2 GiB/);
   assert.throws(()=>releaseEntries([release([{...asset(1),browser_download_url:'https://example.com/forged.pdf'}])],'vincent-arqain/Math'),/当前 GitHub 仓库/);
 });

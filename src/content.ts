@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {parse} from 'yaml';
 import {sections,validCategory,type Entry,type Section} from './model';
-import {MAX_FILE_BYTES} from '../public/storage-policy.js';
+import {MAX_REPOSITORY_FILE_BYTES} from '../public/storage-policy.js';
 
 export type ArticleMathFont = 'cm-bea' | 'cm-ams' | 'stix-two' | 'nt';
 export type PublicEntry = Entry & {sourcePath:string; attachmentPath:string|null; attachmentUrl?:string; editUrl?:string; mathFont?:ArticleMathFont; pageStyle?:'s'; readingTopics?:string[]; problemIds?:string[]};
@@ -83,7 +83,7 @@ export async function loadEntries(root:string):Promise<PublicEntry[]> {
     const updated_at=date(meta.updated_at,gitDate||info.mtime.toISOString());
     const attachmentPath=str('attachment')||(!['.md','.txt'].includes(ext)?sourcePath:null);
     const attachmentInfo=attachmentPath?await stat(path.join(root,attachmentPath)):null;
-    if(attachmentInfo&&attachmentInfo.size>MAX_FILE_BYTES)throw new Error(`单个文件不能超过 500 MB：${attachmentPath}`);
+    if(attachmentInfo&&attachmentInfo.size>MAX_REPOSITORY_FILE_BYTES)throw new Error(`普通 Git 文件不能超过 100 MiB，请改用 GitHub Releases 上传 ${attachmentPath}`);
     entries.push({id:createHash('sha256').update(sourcePath).digest('hex').slice(0,24),owner_id:'',section:section as Section,category,mathFont:mathFont==='cm-bea'||mathFont==='cm-ams'||mathFont==='stix-two'||mathFont==='nt'?mathFont:undefined,pageStyle:pageStyle==='s'?'s':undefined,readingTopics,problemIds,title:str('title',path.basename(sourcePath,path.extname(sourcePath))),description:str('description'),subject:str('subject'),tags:JSON.stringify(tags),body,source_url,status:'published',file_key:attachmentPath,file_name:attachmentPath?path.basename(attachmentPath):null,file_type:null,file_size:attachmentInfo?.size??null,version:1,created_at:date(meta.created_at,updated_at),updated_at,deleted_at:null,sourcePath,attachmentPath});
   }
   return entries.sort((a,b)=>b.updated_at.localeCompare(a.updated_at)||a.sourcePath.localeCompare(b.sourcePath));

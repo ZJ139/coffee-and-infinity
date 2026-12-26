@@ -8,6 +8,8 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {loadEntries} from '../src/content';
 import {Collection} from '../src/components';
+import {createSearch} from '../public/search-filter.js';
+import {searchIndex} from './build-search';
 import {problemLinks} from '../src/problemLinks';
 import Markdown from '../src/Markdown';
 
@@ -40,7 +42,8 @@ test('seven exercises render with valid search links and one consistently typese
       assert.ok(html.includes(`/problems/${entry.id}/#${id.toLowerCase()}`));
     }
   }
-  const html = renderToStaticMarkup(createElement(Collection,{items:[entry]}));
+  const globalSearch = createSearch(searchIndex([entry],html=>html));
+  const html = renderToStaticMarkup(createElement(Collection,{items:[entry],section:'problems'}));
   const decode=(s:string)=>s.replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
   const search = decode(html.match(/data-search="([^"]+)"/)![1]);
   const script = await readFile(new URL('../public/site.js',import.meta.url),'utf8');
@@ -54,5 +57,7 @@ test('seven exercises render with valid search links and one consistently typese
       location:{search:'?q='+encodeURIComponent(queryText)},URLSearchParams,addEventListener(){},
     });
     assert.equal(row.hidden,queryText==='不存在的题号',queryText);
+    const hits = globalSearch({query:queryText,category:'',page:1,size:24});
+    assert.equal(hits.cards.some((card:{html:string})=>card.html.includes('/problems/'+entry.id+'/')),!row.hidden,queryText);
   }
 });

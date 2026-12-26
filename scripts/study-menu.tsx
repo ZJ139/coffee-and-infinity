@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 import React from 'react';
 import {readFileSync} from 'node:fs';
 import {renderToStaticMarkup} from 'react-dom/server';
@@ -14,10 +15,10 @@ const mast = '<div class="mast-inner">';
 
 // The downloadable papers stay self-contained. Only online copies get the
 // shared menu and screen frames. Both verification passes compare the full, rendered HTML.
-export function onlineExam(html:string) {
+export function onlineExam(html:string,name:string) {
   if (!html.includes(mast) || !html.includes('</head>') || html.includes('id="study-menu"'))
     throw new Error('整卷练习页眉缺失或已含学习目录');
   const style = menuCss + frameCss + '@media print{.mast-inner .menu-button,#study-menu{display:none}}';
-  return html.replace('</head>', () => '<style>'+style+'</style><script>'+frameCode+'</script></head>')
+  return shareStandalone(html,'english/full-exams/'+name).replace('</head>', () => '<style>'+style+'</style><script>'+frameCode+'</script></head>')
     .replace(mast, () => mast+menu);
 }

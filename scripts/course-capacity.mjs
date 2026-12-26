@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFile,writeFile,readdir,stat,appendFile} from 'node:fs/promises';
@@ -45,8 +46,9 @@ async function route(root,info) {
   const directory=join(root,'math',info.slug==='all'?'':info.slug,'index.html');
   const html=await readFile(directory,'utf8');
   assert(html.includes('data-knowledge-reader="'+info.slug+'"') && html.includes('</body>'),'缺少课程目录 '+info.slug);
-  const loader='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>知识阅读器 · Coffee &amp; Infinity</title></head><body><p role="status">正在读取课程…</p><p><a href="../math/">返回数学目录</a></p>'+
-    deliveryCode(info,false)+'</body></html>';
+  const title=info.title || '知识阅读器';
+  const loader=shareStandalone('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title></head><body><p role="status">正在读取课程…</p><p><a href="../math/">返回数学目录</a></p>'+
+    deliveryCode(info,false)+'</body></html>','knowledge/'+info.slug+'.html');
   await writeFile(join(root,'knowledge',info.slug+'.html'),loader);
   const code=deliveryCode(info,true);
   await writeFile(directory,html.replace('</body>',()=>code+'</body>'));
@@ -74,22 +76,24 @@ export async function partition(root,revision,cacheCeiling=970_000_000) {
   const readers=sum(files);
   let size=await bytesIn(root);
   checkBudgets(size-readers,readers);
-  // Keep direct native downloads while space allows. When a mirror no longer fits,
-  // first free the largest duplicates. Keep the full collection local until last.
-  if(tree && size>cacheCeiling) {
+  // Use one same-origin copy when a course can be reconstructed exactly.
+  // Keep non-reconstructible volumes local until the existing overflow limit.
+  if(tree) {
     const all=await readFile(join(dir,'all.html'),'utf8');
     const combined=files.find(f=>f.slug==='all');
     const singles=files.filter(f=>f!==combined).sort((a,b)=>b.bytes-a.bytes);
     const keepCombined=size-sum(singles)+12_000*files.length<=cacheCeiling;
     for(const file of [...singles,combined]) {
-      if(size<=cacheCeiling) break;
-      const data={...file,revision,repo:config.repository};
+      if(size<=cacheCeiling && file===combined) break;
+      const title=(await readFile(join(dir,file.slug+'.html'),'utf8')).match(/<title>([^<]*)<\/title>/)?.[1];
+      const data={...file,revision,repo:config.repository,title};
       if(keepCombined && file!==combined) {
         let restored;
         try {restored=fromCollection(all,file.slug);} catch { /* separate course */ }
         if(restored && createHash('sha256').update(restored).digest('hex')===file.sha256)
-          data.collection=new URL('knowledge/all.html',config.siteUrl).pathname;
+          data.collection=new URL('knowledge/all.html',config.siteUrl).pathname+'?v='+combined.sha256.slice(0,16);
       }
+      if(size<=cacheCeiling && !data.collection)continue;
       size+=await route(root,data)-file.bytes;
       file.local=false;
     }

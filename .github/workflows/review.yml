@@ -1,0 +1,132 @@
+name: Verify website without deployment
+on:
+  workflow_dispatch:
+  push:
+    branches: ['review/**']
+permissions:
+  contents: read
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Assemble a small fixture with the actual CS catalogue
+        run: node --import tsx scripts/tools-fixture.mjs
+      - name: Check search and PDF in Chrome, including a mobile viewport
+        run: |
+          npm install --prefix "$RUNNER_TEMP/review" --ignore-scripts --no-package-lock playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/review/node_modules/playwright-core/index.mjs"
+          node scripts/preview.mjs &
+          preview=$!
+          trap 'kill "$preview"' EXIT
+          node scripts/verify-tools.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-tools-${{ github.run_id }}
+          path: artifacts/tools/
+          if-no-files-found: warn
+          retention-days: 14
+  build-only:
+    # Match the production TeX Live and fontspec versions used in pages.yml.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run check
+      - run: python3 scripts/link-audit.test.py
+      - run: node scripts/latex/verify-engine.mjs public/latex/runtime
+      - name: Install standard LaTeX rendering tools
+        timeout-minutes: 12
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          # Keep only reachable official mirrors, preserving apt signature checks.
+          source /etc/os-release
+          test -f /etc/apt/apt-mirrors.txt
+          mirror_list=$(mktemp)
+          trap 'rm -f "$mirror_list"' EXIT
+          priority=0
+          for mirror in https://archive.ubuntu.com/ubuntu https://azure.archive.ubuntu.com/ubuntu https://security.ubuntu.com/ubuntu https://mirrors.kernel.org/ubuntu; do
+            if curl --fail --silent --show-error --location --connect-timeout 5 --max-time 15 \
+              "$mirror/dists/$VERSION_CODENAME/InRelease" --output /dev/null; then
+              priority=$((priority + 1))
+              printf '%s/\tpriority:%s\n' "$mirror" "$priority" >> "$mirror_list"
+            else
+              echo "::warning::Ubuntu mirror unavailable: $mirror"
+            fi
+          done
+          if [[ ! -s "$mirror_list" ]]; then
+            echo '::error::No official Ubuntu mirror is reachable; stopping before apt installation.'
+            exit 1
+          fi
+          sudo install -m 644 "$mirror_list" /etc/apt/apt-mirrors.txt
+          cat "$mirror_list"
+          apt_network=(-o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
+          sudo timeout --kill-after=15s 180s apt-get "${apt_network[@]}" -o APT::Update::Error-Mode=any update
+          sudo --preserve-env=DEBIAN_FRONTEND timeout --kill-after=15s 450s apt-get "${apt_network[@]}" install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils poppler-data
+          python3 scripts/install-nt-fonts.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: .latex-cache
+          key: latex-${{ runner.os }}-${{ hashFiles('src/latexMath.ts', 'src/fractionSize.ts', 'src/stackedFractions.ts', 'src/cmBeaMath.ts', 'src/cmAmsMath.ts', 'assets/tex/cm-bea.sty', 'assets/fonts/fandol/*.otf', 'content/**/*.md') }}
+          restore-keys: latex-${{ runner.os }}-
+      - name: Verify math fonts before precompiling the catalogue
+        run: node --import tsx --test --test-name-pattern="standard LaTeX" scripts/math.test.ts
+      - run: node --import tsx scripts/precompile-math.ts
+      - run: npm test
+      - name: Build reader tree locally without updating any branches
+        run: |
+          node scripts/build-knowledge-readers.mjs
+          tree=$(for file in dist/knowledge/*.html; do
+            printf '100644 blob %s\t%s\n' "$(git hash-object -w "$file")" "$(basename "$file")"
+          done | git mktree)
+          echo "COURSE_REVISION=$tree" >> "$GITHUB_ENV"
+      - id: build
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Check search and PDF in Chrome, including a mobile viewport
+        run: |
+          npm install --prefix "$RUNNER_TEMP/review" --ignore-scripts --no-package-lock playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/review/node_modules/playwright-core/index.mjs"
+          node scripts/preview.mjs &
+          preview=$!
+          trap 'kill "$preview"' EXIT
+          node scripts/verify-tools.mjs
+      - name: Record initial search page and on-demand index sizes
+        if: always() && steps.build.outcome == 'success'
+        run: wc -c dist/search/index.html dist/search/*/index.bin
+      - run: npm run verify
+        if: success() || (failure() && steps.build.outcome == 'success')
+      - run: node scripts/course-capacity.mjs --final
+      - name: Inspect internal links in the complete Pages tree
+        if: always() && steps.build.outcome == 'success'
+        run: python3 scripts/link-audit.py --dist dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-audit-${{ github.run_id }}
+          path: |
+            artifacts/link-audit/
+            artifacts/tools/
+            dist/publication-capacity.json
+          if-no-files-found: warn
+          retention-days: 14

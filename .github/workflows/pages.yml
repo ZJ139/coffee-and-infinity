@@ -243,6 +243,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
         run: node scripts/verify-cs-live.mjs
+      - name: Verify published search, share cards and WebAssembly PDF rendering
+        timeout-minutes: 4
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pages-browser/node_modules/playwright/index.mjs
+        run: node scripts/verify-tools.mjs --live
       - name: Preserve production acceptance results and screenshots
         if: always()
         uses: actions/upload-artifact@v4

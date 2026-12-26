@@ -1,3 +1,4 @@
+import {shareStandalone} from '../src/sharing.mjs';
 // Build the offline reader and the three public downloads from one handout.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -59,7 +60,8 @@ export async function compileProof(){
     .replace('__DATA__',()=>JSON.stringify(data).replaceAll('<','\\u003c')).replace('__LEAVE__',()=>leave)
     .replace('<script id="logic">__LOGIC__</script>',()=>anchors+'<script id="logic" src="data:text/javascript;base64,'+Buffer.from(app+'\n;'+shell).toString('base64')+'"></script>');
   assert(html.includes('id="logic" src=') && !html.includes('__DATA__'));
-  return {html,data,pack,downloads};
+  return {data,pack,downloads,html:shareStandalone(html,'math/proof-methods/reader.html',
+    '从题目条件和目标选择证明方法，查阅 60 种方法、120 道例题及 60 道练习的解答。')};
 }
 
 export function checkMath(data,katex){

@@ -1,7 +1,7 @@
-// Decimal units: the displayed MB and GB match the limits exactly.
-export const MAX_FILE_BYTES = 500_000_000;
-export const TOTAL_STORAGE_BYTES = 50_000_000_000;
-export const WARNING_STORAGE_BYTES = 40_000_000_000;
+// GitHub Releases requires each attachment to be strictly smaller than 2 GiB.
+// Normal Git objects have a separate 100 MiB limit. Neither sets Pages capacity.
+export const MAX_FILE_BYTES = 2 ** 31 - 1;
+export const MAX_REPOSITORY_FILE_BYTES = 100 * 2 ** 20;
 export const ALLOWED_EXTENSIONS = ['pdf', 'md', 'txt', 'zip', 'rar', '7z'];
 
 /** @param {number} bytes */
@@ -16,8 +16,31 @@ export function formatBytes(bytes) {
 /** @param {number} used @param {number} incoming */
 export function validateCapacity(used, incoming = 0) {
   if (![used, incoming].every(n => Number.isSafeInteger(n) && n >= 0)) throw new Error('容量数据无效，请重新检查');
-  if (incoming > MAX_FILE_BYTES) throw new Error('单个文件不能超过 500 MB');
-  if (used + incoming > TOTAL_STORAGE_BYTES) throw new Error(`总容量不能超过 50 GB，当前剩余 ${formatBytes(Math.max(0, TOTAL_STORAGE_BYTES - used))}`);
+  if (incoming > MAX_FILE_BYTES) throw new Error('GitHub Releases 单个附件须小于 2 GiB（最多 2,147,483,647 字节）');
+  if (!Number.isSafeInteger(used + incoming)) throw new Error('容量合计超出可精确统计的范围');
+  return used + incoming;
+}
+
+// The meter expands in decimal GB steps. Its maximum is a display scale only.
+/** @param {number} used */
+export function meterBytes(used) {
+  validateCapacity(used);
+  let scale = 1_000_000_000;
+  while (scale <= used && scale < Number.MAX_SAFE_INTEGER) scale = Math.min(scale * 2, Number.MAX_SAFE_INTEGER);
+  return scale;
+}
+
+// Only aggregate byte counts are included in the public snapshot, never draft metadata.
+/** @param {any} snapshot @param {number} publicBytes */
+export function refreshedUsage(snapshot, publicBytes) {
+  if (snapshot?.maxFileBytes !== MAX_FILE_BYTES) throw new Error('容量规则已更新，请刷新页面');
+  if (snapshot.includesDrafts !== true) throw new Error('尚未取得包含草稿的容量快照，请等待完整发布');
+  const {sourceBytes,releaseBytes,draftBytes,usedBytes} = snapshot;
+  [sourceBytes, releaseBytes, draftBytes, usedBytes, publicBytes].forEach(value => validateCapacity(value));
+  if (draftBytes > releaseBytes || usedBytes !== sourceBytes + releaseBytes || snapshot.meterBytes !== meterBytes(usedBytes)) {
+    throw new Error('容量快照不一致，请稍后重试');
+  }
+  return validateCapacity(sourceBytes + draftBytes + publicBytes);
 }
 
 /** @param {{name: string, size: number}} file @param {number} used */
@@ -47,19 +70,21 @@ export async function fetchReleaseInventory(repository, {token, fetcher = fetch}
     }
   }
   const releases = await all('releases');
-  const seen = new Set();
+  const releaseIds = new Set(), seen = new Set();
   let usedBytes = 0, draftBytes = 0;
   for (const release of releases) {
-    if (!Number.isSafeInteger(release.id) || release.id <= 0) throw new Error('Release 编号无效');
+    if (!Number.isSafeInteger(release?.id) || release.id <= 0 || releaseIds.has(release.id)) throw new Error('Release 编号无效或重复');
+    releaseIds.add(release.id);
+    if (typeof release.draft !== 'boolean') throw new Error('Release 草稿状态无效');
     // The release response includes assets. Reuse small complete arrays so hundreds
     // of ordinary one-file releases don't consume hundreds of anonymous API calls.
     // For large arrays (or absent payloads), explicitly enumerate every asset page.
     if (!Array.isArray(release.assets) || release.assets.length >= 100) release.assets = await all(`releases/${release.id}/assets`);
     for (const asset of release.assets) {
-      if (!Number.isSafeInteger(asset.id) || asset.id <= 0 || seen.has(asset.id)) throw new Error('附件编号无效或重复');
+      if (!Number.isSafeInteger(asset?.id) || asset.id <= 0 || seen.has(asset.id)) throw new Error('附件编号无效或重复');
       if (!Number.isSafeInteger(asset.size) || asset.size < 0) throw new Error('附件大小无效');
       seen.add(asset.id);
-      usedBytes += asset.size;
+      usedBytes = validateCapacity(usedBytes, asset.size);
       if (release.draft) draftBytes += asset.size;
     }
   }

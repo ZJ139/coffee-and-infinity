@@ -121,15 +121,13 @@ export function ProofHub(){
 }
 
 // Count the book once in the global results. Individual problems are searchable in the reader.
+export const proofSearchEntry={id:'math/proof-methods',category:'math/proof-methods',text:[proofHubTitle,bookTitle,'构造法 数学归纳法 代换 代数化 分析方法 速查表 竞赛 练习解答',
+    ...parts.map(part=>part.title),...methodNames,...examples.flat()].join(' ').toLowerCase()};
 export function ProofSearchRow(){
-  const keywords=[proofHubTitle,bookTitle,'构造法 数学归纳法 代换 代数化 分析方法 速查表 竞赛 练习解答',
-    ...parts.map(part=>part.title),...methodNames,...examples.flat()].join(' ').toLowerCase();
-  return <div className="entry-list">
-    <article className="entry-row" data-entry="" data-entry-id="math/proof-methods" data-category="math/proof-methods"
-      data-reading-topics="[]" data-search={keywords}>
+  return <article className="entry-row" data-entry="" data-entry-id={proofSearchEntry.id} data-category={proofSearchEntry.category}
+      data-reading-topics="[]">
       <div className="entry-meta"><span>数学</span><span>{proofHubTitle}</span></div>
       <h2><a href={proofHubUrl}>{bookTitle}</a></h2>
       <p>60 种证明方法，含适用信号、120 道例题、60 道练习与解答。可按题目条件选方法或查阅速查表。</p>
-    </article>
-  </div>;
+    </article>;
 }

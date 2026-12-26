@@ -1,4 +1,4 @@
-import {fetchReleaseInventory,formatBytes,validateUpload,validateCapacity,TOTAL_STORAGE_BYTES,MAX_FILE_BYTES,WARNING_STORAGE_BYTES} from './storage-policy.js';
+import {fetchReleaseInventory,formatBytes,validateUpload,meterBytes,refreshedUsage} from './storage-policy.js?v=release-2gib';
 
 const manager=document.querySelector('[data-upload-manager]');
 if(manager) {
@@ -13,8 +13,11 @@ if(manager) {
   function categoryVisibility(){byId('upload-category-field').hidden=section.value!=='english';}
   function renderUsage(used){
     byId('storage-used').textContent=formatBytes(used);
-    byId('storage-meter').value=Math.min(used,TOTAL_STORAGE_BYTES);
-    byId('storage-summary').textContent=`剩余 ${formatBytes(Math.max(0,TOTAL_STORAGE_BYTES-used))} · 单文件上限 500 MB${used>=WARNING_STORAGE_BYTES?' · 空间已使用超过 80%':''}`;
+    const meter=byId('storage-meter'), scale=meterBytes(used);
+    meter.max=scale;
+    meter.value=used;
+    meter.setAttribute('aria-valuetext','已用 '+formatBytes(used));
+    byId('storage-summary').textContent=`本次刻度上限 ${formatBytes(scale)}，会随用量自动扩大。`;
   }
   async function capacity() {
     if(refreshing)return refreshing;
@@ -24,12 +27,9 @@ if(manager) {
         const response=await fetch(new URL('../storage.json',location.href),{cache:'no-store',signal:AbortSignal.timeout(30_000)});
         if(!response.ok)throw new Error('无法读取容量快照，请稍后重试');
         const snapshot=await response.json();
-        if(snapshot.totalBytes!==TOTAL_STORAGE_BYTES||snapshot.maxFileBytes!==MAX_FILE_BYTES)throw new Error('容量规则已更新，请刷新页面');
-        for(const value of [snapshot.sourceBytes,snapshot.draftBytes])if(!Number.isSafeInteger(value)||value<0)throw new Error('容量快照无效');
         const inventory=await fetchReleaseInventory(repository);
-        const used=snapshot.sourceBytes+snapshot.draftBytes+inventory.usedBytes;
-        // Public APIs cannot see drafts. Reserve the last authenticated build's draft bytes conservatively.
-        renderUsage(used);validateCapacity(used);
+        const used=refreshedUsage(snapshot,inventory.usedBytes);
+        renderUsage(used);
         status.textContent=`公开附件已核对（${new Date().toLocaleTimeString('zh-CN')}）。仓库资料与草稿使用最近发布快照，发布时会完整复核。`;
         return used;
       } catch(e) {status.textContent=e.message;throw e;}
