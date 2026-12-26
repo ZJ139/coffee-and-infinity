@@ -51,14 +51,33 @@ async function doi(doi){
   }catch(e){evidence(doi,e.message);}
 }
 const tasks=[
-  async()=>{for(const url of flagged.filter(u=>u.includes('cambridge.org')))await check(url);},
-  async()=>{for(const u of flagged.filter(u=>!u.includes('cambridge.org')&&!u.endsWith('.pdf')))await check(u);},
-  async()=>{for(const u of ['https://worldview.stratfor.com/','https://www.stratfor.com/','https://www.ranenetwork.com/','https://zh-v2.d2l.ai/','https://github.com/d2l-ai/d2l-zh'])await check(u);},
-  async()=>{for(const d of ['10.1038/498138a','10.1038/s43247-024-01908-4','10.1137/0132058'])await doi(d);
-    await check('https://web.mst.edu/~bohner/',/publication|papers|books/i);
-    await check('https://web.mst.edu/~bohner/publications.html',/the time scales calculus|bpexp|tsc\.pdf/i);
-    await check('https://math.unl.edu/person/allan-peterson/',/homepage|~apeterson|publications/i);
-  },
-  async()=>{for (const u of [flagged.find(u=>u.endsWith('.pdf')),'https://math.unl.edu/~apeterson1/pub/bpexp.pdf','https://web.mst.edu/~bohner/papers/tsc.pdf'])await pdf(u);}
+async()=>{
+  const page=await browser.newPage();
+  for(const u of ['https://web.mst.edu/~bohner/','https://www.math.unl.edu/~apeterson1/']){
+    try{
+      const r=await page.goto(u,{waitUntil:'domcontentloaded',timeout:16000});
+      const links=await page.locator('a[href],area[href],frame[src]').evaluateAll(aa=>aa.map(a=>[a.innerText?.trim().slice(0,34)||a.title||a.alt||a.querySelector('img')?.alt,a.href||a.src]));
+      evidence(u,r.status(),links.filter(i=>i[1]?.includes('~bohner/')||i[1]?.includes('~apeterson')).slice(0,50));
+    }catch(e){evidence(u,e.message.split('\n')[0]);}
+  }
+  await page.close();
+},
+async()=>{
+  await check('https://worldview.ranenetwork.com/');
+  await check(flagged.at(-1));
+  await check('https://www.math.unl.edu/~apeterson1/pub/');
+},
+async()=>{
+  for (const u of ['https://www.collinsdictionary.com/robots.txt','https://www.collinsdictionary.com/sitemap.xml']){
+    try{const r=await fetch(u,{signal:AbortSignal.timeout(13000)});const xml=await r.text();evidence(u,r.status(),xml.split('\n').filter(l=>l.toLowerCase().includes('sitemap')&&l.length<250).slice(0,10));}catch(e){evidence(u,e.message);}
+  }
+},
+async()=>{
+  try{
+    const r=await fetch('https://api.crossref.org/works?query.bibliographic=Bohner%20Peterson%20The%20Time%20Scales%20Calculus&rows=8',{signal:AbortSignal.timeout(20000)});
+    evidence('Bohner Peterson',r.status,(await r.json()).message.items.map(x=>[x.title?.[0],x.DOI,x.author?.map(a=>a.family)]));
+  }catch(e){evidence(e.message);}
+  await check('https://web.mst.edu/~bohner/papers/',/the time scales calculus|bpexp|tsc\.pdf/i);
+}
 ];
 try {await Promise.all(tasks.map(t=>t()));} finally {await browser.close();}
