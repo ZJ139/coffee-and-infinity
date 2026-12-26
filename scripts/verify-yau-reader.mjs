@@ -89,6 +89,27 @@ async function checkToc(page, tablet) {
   await state(tablet);
 }
 
+async function checkReaderLines(page, tag) {
+  const questions = page.locator('#practice .question');
+  assert.ok(await questions.count() > 0,tag+' missing exercises');
+  const navy = 'rgb(16, 19, 107)';
+  const edges = await questions.evaluateAll(rows=>rows.map(row=>{
+    const style = getComputedStyle(row);
+    return [style.borderBottomWidth,style.borderBottomStyle,style.borderBottomColor];
+  }));
+  for (const edge of edges) assert.deepEqual(edge,['1px','solid',navy],tag+' exercise separator');
+  const notes = page.locator('#notes');
+  const border = () => notes.evaluate(el=>{
+    const style = getComputedStyle(el);
+    return [style.borderWidth,style.borderStyle,style.borderColor];
+  });
+  assert.deepEqual(await border(),['1px','solid',navy],tag+' notes border');
+  await notes.focus();
+  assert.equal(await notes.evaluate(el=>getComputedStyle(el).borderColor),'rgb(217, 119, 87)',tag+' active notes');
+  await notes.blur();
+  assert.deepEqual(await border(),['1px','solid',navy],tag+' inactive notes');
+}
+
 async function checkFonts(page, tag) {
   const families = new Set();
   await page.locator('#setting').tap();
@@ -182,6 +203,7 @@ export async function verifyYauReader(browser,base,output) {
           }
         }
         if (output) await page.screenshot({path:join(output,tag+'.png')});
+        await checkReaderLines(page,tag);
         assert.deepEqual(errors,[],tag+' JS or offline errors');
         console.log('Yau reader verified',tag,'53 lessons, directory, body fonts and math');
       } catch (error) {
