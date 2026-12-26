@@ -1,0 +1,58 @@
+/* The course shell supplies typography, table of contents and the settings dialog. */
+#main .pm-title{align-items:flex-start;flex-wrap:wrap;margin:0 0 18px}
+#main .pm-title button{font-size:16px;flex:none}
+#main .pm-title button.on{border-color:var(--orange);color:var(--rust)}
+#main .pm-controls{margin:18px 0 23px;gap:10px}
+#main .pm-controls [aria-pressed=true],#main .pm-controls [aria-expanded=true]{color:var(--rust);border-color:var(--orange)}
+#main .pm-core p{margin:0}
+#main .pm-core p+p{margin-top:.6em}
+#main .pm-source{font-size:max(15px,.84em);line-height:1.65;margin:.8em 0 0}
+#main .pm-source b{color:var(--rust)}
+#main .pm-example .core{border:0;padding:0;margin:12px 0 16px}
+.pm-idea summary{display:flex;align-items:center;gap:9px;color:var(--navy);font-size:clamp(17px,.95em,22px);min-height:44px;padding:0 3px}
+.pm-idea[open] summary svg{transform:rotate(180deg)}
+.pm-idea[open]{padding-bottom:14px}
+#main .pm-example .proof{border-top:1px solid var(--navy)}
+#main .pm-example .proof[open]{padding-bottom:3px}
+#main .pm-example+.pm-example,.pm-compare{margin-top:24px}
+#main .pm-compare h3{font-size:1.08em}
+#main :is(.read,.turns,.pm-links,.actions) a{color:var(--navy)}
+#main :is(.read,.turns,.pm-links,.actions) a:hover{color:var(--rust)}
+#main :is(.actions,.turns,.pm-links,.pm-answers) a{display:inline-flex;align-items:center;min-height:44px}
+#main .pm-links{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:17px}
+#main .pm-links a{color:var(--rust)}
+#main .pm-jumps{margin:14px 0 24px;gap:9px}
+.pm-jumps button{border-color:var(--navy);padding:6px 13px;text-align:left}
+.pm-jumps button:is(:active,:focus-visible,:hover){border-color:var(--orange)}
+.pm-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:6px 16px}
+#main [data-part]{margin:17px 0 34px}
+#main [data-part] h3{font-size:1.15em}
+.pm-pair h4,#main [data-part] h4{margin:1.15em 0 .3em}
+.pm-pair p:first-of-type{margin-top:.25em}
+.pm-cmc{display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap;font-size:.94em}
+#main .pm-cmc .external{color:var(--rust)}
+#main .lesson-table table{font-size:.9em;table-layout:fixed;min-width:595px}
+#main .lesson-table :is(td,th){vertical-align:top;line-height:1.65;overflow-wrap:break-word}
+#main .lesson-table :is(td,th):first-child{width:23%;box-sizing:border-box}
+#main .lesson-table tr:focus-within{outline:2px solid var(--orange);outline-offset:-2px}
+#pm-find label{display:flex;align-items:center;gap:6px;min-height:44px}
+#pm-find input[type=checkbox]{width:18px;height:18px;accent-color:var(--rust)}
+#pane .match, #main .match{color:var(--navy)}
+#pane .match:hover, #main .match:hover{color:var(--rust)}
+@media(max-width:779px){
+ #main .metanav{flex-wrap:wrap}
+ #main .metanav .chapter{font-size:15px}
+ #main .pm-title{align-items:center;margin-bottom:12px}
+ #main .pm-title button{padding:5px 10px}
+ #main .pm-controls{font-size:15px;gap:6px}
+ #main .pm-controls button{padding-inline:8px}
+ #main .pm-jumps button{font-size:16px}
+ #main :is(.lesson-table,table,thead,tbody,tr,td,th){display:block;min-width:0;width:100%}
+ #main .lesson-table thead{display:none}
+ #main .lesson-table tr{padding:10px 0;border-top:1px solid var(--navy)}
+ #main .lesson-table td,#main .lesson-table td:first-child{padding:4px 0;border:0;width:100%}
+ #main .lesson-table td:first-child{font-size:1.1em}
+ #main .lesson-table td:nth-child(2):before{content:'核心想法　';color:var(--rust)}
+ #main .lesson-table td:nth-child(3):before{content:'适用信号　';color:var(--rust)}
+}
+@media print{.pm-jumps,.pm-controls,.pm-title button{display:none!important}}

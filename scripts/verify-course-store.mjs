@@ -1,3 +1,4 @@
+import {verifyProofMethods} from './verify-proof-methods.mjs';
 import {verifyCmcReader} from './verify-cmc-reader.mjs';
 import {verifyCmc} from './verify-cmc.mjs';
 import assert from 'node:assert/strict';
@@ -84,6 +85,7 @@ try {
   const live=process.argv.includes('--live');
   await verifyCmc(browser,base,live);
   await verifyCmcReader(browser,base,live);
+  await verifyProofMethods(browser,base,live);
   if(live)await checkLive();else await stress();
 }
 finally {await browser.close();}
