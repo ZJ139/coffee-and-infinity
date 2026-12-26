@@ -1,0 +1,27 @@
+name: Review flagged external references
+on:
+  push:
+    branches: ['audit/check-references-20261226']
+permissions:
+  contents: read
+jobs:
+  references:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/check-references.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/recheck" --ignore-scripts --no-package-lock playwright-core@1.56.1
+          if ! command -v pdftotext; then
+            sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+          fi
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/recheck/node_modules/playwright-core/index.mjs"
+          node scripts/check-references.mjs
