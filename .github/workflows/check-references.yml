@@ -1,4 +1,4 @@
-name: Verify published citation targets
+name: Verify alternate sources for restricted references
 on:
   push:
     branches: ['audit/check-references-20261226']
@@ -20,5 +20,8 @@ jobs:
           node-version: '22'
       - run: |
           npm install --prefix "$RUNNER_TEMP/recheck" --ignore-scripts --no-package-lock playwright-core@1.56.1
+          if ! command -v pdftotext; then
+            sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+          fi
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/recheck/node_modules/playwright-core/index.mjs"
           node scripts/check-references.mjs
