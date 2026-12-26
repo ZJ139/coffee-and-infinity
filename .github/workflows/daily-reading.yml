@@ -1,0 +1,65 @@
+name: Daily reading
+on:
+  schedule:
+    - cron: '0 16,17 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Pacific issue date (optional; YYYY-MM-DD)'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: daily-reading
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - id: clock
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || [ "$(TZ=America/Los_Angeles date +%H)" = 09 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.clock.outputs.run == 'true'
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.clock.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.clock.outputs.run == 'true'
+        run: npm ci
+      - if: steps.clock.outputs.run == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          READING_DATE: ${{ inputs.date }}
+        run: node scripts/daily-reading.mjs
+      - if: steps.clock.outputs.run == 'true'
+        run: npm run check && npm test && npm run build && npm run verify
+      - if: steps.clock.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DAILY_READING_GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain -- content/english/daily-reading)" ]; then exit 0; fi
+          test -n "$GH_TOKEN" || { echo "::error::Missing DAILY_READING_GITHUB_TOKEN"; exit 1; }
+          gh auth setup-git
+          git config user.name 'daily-reading-bot'
+          git config user.email 'daily-reading-bot@users.noreply.github.com'
+          branch="daily-reading/run-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          git add content/english/daily-reading/
+          git commit -m 'Publish daily reading'
+          git push origin "$branch"
+          pr=$(gh pr create --base main --head "$branch" --title 'Publish daily reading' --body 'Open-access source and local check/test/build/verify passed.')
+          gh pr checks "$pr" --watch --fail-fast
+          gh pr merge "$pr" --squash --delete-branch
+          echo "Merged $pr; Pages deployment must be independently verified."
