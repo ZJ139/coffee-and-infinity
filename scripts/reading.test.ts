@@ -129,12 +129,18 @@ test('real collection data and site script support all seven filters, search and
 
 test('link verifier accepts encoded Chinese fragments and rejects missing local targets',async()=>{
   const temp=await mkdtemp(path.join(tmpdir(),'reading-verify-'));
-  const run=()=>spawnSync(process.execPath,[fileURLToPath(new URL('./verify.mjs',import.meta.url))],{cwd:temp,encoding:'utf8'});
+  // This three-page fixture exercises local links only. The full Pages
+  // browser preflight runs separately against the built site in npm run verify.
+  const env={...process.env};
+  delete env.GITHUB_ACTIONS;
+  delete env.PLAYWRIGHT_MODULE;
+  const run=()=>spawnSync(process.execPath,[fileURLToPath(new URL('./verify.mjs',import.meta.url))],{cwd:temp,encoding:'utf8',env});
   try{
     for(const dir of ['search','manage']){await mkdir(path.join(temp,'dist',dir),{recursive:true});await writeFile(path.join(temp,'dist',dir,'index.html'),'<meta name="robots" content="noindex,follow">');}
     const file=path.join(temp,'dist','index.html');
     await writeFile(file,`<h2 id="细节题">细节题</h2><a href="#${encodeURIComponent('细节题')}">局部</a><a href="${config.siteUrl}#细节题">完整网址</a>`);
-    assert.equal(run().status,0);
+    const valid=run();
+    assert.equal(valid.status,0,valid.stderr);
     for(const href of ['#不存在',config.siteUrl+'#不存在','missing/']){
       await writeFile(file,`<a href="${href}">缺失目标</a>`);
       const result=run();assert.notEqual(result.status,0);assert.match(result.stderr,/页内锚点不存在|链接目标不存在/);
