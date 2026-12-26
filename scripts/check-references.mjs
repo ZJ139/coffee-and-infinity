@@ -56,17 +56,53 @@ async function status(url){
 async function run(tasks){
   try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
 }
-const cpdf='https://www.repository.cam.ac.uk/bitstreams/7ecc94dd-f3ac-4bde-a7e4-157061b89cbf/download';
-const ypdf='https://www.nature.com/polopoly_fs/1.13172!/menu/main/topColumns/topLeftColumn/pdf/498138a.pdf';
-const zpdf='https://zh.d2l.ai/d2l-zh-pytorch.pdf';
-const collins=['https://www.iciba.com/word?w=place','https://dict.youdao.com/result?word=place&lang=en','https://www.yourdictionary.com/place','https://www.collinsdictionary.com/us/dictionary/english/place'];
-const other=['https://pubmed.ncbi.nlm.nih.gov/23776948/','https://europepmc.org/article/MED/23776948','https://www.repository.cam.ac.uk/handle/1810/377335','https://www.semanticscholar.org/paper/314754','https://www.semanticscholar.org/paper/120431296'];
-const match=/Collins|柯林斯|入学|录取|名额|团队|team or on a course|on a course|place on |accepted as a member|position in a|course.*team|university/i;
+const y='https://dict.youdao.com/result?word=place&lang=en';
+const i='https://www.iciba.com/word?w=place';
+const d2='https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf';
+const years=['https://link.springer.com/article/10.1038/498138a','https://www.nature.com/news/young-upstarts-1.13172','https://link.springer.com/content/pdf/10.1038/498138a.pdf','https://www.nature.com/articles/498138a','https://epubs.siam.org/doi/10.1137/0132058'];
+async function word(url,phone){
+ const p=await browser.newPage(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{});
+ try{
+  const res=await p.goto(url,{waitUntil:'domcontentloaded',timeout:19000});
+  await p.waitForTimeout(1300);
+  const t=p.getByText('柯林斯',{exact:true}).first();
+  evidence('dictionary',url,phone,res.status(),await p.title(),await t.count(),await p.locator('a[href]').evaluateAll(aa=>aa.filter(a=>/柯林斯|Collins/i.test(a.innerText)).map(a=>[a.textContent.slice(0,15),a.getAttribute('href')]).slice(0,3)));
+  if(await t.isVisible())await t.click({timeout:3500});
+  await p.waitForTimeout(500);
+  const b=(await p.locator('body').innerText({timeout:2500}));
+  const sense=/place (at|on|in) (a |an |the )?(university|school|college|course|team|group)|member of the team|入学|录取|名额|队员|资格|course.*team|team.*course|attend a|accepted (as|by|on)|more meanings/i;
+  evidence('definition',p.url(),b.length,b.split('\n').filter(l=>sense.test(l)).slice(0,7).map(l=>l.slice(0,125)),b.split('\n').filter(l=>/展开|更多|查看全部|显示全部|全部释义/.test(l)).slice(0,4).map(l=>l.slice(0,30)));
+  if(url===y)evidence('tab',await t.evaluate(el=>[el.className,el.getAttribute('id'),el.getAttribute('href')]).catch(()=>[]));
+ }catch(e){evidence(url,e.message.split('\n')[0]);}finally{await p.close();}
+}
+async function chapter(url){
+ const r=await go(url,{signal:AbortSignal.timeout(55000)});
+ const mime=r.headers.get('content-type');
+ if(!r.ok||!mime?.includes('pdf'))return evidence('book unavailable',url,r.status,mime);
+ const input=Buffer.from(await r.arrayBuffer());
+ const out=spawnSync('pdftotext',['-layout','-','-'],{input,timeout:36000,maxBuffer:30000000});
+ const pages=out.stdout.toString().normalize('NFKC').split('\f').map(p=>p.replace(/\s+/g,''));
+ const tests=['softmax回归','多层感知机','卷积神经网络','填充和步幅','注意力评分函数','多头注意力','位置编码','Transformer'];
+ evidence('book',url,r.url,r.status,mime,input.length,out.status,pages.length,pages[0].slice(0,135),tests.map(t=>[t,pages.map((p,i)=>p.slice(0,65).includes(t)&&i>23&&!p.slice(0,150).includes('....')?i+1:0).filter(Boolean).slice(0,4)]));
+ evidence('headings',pages.flatMap((p,i)=>/^(3(\.\d+)?softmax回归|第[346]|[346]卷积神经网络|10.*?注意力|6\.\d+卷积)/.test(p.slice(0,26))&&i>24?[[i+1,p.slice(0,18)]]:[]).slice(0,20));
+}
+async function paper(){
+ const r=await go(eth);
+ const input=Buffer.from(await r.arrayBuffer());
+ const out=spawnSync('pdftotext',['-layout','-','-'],{input,timeout:10000,maxBuffer:4000000});
+ const pages=out.stdout.toString().normalize('NFKC').split('\f').map(p=>p.replace(/\s+/g,' '));
+ evidence('ETH PDF',r.status,pages.length-1,pages[1].slice(0,220),[cooling,'Haiwei Li','Yongling Zhao','Chenghao Wang','J. Carmeliet','Ronita Bardhan','182 studies','110'].map(t=>[t,pages[1].includes(t)]));
+ await check(eth,/error/i);
+}
 await run([
-  async()=>{await doc(officialBook,true);await doc(zpdf,true);},
-  async()=>{await doc(cpdf);await doc(ypdf);},
-  async()=>{for(const url of collins)await check(url,match);},
-  async()=>{for(const url of [ypdf,cpdf,zpdf,...collins])await status(url);},
-  async()=>{for(const url of other)await check(url,/young upstarts|this article|version of record|cooling efficacy|matrix equations|availability|open access|publisher.s pdf|full text links|No abstract/i,true);},
-  async()=>{for(const url of [zpdf,ypdf,cpdf])await check(url,/no pdf|access denied/i);}
+  async()=>{for(const phone of [false,true])await word(y,phone);await word(i,false);},
+  async()=>{await chapter(d2);await chapter('https://zh.d2l.ai/d2l-zh-pytorch.pdf');},
+  async()=>{await status(d2);await check(d2,/unavailable/i);await paper();},
+  async()=>{for(const u of years)await check(u,/Young upstarts|On the matrix equations|Service Unavailable|Login required/i,true);},
+  async()=>{for(const doi of [siam,young]){
+   const r=await go('https://api.openalex.org/works/https://doi.org/'+doi);
+   if (r.ok){const j=await r.json();evidence('full text records',doi,j.id,j.has_fulltext,j.has_content,j.content_urls,j.ids?.mag);}
+   const s=await go('https://api.openalex.org/works?search='+encodeURIComponent(doi===siam?'On the matrix equations AX XB C and AX YB C':'Young upstarts')+'&per_page=5');
+   if(s.ok)evidence('related versions',doi,(await s.json()).results.map(x=>[x.title?.slice(0,79),x.publication_year,x.open_access?.oa_url]));
+  }}
 ]);
