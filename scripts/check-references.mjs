@@ -56,31 +56,25 @@ async function status(url){
 async function run(tasks){
   try {await Promise.allSettled(tasks.map(t=>t())).then(rr=>rr.forEach(r=>{if(r.reason)evidence('Check error',r.reason.message)}));} finally {await browser.close();}
 }
-const y='https://dict.youdao.com/result?word=place&lang=en';
-const legacy='https://dict.youdao.com/w/eng/place/#collinsResult';
-const alt='https://www.youdao.com/result?word=place&lang=en';
+const url='https://dict.youdao.com/w/eng/place/#collinsResult';
 const {devices}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-async function word(url,device){
- const page=await browser.newPage(device?devices[device]:{});
+async function review(device){
+ const p=await browser.newPage(device?devices[device]:{});
  try{
-  const res=await page.goto(url,{waitUntil:'commit',timeout:26000});
-  const tab=page.getByText('柯林斯',{exact:true}).first();
-  await page.locator('body').waitFor({timeout:17000});
-  await page.waitForTimeout(4500);
-  const b=await page.locator('body').innerText({timeout:5000});
-  evidence('opened',device,url,res.status(),page.url(),await page.title(),b.length,b.includes('If you get a place on a team'),b.includes('名额'),await tab.count(),b.split('\n').filter(l=>/柯林斯|下载App|打开APP|打开应用/i.test(l)).slice(0,4).map(l=>l.slice(0,28)));
-  if(await tab.count()){
-   await tab.click({timeout:7000});
-   const ok=await page.getByText(/If you get a place on a team/).first().waitFor({timeout:9000}).then(()=>true,()=>false);
-   const c=await page.locator('body').innerText({timeout:3000});
-   evidence('Collins',device,page.url(),ok,c.includes('If you get a place on a team'),c.length,await tab.getAttribute('class'));
-  }
- }catch(e){evidence('word',device,url,e.message.split('\n')[0]);}finally{await page.close();}
+  const r=await p.goto(url,{waitUntil:'commit',timeout:18000});
+  await p.locator('body').waitFor({timeout:19000});
+  await p.waitForTimeout(3800);
+  const body=await p.locator('body').innerText();
+  evidence('entry',device,r.status(),p.url(),await p.title(),body.length,body.includes('If you get a place on a team'),body.includes('柯林斯'),body.includes('名额'),await p.locator('#collinsResult').count(),await p.locator('#collinsResult').isVisible());
+  const evidenceNode=await p.evaluate(()=>{
+   const a=Array.from(document.querySelectorAll('p,li,div')).filter(e=>e.textContent.includes('If you get a place on a team')).at(-1);
+   return [a?.closest('[id]')?.id,a?.innerText?.slice(0,126),...Array.from(document.querySelectorAll('[id]')).filter(e=>/collins/i.test(e.id)).map(e=>e.id).slice(0,5)];
+  });
+  evidence('matched definition',device,evidenceNode);
+ }catch(e){evidence(device,e.message.split('\n')[0]);}finally{await p.close();}
 }
 await run([
- async()=>{await word(y,'Pixel 7');await word(y,'iPhone 13');},
- async()=>{await word(legacy,null);await word(alt,null);},
- async()=>{await word(y,null);},
- async()=>{for(const u of [y,'https://zh-v2.d2l.ai/d2l-zh-pytorch.pdf#page=123',eth+'#page=2'])await status(u);},
- async()=>{for(const u of ['https://zbmath.org/3598590','https://openalex.org/works/W1983247438','https://www.nature.com/nature/journal/v498/n7453/full/498138a.html'])await check(u,/Young upstarts|Flanders|Wimmer|On the matrix equations|Publication|free PDF|login required/i,true);}
+ async()=>{await status(url);await review(undefined);},
+ async()=>{await review('iPhone 13');await review('Pixel 7');},
+ async()=>{await review('iPad Pro 11');}
 ]);
