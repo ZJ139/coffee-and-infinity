@@ -18,6 +18,7 @@ import {fileURLToPath} from 'node:url';
 import {loadEntries} from '../src/content';
 import {sections,examTranslation,compareRecentEntries,entryUrl,type Section} from '../src/model';
 import {Layout,Home,Collection,ProblemLibrary,Article,Manage,About,ExamTranslationIndex,MathOverview,WritingLibrary} from '../src/components';
+import {YauDirectory,yauUrl} from '../src/YauDirectory';
 import {examTranslationUrl} from '../src/StudyDirectory';
 import {ReadingPracticeIndex,ReadingPracticePage,readingExercises,exerciseUrl,readingPracticeUrl} from '../src/ReadingPractice';
 import {WritingPracticeIndex,WritingPracticePage,practiceExams} from '../src/WritingPractice';
@@ -107,6 +108,7 @@ await cp(path.join(root,'assets/fonts/stix-two-math'),path.join(output,'fonts/st
 // Package the original papers before adding site navigation to their online copies.
 execFileSync('python3',[path.join(root,'scripts/package-english-exams.py'),path.join(output,'english/full-exams')],{stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'scripts/build-knowledge-readers.mjs')],{cwd:root,stdio:'inherit'});
+execFileSync(process.execPath,[path.join(root,'scripts/build-yau-physics.mjs')],{cwd:root,stdio:'inherit'});
 const examFolder=path.join(output,'english/full-exams');
 for(const name of await readdir(examFolder)){
   if(!/^(?:index|20\d{2})\.html$/.test(name))continue;
@@ -168,6 +170,7 @@ for(const track of tracks)await page(track.url.slice(1),track.title,<CsCourse tr
 for(const lesson of lessons)await page(lesson.url.slice(1),lesson.title+' · '+lesson.track.title,<CsLesson lesson={lesson}/>,false,lesson.summary);
 await page('cs/lab/','Python 实验室',<CsLab/>,false,'直接在浏览器里写 Python，设置标准输入，运行并下载自己的程序。');
 await page('math/','数学',<MathOverview items={items}/>);
+await page(yauUrl.slice(1),'丘赛专区',<YauDirectory/>,false,'丘赛数学物理自学讲义，在线阅读、离线下载与六篇综合自测。');
 await page(realFunctionsUrl.slice(1),realFunctionsTitle,<RealFunctionsDirectory items={items}/>);
 await page(realFunctionsV1Url.slice(1),realFunctionsV1Title,<RealFunctionsV1Directory items={items}/>);
 await page(complexFunctionsUrl.slice(1),complexFunctionsTitle,<ComplexFunctionsDirectory items={items}/>);

@@ -37,9 +37,13 @@ async function walk(dir){
       pages++;
       const html=await fs.readFile(file,'utf8');
       const count=(html.match(/class="katex"/g)||[]).length;
+      // The self-contained Yau reader ships a native KaTeX no-script edition.
+      // Its visual DOM must pair one-to-one with MathML and a TeX annotation.
+      const physics=relative==='math/yau/mathematical-physics.html';
+      if(physics && count<3246)throw new Error('数学物理静态讲义公式不完整');
       if(count || html.includes('class="katex-error"')){
         if(html.includes('class="katex-error"') ||
-          (html.match(/class="latex-svg"/g)||[]).length!==count ||
+          (html.match(physics?/class="katex-html"/g:/class="latex-svg"/g)||[]).length!==count ||
           (html.match(/class="katex-mathml"/g)||[]).length!==count ||
           (html.match(/<annotation encoding="application\/x-tex">/g)||[]).length!==count)
           throw new Error('公式、原稿图和数学标记数量不符：'+relative);
@@ -77,7 +81,7 @@ async function walk(dir){
   }
 }
 await walk(root);
-console.log('Verified paired TeX, MathML and SVG on',mathPages,'pages with',formulas,'formulas.');
+console.log('Verified paired TeX, MathML and visual formulas on',mathPages,'pages with',formulas,'formulas.');
 // Keep the new batch's complete formula rendering and cross-section navigation verifiable.
 if ((await fs.stat('content/problems/lou-analysis-b-23.md').catch(()=>null))?.isFile()) {
   const source=await fs.readFile('content/problems/lou-analysis-b-23.md','utf8');

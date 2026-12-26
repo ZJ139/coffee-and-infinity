@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN" data-math-face="cm" data-font="fz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>丘赛数学物理 · 自学讲义</title>
+<style>/*--KATEX--*/</style>
+<style>/*--STYLE--*/</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="i-menu" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M9 4v16M5.5 9H6m-.5 3H6m-.5 3H6"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M14 4H5q-2 0-2 2v13a2 2 0 0 0 2 2h13q2 0 2-2v-8M9 15l1-4L19 2l3 3-9 9z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5z"/></symbol>
+<symbol id="i-review" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v6l3 1.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<header>
+<div class="brand"><button data-do="menu" title="切换目次" aria-label="切换目次" aria-controls="toc"><svg class="icon"><use href="#i-menu"/></svg></button>
+<button class="logo" data-to="guide" aria-label="Coffee & Infinity 自学导读"><svg viewBox="0 0 42 36" width="39" height="33" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="2.2"><path stroke="#D97757" d="M9 8c-3-7 5-6 9-2s10 3 9-1q-1-5-9 1t-9 2"/><path d="M5 13H31v3c0 8-3 13-12 13H17C8 29 5 23 5 16zM31 15h3c8 0 4 9-5 9M3 32h31" stroke="currentColor"/></g></svg><span>Coffee &amp; Infinity</span></button></div>
+<div class="hmain"><button class="bookname" data-to="guide">丘赛数学物理</button><nav>
+<button data-do="search" title="搜索全书" aria-label="搜索全书"><svg class="icon"><use href="#i-find"/></svg></button>
+<button data-to="map" title="大纲对照" aria-label="大纲对照"><svg class="icon"><use href="#i-book"/></svg><span>大纲对照</span></button>
+<button data-to="review" title="复习簿" aria-label="复习簿"><svg class="icon"><use href="#i-review"/></svg><span>复习簿</span></button>
+<button data-do="prefs" title="阅读设置" aria-label="阅读设置"><svg class="icon"><use href="#i-set"/></svg><span>阅读设置</span></button>
+<button id="leave" data-do="leave" aria-label="退出讲义" title="退出讲义"><svg class="icon"><use href="#i-close"/></svg><span>退出</span></button></nav></div><div id="readLine"></div>
+</header>
+<button id="veil" aria-label="收起目录" data-do="menu"></button><aside id="toc" aria-label="全书目次"></aside>
+<main><article id="page" tabindex="-1"></article></main>
+<dialog id="panel"></dialog>
+<input type="file" id="restore" accept=".json,application/json" hidden>
+<div id="toast" role="status"></div><div id="paper"></div>
+<script id="physics-book" type="application/json">__BOOK__</script>
+<script src="data:text/javascript;base64,__KATEX__"></script>
+<script src="data:text/javascript;base64,__PROGRAM__"></script>
+<noscript><style>header,#toc,main,#veil{display:none!important}html{scroll-padding-top:10px}</style><div id="staticDoc"><!--STATIC--></div></noscript>
+</body>
+</html>
