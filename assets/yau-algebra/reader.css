@@ -1,4 +1,5 @@
-:root{--navy:#10136B;--orange:#D97757;--ink:#141413;--line:#d7d8e3;--corner-radius:8px;--type:SourceSerif,FZShuSong,FandolSong,FandolSongExtra,"Songti SC","Noto Serif CJK SC",serif;--sz:19px;--head:68px;--side:286px;--pad:clamp(22px,3.5vw,64px);--read:834px}
+@font-face{font-family:BookSong;src:url(data:font/woff;base64,__BookSong__) format("woff");font-display:swap}
+:root{--navy:#10136B;--orange:#D97757;--ink:#141413;--line:#d7d8e3;--corner-radius:8px;--type:SourceSerif,BookSong,FZShuSong,FandolSong,FandolSongExtra,"Songti SC","Noto Serif CJK SC",serif;--sz:19px;--head:68px;--side:286px;--pad:clamp(22px,3.5vw,64px);--read:834px}
 *{box-sizing:border-box}
 html{background:#fff;color:var(--ink);font-family:var(--type);font-synthesis:none;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--head) + 18px)}
 html[data-face=song]{--type:SourceSerif,FandolSong,FandolSongExtra,"Songti SC",serif}
