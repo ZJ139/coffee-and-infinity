@@ -79,7 +79,7 @@ h1 .secno{white-space:nowrap;font-size:.86em;margin-right:.53em}
 .byline .external{min-height:30px}
 .read{font:400 var(--fs)/var(--lh) var(--text);overflow-wrap:anywhere}
 @media screen{
- .unit h1,.read h2,.read h3,.read p,.sample,.toc .label,.toc summary,.match{-webkit-text-stroke:var(--text-edge,0)}
+ .unit h1,.read h2,.read h3,.read p,.lecture :is(th,td,figcaption,summary),.sample,.toc .label,.toc summary,.match{-webkit-text-stroke:var(--text-edge,0)}
  /* Override inherited text edges at every formula boundary, including nested scripts. */
  .katex,.katex .sizing{-webkit-text-stroke:var(--math-edge,0)}
 }
@@ -273,9 +273,9 @@ html:has(#reader-paused[open]){overflow:hidden}
 [data-lecture] .read>.card:is(.isopen,:focus-within){border-color:var(--orange)}
 [data-lecture] .read>.card .bar h2{font-size:1.13em}
 [data-lecture] .read>.card .bar:before{content:attr(data-index);display:flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;flex:none;width:31px;height:31px;border-radius:50%;font:400 17px var(--ui);margin-top:2px}
-[data-lecture] .reveal{background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px}
+[data-lecture] .reveal{--edge-paper:var(--navy);background:var(--edge-paper);color:#fff;border-radius:12px;padding:16px 18px}
 [data-lecture] .reveal b{display:block;color:#f5a080}
-[data-lecture] .read .tip{background:#edeff8;padding:9px 13px;border-radius:10px;font-size:.91em}
+[data-lecture] .read .tip{--edge-paper:#edeff8;background:var(--edge-paper);padding:9px 13px;border-radius:10px;font-size:.91em}
 .lecture{margin:1.25em 0 0}
 .lecture h3{font:400 1.12em/1.5 var(--text);text-wrap:pretty;margin:0 0 .55em}
 .lecture h3 span{color:var(--rust);font-size:.89em;display:inline-block;margin-right:.72em}
