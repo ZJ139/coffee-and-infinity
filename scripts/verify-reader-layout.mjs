@@ -5,6 +5,7 @@ import {mkdir, readFile} from 'node:fs/promises';
 import config from '../site.config.json' with {type:'json'};
 import {verifyReaderMath} from './verify-reader-math.mjs';
 import {verifyStudyMenu} from './verify-study-menu.mjs';
+import {verifyKnowledgeReaders} from './verify-knowledge-readers.mjs';
 import {verifyCourseDirectories} from './verify-course-directories.mjs';
 
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -109,6 +110,7 @@ try {
   assert.deepEqual(errors, []);
   await verifyReaderMath(browser, config.siteUrl, output);
   await verifyCourseDirectories(browser, config.siteUrl, output);
+  await verifyKnowledgeReaders(browser, config.siteUrl, output);
   await verifyFrames();
   await verifyExamYearsAndTheorem();
   console.log('Reader layout passed:', url, 'sidebar, position, storage, keyboard, print, typography and PDF');

@@ -1,3 +1,4 @@
+import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {MathLabel} from './MathLabel';
 import {complexFunctionsTitle,complexFunctionsUrl} from './ComplexFunctionsDirectory';
 import React from 'react';
@@ -69,6 +70,7 @@ export function MathOverview({items}:{items:PublicEntry[]}) {
   return <section className="wrap math-page">
     <header className="page-heading"><div className="breadcrumb"><a href="/">首页</a><span>/</span><span>数学</span></div><h1>数学</h1></header>
     <MathNavigation/>
+    <KnowledgeReaderLinks slug="all"/>
     <div className="math-grid">{mathSections.map(section=>{
       const entries=items.filter(e=>e.section===section);
       return <section className="math-shelf" key={section} aria-labelledby={'shelf-'+section}>

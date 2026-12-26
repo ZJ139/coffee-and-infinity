@@ -1,3 +1,4 @@
+import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {CourseChapter,TextbookRows} from './CourseToc';
 import type {PublicEntry} from './content';
 import Markdown from './Markdown';
@@ -58,6 +59,7 @@ export function RealFunctionsDirectory({items}: {items: PublicEntry[]}) {
     <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
     <div className="reading-page">
       <header className="article-header"><h1>{realFunctionsTitle}</h1><p>徐森林、薛春华《实变函数论》</p></header>
+      <KnowledgeReaderLinks slug="real-functions"/>
       <div className="prose na-course">
         <p>前言把学习分为三个层次。本讲义依第三层编写。读完一节应能独立重建主要证明，并用同一种构造处理新问题；一般练习之后，须继续研习各章复习题中的全部难题。页码均指教材印刷页。</p>
         <h2>章节目次</h2>

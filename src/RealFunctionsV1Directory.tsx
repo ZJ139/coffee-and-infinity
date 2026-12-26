@@ -1,3 +1,4 @@
+import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {MathLabel} from './MathLabel';
 import {CourseChapter,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
@@ -67,6 +68,7 @@ export function RealFunctionsV1Directory({items}:{items:PublicEntry[]}) {
     <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a></div>
     <div className="reading-page">
       <header className="article-header"><h1>{realFunctionsV1Title}</h1><p>以《实变函数知识框架》为目次 · 徐森林、薛春华《实变函数论》</p></header>
+      <KnowledgeReaderLinks slug="real-functions-v1"/>
       <div className="prose na-course">
         <p>从集合与点集出发，依次学习测度、可测函数、积分、微分、函数空间与抽象测度。每次按目次推进一个编号小节；每节将定义、证明背后的想法、完整证明、教材精选例题及练习连成可独立阅读的讲义。中文正文与标题采用 Fandol 宋体。数学公式采用 CM bea。</p>
         <p>当前完成 {completed.length} / {sections.length} 节。{next&&<>下一节：<a href={'#section-'+next.number.replace('.','-')}>§{next.number} <MathLabel text={next.title}/></a>。</>}</p>

@@ -104,6 +104,7 @@ await writeFile(path.join(mathRuntime,'katex.css'),katexCss.replace(/\.katex(?![
 await cp(path.join(root,'assets/fonts/stix-two-math'),path.join(output,'fonts/stix-two-math'),{recursive:true});
 // Package the original papers before adding site navigation to their online copies.
 execFileSync('python3',[path.join(root,'scripts/package-english-exams.py'),path.join(output,'english/full-exams')],{stdio:'inherit'});
+execFileSync(process.execPath,[path.join(root,'scripts/build-knowledge-readers.mjs')],{cwd:root,stdio:'inherit'});
 const examFolder=path.join(output,'english/full-exams');
 for(const name of await readdir(examFolder)){
   if(!/^(?:index|20\d{2})\.html$/.test(name))continue;

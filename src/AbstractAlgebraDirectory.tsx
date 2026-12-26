@@ -1,3 +1,4 @@
+import {KnowledgeReaderLinks} from './KnowledgeReaderLinks';
 import {CourseChapter,CourseRow,CourseSection} from './CourseToc';
 import type {PublicEntry} from './content';
 import {entryUrl} from './model';
@@ -21,6 +22,7 @@ export function AbstractAlgebraDirectory({items}:{items:PublicEntry[]}) {
         <h1>{abstractAlgebraTitle}</h1>
         <p>从集合与映射到群、环与域</p>
       </header>
+      <KnowledgeReaderLinks slug="abstract-algebra"/>
       <div className="prose na-course" data-page-style="s">
         <p>按 Lichao 讲义的六章 30 节顺序研读，选用 Yao 讲义补充证明与练习。页码对应主教材的印刷页，星号沿用原书标记。</p>
         <nav className="lecture-toc-shortcuts" aria-label="课程入口">
