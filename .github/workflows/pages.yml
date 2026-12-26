@@ -12,7 +12,57 @@ concurrency:
   # Only an explicit recovery push interrupts an older publication.
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[restart-pages]') }}
 jobs:
+  prepare-readers:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    timeout-minutes: 10
+    outputs:
+      revision: ${{ steps.source.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          persist-credentials: false
+      - id: source
+        run: echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node scripts/build-knowledge-readers.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: course-store-${{ github.run_id }}
+          path: dist/knowledge/*.html
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+  course-store:
+    needs: prepare-readers
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.store.outputs.revision }}
+    steps:
+      # No npm, TeX, or generated HTML runs in this job with write access.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare-readers.outputs.revision }}
+          sparse-checkout: |
+            scripts/publish-course-store.sh
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: course-store-${{ github.run_id }}
+          path: ${{ runner.temp }}/offline-readers
+      - name: Publish verified HTML to the independent reader branch
+        id: store
+        run: bash scripts/publish-course-store.sh "$RUNNER_TEMP/offline-readers"
   build:
+    needs: [prepare-readers, course-store]
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
@@ -112,7 +162,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   deploy:
-    # 三门丘赛讲义在分区容量验收通过后同批上线。保留构建检查，暂停发布。
     if: ${{ false }}
     needs: [build, english-browser]
     runs-on: ubuntu-latest
