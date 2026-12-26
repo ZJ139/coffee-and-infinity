@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {algebraSlug} from '../public/algebra-index.js';
 import {attachCmcCourses} from './cmc-courses.mjs';
 const text=f=>readFile(f,'utf8');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -37,7 +38,24 @@ with ZipFile(BytesIO(sys.stdin.buffer.read())) as z:
   assert.equal(new Set(ids).size,168);
   assert.equal(data.stat.hot.length,341);
   assert.deepEqual(data.train.flatMap(g=>g.ids).sort(),[...ids].sort());
+  // Both books contain several dozen sections under a single stable URL.
+  // Use their real Markdown headings for both primary and secondary links.
+  const books=await Promise.all([
+    ['高代绿皮','problems/green-algebra-v0.md'],['丘氏解几','notes/qiu-analytic-geometry-summary.md']
+  ].map(async ([label,file])=>{
+    const source=await text('content/'+file);
+    const headings=new Map([...source.matchAll(/^### ((?:习题 )?(\d+\.\d+) .+)$/gm)].map(m=>[m[2],algebraSlug(m[1])]));
+    return {label,headings};
+  }));
   for(const q of data.rows){
+    for(const [name,url] of [['course','link'],['other','olink']]){
+      const book=books.find(b=>q[name]?.startsWith(b.label));
+      if(!q[url]||!book)continue;
+      const n=q[name].match(/§(\d+\.\d+)/)[1];
+      const anchor=book.headings.get(n);
+      assert(anchor,'缺少题目对应的小节 '+q.id+' '+q[name]);
+      q[url]=q[url].split('#')[0]+'#'+anchor;
+    }
     if(ode[q.id])q.link+='#section-'+ode[q.id].replace('.','-');
     if(q.id==='12-12')q.chapter='概率论（建议） §3.3 独立和的极限定理';
     assert(q.question&&q.sol&&q.chapter&&q.tags.length&&q.imgs.every(([n])=>paper[n]));
