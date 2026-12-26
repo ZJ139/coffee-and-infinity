@@ -44,7 +44,7 @@
 
 GitHub 原生 Releases 上传不受网站控制，无法在 GitHub 平台层拦截超限上传。若绕过书房入口或并发上传导致超限，附件可能已保存在 GitHub，但书房不会更新；需在 Releases 删除超限附件并重新运行发布。检查流程不会擅自删除用户文件。
 
-网站构建仅读取 Release 元数据，不下载大附件；下载链接使用 GitHub 实际返回的附件地址。Pages 发布包另设 900 MB 检查阈值，给 1 GB 平台上限留出余量。
+网站构建仅读取 Release 元数据，下载链接使用 GitHub 实际返回的附件地址。网站发布包按 [GitHub Pages 容量上限](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) 单独计量。每次构建记录发布包大小和剩余空间，超过 900 MB 时提醒，超过 1 GB（1,000,000,000 字节）时停止发布。大附件可放在 Releases 中，保留原文件和站内下载入口。
 
 ### Release 资料说明格式
 

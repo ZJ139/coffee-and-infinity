@@ -1,4 +1,3 @@
-import {compactFormulaSvg} from '../src/compactFormulaSvg';
 import {AiRoute} from '../src/cs/ai/AiRoute';
 import {aiLessons,aiUrl,aiTitle,monthUrl,monthTitle,downloads} from '../src/cs/ai/course';
 import {CsHome,CsAiMonth,CsCourse,CsLesson,CsLab,CsMotion,CsWeather,CsCampus,CsBudget} from '../src/cs/ComputerScience';
@@ -245,13 +244,9 @@ for(const e of items){
 const mathOutput=path.join(output,mathDirectory);
 copyCMBeaMathAssets(mathOutput);
 const articleMathFonts=copyCMAmsMathAssets(mathOutput);
-let savedSvgBytes=0;
 for(const file of await readdir(mathOutput)){
   const target=path.join(mathOutput,file);
-  const original=colorMathSvg(screenMathSvg(await readFile(target,'utf8'),articleMathFonts.get(file)),mathInk);
-  const compact=compactFormulaSvg(original);
-  savedSvgBytes+=Buffer.byteLength(original)-Buffer.byteLength(compact);
-  await writeFile(target,compact);
+  await writeFile(target,colorMathSvg(screenMathSvg(await readFile(target,'utf8'),articleMathFonts.get(file)),mathInk));
 }
 const xml=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
 await writeFile(path.join(output,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`<url><loc>${xml(url)}</loc></url>`).join('\n')+'\n</urlset>\n');
@@ -260,8 +255,12 @@ await writeFile(path.join(output,'.nojekyll'),'');
 await writeFile(path.join(output,'storage.json'),JSON.stringify(storage,null,2)+'\n');
 async function outputBytes(dir:string):Promise<number>{let total=0;for(const item of await readdir(dir,{withFileTypes:true})){const file=path.join(dir,item.name);total+=item.isDirectory()?await outputBytes(file):(await stat(file)).size;}return total;}
 const size=await outputBytes(output);
-console.log('Formula SVG bytes saved:',savedSvgBytes,'Final site bytes:',size);
-if(size>900_000_000)throw new Error('网站发布包超过 900 MB 安全阈值，请将 content 内的大附件迁至 Releases 后再发布。');
+// Pages serves up to 1 GB. This is independent of the 50 GB material library.
+const pagesLimit=1_000_000_000;
+const headroom=pagesLimit-size;
+console.log(`Pages: ${size} / ${pagesLimit} bytes; remaining: ${Math.max(0,headroom)} bytes.`);
+if(headroom<0)throw new Error(`发布包超过 GitHub Pages 的 1 GB 上限 ${-headroom} 字节。可将大附件迁至 Releases，保留网站中的下载入口。`);
+if(size>900_000_000)console.warn(`::warning::Pages 发布包已超过 900 MB，剩余 ${(headroom/1_000_000).toFixed(2)} MB。新增大附件建议使用 Releases。`);
 console.log(`Storage: ${storage.usedBytes} / ${storage.totalBytes} bytes; maximum file: ${storage.maxFileBytes} bytes; site output: ${size} bytes.`);
 console.log(`Built ${urls.length+3} pages, ${items.length} published entries → ${config.siteUrl}`);
 
