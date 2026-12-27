@@ -23,11 +23,11 @@ Letting \(n \to \infty\), we obtain
 export function LatexLab() {
   return <section className="collection-page wrap" id="latex-lab">
     <link rel="stylesheet" href="/latex/editor.css"/>
-    <script type="module" src="/latex/editor.js?v=3"/>
+    <script type="module" src="/latex/editor.js?v=4"/>
     <header className="page-heading">
       <div className="breadcrumb"><a href="/">首页</a><span>/</span><a href="/math/">数学</a><span>/</span><span>LaTeX</span></div>
       <h1>LaTeX 编译器</h1>
-      <p>在浏览器里把源码编译为 PDF。文稿留在本机，英文首次编译和预览约需加载 10.2 MB，中文首次约需加载 30 MB。</p>
+      <p>在浏览器里把源码编译为 PDF。文稿留在本机，英文首次编译和预览约需加载 10.2 MB，中文首次约需加载 28 MB。</p>
     </header>
     <noscript>请启用 JavaScript 后使用编译器。</noscript>
     <div className="tex-workspace">
@@ -58,7 +58,7 @@ export function LatexLab() {
       </section>
     </div>
     <details><summary>支持的文档和宏包</summary>
-      <p>可用 article、report、book 及常用 AMS 数学宏包，也包含 geometry、mathtools、bm 和 xcolor。含中文或 ctex、xeCJK、fontspec、unicode-math 的文稿自动改用 XeLaTeX，中文字体为 Fandol 宋体与黑体，数学字体为 Latin Modern Math 正常字重；英文文稿的数学字体为 Computer Modern 正常字重。仅编译单个文档，不支持外部图片或自行安装宏包。</p>
+      <p>可用 article、report、book 及常用 AMS 数学宏包，也包含 geometry、mathtools、bm 和 xcolor。含中文或 ctex、xeCJK、fontspec、unicode-math 的文稿自动改用 XeLaTeX，中文字体为方正书宋简体与方正黑体简体，数学字体为 Latin Modern Math 正常字重；英文文稿的数学字体为 Computer Modern 正常字重。仅编译单个文档，不支持外部图片或自行安装宏包。</p>
       <p>手机建议从短文档开始。源码只保留在本页，离开前请保存。遇到错误时可打开编译日志查看行号。</p>
       <p><a href="/latex/runtime/NOTICE.txt">SwiftLaTeX 源码与许可</a> · <a href="/latex/pdfjs/LICENSE">PDF.js 许可</a></p>
     </details>

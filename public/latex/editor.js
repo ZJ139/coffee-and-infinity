@@ -69,8 +69,8 @@ async function preview(bytes, job, xe) {
   savePDF.hidden = false;
   if (xe) {
     // Hand XeTeX PDFs to the browser's built-in PDF renderer. The
-    // bundled Fandol fonts are de-CID-converted so they embed as
-    // Identity-H with ToUnicode (see scripts/latex/decid-fandol.py);
+    // bundled Founder TrueType fonts embed as
+    // Identity-H with ToUnicode ;
     // the native renderer draws them reliably on every platform.
     // English pdfLaTeX documents keep the PDF.js canvas preview.
     if (!nativePreview) {
@@ -111,7 +111,7 @@ const xeNeeded = src =>
   /\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{(?:ctex|xeCJK|fontspec|unicode-math)\}/.test(src) ||
   /\\documentclass(?:\[[^\]]*\])?\{ctex/.test(src);
 
-// The bundled Chinese fonts are Fandol Song (regular/bold) and Fandol Hei
+// The bundled Chinese fonts are Founder ShuSong (FZSSJW) and Founder Hei (FZHTJW, also used for bold)
 // (regular) at normal weight; mathematics uses Latin Modern Math at normal
 // weight. Point ctex at fontset=none and set those fonts explicitly,
 // unless the document already sets its own CJK or math fonts. Injected
@@ -137,13 +137,13 @@ function prepareXe(src) {
   }
   if (!/\\setCJKmainfont/.test(out)) {
     setup.push(
-      '\\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]',
-      '\\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Regular.otf]',
-      '\\setCJKmonofont{FandolHei-Regular.otf}',
-      '\\setCJKfamilyfont{zhsong}{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]',
-      '\\setCJKfamilyfont{zhhei}{FandolHei-Regular.otf}',
-      '\\setCJKfamilyfont{zhkai}{FandolSong-Regular.otf}',
-      '\\setCJKfamilyfont{zhfs}{FandolHei-Regular.otf}',
+      '\\setCJKmainfont{FZSSJW.TTF}[BoldFont=FZHTJW.TTF,ItalicFont=FZSSJW.TTF]',
+      '\\setCJKsansfont{FZHTJW.TTF}[BoldFont=FZHTJW.TTF]',
+      '\\setCJKmonofont{FZHTJW.TTF}',
+      '\\setCJKfamilyfont{zhsong}{FZSSJW.TTF}[BoldFont=FZHTJW.TTF]',
+      '\\setCJKfamilyfont{zhhei}{FZHTJW.TTF}',
+      '\\setCJKfamilyfont{zhkai}{FZSSJW.TTF}',
+      '\\setCJKfamilyfont{zhfs}{FZHTJW.TTF}',
       '\\providecommand{\\songti}{\\CJKfamily{zhsong}}',
       '\\providecommand{\\heiti}{\\CJKfamily{zhhei}}',
       '\\providecommand{\\kaishu}{\\CJKfamily{zhkai}}',
@@ -181,7 +181,7 @@ function compile() {
   }
   try {
     // Start each run in a fresh virtual filesystem. Abort loops by terminating it.
-    worker = new Worker(new URL(xe ? './runtime-xe/worker.js?engine=xetex&v=3' : './runtime/worker.js',import.meta.url));
+    worker = new Worker(new URL(xe ? './runtime-xe/worker.js?engine=xetex&v=4' : './runtime/worker.js',import.meta.url));
     timer = setTimeout(() => finish('加载超时，请检查网络后重试。'),xe ? 240000 : 90000);
     worker.onerror = () => finish('引擎加载失败，请检查网络和设备可用内存后重试。');
     let pass = 0, stage = 'tex', xeLog = '';
@@ -218,7 +218,7 @@ function compile() {
           const xdv = data.pdf;
           worker.terminate();
           note('正在把排版结果转换为 PDF…');
-          worker = new Worker(new URL('./runtime-xe/worker.js?engine=dvipdfm&v=3',import.meta.url));
+          worker = new Worker(new URL('./runtime-xe/worker.js?engine=dvipdfm&v=4',import.meta.url));
           worker.onerror = () => finish('PDF 转换引擎加载失败，请检查网络和设备可用内存后重试。');
           worker.onmessage = event => {
             if (event.data.result === 'ok' && !event.data.cmd) {
