@@ -174,14 +174,14 @@ function compile() {
   stop.hidden = false;
   const xe = xeNeeded(lastSource);
   const src = xe ? prepareXe(lastSource) : lastSource;
-  note(xe ? '正在加载中文编译所需的 XeLaTeX 引擎和字体，首次约 30 MB…' : '正在加载本机编译所需的引擎和宏包…');
+  note(xe ? '正在加载中文编译所需的 XeLaTeX 引擎和字体，首次约 33 MB…' : '正在加载本机编译所需的引擎和宏包…');
   function finish(message) {
     stopWorker();
     note(message);
   }
   try {
     // Start each run in a fresh virtual filesystem. Abort loops by terminating it.
-    worker = new Worker(new URL(xe ? './runtime-xe/worker.js?engine=xetex&v=4' : './runtime/worker.js',import.meta.url));
+    worker = new Worker(new URL(xe ? './runtime-xe/worker.js?engine=xetex&v=5' : './runtime/worker.js',import.meta.url));
     timer = setTimeout(() => finish('加载超时，请检查网络后重试。'),xe ? 240000 : 90000);
     worker.onerror = () => finish('引擎加载失败，请检查网络和设备可用内存后重试。');
     let pass = 0, stage = 'tex', xeLog = '';
@@ -218,7 +218,7 @@ function compile() {
           const xdv = data.pdf;
           worker.terminate();
           note('正在把排版结果转换为 PDF…');
-          worker = new Worker(new URL('./runtime-xe/worker.js?engine=dvipdfm&v=4',import.meta.url));
+          worker = new Worker(new URL('./runtime-xe/worker.js?engine=dvipdfm&v=5',import.meta.url));
           worker.onerror = () => finish('PDF 转换引擎加载失败，请检查网络和设备可用内存后重试。');
           worker.onmessage = event => {
             if (event.data.result === 'ok' && !event.data.cmd) {
