@@ -81,16 +81,15 @@ add('tex/latex/ctex/fontset', /^ctex-fontset-fandol\.def$/);
 add('tex/latex/ctex/heading', /\.def$/);
 add('tex/latex/ctex/scheme', /\.def$/);
 add('tex/latex/ctex/fd', /\.(fd|def)$/);
-// Chinese text uses the open Fandol fonts (GPL + font exception), never
-// Founder fonts, whose licence does not allow public redistribution.
-// Only Song (regular/bold) and Hei (regular) are bundled to keep the
-// first Chinese compile download bounded; editor.js maps italic, sans
-// bold, Kai and Fang requests onto these three files.
-add('fonts/opentype/public/fandol', /^Fandol(Song-Regular|Song-Bold|Hei-Regular)\.otf$/);
-// NOTE: the shipped bundle replaces these three files with de-CID
-// conversions (scripts/latex/decid-fandol.py). The CID-keyed originals
-// embed as Adobe-GB1 without ToUnicode and render Chinese blank in
-// PDF.js/Poppler. Re-run the conversion after repacking.
+// Chinese text uses Founder ShuSong/Hei (site owner holds a Founder
+// Web licence). The TTFs are not in TeX Live; point FOUNDER_FONT_DIR at
+// the local licensed copies. No bold ShuSong exists, so editor.js maps
+// bold, italic, Kai and Fang requests onto these two files (bold=Hei).
+const founderDir = process.env.FOUNDER_FONT_DIR;
+if (!founderDir) throw new Error('Set FOUNDER_FONT_DIR to the licensed Founder font directory');
+for (const name of ['FZSSJW.TTF', 'FZHTJW.TTF']) {
+  files.set(name, readFileSync(join(founderDir, name)));
+}
 // Latin text and mathematics: Latin Modern Roman/Sans/Mono and
 // Latin Modern Math at their normal weight. No bold math font is bundled.
 add('fonts/opentype/public/lm-math', /\.otf$/);

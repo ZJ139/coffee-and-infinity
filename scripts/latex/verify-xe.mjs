@@ -88,9 +88,9 @@ const chinese = String.raw`\documentclass[11pt,a4paper]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{unicode-math}
 \setmathfont{latinmodern-math.otf}
-\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
-\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Regular.otf]
-\setCJKmonofont{FandolHei-Regular.otf}
+\setCJKmainfont{FZSSJW.TTF}[BoldFont=FZHTJW.TTF,ItalicFont=FZSSJW.TTF]
+\setCJKsansfont{FZHTJW.TTF}[BoldFont=FZHTJW.TTF]
+\setCJKmonofont{FZHTJW.TTF}
 \begin{document}
 \section*{问题}
 设 $A,B$ 为复方阵，满足 $A^2B=A$，证明 $A^2B=ABA$。
@@ -107,10 +107,9 @@ assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
 assert.ok(bytes.subarray(-16).includes('%%EOF'));
 // Chinese glyphs and normal-weight Latin Modern Math must be embedded;
 // no bold math font may appear.
-assert.ok(bytes.includes('FandolSong'), 'Fandol Song not embedded');
-// The bundled Fandol fonts are de-CID-converted (see decid-fandol.py).
-// The CID-keyed originals embed as Adobe-GB1 without ToUnicode and
-// render blank in PDF.js/Poppler; require Identity-H + ToUnicode.
+assert.ok(bytes.includes('FZSSJW'), 'Founder ShuSong not embedded');
+// The bundled Founder fonts are TrueType (glyf), not CID-keyed CFF;
+// they embed as Identity-H with ToUnicode. Require that, never GB1.
 assert.ok(!bytes.includes('Adobe-GB1') && !bytes.includes('/Ordering(GB1)'),
   'CID-keyed Adobe-GB1 font embedded');
 assert.ok((bytes.toString('latin1').match(/\/ToUnicode/g) || []).length >= 4,
@@ -120,9 +119,8 @@ assert.ok(!/LatinModernMath-Bold|CMMI.*[Bb]old|Math-Bold/.test(bytes.toString('l
   'bold math font embedded');
 console.log('Chinese XeLaTeX PDF verified,', bytes.length, 'bytes');
 
-// The Fandol fonts embed as Adobe-GB1 CID-keyed CFF, which PDF.js path
-// rendering cannot draw (Chinese blank in the canvas preview). XeTeX
-// PDFs must therefore preview through the browser's native renderer.
+// XeTeX PDFs preview through the browser's native renderer (the PDF.js
+// canvas path proved unreliable for CJK fonts).
 const editor = readFileSync(join(site, '..', 'editor.js'), 'utf8');
 assert.match(editor, /nativePreview/, 'native XeTeX preview missing');
 assert.match(editor, /preview\(new Uint8Array\(data\.pdf\),job,xe\)/,
@@ -135,13 +133,13 @@ console.log('Native XeTeX preview route verified');
 const userDoc = String.raw`\documentclass[12pt]{article}
 \usepackage{amsmath,amssymb}
 \usepackage[UTF8,fontset=none]{ctex}
-\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]
-\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Regular.otf]
-\setCJKmonofont{FandolHei-Regular.otf}
-\setCJKfamilyfont{zhsong}{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
-\setCJKfamilyfont{zhhei}{FandolHei-Regular.otf}
-\setCJKfamilyfont{zhkai}{FandolSong-Regular.otf}
-\setCJKfamilyfont{zhfs}{FandolHei-Regular.otf}
+\setCJKmainfont{FZSSJW.TTF}[BoldFont=FZHTJW.TTF,ItalicFont=FZSSJW.TTF]
+\setCJKsansfont{FZHTJW.TTF}[BoldFont=FZHTJW.TTF]
+\setCJKmonofont{FZHTJW.TTF}
+\setCJKfamilyfont{zhsong}{FZSSJW.TTF}[BoldFont=FZHTJW.TTF]
+\setCJKfamilyfont{zhhei}{FZHTJW.TTF}
+\setCJKfamilyfont{zhkai}{FZSSJW.TTF}
+\setCJKfamilyfont{zhfs}{FZHTJW.TTF}
 \providecommand{\songti}{\CJKfamily{zhsong}}
 \providecommand{\heiti}{\CJKfamily{zhhei}}
 \providecommand{\kaishu}{\CJKfamily{zhkai}}
@@ -157,7 +155,7 @@ const userDoc = String.raw`\documentclass[12pt]{article}
 const userResult = await compileXe(userDoc);
 assert.equal(userResult.result, 'ok', userResult.log);
 const userBytes = Buffer.from(new Uint8Array(userResult.pdf));
-assert.ok(userBytes.includes('FandolSong-Regular-Identity-H'), 'user doc: Fandol not Identity-H');
+assert.ok(userBytes.includes('FZSSJW--GB1-0'), 'user doc: Founder ShuSong not embedded');
 assert.ok(!userBytes.includes('/Ordering(GB1)'), 'user doc: Adobe-GB1 embedded');
 assert.ok(userBytes.includes('LatinModernMath-Regular'), 'user doc: math font missing');
 console.log('Editor-prepared Chinese document verified,', userBytes.length, 'bytes');
