@@ -99,6 +99,13 @@ await mkdir(output,{recursive:true});
 // Retain the inactive timer's source and unit tests, but do not publish its assets.
 const publicDirectory=path.join(root,'public');
 await cp(publicDirectory,output,{recursive:true,filter:source=>!['coffee-time.js','coffee-time.css'].includes(path.relative(publicDirectory,source))});
+// Reader home-screen icons are stored as base64 text (the GitHub connector
+// cannot push binary files); decode them into real PNGs for publication.
+for(const icon of ['icon-180.png','icon-192.png']){
+  const iconPath=path.join(output,'reader',icon);
+  const stored=await readFile(iconPath,'utf8');
+  if(stored.startsWith('iVBOR'))await writeFile(iconPath,Buffer.from(stored,'base64'));
+}
 await mkdir(path.join(output,csDir),{recursive:true});
 for(const file of csAssets)await rename(path.join(output,file),path.join(output,csDir,file));
 for(const file of pyAssets)await cp(path.join(pyPackage,file),path.join(output,csDir,file));
