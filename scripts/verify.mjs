@@ -35,6 +35,9 @@ async function walk(dir){
     if(/^coffee-time(?:\.[a-f0-9]+)?\.(?:js|css)$/i.test(item.name))throw new Error(`已停用的咖啡计时器资源仍在发布产物中：${relative}`);
     if(item.name.endsWith('.html')){
       pages++;
+      // 小说阅读器是自包含的独立页面（public/reader/），不套站点分享元数据，
+      // 其 JS 模板里的 src="..." 也不是真实链接，跳过站点页面检查。
+      if(relative==='reader/index.html')continue;
       const html=await fs.readFile(file,'utf8');
       const head=html.slice(0, html.indexOf('</head>'));
       for(const key of ['og:title','og:description','og:url','og:image','twitter:title','twitter:description','twitter:image','twitter:card']){
