@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 禁止页面发起网络请求：书籍只在本机解析，不会上传。worker-src 只放行同目录的离线缓存脚本 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; font-src data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:">
+<meta name="theme-color" content="#EEF0EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小说阅读器v2">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="format-detection" content="telephone=no">
+<title>小说阅读器v2</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='1.5' fill='%232B4560'/%3E%3Crect x='8' y='5' width='6' height='18' fill='%23F1EFE4'/%3E%3Cpath d='M23 2v28M23 7h4M23 13h4M23 19h4M23 25h4' stroke='%23F1EFE4' stroke-opacity='.6' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#EEF0EC; --fg:#24292B; --fg-rgb:36,41,43; --panel:#F8F9F7; --line:rgba(36,41,43,.14);
+  --muted:rgba(36,41,43,.64); --accent:#2B5878; --on-accent:#fff;
+  --fs:19px; --lh:1.8; --pad:22px;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --ui:system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --song:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--ui);
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* ---------- 书架 ---------- */
+#shelf{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:var(--st) 0 calc(var(--sb) + 40px)}
+.bar{display:flex;align-items:center;gap:20px;max-width:920px;margin:0 auto;padding:18px 20px 10px}
+.bar h1{font:600 26px/1.3 var(--song);margin:0;flex:1;letter-spacing:.06em}
+.bar button{min-height:44px;font-size:16px}
+.bar .main{color:var(--accent);font-weight:600}
+.note{max-width:880px;margin:4px auto 12px;padding:10px 14px;font-size:14px;line-height:1.6;border-left:3px solid var(--accent);background:var(--panel)}
+#books{list-style:none;max-width:920px;margin:0 auto;padding:12px 20px;display:grid;gap:26px 20px;
+  grid-template-columns:repeat(auto-fill,minmax(94px,1fr))}
+#books li{min-width:0}
+.bk{display:block;width:100%;text-align:left}
+.cv{display:block;width:100%;aspect-ratio:3/4;border-radius:2px;overflow:hidden;background:var(--line);
+  box-shadow:0 1px 1px rgba(0,0,0,.22),0 5px 10px -5px rgba(0,0,0,.45)}
+.cv svg,.cv img{display:block;width:100%;height:100%;object-fit:cover}
+.bk b{display:block;margin-top:10px;font-weight:500;font-size:14px;line-height:1.45;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.bk small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.del{display:none;width:100%;margin-top:8px;min-height:36px;border:1px solid var(--line);border-radius:4px;font-size:14px;color:#B3372B;background:var(--panel)}
+.manage .del{display:block}
+.dark .del{color:#E8897E}
+#empty{max-width:420px;margin:9vh auto 0;padding:0 32px;text-align:center}
+#empty .cv{width:118px;margin:0 auto 30px}
+#empty p{margin:0 0 6px;font-size:18px}
+#empty small{display:block;font-size:14px;line-height:1.75;color:var(--muted);margin-bottom:26px}
+.btn{min-height:46px;padding:0 28px;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:16px}
+.btn.ghost{background:none;color:inherit;border:1px solid var(--line)}
+.btn.red{background:#A8372C;color:#fff}
+
+/* ---------- 阅读页 ---------- */
+#reader{position:fixed;inset:0;overflow:hidden;background:var(--bg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;outline:none}
+#head,#foot{position:absolute;left:var(--pad);right:var(--pad);font-size:12px;color:var(--muted);pointer-events:none;z-index:1}
+#head{top:var(--st);height:40px;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#foot{bottom:var(--sb);height:34px;line-height:28px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+#track{position:absolute;left:0;right:0;top:calc(var(--st) + 44px);bottom:calc(var(--sb) + 38px);will-change:transform}
+.flow{position:absolute;top:0;height:100%;column-fill:auto;font-size:var(--fs);line-height:var(--lh);
+  text-align:justify;overflow-wrap:anywhere;line-break:strict;orphans:1;widows:1;
+  font-family:"PingFang SC","PingFang TC","HarmonyOS Sans SC","MiSans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif}
+#track[lang=en] .flow{font-family:Georgia,"Noto Serif","Droid Serif",serif;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+#track[lang=en] .flow p:not(.c):not(.r):not(.n):not(.li){text-indent:1.4em}
+.flow p,.flow h2,.flow table,.flow .fig,.flow hr{margin:0 0 .55em}
+.flow p{text-indent:2em}
+.flow h2{font-size:1.32em;line-height:1.45;font-weight:600;text-align:left;margin:.9em 0 1.3em;break-after:avoid;break-inside:avoid;-webkit-column-break-inside:avoid}
+.flow h2.l3{font-size:1.16em;margin:.8em 0 .8em}
+.flow h2.vol{font-size:1em;font-weight:500;color:var(--muted);margin:.9em 0 -.4em}
+.flow .c{text-align:center;text-indent:0}
+.flow .r{text-align:right;text-indent:0}
+.flow .n{text-indent:0}
+.flow .q{padding-left:1.4em;color:var(--muted)}
+.flow .li{padding-left:1.5em;text-indent:-1.1em}
+.flow .s{font-weight:600}
+.flow .pb{break-before:column;-webkit-column-break-before:always}
+.flow .fig{text-align:center;line-height:0;break-inside:avoid;-webkit-column-break-inside:avoid}
+.flow img{display:inline-block;object-fit:contain;max-width:100%;vertical-align:middle}
+.flow hr{border:0;height:1px;width:30%;margin:1.2em auto;background:var(--line)}
+.flow table{border-collapse:collapse;width:100%;font-size:.86em;line-height:1.5;text-align:left}
+.flow td{border:1px solid var(--line);padding:.3em .5em;vertical-align:top}
+.flow a[data-l]{color:var(--accent)}
+.flow rt{font-size:.5em}
+.flow sup,.flow sub{line-height:0}
+
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.top,.bot,.sheet{position:absolute;left:0;right:0;background:var(--panel);z-index:4;transition:transform .22s ease-out,visibility 0s .22s;visibility:hidden}
+.top{top:0;padding:var(--st) 8px 0;border-bottom:1px solid var(--line);transform:translateY(-101%);display:flex;align-items:center}
+.top button{min-width:44px;height:50px;display:flex;align-items:center;gap:2px;padding:0 6px;font-size:16px}
+.top span{flex:1;min-width:0;font-size:15px;padding:0 12px 0 4px;text-align:right;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot,.sheet{bottom:0;padding:14px 20px calc(var(--sb) + 8px);border-top:1px solid var(--line);transform:translateY(101%)}
+.show-menu .top,.show-menu .bot,.show-set .sheet{transform:none;visibility:visible;transition:transform .22s ease-out,visibility 0s}
+.in{max-width:680px;margin:0 auto}
+.where{display:flex;gap:16px;font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:4px}
+.where span:first-child{flex:1;overflow-wrap:anywhere}
+.where span:last-child{font-variant-numeric:tabular-nums}
+.seek{display:flex;align-items:center;gap:14px;font-size:14px}
+.seek button{min-height:44px;white-space:nowrap}
+.seek button:disabled{opacity:.35}
+input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--accent);background:none;touch-action:none}
+.tools{display:flex;justify-content:space-around;margin-top:4px}
+.tools button{min-width:64px;min-height:54px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sheet{padding-top:18px}
+.sheet h3{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 10px}
+.sw{display:flex;gap:8px;margin-bottom:14px}
+.sw>*{flex:1;min-width:0;max-width:64px;font-size:12px;text-align:center;white-space:nowrap;color:var(--muted);position:relative;cursor:pointer}
+.sw i{display:block;height:40px;border-radius:4px;border:1px solid var(--line);margin-bottom:5px}
+.sw .on{color:var(--fg)}
+.sw .on i{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sw label:focus-within i{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;align-items:center;gap:10px;font-size:15px}
+.row>span:first-child{width:3em;color:var(--muted);font-size:14px}
+.row>output{width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+.row button{width:44px;height:44px;font-size:20px;line-height:1}
+
+#toc{position:absolute;top:0;bottom:0;left:0;width:min(86%,420px);background:var(--panel);z-index:6;display:flex;flex-direction:column;
+  transform:translateX(-102%);visibility:hidden;transition:transform .24s ease-out,visibility 0s .24s;padding-top:var(--st);user-select:none}
+.show-toc #toc{transform:none;visibility:visible;transition:transform .24s ease-out,visibility 0s}
+.show-toc .veil{opacity:1;pointer-events:auto}
+#toc header{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+#toc header b{display:block;font:600 18px/1.5 var(--song);overflow-wrap:anywhere}
+#toc header small{font-size:13px;color:var(--muted)}
+#list{list-style:none;margin:0;padding:6px 0 calc(var(--sb) + 20px);overflow-y:auto;flex:1;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#list button{display:block;width:100%;text-align:left;padding:12px 20px 12px calc(20px + var(--d,0)*1.2em);font-size:15px;line-height:1.55;
+  white-space:normal;overflow-wrap:anywhere;outline-offset:-3px}
+#list .on{color:var(--accent);font-weight:600}
+
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 64px);transform:translateX(-50%);z-index:20;max-width:min(88vw,480px);width:max-content;
+  background:#1F2629;color:#F2F4F3;font-size:14px;line-height:1.6;padding:10px 16px;border-radius:4px;display:flex;gap:16px;align-items:center;
+  white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+#toast button{color:#9CC6E2;white-space:nowrap;min-height:32px}
+#ask{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#ask>div{width:100%;max-width:520px;background:var(--panel);padding:24px 22px calc(var(--sb) + 20px)}
+#ask p{margin:0 0 6px;font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+#ask small{display:block;font-size:14px;line-height:1.6;color:var(--muted);margin-bottom:20px}
+#ask div div{display:flex;gap:12px}
+#ask .btn{flex:1}
+.dropping::after{content:"松开以导入";position:fixed;inset:12px;z-index:30;border:2px dashed var(--accent);background:var(--panel);opacity:.94;
+  display:flex;align-items:center;justify-content:center;font-size:20px}
+@media (min-width:600px){#books{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:34px 30px}#ask{align-items:center}}
+@media (max-height:420px){.sheet h3{display:none}.sheet{padding-top:10px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<main id="shelf">
+  <div class="bar">
+    <h1>书架</h1>
+    <button id="btnManage" hidden>管理</button>
+    <button id="btnImport" class="main">导入</button>
+  </div>
+  <div class="note" id="warn" hidden></div>
+  <ul id="books"></ul>
+  <div id="empty" hidden>
+    <div class="cv" id="emptyCover"></div>
+    <p>书架还是空的</p>
+    <small>选择 EPUB、TXT 或 PDF 文件，可以一次选多本。<br>文件只在这台设备上解析，不会上传。</small>
+    <button class="btn" id="btnImport2">导入书籍</button>
+  </div>
+</main>
+
+<section id="reader" hidden aria-label="阅读">
+  <div id="stage" tabindex="-1">
+    <div id="head"></div>
+    <div id="track"></div>
+    <div id="foot"><span id="clock"></span><span id="pageno"></span></div>
+  </div>
+
+  <div class="top">
+    <button id="btnBack"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>书架</button>
+    <span id="bookName"></span>
+  </div>
+
+  <div class="bot"><div class="in">
+    <div class="where"><span id="whereName"></span><span id="wherePct"></span></div>
+    <div class="seek">
+      <button id="btnPrev">上一章</button>
+      <input type="range" id="seek" min="0" max="10000" step="1" aria-label="全书进度">
+      <button id="btnNext">下一章</button>
+    </div>
+    <div class="tools">
+      <button id="btnToc"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>目录</button>
+      <button id="btnNight"><svg class="i" viewBox="0 0 24 24"><path id="nightIcon" d=""/></svg><span id="nightText">夜间</span></button>
+      <button id="btnSet"><svg class="i" viewBox="0 0 24 24"><path d="M3 18L8.5 5 14 18M5 13.5h7M15.5 18l3-7.5 3 7.5M16.6 15.5h3.8"/></svg>设置</button>
+      <button id="btnFull" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</button>
+    </div>
+  </div></div>
+
+  <div class="sheet" role="dialog" aria-label="阅读设置"><div class="in">
+    <h3>背景颜色</h3>
+    <div class="sw" id="swatches"></div>
+    <div class="row"><span>字号</span><button data-step="fs,-1" aria-label="减小字号">−</button><input type="range" id="fs" min="14" max="36" step="1" aria-label="字号"><button data-step="fs,1" aria-label="增大字号">+</button><output id="fsv"></output></div>
+    <div class="row"><span>行距</span><button data-step="lh,-0.1" aria-label="减小行距">−</button><input type="range" id="lh" min="1.2" max="2.6" step="0.1" aria-label="行距"><button data-step="lh,0.1" aria-label="增大行距">+</button><output id="lhv"></output></div>
+  </div></div>
+
+  <div class="veil" id="veil"></div>
+  <nav id="toc" aria-label="目录">
+    <header><b id="tocName"></b><small id="tocInfo"></small></header>
+    <ol id="list"></ol>
+  </nav>
+</section>
+
+<div id="ask" hidden role="alertdialog" aria-modal="true"><div>
+  <p id="askTitle"></p><small id="askText"></small>
+  <div><button class="btn ghost" id="askNo">取消</button><button class="btn red" id="askYes">删除</button></div>
+</div></div>
+<div id="toast" hidden role="status"><span></span><button hidden></button></div>
+<input type="file" id="file" multiple hidden>
+
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const tick = () => new Promise(r => setTimeout(r, 0));
+class UserError extends Error {}
+
+/* ================= 存储：进度和设置用 localStorage，书籍内容用 IndexedDB ================= */
+const LS = {
+  ok: false, mem: {},
+  init() { try { localStorage.setItem('reader-pdf:t', '1'); localStorage.removeItem('reader-pdf:t'); this.ok = true; } catch (e) {} },
+  get(k) { try { const v = this.ok ? localStorage.getItem('reader-pdf:' + k) : this.mem[k]; return v == null ? null : JSON.parse(v); } catch (e) { return null; } },
+  set(k, v) { const s = JSON.stringify(v); this.mem[k] = s; if (this.ok) try { localStorage.setItem('reader-pdf:' + k, s); } catch (e) {} },
+  del(k) { delete this.mem[k]; if (this.ok) try { localStorage.removeItem('reader-pdf:' + k); } catch (e) {} }
+};
+const DB = {
+  db: null, mem: { meta: new Map(), content: new Map(), images: new Map() },
+  init() {
+    return new Promise(res => {
+      let done = false; const fin = d => { if (!done) { done = true; this.db = d; res(); } };
+      setTimeout(() => fin(null), 4000);
+      try {
+        const q = indexedDB.open('novel-reader-pdf', 1);
+        q.onupgradeneeded = () => { const d = q.result; d.createObjectStore('meta', { keyPath: 'id' }); d.createObjectStore('content', { keyPath: 'id' }); d.createObjectStore('images', { keyPath: 'k' }); };
+        q.onsuccess = () => fin(q.result); q.onerror = () => fin(null); q.onblocked = () => fin(null);
+      } catch (e) { fin(null); }
+    });
+  },
+  req(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction(store, mode), r = fn(t.objectStore(store));
+      t.oncomplete = () => res(r && r.result); t.onabort = t.onerror = () => rej(t.error || new Error('db'));
+    });
+  },
+  async all() {
+    const m = [...this.mem.meta.values()];
+    return this.db ? (await this.req('meta', 'readonly', s => s.getAll())).concat(m) : m;
+  },
+  async get(store, key) {
+    if (this.mem[store].has(key)) return this.mem[store].get(key);
+    return this.db ? this.req(store, 'readonly', s => s.get(key)) : undefined;
+  },
+  /* 返回 true 表示已持久保存；空间不足或环境不允许时退回内存 */
+  async save(meta, content, images) {
+    if (this.db) try {
+      await new Promise((res, rej) => {
+        const t = this.db.transaction(['meta', 'content', 'images'], 'readwrite');
+        t.oncomplete = res; t.onabort = t.onerror = () => rej(t.error);
+        for (const im of images) t.objectStore('images').put(im);
+        t.objectStore('content').put(content); t.objectStore('meta').put(meta);
+      });
+      return true;
+    } catch (e) {}
+    this.mem.meta.set(meta.id, meta); this.mem.content.set(meta.id, content);
+    for (const im of images) this.mem.images.set(im.k, im);
+    return false;
+  },
+  async remove(id) {
+    this.mem.meta.delete(id); this.mem.content.delete(id);
+    for (const k of [...this.mem.images.keys()]) if (k.startsWith(id + '|')) this.mem.images.delete(k);
+    if (this.db) {
+      await this.req('meta', 'readwrite', s => s.delete(id));
+      await this.req('content', 'readwrite', s => s.delete(id));
+      await this.req('images', 'readwrite', s => s.delete(IDBKeyRange.bound(id + '|', id + '|\uffff')));
+    }
+  }
+};
+
+/* ================= ZIP ================= */
+function inflateRaw(src, size) {
+  let out = new Uint8Array(size || src.length * 4 + 64), op = 0, ip = 0, acc = 0, nb = 0;
+  const bits = n => { while (nb < n) { if (ip >= src.length) throw new Error('eof'); acc |= src[ip++] << nb; nb += 8; } const v = acc & ((1 << n) - 1); acc >>>= n; nb -= n; return v; };
+  const room = n => { if (op + n > out.length) { const o = new Uint8Array(Math.max(out.length * 2, op + n)); o.set(out); out = o; } };
+  const build = lens => {
+    const cnt = new Uint16Array(16), off = new Uint16Array(16), sym = new Uint16Array(lens.length);
+    for (const l of lens) cnt[l]++; cnt[0] = 0;
+    for (let i = 1; i < 16; i++) off[i] = off[i - 1] + cnt[i - 1];
+    lens.forEach((l, i) => { if (l) sym[off[l]++] = i; });
+    return { cnt, sym };
+  };
+  const dec = h => { let code = 0, first = 0, idx = 0; for (let l = 1; l < 16; l++) { code |= bits(1); const c = h.cnt[l]; if (code - c < first) return h.sym[idx + code - first]; idx += c; first = (first + c) << 1; code <<= 1; } throw new Error('code'); };
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB_ = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  let last;
+  do {
+    last = bits(1); const type = bits(2);
+    if (type === 0) {
+      acc = nb = 0; const n = src[ip] | src[ip + 1] << 8; ip += 4; room(n); out.set(src.subarray(ip, ip + n), op); ip += n; op += n;
+    } else {
+      let L, D;
+      if (type === 1) {
+        const l = []; for (let i = 0; i < 288; i++) l.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8);
+        L = build(l); D = build(new Array(30).fill(5));
+      } else if (type === 2) {
+        const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Array(19).fill(0);
+        for (let i = 0; i < nc; i++) cl[ORD[i]] = bits(3);
+        const C = build(cl), l = [];
+        while (l.length < nl + nd) {
+          const s = dec(C);
+          if (s < 16) l.push(s);
+          else { let v = 0, n; if (s === 16) { v = l[l.length - 1]; n = 3 + bits(2); } else n = s === 17 ? 3 + bits(3) : 11 + bits(7); while (n--) l.push(v); }
+        }
+        L = build(l.slice(0, nl)); D = build(l.slice(nl));
+      } else throw new Error('type');
+      for (;;) {
+        let s = dec(L);
+        if (s < 256) { room(1); out[op++] = s; }
+        else if (s === 256) break;
+        else { s -= 257; const n = LB[s] + bits(LE[s]), ds = dec(D), d = DB_[ds] + bits(DE[ds]); room(n); for (let i = 0; i < n; i++, op++) out[op] = out[op - d]; }
+      }
+    }
+  } while (!last);
+  return out.subarray(0, op);
+}
+async function inflate(data, size) {
+  if (window.DecompressionStream && window.Response) try {
+    return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  } catch (e) {}
+  return inflateRaw(data, size);
+}
+function openZip(u8) {
+  const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), u16 = o => v.getUint16(o, true), u32 = o => v.getUint32(o, true);
+  let e = u8.length - 22; const stop = Math.max(0, e - 65536);
+  while (e >= stop && u32(e) !== 0x06054b50) e--;
+  if (e < stop) throw new UserError('EPUB 文件不完整，请重新下载后再导入');
+  const map = new Map(), low = new Map(), n = u16(e + 10); let p = u32(e + 16);
+  for (let i = 0; i < n && p + 46 <= u8.length && u32(p) === 0x02014b50; i++) {
+    const nl = u16(p + 28), raw = u8.subarray(p + 46, p + 46 + nl); let name = new TextDecoder().decode(raw);
+    if (name.includes('\ufffd')) name = new TextDecoder('gb18030').decode(raw);
+    name = name.replace(/\\/g, '/');
+    const it = { flag: u16(p + 8), m: u16(p + 10), cs: u32(p + 20), us: u32(p + 24), off: u32(p + 42), name };
+    map.set(name, it); low.set(name.toLowerCase(), it);
+    p += 46 + nl + u16(p + 30) + u16(p + 32);
+  }
+  const find = path => { if (map.has(path)) return map.get(path); let d = path; try { d = decodeURIComponent(path); } catch (e) {} return map.get(d) || low.get(d.toLowerCase()); };
+  return {
+    names: [...map.keys()], find,
+    async bytes(path) {
+      const it = find(path); if (!it) return null;
+      if (it.flag & 1) throw new UserError('文件有密码保护，无法打开');
+      const s = it.off + 30 + u16(it.off + 26) + u16(it.off + 28), d = u8.subarray(s, s + it.cs);
+      if (it.m === 0) return d; if (it.m === 8) return inflate(d, it.us);
+      throw new UserError('EPUB 使用了不支持的压缩方式');
+    },
+    async text(path) {
+      const b = await this.bytes(path); if (!b) return null;
+      let enc = 'utf-8';
+      if (b[0] === 0xff && b[1] === 0xfe) enc = 'utf-16le'; else if (b[0] === 0xfe && b[1] === 0xff) enc = 'utf-16be';
+      else { const m = /^[^>]*encoding=["']([\w-]+)["']/.exec(String.fromCharCode(...b.subarray(0, 200))); if (m) enc = m[1]; }
+      try { return new TextDecoder(enc).decode(b); } catch (e) { return new TextDecoder().decode(b); }
+    }
+  };
+}
+
+/* ================= EPUB ================= */
+const lname = e => e.localName.toLowerCase().split(':').pop();
+const kids = (e, n) => e ? [...e.children].filter(c => lname(c) === n) : [];
+const els = (e, n) => [...e.getElementsByTagName('*')].filter(c => lname(c) === n);
+const VOID = 'area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr';
+const parseHtml = s => new DOMParser().parseFromString(s.replace(/^\s*<\?xml[^>]*\?>/, '')
+  .replace(new RegExp('<(?!(?:' + VOID + ')\\b)([a-zA-Z][\\w:-]*)((?:\\s[^<>]*?)?)\\/>', 'g'), '<$1$2></$1>'), 'text/html');
+const parseXml = s => { const d = new DOMParser().parseFromString(s, 'application/xml'); return d.getElementsByTagName('parsererror').length ? parseHtml(s) : d; };
+const dirOf = p => p.slice(0, p.lastIndexOf('/') + 1);
+function resolvePath(base, href) {
+  let h = href.split('#')[0].split('?')[0]; try { h = decodeURIComponent(h); } catch (e) {}
+  if (!h) return ''; const out = [];
+  for (const s of (h[0] === '/' ? h : base + h).split('/')) { if (s === '..') out.pop(); else if (s && s !== '.') out.push(s); }
+  return out.join('/');
+}
+const fragOf = href => { const i = href.indexOf('#'); if (i < 0) return ''; try { return decodeURIComponent(href.slice(i + 1)); } catch (e) { return href.slice(i + 1); } };
+const squash = s => (s || '').replace(/[\s\u00a0]+/g, ' ').trim();
+const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp', avif: 'image/avif' };
+const mimeOf = p => MIME[p.split('.').pop().toLowerCase()] || 'image/jpeg';
+
+function imageSize(b, path) {
+  const be = o => b[o] << 8 | b[o + 1], le = o => b[o] | b[o + 1] << 8;
+  try {
+    if (b[0] === 0x89 && b[1] === 0x50) return [be(18), be(22)];
+    if (b[0] === 0x47 && b[1] === 0x49) return [le(6), le(8)];
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let p = 2; p < b.length - 9;) {
+        if (b[p] !== 0xff) { p++; continue; }
+        const m = b[p + 1]; if (m === 0xff) { p++; continue; }
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [be(p + 7), be(p + 5)];
+        p += (m >= 0xd0 && m <= 0xd9) || m === 1 ? 2 : 2 + be(p + 2);
+      }
+    }
+    if (b[0] === 0x52 && b[8] === 0x57) {
+      if (b[15] === 0x58) return [1 + (b[24] | b[25] << 8 | b[26] << 16), 1 + (b[27] | b[28] << 8 | b[29] << 16)];
+      if (b[15] === 0x4c) return [1 + ((b[22] & 63) << 8 | b[21]), 1 + ((b[24] & 15) << 10 | b[23] << 2 | b[22] >> 6)];
+      return [le(26) & 0x3fff, le(28) & 0x3fff];
+    }
+    if (/\.svg$/i.test(path)) {
+      const t = new TextDecoder().decode(b.subarray(0, 2000)), vb = /viewBox=["']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(t);
+      if (vb) return [+vb[1], +vb[2]];
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* 只从书内样式表里取居中/右对齐/粗体这几样，其余排版交给阅读器 */
+function readCss(css, map) {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const re = /([^{}]+)\{([^{}]*)\}/g; let m;
+  while ((m = re.exec(css))) {
+    const a = /text-align\s*:\s*(center|right)/i.exec(m[2]), b = /font-weight\s*:\s*(bold|[6-9]00)/i.test(m[2]), hid = /display\s*:\s*none/i.test(m[2]);
+    if (!a && !b && !hid) continue;
+    for (const s of m[1].split(',')) { const c = /^\s*(?:[a-z0-9]+)?\.([\w-]+)\s*$/i.exec(s); if (c) { const o = map[c[1]] = map[c[1]] || {}; if (a) o.a = a[1][0].toLowerCase(); if (b) o.b = 1; if (hid) o.x = 1; } }
+  }
+}
+const INLINE = { i: 'i', em: 'i', cite: 'i', dfn: 'i', b: 'b', strong: 'b', u: 'u', s: 's', del: 's', strike: 's', sup: 'sup', sub: 'sub', small: 'small', ruby: 'ruby', rt: 'rt', rp: 'rp', code: 'code', tt: 'code', kbd: 'code' };
+const BLOCK = new Set('address article aside blockquote body center dd details div dl dt figcaption figure footer form h1 h2 h3 h4 h5 h6 header li main nav ol p pre section summary table tbody td tfoot th thead tr ul'.split(' '));
+const SKIP = new Set('script style head title noscript template iframe object audio video canvas math input button select textarea'.split(' '));
+
+/* 把 XHTML 拆成一串平级的块，每块恰好一个元素；文本全部转义，原书的脚本和属性都不保留 */
+function toBlocks(root, path, css, zip, images) {
+  const base = dirOf(path), blocks = [], ids = Object.create(null), wanted = [];
+  let buf = '', has = false, open = [], k = { h: 0, a: '', q: false, s: false, li: null };
+  const flush = () => {
+    let h = buf; for (let i = open.length; i--;) h += '</' + open[i].n + '>';
+    h = h.replace(/(?:<br>|\s)+((?:<\/\w+>)*)$/, '$1');
+    const img = h.includes('<img '), text = h.replace(/<[^>]+>/g, '').replace(/[\s\u00a0\u3000]/g, '');
+    if (text || img) {
+      const cls = []; let tag = 'p';
+      if (!text && img) { tag = 'div'; cls.push('fig'); }
+      else if (k.h) { tag = 'h2'; if (k.h > 2) cls.push('l3'); if (k.a) cls.push(k.a); }
+      else { if (k.li) { cls.push('li'); h = (k.li.used ? '' : k.li.m + ' ') + h; k.li.used = true; } else if (k.a) cls.push(k.a); if (k.q) cls.push('q'); if (k.s) cls.push('s'); if (k.n) cls.push('n'); }
+      blocks.push('<' + tag + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' + h + '</' + tag + '>');
+    }
+    buf = open.map(o => o.o).join(''); has = false;
+  };
+  const wrap = (n, o, el) => { open.push({ n, o }); buf += o; walk(el); open.pop(); buf += '</' + n + '>'; };
+  const image = src => {
+    if (!src || /^(data|https?):/i.test(src)) return;
+    const p = resolvePath(base, src), it = zip.find(p); if (!it) return;
+    images.add(it.name); buf += '<img data-src="' + esc(it.name) + '" alt="">';
+  };
+  const walk = el => {
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) {
+        let t = n.data;
+        if (k.pre) { buf += esc(t.replace(/\r/g, '')).replace(/ {2}/g, '\u00a0 ').replace(/\n/g, '<br>'); if (t.trim()) has = true; continue; }
+        if (/<br>$/.test(buf) && /^\s*[\u3000\u00a0]{2}/.test(t)) flush();
+        t = t.replace(/[ \t\r\n\f]+/g, ' ');
+        if (!has) t = t.replace(/^[\s\u3000\u00a0]+/, '');
+        if (t) { buf += esc(t); has = true; }
+        continue;
+      }
+      if (n.nodeType !== 1) continue;
+      const tag = lname(n); if (SKIP.has(tag)) continue;
+      const st = n.getAttribute('style') || '', cs = (n.getAttribute('class') || '').split(/\s+/).map(c => css[c]).filter(Boolean);
+      if (/display\s*:\s*none/i.test(st) || cs.some(c => c.x) || n.hasAttribute('hidden')) continue;
+      const block = BLOCK.has(tag); if (block) flush();
+      const id = n.getAttribute('id') || (tag === 'a' && n.getAttribute('name')); if (id && !(id in ids)) ids[id] = blocks.length;
+      if (tag === 'br') { if (/<br>$/.test(buf)) { buf = buf.replace(/<br>$/, ''); flush(); } else if (has) buf += '<br>'; }
+      else if (tag === 'hr') { flush(); blocks.push('<hr>'); }
+      else if (tag === 'img') image(n.getAttribute('src'));
+      else if (tag === 'svg') { for (const im of els(n, 'image')) image(im.getAttribute('xlink:href') || im.getAttribute('href')); }
+      else if (tag === 'table' && els(n, 'tr').some(r => kids(r, 'td').concat(kids(r, 'th')).length > 1)) {
+        let h = '<table>'; for (const r of els(n, 'tr')) h += '<tr>' + [...r.children].map(c => '<td>' + esc(squash(c.textContent)) + '</td>').join('') + '</tr>';
+        blocks.push(h + '</table>');
+      }
+      else if (block) {
+        const old = k, al = /text-align\s*:\s*(center|right)/i.exec(st), a = al ? al[1][0].toLowerCase() : (cs.find(c => c.a) || {}).a || (/^(center|right)$/i.test(n.getAttribute('align') || '') ? n.getAttribute('align')[0].toLowerCase() : '');
+        k = Object.assign({}, k); if (a) k.a = a; if (tag === 'center' || tag === 'figcaption') k.a = 'c';
+        if (/^h[1-6]$/.test(tag)) k.h = +tag[1];
+        if (tag === 'blockquote') k.q = true; if (tag === 'pre') { k.pre = true; k.n = true; }
+        if (cs.some(c => c.b)) k.s = true;
+        if (tag === 'li') { const p = n.parentNode; k.li = { m: p && lname(p) === 'ol' ? (kids(p, 'li').indexOf(n) + 1) + '.' : '•' }; }
+        walk(n); flush(); k = old;
+      }
+      else if (tag === 'a' && n.getAttribute('href') && !/^[a-z][\w+.-]*:/i.test(n.getAttribute('href'))) {
+        const href = n.getAttribute('href'), p = resolvePath(base, href) || path, key = p + '#' + fragOf(href);
+        wanted.push(key); wrap('a', '<a data-l="' + esc(key) + '">', n);
+      }
+      else if (INLINE[tag]) wrap(INLINE[tag], '<' + INLINE[tag] + '>', n);
+      else if (cs.some(c => c.b) || /font-weight\s*:\s*(bold|[6-9]00)/i.test(st)) wrap('b', '<b>', n);
+      else walk(n);
+    }
+  };
+  walk(root); flush();
+  return { path, blocks: blocks.map(b => b.replace(/\n/g, ' ')), ids, wanted };
+}
+const textLen = h => h.replace(/<[^>]+>/g, '').length + (h.includes('<img ') ? 200 : 0);
+
+function readToc(doc, base, ncx) {
+  const out = [];
+  const add = (t, href, lv) => { out.push({ t: squash(t) || '未命名章节', path: href ? resolvePath(base, href) : '', id: href ? fragOf(href) : '', lv }); };
+  if (ncx) {
+    const rec = (e, lv) => { for (const p of kids(e, 'navpoint')) { const l = kids(p, 'navlabel')[0], c = kids(p, 'content')[0]; add(l && l.textContent, c && c.getAttribute('src'), lv); rec(p, lv + 1); } };
+    const m = els(doc, 'navmap')[0]; if (m) rec(m, 0);
+  } else {
+    const navs = els(doc, 'nav'), nav = navs.find(n => /\btoc\b/.test(n.getAttribute('epub:type') || n.getAttribute('role') || '')) || navs[0];
+    const rec = (ol, lv) => { for (const li of kids(ol, 'li')) { const sub = kids(li, 'ol')[0], a = els(li, 'a').find(x => !sub || !sub.contains(x)), s = a || [...li.children].find(x => x !== sub); add(s && s.textContent, a && a.getAttribute('href'), lv); if (sub) rec(sub, lv + 1); } };
+    const ol = nav && els(nav, 'ol')[0]; if (ol) rec(ol, 0);
+  }
+  for (let i = out.length - 1; i >= 0; i--) if (!out[i].path && out[i + 1]) { out[i].path = out[i + 1].path; out[i].id = out[i + 1].id; }
+  return out.filter(e => e.path);
+}
+
+async function parseEpub(u8, fname) {
+  const zip = openZip(u8), cont = await zip.text('META-INF/container.xml');
+  let opfPath = cont && (/full-path\s*=\s*["']([^"']+)["']/.exec(cont) || [])[1];
+  if (!opfPath || !zip.find(opfPath)) opfPath = zip.names.find(n => /\.opf$/i.test(n));
+  if (!opfPath) throw new UserError('这是压缩包，不是 EPUB 电子书');
+  const enc = await zip.text('META-INF/encryption.xml');
+  if (enc && /URI\s*=\s*["'][^"']+\.(x?html?|xml)["']/i.test(enc)) throw new UserError('这本书有版权加密（DRM），无法打开');
+  const opf = parseXml(await zip.text(opfPath)), base = dirOf(opfPath), man = new Map();
+  for (const it of els(opf, 'item')) man.set(it.getAttribute('id'), { path: resolvePath(base, it.getAttribute('href') || ''), type: it.getAttribute('media-type') || '', props: it.getAttribute('properties') || '' });
+  const meta1 = n => { const e = els(opf, n).find(x => squash(x.textContent)); return e ? squash(e.textContent) : ''; };
+  const title = meta1('title') || fname, author = [...new Set(els(opf, 'creator').map(e => squash(e.textContent)).filter(Boolean))].join('、');
+
+  const css = Object.create(null);
+  for (const m of man.values()) if (/css/i.test(m.type)) { const t = await zip.text(m.path); if (t) readCss(t, css); }
+
+  let toc = [];
+  const navItem = [...man.values()].find(m => /\bnav\b/.test(m.props));
+  if (navItem) { const t = await zip.text(navItem.path); if (t) toc = readToc(parseHtml(t), dirOf(navItem.path), false); }
+  if (!toc.length) {
+    const sp = els(opf, 'spine')[0], nx = (sp && man.get(sp.getAttribute('toc'))) || [...man.values()].find(m => /ncx/i.test(m.type) || /\.ncx$/i.test(m.path));
+    const t = nx && await zip.text(nx.path); if (t) toc = readToc(parseXml(t), dirOf(nx.path), true);
+  }
+
+  const images = new Set(), files = [], seen = new Set(); let n = 0;
+  for (const r of els(opf, 'itemref')) {
+    const m = man.get(r.getAttribute('idref')); if (!m || seen.has(m.path)) continue; seen.add(m.path);
+    if (r.getAttribute('linear') === 'no' && navItem && m === navItem) continue;
+    if (/^image\//.test(m.type)) { const it = zip.find(m.path); if (it) { images.add(it.name); files.push({ path: m.path, blocks: ['<div class="fig"><img data-src="' + esc(it.name) + '" alt=""></div>'], ids: {}, wanted: [] }); } continue; }
+    const t = await zip.text(m.path); if (t == null) continue;
+    const d = parseHtml(t);
+    for (const s of els(d, 'style')) readCss(s.textContent, css);
+    files.push(toBlocks(d.body, m.path, css, zip, images));
+    if (++n % 20 === 0) await tick();
+  }
+  if (!files.some(f => f.blocks.length)) throw new UserError('书里没有找到可以显示的文字');
+
+  /* 目录条目对应到文件；目录缺失或明显残缺时改用正文标题 */
+  const headText = b => /^<h2/.test(b || '') ? squash(b.replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')) : '';
+  const byPath = new Map(files.map(f => [f.path, []])), lowPath = new Map(files.map(f => [f.path.toLowerCase(), f.path]));
+  toc = toc.filter(e => { if (!byPath.has(e.path)) e.path = lowPath.get(e.path.toLowerCase()); return e.path; });
+  const headed = files.filter(f => headText(f.blocks[0]));
+  if (toc.length <= 2 && headed.length > toc.length + 1) toc = headed.map(f => ({ t: headText(f.blocks[0]), path: f.path, id: '', lv: 0 }));
+  for (const e of toc) byPath.get(e.path).push(e);
+
+  const units = [], tocOut = [], locs = {}; let pend = [];
+  const start = (t, own) => { units.push({ b: [], n: 0, t, own }); };
+  for (const f of files) {
+    const ents = byPath.get(f.path), loc = locs[f.path] = { f, seg: [] };
+    for (const e of ents) e.b = e.id && f.ids[e.id] != null ? Math.min(f.ids[e.id], Math.max(0, f.blocks.length - 1)) : 0;
+    if (!f.blocks.length) { pend.push(...ents); loc.seg.push([0, units.length, 0]); continue; }
+    const cuts = [0]; let acc = 0; const at = new Set(ents.map(e => e.b));
+    f.blocks.forEach((b, i) => { if (i && at.has(i) && acc >= 300) { cuts.push(i); acc = 0; } acc += textLen(b); });
+    cuts.forEach((s, j) => {
+      const blk = f.blocks.slice(s, cuts[j + 1]), hd = headText(blk[0]), last = units[units.length - 1];
+      const mine = ents.filter(e => e.b >= s && (cuts[j + 1] == null || e.b < cuts[j + 1]));
+      if (!last || mine.length || pend.length || j || hd || last.n > 20000) start(hd || (last ? last.t : title), !!hd && !mine.length);
+      else if (/^<div class="fig/.test(blk[0]) || /^<div class="fig/.test(last.b[last.b.length - 1])) blk[0] = blk[0].replace(/^<(\w+)(?: class="([^"]*)")?/, '<$1 class="$2 pb"');
+      const u = units[units.length - 1], c = units.length - 1, off = u.b.length;
+      for (const e of pend) tocOut.push({ t: e.t, lv: e.lv, c, b: off }); pend = [];
+      for (const e of mine) tocOut.push({ t: e.t, lv: e.lv, c, b: off + e.b - s });
+      loc.seg.push([s, c, off]);
+      for (const b of blk) { u.b.push(b); u.n += textLen(b); }
+    });
+  }
+  for (const e of pend) tocOut.push({ t: e.t, lv: e.lv, c: units.length - 1, b: 0 });
+
+  const links = {};
+  for (const f of files) for (const key of f.wanted) {
+    if (links[key]) continue; const i = key.lastIndexOf('#'), p = key.slice(0, i), loc = locs[p] || locs[lowPath.get(p.toLowerCase())]; if (!loc) continue;
+    const id = key.slice(i + 1), b = id && loc.f.ids[id] != null ? Math.min(loc.f.ids[id], Math.max(0, loc.f.blocks.length - 1)) : 0;
+    const s = [...loc.seg].reverse().find(x => x[0] <= b) || loc.seg[0]; if (s) links[key] = { c: Math.min(s[1], units.length - 1), b: s[2] + b - s[0] };
+  }
+
+  /* 图片与封面 */
+  const imgs = {}, recs = [];
+  for (const p of images) { const b = await zip.bytes(p); if (!b) continue; imgs[p] = imageSize(b, p); recs.push({ p, type: mimeOf(p), data: b.slice().buffer }); }
+  let cover = [...man.values()].find(m => /cover-image/.test(m.props));
+  if (!cover) { const mc = els(opf, 'meta').find(m => (m.getAttribute('name') || '').toLowerCase() === 'cover'); cover = mc && man.get(mc.getAttribute('content')); }
+  let cp = cover && MIME[cover.path.split('.').pop().toLowerCase()] ? cover.path : null;
+  if (!cp) { const m = /<img data-src="([^"]+)"/.exec(files[0].blocks.slice(0, 2).join('')); if (m) cp = m[1].replace(/&amp;/g, '&'); }
+  const cb = cp && await zip.bytes(cp);
+  return { title, author, units, toc: tocOut, links, imgs, images: recs, cover: cb ? await thumb(cb, mimeOf(cp)) : '' };
+}
+function thumb(bytes, type) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(new Blob([bytes], { type })), im = new Image(), end = v => { URL.revokeObjectURL(url); res(v); };
+    im.onerror = () => end('');
+    im.onload = () => { try {
+      const w = 360, h = Math.round(w * clamp((im.naturalHeight || 480) / (im.naturalWidth || 360), .8, 1.7)), c = document.createElement('canvas');
+      c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); end(c.toDataURL('image/jpeg', .84));
+    } catch (e) { end(''); } };
+    im.src = url;
+  });
+}
+
+/* ================= TXT ================= */
+const COMMON = new Set('的一是不了在人有我他这這个個们們来來到时時大地为為子中你说說生国國年着就那和要她出也得里裡后後自以会會之而其者曰道心没沒');
+function decodeText(u8) {
+  if (u8[0] === 0xef && u8[1] === 0xbb && u8[2] === 0xbf) return new TextDecoder().decode(u8);
+  if (u8[0] === 0xff && u8[1] === 0xfe) return new TextDecoder('utf-16le').decode(u8);
+  if (u8[0] === 0xfe && u8[1] === 0xff) return new TextDecoder('utf-16be').decode(u8);
+  const s = u8.subarray(0, 120000); let z0 = 0, z1 = 0;
+  for (let i = 0; i < s.length; i++) if (!s[i]) i & 1 ? z1++ : z0++;
+  if (z0 + z1 > s.length * .2) return new TextDecoder(z1 >= z0 ? 'utf-16le' : 'utf-16be').decode(u8);
+  if (!z0 && !z1) try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) {}
+  let best = 'utf-8', top = -1e9;
+  for (const enc of ['utf-8', 'gb18030', 'big5', 'utf-16le', 'utf-16be']) {
+    const t = new TextDecoder(enc).decode(s, { stream: true }); let na = 0, hit = 0, bad = 0;
+    for (const ch of t) if (ch > '\x7f') { na++; if (COMMON.has(ch)) hit++; else if (ch === '\ufffd') bad++; }
+    const sc = na ? hit / na - 3 * bad / na : 0; if (sc > top) { top = sc; best = enc; }
+  }
+  return new TextDecoder(top < .04 ? 'windows-1252' : best).decode(u8);
+}
+
+const NUM = '[0-9０-９零〇○一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟廿卅]';
+const RE_CH = new RegExp('^(?:正文|VIP章节|VIP)?[\\s　]*[【\\[〔《「『（(]?第[\\s　]*' + NUM + '{1,9}[\\s　]*([章回节節折话話幕篇集卷部册季])(.*)$', 'i');
+const RE_SUB = new RegExp('第[\\s　]*' + NUM + '{1,9}[\\s　]*[章回节節话話]');
+const RE_SP = /^[【\[]?(?:序章|序幕|序言|序|自序|代序|楔子|引子|引言|前言|尾声|尾聲|终章|終章|后记|後記|跋|附录|附錄|番外|番外篇|外传|外傳|内容简介|作品相关|完本感言|大结局)(?:[\s　:：·、.\-—（(】\]0-9一二三四五六七八九十之].{0,50})?$/;
+const RE_VOL = new RegExp('^卷之?' + NUM + '{1,4}(?:[\\s　:：·].{0,40})?$');
+const RE_EN = /^(chapter|part|book|volume)\s+(?:\d{1,4}|[ivxlcdm]{1,8}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[- ]\w+)?)\b.{0,70}$/i;
+const RE_EN2 = /^(?:prologue|epilogue|preface|foreword|introduction|afterword)\.?$/i;
+const NOT = { 部: /^(分|门|門|队|隊|电影|電影|小说|小說|作品|戏|戲|落|署)/, 节: /^(课|目|日|车|省|奏|点)/, 節: /^(課|目|日|車|省|奏|點)/, 回: /^(合|来|來|到|去|家|头|頭|答|忆|憶|见|見)/, 集: /^(团|團|合|体|體|中|市|会|會)/, 卷: /^(子|起|入|土|走)/, 话: /^(音|说|题|语|剧|筒)/, 話: /^(音|說|題|語|劇|筒)/, 篇: /^(章|幅|文|日记|小说)/, 折: /^(扣|磨|腾|断)/, 幕: /^(后|後|布|僚)/, 章: /^(节|節|鱼|程|的)/, 季: /^(度|节|候|军)/, 册: /^(子|封)/ };
+function matchHead(s) {
+  if (!s || s.length > 90) return null;
+  let m = RE_CH.exec(s);
+  if (m) {
+    const u = m[1], r = m[2];
+    if (/[。，,；;]$/.test(r)) return null;
+    if (r && !/^[\s　:：、.．·\-—_~》】\]〕」』）)（(【]/.test(r) && ((NOT[u] && NOT[u].test(r)) || r.length > 36 || /[。；]/.test(r))) return null;
+    return { t: s, r: /[部卷集篇册季]/.test(u) && !RE_SUB.test(r) ? 0 : /[节節]/.test(u) ? 2 : 1 };
+  }
+  if (RE_SP.test(s) && !/[。，,；;]$/.test(s)) return { t: s, r: 1 };
+  if (RE_VOL.test(s)) return { t: s, r: 0 };
+  if ((m = RE_EN.exec(s)) && !/[,;]$/.test(s)) return { t: s, r: /chapter/i.test(m[1]) ? 1 : 0 };
+  if (RE_EN2.test(s)) return { t: s, r: 1 };
+  return null;
+}
+const trimCn = s => s.replace(/^[\s\u3000\u00a0\ufeff]+|[\s\u3000\u00a0]+$/g, '');
+
+/* 每行固定字数硬换行的旧 TXT：识别后接回完整段落 */
+function unwrap(lines) {
+  const ind = /^(?:[ \u00a0]{2,}|\t|\u3000)/, full = lines.filter(l => trimCn(l)), rate = full.filter(l => ind.test(l)).length / (full.length || 1), byInd = rate > .04 && rate < .75;
+  const groups = []; let g = null;
+  for (const l of lines) {
+    const t = trimCn(l);
+    if (!t) { g = null; continue; }
+    if (matchHead(t)) { groups.push([t]); g = null; continue; }
+    if (!g || (byInd && ind.test(l))) groups.push(g = []);
+    g.push(t);
+  }
+  const sm = groups.slice(0, 4000), lens = sm.flat().map(t => t.length).sort((a, b) => a - b), p90 = lens[Math.floor(lens.length * .9)] || 0;
+  let inner = 0, long = 0, stop = 0;
+  for (const x of sm) for (let i = 0; i < x.length - 1; i++) { inner++; if (x[i].length >= p90 * .7) long++; if (/[。！？…”」.!?"]$/.test(x[i])) stop++; }
+  const wrapped = p90 >= 18 && p90 <= 100 && inner > lens.length * .3 && long > inner * .82 && stop < inner * .4;
+  if (!wrapped) return full.map(trimCn);
+  return groups.map(x => x.reduce((a, b) => a + (/[\x21-\x7e]$/.test(a) && /^[\x21-\x7e]/.test(b) ? ' ' : '') + b));
+}
+function cnNum(s) { const d = '零一二三四五六七八九'; let v = 0, n = 0; for (const c of s) { if (c === '十') { v += (n || 1) * 10; n = 0; } else if (c === '百') { v += (n || 1) * 100; n = 0; } else n = Math.max(0, d.indexOf(c)); } return v + n; }
+
+function parseTxt(u8, fname) {
+  const text = decodeText(u8).replace(/\r\n?|\u2028|\u2029/g, '\n').replace(/\u0000/g, '');
+  const lines = unwrap(text.split('\n')); if (!lines.length) throw new UserError('文件里没有文字');
+  let heads = lines.map(matchHead);
+  if (heads.filter(Boolean).length < 2) {
+    /* 没有“第几章”时，尝试“1、标题”“一 标题”这类连续编号 */
+    for (const [re, num] of [[/^(\d{1,4})(?:[\s　.、．:：].{0,40})?$/, Number], [/^([一二三四五六七八九十百]{1,5})(?:[\s　.、．:：].{0,40})?$/, cnNum]]) {
+      const h2 = lines.map(l => { const m = l.length < 48 && re.exec(l); return m && !/[。，,；;]$/.test(l) ? { t: l, r: 1, v: num(m[1]) } : null; }), f = h2.filter(Boolean);
+      let seq = 0; f.forEach((x, i) => { if (i && x.v === f[i - 1].v + 1) seq++; });
+      if (f.length >= 3 && f[0].v <= 1 && seq >= (f.length - 1) * .8) { heads = h2.map((x, i) => x || heads[i]); break; }
+    }
+  }
+  let segs = [{ t: '', r: 1, body: [] }];
+  lines.forEach((l, i) => { if (heads[i]) segs.push({ t: heads[i].t, r: heads[i].r, body: [] }); else segs[segs.length - 1].body.push(l); });
+  /* 去掉文件开头自带的目录页，以及重复出现两遍的标题 */
+  const norm = s => s.replace(/[\s　]/g, ''), later = new Map();
+  segs.forEach((s, i) => { if (s.body.length) later.set(norm(s.t), i); });
+  const noOf = s => (/第[^章回节節话話]{1,9}[章回节節话話]/.exec(norm(s)) || [''])[0], laterNo = new Map(); segs.forEach((s, i) => { if (s.body.length && noOf(s.t)) laterNo.set(noOf(s.t), i); });
+  const blank = i => segs[i] && segs[i].t && !segs[i].body.length, inList = i => { let a = i, z = i; while (blank(a - 1)) a--; while (blank(z + 1)) z++; return z - a >= 3; };
+  segs = segs.filter((s, i) => s.body.length || (s.t && !(later.get(norm(s.t)) > i) && !(inList(i) && laterNo.get(noOf(s.t)) > i)));
+
+  let title = fname, author = ''; const m = /《(.+?)》/.exec(fname), a = /作者[\s:：]*([^\s()（）\[\]【】]+)/.exec(fname) || /^作\s*者[\s:：]+(.{1,20})$/.exec(lines.slice(0, 12).find(l => /^作\s*者[\s:：]/.test(l)) || '');
+  if (m) title = m[1]; else title = fname.replace(/[\s_\-—]*作者[\s:：].*$/, '').trim() || fname; if (a) author = a[1];
+
+  const units = [], toc = [], P = t => '<p>' + esc(t) + '</p>';
+  const para = t => { if (t.length <= 3000) return [t]; const o = []; let c = ''; for (const s of t.match(/[^。！？!?.]*[。！？!?.]*[”」』"]?/g)) { c += s; if (c.length > 400) { o.push(c); c = ''; } } if (c) o.push(c); return o; };
+  const make = (t, body, hs) => { const u = { b: hs.concat(body), n: 0, t }; u.n = u.b.reduce((x, y) => x + textLen(y), 0); units.push(u); };
+  if (segs.filter(s => s.t).length < 2) {
+    const all = []; for (const s of segs) { if (s.t) all.push('<h2>' + esc(s.t) + '</h2>'); for (const l of s.body) for (const p of para(l)) all.push(P(p)); }
+    let cur = [], n = 0; const parts = [];
+    for (const b of all) { cur.push(b); n += b.length; if (n > 5000) { parts.push(cur); cur = []; n = 0; } } if (cur.length) parts.push(cur);
+    parts.forEach((p, i) => { const t = parts.length > 1 ? '第 ' + (i + 1) + ' 部分' : title; toc.push({ t, lv: 0, c: i, b: 0 }); make(t, p, []); });
+  } else {
+    const ranks = [...new Set(segs.filter(s => s.t).map(s => s.r))].sort(); let hold = [];
+    segs.forEach((s, i) => {
+      const next = segs[i + 1], t = s.t || '卷首', b = hold.length; toc.push({ t, lv: s.t ? ranks.indexOf(s.r) : 0, c: units.length, b });
+      if (!s.body.length && next && next.r > s.r) { hold.push('<h2 class="vol">' + esc(t) + '</h2>'); return; }
+      make(t, s.body.flatMap(para).map(P), hold.concat(s.t ? ['<h2>' + esc(t) + '</h2>'] : [])); hold = [];
+    });
+  }
+  return { title, author, units, toc, links: {}, imgs: {}, images: [], cover: '' };
+}
+
+/* 过长的章拆成几段渲染，避免手机排版卡顿 */
+function splitLong(bk) {
+  const map = [], out = [];
+  bk.units.forEach(u => {
+    const parts = []; let cur = [], n = 0, s = 0; const lim = u.n > 30000 ? 20000 : Infinity;
+    u.b.forEach((b, i) => { cur.push(b); n += textLen(b); if (n >= lim) { parts.push([s, cur, n]); cur = []; n = 0; s = i + 1; } });
+    if (cur.length || !parts.length) parts.push([s, cur, n]);
+    map.push(parts.map(p => [p[0], out.push({ h: p[1].join('\n'), n: Math.max(1, p[2]), t: u.t, own: u.own }) - 1]));
+  });
+  for (const r of bk.toc.concat(Object.values(bk.links))) { const p = [...map[r.c]].reverse().find(x => x[0] <= r.b); r.c = p[1]; r.b -= p[0]; }
+  return out;
+}
+
+
+/* ================= PDF（v2 新增：pdf.js 抽文字重排，目录用 PDF 书签） ================= */
+async function parsePdf(u8, fname) {
+  let pdfjs;
+  try { pdfjs = await import('./pdf.min.mjs'); }
+  catch (e) { throw new UserError('PDF 组件还没缓存好，请联网打开一次本页后再导入'); }
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', location.href).href;
+  let doc;
+  try { doc = await pdfjs.getDocument({ data: u8.slice(), useSystemFonts: true }).promise; }
+  catch (e) {
+    if (e && e.name === 'PasswordException') throw new UserError('PDF 有密码保护，无法打开');
+    throw new UserError('PDF 文件损坏或格式不规范，无法解析');
+  }
+  let title = fname, author = '';
+  try {
+    const info = (await doc.getMetadata()).info || {};
+    if (info.Title && squash(info.Title)) title = squash(info.Title);
+    if (info.Author) author = squash(info.Author);
+  } catch (e) {}
+  /* 书签 -> 起始页 */
+  const marks = [];
+  try {
+    const walk = async (items, lv) => {
+      for (const it of items || []) {
+        let page = null;
+        try {
+          const dest = typeof it.dest === 'string' ? await doc.getDestination(it.dest) : it.dest;
+          if (dest && dest[0]) page = (await doc.getPageIndex(dest[0])) + 1;
+        } catch (e) {}
+        if (page && squash(it.title)) marks.push({ t: squash(it.title), lv: Math.min(lv, 3), page });
+        if (it.items && it.items.length) await walk(it.items, lv + 1);
+      }
+    };
+    await walk(await doc.getOutline(), 0);
+  } catch (e) {}
+  marks.sort((a, b) => a.page - b.page);
+  /* 逐页抽文字，按行合并成段 */
+  const pageParas = [];
+  let chars = 0;
+  for (let p = 1; p <= doc.numPages; p++) {
+    if (p % 20 === 0) { toast('正在解析 PDF 第 ' + p + '/' + doc.numPages + ' 页', null, 0); await tick(); }
+    const tc = await (await doc.getPage(p)).getTextContent();
+    const lines = [];
+    for (const it of tc.items) {
+      if (!it.str) continue;
+      const x = it.transform[4], y = it.transform[5], h = it.height || Math.abs(it.transform[3]) || 10;
+      let ln = lines.find(l => Math.abs(l.y - y) <= Math.max(2, h * .45));
+      if (!ln) { ln = { y, h, x, parts: [] }; lines.push(ln); }
+      ln.parts.push({ x, w: it.width || 0, s: it.str }); ln.h = Math.max(ln.h, h); ln.x = Math.min(ln.x, x);
+    }
+    lines.sort((a, b) => b.y - a.y);
+    const paras = []; let cur = '', prev = null;
+    const flush = () => { const t = cur.trim(); if (t) paras.push(t); cur = ''; };
+    for (const ln of lines) {
+      ln.parts.sort((a, b) => a.x - b.x);
+      let s = '', end = null;
+      for (const pt of ln.parts) {
+        if (end != null && pt.x - end > ln.h * .28 && /[A-Za-z0-9]$/.test(s) && /^[A-Za-z0-9]/.test(pt.s)) s += ' ';
+        s += pt.s; end = pt.x + pt.w;
+      }
+      s = s.replace(/\s+/g, ' ').trim(); if (!s) continue;
+      const gap = prev ? prev.y - ln.y : 0;
+      if (prev && (gap > ln.h * 1.9 || (ln.x > prev.x + ln.h * 1.6 && gap > ln.h * 1.25))) flush();
+      cur += (cur && /[A-Za-z0-9]$/.test(cur) && /^[A-Za-z0-9]/.test(s) ? ' ' : '') + s;
+      prev = ln;
+    }
+    flush();
+    chars += paras.join('').length;
+    pageParas.push(paras);
+  }
+  if (chars < 20) throw new UserError('这份 PDF 没有文字层（可能是扫描版），无法导入');
+  /* 封面：渲染第一页 */
+  let cover = '';
+  try {
+    const page = await doc.getPage(1), vp0 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: 270 / vp0.width });
+    const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    cover = cv.toDataURL('image/jpeg', .82);
+  } catch (e) {}
+  /* 按书签分章；没有书签就每 10 页一章 */
+  const starts = [];
+  if (marks.length >= 2) {
+    if (marks[0].page > 1) starts.push({ t: '卷首', lv: 0, page: 1 });
+    for (const m of marks) if (!starts.length || starts[starts.length - 1].page !== m.page || starts.length === 1) starts.push(m);
+  } else {
+    for (let p = 1; p <= doc.numPages; p += 10) starts.push({ t: doc.numPages > 10 ? '第 ' + p + ' 页' : title, lv: 0, page: p });
+  }
+  const units = [], toc = [], P = t => '<p>' + esc(t) + '</p>';
+  starts.forEach((s, i) => {
+    const end = i + 1 < starts.length ? starts[i + 1].page - 1 : doc.numPages;
+    const body = ['<h2>' + esc(s.t) + '</h2>'];
+    for (let p = s.page; p <= Math.max(s.page, end); p++) for (const t of pageParas[p - 1] || []) body.push(P(t));
+    const u = { b: body, n: 0, t: s.t }; u.n = body.reduce((x, y) => x + textLen(y), 0);
+    toc.push({ t: s.t, lv: s.lv, c: units.length, b: 0 }); units.push(u);
+  });
+  try { await doc.destroy(); } catch (e) {}
+  return { title, author, units, toc, links: {}, imgs: {}, images: [], cover };
+}
+
+/* ================= 导入 ================= */
+function hashOf(u8) {
+  let a = 0xdeadbeef ^ u8.length, b = 0x41c6ce57 ^ u8.length;
+  for (let i = 0; i < u8.length; i++) { a = Math.imul(a ^ u8[i], 2654435761); b = Math.imul(b ^ u8[i], 1597334677); }
+  a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909);
+  return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
+}
+let importing = false;
+async function importFiles(files) {
+  files = [...files]; if (!files.length || importing) return; importing = true;
+  const errs = [], okd = [], dup = []; let lost = false;
+  const have = new Map((await DB.all()).map(m => [m.id, m]));
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], name = f.name.replace(/\.(epub|txt|text|pdf)$/i, '').trim() || '未命名';
+    toast('正在导入 ' + f.name + (files.length > 1 ? '（' + (i + 1) + '/' + files.length + '）' : ''), null, 0); await tick(); await tick();
+    try {
+      const u8 = new Uint8Array(await f.arrayBuffer()), sig = String.fromCharCode(...u8.subarray(0, 4)); if (!u8.length) throw new UserError('文件是空的');
+      const id = hashOf(u8); if (have.has(id)) { dup.push(have.get(id).title); continue; }
+      let bk;
+      if (sig === 'PK\x03\x04') bk = await parseEpub(u8, name);
+      else if (sig === '%PDF') bk = await parsePdf(u8, name);
+      else if (/^BOOKMOBI/.test(String.fromCharCode(...u8.subarray(60, 68)))) throw new UserError('不支持 MOBI/AZW，请先转换成 EPUB');
+      else if (/^(\xff\xd8\xff|\x89PNG|GIF8|Rar!|7z\xbc\xaf|\xd0\xcf\x11\xe0)/.test(sig)) throw new UserError('不是 EPUB、TXT 或 PDF 文件');
+      else bk = parseTxt(u8, name);
+      const chs = splitLong(bk);
+      const meta = { id, title: bk.title, author: bk.author, cover: bk.cover, count: bk.toc.length, chars: chs.reduce((a, c) => a + c.n, 0), added: Date.now() };
+      const kept = await DB.save(meta, { id, chs, toc: bk.toc, links: bk.links, imgs: bk.imgs }, bk.images.map(r => ({ k: id + '|' + r.p, type: r.type, data: r.data })));
+      if (!kept) lost = true; have.set(id, meta); okd.push(meta.title);
+    } catch (e) { if (!(e instanceof UserError)) console.error(e); errs.push(f.name + '：' + (e instanceof UserError ? e.message : '文件损坏或格式不规范，无法解析')); }
+  }
+  importing = false; await renderShelf();
+  const msg = []; if (okd.length) msg.push(okd.length === 1 ? '已导入《' + okd[0] + '》' : '已导入 ' + okd.length + ' 本书');
+  if (dup.length) msg.push(dup.length === 1 ? '《' + dup[0] + '》已经在书架上' : dup.length + ' 本书已经在书架上');
+  if (lost && DB.db) msg.push('存储空间不足，这次导入的书关掉页面后需要重新导入');
+  toast(msg.concat(errs).join('\n'), null, errs.length || lost ? 8000 : 2600);
+  if (okd.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+
+/* ================= 书架 ================= */
+const CLOTH = ['#2B4560', '#5B3A34', '#39503F', '#4A4058', '#6A5530', '#2F5558', '#70404A', '#3C4650'];
+function bookCover(title, id) {
+  const cloth = CLOTH[parseInt(id.slice(0, 6), 16) % CLOTH.length], cjk = /[\u3400-\u9fff]/.test(title); let t = title.replace(/[（(【\[].*$/, '').replace(/[：:].*$/, '').trim() || title, g = '', w = 21;
+  if (cjk) {
+    let ch = [...t.replace(/\s+/g, '')]; if (ch.length > 18) ch = ch.slice(0, 17).concat('…');
+    const cols = ch.length > 9 ? 2 : 1, per = Math.ceil(ch.length / cols), sz = Math.min(cols > 1 ? 9.5 : 12, 76 / per); w = cols > 1 ? 27 : 21;
+    ch.forEach((c, i) => { const col = Math.floor(i / per), x = 9 + w / 2 + (cols > 1 ? (col ? -1 : 1) * 5.4 : 0), y = 9 + (86 - per * sz) / 2 + (i % per + .5) * sz; g += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + (sz * .9).toFixed(1) + '">' + esc(c) + '</text>'; });
+  } else { if (t.length > 26) t = t.slice(0, 25) + '…'; g = '<text transform="translate(' + (9 + w / 2) + ' 52) rotate(90)" font-size="' + Math.min(11, 142 / t.length).toFixed(1) + '">' + esc(t) + '</text>'; }
+  return '<svg viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" fill="' + cloth + '"/><path d="M79 0v120M79 9h11M79 13h11M79 43h11M79 77h11M79 107h11M79 111h11" stroke="#F1EFE4" stroke-opacity=".55" stroke-width=".7" fill="none"/>'
+    + '<rect x="9" y="9" width="' + w + '" height="86" fill="#F1EFE4"/><rect x="10.6" y="10.6" width="' + (w - 3.2) + '" height="82.8" fill="none" stroke="#23282A" stroke-width=".5"/><g fill="#23282A" text-anchor="middle" dominant-baseline="central" style="font-family:var(--song);font-weight:600">' + g + '</g></svg>';
+}
+let shelfBooks = [];
+async function renderShelf() {
+  let list = []; try { list = await DB.all(); } catch (e) {}
+  for (const b of list) b.pos = LS.get('pos:' + b.id);
+  list.sort((a, b) => Math.max(b.added, b.pos ? b.pos.t : 0) - Math.max(a.added, a.pos ? a.pos.t : 0)); shelfBooks = list;
+  $('books').innerHTML = list.map(b => '<li><button class="bk" data-id="' + b.id + '"><span class="cv">' + (b.cover ? '<img alt="" src="' + esc(b.cover) + '">' : bookCover(b.title, b.id)) + '</span><b>' + esc(b.title) + '</b><small>'
+    + (b.pos ? (b.pos.p >= .9995 ? '已读完' : '已读 ' + pct(Math.max(.001, b.pos.p))) : '未读') + '</small></button><button class="del" data-del="' + b.id + '" aria-label="删除《' + esc(b.title) + '》">删除</button></li>').join('');
+  $('empty').hidden = !!list.length; $('btnManage').hidden = !list.length; $('btnImport').hidden = !list.length;
+  if (!list.length) setManage(false);
+}
+const pct = p => (Math.floor(p * 1000) / 10).toFixed(1) + '%';
+function setManage(on) { $('shelf').classList.toggle('manage', on); $('btnManage').textContent = on ? '完成' : '管理'; }
+$('btnManage').onclick = () => setManage(!$('shelf').classList.contains('manage'));
+$('books').onclick = e => {
+  const d = e.target.closest('[data-del]'), b = e.target.closest('[data-id]');
+  if (d) askDelete(shelfBooks.find(x => x.id === d.dataset.del)); else if (b && !importing) openBook(b.dataset.id);
+};
+let askId = null;
+function askDelete(b) { askId = b.id; $('askTitle').textContent = '删除《' + b.title + '》？'; $('askText').textContent = '书籍内容和阅读进度会从这台设备上清除，原文件不受影响。'; $('ask').hidden = false; $('askNo').focus(); }
+$('askNo').onclick = () => { $('ask').hidden = true; };
+$('ask').onclick = e => { if (e.target === $('ask')) $('ask').hidden = true; };
+$('askYes').onclick = async () => { $('ask').hidden = true; try { await DB.remove(askId); LS.del('pos:' + askId); } catch (e) { toast('删除失败，请重试'); } renderShelf(); };
+
+const pick = $('file');
+if (!/Android/i.test(navigator.userAgent)) pick.accept = '.epub,.txt,.pdf,application/epub+zip,text/plain,application/pdf'; /* 部分安卓文件管理器会把 .epub 置灰，所以安卓不限制类型 */
+$('btnImport').onclick = $('btnImport2').onclick = () => pick.click();
+pick.onchange = () => { const f = [...pick.files]; pick.value = ''; importFiles(f); };
+const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); if ($('reader').hidden) document.body.classList.add('dropping'); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
+addEventListener('drop', e => { if (hasFiles(e)) { e.preventDefault(); document.body.classList.remove('dropping'); if ($('reader').hidden) importFiles(e.dataTransfer.files); } });
+
+let toastTimer;
+function toast(msg, act, ms = 2600) {
+  const t = $('toast'), b = t.lastElementChild; clearTimeout(toastTimer); if (!msg) { t.hidden = true; return; }
+  t.firstElementChild.textContent = msg; b.hidden = !act; if (act) { b.textContent = act[0]; b.onclick = () => { t.hidden = true; act[1](); }; }
+  t.hidden = false; if (ms) toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+
+/* ================= 设置 ================= */
+const THEMES = [['素纸', '#EEF0EC', '#24292B'], ['雪白', '#FFFFFF', '#1E2224'], ['绢黄', '#EFE3C8', '#3A3122'], ['豆青', '#CFDCC8', '#26332A'], ['月白', '#D5E1E8', '#22303A'], ['鸦青', '#2A3138', '#ABB4BA'], ['墨黑', '#000000', '#8E9396']];
+const NIGHT = '#2A3138';
+const S = { bg: '#EEF0EC', day: '#EEF0EC', night: NIGHT, custom: '#E6DAD3', fs: 19, lh: 1.8 };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+function applyTheme() {
+  const th = THEMES.find(t => t[1] === S.bg), L = lum(S.bg), dark = L < .18, fg = th ? th[2] : dark ? (L < .05 ? '#AEB4B7' : '#E2E5E6') : (L < .35 ? '#0C0F10' : '#24292B');
+  const c = rgb(S.bg), f = rgb(fg).join(','), st = document.documentElement.style, mix = c.map(v => Math.round(dark ? v + (255 - v) * .09 : v + (255 - v) * .55));
+  st.setProperty('--bg', S.bg); st.setProperty('--fg', fg); st.setProperty('--panel', 'rgb(' + mix + ')'); st.setProperty('--line', 'rgba(' + f + ',' + (dark ? .22 : .16) + ')');
+  st.setProperty('--muted', 'rgba(' + f + ',' + (th ? dark ? .74 : .68 : .88) + ')'); st.setProperty('--accent', dark ? '#86B4D3' : '#23506F'); st.setProperty('--on-accent', dark ? '#10181D' : '#fff');
+  document.documentElement.classList.toggle('dark', dark); document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = S.bg;
+  $('nightText').textContent = dark ? '日间' : '夜间';
+  $('nightIcon').setAttribute('d', dark ? 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4' : 'M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z');
+  for (const e of $('swatches').children) { const on = e.dataset.bg === S.bg || (!th && e.tagName === 'LABEL'); e.classList.toggle('on', on); if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', on); }
+}
+function setBg(bg) { S.bg = bg; if (lum(bg) < .18) S.night = bg; else S.day = bg; applyTheme(); saveSet(); }
+const saveSet = () => LS.set('settings', S);
+function applyType() {
+  const st = document.documentElement.style; st.setProperty('--fs', S.fs + 'px'); st.setProperty('--lh', S.lh);
+  $('fs').value = S.fs; $('lh').value = S.lh; $('fsv').textContent = S.fs; $('lhv').textContent = S.lh.toFixed(1);
+}
+let typeRaf = 0;
+function setType(k, v) {
+  v = k === 'fs' ? clamp(Math.round(v), 14, 36) : clamp(Math.round(v * 10) / 10, 1.2, 2.6); if (v === S[k]) return;
+  S[k] = v; applyType(); saveSet(); cancelAnimationFrame(typeRaf); typeRaf = requestAnimationFrame(relayout);
+}
+$('swatches').innerHTML = THEMES.map(t => '<button data-bg="' + t[1] + '"><i style="background:' + t[1] + '"></i>' + t[0] + '</button>').join('') + '<label><i id="customI"></i>自定义<input type="color" id="customC" aria-label="自定背景颜色"></label>';
+$('swatches').onclick = e => { const b = e.target.closest('[data-bg]'); if (b) setBg(b.dataset.bg); };
+$('customC').oninput = e => { S.custom = e.target.value.toUpperCase(); $('customI').style.background = S.custom; setBg(S.custom); };
+$('customC').onclick = () => { if (S.bg !== S.custom) setBg(S.custom); };
+$('fs').oninput = e => setType('fs', +e.target.value); $('lh').oninput = e => setType('lh', +e.target.value);
+document.querySelectorAll('[data-step]').forEach(b => { b.onclick = () => { const [k, d] = b.dataset.step.split(','); setType(k, S[k] + +d); }; });
+$('btnNight').onclick = () => setBg(lum(S.bg) < .18 ? S.day : S.night);
+
+/* ================= 阅读：一章是一条多栏长卷，每栏一页，横向平移翻页 ================= */
+const stage = $('stage'), track = $('track'), rg = document.createRange();
+let B = null, C = null, cum = [], total = 1, cur = 0, page = 0, pos = { b: 0, o: 0 }, W = 0, H = 0, pad = 22, cw = 0, settle = null, neighbor = 0;
+const panes = new Map();
+
+function metrics() {
+  W = stage.clientWidth; pad = Math.max(22, Math.round((W - 680) / 2)); cw = W - pad * 2; H = track.clientHeight;
+  document.documentElement.style.setProperty('--pad', pad + 'px');
+}
+const pageAt = (p, r) => Math.max(0, Math.floor((r.left - p.el.getBoundingClientRect().left + 2) / W));
+function pane(i) {
+  if (panes.has(i)) return panes.get(i);
+  const el = document.createElement('div'); el.className = 'flow'; el.innerHTML = C.chs[i].h;
+  el.style.width = el.style.columnWidth = cw + 'px'; el.style.columnGap = pad * 2 + 'px';
+  const p = { el, pages: 1, urls: [], dead: false };
+  for (const im of el.querySelectorAll('img[data-src]')) {
+    const d = C.imgs[im.dataset.src], solo = !!im.closest('.fig');
+    if (d && d[0] && d[1]) {
+      if (!solo && d[1] <= 72 && d[0] <= 160) im.style.height = '1.15em';
+      else { const k = Math.min(1, cw / d[0], (H - 8) / d[1]); im.style.width = Math.floor(d[0] * k) + 'px'; im.style.height = Math.floor(d[1] * k) + 'px'; }
+    } else { im.style.width = '100%'; im.style.height = Math.round(Math.min(cw, H * .6)) + 'px'; }
+    loadImage(p, im);
+  }
+  track.append(el); panes.set(i, p);
+  const last = el.lastElementChild, rs = last && last.getClientRects(); if (rs && rs.length) p.pages = pageAt(p, rs[rs.length - 1]) + 1;
+  place(); return p;
+}
+async function loadImage(p, im) {
+  try { const r = await DB.get('images', B.id + '|' + im.dataset.src); if (!r || p.dead) return; const u = URL.createObjectURL(new Blob([r.data], { type: r.type })); p.urls.push(u); im.src = u; } catch (e) {}
+}
+function dropPane(i) { const p = panes.get(i); if (!p) return; p.dead = true; p.el.remove(); p.urls.forEach(u => URL.revokeObjectURL(u)); panes.delete(i); }
+/* 当前章放在 0，上一章接在左边，下一章接在右边 */
+function place() {
+  const c = panes.get(cur); if (!c) return; c.el.style.left = pad + 'px';
+  const n = panes.get(cur + 1), v = panes.get(cur - 1); if (n) n.el.style.left = c.pages * W + pad + 'px'; if (v) v.el.style.left = -v.pages * W + pad + 'px';
+}
+function shift(x, anim) { track.style.transition = anim ? 'transform .26s cubic-bezier(.2,.7,.3,1)' : 'none'; track.style.transform = 'translate3d(' + x + 'px,0,0)'; }
+
+function charRect(block, o) {
+  const w = document.createTreeWalker(block, 4); let n;
+  while ((n = w.nextNode())) { if (o < n.length) { rg.setStart(n, o); rg.setEnd(n, o + 1); const r = rg.getClientRects(); return r.length ? r[r.length - 1] : null; } o -= n.length; }
+  return null;
+}
+/* 本页第一个字的位置（第几块、第几个字），换字号、转屏后靠它找回原处 */
+function firstPos(p, pg) {
+  const ch = p.el.children; let lo = 0, hi = ch.length - 1;
+  while (lo < hi) { const m = lo + hi >> 1, r = ch[m].getClientRects(); if (r.length && pageAt(p, r[r.length - 1]) >= pg) hi = m; else lo = m + 1; }
+  const b = ch[lo], r = b && b.getClientRects(); if (!r || !r.length || pageAt(p, r[0]) >= pg) return { b: lo, o: 0 };
+  let a = 0, z = Math.max(0, b.textContent.length - 1);
+  while (a < z) { const m = a + z >> 1; let q = null; for (let i = m; i < Math.min(m + 6, b.textContent.length) && !q; i++) q = charRect(b, i); if (q && pageAt(p, q) >= pg) z = m; else a = m + 1; }
+  return { b: lo, o: a };
+}
+function pageOf(p, q) {
+  const b = p.el.children[Math.min(q.b, p.el.children.length - 1)]; if (!b) return 0;
+  let r = null; if (q.o) for (let i = q.o; i < q.o + 6 && !r; i++) r = charRect(b, i); r = r || b.getClientRects()[0];
+  return r ? clamp(pageAt(p, r), 0, p.pages - 1) : 0;
+}
+
+function tocIndex() {
+  const p = panes.get(cur); let k = -1;
+  for (let i = 0; i < C.toc.length; i++) { const e = C.toc[i]; if (e.c < cur) k = i; else if (e.c === cur) { if (!e.b || pageOf(p, { b: e.b, o: 0 }) <= page) k = i; } else break; }
+  return k;
+}
+function titleNow() { const k = tocIndex(), u = C.chs[cur]; if (u.own && !(k >= 0 && C.toc[k].c === cur)) return u.t; return k >= 0 ? C.toc[k].t : u.t; }
+const progress = end => clamp((cum[cur] + C.chs[cur].n * (page + (end ? 1 : 0)) / panes.get(cur).pages) / total, 0, 1);
+
+function paint() {
+  const p = panes.get(cur), t = titleNow(); $('head').textContent = t; $('pageno').textContent = page + 1 + '/' + p.pages;
+  $('whereName').textContent = t; $('wherePct').textContent = pct(progress(true)); $('seek').value = Math.round(progress(false) * 10000);
+  $('btnPrev').disabled = cur === 0 && page === 0; $('btnNext').disabled = !nextEntry();
+}
+/* 翻页落定：更新位置、保存进度、准备相邻章 */
+function landed(keep) {
+  shift(-page * W); if (!keep) pos = firstPos(panes.get(cur), page); paint();
+  if (!keep) LS.set('pos:' + B.id, { c: cur, b: pos.b, o: pos.o, p: progress(true), t: Date.now() });
+  clearTimeout(neighbor); neighbor = setTimeout(() => {
+    if (!B) return; for (const i of [...panes.keys()]) if (Math.abs(i - cur) > 1) dropPane(i);
+    if (cur + 1 < C.chs.length) pane(cur + 1); if (cur > 0) pane(cur - 1);
+  }, 60);
+}
+function go(c, q, pg) {
+  finish(); c = clamp(c, 0, C.chs.length - 1); if (c !== cur) { for (const i of [...panes.keys()]) if (Math.abs(i - c) > 1) dropPane(i); cur = c; }
+  const p = pane(c); place(); page = pg != null ? clamp(pg, 0, p.pages - 1) : pageOf(p, q || { b: 0, o: 0 }); landed();
+}
+function relayout() {
+  if (!B) return; finish(); for (const i of [...panes.keys()]) dropPane(i); metrics(); const p = pane(cur); page = pageOf(p, pos); landed(true);
+}
+const canTurn = d => d > 0 ? page < panes.get(cur).pages - 1 || cur < C.chs.length - 1 : page > 0 || cur > 0;
+function finish() { if (settle) { clearTimeout(settle.t); const f = settle.f; settle = null; f(); } }
+function slide(x, f) { shift(x, true); settle = { f, t: setTimeout(finish, matchMedia('(prefers-reduced-motion:reduce)').matches ? 20 : 280) }; }
+function turn(d) {
+  finish(); if (!canTurn(d)) { slide(-page * W, () => landed(true)); toast(d > 0 ? '已经是最后一页' : '已经是第一页', null, 1400); return; }
+  const p = panes.get(cur);
+  if (d > 0 && page >= p.pages - 1) pane(cur + 1); if (d < 0 && page === 0) pane(cur - 1);
+  slide(-(page + d) * W, () => {
+    page += d; if (page >= p.pages) { cur++; page = 0; } else if (page < 0) { cur--; page = panes.get(cur).pages - 1; }
+    place(); landed();
+  });
+}
+function nextEntry() { const k = tocIndex(), h = k >= 0 && C.toc[k].c === cur ? C.toc[k].b : -1; return C.toc.find((x, i) => i > k && (x.c > cur || x.b > h)); }
+function chapter(d) {
+  const k = tocIndex(), here = k >= 0 ? C.toc[k] : null; let e;
+  if (d > 0) e = nextEntry();
+  else { const at = here && here.c === cur ? pageOf(panes.get(cur), { b: here.b, o: 0 }) : 0; if (here && (here.c < cur || page > at)) e = here; else { for (let i = k - 1; i >= 0; i--) if (!here || C.toc[i].c !== here.c || C.toc[i].b !== here.b) { e = C.toc[i]; break; } e = e || { c: 0, b: 0 }; } }
+  if (e) go(e.c, { b: e.b, o: 0 });
+}
+$('btnPrev').onclick = () => chapter(-1); $('btnNext').onclick = () => chapter(1);
+
+/* 手势：左右滑翻页；点左侧上一页、右侧下一页、中间呼出菜单 */
+let g = null;
+stage.addEventListener('pointerdown', e => {
+  if (!B || (e.pointerType === 'mouse' && e.button) || !e.isPrimary) return; finish();
+  g = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), drag: false, link: e.target.closest && e.target.closest('a[data-l]'), lx: e.clientX, lt: performance.now(), v: 0 };
+  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+});
+stage.addEventListener('pointermove', e => {
+  if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, now = performance.now();
+  if (!g.drag) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; g.drag = true; g.x0 = dx; closeAll(); }
+  if (now > g.lt) { g.v = .6 * (e.clientX - g.lx) / (now - g.lt) + .4 * g.v; g.lx = e.clientX; g.lt = now; }
+  const d = dx - g.x0, dir = d < 0 ? 1 : -1; if (d && canTurn(dir)) { if (dir > 0 && page >= panes.get(cur).pages - 1) pane(cur + 1); if (dir < 0 && page === 0) pane(cur - 1); }
+  shift(-page * W + (canTurn(dir) ? d : d * .25)); g.d = d;
+});
+const lift = e => {
+  if (!g || e.pointerId !== g.id) return; const s = g; g = null;
+  if (s.drag) {
+    if (performance.now() - s.lt > 90) s.v = 0; const d = s.d || 0, dir = d < 0 ? 1 : -1;
+    if (e.type === 'pointerup' && d && (Math.abs(d) > W * .24 || (Math.abs(s.v) > .3 && s.v * d > 0))) turn(dir); else slide(-page * W, () => landed(true));
+    return;
+  }
+  if (e.type !== 'pointerup' || Math.abs(e.clientY - s.y) > 12 || performance.now() - s.t > 700) return;
+  if (anyOpen()) { closeAll(); return; }
+  if (s.link) { const to = C.links[s.link.dataset.l]; if (to) jumpBackable(to.c, { b: to.b, o: 0 }); return; }
+  const x = s.x / W; if (x < .3) turn(-1); else if (x > .7) turn(1); else show('menu');
+};
+stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
+stage.addEventListener('contextmenu', e => e.preventDefault());
+stage.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); /* 不让浏览器把滑动当成滚动或缩放 */
+let wheelAt = 0;
+stage.addEventListener('wheel', e => { const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX, n = performance.now(); if (B && Math.abs(d) > 8 && n - wheelAt > 320) { wheelAt = n; turn(d > 0 ? 1 : -1); } }, { passive: true });
+function jumpBackable(c, q, pg) { const old = { c: cur, q: { b: pos.b, o: pos.o } }; go(c, q, pg); toast('已跳转', ['返回原处', () => { if (B) go(old.c, old.q); }], 5000); }
+
+/* 全书进度条 */
+function seekTo(v) { const x = v / 10000 * total; let c = 0; while (c < C.chs.length - 1 && cum[c + 1] <= x) c++; return { c, f: clamp((x - cum[c]) / C.chs[c].n, 0, 1) }; }
+$('seek').oninput = e => { const { c } = seekTo(+e.target.value); let t = C.chs[c].t; if (!C.chs[c].own) for (const x of C.toc) { if (x.c < c || (x.c === c && !x.b)) t = x.t; else if (x.c > c) break; } $('whereName').textContent = t; $('wherePct').textContent = pct(+e.target.value / 10000); };
+$('seek').onchange = e => { const { c, f } = seekTo(+e.target.value), old = { c: cur, q: { b: pos.b, o: pos.o } }; go(c, null, 0); const p = panes.get(c); if (f > 0 && p.pages > 1) go(c, null, Math.min(p.pages - 1, Math.floor(f * p.pages))); toast('已跳转', ['返回原处', () => { if (B) go(old.c, old.q); }], 5000); };
+
+/* 菜单、目录、设置面板 */
+const rd = $('reader'), anyOpen = () => /show-/.test(rd.className);
+function show(n) { rd.className = n ? 'show-' + n : ''; }
+function closeAll() { show(''); }
+$('btnSet').onclick = () => show('set'); $('veil').onclick = closeAll;
+$('btnToc').onclick = () => {
+  show('toc'); const k = tocIndex(), l = $('list'); l.querySelectorAll('.on').forEach(e => { e.classList.remove('on'); e.removeAttribute('aria-current'); });
+  const b = l.querySelector('[data-i="' + k + '"]'); if (b) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); l.scrollTop = b.offsetTop - l.offsetTop - l.clientHeight * .4; b.focus({ preventScroll: true }); }
+};
+$('list').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const t = C.toc[+b.dataset.i]; closeAll(); go(t.c, { b: t.b, o: 0 }); };
+const fsOn = document.fullscreenEnabled || document.webkitFullscreenEnabled; $('btnFull').hidden = !fsOn;
+$('btnFull').onclick = () => { const d = document, r = d.documentElement; try { const q = d.fullscreenElement || d.webkitFullscreenElement ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (r.requestFullscreen || r.webkitRequestFullscreen).call(r); if (q && q.catch) q.catch(() => toast('当前环境不支持全屏')); } catch (e) { toast('当前环境不支持全屏'); } closeAll(); };
+
+let pushed = false, opening = false;
+async function openBook(id) {
+  if (opening) return; opening = true;
+  try {
+    const meta = shelfBooks.find(b => b.id === id), con = await DB.get('content', id); if (!meta || !con) throw 0;
+    B = meta; C = con; cum = []; total = 0; for (const c of C.chs) { cum.push(total); total += c.n; }
+    $('bookName').textContent = $('tocName').textContent = B.title; $('tocInfo').textContent = (B.author ? B.author + '，' : '') + '共 ' + C.toc.filter((e, i) => e.t !== '卷首' && !(C.toc[i + 1] && C.toc[i + 1].lv > e.lv)).length + ' 章';
+    $('list').innerHTML = C.toc.map((e, i) => '<li><button data-i="' + i + '" style="--d:' + Math.min(e.lv, 4) + '">' + esc(e.t) + '</button></li>').join('');
+    /* 中文书用全角引号的中文字体，西文书用衬线体 */
+    const sm = C.chs.slice(0, 6).map(c => c.h.slice(0, 3000)).join(''); track.lang = (sm.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length > sm.length * .05 ? 'zh-CN' : 'en';
+    toast(''); $('shelf').hidden = true; rd.hidden = false; closeAll(); metrics(); document.title = B.title;
+    cur = -1; const s = LS.get('pos:' + id); clock(); go(s ? s.c : 0, s); LS.set('open', id); stage.focus({ preventScroll: true });
+    try { if (!pushed) { history.pushState({ reading: 1 }, ''); pushed = true; } } catch (e) {}
+  } catch (e) { console.error(e); B = null; LS.del('open'); rd.hidden = true; $('shelf').hidden = false; toast('这本书的内容读取失败，请删除后重新导入'); }
+  opening = false;
+}
+function closeBook() {
+  if (!B) return; finish(); clearTimeout(neighbor); for (const i of [...panes.keys()]) dropPane(i); B = C = null; LS.del('open'); closeAll(); toast('');
+  rd.hidden = true; $('shelf').hidden = false; document.title = '小说阅读器v2'; $('list').innerHTML = ''; renderShelf();
+}
+$('btnBack').onclick = () => { closeAll(); if (pushed) { try { history.back(); } catch (e) {} setTimeout(() => { if (B) { pushed = false; closeBook(); } }, 250); } else closeBook(); };
+/* 手机返回键：先收起面板，再回书架 */
+addEventListener('popstate', () => { if (!pushed) return; if (B && anyOpen()) { closeAll(); try { history.pushState({ reading: 1 }, ''); } catch (e) { pushed = false; } } else { pushed = false; closeBook(); } });
+
+addEventListener('keydown', e => {
+  if (!$('ask').hidden) { if (e.key === 'Escape') $('ask').hidden = true; return; }
+  if (!B) return; if (e.key === 'Escape') { anyOpen() ? closeAll() : show('menu'); return; }
+  if (anyOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); turn(1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); turn(-1); } else if (e.key === 'Enter') show('menu');
+});
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (B && (stage.clientWidth !== W || track.clientHeight !== H)) relayout(); }, 120); });
+
+let clk;
+function clock() { const d = new Date(); $('clock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); clearTimeout(clk); clk = setTimeout(clock, 60050 - d.getSeconds() * 1000 - d.getMilliseconds()); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) clock(); });
+
+/* ================= 离线缓存：放到网站上时使用同目录的 reader-sw.js；没有这个文件或直接打开本地文件时自动跳过 ================= */
+async function offline() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    await navigator.serviceWorker.register('reader-sw.js', { scope: location.pathname }); await navigator.serviceWorker.ready;
+    if (!LS.get('offline')) { LS.set('offline', 1); if ($('toast').hidden) toast('已缓存，以后断网也能打开', null, 4000); }
+  } catch (e) {}
+}
+
+/* ================= 启动 ================= */
+(async () => {
+  LS.init(); Object.assign(S, LS.get('settings') || {}); $('customC').value = S.custom.toLowerCase(); $('customI').style.background = S.custom; applyTheme(); applyType(); clock();
+  $('emptyCover').innerHTML = bookCover('无题', '000000');
+  await DB.init();
+  if (!DB.db || !LS.ok) { $('warn').hidden = false; $('warn').textContent = !DB.db && !LS.ok ? '当前的打开方式不能保存数据，关掉页面后书架和进度会清空。请把文件存到设备上，用浏览器打开。' : !DB.db ? '当前的打开方式不能保存书籍，下次需要重新导入；阅读进度会保留。' : '当前的打开方式不能保存阅读进度。'; }
+  await renderShelf(); const last = LS.get('open'); if (last && shelfBooks.some(b => b.id === last)) openBook(last);
+  offline();
+})();
+})();
+</script>
+</body>
+</html>

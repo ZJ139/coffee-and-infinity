@@ -101,8 +101,8 @@ const publicDirectory=path.join(root,'public');
 await cp(publicDirectory,output,{recursive:true,filter:source=>!['coffee-time.js','coffee-time.css'].includes(path.relative(publicDirectory,source))});
 // Reader home-screen icons are stored as base64 text (the GitHub connector
 // cannot push binary files); decode them into real PNGs for publication.
-for(const icon of ['icon-180.png','icon-192.png']){
-  const iconPath=path.join(output,'reader',icon);
+for(const dir of ['reader','reader-pdf'])for(const icon of ['icon-180.png','icon-192.png']){
+  const iconPath=path.join(output,dir,icon);
   const stored=await readFile(iconPath,'utf8');
   if(stored.startsWith('iVBOR'))await writeFile(iconPath,Buffer.from(stored,'base64'));
 }

@@ -70,6 +70,7 @@ export function StudyDirectory({items}:{items:PublicEntry[]}) {
           <a href="/cs/ai/"><span>数学转 AI · 12 个月学习路线</span></a>
           <a href="/cs/lab/"><span>Python 实验室</span></a>
           <a href="/reader/"><span>小说阅读器</span></a>
+          <a href="/reader-pdf/"><span>小说阅读器v2</span></a>
         </nav>
       </section>
     </div>
