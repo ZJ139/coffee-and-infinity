@@ -69,6 +69,7 @@ export function StudyDirectory({items}:{items:PublicEntry[]}) {
           {tracks.map(track=><a key={track.id} href={track.url}><span>{track.title}</span></a>)}
           <a href="/cs/ai/"><span>数学转 AI · 12 个月学习路线</span></a>
           <a href="/cs/lab/"><span>Python 实验室</span></a>
+          <a href="/reader/"><span>小说阅读器</span></a>
         </nav>
       </section>
     </div>
